@@ -2,7 +2,7 @@
  * Tạm ứng kinh phí bồi thường/Chi trả tiền bồi thường - Chuẩn hóa UI/UX (prefix kpux), nạp sau quan_ly_kinh_phi_kpdc.js
  * 1. Lưới MH01: cột Thao tác cố định 01 bộ nút, cùng vị trí trên mọi dòng; nút không được phép hiển thị mờ, có tooltip lý do.
  *    - Lãnh đạo: Ký duyệt, Từ chối. Cán bộ xử lý: Cập nhật Quyết định tạm ứng, Trình thông báo chi trả,
- *      Đề nghị cấp bổ sung kinh phí, Cập nhật chi trả, Trả lại ngân sách nhà nước (bỏ luồng Chờ lập đề nghị: Lập đề nghị, Xóa).
+ *      Đề nghị cấp bổ sung kinh phí, Cập nhật chi trả, Trả lại ngân sách nhà nước (chỉ bản ghi Chi trả tiền bồi thường) (bỏ luồng Chờ lập đề nghị: Lập đề nghị, Xóa).
  * 2. "Cập nhật chi trả" thống nhất cho mọi loại: mở màn hình chi tiết (cùng hàm render kpdtAdvBody / kpdtPayBody),
  *    các khối phía trên thu gọn, cuộn + focus khối "Thông tin kết quả chi trả thực tế" (không có Số biên lai nhận tiền mặt).
  *    Bỏ thao tác "Đính kèm văn bản đã ký": Quyết định tạm ứng Ký ngoài đã có văn bản đã ký khi chuyển Chờ chi trả.
@@ -92,16 +92,21 @@
                 { t: 'Từ chối', ic: 'fa-solid fa-ban', cls: 'delete reject', on: can, js: "openRejectModal('" + id + "')", off: offLd }
             ];
         }
-        return [
+        // 01/12 (BA): mỗi menu chỉ hiện thao tác của menu đó: Cập nhật Quyết định tạm ứng chỉ ở menu Tạm ứng kinh phí; Trình thông báo chi trả, Đề nghị cấp bổ sung kinh phí chỉ ở menu Chi trả tiền bồi thường
+        return (kpIsAdv(item) ? [
             { t: 'Cập nhật Quyết định tạm ứng', ic: 'fa-solid fa-pen-to-square', cls: 'edit', on: st === 'Bị trả lại' && qd, js: "qdtuOpenPage('" + id + "')", dt: "kpdtGo('qdtuOpenPage','" + id + "')", off: 'chỉ thực hiện với bản ghi Tạm ứng kinh phí Bị trả lại' },
+        ] : [
             { t: 'Trình thông báo chi trả', ic: 'fa-solid fa-paper-plane', cls: 'edit', on: tb && kptbCanSubmit(item), js: "kptbOpenSign('" + id + "')", off: 'chỉ thực hiện với bản ghi Chi trả tiền bồi thường Chờ thông báo chi trả, Đề nghị cấp bổ sung kinh phí, Bị trả lại' },
             { t: 'Đề nghị cấp bổ sung kinh phí', ic: 'fa-solid fa-file-invoice-dollar', cls: '', on: tb && st === KPTB_ST.WAIT, js: "kptbOpenSupp('" + id + "')", off: 'chỉ thực hiện với bản ghi Chi trả tiền bồi thường Chờ thông báo chi trả' },
+        ]).concat([
             // Cập nhật chi trả / Cập nhật thu hồi: 01 nút chung, nhãn theo trạng thái (Chờ chi trả -> Cập nhật chi trả; Chờ thu hồi -> Cập nhật thu hồi)
             (st === 'Chờ thu hồi'
                 ? { t: 'Cập nhật thu hồi', ic: 'fa-solid fa-hand-holding-dollar', cls: 'accept', on: true, js: "kpuxOpenRc('" + id + "')", off: '' }
-                : { t: 'Cập nhật chi trả', ic: 'fa-solid fa-hand-holding-dollar', cls: 'accept', on: st === 'Chờ chi trả', js: "kpuxOpenPay('" + id + "')", off: 'chỉ thực hiện với bản ghi Chờ chi trả (kể cả quá hạn 03 năm) hoặc bản ghi Chờ thu hồi (Cập nhật thu hồi)' }),
+                : { t: 'Cập nhật chi trả', ic: 'fa-solid fa-hand-holding-dollar', cls: 'accept', on: st === 'Chờ chi trả', js: "kpuxOpenPay('" + id + "')", off: 'chỉ thực hiện với bản ghi Chờ chi trả (kể cả quá hạn 03 năm) hoặc bản ghi Chờ thu hồi (Cập nhật thu hồi)' })
+        ].concat(kpIsAdv(item) ? [] : [
+            // Trả lại ngân sách nhà nước: chỉ bản ghi Chi trả tiền bồi thường (bản ghi Tạm ứng kinh phí không có thao tác này)
             { t: 'Trả lại ngân sách nhà nước', ic: 'fa-solid fa-building-columns', cls: 'reject', on: elig, js: "kpuxOpenForfeit('" + id + "')", off: 'chỉ thực hiện với bản ghi Chờ chi trả đã quá hạn 03 năm kể từ ngày nhận thông báo' }
-        ];
+        ]));
     }
     function actsHtml(item) {
         return '<div class="kpux-acts">' + actDefs(item).map(function (a) {
@@ -342,6 +347,9 @@
         var i = KP_PENDING_STATES.indexOf('Chờ lập đề nghị'); if (i >= 0) KP_PENDING_STATES.splice(i, 1);
         var keep = proposalsList.filter(function (p) { return !p || p.status !== 'Chờ lập đề nghị'; });
         if (keep.length !== proposalsList.length) { proposalsList = keep; n++; }
+        // Bản ghi Tạm ứng kinh phí không có trạng thái Trả lại ngân sách nhà nước: bỏ bản ghi mẫu cũ
+        var keepTu = proposalsList.filter(function (p) { return !(p && kpIsAdv(p) && kpNormStatus(p.status) === 'Trả lại ngân sách nhà nước'); });
+        if (keepTu.length !== proposalsList.length) { proposalsList = keepTu; n++; }
         proposalsList.forEach(function (p) {
             if (p && kpIsAdv(p) && p.signMethod === KP_SIGN_OUTSIDE && !p.qdtu && !p.signedFile && ['Chờ chi trả', 'Hoàn thành', 'Trả lại ngân sách nhà nước'].indexOf(kpNormStatus(p.status)) >= 0) {
                 p.signedFile = 'QD_tam_ung_' + p.code + '_ky_ngoai.pdf';

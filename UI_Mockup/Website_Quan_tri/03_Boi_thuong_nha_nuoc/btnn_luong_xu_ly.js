@@ -662,8 +662,16 @@
         return LEADER_BY_FLOW ? getLeadersByFlow(unitId, ft) : leadersOfUnit(unitId);
     }
     function isLeaderOf(userId, unitId, ft) { return getLeaders(unitId, ft).includes(userId); }
+    // [pq1] 01/12/2026 - Phân công, Thu hồi theo quyền và đơn vị (05_Phan_quyen_he_thong_BTNN mục pq-phan-cong-thu-hoi), tách khỏi danh sách người ký.
+    // leadersOfUnit / getLeaders / signLeaderCandidates chỉ dùng lập danh sách người ký các cấp và Người ký khi Ký ngoài (Nhóm Lãnh đạo theo Chức vụ).
+    // Mockup chưa có mô hình quyền chức năng cho tài khoản giả lập: tạm coi tài khoản thuộc Nhóm Lãnh đạo là tài khoản Đang hoạt động được phân quyền
+    // Phân công / Cử người phục hồi danh dự (phanCongUsersOfUnit) và Thu hồi (thuHoiUsersOfUnit), khớp cấu hình gợi ý của vai trò mẫu LĐP, LĐĐV.
+    // Khi có mô hình quyền giả lập (chờ BA quyết) chỉ cần sửa 02 hàm này.
+    function phanCongUsersOfUnit(unitId) { return leadersOfUnit(unitId); }
+    function thuHoiUsersOfUnit(unitId) { return leadersOfUnit(unitId); }
     function usersOfUnit(unitId) { return USERS.filter(u => u.unitId === unitId && isActiveUser(u)).map(u => u.id); }
-    // [ct1] Cán bộ chủ trì: tài khoản Đang hoạt động thuộc chính đơn vị, không thuộc Nhóm Lãnh đạo (Lãnh đạo không làm cán bộ chủ trì)
+    // [ct1] Cán bộ chủ trì: tài khoản Đang hoạt động thuộc chính đơn vị, được phân quyền Tiếp nhận của phân hệ nhận hồ sơ (05 mục pq-phan-cong-thu-hoi),
+    // không thuộc Nhóm Lãnh đạo ([pq3] BA chốt 01/12/2026). Mockup chưa có mô hình quyền: chỉ lọc không thuộc Nhóm Lãnh đạo.
     function chuTriOfUnit(unitId) { return usersOfUnit(unitId).filter(id => !isNhomLanhDaoUser(id)); }
     // Đơn vị cấp trên trên cây đơn vị; Sở Tư pháp trực thuộc UBND cấp tỉnh (mockup khai báo tại UBND_TINH_STP)
     function parentUnitOf(unitId) { const u = getUnit(unitId); return u ? (u.parentId || ubndTinhOfStp(unitId) || '') : ''; }
@@ -673,8 +681,8 @@
         while (id && !out.includes(id) && out.length < 20) { out.push(id); id = parentUnitOf(id); }
         return out;
     }
-    // Đơn vị trực thuộc cấp dưới trực tiếp có ít nhất 01 Lãnh đạo
-    function childUnitsWithLeaders(unitId) { return getChildren(unitId).map(u => u.id).filter(id => leadersOfUnit(id).length); }
+    // Đơn vị trực thuộc cấp dưới trực tiếp có ít nhất 01 tài khoản được phân quyền Phân công ([pq1])
+    function childUnitsWithLeaders(unitId) { return getChildren(unitId).map(u => u.id).filter(id => phanCongUsersOfUnit(id).length); }
     // Lãnh đạo được chọn tại các cấp trình ký: Lãnh đạo của đơn vị cán bộ trình và các đơn vị cấp trên (không có đơn vị khác nhánh)
     function signLeaderCandidates(userId) {
         const u = getUser(userId);
@@ -1500,17 +1508,17 @@
     }
 
     // ---------------- Phân công ----------------
-    // [ro1] Phân công theo Nhóm Lãnh đạo (Chức vụ): 02 hình thức "Phân công" (đơn vị trực thuộc cấp dưới trực tiếp có Lãnh đạo + Lãnh đạo nhận)
+    // [pq1] Phân công theo quyền và đơn vị (phanCongUsersOfUnit): 02 hình thức "Phân công" (đơn vị trực thuộc cấp dưới trực tiếp có người được phân quyền Phân công + Lãnh đạo nhận)
     // / "Chuyển chuyên viên phụ trách trực tiếp" (01 tài khoản của đơn vị đang phân công, kể cả Lãnh đạo).
     function pendingUnitRoute(rec) {
         const r = latestRoute(rec);
         return r && r.type === 'unit' && r.state === 'Chưa xử lý' && r.toUnitId === rec.currentUnitId ? r : null;
     }
-    // Người được Phân công tiếp: Lãnh đạo nhận đã chọn đích danh; để trống -> cả Nhóm lãnh đạo của đơn vị đang phân công
+    // Người được Phân công tiếp: Lãnh đạo nhận đã chọn đích danh; để trống -> mọi người được phân quyền Phân công của đơn vị đang phân công
     function assignersOf(rec) {
         if (!rec) return [];
         const r = pendingUnitRoute(rec);
-        const group = getLeaders(rec.currentUnitId, recFt(rec));
+        const group = phanCongUsersOfUnit(rec.currentUnitId);
         const named = r && Array.isArray(r.toLeaders) ? r.toLeaders.filter(id => group.includes(id)) : [];
         return named.length ? named : group;
     }
@@ -1532,12 +1540,12 @@
         }
         return false;
     }
-    // toLeaders: Lãnh đạo nhận (chọn nhiều, không bắt buộc; để trống = cả Nhóm lãnh đạo của đơn vị nhận)
+    // toLeaders: Lãnh đạo nhận (chọn nhiều, không bắt buộc; để trống = mọi người được phân quyền Phân công của đơn vị nhận)
     function assignToUnit(code, toUnitId, note, toLeaders) {
         const rec = getRecord(code);
         const me = getCurrentUserId();
         if (!canAssign(rec, me)) return { ok: false, message: 'Hồ sơ đã được xử lý bởi người khác hoặc bạn không có quyền phân công. Vui lòng tải lại danh sách.' };
-        const group = leadersOfUnit(toUnitId);
+        const group = phanCongUsersOfUnit(toUnitId);
         if (!childUnitsWithLeaders(rec.currentUnitId).includes(toUnitId) || (toLeaders || []).some(id => !group.includes(id))) return { ok: false, message: MSG_LXL_020, code: 'MSG-ERR-BTNN-LXL-020' };
         const leaders = (toLeaders || []).filter(id => group.includes(id));
         const prev = latestRoute(rec);
@@ -1547,7 +1555,7 @@
         rec.currentUnitId = toUnitId;
         rec.status = STATUS.DANG_PHAN_CONG;
         if (!rec.receivedBy) rec.receivedBy = userName(me);
-        addHistory(rec, 'Phân công', `Phân công ${unitName(toUnitId)} - ${leaders.length ? leaders.map(userName).join(', ') : 'Nhóm Lãnh đạo'}.${note ? ' Ý kiến chỉ đạo: ' + note : ''}`);
+        addHistory(rec, 'Phân công', `Phân công ${unitName(toUnitId)} - ${leaders.length ? leaders.map(userName).join(', ') : 'Người được phân quyền phân công của ' + unitName(toUnitId)}.${note ? ' Ý kiến chỉ đạo: ' + note : ''}`);
         upsertRecord(rec);
         return { ok: true, record: rec };
     }
@@ -1581,7 +1589,7 @@
         if (!canAssign(rec, me)) return { ok: false, message: 'Hồ sơ đã được xử lý bởi người khác hoặc bạn không có quyền phân công. Vui lòng tải lại danh sách.' };
         if (!chuTri) return { ok: false, message: 'Vui lòng chọn Cán bộ chủ trì.' };
         const ph = (phoiHop || []).filter(id => id && id !== chuTri);
-        const okUsers = usersOfUnit(rec.currentUnitId);
+        const okUsers = usersOfUnit(rec.currentUnitId).filter(id => !isNhomLanhDaoUser(id)); // [pq3] Cán bộ phối hợp không thuộc Nhóm Lãnh đạo
         if (!chuTriOfUnit(rec.currentUnitId).includes(chuTri) || ph.some(id => !okUsers.includes(id))) return { ok: false, message: MSG_LXL_021, code: 'MSG-ERR-BTNN-LXL-021' };
         const prev = latestRoute(rec);
         if (prev) prev.state = 'Đã xử lý';
@@ -1632,7 +1640,7 @@
         if (pi) return pi;
         if (rec.phddRoutes && rec.phddRoutes.length) return null;
         const r = latestRoute(rec);
-        if (!r || r.state !== 'Chưa xử lý' || !isLeaderOf(userId, r.fromUnitId, recFt(rec))) return null;
+        if (!r || r.state !== 'Chưa xử lý' || !thuHoiUsersOfUnit(r.fromUnitId).includes(userId)) return null;
         if (r.type === 'unit' && rec.status === STATUS.DANG_PHAN_CONG && rec.currentUnitId === r.toUnitId) return { kind: 'route', route: r };
         if (r.type === 'officer' && rec.status === STATUS.CHO_TIEP_NHAN) return { kind: 'route', route: r };
         return null;
@@ -2486,19 +2494,19 @@
     const STATUS_CU_NGUOI_PHDD = 'Cử người phục hồi danh dự';
     YCBT_STATUS.CU_NGUOI_PHDD = STATUS_CU_NGUOI_PHDD;
     const FLOW_KEY_PHDD = 'PHDD';
-    // [ro1] Cử người phục hồi danh dự theo Nhóm Lãnh đạo (Chức vụ), giống popup Phân công của Tiếp nhận hồ sơ:
+    // [pq1] Cử người phục hồi danh dự theo quyền và đơn vị (phanCongUsersOfUnit, thuHoiUsersOfUnit), giống popup Phân công của Tiếp nhận hồ sơ:
     // "Phân công" (đơn vị trực thuộc cấp dưới trực tiếp có Lãnh đạo + Lãnh đạo nhận) / "Chuyển chuyên viên phụ trách trực tiếp" (-> Đang phục hồi danh dự).
     // phddFlowNode giữ cho trang cũ: trả về nút giả lập theo cây đơn vị.
     function phddFlowNode(unitId) {
         if (!unitId) return null;
         const units = childUnitsWithLeaders(unitId);
-        return { leaders: leadersOfUnit(unitId), allowUnit: units.length > 0, units, allowOfficer: true, officers: chuTriOfUnit(unitId) };
+        return { leaders: phanCongUsersOfUnit(unitId), allowUnit: units.length > 0, units, allowOfficer: true, officers: chuTriOfUnit(unitId) };
     }
-    function phddLeaders(unitId) { return leadersOfUnit(unitId); }
+    function phddLeaders(unitId) { return phanCongUsersOfUnit(unitId); }
     function phddLatestRoute(rec) { const l = rec && rec.phddRoutes; return l && l.length ? l[l.length - 1] : null; }
     function phddAssignersOf(rec) {
         if (!rec || !rec.phddUnitId) return [];
-        const group = leadersOfUnit(rec.phddUnitId);
+        const group = phanCongUsersOfUnit(rec.phddUnitId);
         const r = phddLatestRoute(rec);
         const named = r && r.type === 'unit' && r.state === 'Chưa xử lý' && r.toUnitId === rec.phddUnitId && Array.isArray(r.toLeaders) ? r.toLeaders.filter(id => group.includes(id)) : [];
         return named.length ? named : group;
@@ -2506,10 +2514,10 @@
     function canAssignPhdd(rec, userId) {
         return !!rec && rec.module === 'YCBT' && rec.status === STATUS_CU_NGUOI_PHDD && !!rec.phddUnitId && phddAssignersOf(rec).includes(userId);
     }
-    // Thu hồi lượt phân công gần nhất của bước Cử người phục hồi danh dự khi bên nhận chưa xử lý (người thu hồi: Lãnh đạo đơn vị đã phân công)
+    // Thu hồi lượt phân công gần nhất của bước Cử người phục hồi danh dự khi bên nhận chưa xử lý (người thu hồi: người được phân quyền Thu hồi của đơn vị đã phân công)
     function phddRecallInfo(rec, userId) {
         const r = phddLatestRoute(rec);
-        if (!r || r.state !== 'Chưa xử lý' || !leadersOfUnit(r.fromUnitId).includes(userId)) return null;
+        if (!r || r.state !== 'Chưa xử lý' || !thuHoiUsersOfUnit(r.fromUnitId).includes(userId)) return null;
         if (r.type === 'unit' && rec.status === STATUS_CU_NGUOI_PHDD && rec.phddUnitId === r.toUnitId) return { kind: 'phdd', route: r };
         if (r.type === 'officer' && rec.status === YCBT_STATUS.DANG_PHDD && !phddStep1Updated(rec)) return { kind: 'phdd', route: r };
         return null;
@@ -2548,12 +2556,12 @@
         rec.phddRoutes = [];
         return rec;
     }
-    // toLeaders: Lãnh đạo nhận (chọn nhiều, không bắt buộc; để trống = cả Nhóm lãnh đạo của đơn vị nhận)
+    // toLeaders: Lãnh đạo nhận (chọn nhiều, không bắt buộc; để trống = mọi người được phân quyền Phân công của đơn vị nhận)
     function assignPhddToUnit(code, toUnitId, note, toLeaders) {
         const rec = getRecord(code);
         const me = getCurrentUserId();
         if (!canAssignPhdd(rec, me)) return { ok: false, message: 'Hồ sơ đã được xử lý bởi người khác hoặc bạn không có quyền phân công. Vui lòng tải lại danh sách.' };
-        const group = leadersOfUnit(toUnitId);
+        const group = phanCongUsersOfUnit(toUnitId);
         if (!childUnitsWithLeaders(rec.phddUnitId).includes(toUnitId) || (toLeaders || []).some(id => !group.includes(id))) return { ok: false, message: MSG_LXL_020, code: 'MSG-ERR-BTNN-LXL-020' };
         const leaders = (toLeaders || []).filter(id => group.includes(id));
         if (!Array.isArray(rec.phddRoutes)) rec.phddRoutes = [];
@@ -2561,7 +2569,7 @@
         if (prev) prev.state = 'Đã xử lý';
         rec.phddRoutes.push({ id: uid('P'), type: 'unit', fromUnitId: rec.phddUnitId, fromUserId: me, toUnitId, toLeaders: leaders, note: note || '', at: nowText(), state: 'Chưa xử lý' });
         rec.phddUnitId = toUnitId;
-        addHistory(rec, 'Phân công phục hồi danh dự', `Phân công ${unitName(toUnitId)} - ${leaders.length ? leaders.map(userName).join(', ') : 'Nhóm Lãnh đạo'}.${note ? ' Ý kiến chỉ đạo: ' + note : ''}`, null, { kind: STATUS_CU_NGUOI_PHDD });
+        addHistory(rec, 'Phân công phục hồi danh dự', `Phân công ${unitName(toUnitId)} - ${leaders.length ? leaders.map(userName).join(', ') : 'Người được phân quyền cử người phục hồi danh dự của ' + unitName(toUnitId)}.${note ? ' Ý kiến chỉ đạo: ' + note : ''}`, null, { kind: STATUS_CU_NGUOI_PHDD });
         upsertRecord(rec);
         return { ok: true, record: rec };
     }
@@ -2572,7 +2580,7 @@
         const u = getUser(chuTri);
         if (!u) return { ok: false, message: 'Vui lòng chọn Cán bộ chủ trì.' };
         const ph = (phoiHop || []).filter(id => id && id !== chuTri);
-        const okUsers = usersOfUnit(rec.phddUnitId);
+        const okUsers = usersOfUnit(rec.phddUnitId).filter(id => !isNhomLanhDaoUser(id)); // [pq3] Cán bộ phối hợp không thuộc Nhóm Lãnh đạo
         if (!chuTriOfUnit(rec.phddUnitId).includes(chuTri) || ph.some(id => !okUsers.includes(id))) return { ok: false, message: MSG_LXL_021, code: 'MSG-ERR-BTNN-LXL-021' };
         if (!Array.isArray(rec.phddRoutes)) rec.phddRoutes = [];
         const prev = rec.phddRoutes[rec.phddRoutes.length - 1];
@@ -3004,10 +3012,10 @@
         const s = STATUS_STYLE[status] || ['#f1f5f9', '#475569'];
         return `<span class="badge wf-badge" style="background:${s[0]}; color:${s[1]}; border:1px solid ${s[1]}33; padding:4px 10px; border-radius:999px; font-size:12px; font-weight:600; white-space:nowrap;">${esc(status)}</span>`;
     }
-    // [ro1] Quá trình phân công: "Phân công [Đơn vị] - [Lãnh đạo nhận…]" / "Phân công [Đơn vị] - Nhóm Lãnh đạo";
+    // [ro1] Quá trình phân công: "Phân công [Đơn vị] - [Lãnh đạo nhận…]" / "Phân công [Đơn vị] - Người được phân quyền phân công của [Đơn vị]" ([pq2] 01/12/2026);
     // "Chuyển chuyên viên phụ trách trực tiếp [Họ tên chủ trì]" kèm "Phối hợp: [Họ tên…]"
     function routeText(r) {
-        if (r.type === 'unit') return `Phân công ${unitName(r.toUnitId)} - ${Array.isArray(r.toLeaders) && r.toLeaders.length ? r.toLeaders.map(userName).join(', ') : 'Nhóm Lãnh đạo'}`;
+        if (r.type === 'unit') return `Phân công ${unitName(r.toUnitId)} - ${Array.isArray(r.toLeaders) && r.toLeaders.length ? r.toLeaders.map(userName).join(', ') : 'Người được phân quyền phân công của ' + unitName(r.toUnitId)}`;
         return `Chuyển chuyên viên phụ trách trực tiếp ${userName(r.chuTri)}${Array.isArray(r.phoiHop) && r.phoiHop.length ? '. Phối hợp: ' + r.phoiHop.map(userName).join(', ') : ''}`;
     }
     function routeStateText(r) {
@@ -4085,7 +4093,7 @@
         getUser, userName, userLabel, usersInUnitTree,
         getCurrentUserId, getCurrentUser, setCurrentUser,
         getFlowConfig, saveFlowConfig, resetFlowConfig, getNodeConfig, getLeaders, isLeaderOf, isKyNhayUnit, kyNhayBadgeHtml, isUnitConfigured, findRootUnitByName,
-        LEADER_BY_FLOW, laNhomLanhDao, nhomLanhDaoTheoQuyTac, isNhomLanhDaoUser, leadersOfUnit, getLeadersByFlow, usersOfUnit, chuTriOfUnit, parentUnitOf, unitChainUp, childUnitsWithLeaders, signLeaderCandidates,
+        LEADER_BY_FLOW, laNhomLanhDao, nhomLanhDaoTheoQuyTac, isNhomLanhDaoUser, leadersOfUnit, phanCongUsersOfUnit, thuHoiUsersOfUnit, getLeadersByFlow, usersOfUnit, chuTriOfUnit, parentUnitOf, unitChainUp, childUnitsWithLeaders, signLeaderCandidates,
         assignersOf, pendingUnitRoute, normalizeLevels, validateLevels, phddAssignersOf, phddRecallInfo, isPhoiHop, isPhoiHopOnly, MSG_LXL_020, MSG_LXL_021,
         getRequestTypeCatalog, getRequestTypesForUser, getKtlReasons, xdAuthorityType, ensureClaimRecord,
         NYC_TYPES, DEFAULT_NYC_ROLES, getNycRoles, nycRoleCode, nycRoleName, nycTypeConstraint, nycTypeOf, nycRolesForType, isNbthOrgRole, joinAddress, stripAdminCode, getCountries, isValidEmail,

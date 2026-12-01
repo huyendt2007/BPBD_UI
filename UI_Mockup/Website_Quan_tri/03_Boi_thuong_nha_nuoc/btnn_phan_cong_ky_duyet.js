@@ -342,7 +342,7 @@
                 </div>
                 <div id="pcAUnitBlock">
                     <div class="pc-group"><span class="pc-lbl">Đơn vị nhận<span class="pc-req">*</span></span><div id="pcAUnit"></div><div class="pc-err" id="pcAUnitErr">Đây là trường bắt buộc</div></div>
-                    <div class="pc-group"><span class="pc-lbl">Lãnh đạo nhận</span><div id="pcALeaders"></div><div class="pc-hint">Để trống: giao cả Nhóm Lãnh đạo của đơn vị nhận.</div></div>
+                    <div class="pc-group"><span class="pc-lbl">Lãnh đạo nhận</span><div id="pcALeaders"></div><div class="pc-hint">Để trống: giao mọi người được phân quyền phân công của đơn vị nhận.</div></div>
                 </div>
                 <div id="pcAOffBlock">
                     <div class="pc-group"><span class="pc-lbl">Cán bộ chủ trì<span class="pc-req">*</span></span><div id="pcAOfficer"></div><div class="pc-err" id="pcAOffErr">Đây là trường bắt buộc</div></div>
@@ -362,7 +362,8 @@
         });
         A.leaders = combo(document.getElementById('pcALeaders'), {
             multi: true, placeholder: 'Chọn Lãnh đạo nhận (không bắt buộc)...',
-            options: () => { const u = A.unit.get(); return u ? leadersOfUnit(u).map(id => ({ value: id, label: label2(id) })) : []; }
+            // [pq1] Lãnh đạo nhận: tài khoản được phân quyền Phân công của đơn vị nhận (05 mục pq-phan-cong-thu-hoi), không dùng danh sách người ký
+            options: () => { const u = A.unit.get(); return u ? (WF.phanCongUsersOfUnit || leadersOfUnit)(u).map(id => ({ value: id, label: label2(id) })) : []; }
         });
         A.officer = combo(document.getElementById('pcAOfficer'), {
             placeholder: 'Chọn cán bộ chủ trì...', emptyText: 'Không tìm thấy cán bộ phù hợp',
@@ -373,7 +374,8 @@
         });
         A.phoiHop = combo(document.getElementById('pcAPhoiHop'), {
             multi: true, placeholder: 'Chọn cán bộ phối hợp (không bắt buộc)...',
-            options: () => { const u = curUnit(); const ct = A.officer.get(); return u ? usersOfUnit(u).filter(id => id !== ct).map(id => ({ value: id, label: label2(id) })) : []; }
+            // [pq3] Cán bộ phối hợp: tài khoản Đang hoạt động của đơn vị, không thuộc Nhóm Lãnh đạo, khác cán bộ chủ trì (BA chốt 01/12/2026)
+            options: () => { const u = curUnit(); const ct = A.officer.get(); return u ? usersOfUnit(u).filter(id => id !== ct && !isLeaderUser(id)).map(id => ({ value: id, label: label2(id) })) : []; }
         });
         document.querySelectorAll('input[name="pcAMode"]').forEach(r => r.addEventListener('change', () => setMode(r.value)));
         document.getElementById('pcASubmit').addEventListener('click', submitAssign);
@@ -399,12 +401,12 @@
         document.getElementById('pcATitle').textContent = A.opts.title || 'Phân công xử lý hồ sơ';
         document.getElementById('pcACode').textContent = rec.maVuViec || code;
         document.getElementById('pcACtx').textContent = `Đơn vị đang phân công: ${WF.unitName(unitNow)}`;
-        // Đơn vị không có đơn vị con (hoặc không có đơn vị con có Lãnh đạo): hình thức Phân công hiển thị mờ
+        // Đơn vị không có đơn vị con (hoặc không có đơn vị con có người được phân quyền phân công): hình thức Phân công hiển thị mờ
         const canUnit = childUnitsWithLeaders(unitNow).length > 0;
         const unitL = document.getElementById('pcAModeUnitL');
         unitL.classList.toggle('off', !canUnit);
         unitL.querySelector('input').disabled = !canUnit;
-        document.getElementById('pcAModeUnitHint').textContent = canUnit ? 'Giao đơn vị trực thuộc cấp dưới trực tiếp' : (hasChildUnits(unitNow) ? 'Đơn vị trực thuộc chưa có Lãnh đạo' : 'Đơn vị không có đơn vị trực thuộc');
+        document.getElementById('pcAModeUnitHint').textContent = canUnit ? 'Giao đơn vị trực thuộc cấp dưới trực tiếp' : (hasChildUnits(unitNow) ? 'Đơn vị trực thuộc chưa có người được phân quyền phân công' : 'Đơn vị không có đơn vị trực thuộc');
         A.unit.set('', true); A.unit.refresh(); A.unit.setInvalid(false);
         A.leaders.set([], true); A.leaders.setDisabled(true);
         A.officer.set('', true); A.officer.refresh(); A.officer.setInvalid(false);

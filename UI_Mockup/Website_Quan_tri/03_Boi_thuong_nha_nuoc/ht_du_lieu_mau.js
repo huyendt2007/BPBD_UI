@@ -329,6 +329,19 @@
             'Cấp giấy chứng nhận quyền sử dụng đất cho người không có quyền, gây thiệt hại cho chủ sử dụng hợp pháp.', [['Bạch Văn Hiếu', 'UBND phường Cầu Giấy', 'Chuyên viên phòng Tài nguyên và Môi trường']])
     ];
     // Họ và tên người yêu cầu theo Mã hồ sơ GQBT (định danh vụ việc "Mã vụ việc - Họ và tên" trên Danh sách / Chi tiết)
+    // 01/12 (BA chốt): hồ sơ tồn Giải quyết YCBT «Hoàn thành» do người dùng tự nhập (màn Nhập hồ sơ tồn, lưu claimsList) cũng là nguồn lập hồ sơ hoàn trả,
+    // gồm cả hồ sơ tồn nhập «Chờ chi trả» rồi hoàn tất chi trả trên hệ thống. Số tiền, ngày hoàn tất chi lấy từ khối Chi trả của hồ sơ tồn.
+    try {
+        const daCo = new Set(window.HT_SOURCE_CLAIMS.map(x => x.claimCode));
+        (JSON.parse(localStorage.getItem('claimsList') || '[]') || []).filter(c => c && c.ton && c.status === 'Hoàn thành' && c.code && !daCo.has(c.code)).forEach(c => {
+            const sl = c.tonSoLieu || {};
+            window.HT_SOURCE_CLAIMS.push({
+                claimCode: c.code, maVuViec: c.maVuViec || '', claimant: c.nyc || '', agency: c.agency || '', claimAmt: sl.daChi || c.totalNum || 0, paidDate: sl.ngayHoanTat || '',
+                gqbtQdNo: '', gqbtQdDate: '', claimField: c.fieldGroup || '', claimAct: c.hanhVi || '', claimSummary: c.hanhVi || '',
+                officers: c.officerName ? [{ name: c.officerName, agency: c.officerAgency || c.agency || '', role: c.officerPosition || '' }] : [], ton: true
+            });
+        });
+    } catch (e) { /* bỏ qua */ }
     try { if (typeof CLAIMANT_BY_CODE !== 'undefined') window.HT_SOURCE_CLAIMS.forEach(s => { if (!CLAIMANT_BY_CODE[s.claimCode]) CLAIMANT_BY_CODE[s.claimCode] = s.claimant; }); } catch (e) { /* bỏ qua */ }
     // Người yêu cầu của vụ việc nguồn (hồ sơ Giải quyết YCBT Hoàn thành - quan_ly_boi_thuong_seedht.js)
     const HT_CLAIMANTS = { 'BT-2026-801': 'Nguyễn Hữu Lâm', 'BT-2026-802': 'Đặng Thị Hoa', 'BT-2026-803': 'Trịnh Quốc Bảo', 'BT-2026-804': 'Công ty TNHH Xây dựng Phú Thịnh', 'BT-2026-805': 'Lò Văn Tâm', 'BT-2026-806': 'Hà Thị Liên', 'BT-2026-808': 'Vũ Ngọc Ánh', 'BT-2026-809': 'Phí Văn Đức', 'BT-2026-810': 'Tống Thị Hằng', 'BT-2026-811': 'Lưu Đình Nam', 'BT-2026-812': 'Mai Thị Thu', 'BT-2026-813': 'Cù Văn Hải', 'BT-2026-814': 'Đoàn Thị Vân', 'BT-2026-815': 'Lương Đức Mạnh', 'BT-2026-816': 'Nghiêm Thị Hà', 'BT-2026-817': 'Kiều Thị Thơ', 'BT-2026-818': 'Thái Văn Lộc', 'BT-2026-819': 'Ninh Văn Hiển', 'BT-2026-820': 'Âu Thị Phượng', 'BT-2026-821': 'Hứa Văn Kiên', 'BT-2026-822': 'Bế Văn Thuận', 'BT-2026-823': 'La Văn Sinh', 'BT-2026-824': 'Mông Thị Hiền', 'BT-2026-825': 'Quản Văn Tư', 'BT-2026-826': 'Công ty Cổ phần Thương mại An Phú', 'BT-2026-827': 'Viên Văn Trí', 'BT-2026-828': 'Đào Văn Chính', 'BT-2026-832': 'Công ty TNHH Dịch vụ Hưng Phát', 'BT-2026-833': 'Hoàng Văn Thái', 'BT-2026-834': 'Kha Thị Duyên', 'BT-2026-835': 'Lạc Văn Toàn', 'BT-2026-836': 'Mạch Thị Nga', 'BT-2026-837': 'Nguyễn Thị Thoa', 'BT-2026-838': 'Phương Văn Khôi', 'BT-2026-839': 'Hộ kinh doanh Quang Minh', 'BT-2026-840': 'Công ty Cổ phần Kho vận Bắc Hà', 'BT-2026-841': 'Đinh Văn Lực', 'BT-2026-842': 'Trương Thị Mai', 'BT-2026-843': 'Lý Văn Hậu', 'BT-2026-844': 'Công ty TNHH Xây dựng Thành Công', 'BT-2026-845': 'Bùi Thị Ngọc Diệp', 'BT-2026-846': 'Hộ kinh doanh Thạch Phát' };

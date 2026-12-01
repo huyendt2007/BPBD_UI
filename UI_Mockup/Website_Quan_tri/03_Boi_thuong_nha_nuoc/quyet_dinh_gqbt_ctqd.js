@@ -181,6 +181,7 @@ function ctqdAmendHtml(d) {
             + ctqdF('Ngày quyết định', esc(inf.date))
             + ctqdF('Hình thức ký', esc(inf.sign))
             + ctqdF(off ? 'Người ban hành' : 'Lãnh đạo ký duyệt', esc(W.userLabel(off ? a.issuedBy : a.approvedBy) || ''))
+            + (off && a.signer ? ctqdF('Người ký', esc(W.userLabel(a.signer) || '')) : '') // 01/12: Ký ngoài: Người ký nhập tại popup Sửa chữa, bổ sung (MH05b)
             + ctqdF('Cơ quan ban hành', esc(ctqdIssuer(a, d)))
             + (a.effectiveDate ? ctqdF('Hiệu lực của Quyết định', esc(a.effectiveDate)) : '')
             + (a.content ? ctqdF('Nội dung sửa chữa, bổ sung', esc(a.content), true) : '')

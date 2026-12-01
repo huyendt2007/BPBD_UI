@@ -886,11 +886,11 @@
         <span id="toastMessage"></span>
     </div>
 
-    <script src="btnn_luong_xu_ly.js?v=20261120xhst6"></script>
+    <script src="btnn_luong_xu_ly.js?v=20261201pq3"></script>
     <script src="btnn_badge_cho_xu_ly.js?v=20261106kn1"></script>
     <script src="btnn_pham_vi_don_vi.js?v=20261030dvth2"></script>
-    <script src="btnn_phan_cong_ky_duyet.js?v=20261113vt4"></script>
-    <script src="btnn_hoi_dap.js?v=20261117pc21"></script>
+    <script src="btnn_phan_cong_ky_duyet.js?v=20261201pq3"></script>
+    <script src="btnn_hoi_dap.js?v=20261201pq3"></script>
     <script src="btnn_tai_lieu_kem_theo.js?v=20261109tl1"></script>
     <script>
         // Hỏi đáp nghiệp vụ (góp ý khách hàng 02/11/2026)
@@ -1334,11 +1334,11 @@
             // [pc19] Chờ Lãnh đạo Phòng phân công: chỉ giao trong phạm vi phòng (đơn vị trực thuộc / chuyên viên của phòng)
             const laPhong = st0 === HDM.ST.WAIT_PHONG, tenPhong = unitName(q0.handlerUnit);
             const canUnit = HDM.donViNhanHopLe(q0).length > 0;
-            const unitHint = laPhong
-                ? (canUnit ? 'Giao đơn vị trực thuộc ' + tenPhong : 'Không có đơn vị trực thuộc có người được phân quyền Phân công')
-                : (canUnit ? 'Giao phòng thuộc Bộ Tư pháp' : 'Không có phòng có người được phân quyền Phân công');
-            const offHint = laPhong ? 'Giao 01 chuyên viên của ' + tenPhong + ' trả lời' : 'Giao 01 chuyên viên thuộc các phòng của Bộ Tư pháp trả lời';
-            const body = `<div class="form-group" style="margin-bottom: 16px;"><label class="form-label">Hình thức ${req}</label>
+            // 01/12 (BA yêu cầu): dòng mô tả theo kiểu Tiếp nhận hồ sơ, không ghi cứng «phòng thuộc Bộ Tư pháp»; thêm dòng «Đơn vị đang phân công»
+            const unitHint = canUnit ? 'Giao đơn vị trực thuộc cấp dưới trực tiếp' : 'Không có đơn vị trực thuộc có người được phân quyền Phân công';
+            const offHint = 'Giao 01 chuyên viên của đơn vị đang phân công trả lời';
+            const body = `<div style="font-size: 12.5px; color: #475569; margin-bottom: 12px;">Đơn vị đang phân công: <b>${tenPhong}</b></div>
+                <div class="form-group" style="margin-bottom: 16px;"><label class="form-label">Hình thức ${req}</label>
                    <div class="pc-mode">
                      <label id="actModeUnitL" class="${canUnit ? '' : 'off'}"><input type="radio" name="actMode" value="unit" ${canUnit ? '' : 'disabled'}><span><b>Phân công</b><small>${unitHint}</small></span></label>
                      <label id="actModeOffL"><input type="radio" name="actMode" value="officer"><span><b>Chuyển chuyên viên phụ trách trực tiếp</b><small>${offHint}</small></span></label>

@@ -93,7 +93,7 @@
         var m = document.createElement('div'); m.id = 'httModal';
         m.innerHTML = '<div class="htt-m"><div class="htt-h"><h3><i class="fa-solid fa-box-archive"></i> <span id="httTitle">Nhập hồ sơ hoàn trả tồn</span></h3><span class="htt-x" onclick="HTT.close()">×</span></div>'
             + '<div class="htt-b"><div class="htt-alert"><i class="fa-solid fa-circle-info" style="margin-top:3px"></i><div>Ghi nhận kết quả cuối của hồ sơ xem xét trách nhiệm hoàn trả đã làm ngoài hệ thống. Không lập Hội đồng, không trình ký; sau khi lưu không ghi nhận nộp tiền tiếp trên hệ thống.</div></div>'
-            + '<div class="htt-g2"><div><label class="form-label">Vụ việc bồi thường gốc' + R + '</label><div class="htt-note">Vụ việc đã hoàn tất chi trả tiền bồi thường (kể cả hồ sơ tồn «Hoàn thành»), chưa có hồ sơ hoàn trả.</div><div class="htt-cb"><input type="text" class="form-control" id="httClaimTxt" placeholder="-- Chọn hoặc gõ để tìm vụ việc --" autocomplete="off" spellcheck="false" oninput="HTT.timDs()" onfocus="HTT.moDs()" onkeydown="HTT.phim(event)"><i class="fa-solid fa-chevron-down htt-cb-i"></i><input type="hidden" id="httClaim"><div class="htt-dd" id="httClaimDd"></div></div><div class="htt-err" id="httClaimErr">Đây là trường bắt buộc</div></div>'
+            + '<div class="htt-g2"><div><label class="form-label">Vụ việc bồi thường gốc' + R + '</label><div class="htt-note">Hồ sơ tồn Giải quyết yêu cầu bồi thường đã «Hoàn thành» hoặc vụ việc tại Tòa án đã hoàn tất chi trả tiền bồi thường, chưa có hồ sơ hoàn trả.</div><div class="htt-cb"><input type="text" class="form-control" id="httClaimTxt" placeholder="-- Chọn hoặc gõ để tìm vụ việc --" autocomplete="off" spellcheck="false" oninput="HTT.timDs()" onfocus="HTT.moDs()" onkeydown="HTT.phim(event)"><i class="fa-solid fa-chevron-down htt-cb-i"></i><input type="hidden" id="httClaim"><div class="htt-dd" id="httClaimDd"></div></div><div class="htt-err" id="httClaimErr">Đây là trường bắt buộc</div></div>'
             + '<div><label class="form-label">Kết quả xem xét trách nhiệm hoàn trả' + R + '</label><select class="form-control" id="httSt" onchange="HTT.renderForm()">' + Object.keys(KQ).map(function (k) { return '<option value="' + k + '">' + KQ[k] + '</option>'; }).join('') + '</select></div></div>'
             + '<div id="httQd"></div><div id="httCb"></div><div id="httTl" style="margin-top:14px"></div></div>'
             + '<div class="htt-f"><button class="btn btn-secondary" onclick="HTT.close()">Đóng</button><button class="btn btn-primary htt-edit" onclick="HTT.save()"><i class="fa-solid fa-floppy-disk"></i> Lưu hồ sơ hoàn trả tồn</button></div></div>';
@@ -124,7 +124,7 @@
         el('httTl').innerHTML = v === 'HT' ? tlBang(['Chứng từ nộp tiền hoàn trả']) : '';
     };
     M.themCb = function () { var tb = el('httCbT').querySelector('tbody'); tb.insertAdjacentHTML('beforeend', M._row({ name: '' }, tb.rows.length)); };
-    // [httcb] Danh sách Vụ việc chọn được: cùng điều kiện, cùng nguồn với popup MH02 của Lập hồ sơ hoàn trả mới (SRS mục c.2):
+    // [httcb] Danh sách Vụ việc chọn được (SRS mục c.2, BA chốt 01/12/2026): hồ sơ tồn GQ YCBT «Hoàn thành» và dòng vụ việc tại Tòa án đã hoàn tất chi trả; trước đây cùng nguồn MH02:
     // hồ sơ GQBT đã hoàn tất chi trả (kể cả hồ sơ tồn «Hoàn thành») và dòng vụ việc tại Tòa án; loại vụ việc đã có hồ sơ hoàn trả,
     // kiểm theo hồ sơ GQBT hoặc theo dòng vụ việc tại Tòa án, không theo Mã vụ việc. Sắp theo Ngày hoàn tất chi tăng dần.
     var DS = [];
@@ -135,9 +135,10 @@
         var out = [], TA = window.HT_TOA_AN;
         try {
             var inScope = function (x) { return typeof htSourceInScope !== 'function' || htSourceInScope(x); };
-            var codes = (typeof PAID_CLAIM_CODES !== 'undefined' ? PAID_CLAIM_CODES : []).concat((window.HT_SOURCE_CLAIMS || []).filter(inScope).map(function (x) { return x.claimCode; }));
+            // 01/12 (BA chốt): chỉ hồ sơ tồn Giải quyết YCBT «Hoàn thành» (không gồm hồ sơ xử lý trên hệ thống - lập bằng «Lập hồ sơ hoàn trả mới»)
+            var codes = (window.HT_SOURCE_CLAIMS || []).filter(function (x) { return x.ton && inScope(x); }).map(function (x) { return x.claimCode; });
             codes.filter(function (c, i, a) { return a.indexOf(c) === i && !existingRefundCodeOf(vuViecOfClaim(c), c); }).forEach(function (c) {
-                var seed = getClaimSeedData(c), ma = vuViecOfClaim(c), ten = (typeof CLAIMANT_BY_CODE !== 'undefined' && CLAIMANT_BY_CODE[c]) || seed.claimant || '';
+                var seed = getClaimSeedData(c), ma = vuViecOfClaim(c) || seed.maVuViec || c, ten = (typeof CLAIMANT_BY_CODE !== 'undefined' && CLAIMANT_BY_CODE[c]) || seed.claimant || '';
                 out.push({ key: 'CQ:' + c, ma: ma, canCu: 'Hồ sơ GQBT ' + c, ten: ten, ngay: seed.paidDate, label: nhan(ma, 'Hồ sơ GQBT ' + c, ten) });
             });
             if (TA) (TA.LINES || []).filter(function (l) { return TA.thuocDien(l) && inScope({ agency: l.court.agency }) && !existingCourtRefundCodeOf(l.court.id); }).forEach(function (l) {

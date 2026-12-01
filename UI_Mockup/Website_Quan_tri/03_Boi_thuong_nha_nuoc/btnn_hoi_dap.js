@@ -84,7 +84,7 @@
         return (W() ? W().USERS : []).filter(u => dangHoatDong(u) && unitIds.includes(u.unitId) && coQuyen(perm, u));
     }
     // [pc20] Theo Ma trận phân quyền (05 mục pq-phan-cong-thu-hoi, main 17/11/2026): Phân công theo quyền và đơn vị, không dùng Nhóm Lãnh đạo.
-    // laLanhDao chỉ còn dùng để giả lập vai trò mẫu (vaiTroMau), không dùng trong luồng xử lý.
+    // laLanhDao dùng để giả lập vai trò mẫu (vaiTroMau) và để loại tài khoản thuộc Nhóm Lãnh đạo khỏi Chuyên viên xử lý ([pq3] BA chốt 01/12/2026).
     const laLanhDao = u => !!u && !!W() && !!W().isNhomLanhDaoUser && W().isNhomLanhDaoUser(u.id);
     // Người được phân công tại đơn vị: tài khoản Đang hoạt động thuộc đơn vị, được phân quyền Phân công trả lời
     function lanhDaoPhanCong(unitId) { return nguoiCoQuyen(Q.PHAN_CONG, [unitId]); }
@@ -294,7 +294,7 @@
     // [pc18] Người dùng yêu cầu 17/11/2026: danh sách lấy theo các phòng thuộc Bộ Tư pháp (toàn cây đơn vị của Bộ), không chỉ đơn vị trực thuộc của đơn vị đang xử lý.
     // - Phân công: Đơn vị nhận = các phòng thuộc Bộ Tư pháp (trừ đơn vị đang xử lý) có ít nhất 01 tài khoản Đang hoạt động được phân quyền Phân công trả lời [pc20].
     //   Lãnh đạo nhận (không bắt buộc, chọn nhiều) = các tài khoản đó của Đơn vị nhận.
-    // - Chuyển chuyên viên phụ trách trực tiếp: Chuyên viên xử lý = tài khoản thuộc các phòng của Bộ Tư pháp, được phân quyền Trả lời câu hỏi.
+    // - Chuyển chuyên viên phụ trách trực tiếp: Chuyên viên xử lý = tài khoản thuộc các phòng của Bộ Tư pháp, được phân quyền Trả lời câu hỏi, không thuộc Nhóm Lãnh đạo.
     // Áp dụng cho bước Chờ Lãnh đạo Cục phân công; bước Chờ Lãnh đạo Phòng phân công xem [pc19].
     const LOAI_PHONG = ['Phòng / Ban', 'Văn phòng'];
     const DANG_PHAN_CONG = q => q.status === ST.WAIT_CUC || q.status === ST.WAIT_PHONG;
@@ -325,7 +325,7 @@
     function chuyenVienXuLy(q) {
         if (!DANG_PHAN_CONG(q)) return [];
         const pham = q.status === ST.WAIT_PHONG ? phamViPhong(q.handlerUnit) : phongThuocBo();
-        return nguoiCoQuyen(Q.TRA_LOI, pham);
+        return nguoiCoQuyen(Q.TRA_LOI, pham).filter(u => !laLanhDao(u)); // [pq3]
     }
     // Thanh Tiến trình xử lý: câu hỏi có qua bước Lãnh đạo Phòng (Bộ) phân công không (Lãnh đạo Cục chọn Chuyển chuyên viên thì không qua)
     function quaPhanCongPhong(q) {

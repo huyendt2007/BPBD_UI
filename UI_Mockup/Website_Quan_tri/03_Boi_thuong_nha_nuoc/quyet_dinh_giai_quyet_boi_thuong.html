@@ -2011,6 +2011,12 @@
                     <div id="scbOffSec" style="display:none;">
                         <!-- [dvbh2] Đơn vị ban hành (Ký ngoài): giống Ký ngoài của Quyết định giải quyết bồi thường; lưu làm Cơ quan ban hành -->
                         <div class="gqx-grid2" style="margin-bottom:14px;">
+                            <!-- 01/12 (BA yêu cầu): Người ký (Ký ngoài) giống popup Hủy Quyết định / MH02b: Nhóm Lãnh đạo của đơn vị trình và cấp trên -->
+                            <div class="gqx-field">
+                                <label class="form-label" for="scbOffLeader">Người ký<span class="gqx-req">*</span></label>
+                                <select class="form-control" id="scbOffLeader" onchange="scbErr('scbOffLeader', false)"></select>
+                                <div class="gqx-err" id="scbOffLeaderErr">Đây là trường bắt buộc</div>
+                            </div>
                             <div class="gqx-field">
                                 <label class="form-label" for="scbOffUnitInput">Đơn vị ban hành<span class="gqx-req">*</span></label>
                                 <div class="qs-dvbh" id="scbOffUnitBox">
@@ -2311,8 +2317,8 @@
         </div>
     </div>
 
-    <script src="btnn_luong_xu_ly.js?v=20261120xhst6"></script>
-    <script src="btnn_phan_cong_ky_duyet.js?v=20261113vt5"></script>
+    <script src="btnn_luong_xu_ly.js?v=20261201pq3"></script>
+    <script src="btnn_phan_cong_ky_duyet.js?v=20261201pq3"></script>
     <script src="btnn_dvc_sync.js?v=20261120dvc20"></script>
     <!-- [th2c] Danh mục Loại thiệt hại 2 cấp (DM_27) + bảng 2 cấp dùng chung -->
     <script src="btnn_thiet_hai.js?v=20261119xoa1"></script>
@@ -4834,6 +4840,8 @@
             document.querySelectorAll('#scbModal .gqx-err, #scbModal .scb-err').forEach(e => { e.style.display = 'none'; });
             $('scbMethodOn').checked = true;
             scbRenderOff();
+            const scbOffLeaders = [...new Set(levels.reduce((acc, lv) => acc.concat(lv.leaders), []))];
+            $('scbOffLeader').innerHTML = '<option value="">-- Chọn Lãnh đạo --</option>' + scbOffLeaders.map(uid => `<option value="${esc(uid)}">${esc(W.userLabel(uid))}</option>`).join('');
             dvbhInit('scb');
             scbSetDocSrc('gen');
             tlktQdRestore(scb, 'scb', prev, sd, false);
@@ -5027,19 +5035,21 @@
         }
         // Ký ngoài: bắt buộc Đơn vị ban hành, tệp PDF đã ký & đóng dấu; ban hành trực tiếp, không trình Lãnh đạo
         function scbIssueOffline(confirmed) {
+            const signerBad = !$('scbOffLeader').value;
+            scbErr('scbOffLeader', signerBad);
             const unitBad = dvbhCheck('scb');
             if (!scb.offFile) { $('scbOffErr').style.display = 'block'; const dz = $('scbOffBox').querySelector('.qdx-drop'); if (dz) dz.classList.add('is-error'); }
-            if (unitBad || !scb.offFile) { if (unitBad) $('scbOffUnitInput').focus(); return; }
+            if (signerBad || unitBad || !scb.offFile) { if (signerBad) $('scbOffLeader').focus(); else if (unitBad) $('scbOffUnitInput').focus(); return; }
             // Popup xác nhận trước khi ban hành
             if (confirmed !== true) { qdxConfirmIssue('Quyết định sửa chữa, bổ sung Quyết định giải quyết bồi thường', 'Quyết định giải quyết bồi thường chuyển "Đã ban hành", chờ cập nhật hiệu lực', () => scbIssueOffline(true)); return; }
             const d = getDec(scb.id); if (!d) return;
             const name = scb.offFile.name;
             if (scb.resubmit && W.getRecord(d.claimCode)) W.ensureClaimRecord({ code: d.claimCode, status: ST.DA_BH });
-            (d.amendments = d.amendments || []).push({ kind: KIND_SC, content: '', signMethod: 'Ký ngoài', issuingUnitId: $('scbOffUnit').value, draftDoc: { source: 'uploaded', uploadedName: name }, approvedBy: '', issuedBy: W.getCurrentUserId(), at: W.nowText(), attachments: typeof tlktGet === 'function' ? tlktGet('scb') : [] });
+            (d.amendments = d.amendments || []).push({ kind: KIND_SC, content: '', signMethod: 'Ký ngoài', signer: $('scbOffLeader').value, issuingUnitId: $('scbOffUnit').value, draftDoc: { source: 'uploaded', uploadedName: name }, approvedBy: '', issuedBy: W.getCurrentUserId(), at: W.nowText(), attachments: typeof tlktGet === 'function' ? tlktGet('scb') : [] });
             // [schl] Quyết định sửa chữa, bổ sung ban hành: Quyết định chuyển Đã ban hành, chờ Cập nhật hiệu lực (kinh phí tính khi Có hiệu lực)
             d.scPending = { n: d.amendments.length, at: W.nowText(), prevHieuLuc: d.hieuLuc || '' }; d.hieuLuc = '';
             d.status = ST.DA_BH; d.request = null; d.returned = null; d.wfKind = ''; d.lastKind = KIND_SC; d.updatedAt = new Date().toISOString();
-            addDecHistory(d, 'Ban hành Quyết định sửa chữa, bổ sung (Ký ngoài)', `Đơn vị ban hành: ${W.unitName($('scbOffUnit').value)}. Tệp đã ký: ${name}. Quyết định chuyển [Đã ban hành], chờ cập nhật hiệu lực.`);
+            addDecHistory(d, 'Ban hành Quyết định sửa chữa, bổ sung (Ký ngoài)', `Người ký: ${W.userName($('scbOffLeader').value)}. Đơn vị ban hành: ${W.unitName($('scbOffUnit').value)}. Tệp đã ký: ${name}. Quyết định chuyển [Đã ban hành], chờ cập nhật hiệu lực.`);
             saveDecisions();
             closeScbModal();
             showToast('Đã ban hành Quyết định sửa chữa, bổ sung Quyết định giải quyết bồi thường (Ký ngoài).', 'success');
@@ -5533,7 +5543,7 @@
         });
         window.addEventListener('storage', e => { if (e.key === W.KEYS.RECORDS || e.key === KEY_DEC) { decisions = loadDecisions(); if ($('contentListDecisions').style.display !== 'none') showList(); } });
     </script>
-    <script src="quyet_dinh_gqbt_ctqd.js?v=20261119hkn2"></script>
+    <script src="quyet_dinh_gqbt_ctqd.js?v=20261201nk1"></script>
     <!-- [hlqd] Cập nhật hiệu lực QĐ: Đã ban hành -> Có hiệu lực (tạo bản ghi Chi trả tiền bồi thường) / Không có hiệu lực -->
     <script src="quyet_dinh_gqbt_hlqd.js?v=20261109ld1"></script>
     <!-- [scbf] Sửa chữa, bổ sung QĐ theo Form (điền sẵn nội dung QĐ, tự sinh Nội dung sửa chữa, bổ sung); liên thông kinh phí khi QĐ sửa chữa, bổ sung ban hành (Hủy QĐ không liên thông Kinh phí) -->
