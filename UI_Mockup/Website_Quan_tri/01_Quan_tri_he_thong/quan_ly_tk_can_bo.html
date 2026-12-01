@@ -1376,6 +1376,9 @@
         initUnitPicker();
         // Người dùng giả lập: đổi người dùng thì phạm vi đơn vị thay đổi theo
         BTNN_WF.mountUserSwitcher();
+        // 01/12/2026: Trang chủ (thẻ Quản trị hệ thống) mở màn hình với bộ lọc Trạng thái có sẵn (?trangThai=0: Bị khóa)
+        const qTrangThai = new URLSearchParams(location.search).get('trangThai');
+        if (qTrangThai !== null && document.querySelector('#filterStatus option[value="' + qTrangThai + '"]')) document.getElementById('filterStatus').value = qTrangThai;
         searchData();
     };
 

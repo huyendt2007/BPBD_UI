@@ -52,7 +52,13 @@ var HST_VERSION = '20261119hst1';
         { v: 'CN', done: 0 }, { v: 'TB', done: 0 }, { v: 'PH', done: 1 }, { v: 'TC', done: 2 },
         { v: 'HO', done: 2, yk: 2 }, { v: 'TU', done: 2, yk: 3 }, { v: 'HT', done: 3 }
     ];
-    var YK = ['Đồng ý thực hiện phục hồi danh dự (Khoản 2 Điều 57)', 'Không đồng ý, đề xuất điều chỉnh (Khoản 3 Điều 57)', 'Đề nghị chưa thực hiện (Khoản 4 Điều 57)', 'Từ chối quyền được phục hồi danh dự (Khoản 5 Điều 57)'];
+    // 01/12 (BA): thêm «Ý kiến khác» như luồng Phục hồi danh dự thường (ô «Nội dung ý kiến của người bị thiệt hại» bắt buộc, chuyển bước Tổ chức thực hiện)
+    var YK = ['Đồng ý thực hiện phục hồi danh dự (Khoản 2 Điều 57)', 'Không đồng ý, đề xuất điều chỉnh (Khoản 3 Điều 57)', 'Đề nghị chưa thực hiện (Khoản 4 Điều 57)', 'Từ chối quyền được phục hồi danh dự (Khoản 5 Điều 57)', 'Ý kiến khác'];
+    var YK_KHAC = 4;
+    // Giá trị ý kiến lưu vào hồ sơ như luồng thường (tab Phục hồi danh dự của màn Xem chi tiết đọc theo giá trị này)
+    var YK_GT = ['Đồng ý thực hiện', 'Không đồng ý', 'Đề nghị tạm hoãn', 'Từ chối', 'Ý kiến khác'];
+    // Bước phục hồi danh dự đã nhập -> bước của tiến trình phục hồi danh dự trên màn Xem chi tiết
+    var PH_DET = { TB: 'Đang thực hiện', PH: 'Chờ phản hồi', TC: 'Chờ thực thi', HO: 'Hoãn phục hồi danh dự', TU: 'Từ chối phục hồi danh dự', HT: 'Hoàn thành' };
     var TT_TL = ['Người yêu cầu bồi thường từ chối thương lượng', 'Người yêu cầu bồi thường hai lần từ chối nhận giấy mời tham gia thương lượng', 'Người yêu cầu bồi thường hai lần không đến địa điểm thương lượng khi đã nhận giấy mời mà không có lý do chính đáng', 'Đồng ý thương lượng'];
     var TL_TEN = ['Văn bản từ chối thương lượng của người yêu cầu bồi thường', 'Biên bản giao giấy mời có xác nhận của bưu tá/chính quyền địa phương', 'Biên bản xác nhận vắng mặt 02 lần'];
     // Trạng thái vụ việc sau khi lưu
@@ -67,6 +73,11 @@ var HST_VERSION = '20261119hst1';
     // Dữ liệu cũ lưu «Bước đã thực hiện trước đó» (số bước đã xong) -> trạng thái trước tương ứng
     var PREV_TRUOC = ['', 'CN', 'XM', 'TL', 'QD'];
     var PH_CASE = { CN: 'Cử người phục hồi danh dự', DG: 'Đang phục hồi danh dự', HO: 'Hoãn phục hồi danh dự', TU: 'Từ chối phục hồi danh dự', HT: 'Hoàn thành' };
+    // Trạng thái vụ việc hiển thị sau khi lưu (cùng quy tắc lưới Giải quyết YCBT: gqldCaseStatus / getClaimCaseStatus)
+    function vvTrangThai(c) {
+        try { if (typeof gqldCaseStatus === 'function') return gqldCaseStatus(c); } catch (e) { }
+        return c ? c.status : '';
+    }
     // Khối chi tiết (accHead_*) tương ứng bước đã nhập
     var ACC_OF_DONE = ['thuly', 'thuly', 'xacminh', 'thuongluong', 'quyetdinh', 'thucthi'];
 
@@ -280,7 +291,7 @@ var HST_VERSION = '20261119hst1';
         var ma = phMa(), p = PHS.filter(function (x) { return x.v === ma; })[0] || PHS[2];
         var shown = p.v === 'HT' ? 4 : p.done;
         el('hstStepperPh').innerHTML = PH_STEPS.map(function (t, i) { return '<div class="hst-st ' + (i < shown ? 'done' : (i === p.done && p.yk == null && p.v !== 'CN' ? 'cur' : '')) + '" data-n="' + (i + 1) + '">' + t + '</div>'; }).join('');
-        var nt = { CN: 'Hồ sơ cán bộ chủ động đã được phê duyệt, chờ Lãnh đạo phân công trên hệ thống.', TB: 'Thông báo tổ chức thực hiện phục hồi danh dự lập và trình ký trên hệ thống như hồ sơ thường.', PH: 'Thông báo đã ban hành trên giấy; nhập ý kiến phản hồi đã nhận của người bị thiệt hại.', TC: 'Người bị thiệt hại đã đồng ý; ghi nhận kết quả tổ chức thực hiện trên hệ thống.', HO: 'Khi lưu, hệ thống ghi 01 lần hoãn. Cán bộ «Tiếp tục thực hiện phục hồi danh dự» trên hệ thống khi có căn cứ.', TU: 'Nhánh Phục hồi danh dự kết thúc ở «Từ chối phục hồi danh dự».', HT: 'Đã tổ chức thực hiện xong; nhánh Phục hồi danh dự «Hoàn thành».' }[p.v];
+        var nt = { CN: 'Hồ sơ cán bộ chủ động đã được phê duyệt, chờ Lãnh đạo phân công trên hệ thống.', TB: 'Thông báo tổ chức thực hiện phục hồi danh dự lập và trình ký trên hệ thống như hồ sơ thường.', PH: 'Thông báo đã ban hành trên giấy; nhập ý kiến phản hồi đã nhận của người bị thiệt hại.', TC: 'Người bị thiệt hại đã đồng ý, không đồng ý và đề xuất điều chỉnh, hoặc có ý kiến khác; ghi nhận kết quả tổ chức thực hiện trên hệ thống.', HO: 'Khi lưu, hệ thống ghi 01 lần hoãn. Cán bộ «Tiếp tục thực hiện phục hồi danh dự» trên hệ thống khi có căn cứ.', TU: 'Nhánh Phục hồi danh dự kết thúc ở «Từ chối phục hồi danh dự».', HT: 'Đã tổ chức thực hiện xong; nhánh Phục hồi danh dự «Hoàn thành».' }[p.v];
         el('hstPhNote').innerHTML = '<div class="hst-alert i"><i class="fa-solid fa-circle-info" style="margin-top:3px"></i><div>' + nt + ' Người bị thiệt hại «Đã chết» thì không có bước Ý kiến phản hồi.</div></div>';
         var h = '';
         if (loai === 'honor') {
@@ -293,13 +304,21 @@ var HST_VERSION = '20261119hst1';
             + '<div class="hst-full"><label class="form-label">Hình thức phục hồi danh dự (Điều 56)' + R + '</label><div class="hst-checks"><label><input type="checkbox" checked> Trực tiếp xin lỗi và cải chính công khai tại nơi cư trú / trụ sở (Điều 58)</label><label><input type="checkbox"> Đăng báo xin lỗi và cải chính công khai (Điều 59)</label></div></div>'
             + '<div class="hst-full"><label class="form-label">Nội dung tổ chức thực hiện phục hồi danh dự</label>' + ta('Dự kiến thời gian, địa điểm... theo văn bản đã ban hành') + '</div></div>'
             + kn('Thông báo tổ chức thực hiện phục hồi danh dự'));
-        // 20/11 (Cách A): Bước 2 hiện khối Ý kiến phản hồi để nhập; Bước 3 / Hoàn thành: ý kiến khóa sẵn Đồng ý, không cho chọn lại
+        // 20/11 (Cách A): Bước 2 hiện khối Ý kiến phản hồi để nhập
+        // 01/12 (PM-527, theo Phục hồi danh dự chốt 26/11): «Không đồng ý, đề xuất điều chỉnh» chuyển thẳng bước Tổ chức thực hiện như «Đồng ý»,
+        // nên Bước 3 / Hoàn thành chọn được 01 trong 02 ý kiến này (02 ý kiến còn lại khóa); chọn «Không đồng ý» thì bắt buộc «Nội dung đề xuất điều chỉnh»
+        // 01/12 (BA): thêm «Ý kiến khác» (cũng chuyển thẳng bước Tổ chức thực hiện): Bước 2 chọn được 05 ý kiến; Bước 3 / Hoàn thành chọn được
+        // Đồng ý, Không đồng ý, Ý kiến khác (Khoản 4, Khoản 5 khóa); chọn «Ý kiến khác» thì bắt buộc «Nội dung ý kiến của người bị thiệt hại».
+        // Radio «Ý kiến khác» và ô nội dung có data-hst-rieng: không nằm trong ảnh chụp theo thứ tự ô (giữ khớp hồ sơ tồn đã lưu trước), lưu riêng ở hst.yk
         if (p.done >= 2 || p.v === 'PH') {
             var sel = p.yk != null ? p.yk : 0, khoa = p.v === 'TC' || p.v === 'HT';
+            var khoaO = function (i) { return khoa && (i === 2 || i === 3); };
             h += blk(nx(), 'Ý kiến phản hồi của người yêu cầu', '<div class="hst-grid">'
-                + '<div class="hst-full"><label class="form-label">Ý kiến của người bị thiệt hại' + R + '</label><div class="hst-radios">' + YK.map(function (t, i) { return '<label' + (khoa && i !== 0 ? ' style="opacity:.5;cursor:not-allowed"' : '') + '><input type="radio" name="hstYk"' + (i === sel ? ' checked' : '') + (khoa ? ' disabled' : '') + '> ' + t + '</label>'; }).join('') + '</div>' + (khoa ? '<div class="hst-note">Đã sang bước Thực hiện: ý kiến của người bị thiệt hại là Đồng ý thực hiện phục hồi danh dự.</div>' : '') + '</div>'
-                + fld('Ngày nhận được ý kiến phản hồi', date(), true) + fld('Hình thức gửi phản hồi', '<select class="form-control"><option>Bằng văn bản</option><option>Trực tiếp tại trụ sở</option><option>Khác</option></select>', true) + '<div></div><div></div>'
-                + (p.v === 'HO' ? '<div class="hst-full"><label class="form-label">Lý do đề nghị chưa thực hiện' + R + '</label>' + ta('Ghi rõ lý do đề nghị chưa thực hiện phục hồi danh dự...') + '</div>' : '')
+                + '<div class="hst-full"><label class="form-label">Ý kiến của người bị thiệt hại' + R + '</label><div class="hst-radios">' + YK.map(function (t, i) { return '<label' + (khoaO(i) ? ' style="opacity:.5;cursor:not-allowed"' : '') + '><input type="radio" name="hstYk"' + (i === sel ? ' checked' : '') + (khoaO(i) ? ' disabled' : '') + (i === YK_KHAC ? ' data-hst-rieng="1"' : '') + ' onchange="HST.ykDoi()"> ' + t + '</label>'; }).join('') + '</div>' + (khoa ? '<div class="hst-note">Đã sang bước Thực hiện: ý kiến của người bị thiệt hại là Đồng ý thực hiện phục hồi danh dự, Không đồng ý, đề xuất điều chỉnh hoặc Ý kiến khác.</div>' : '') + '</div>'
+                + fld('Ngày nhận được ý kiến phản hồi', inp('dd/mm/yyyy', null, ' id="hstYkNgay"'), true) + fld('Hình thức gửi phản hồi', '<select class="form-control"><option>Bằng văn bản</option><option>Trực tiếp tại trụ sở</option><option>Khác</option></select>', true) + '<div></div><div></div>'
+                + (p.v === 'HO' ? '<div class="hst-full"><label class="form-label">Lý do đề nghị chưa thực hiện' + R + '</label><textarea class="form-control" id="hstYkLyDo" rows="2" placeholder="Ghi rõ lý do đề nghị chưa thực hiện phục hồi danh dự..."></textarea></div>' : '')
+                + '<div class="hst-full" id="hstYkDx"' + (sel === 1 ? '' : ' style="display:none"') + '><label class="form-label">Nội dung đề xuất điều chỉnh' + R + '</label><textarea class="form-control" id="hstYkDxTa" rows="2" placeholder="Nhập các nội dung đề nghị điều chỉnh về thời gian, địa điểm, hình thức họp xin lỗi công khai..."></textarea></div>'
+                + '<div class="hst-full" id="hstYkKhac"' + (sel === YK_KHAC ? '' : ' style="display:none"') + '><label class="form-label">Nội dung ý kiến của người bị thiệt hại' + R + '</label><textarea class="form-control" id="hstYkKhacTa" data-hst-rieng="1" rows="2" placeholder="Nhập chi tiết ý kiến của người bị thiệt hại..."></textarea></div>'
                 + '<div class="hst-full"><label class="form-label">Nội dung ý kiến chi tiết / Yêu cầu điều chỉnh</label>' + ta('') + '</div>'
                 + '<div class="hst-full">' + tlCoDinh(['Văn bản ý kiến phản hồi của người bị thiệt hại']) + '</div></div>');
         }
@@ -309,6 +328,26 @@ var HST_VERSION = '20261119hst1';
             + '<div class="hst-full"><label class="form-label">Thông tin đăng báo xin lỗi, cải chính (Điều 59)</label>' + ta('Tên báo, số báo, ngày đăng (khi Hình thức phục hồi danh dự có Đăng báo xin lỗi và cải chính công khai)') + '</div>'
             + '<div class="hst-full">' + tlCoDinh(['Biên bản tổ chức thực hiện phục hồi danh dự']) + '</div></div>');
         return h;
+    }
+
+    // 01/12 (PM-527): chỉ hiện «Nội dung đề xuất điều chỉnh» khi chọn «Không đồng ý, đề xuất điều chỉnh (Khoản 3 Điều 57)»
+    // 01/12 (BA): chỉ hiện «Nội dung ý kiến của người bị thiệt hại» khi chọn «Ý kiến khác»; ô bị ẩn thì bỏ báo lỗi bắt buộc
+    H.ykDoi = function () {
+        var r = document.querySelectorAll('input[name="hstYk"]');
+        [[1, 'hstYkDx', 'hstYkDxTa'], [YK_KHAC, 'hstYkKhac', 'hstYkKhacTa']].forEach(function (x) {
+            var w = el(x[1]); if (!w) return;
+            var chon = !!(r[x[0]] && r[x[0]].checked);
+            w.style.display = chon ? '' : 'none';
+            var t = el(x[2]);
+            if (!chon && t) { t.classList.remove('is-invalid'); var n = t.nextElementSibling; if (n && n.classList.contains('hst-loi')) n.remove(); }
+        });
+    };
+    // Ý kiến phản hồi đã nhập (để lưu riêng và hiện ở tab Phục hồi danh dự của màn Xem chi tiết)
+    function ykThuThap() {
+        var r = document.querySelectorAll('#hstPhBlocks input[name="hstYk"]'); if (!r.length) return null;
+        var i = Array.prototype.map.call(r, function (x) { return x.checked; }).indexOf(true);
+        var v = function (id) { var x = el(id); return x ? x.value.trim() : ''; };
+        return { i: i, ngay: v('hstYkNgay'), dx: i === 1 ? v('hstYkDxTa') : '', khac: i === YK_KHAC ? v('hstYkKhacTa') : '', lyDo: v('hstYkLyDo') };
     }
 
     // ------------------------------------------------------------------ Dựng giao diện trên form Nhập liệu hồ sơ vụ việc
@@ -700,7 +739,7 @@ var HST_VERSION = '20261119hst1';
             ngay: el('hstNgayTn').value.trim(), noiThuLy: el('hstNoiThuLy').value, dvc: NGUON_MA.indexOf(el('hstNguon').value) >= 0 ? el('hstDvc').value.trim() : '', nguon: el('hstNguon').value, httn: el('claimHinhThucTiepNhan').value,
             soGiay: el('hstSoGiay').value.trim(), cqgq: el('hstCqgq') ? el('hstCqgq').value : '', cqTen: el('claimCqNhan').value,
             tkk: el('hstNoiThuLy').value === 'Thụ lý tại Tòa án' ? el('hstTkk').value : '', soLieu: soLieuKhoi(),
-            sua: H._sua || null, snap: chupKhoi(),
+            sua: H._sua || null, snap: chupKhoi(), yk: ykThuThap(),
             // lịch sử trước khi lưu: luồng lưu chung tự thêm dòng «Tiếp nhận hồ sơ vụ việc» khi sửa hồ sơ, hồ sơ tồn không giữ dòng này
             tlCu: H._sua && typeof gqClaim === 'function' && gqClaim(H._sua) ? (gqClaim(H._sua).timeline || []).slice() : null
         };
@@ -733,7 +772,7 @@ var HST_VERSION = '20261119hst1';
         if (cu) ['ktlReasonCode', 'ktlReasonName', 'ktlDetail', 'rejectType', 'rejectReason', 'rejectOfficer', 'rejectDate', 'hgqPrevStatus', 'tonSoLieu', 'lawsuitCase'].forEach(function (k) { delete c[k]; });
         var patch = {
             ton: true, hst: { st: h.st || '', ph: h.loai !== 'money' ? (h.ph === 'DG' ? h.phB : h.ph) : '', buoc: buoc, nhapLuc: cu ? cu.nhapLuc : today, nhapBoi: cu ? cu.nhapBoi : me, soGiay: h.soGiay || '', ver: HST_VERSION,
-                loai: h.loai, phChon: h.ph, phB: h.phB, prev: h.prev, truoc: h.truoc || '', trangThai: h.loai === 'honor' ? PH_CASE[h.ph] : ST_CASE[h.st], snap: h.snap || [], capNhatLuc: cu ? today : '' },
+                loai: h.loai, phChon: h.ph, phB: h.phB, prev: h.prev, truoc: h.truoc || '', trangThai: h.loai === 'honor' ? PH_CASE[h.ph] : ST_CASE[h.st], snap: h.snap || [], yk: h.yk || null, capNhatLuc: cu ? today : '' },
             status: status, date: h.ngay, noiThuLy: h.noiThuLy, lawsuitCase: h.tkk || '', tonSoLieu: h.soLieu || null, nguonHoSo: h.nguon, hinhThucTiepNhan: h.httn, dvcCode: h.dvc || c.dvcCode || '',
             assignedOfficer: me, userCreated: true, agency: h.cqTen || c.agency || '', cqgqUnitId: h.cqgq || ''
         };
@@ -744,10 +783,30 @@ var HST_VERSION = '20261119hst1';
         }
         if (s && s.prev) patch.hgqPrevStatus = h.truoc ? ST_CASE[h.truoc] : (ST_CASE[PREV_TRUOC[h.prev]] || '');
         if (h.loai !== 'money') { patch.phddStarted = !!h.ph && h.ph !== 'CN'; if (h.loai === 'honor' && h.ht === 'CD') { patch.cdpd = true; patch.hinhThucTiepNhan = 'Cán bộ chủ động phục hồi danh dự'; } }
+        // 01/12 (BA): tab Phục hồi danh dự của màn Xem chi tiết hiện đúng bước và ý kiến phản hồi đã nhập (giá trị như luồng thường);
+        // Cập nhật hồ sơ tồn: bỏ dữ liệu nhánh Phục hồi danh dự của lần lưu trước rồi ghi lại theo dữ liệu mới
+        ['phddStatus', 'phddStep2Opinion', 'phddStep2ReceiveDate', 'phddStep2AdjustText', 'phddStep2OtherText', 'phddStep2DelayReason', 'phddHoanLogs', 'phddTimeline'].forEach(function (k) { delete c[k]; });
+        var phm = h.loai !== 'money' ? (h.ph === 'DG' ? h.phB : h.ph) : '';
+        if (PH_DET[phm]) {
+            patch.phddStatus = PH_DET[phm];
+            var yk = h.yk;
+            if (yk && yk.i >= 0 && phm !== 'TB') Object.assign(patch, {
+                phddStep2Opinion: YK_GT[yk.i], phddStep2ReceiveDate: yk.ngay, phddStep2AdjustText: yk.i === 1 ? yk.dx : '',
+                phddStep2OtherText: yk.i === YK_KHAC ? yk.khac : '', phddStep2DelayReason: yk.i === 2 ? yk.lyDo : ''
+            });
+        } else if (cu) {
+            try { var tr = phddReadJson(PHDD_TRACK_KEY, {}); if (tr[c.code]) { delete tr[c.code]; phddWriteJson(PHDD_TRACK_KEY, tr); } } catch (e) { }
+        }
         patch.timeline = cu
             ? (h.tlCu || c.timeline || []).concat([{ title: 'Cập nhật hồ sơ tồn', date: today, desc: 'Cập nhật thông tin hồ sơ tồn đã nhập. Trạng thái hiện tại: [' + status + '].', status: 'completed', officer: me }])
             : [{ title: 'Nhập hồ sơ tồn', date: today, desc: 'Nhập hồ sơ đã giải quyết trên giấy (ngày tiếp nhận ' + h.ngay + '). Trạng thái hiện tại: [' + status + '].', status: 'completed', officer: me }];
         Object.assign(c, patch);
+        // 01/12/2026: vụ việc Yêu cầu cả hai - Trạng thái vụ việc tổng hợp từ trạng thái 02 nhánh (Giải quyết YCBT, Phục hồi danh dự)
+        var vv = vvTrangThai(c);
+        if (vv && vv !== status && Array.isArray(c.timeline) && c.timeline.length) {
+            var tlCuoi = c.timeline[c.timeline.length - 1];
+            if (tlCuoi && typeof tlCuoi.desc === 'string') tlCuoi.desc = tlCuoi.desc.replace('[' + status + ']', '[' + vv + ']');
+        }
         try { if (typeof gqSaveData === 'function') gqSaveData(c, { ton: true, hst: patch.hst }); } catch (e) { }
         try { saveClaimsToLocal(); } catch (e) { }
         return c;
@@ -756,15 +815,19 @@ var HST_VERSION = '20261119hst1';
 
     // ------------------------------------------------------------------ 26/11 (BA chọn cách A): Cập nhật / Xóa hồ sơ tồn
     // Chỉ khi hồ sơ chưa có thao tác nào sau khi nhập (lịch sử chỉ có Nhập / Cập nhật hồ sơ tồn, trạng thái giữ như lúc lưu) và người dùng là người đã nhập
+    // Ô có data-hst-rieng (01/12: «Ý kiến khác» và ô nội dung) không vào ảnh chụp theo thứ tự ô, lưu riêng ở hst.yk
+    function oKhoi() {
+        return Array.prototype.filter.call(document.querySelectorAll('#hstSteps input, #hstSteps select, #hstSteps textarea'), function (x) { return !x.hasAttribute('data-hst-rieng'); });
+    }
     function chupKhoi() {
-        return Array.prototype.map.call(document.querySelectorAll('#hstSteps input, #hstSteps select, #hstSteps textarea'), function (x) {
+        return oKhoi().map(function (x) {
             return x.type === 'file' ? null : (x.type === 'checkbox' || x.type === 'radio' ? (x.checked ? '1' : '0') : x.value);
         });
     }
     function traKhoi(snap) {
         if (!Array.isArray(snap) || !snap.length) return;
-        var ds = document.querySelectorAll('#hstSteps input, #hstSteps select, #hstSteps textarea');
-        Array.prototype.forEach.call(ds, function (x, i) {
+        var ds = oKhoi();
+        ds.forEach(function (x, i) {
             var v = snap[i]; if (v == null || x.type === 'file') return;
             if (x.type === 'checkbox' || x.type === 'radio') x.checked = v === '1'; else x.value = v;
         });
@@ -802,6 +865,13 @@ var HST_VERSION = '20261119hst1';
         H.render();
         if (el('hstKtlLyDo')) { el('hstKtlLyDo').value = c.ktlReasonCode || ''; el('hstKtlDg').value = c.ktlDetail || ''; }
         traKhoi(c.hst.snap);
+        // 01/12: «Ý kiến khác» và nội dung lưu riêng ở hst.yk
+        var yk = c.hst.yk, rk = document.querySelectorAll('input[name="hstYk"]');
+        if (yk && yk.i === YK_KHAC && rk[YK_KHAC] && !rk[YK_KHAC].disabled) {
+            rk.forEach(function (x, i) { x.checked = i === YK_KHAC; });
+            if (el('hstYkKhacTa')) el('hstYkKhacTa').value = yk.khac || '';
+        }
+        H.ykDoi();
         motDongTrong();
         var t = document.querySelector('#inlineClaimFormPanel .inline-form-title');
         if (t) t.innerHTML = '<i class="fa-solid fa-box-archive"></i> CẬP NHẬT HỒ SƠ TỒN';
@@ -910,7 +980,7 @@ var HST_VERSION = '20261119hst1';
         var c = afterSave(id); if (!c) return false;
         try { closeInlineClaimForm(); } catch (e) { }
         try { renderClaimsTable(); } catch (e) { }
-        try { showToast('Đã lưu hồ sơ tồn ' + c.code + '. Trạng thái: ' + c.status + '.', 'success'); } catch (e) { }
+        try { showToast('Đã lưu hồ sơ tồn ' + c.code + '. Trạng thái: ' + vvTrangThai(c) + '.', 'success'); } catch (e) { }
         return true;
     }
     // 26/11 (BA chốt): Cập nhật hồ sơ tồn, Xóa hồ sơ tồn chỉ có ở thanh nút màn Xem chi tiết hồ sơ tồn (không có trên lưới danh sách)

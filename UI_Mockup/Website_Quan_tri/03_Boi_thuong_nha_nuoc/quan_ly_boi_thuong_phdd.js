@@ -192,7 +192,7 @@ function phdxLogs(claim) {
         claim.phddHoanLogs.push({ src: 'step2', reason: claim.phddStep2DelayReason || '', fromDate: claim.phddStep2DelayFrom || '', toDate: claim.phddStep2DelayTo || '', files: files, by: phdxUser(claim), at: phdxNow(), prevStatus: 'Chờ phản hồi' });
         if (!Array.isArray(claim.phddTimeline)) claim.phddTimeline = [];
         var per = (claim.phddStep2DelayFrom || claim.phddStep2DelayTo) ? ' từ ngày ' + (claim.phddStep2DelayFrom || '-') + ' đến ngày ' + (claim.phddStep2DelayTo || '-') : '';
-        claim.phddTimeline.push({ title: 'Hoãn phục hồi danh dự', date: claim.phddStep2ReceiveDate || phdxToday(), officer: phdxUser(claim), desc: 'Hoãn lần ' + lan + per + ' theo đề nghị của người bị thiệt hại. Trạng thái vụ việc: [Hoãn phục hồi danh dự].' });
+        claim.phddTimeline.push({ title: 'Hoãn phục hồi danh dự', date: claim.phddStep2ReceiveDate || phdxToday(), officer: phdxUser(claim), desc: 'Hoãn lần ' + lan + per + ' theo đề nghị của người bị thiệt hại. Trạng thái Phục hồi danh dự: [Hoãn phục hồi danh dự]. Trạng thái vụ việc: [' + phdxCaseSt(claim) + '].' });
     } else if (open && open.src === 'step2' && phdxSt(claim) === PHDX_HOAN) {
         // Cập nhật lại Khối 2 khi đang hoãn: lần hoãn đang mở lấy theo dữ liệu mới
         open.reason = claim.phddStep2DelayReason || '';
@@ -285,7 +285,13 @@ function phdxSetErr(id, on, msg) {
     if (er) { er.textContent = msg || PHDX_REQ; er.style.display = on ? 'block' : 'none'; }
 }
 function phdxClearErr(id) { phdxSetErr(id, false); }
-// Tiếp tục thực hiện phục hồi danh dự: kiểm tra -> xác nhận -> nhánh PHDD về bước trước khi hoãn, vụ việc "Đang phục hồi danh dự", ghi lịch sử
+// Trạng thái vụ việc hiển thị (01/12/2026: vụ việc Yêu cầu cả hai tổng hợp theo Trạng thái Giải quyết YCBT và Trạng thái Phục hồi danh dự)
+function phdxCaseSt(claim) {
+    try { if (typeof caseStatusLabel === 'function') return caseStatusLabel(claim); } catch (e) { /* mockup */ }
+    return claim ? claim.status : '';
+}
+// Tiếp tục thực hiện phục hồi danh dự: kiểm tra -> xác nhận -> nhánh PHDD về bước trước khi hoãn (Trạng thái Phục hồi danh dự "Đang phục hồi danh dự"),
+// Trạng thái vụ việc theo quy tắc chung (vụ việc Yêu cầu cả hai chưa Hoàn thành nhánh Giải quyết YCBT: giữ Trạng thái Giải quyết YCBT), ghi lịch sử
 function phdxResume() {
     var claim = phdxClaim();
     var log = phdxOpenLog(claim);
@@ -306,19 +312,20 @@ function phdxResume() {
     var prev = log.prevStatus || 'Chờ phản hồi';
     var lan = claim.phddHoanLogs.indexOf(log) + 1;
     var code = typeof claimVvCode === 'function' ? claimVvCode(claim) : claim.code;
-    showConfirmModal('Xác nhận tiếp tục thực hiện phục hồi danh dự cho vụ việc ' + code + '? Vụ việc chuyển sang trạng thái [Đang phục hồi danh dự].', function () {
+    showConfirmModal('Xác nhận tiếp tục thực hiện phục hồi danh dự cho vụ việc ' + code + '? Trạng thái Phục hồi danh dự chuyển [Đang phục hồi danh dự].', function () {
         log.resumeDate = date;
         log.resumeReason = reason;
         log.resumeFiles = rows;
         log.resumeBy = phdxUser(claim);
         log.resumeAt = phdxNow();
         setPhddStatus(claim, prev);
+        var vv = phdxCaseSt(claim);
         if (!Array.isArray(claim.phddTimeline)) claim.phddTimeline = [];
-        claim.phddTimeline.push({ title: 'Tiếp tục phục hồi danh dự', date: date, officer: log.resumeBy, desc: 'Tiếp tục thực hiện phục hồi danh dự sau lần hoãn ' + lan + '. Lý do: ' + phdxE(reason) + '. Trạng thái vụ việc: [Đang phục hồi danh dự].' });
+        claim.phddTimeline.push({ title: 'Tiếp tục phục hồi danh dự', date: date, officer: log.resumeBy, desc: 'Tiếp tục thực hiện phục hồi danh dự sau lần hoãn ' + lan + '. Lý do: ' + phdxE(reason) + '. Trạng thái Phục hồi danh dự: [Đang phục hồi danh dự]. Trạng thái vụ việc: [' + vv + '].' });
         if (!Array.isArray(claim.timeline)) claim.timeline = [];
-        claim.timeline.push({ title: 'Tiếp tục phục hồi danh dự', date: date, desc: 'Tiếp tục thực hiện phục hồi danh dự sau lần hoãn ' + lan + '. Trạng thái vụ việc: [Đang phục hồi danh dự].', status: 'completed' });
+        claim.timeline.push({ title: 'Tiếp tục phục hồi danh dự', date: date, desc: 'Tiếp tục thực hiện phục hồi danh dự sau lần hoãn ' + lan + '. Trạng thái Phục hồi danh dự: [Đang phục hồi danh dự]. Trạng thái vụ việc: [' + vv + '].', status: 'completed' });
         saveClaimsToLocal();
-        showToast('Đã tiếp tục thực hiện phục hồi danh dự vụ việc ' + code + '. Vụ việc chuyển sang trạng thái [Đang phục hồi danh dự].', 'success');
+        showToast('Đã tiếp tục thực hiện phục hồi danh dự vụ việc ' + code + '. Trạng thái Phục hồi danh dự chuyển [Đang phục hồi danh dự]; Trạng thái vụ việc: [' + vv + '].', 'success');
         showCaseDetail(claim.id, true, 'phdd');
     }, { title: 'Tiếp tục thực hiện phục hồi danh dự', btnYesText: 'Xác nhận', btnYesClass: 'btn-primary' });
 }

@@ -431,6 +431,8 @@ function nkdvInit() {
     nkdvLoad();
     var q = new URLSearchParams(location.search);
     if (q.get('code')) nkdvEl('nkdvCode').value = q.get('code');
+    // 01/12/2026: Trang chủ (thẻ Quản trị hệ thống) mở màn hình với bộ lọc Kết quả có sẵn (?ketQua=FAILED)
+    if (q.get('ketQua') && nkdvEl('nkdvResult').querySelector('option[value="' + q.get('ketQua') + '"]')) nkdvEl('nkdvResult').value = q.get('ketQua');
     nkdvSearch();
     if (q.get('id')) nkdvOpen(q.get('id'));
 }

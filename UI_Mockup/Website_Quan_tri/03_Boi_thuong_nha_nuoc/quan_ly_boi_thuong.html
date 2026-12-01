@@ -4171,7 +4171,7 @@
     <!-- Luồng phân công - phê duyệt dùng chung BTNN: nguồn hồ sơ YCBT nhận từ Xác định CQGQBT -->
     <script src="btnn_luong_xu_ly.js?v=20261201pq3"></script>
     <script src="btnn_dvc_sync.js?v=20261120dvc20"></script>
-    <script src="btnn_tim_kiem_vu_viec.js?v=20261030tab1"></script>
+    <script src="btnn_tim_kiem_vu_viec.js?v=20261201tthai"></script>
     <script src="btnn_tai_lieu_kem_theo.js?v=20261029stt48"></script>
     <script src="btnn_tab_xu_ly.js?v=20261026tab2"></script>
     <script src="../01_Quan_tri_he_thong/dm_loai_co_quan.js"></script>
@@ -7856,7 +7856,7 @@
             'dang thuong luong': 'Thương lượng',
             'thuong luong khong thanh cong': 'Chờ ban hành QĐ', 'thuong luong thanh cong': 'Chờ ban hành QĐ',
             'tam dinh chi giai quyet': 'Tạm đình chỉ',
-            'sung quy nha nuoc': 'Hoàn thành',
+            'sung quy nha nuoc': 'Hoàn thành', 'tra lai ngan sach nha nuoc': 'Hoàn thành',
             'cho thuc thi': 'Chờ chi trả',
             'cho phat hanh van ban': 'Yêu cầu bổ sung', 'cho phat hanh van ban yeu cau bo sung': 'Yêu cầu bổ sung',
             'tu choi thu ly': 'Không thụ lý', 'tu choi tiep nhan': 'Không thụ lý',
@@ -9121,8 +9121,9 @@
 
         function migrateClaimForSrs(claim, idx = 0) {
             const rawStatusBeforeMigrate = claim.status;
-            // Dữ liệu cũ: nộp trả lại ngân sách nhà nước -> Trạng thái vụ việc Hoàn thành + đánh dấu sungQuy
-            if (normalizeStatusText(claim.status) === 'sung quy nha nuoc') claim.sungQuy = true;
+            // Dữ liệu cũ lưu "Sung quỹ nhà nước" / "Trả lại ngân sách nhà nước" làm trạng thái hồ sơ: Trạng thái Giải quyết YCBT Hoàn thành + đánh dấu sungQuy
+            // ("Trả lại ngân sách nhà nước" chỉ là trạng thái của bản ghi Chi trả tiền bồi thường tại phân hệ Kinh phí)
+            if (['sung quy nha nuoc', 'tra lai ngan sach nha nuoc'].includes(normalizeStatusText(claim.status))) claim.sungQuy = true;
             // Vụ việc Chỉ yêu cầu phục hồi danh dự lưu bước "Chờ thực thi" tại status (dữ liệu cũ): giữ bước tại phddStatus trước khi đổi tên trạng thái
             if (claim.requestType === 'honor' && !claim.phddStatus && normalizeStatusText(claim.status) === 'cho thuc thi') claim.phddStatus = 'Chờ thực thi';
             claim.status = canonicalClaimStatus(claim.status);
@@ -9186,8 +9187,9 @@
         // - Giai đoạn chung (trước Thụ lý): Chờ tiếp nhận -> Chờ duyệt/Bị trả lại/Yêu cầu bổ sung -> Cử người giải quyết bồi thường (Không thụ lý, Đã chuyển CQGQBT).
         // - Thụ lý (cử người giải quyết): nhánh Giải quyết YCBT (claim.status) và nhánh Phục hồi danh dự (claim.phddStatus) chạy song song.
         //   Vụ việc chỉ yêu cầu phục hồi danh dự: claim.status = claim.phddStatus sau Thụ lý.
-        // - Trạng thái vụ việc = getClaimCaseStatus(): theo Trạng thái Giải quyết YCBT khi nhánh này chưa kết thúc;
-        //   Giải quyết YCBT đã kết thúc mà Phục hồi danh dự chưa xong -> "Đang phục hồi danh dự"; cả 2 kết thúc -> trạng thái kết thúc.
+        // - Trạng thái vụ việc = getClaimCaseStatus() (01/12/2026, vụ việc Yêu cầu cả hai): Giải quyết YCBT khác Hoàn thành -> theo Trạng thái Giải quyết YCBT
+        //   (kể cả Đình chỉ / Dừng giải quyết / Đã chuyển CQGQBT); Giải quyết YCBT Hoàn thành -> Đang / Hoãn phục hồi danh dự theo nhánh Phục hồi danh dự,
+        //   Phục hồi danh dự Hoàn thành hoặc Từ chối -> Hoàn thành. Tab Phục hồi danh dự luôn hiển thị trạng thái / bước của nhánh (phddStatus).
         //   Đình chỉ / Hoãn / Tạm đình chỉ giải quyết bồi thường chỉ áp dụng nhánh Giải quyết bồi thường thiệt hại; nhánh Phục hồi danh dự không bị ảnh hưởng.
         // - Dữ liệu cũ đã tách BT- / PHDD-: gộp lại thành 01 vụ việc (PHDD_MERGE_KEY: ánh xạ mã PHDD- cũ -> mã BT-).
         const PHDD_STORE_KEY = 'btnn_gq_phdd_claims_v1';   // vụ việc Chỉ yêu cầu phục hồi danh dự (giữ khi tải lại trang)
@@ -9259,11 +9261,13 @@
         function getClaimCaseStatus(c) {
             const s = canonicalClaimStatus(c.status);
             if (claimRequestKind(c) !== 'both' || !c.phddStatus) return s;
-            if (s === 'Đình chỉ giải quyết') return s;
-            if (YCBT_END_STATES.includes(s) && !PHDD_DONE_STATES.includes(c.phddStatus)) return CASE_PHDD_PENDING_STATUS;
-            // Nhánh Giải quyết YCBT đã kết thúc, người bị thiệt hại từ chối phục hồi danh dự: trạng thái kết thúc riêng
-            if (YCBT_END_STATES.includes(s) && phddCanonicalStatus(c.phddStatus) === 'Từ chối phục hồi danh dự') return 'Từ chối phục hồi danh dự';
-            return s;
+            // Giải quyết YCBT khác Hoàn thành (kể cả Đình chỉ / Dừng giải quyết / Đã chuyển CQGQBT): theo Trạng thái Giải quyết YCBT
+            if (!YCBT_END_STATES.includes(s)) return s;
+            const ph = phddCanonicalStatus(c.phddStatus);
+            // Giải quyết YCBT Hoàn thành + Phục hồi danh dự Hoàn thành / Từ chối phục hồi danh dự: Hoàn thành
+            if (PHDD_DONE_STATES.includes(ph)) return s;
+            if (ph === 'Hoãn phục hồi danh dự') return 'Hoãn phục hồi danh dự';
+            return CASE_PHDD_PENDING_STATUS;
         }
         // Tên hiển thị của trạng thái Giải quyết YCBT (giá trị lưu giữ nguyên)
         function claimStatusDisplayName(st) { return st; }
@@ -12895,7 +12899,6 @@ Phục hồi danh dự: ${phddStatusLabel(claim.phddStatus)}`
 
                 case 'hoan thanh':
                 case 'dinh chi giai quyet':
-                case 'sung quy nha nuoc':
                     // Only Close button
                     break;
             }
@@ -13523,7 +13526,7 @@ Phục hồi danh dự: ${phddStatusLabel(claim.phddStatus)}`
             xmRead.innerHTML = '';
             xmEdit.style.display = 'none';
 
-            if (claim.status === 'Xác minh thiệt hại' && isDetailEditMode) {
+            if (claim.status === 'Xác minh thiệt hại' && isDetailEditMode && activeDetailActionType !== 'phdd') {
                 xmEdit.style.display = 'block';
                 const xmTable = document.getElementById('editXacMinhTableBody');
 
@@ -13645,7 +13648,7 @@ Phục hồi danh dự: ${phddStatusLabel(claim.phddStatus)}`
             tlRead.innerHTML = '';
             tlEdit.style.display = 'none';
 
-            if (claim.status === 'Thương lượng' && isDetailEditMode) {
+            if (claim.status === 'Thương lượng' && isDetailEditMode && activeDetailActionType !== 'phdd') {
                 tlEdit.style.display = 'block';
                 tlRenderEditBlock(claim);
             } else {
@@ -14477,8 +14480,9 @@ Phục hồi danh dự: ${phddStatusLabel(claim.phddStatus)}`
                 showToast('Vui lòng lưu thông tin tổ chức thực hiện phục hồi danh dự (khối 3) trước khi hoàn thành.', 'error');
                 return;
             }
-            const honorOnly = isPhddClaim(claim);
-            showConfirmModal(`Xác nhận hoàn thành phục hồi danh dự cho vụ việc ${claimVvCode(claim)}? Trạng thái Phục hồi danh dự chuyển [Hoàn thành]${honorOnly ? ', Trạng thái vụ việc chuyển [Hoàn thành]' : ''}.`, () => {
+            // 01/12/2026: vụ việc Yêu cầu cả hai có Trạng thái Giải quyết YCBT Hoàn thành cũng chuyển Trạng thái vụ việc Hoàn thành
+            const honorOnly = isPhddClaim(claim) || (claimRequestKind(claim) === 'both' && canonicalClaimStatus(claim.status) === 'Hoàn thành');
+            showConfirmModal(`Xác nhận hoàn thành phục hồi danh dự cho vụ việc ${claimVvCode(claim)}? Trạng thái Phục hồi danh dự chuyển [Hoàn thành]${honorOnly ? ', Trạng thái vụ việc chuyển [Hoàn thành]' : ''}.`,() => {
                 const today = new Date().toLocaleDateString('vi-VN');
                 setPhddStatus(claim, 'Hoàn thành');
                 claim.phddCompletedDate = today;
@@ -24806,6 +24810,8 @@ Phục hồi danh dự: ${phddStatusLabel(claim.phddStatus)}`
             const st = gqldCaseStatus(claim);
             if (isDetailEditMode) {
                 if (activeDetailActionType === 'trangthai') return null;
+                // Cập nhật tiến trình phục hồi danh dự (vụ việc Yêu cầu cả hai, nhánh Giải quyết YCBT chưa Hoàn thành): thanh thao tác chỉ còn Hủy bỏ
+                if (activeDetailActionType === 'phdd') return cancelBtnHtml;
                 if (st === 'Xác minh thiệt hại') return `<button class="btn btn-outline-primary" onclick="saveXacMinhRound(false)"><i class="fa-regular fa-floppy-disk"></i> Lưu kết quả xác minh</button><button class="btn btn-success" onclick="submitXacMinhUpdate()"><i class="fa-solid fa-circle-check"></i> Hoàn thành xác minh</button>${cancelBtnHtml}`;
                 if (st === 'Thương lượng') return `<button class="btn btn-success" id="tlSaveBtn" onclick="tlSubmit()"><i class="fa-solid fa-circle-check"></i> Lưu kết quả thương lượng</button>${cancelBtnHtml}`;
                 // Chờ chi trả: không hoàn thành chi trả tại Giải quyết YCBT; vụ việc tự Hoàn thành khi bản ghi Chi trả tiền bồi thường Hoàn thành / Trả lại ngân sách nhà nước (phân hệ Kinh phí)
@@ -24822,6 +24828,13 @@ Phục hồi danh dự: ${phddStatusLabel(claim.phddStatus)}`
                     if (a.key === 'update' && a.edit) return `<button class="btn btn-primary" data-action="update" onclick="switchToEditMode('${a.edit}')"><i class="${a.icon}"></i> ${gqldEsc(a.label)}</button>`;
                     return big(a, a.key === 'reject' ? 'btn-danger' : (a.key === 'supplement' ? 'btn-warning' : 'btn-primary'));
                 }).join('') + d.more.filter(a => a.allowed).map(a => big(a, (a.key === 'stop' || a.key === 'dgq') ? 'btn-outline-danger detail-secondary-action' : 'btn-outline-primary detail-secondary-action')).join('');
+                // 01/12/2026: vụ việc Yêu cầu cả hai có Trạng thái vụ việc theo Giải quyết YCBT (nhánh này chưa Hoàn thành):
+                // «Cập nhật tiến trình phục hồi danh dự» khi Trạng thái Phục hồi danh dự Đang / Hoãn phục hồi danh dự, vụ việc khác Đình chỉ giải quyết, Đã chuyển CQGQBT
+                const phCase = claim.phddStatus ? gqldPhddName(claim.phddStatus) : '';
+                if (claimRequestKind(claim) === 'both' && (phCase === 'Đang phục hồi danh dự' || phCase === 'Hoãn phục hồi danh dự')
+                    && st !== 'Đang phục hồi danh dự' && st !== 'Hoãn phục hồi danh dự' && st !== 'Đình chỉ giải quyết' && st !== 'Đã chuyển CQGQBT') {
+                    html = `<button class="btn btn-outline-primary detail-secondary-action" id="btnCaseUpdatePhdd" data-action="update-phdd" onclick="showCaseDetail('${claim.id}', true, 'phdd')"><i class="fa-solid fa-pen-to-square"></i> Cập nhật tiến trình phục hồi danh dự</button>` + html;
+                }
             }
             return html + closeBtnHtml;
         }
@@ -25058,13 +25071,13 @@ Phục hồi danh dự: ${phddStatusLabel(claim.phddStatus)}`
     <script src="bpbd_filter_toggle.js?v=20261012"></script>
     <script src="filter_toggle_auto.js?v=20261012"></script>
     <!-- [ctvv] Chi tiết vụ việc: khối các bước đã qua, tên 03 tab, Trình ký Mẫu 26/BTNN, bảng Tài liệu đính kèm đồng nhất (đặt sau các script chính để bọc hàm) -->
-    <script src="quan_ly_boi_thuong_ctvv.js?v=20261112sn1"></script>
+    <script src="quan_ly_boi_thuong_ctvv.js?v=20261201ykph"></script>
     <!-- [ttgq] Popup Trình ký Quyết định tiếp tục giải quyết bồi thường (Mẫu số 23/BTNN) -->
     <script src="quan_ly_boi_thuong_ttgq.js?v=20261126hst"></script>
     <!-- [ycbs] Tiếp nhận hồ sơ bổ sung: nhãn Hồ sơ gốc / Bổ sung, Đã cập nhật bổ sung (bọc hàm màn Nhập liệu hồ sơ vụ việc) -->
     <script src="quan_ly_boi_thuong_ycbs.js?v=20261126tl1"></script>
     <!-- [phdx] Tab Phục hồi danh dự: bấm Step -> khối tương ứng; thu gọn / mở rộng khối; khối Hoãn phục hồi danh dự + Tiếp tục thực hiện -->
-    <script src="quan_ly_boi_thuong_phdd.js?v=20261109pd1"></script>
+    <script src="quan_ly_boi_thuong_phdd.js?v=20261201tthai"></script>
     <script src="quan_ly_boi_thuong_phddxa.js?v=20261029tldk"></script>
     <!-- [hdcv] Khối xem Hoãn / Tạm đình chỉ / Đình chỉ giải quyết bồi thường (tab Chi tiết giải quyết bồi thường) + dữ liệu mẫu BT-2026-431..437 -->
     <script src="quan_ly_boi_thuong_hdcv.js?v=20261109tk4"></script>
@@ -25086,7 +25099,7 @@ Phục hồi danh dự: ${phddStatusLabel(claim.phddStatus)}`
     <!-- [kttr] Trước Popup Trình duyệt Thông báo thụ lý: Danh sách vụ việc của Người bị thiệt hại (chỉ khi có hồ sơ trùng; đặt sau nbth, trước cdpd) -->
     <!-- Nơi thụ lý (Thụ lý tại CQGQBT / Thụ lý tại Tòa án) + vụ việc tại Tòa án cho kiểm tra cùng số giấy tờ người bị thiệt hại (kttr) -->
     <script src="btnn_noi_thu_ly.js?v=20261104ntl1"></script>
-    <script src="quan_ly_boi_thuong_kttr.js?v=20261102kt1"></script>
+    <script src="quan_ly_boi_thuong_kttr.js?v=20261201tthai"></script>
     <!-- [cdpd] Tạo yêu cầu - Cán bộ chủ động phục hồi danh dự: form tối thiểu, trình Thông báo tổ chức thực hiện phục hồi danh dự (chỉ Tải lên từ máy / Ký ngoài) -->
     <script src="btnn_lanh_dao_actions.js?v=20261112vt2"></script>
     <script src="btnn_phan_cong_ky_duyet.js?v=20261201pq3"></script>
@@ -25099,7 +25112,7 @@ Phục hồi danh dự: ${phddStatusLabel(claim.phddStatus)}`
     <!-- [gql] Hủy QĐ -> Đình chỉ hoặc Giải quyết lại: thao tác Giải quyết lại (Thao tác khác MH01 / thanh thao tác MH04), dòng phụ "QĐ đã bị hủy", lần thương lượng, khối Quyết định đã bị hủy; dữ liệu mẫu BT-2026-561, BT-2026-562 -->
     <script src="quan_ly_boi_thuong_gql.js?v=20261106gql16"></script>
     <!-- [hst] Nhập hồ sơ tồn: form Nhập liệu hồ sơ vụ việc chế độ hồ sơ tồn, nhãn Hồ sơ tồn ở lưới / chi tiết, dữ liệu mẫu BT-2025-901..904 (đặt sau gql, cdpd) -->
-    <script src="quan_ly_boi_thuong_hst.js?v=20261127nut1"></script>
+    <script src="quan_ly_boi_thuong_hst.js?v=20261201tthai"></script>
     <script src="btnn_gia_lap_bar.js?v=20261026gl"></script>
     <script src="../../Common/grid_align.js?v=20261030s2"></script>
     <script src="btnn_tieu_de_man.js?v=20261103td2"></script>

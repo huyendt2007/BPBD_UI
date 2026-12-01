@@ -2365,7 +2365,7 @@ function completeTreasuryForfeit() {
                 Bạn có chắc chắn muốn xác nhận hoàn thành thủ tục nộp toàn bộ số tiền <strong style="color: #DC2626;">${amount.toLocaleString('vi-VN')} VNĐ</strong> vào ngân sách nhà nước không?
             </div>
             <div style="font-size: 12px; color: #B45309; background: #FFFBEB; border-left: 3px solid #F59E0B; padding: 8px 10px; border-radius: 4px;">
-                <i class="fa-solid fa-triangle-exclamation"></i> <strong>Lưu ý:</strong> Sau khi xác nhận, đề xuất cấp kinh phí và Vụ việc bồi thường gốc liên kết sẽ chuyển sang trạng thái <strong>Trả lại ngân sách nhà nước</strong> và không thể điều chỉnh hoặc hoàn tác.
+                <i class="fa-solid fa-triangle-exclamation"></i> <strong>Lưu ý:</strong> Sau khi xác nhận, bản ghi chuyển trạng thái <strong>Trả lại ngân sách nhà nước</strong>; hồ sơ Giải quyết YCBT của vụ việc liên kết chuyển Trạng thái Giải quyết YCBT <strong>Hoàn thành</strong>. Thao tác không thể điều chỉnh hoặc hoàn tác.
             </div>
         </div>
     `;

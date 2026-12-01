@@ -822,16 +822,17 @@
 
         <!-- BREADCRUMBS BAR -->
         <div class="breadcrumbs-bar">
-            <a href="#" onclick="selectDefaultLeaf()"><i class="fa fa-home"></i> Trang chủ</a>
+            <!-- 01/12/2026 (BA duyệt): biểu tượng ngôi nhà, chữ «Trang chủ» mở Trang chủ mới (../trang_chu.html, xem ../trang_chu_dung.js) -->
+            <a href="#" onclick="(window.moTrangChu || selectDefaultLeaf)(); return false;" title="Trang chủ"><i class="fa fa-home"></i> Trang chủ</a>
             <span>/</span>
             <span id="breadcrumbParent">Biện pháp bảo đảm</span>
             <span>/</span>
             <span id="breadcrumbChild" class="current-path">Kiểm tra hồ sơ BPBĐ</span>
         </div>
 
-    <!-- MAIN IFRAME CONTENT LOADER -->
+    <!-- MAIN IFRAME CONTENT LOADER (01/12/2026: trang đầu tiên do script chọn - Trang chủ, hoặc menu theo tham số ?menu=; xem ../trang_chu_dung.js) -->
         <div class="content-frame-container">
-            <iframe id="mainContentIframe" class="main-iframe" src="../02_Bien_phap_bao_dam/kiem_tra_ho_so.html?menu=phieu-dang-ky"
+            <iframe id="mainContentIframe" class="main-iframe" src="about:blank"
                 title="Nội dung chức năng"></iframe>
         </div>
     </div>
@@ -949,7 +950,7 @@
                         // Badge nhóm = tổng badge 2 mục con (bdg_gqGroup, tính trong BDG.mountMenu)
                         title: "Giải quyết bồi thường", badgeKey: "bdg_gqGroup", badgeType: "danger",
                         children: [
-                            { title: "Giải quyết yêu cầu bồi thường", badgeKey: "bdg_gqYcbt", badgeType: "danger", url: "../03_Boi_thuong_nha_nuoc/quan_ly_boi_thuong.html?v=20261109pd1" },
+                            { title: "Giải quyết yêu cầu bồi thường", badgeKey: "bdg_gqYcbt", badgeType: "danger", url: "../03_Boi_thuong_nha_nuoc/quan_ly_boi_thuong.html?v=20261201tthai" },
                             { title: "Quyết định giải quyết bồi thường", badgeKey: "bdg_qdGqbt", badgeType: "danger", url: "../03_Boi_thuong_nha_nuoc/quyet_dinh_giai_quyet_boi_thuong.html?v=20261106q1" }
                         ]
                     },
@@ -963,7 +964,7 @@
                         ]
                     },
                     { title: "Xem xét trách nhiệm hoàn trả", badgeKey: "bdg_hoanTra", badgeType: "danger", url: "../03_Boi_thuong_nha_nuoc/xem_xet_trach_nhiem_hoan_tra.html?v=20261106vt2" },
-                    { title: "Tra cứu vụ việc", url: "../03_Boi_thuong_nha_nuoc/tra_cuu_ho_so_boi_thuong.html?v=1" },
+                    { title: "Tra cứu vụ việc", url: "../03_Boi_thuong_nha_nuoc/tra_cuu_ho_so_boi_thuong.html?v=20261201tthai" },
                     { title: "Theo dõi vụ việc tại Tòa án", url: "../03_Boi_thuong_nha_nuoc/theo_doi_vu_viec_toa_an.html" },
                     { title: "Quản lý chấm điểm công tác BTNN", url: "../03_Boi_thuong_nha_nuoc/quan_ly_cham_diem_btnn.html", hidden: true },
                     // Nhóm Quản lý nhà nước: sắp xếp theo góp ý khách hàng ngày 02/11/2026 (nhóm theo nghiệp vụ, phạm vi BTP/STP do phân quyền quyết định)
@@ -1121,13 +1122,13 @@
                     { title: "Quản lý vai trò", url: "quan_ly_vai_tro_phan_quyen.html" },
                     { title: "Quản lý cơ cấu tổ chức", url: "quan_ly_co_cau_to_chuc.html" },
                     { title: "Quản lý nhóm người dùng", url: "quan_ly_nhom_nguoi_dung.html" },
-                    { title: "Quản lý tài khoản cán bộ", url: "quan_ly_tk_can_bo.html" },
+                    { title: "Quản lý tài khoản cán bộ", url: "quan_ly_tk_can_bo.html?v=20261201tc1" },
                     { title: "Quản lý tài khoản khách hàng", url: "quan_ly_tk_khach_hang.html" },
                     { title: "Quản lý loại danh mục", url: "quan_ly_loai_danh_muc.html" },
                     { title: "Quản lý danh mục", url: "quan_ly_danh_muc.html" },
                     { title: "Danh mục Địa bàn", url: "quan_ly_danh_muc_dia_ban.html" },
                     { title: "Quản lý cấu hình", url: "quan_ly_cau_hinh.html" },
-                    { title: "Nhật ký đồng bộ Dịch vụ công", url: "nhat_ky_dong_bo_dvc.html?v=20261120dvc17" },
+                    { title: "Nhật ký đồng bộ Dịch vụ công", url: "nhat_ky_dong_bo_dvc.html?v=20261201tc1" },
                     { title: "Quản lý nhật ký hệ thống", url: "../temp_placeholder.html" },
                     { title: "Quản lý sao lưu, phục hồi dữ liệu", url: "../temp_placeholder.html" }
                 ]
@@ -1907,6 +1908,8 @@
     <!-- 27/11 (BA chọn): icon «Trợ giúp» trước chuông thông báo, biểu tượng Đổi ngôn ngữ sau chuông; danh sách HDSD theo phân hệ được phân quyền -->
     <script>window.HDSD_DS = [{ ten: 'Bồi thường nhà nước', tep: '../../../H%C6%B0%E1%BB%9Bng%20d%E1%BA%ABn%20s%E1%BB%AD%20d%E1%BB%A5ng/BTNN/HDSD_BTNN.docx', tai: 'HDSD_BTNN.docx' }, { ten: 'Biện pháp bảo đảm' }, { ten: 'Quản trị hệ thống' }];</script>
     <script src="../tro_giup_hdsd.js?v=20261127lang3"></script>
+    <!-- 01/12/2026 (BA duyệt): Trang chủ mới - lối vào Trang chủ (ngôi nhà, breadcrumb, logo) và ghi số lần mở menu cho khối Truy cập nhanh -->
+    <script src="../trang_chu_dung.js?v=20261201tc5"></script>
 </body>
 
 </html>

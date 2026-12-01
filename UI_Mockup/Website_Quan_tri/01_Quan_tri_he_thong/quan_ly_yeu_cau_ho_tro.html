@@ -1745,6 +1745,14 @@
 
         document.getElementById('filter-from-date').value = defaultFrom;
         document.getElementById('filter-to-date').value = defaultTo;
+        // 01/12/2026: Trang chủ (thẻ Công việc chờ xử lý) mở màn hình kèm bộ lọc Trạng thái (?trangThai=Chờ tiếp nhận);
+        // bỏ khoảng ngày mặc định để danh sách khớp số trên thẻ (số của ô thống kê, không theo khoảng ngày)
+        const qTrangThai = new URLSearchParams(location.search).get('trangThai');
+        if (qTrangThai && Array.from(document.getElementById('filter-status').options).some(o => o.value === qTrangThai)) {
+            document.getElementById('filter-status').value = qTrangThai;
+            document.getElementById('filter-from-date').value = '';
+            document.getElementById('filter-to-date').value = '';
+        }
         
         if (typeof flatpickr !== 'undefined') {
             flatpickr("#filter-from-date", { dateFormat: "d/m/Y", allowInput: true, onChange: filterTable });

@@ -142,7 +142,7 @@ function ctvvDocsRender(key) {
         + (body || '<tr><td colspan="4" class="tlkt-empty">Chưa có tài liệu. Bấm "Thêm tài liệu" để bổ sung.</td></tr>') + '</tbody></table></div>'
         + '<div class="tlkt-err error-message" id="' + s.idp + 'Err" style="display:none;">' + CTVV_REQ + '</div>'
         + '<div><button type="button" class="tlkt-btn tlkt-btn-add tlkt-add" id="' + s.idp + 'Add" onclick="ctvvDocsAdd(\'' + key + '\')"><i class="fa-solid fa-plus"></i> Thêm tài liệu</button></div>'
-        + '<div class="tlkt-hint"><i class="fa-solid fa-circle-info"></i> Chấp nhận tệp ' + CTVV_EXTS.join(', ') + ' (tối đa 50MB/tệp)' + (s.fixed ? '; dòng ' + ctvvE(s.fixed.name) + ': chỉ nhận 01 tệp ' + s.fixed.exts.join(', ') : '') + '.</div>'
+        + '<div class="tlkt-hint"><i class="fa-solid fa-circle-info"></i> Chấp nhận tệp ' + CTVV_EXTS.join(', ') + ' (tối đa 50MB/tệp)' + (s.fixed ? '; dòng ' + ctvvE(s.fixed.name) + ': 01 tệp ' + s.fixed.exts.join(', ') : '') + '.</div>'
         + '</div>';
 }
 function ctvvDocsSetErr(id, on, msg) { var e = ctvvEl(id); if (!e) return; if (msg) e.textContent = msg; e.style.display = on ? 'block' : 'none'; }
@@ -426,6 +426,17 @@ function ctvvSecEditable(n) {
     return !!el && el.style.display !== 'none' && !el.disabled;
 }
 // ---------- Tài liệu đính kèm của các khối (Thông báo / Ghi nhận ý kiến / Tổ chức phục hồi danh dự) ----------
+// [ykph] 01/12: Khối Ý kiến phản hồi: dòng 1 cố định "Văn bản ý kiến phản hồi của người bị thiệt hại" (.pdf, 01 tệp), bắt buộc với mọi ý kiến
+var CTVV_PH2_FIXED = 'Văn bản ý kiến phản hồi của người bị thiệt hại';
+// Tách tệp của dòng cố định khỏi các tệp khác
+// (dữ liệu mẫu lưu trước 01/12, chưa có dòng cố định - claim.phddStep2YkFixed chưa đặt: tệp đầu tiên, nếu là .pdf, là văn bản ý kiến)
+function ctvvPh2Split(files, claim) {
+    var list = (files || []).filter(Boolean).map(function (f) { return typeof f === 'string' ? { name: f } : f; }), idx = -1;
+    list.forEach(function (f, i) { if (idx < 0 && f.title === CTVV_PH2_FIXED) idx = i; });
+    if (idx < 0 && !(claim && claim.phddStep2YkFixed) && list.length && /\.pdf$/i.test(list[0].name || list[0].file || '')) idx = 0;
+    var fx = idx >= 0 ? list[idx] : null;
+    return { fixed: fx, others: list.filter(function (f, i) { return i !== idx; }) };
+}
 window.renderPhddStepFiles = function (step) {
     var claim = ctvvClaim(); if (!claim) return;
     var wrapper = ctvvEl('phddStep' + step + 'FileWrapper');
@@ -436,15 +447,26 @@ window.renderPhddStepFiles = function (step) {
     if (cont) cont.querySelectorAll('label.btn-upload-standard').forEach(function (l) { l.style.display = 'none'; });
     var keyF = 'phddStep' + step + 'Files';
     var files = claim[keyF] || [];
+    var sp = step === 2 ? ctvvPh2Split(files, claim) : null;
     if (ctvvSecEditable(step)) {
-        var opinion = (document.querySelector('input[name="editPhddStep2Opinion"]:checked') || {}).value;
-        ctvvDocsMount('ph' + step, wrapper.id, ctvvFromLegacy(files), {
-            required: step === 1 || opinion === 'Từ chối', title: '',
+        var opts = {
+            required: step === 1, title: '',
             onSync: function (rows) {
                 claim[keyF] = ctvvToLegacy(rows);
                 claim['phddStep' + step + 'File'] = claim[keyF].length ? claim[keyF][0].name : null;
+                if (step === 2) claim.phddStep2YkFixed = true;
             }
-        });
+        };
+        if (sp) {
+            var f0 = sp.fixed;
+            opts.fixed = { name: CTVV_PH2_FIXED, exts: ['.pdf'], file: f0 ? (f0.name || '') : '', size: f0 ? (f0.size || '') : '', fileId: f0 ? (f0.fileId || f0.tlktId || '') : '' };
+        }
+        ctvvDocsMount('ph' + step, wrapper.id, ctvvFromLegacy(sp ? sp.others : files), opts);
+    } else if (sp) {
+        // Chế độ xem: dòng Văn bản ý kiến phản hồi đứng đầu (khối đã lưu mà chưa có tệp: cột File đính kèm hiển thị --)
+        var head = sp.fixed ? ctvvFromLegacy([sp.fixed]).map(function (r) { return Object.assign(r, { title: CTVV_PH2_FIXED }); })
+            : (claim.phddStep2Opinion ? [{ title: CTVV_PH2_FIXED, file: '', size: '', fileId: '' }] : []);
+        wrapper.innerHTML = ctvvDocsViewHtml(head.concat(ctvvFromLegacy(sp.others)));
     } else {
         wrapper.innerHTML = ctvvDocsViewHtml(ctvvFromLegacy(files));
     }
@@ -462,7 +484,7 @@ window.renderPhddUploadedFiles = function () {
         list.innerHTML = ctvvDocsViewHtml(ctvvFromLegacy(phddUploadedFiles));
     }
 };
-// Khối Ghi nhận ý kiến: Tài liệu đính kèm hiển thị với mọi ý kiến, bắt buộc khi "Từ chối quyền được phục hồi danh dự"
+// Khối Ghi nhận ý kiến: Tài liệu đính kèm hiển thị và bắt buộc với mọi ý kiến (dòng cố định Văn bản ý kiến phản hồi của người bị thiệt hại)
 (function () {
     var orig = window.toggleStep2OpinionFields;
     if (typeof orig !== 'function') return;
@@ -472,9 +494,8 @@ window.renderPhddUploadedFiles = function () {
         if (g) {
             g.style.display = 'block';
             var lb = g.querySelector('.form-label');
-            if (lb) lb.innerHTML = 'Tài liệu đính kèm' + (value === 'Từ chối' ? ' <span class="required">*</span>' : '');
+            if (lb) lb.innerHTML = 'Tài liệu đính kèm <span class="required">*</span>';
         }
-        if (CTVV_DOCS.ph2 && ctvvEl('ctvvDocs_ph2')) { ctvvDocsSync('ph2'); CTVV_DOCS.ph2.required = value === 'Từ chối'; ctvvDocsRender('ph2'); }
         return r;
     };
 })();
@@ -592,9 +613,9 @@ function ctvvAfterLegacyFileErr() {
         if (btn && btn.innerHTML.indexOf('Lưu thông tin cập nhật') >= 0 && !ctvvBeforeStep3Save()) return;
         var r = u3.apply(this, arguments); ctvvAfterLegacyFileErr(); return r;
     };
+    // [ykph] Dòng Văn bản ý kiến phản hồi của người bị thiệt hại bắt buộc có tệp với mọi ý kiến; các dòng khác không bắt buộc
     var beforeStep2 = function () {
-        var opinion = (document.querySelector('input[name="editPhddStep2Opinion"]:checked') || {}).value;
-        if (!ctvvDocsValidate('ph2', opinion === 'Từ chối')) { showToast('Vui lòng nhập đầy đủ các trường bắt buộc.', 'error'); return false; }
+        if (!ctvvDocsValidate('ph2', false, true)) { showToast('Vui lòng nhập đầy đủ các trường bắt buộc.', 'error'); return false; }
         return true;
     };
     var s2 = window.submitPhddStep2Opinion;

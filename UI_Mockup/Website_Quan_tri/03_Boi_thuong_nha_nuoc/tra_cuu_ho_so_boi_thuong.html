@@ -773,7 +773,7 @@
             'cho thu ly': 'Cử người giải quyết bồi thường', 'cho kiem tra': 'Cử người giải quyết bồi thường',
             'dang xac minh thiet hai': 'Xác minh thiệt hại', 'dang thuong luong': 'Thương lượng',
             'thuong luong khong thanh cong': 'Chờ ban hành QĐ', 'thuong luong thanh cong': 'Chờ ban hành QĐ',
-            'tam dinh chi giai quyet': 'Tạm đình chỉ', 'sung quy nha nuoc': 'Hoàn thành',
+            'tam dinh chi giai quyet': 'Tạm đình chỉ', 'sung quy nha nuoc': 'Hoàn thành', 'tra lai ngan sach nha nuoc': 'Hoàn thành',
             'cho phat hanh van ban': 'Yêu cầu bổ sung', 'tu choi thu ly': 'Không thụ lý', 'tu choi tiep nhan': 'Không thụ lý',
             'tam hoan': 'Hoãn phục hồi danh dự', 'tu choi': 'Từ chối phục hồi danh dự'
         };
@@ -798,12 +798,16 @@
             if (item.requestType === 'honor' || item.requestType === 'money' || item.requestType === 'both') return item.requestType;
             return item.restoreHonor ? 'both' : 'money';
         }
-        // Vụ việc yêu cầu cả hai: bồi thường chưa Hoàn thành -> theo Trạng thái Giải quyết YCBT; đã Hoàn thành -> theo Trạng thái Phục hồi danh dự
+        // Vụ việc yêu cầu cả hai (01/12/2026): bồi thường chưa Hoàn thành (kể cả Đình chỉ / Dừng giải quyết / Đã chuyển CQGQBT) -> theo Trạng thái Giải quyết YCBT;
+        // đã Hoàn thành -> Đang / Hoãn phục hồi danh dự theo nhánh Phục hồi danh dự; Phục hồi danh dự Hoàn thành hoặc Từ chối -> Hoàn thành
         function caseStatusOf(item) {
             const s = normalizeStatus(item.status);
             if (claimKind(item) === 'honor' && item.phddStarted && item.phddStatus) return phddCaseStatus(item.phddStatus);
             if (claimKind(item) !== 'both' || !item.phddStatus) return s;
-            if (s === 'Hoàn thành') return phddCaseStatus(item.phddStatus);
+            if (s === 'Hoàn thành') {
+                const ph = phddCaseStatus(item.phddStatus);
+                return ph === 'Đang phục hồi danh dự' || ph === 'Hoãn phục hồi danh dự' ? ph : 'Hoàn thành';
+            }
             return s;
         }
         // Dòng lưới tra cứu: 01 dòng / Mã hồ sơ GQBT, dữ liệu theo hồ sơ Giải quyết yêu cầu bồi thường

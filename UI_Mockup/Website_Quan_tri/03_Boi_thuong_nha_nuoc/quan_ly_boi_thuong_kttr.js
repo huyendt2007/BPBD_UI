@@ -73,7 +73,10 @@
         var s = o.status || 'Chờ tiếp nhận';
         if (kind(o) === 'honor' && o.phddStarted && o.phddStatus) return phddCase(o.phddStatus);
         if (kind(o) !== 'both' || !o.phddStatus) return s;
-        return s === 'Hoàn thành' ? phddCase(o.phddStatus) : s;
+        // 01/12/2026: Yêu cầu cả hai - Giải quyết YCBT khác Hoàn thành: theo Giải quyết YCBT; Hoàn thành: Đang / Hoãn phục hồi danh dự theo nhánh, còn lại Hoàn thành
+        if (s !== 'Hoàn thành') return s;
+        var ph = phddCase(o.phddStatus);
+        return ph === 'Đang phục hồi danh dự' || ph === 'Hoãn phục hồi danh dự' ? ph : 'Hoàn thành';
     }
     function unitOf(name) { try { var w = W(); return w && w.resolveAgencyUnit ? (w.resolveAgencyUnit(name) || '') : ''; } catch (e) { return ''; } }
     function addrOf(idOrName) { try { var w = W(); return w && w.agencyAddress ? (w.agencyAddress(idOrName) || {}) : {}; } catch (e) { return {}; } }

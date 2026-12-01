@@ -228,7 +228,7 @@
         'cho thu ly': 'Cử người giải quyết bồi thường', 'cho kiem tra': 'Cử người giải quyết bồi thường',
         'dang xac minh thiet hai': 'Xác minh thiệt hại', 'dang thuong luong': 'Thương lượng',
         'thuong luong khong thanh cong': 'Chờ ban hành QĐ', 'thuong luong thanh cong': 'Chờ ban hành QĐ',
-        'tam dinh chi giai quyet': 'Tạm đình chỉ', 'sung quy nha nuoc': 'Hoàn thành',
+        'tam dinh chi giai quyet': 'Tạm đình chỉ', 'sung quy nha nuoc': 'Hoàn thành', 'tra lai ngan sach nha nuoc': 'Hoàn thành',
         'cho phat hanh van ban': 'Yêu cầu bổ sung', 'tu choi thu ly': 'Không thụ lý', 'tu choi tiep nhan': 'Không thụ lý',
         'tam hoan': 'Hoãn phục hồi danh dự', 'tu choi': 'Từ chối phục hồi danh dự'
     };
@@ -248,7 +248,11 @@
         const s = sysNormStatus(c.status);
         if (sysKind(c) === 'honor' && c.phddStarted && c.phddStatus) return sysPhddStatus(c.phddStatus);
         if (sysKind(c) !== 'both' || !c.phddStatus) return s;
-        return s === 'Hoàn thành' ? sysPhddStatus(c.phddStatus) : s;
+        // 01/12/2026: Yêu cầu cả hai - Giải quyết YCBT khác Hoàn thành (kể cả Đình chỉ / Dừng / Đã chuyển CQGQBT): theo Giải quyết YCBT;
+        // Hoàn thành: Đang / Hoãn phục hồi danh dự theo nhánh Phục hồi danh dự, Phục hồi danh dự Hoàn thành hoặc Từ chối -> Hoàn thành
+        if (s !== 'Hoàn thành') return s;
+        const ph = sysPhddStatus(c.phddStatus);
+        return ph === 'Đang phục hồi danh dự' || ph === 'Hoãn phục hồi danh dự' ? ph : 'Hoàn thành';
     }
     function sysRequester(c) { return typeof c.nyc === 'string' ? c.nyc : ((c.nyc && c.nyc.name) || c.nycName || ''); }
     function sysVictim(c) {
