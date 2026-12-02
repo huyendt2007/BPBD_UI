@@ -690,7 +690,7 @@
         open('ldDetailOverlay');
     }
 
-    // Đọc tham số mở tab từ Dashboard Lãnh đạo: ?tab=pending|done (bí danh cho-xu-ly|da-xu-ly)
+    // Đọc tham số mở tab (Trang chủ gửi ?tab=pending): ?tab=pending|done (bí danh cho-xu-ly|da-xu-ly)
     function tabParam() {
         const t = new URLSearchParams(global.location.search).get('tab');
         if (!t) return '';

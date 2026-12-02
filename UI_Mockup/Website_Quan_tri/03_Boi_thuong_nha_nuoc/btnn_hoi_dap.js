@@ -1,5 +1,5 @@
 /*
- * Hỏi đáp nghiệp vụ - quy tắc dùng chung cho trang hoi_dap_nghiep_vu.html và Bàn làm việc Lãnh đạo (dashboard_lanh_dao_btnn.html).
+ * Hỏi đáp nghiệp vụ - quy tắc dùng chung cho trang hoi_dap_nghiep_vu.html.
  * Căn cứ: SRS_BTNN_HoiDap_NghiepVu.md (Quy tắc chung 1, 2, 3, 12, 13); quyền theo Ma trận phân quyền BTNN mục Hỏi đáp (05_Phan_quyen_he_thong_BTNN.md#pq-hoi-dap).
  * Nguyên tắc phân quyền 13/11/2026 (phương án B):
  * - Câu hỏi lưu "đơn vị đang xử lý câu hỏi" (q.handlerUnit). Ở bước giao cho nhóm (Chờ Lãnh đạo Phòng duyệt, Chờ Lãnh đạo Sở duyệt, Chờ Lãnh đạo Cục phân công),
@@ -332,7 +332,7 @@
         if (q.status === ST.WAIT_CUC || q.status === ST.WAIT_PHONG) return true;
         return (q.history || []).some(h => h.action === 'Phân công Lãnh đạo Phòng') || !(q.history || []).some(h => h.action === 'Phân công Chuyên viên');
     }
-    // Giữ tên cũ cho trang khác còn gọi (Bàn làm việc Lãnh đạo): mọi người có thể được giao
+    // Giữ tên cũ (xuất qua BTNN_HD) cho trang khác còn gọi: mọi người có thể được giao
     function ungVien(q) { return [].concat(...donViNhanHopLe(q).map(lanhDaoNhan), chuyenVienXuLy(q)); }
 
     // ---------- Quy tắc 13: bộ lọc Trạng thái theo tab và quyền chức năng ----------

@@ -1,7 +1,7 @@
 /*
  * Luồng phân công - phê duyệt dùng chung cho phân hệ Bồi thường nhà nước (mockup).
  * Dùng bởi: Tiếp nhận hồ sơ, Xác định cơ quan giải quyết bồi thường, Giải quyết yêu cầu bồi thường,
- * Dashboard Lãnh đạo, Cấu hình luồng xử lý, Quản lý danh mục (Đơn vị áp dụng của Loại hồ sơ).
+ * Cấu hình luồng xử lý, Quản lý danh mục (Đơn vị áp dụng của Loại hồ sơ).
  * Dữ liệu giả lập lưu tại localStorage.
  */
 (function (global) {
@@ -2656,7 +2656,7 @@
         return { assign, approve: approveList, thuly, done };
     }
 
-    // ---------------- Việc của Lãnh đạo theo Loại công việc (Dashboard Lãnh đạo) ----------------
+    // ---------------- Việc của Lãnh đạo theo Loại công việc (trang cũ viec_cho_lanh_dao_xu_ly.html) ----------------
     // Mỗi dòng là 01 công việc: Chờ xử lý = việc người dùng đang phải xử lý; Đã xử lý = mỗi lần người dùng đã xử lý (01 hồ sơ có thể nhiều dòng)
     const WORK_TYPES = {
         PHAN_CONG: 'Phân công',
@@ -2797,7 +2797,7 @@
                 const ap = (rec.history || []).filter(x => x.action === 'Phê duyệt' || x.action === 'Ký duyệt').pop();
                 pending.push(Object.assign({}, base, { key: 'phdd:' + rec.code, type: WORK_TYPES.PHAN_CONG, phdd: true, kind: STATUS_CU_NGUOI_PHDD, detail: `Cử người phục hồi danh dự tại ${unitName(rec.phddUnitId)}`, who: pr ? `${userName(pr.fromUserId)} (${unitName(pr.fromUnitId)})` : (ap ? ap.userName : '--'), at: pr ? pr.at : (ap ? ap.at : '--') }));
             }
-            // Cử người giải quyết bồi thường do cán bộ lập, trình; Lãnh đạo chỉ Ký duyệt / Từ chối phiếu trình (không còn công việc chờ Cử người tại Dashboard Lãnh đạo)
+            // Cử người giải quyết bồi thường do cán bộ lập, trình; Lãnh đạo chỉ Ký duyệt / Từ chối phiếu trình (không còn công việc chờ Cử người)
             if (false && canCuNguoi(rec, me)) {
                 const ph = (rec.history || []).filter(x => x.action === 'Phê duyệt').pop();
                 const back = rec.status === YCBT_STATUS.BI_TU_CHOI;

@@ -5498,7 +5498,7 @@
                 flatpickr('#searchDecToDate', { dateFormat: 'd/m/Y', allowInput: true });
             }
             W.mountUserSwitcher({ onChange: () => { qdldClose(); qdldSyncRole(); applyQdRoleUi(); if ($('contentListDecisions').style.display !== 'none') renderDecTable(); else if (detailId && $('qdDetailPanel').style.display === 'flex') openDetail(detailId); } });
-            // Mở từ Dashboard Lãnh đạo: ?role=lanh-dao&tab=pending|done
+            // Mở theo tham số (Trang chủ gửi ?tab=pending): ?role=lanh-dao&tab=pending|done
             const dashQ = new URLSearchParams(location.search);
             if (dashQ.get("role") === "lanh-dao" && qdRole() !== "lanh-dao") { try { localStorage.setItem(QD_ROLE_KEY, "lanh-dao"); } catch (e) { } if (!isLeaderAccount(W.getCurrentUserId())) W.setCurrentUser("tpbt"); }
             if (dashQ.get("tab")) qdTab = /^(done|da-xu-ly)$/.test(dashQ.get("tab")) ? "done" : "pending";

@@ -1538,7 +1538,7 @@
             initDates();
             loadClaims();
             seedOtherSourceRecords();
-            // Mở tab theo tham số từ Dashboard Lãnh đạo: ?tab=pending|done
+            // Mở tab theo tham số (Trang chủ gửi ?tab=pending): ?tab=pending|done
             const tabParam = window.BTNN_LD ? BTNN_LD.tabParam() : '';
             switchReceptionTab(tabParam || 'pending');
         });

@@ -2422,8 +2422,6 @@
             const bdgPending = dossiersList.filter(x => htInTab('pending', x)).length;
             if (window.BDG) BDG.report('hoanTra', bdgPending, p); else if (p) p.textContent = bdgPending;
             if (d) d.textContent = dossiersList.filter(x => htInTab('done', x)).length;
-            // Hồ sơ chờ Lãnh đạo duyệt: dùng cho Bàn làm việc Lãnh đạo; agency = cơ quan giải quyết bồi thường (xác định Lãnh đạo được trình); times = các mốc thời gian của hồ sơ (trình ký, ký duyệt/từ chối, quyết định, tạo) để lấy hồ sơ cập nhật gần nhất
-            try { localStorage.setItem('btnn_hoantra_summary', JSON.stringify({ pendingApproval: dossiersList.filter(x => HT_APPROVAL_STATES.includes(x.status) && !x.choVanThu).map(x => ({ code: x.code, status: x.status, claimCode: x.claimCode, maVuViec: dossierVuViec(x), agency: x.agency || '', times: [x.kdSubmittedAt, ...(x.kdHist || []).map(h => h && h.at), ...(x.gateLog || []).map(g => g && g.at), x.qdDate, x.hdDate, x.dateCreated].filter(Boolean) })) })); } catch (e) { /* bỏ qua */ }
         }
 
         function updateKpiCountersRefund() {
@@ -4152,7 +4150,7 @@
                 sessionStorage.setItem('mockUserRole', roleParam);
             }
             updateUIForRole();
-            // Mở tab theo tham số từ Dashboard Lãnh đạo: ?tab=pending|done
+            // Mở tab theo tham số (Trang chủ gửi ?tab=pending): ?tab=pending|done
             const tabParam = params.get('tab');
             switchRefundTab(tabParam === 'done' || tabParam === 'da-xu-ly' ? 'done' : 'pending');
 

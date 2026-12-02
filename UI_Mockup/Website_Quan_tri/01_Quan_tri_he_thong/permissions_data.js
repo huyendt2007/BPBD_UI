@@ -3032,40 +3032,6 @@ const systemPermissions = [
  }
                                                                ]
                                               },
-                                              {
- "id":  "WebAdmin-10-03",
- "name":  "Bàn làm việc Lãnh đạo",
- "children":  [
-{
- "id":  "WebAdmin-10-03-01",
- "name":  "Xem Bàn làm việc Lãnh đạo",
- "children":  [
-
- ]
- },
-{
- "id":  "WebAdmin-10-03-02",
- "name":  "Phân công xử lý hồ sơ",
- "children":  [
-
- ]
- },
-{
- "id":  "WebAdmin-10-03-03",
- "name":  "Phê duyệt/Từ chối phê duyệt hồ sơ",
- "children":  [
-
- ]
- },
-{
- "id":  "WebAdmin-10-03-04",
- "name":  "Thu hồi hồ sơ đã phân công/phê duyệt",
- "children":  [
-
- ]
- }
- ]
- },
 {
  "id":  "WebAdmin-10-04",
  "name":  "Theo dõi vụ việc tại Tòa án",

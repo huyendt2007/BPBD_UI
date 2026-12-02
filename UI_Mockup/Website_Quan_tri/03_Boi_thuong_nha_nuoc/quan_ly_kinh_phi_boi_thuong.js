@@ -1349,7 +1349,7 @@ function initKinhPhiApp() {
     if (sTo) sTo.value = formatDate(today);
     if (fDate) fDate.value = formatDate(today);
 
-    // Mở từ Dashboard Lãnh đạo: ?role=lanh-dao&tab=pending|done
+    // Mở theo tham số (Trang chủ gửi ?tab=pending): ?role=lanh-dao&tab=pending|done
     const dashQ = new URLSearchParams(window.location.search);
     if (dashQ.get("role") === "lanh-dao") { const rs = document.getElementById("roleSelector"); if (rs) rs.value = "lanh-dao"; }
     // Vai trò giả lập theo tài khoản đang đăng nhập (thuộc Nhóm lãnh đạo: Lãnh đạo) để badge tab Chờ xử lý và badge menu trái cùng vai trò

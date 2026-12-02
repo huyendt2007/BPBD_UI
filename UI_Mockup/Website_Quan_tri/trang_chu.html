@@ -9,8 +9,12 @@
      Mở từ: biểu tượng ngôi nhà, chữ «Trang chủ» ở breadcrumb, logo đầu Left Menu (trang_chu_dung.js).
      Dữ liệu lấy từ khung (cùng nguồn): danh sách menu và phân hệ, số badge của từng mục menu, người dùng giả lập (BTNN_WF).
      Không có khối «Hồ sơ 30 ngày gần nhất» (BA bỏ). Mở riêng trang (không trong khung) thì dùng dữ liệu mẫu.
-     01/12/2026 (tc3, BA yêu cầu): thẻ BPBĐ «Quản lý yêu cầu hỗ trợ»; số trên thẻ hiện đủ (bỏ «99+»); thẻ «Hỏi đáp nghiệp vụ» chỉ cho người dùng
-     thuộc Sở Tư pháp, Cục (cả người có quyền Bàn làm việc Lãnh đạo, không cộng trùng); thẻ «Ban hành văn bản» cạnh Bàn làm việc Lãnh đạo. -->
+     01/12/2026 (tc3, BA yêu cầu): thẻ BPBĐ «Quản lý yêu cầu hỗ trợ»; số trên thẻ hiện đủ (bỏ «99+»).
+     02/12/2026 (tc6): BA bỏ Bàn làm việc Lãnh đạo, Lãnh đạo thấy thẻ theo từng menu như mọi người dùng (số = badge, tab «Chờ xử lý» của chính mình);
+     thẻ chỉ hiện khi được phân quyền menu, hiện cả khi số bằng 0; dải BTNN đúng 10 thẻ (BA chốt), thẻ Hỏi đáp nghiệp vụ theo quyền menu;
+     thẻ theo ảnh mẫu của người dùng (vạch màu bên trái, ô icon, tên ở trên, số ở dưới; màu, icon theo từng menu);
+     khối «Truy cập nhanh» đổi tên «Chức năng thường xuyên sử dụng», tối đa 05 chức năng, bỏ nhãn phân hệ ở cuối dòng;
+     tc8: khối «Hoạt động gần đây của tôi» theo Dev (10 bản ghi mới nhất của nhật ký hệ thống, link «Xem đầy đủ nhật ký» mở menu Quản lý nhật ký hệ thống). -->
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <style>
@@ -37,32 +41,28 @@ body { font-family: var(--font-family); font-size: 14px; color: var(--text-main)
 .card-h .meta b { font-size: 18px; color: var(--primary-color); }
 .card-h .meta .dang-tinh { font-size: 11.5px; color: #94a3b8; }
 .card-b { padding: 14px 18px; flex: 1; }
-.card-f { padding: 9px 18px; border-top: 1px solid #F1F5F9; font-size: 11.5px; color: #94a3b8; }
-/* Hàng 1: chú thích cuối 2 khối cao bằng nhau để đường kẻ trên chú thích thẳng hàng */
-.greet + .row .card-f { min-height: 48px; display: flex; align-items: center; line-height: 1.3; }
 /* Công việc chờ xử lý: mỗi phân hệ một dải */
 .band + .band { margin-top: 14px; padding-top: 14px; border-top: 1px dashed #E2E8F0; }
 .band-h { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
 .band-h .pi { width: 24px; height: 24px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 12px; }
 .band-h .pn { font-size: 13px; font-weight: 600; color: #1e293b; }
 .band-h .pt { font-size: 12px; color: #64748b; }
-.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
-.tile { border: 1px solid #E2E8F0; border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; cursor: pointer; background: #fff; position: relative; transition: border-color .15s, box-shadow .15s; }
-.tile:hover, .tile:focus-visible { border-color: var(--primary-hover); box-shadow: 0 2px 8px rgba(37,99,235,.12); outline: none; }
+/* Thẻ (02/12/2026, theo ảnh mẫu của người dùng): nền trắng, vạch màu bên trái, ô icon bên trái; tên công việc ở trên, số ở dưới.
+   Màu, icon theo từng mục menu (THE_MENU): --tc màu đậm (vạch, icon, viền khi rê chuột), --tbg màu nền nhạt (ô icon).
+   Rộng tối thiểu 180px: khung 1600px có 04 thẻ mỗi hàng; tên dài xuống dòng; thẻ cùng hàng cao bằng nhau (lưới kéo giãn) */
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
+.tile { --tc: #2563EB; --tbg: #EFF6FF; display: flex; align-items: center; gap: 10px; min-width: 0; padding: 12px 12px 12px 10px; background: #fff; border: 1px solid #E8ECF1; border-left: 4px solid var(--tc); border-radius: 8px; cursor: pointer; transition: border-color .15s, box-shadow .15s; }
+.tile:hover, .tile:focus-visible { border-color: var(--tc); box-shadow: 0 3px 10px rgba(15,23,42,.10); }
+.tile:focus { outline: none; }
+.tile:focus-visible { outline: 2px solid var(--tc); outline-offset: 2px; }
+.tile .ic { width: 38px; height: 38px; border-radius: 8px; background: var(--tbg); color: var(--tc); display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+.tile .tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.tile .lb { font-size: 13px; font-weight: 600; color: #1E293B; line-height: 1.35; overflow-wrap: break-word; }
 /* Số đủ chữ số (không rút gọn «99+»): giữ 01 dòng, chữ số đều nhau */
-.tile .n { font-size: 22px; font-weight: 700; color: #0f172a; line-height: 1.1; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.tile .lb { font-size: 12px; color: #475569; line-height: 1.35; padding-right: 10px; }
-.tile .go { position: absolute; top: 10px; right: 10px; font-size: 10px; color: #CBD5E1; }
-.tile.lead { grid-column: span 2; background: #EFF6FF; border-color: #BFDBFE; flex-direction: row; align-items: center; gap: 12px; }
-.tile.lead .li { width: 38px; height: 38px; border-radius: 9px; background: #DBEAFE; color: #1D4ED8; display: flex; align-items: center; justify-content: center; font-size: 17px; flex-shrink: 0; }
-.tile.lead .tx { flex: 1; min-width: 0; }
-.tile.lead .tx b { display: block; font-size: 13.5px; color: #1e3a8a; }
-.tile.lead .tx span { font-size: 11.5px; color: #475569; }
-.tile.lead .n { font-size: 28px; color: #1D4ED8; flex-shrink: 0; }
-.hint { font-size: 11.5px; color: #94a3b8; margin-top: 8px; font-style: italic; }
+.tile .n { font-size: 22px; font-weight: 700; color: #1E3A8A; line-height: 1.1; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .trong { font-size: 13px; color: #64748b; padding: 18px 0; text-align: center; }
 .trong i { color: #16a34a; margin-right: 6px; }
-/* Truy cập nhanh */
+/* Chức năng thường xuyên sử dụng */
 .ql { display: flex; flex-direction: column; }
 .ql a { display: flex; align-items: center; gap: 10px; padding: 9px 4px; border-bottom: 1px solid #F1F5F9; color: #1e293b; text-decoration: none; font-size: 13px; cursor: pointer; border-radius: 6px; }
 .ql a:last-child { border-bottom: none; }
@@ -71,20 +71,18 @@ body { font-family: var(--font-family); font-size: 14px; color: var(--text-main)
 .ql a .ar { font-size: 10px; color: #CBD5E1; }
 .ql a:hover .qt, .ql a:focus-visible .qt { color: var(--primary-color); }
 .ql a:focus-visible { outline: none; background: #F8FAFC; }
-/* Hoạt động gần đây: tối đa 10 dòng, khối cao khoảng 06 dòng (06 x 53px), nhiều hơn thì cuộn bên trong (trang không dài thêm) */
-.act { display: flex; flex-direction: column; max-height: 318px; overflow-y: auto; padding-right: 6px; overscroll-behavior: contain; }
+/* Hoạt động gần đây (02/12/2026, theo Dev): đầu khối nền xám nhạt, link «Xem đầy đủ nhật ký» bên phải; mỗi dòng: tên thao tác (01 dòng, dài thì «…»)
+   bên trái, thời điểm dd/mm/yyyy HH:mm chữ xám bên phải, đường kẻ mảnh giữa các dòng; 10 dòng, khối cao khoảng 07 dòng, cuộn bên trong */
+#cardAct .card-h { background: #F8FAFC; border-radius: 10px 10px 0 0; }
+.xem-nk { font-size: 13px; font-weight: 500; color: var(--primary-color); text-decoration: none; white-space: nowrap; border-radius: 4px; }
+.xem-nk:hover, .xem-nk:focus-visible { text-decoration: underline; outline: none; }
+.xem-nk:focus-visible { box-shadow: 0 0 0 2px #BFDBFE; }
+.act { display: flex; flex-direction: column; max-height: 286px; overflow-y: auto; padding-right: 6px; overscroll-behavior: contain; }
 .act .trong { padding: 18px 0; }
-.act .it { display: flex; gap: 10px; padding: 8px 0; border-bottom: 1px solid #F1F5F9; }
+.act .it { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 4px; border-bottom: 1px solid #EEF2F6; }
 .act .it:last-child { border-bottom: none; }
-.act .ai { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; flex-shrink: 0; }
-.act .ax { flex: 1; min-width: 0; font-size: 12.5px; color: #1e293b; line-height: 1.4; }
-.act .ax b { color: var(--primary-color); font-weight: 600; }
-.act .am { font-size: 11px; color: #94a3b8; margin-top: 2px; display: flex; gap: 8px; align-items: center; }
-.chip { font-size: 10px; font-weight: 600; padding: 1px 6px; border-radius: 8px; white-space: nowrap; }
-.chip.bpbd { color: var(--c-bpbd); background: var(--c-bpbd-bg); }
-.chip.btnn { color: var(--c-btnn); background: var(--c-btnn-bg); }
-.chip.qtht { color: var(--c-qtht); background: var(--c-qtht-bg); }
-.chip.qlnn { color: var(--c-qlnn); background: var(--c-qlnn-bg); }
+.act .ten { flex: 1; min-width: 0; font-size: 13px; color: #1e293b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.act .tg { flex-shrink: 0; font-size: 12.5px; color: #64748b; white-space: nowrap; font-variant-numeric: tabular-nums; }
 /* Người dùng giả lập: trong khung đặt bên phải thanh breadcrumb của khung (CSS chèn vào khung, xem TC_USER_CSS);
    không lấy được thanh breadcrumb thì nổi cố định góc trên phải, không chiếm chỗ bố cục Trang chủ */
 #tcUser.noi { position: fixed; top: 8px; right: 12px; z-index: 50; display: flex; align-items: center; gap: 6px; background: #fff; border: 1px solid #cbd5e1; border-radius: 999px; padding: 3px 4px 3px 10px; box-shadow: 0 2px 8px rgba(15,23,42,.12); font: 500 12px Inter, system-ui, sans-serif; color: #475569; white-space: nowrap; max-width: calc(100% - 24px); }
@@ -92,8 +90,6 @@ body { font-family: var(--font-family); font-size: 14px; color: var(--text-main)
 #tcUser.noi select { height: 24px; min-width: 0; max-width: 260px; padding: 0 6px; border: 1px solid #e2e8f0; border-radius: 999px; background: #fff; color: #1e293b; font: inherit; }
 .toast-tc { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #1e293b; color: #fff; font-size: 12.5px; padding: 9px 16px; border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,.18); z-index: 99; transition: opacity .3s; opacity: 0; pointer-events: none; }
 @media (max-width: 900px) { .row { grid-template-columns: minmax(0,1fr); } .greet { flex-wrap: wrap; } }
-/* Thẻ Bàn làm việc Lãnh đạo luôn chiếm cả hàng thẻ khi khung hẹp (tránh bị bóp còn 01 cột) */
-@media (max-width: 1200px) { .tile.lead { grid-column: 1 / -1; } }
 </style>
 </head>
 <body>
@@ -107,32 +103,28 @@ body { font-family: var(--font-family); font-size: 14px; color: var(--text-main)
     <section class="card" id="cardCho">
       <div class="card-h"><div class="tt"><span class="hi"><i class="fa-solid fa-list-check"></i></span>Công việc chờ xử lý</div><div class="meta" id="pendTotal"></div></div>
       <div class="card-b" id="pending"></div>
-      <div class="card-f" id="pendNote"></div>
     </section>
     <section class="card" id="cardQuick">
-      <div class="card-h"><div class="tt"><span class="hi"><i class="fa-solid fa-bolt"></i></span>Truy cập nhanh</div></div>
+      <div class="card-h"><div class="tt"><span class="hi"><i class="fa-solid fa-bolt"></i></span>Chức năng thường xuyên sử dụng</div></div>
       <div class="card-b"><div class="ql" id="quick"></div></div>
-      <div class="card-f">Sắp theo số lần bạn mở trong 90 ngày gần nhất, menu dùng nhiều nhất ở đầu. Thứ tự cập nhật mỗi lần mở Trang chủ.</div>
     </section>
   </div>
 
   <div class="row full" id="rowAct">
     <section class="card" id="cardAct">
-      <div class="card-h"><div class="tt"><span class="hi"><i class="fa-solid fa-clock-rotate-left"></i></span>Hoạt động gần đây của tôi</div></div>
+      <div class="card-h"><div class="tt"><span class="hi"><i class="fa-solid fa-clock-rotate-left"></i></span>Hoạt động gần đây của tôi</div><a href="#" class="xem-nk" id="xemNhatKy" hidden>Xem đầy đủ nhật ký</a></div>
+      <!-- Nguồn (không hiện trên giao diện): 10 bản ghi mới nhất của nhật ký hệ thống (menu Quản lý nhật ký hệ thống) có Người gọi là người đang đăng nhập -->
       <div class="card-b"><div class="act" id="act"></div></div>
-      <!-- Nguồn (không hiện trên giao diện): thao tác nghiệp vụ người đang đăng nhập đã thực hiện trên hồ sơ, lấy từ Lịch sử xử lý; không tính thao tác chỉ xem; chỉ phân hệ có quyền -->
-      <div class="card-f" id="actNote">Hiển thị tối đa 10 thao tác gần nhất trong 30 ngày.</div>
     </section>
   </div>
 </main>
 <div class="toast-tc" id="toastTc"></div>
 
-<script src="trang_chu_dung.js?v=20261201tc5"></script>
+<script src="trang_chu_dung.js?v=20261202tc8"></script>
 <script>
 (function () {
   const BTNN = 'Bồi thường nhà nước', BPBD = 'Biện pháp bảo đảm', QTHT = 'Quản trị hệ thống', QLNN = 'Quản lý nhà nước';
-  const BLV = 'Bàn làm việc Lãnh đạo';
-  const SO_QUICK = 6;
+  const SO_QUICK = 5;   // Chức năng thường xuyên sử dụng: tối đa 05 chức năng (02/12/2026, trước là 06)
   const PH = {
     [BPBD]: { ma: 'bpbd', short: 'BPBĐ', icon: 'fa-shield-halved', c: 'var(--c-bpbd)', bg: 'var(--c-bpbd-bg)' },
     [BTNN]: { ma: 'btnn', short: 'BTNN', icon: 'fa-hand-holding-dollar', c: 'var(--c-btnn)', bg: 'var(--c-btnn-bg)' },
@@ -147,7 +139,7 @@ body { font-family: var(--font-family); font-size: 14px; color: var(--text-main)
     'Yêu cầu cung cấp bản sao': 'fa-copy', 'Chỉnh lý thông tin/Hủy/Khôi phục đăng ký': 'fa-pen-to-square', 'Ký duyệt hồ sơ': 'fa-signature', 'Lọc phiếu trùng lặp': 'fa-clone',
     'Tra cứu hồ sơ': 'fa-magnifying-glass', 'Quản lý cấp mã số sử dụng CSDL': 'fa-key', 'Nhận dữ liệu BPBĐ từ cơ quan đăng ký khác': 'fa-download',
     'Quản lý Biểu phí': 'fa-tags', 'Quản lý thu phí/hoàn phí': 'fa-money-bill-wave', 'Quản lý đối soát thanh toán': 'fa-scale-balanced',
-    'Bàn làm việc Lãnh đạo': 'fa-user-tie', 'Ban hành văn bản': 'fa-stamp', 'Xác định cơ quan giải quyết bồi thường': 'fa-building-columns',
+    'Ban hành văn bản': 'fa-stamp', 'Xác định cơ quan giải quyết bồi thường': 'fa-building-columns',
     'Giải quyết yêu cầu bồi thường': 'fa-file-pen', 'Quyết định giải quyết bồi thường': 'fa-file-signature', 'Tạm ứng kinh phí': 'fa-money-bill-transfer',
     'Chi trả tiền bồi thường': 'fa-money-check-dollar', 'Xem xét trách nhiệm hoàn trả': 'fa-rotate-left', 'Tra cứu vụ việc': 'fa-magnifying-glass',
     'Theo dõi vụ việc tại Tòa án': 'fa-landmark', 'Văn bản quy phạm pháp luật': 'fa-book', 'Văn bản chỉ đạo, điều hành do Trung ương ban hành': 'fa-flag',
@@ -161,6 +153,52 @@ body { font-family: var(--font-family); font-size: 14px; color: var(--text-main)
     'Quản lý danh mục': 'fa-list-ul', 'Danh mục Địa bàn': 'fa-earth-asia', 'Quản lý cấu hình': 'fa-sliders', 'Nhật ký đồng bộ Dịch vụ công': 'fa-arrows-rotate'
   };
   const iconOf = m => m.icon ? (/\bfa-(solid|regular|brands)\b/.test(m.icon) ? m.icon : 'fa-solid ' + m.icon) : 'fa-solid ' + (ICON[m.title] || phOf(m.phanHe).icon);
+
+  // ---------- Màu, icon của thẻ Công việc chờ xử lý (02/12/2026, theo ảnh mẫu của người dùng) ----------
+  // Bảng màu: [màu đậm (vạch bên trái, icon, viền khi rê chuột), màu nền nhạt (ô icon)]; icon trên nền nhạt tương phản từ 3:1
+  const MAU_THE = {
+    cam: ['#D97706', '#FFFBEB'], xanhDuong: ['#2563EB', '#EFF6FF'], xanhLa: ['#16A34A', '#F0FDF4'], tim: ['#7C3AED', '#F5F3FF'], do: ['#DC2626', '#FEF2F2'],
+    xanhLo: ['#0284C7', '#F0F9FF'], camDam: ['#EA580C', '#FFF7ED'], xanhNgoc: ['#0D9488', '#F0FDFA'], hong: ['#DB2777', '#FDF2F8'], cham: ['#4F46E5', '#EEF2FF']
+  };
+  const DS_MAU = Object.keys(MAU_THE);
+  // Mỗi mục menu (khóa = đường dẫn tiêu đề trên Left Menu, như TCD.dsMenu) có 01 icon và 01 màu cố định, giống nhau ở mọi tài khoản.
+  // Icon: menu có khối ở Bàn làm việc Lãnh đạo cũ (bản 01/12/2026, đã xóa) dùng đúng icon của khối, trừ «Quyết định giải quyết bồi thường»
+  // dùng fa-gavel (02/12/2026, để khác «Ban hành văn bản» fa-stamp); menu là thao tác có trong bộ icon chuẩn (kg/ui-mau/BO_ICON_THAO_TAC.md)
+  // dùng icon chuẩn; còn lại chọn theo nghĩa. Menu không có trong bảng: icon của phân hệ.
+  // Màu: thẻ trong cùng 01 dải khác màu nhau (BPBĐ 09 thẻ, BTNN 10 thẻ, QTHT 02 thẻ). Thẻ «Tổng hợp báo cáo Công tác BTNN» chỉ thay vị trí
+  // thẻ «Báo cáo công tác BTNN» nên dùng chung icon, màu. Menu ngoài bảng (lấy màu theo khóa) mà trùng màu thẻ liền trước thì lấy màu kế tiếp.
+  const THE_MENU = {
+    [BPBD + '|Tiếp nhận hồ sơ']: ['fa-check-to-slot', 'xanhDuong'],
+    [BPBD + '|Kiểm tra và xử lý hồ sơ|Phiếu đăng ký']: ['fa-file-contract', 'xanhLa'],
+    [BPBD + '|Kiểm tra và xử lý hồ sơ|Yêu cầu cung cấp thông tin']: ['fa-circle-info', 'cham'],
+    [BPBD + '|Kiểm tra và xử lý hồ sơ|Yêu cầu cung cấp bản sao']: ['fa-copy', 'hong'],
+    [BPBD + '|Chỉnh lý thông tin/Hủy/Khôi phục đăng ký']: ['fa-pen-to-square', 'xanhLo'],
+    [BPBD + '|Ký duyệt hồ sơ']: ['fa-file-signature', 'tim'],
+    [BPBD + '|Quản lý phí|Quản lý thu phí/hoàn phí']: ['fa-money-bill-wave', 'cam'],
+    [BPBD + '|Quản lý phí|Quản lý đối soát thanh toán']: ['fa-receipt', 'do'],
+    [BPBD + '|Quản lý yêu cầu và hỗ trợ người dùng|Quản lý yêu cầu hỗ trợ']: ['fa-headset', 'xanhNgoc'],
+    [BTNN + '|Ban hành văn bản']: ['fa-stamp', 'do'],
+    [BTNN + '|Tiếp nhận hồ sơ']: ['fa-diagram-project', 'xanhLo'],
+    [BTNN + '|Xác định cơ quan giải quyết bồi thường']: ['fa-compass', 'tim'],
+    [BTNN + '|Giải quyết bồi thường|Giải quyết yêu cầu bồi thường']: ['fa-scale-balanced', 'xanhLa'],
+    [BTNN + '|Giải quyết bồi thường|Quyết định giải quyết bồi thường']: ['fa-gavel', 'cam'],
+    [BTNN + '|Kinh phí|Tạm ứng kinh phí']: ['fa-money-check-dollar', 'camDam'],
+    [BTNN + '|Kinh phí|Chi trả tiền bồi thường']: ['fa-hand-holding-dollar', 'hong'],
+    [BTNN + '|Xem xét trách nhiệm hoàn trả']: ['fa-rotate-left', 'xanhDuong'],
+    [BTNN + '|Nghiệp vụ quản lý nhà nước về công tác BTNN|Báo cáo công tác BTNN|Báo cáo công tác BTNN']: ['fa-file-lines', 'cham'],
+    [BTNN + '|Nghiệp vụ quản lý nhà nước về công tác BTNN|Báo cáo công tác BTNN|Tổng hợp báo cáo Công tác BTNN']: ['fa-file-lines', 'cham'],
+    [BTNN + '|Hỏi đáp|Hỏi đáp nghiệp vụ']: ['fa-circle-question', 'xanhNgoc'],
+    [QTHT + '|Nhật ký đồng bộ Dịch vụ công']: ['fa-rotate', 'do'],
+    [QTHT + '|Quản lý tài khoản cán bộ']: ['fa-user-lock', 'tim']
+  };
+  const bamKhoa = s => Array.from(String(s)).reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
+  // Khóa phụ «phân hệ|tên mục menu»: vẫn tìm được khi nhóm menu cha đổi tên
+  const THE_TEN = {};
+  Object.keys(THE_MENU).forEach(k => { const p = k.split('|'); THE_TEN[p[0] + '|' + p[p.length - 1]] = THE_MENU[k]; });
+  const theOf = (key, ph) => {
+    const p = String(key).split('|'), x = THE_MENU[key] || THE_TEN[p[0] + '|' + p[p.length - 1]];
+    return x ? { icon: x[0], mau: x[1] } : { icon: phOf(ph).icon, mau: DS_MAU[bamKhoa(key) % DS_MAU.length] };
+  };
 
   // ---------- Nguồn dữ liệu: khung (cùng nguồn) hoặc dữ liệu mẫu khi mở riêng trang ----------
   const P = (() => { try { if (window.parent !== window && window.parent.TCD && window.parent.TCD.khung) return window.parent.TCD; } catch (e) { /* khác nguồn */ } return null; })();
@@ -213,13 +251,12 @@ body { font-family: var(--font-family); font-size: 14px; color: var(--text-main)
   })();
 
   // ---------- Công việc chờ xử lý ----------
-  // Thẻ BPBĐ, BTNN: 01 thẻ = 01 mục menu có badge > 0, số = badge, hiện đủ số (không rút gọn «99+»); bấm mở mục menu tại tab «Chờ xử lý»
-  // Người có quyền Xem Bàn làm việc Lãnh đạo: phân hệ BTNN có 01 thẻ lớn «Bàn làm việc Lãnh đạo» kèm tổng số (không liệt kê lại 09 khối),
-  // cạnh đó chỉ thêm thẻ «Hỏi đáp nghiệp vụ» (người dùng thuộc Sở Tư pháp, Cục) và «Ban hành văn bản» (Bàn làm việc không gồm việc này).
-  // Trên mockup, có quyền = khung có mục «Bàn làm việc Lãnh đạo» và người dùng giả lập có Chức vụ thuộc Nhóm Lãnh đạo.
+  // Thẻ theo badge: 01 thẻ = 01 mục menu, số = badge, hiện đủ số (không rút gọn «99+»); bấm mở mục menu tại tab «Chờ xử lý». Danh sách thẻ: dsCho().
+  // 02/12/2026 (BA bỏ Bàn làm việc Lãnh đạo): mọi người dùng, kể cả Lãnh đạo, thấy thẻ theo từng mục menu; số = badge của menu, tức số ở tab
+  // «Chờ xử lý» của chính người đăng nhập (gồm cả việc chờ phân công, ký duyệt). Không còn thẻ gộp, không trừ trùng thẻ Hỏi đáp nghiệp vụ.
   const TAB_CHO = /(^|\/)(tiep_nhan_ycbt|xac_dinh_co_quan_boi_thuong|quan_ly_boi_thuong|quyet_dinh_giai_quyet_boi_thuong|quan_ly_kinh_phi_boi_thuong|xem_xet_trach_nhiem_hoan_tra)\.html/;
   const themTs = (u, q) => u ? u + (u.indexOf('?') >= 0 ? '&' : '?') + q : '';
-  const HOI_DAP = 'Hỏi đáp nghiệp vụ', BAN_HANH = 'Ban hành văn bản', YC_HO_TRO = 'Quản lý yêu cầu hỗ trợ';
+  const HOI_DAP = 'Hỏi đáp nghiệp vụ', YC_HO_TRO = 'Quản lý yêu cầu hỗ trợ';
   // Thẻ theo bộ lọc (Quản trị hệ thống, Quản lý yêu cầu hỗ trợ): số bản ghi theo bộ lọc có sẵn của màn hình; bấm mở màn hình với bộ lọc đó
   // Nạp ngầm 01 trang của khung (cùng người dùng giả lập) để đọc số liệu; mở riêng trang hoặc lỗi thì trả số mẫu
   const hong = v => v == null || (typeof v === 'number' && isNaN(v));
@@ -263,25 +300,9 @@ body { font-family: var(--font-family); font-size: 14px; color: var(--text-main)
       if (!(q.menu in soQt)) { soQt[q.menu] = null; napNgam(url, q.nap, q.mau, k => { soQt[q.menu] = k; veCho(); }); }
       n = soQt[q.menu];
     }
-    return (n === null || n > 0) ? { key: m.key, n, lb: q.lb, url, tip: 'Mở menu «' + q.menu + '» với bộ lọc ' + q.loc, loc: true } : null;
+    // 02/12/2026: thẻ theo bộ lọc hiện cả khi số bằng 0 (chỉ cần quyền menu)
+    return { key: m.key, n, lb: q.lb, url, tip: 'Mở menu «' + q.menu + '» với bộ lọc ' + q.loc, loc: true };
   }
-  // Thẻ «Hỏi đáp nghiệp vụ» chỉ dành cho người dùng thuộc Sở Tư pháp hoặc Cục Đăng ký giao dịch bảo đảm và Bồi thường nhà nước (kể cả phòng trực thuộc):
-  // đơn vị công tác của người dùng giả lập, hoặc 01 đơn vị cấp trên của nó trên cây Cơ cấu tổ chức, là Sở Tư pháp (hàm chung BTNN_WF.isStpUnit:
-  // Loại cơ quan «Sở», tên bắt đầu «Sở Tư pháp») hoặc là Cục Đăng ký giao dịch bảo đảm và Bồi thường nhà nước (theo tên, Loại cơ quan «Cục»).
-  // Đơn vị khác (Bộ Tư pháp, UBND, cơ quan trực tiếp quản lý...) không có thẻ này.
-  const TEN_CUC = 'cục đăng ký giao dịch bảo đảm và bồi thường nhà nước';
-  const thuocSoCuc = (() => {
-    if (!W) return !P;   // mở riêng trang: người dùng mẫu là cán bộ Phòng thuộc Cục
-    try {
-      const u = W.getCurrentUser();
-      if (!u) return false;
-      return (W.getAncestors ? W.getAncestors(u.unitId) : [u.unitId]).some(id => {
-        if (W.isStpUnit && W.isStpUnit(id)) return true;
-        const d = W.getUnit(id) || {};
-        return String(d.name || '').trim().toLowerCase() === TEN_CUC && (!d.loaiCoQuan || d.loaiCoQuan === 'Cục');
-      });
-    } catch (e) { return false; }
-  })();
   // Số thẻ «Hỏi đáp nghiệp vụ» = badge của mục menu. Khung không gắn badge cho mục này (HomePageAdmin.html) thì lấy số tiện ích badge BTNN (BDG)
   // đã tính cho mục (cùng số badge của khung BTNN); chưa có số thì chờ khung nạp ngầm xong, hoặc tự nạp ngầm trang Hỏi đáp nghiệp vụ (trang tự tính, lưu số)
   let soHdNap;
@@ -293,114 +314,99 @@ body { font-family: var(--font-family); font-size: 14px; color: var(--text-main)
     if (soHdNap === undefined) { soHdNap = null; napNgam(m.url, () => P.soBdg('hoiDap'), 0, k => { soHdNap = k; veCho(); }); }
     return soHdNap;
   }
-  const coQuyenBlv = () => !!(T && T.laLanhDao(UID)) && DS.some(m => m.phanHe === BTNN && m.title === BLV);
-  let tongLd = null, hdLd = null, dangTinhLd = false;
-  function tinhTongLd() {
-    const m = DS.find(x => x.phanHe === BTNN && x.title === BLV);
-    if (!m || dangTinhLd) return;
-    dangTinhLd = true;
-    // Tổng = số «Tổng công việc chờ xử lý» của Bàn làm việc Lãnh đạo (nạp ngầm trang, cùng người dùng giả lập), kèm số của khối
-    // «Chờ duyệt Hỏi đáp nghiệp vụ» (Bàn làm việc đã gồm câu hỏi chờ Lãnh đạo duyệt, phân công) để không cộng trùng với thẻ Hỏi đáp nghiệp vụ
-    napNgam(m.url, d => {
-      const tong = soTrong(d.getElementById('dashTotal').textContent);
-      const khoi = Array.from(d.querySelectorAll('.dash-card')).find(c => /Hỏi đáp nghiệp vụ/.test((c.querySelector('.dash-title') || {}).textContent || ''));
-      return isNaN(tong) ? NaN : { tong, hd: khoi ? (soTrong((khoi.querySelector('.dash-count') || {}).textContent) || 0) : 0 };
-    }, { tong: 7, hd: 0 }, k => { dangTinhLd = false; tongLd = k.tong; hdLd = k.hd; veCho(); });
-  }
   const theBadge = (m, n) => ({ key: m.key, n, lb: m.title, url: TAB_CHO.test(m.url) ? themTs(m.url, 'tab=pending') : '', tip: 'Mở menu «' + m.title + '» tại tab «Chờ xử lý»' });
+  // Danh sách thẻ của từng dải (BA chốt 02/12/2026). Thẻ chỉ hiện khi người dùng được phân quyền mục menu của thẻ, hiện cả khi số bằng 0;
+  // dải chỉ có thẻ số 0 vẫn hiện (tổng dải 0). Mockup: được phân quyền = mục menu có trên Left Menu của khung (khung không lọc menu theo người dùng giả lập).
+  // - BPBĐ (và phân hệ khác nếu có): mục menu có badge trong dữ liệu menu (kể cả badge 0) và thẻ theo bộ lọc «Quản lý yêu cầu hỗ trợ», theo thứ tự Left Menu.
+  // - BTNN: đúng 10 mục menu THE_BTNN, theo thứ tự Left Menu; mục khác (kể cả có badge) không có thẻ. Không có quyền menu «Báo cáo công tác BTNN»
+  //   mà có quyền «Tổng hợp báo cáo Công tác BTNN» thì thẻ thứ 9 là thẻ của menu Tổng hợp (như khối Báo cáo của Bàn làm việc Lãnh đạo cũ).
+  // - QTHT: 02 thẻ theo bộ lọc LOC_QTHT.
+  const BC_TT = 'Báo cáo công tác BTNN', TH_BC = 'Tổng hợp báo cáo Công tác BTNN';
+  const THE_BTNN = ['Ban hành văn bản', 'Tiếp nhận hồ sơ', 'Xác định cơ quan giải quyết bồi thường', 'Giải quyết yêu cầu bồi thường',
+    'Quyết định giải quyết bồi thường', 'Tạm ứng kinh phí', 'Chi trả tiền bồi thường', 'Xem xét trách nhiệm hoàn trả', BC_TT, HOI_DAP];
+  const coBadgeMenu = m => m.leaf ? !!(m.leaf.badgeKey || m.leaf.badge != null) : m.coBadge !== false;
   function dsCho() {
-    const lanhDao = coQuyenBlv(), bands = [];
+    const bands = [];
     PHAN_HE.forEach(ph => {
       const items = DS.filter(m => m.phanHe === ph);
-      let lead = null;
       const tiles = [];
-      if (ph === BTNN && lanhDao) {
-        lead = { m: items.find(x => x.title === BLV), n: tongLd };
-        // Cạnh thẻ lớn: «Hỏi đáp nghiệp vụ» (phần Bàn làm việc đã tính không cộng lại vào tổng), «Ban hành văn bản»
-        const hd = thuocSoCuc && items.find(x => x.title === HOI_DAP);
-        if (hd) {
-          const n = soHoiDap(hd);
-          if (n == null || n > 0) tiles.push(Object.assign(theBadge(hd, n), { trung: hdLd, tip: 'Mở menu «' + HOI_DAP + '» tại tab «Chờ xử lý». Câu hỏi chờ duyệt, phân công đã tính trong Bàn làm việc Lãnh đạo.' }));
-        }
-        const bh = items.find(x => x.title === BAN_HANH);
-        if (bh && bh.badge > 0) tiles.push(theBadge(bh, bh.badge));
-      } else {
+      if (ph === BTNN) {
+        const coBc = items.some(x => x.title === BC_TT);
         items.forEach(m => {
-          if (ph === BTNN && m.title === HOI_DAP) {
-            if (!thuocSoCuc) return;
-            const n = soHoiDap(m);
-            if (n == null || n > 0) tiles.push(theBadge(m, n));
-          } else if (ph === BPBD && m.title === YC_HO_TRO) {
-            const t = theLoc(LOC_YC, m);
-            if (t) tiles.push(t);
-          } else if (m.badge > 0) tiles.push(theBadge(m, m.badge));
+          if (!(THE_BTNN.includes(m.title) || (m.title === TH_BC && !coBc))) return;
+          tiles.push(theBadge(m, m.title === HOI_DAP ? soHoiDap(m) : (m.badge || 0)));
         });
-      }
-      if (ph === QTHT) {
+      } else if (ph === QTHT) {
         LOC_QTHT.forEach(q => {
           const m = items.find(x => x.title === q.menu);
-          const t = m && theLoc(q, m);
-          if (t) tiles.push(t);
+          if (m) tiles.push(theLoc(q, m));
+        });
+      } else {
+        items.forEach(m => {
+          if (ph === BPBD && m.title === YC_HO_TRO) tiles.push(theLoc(LOC_YC, m));
+          else if (coBadgeMenu(m)) tiles.push(theBadge(m, m.badge || 0));
         });
       }
-      if (lead || tiles.length) bands.push({ ph, lead, tiles });
+      if (tiles.length) bands.push({ ph, tiles });
     });
     return bands;
   }
-  // Số cộng vào tổng của 01 thẻ: thẻ Hỏi đáp nghiệp vụ của Lãnh đạo bỏ phần đã tính trong Bàn làm việc Lãnh đạo
-  const soCong = t => Math.max(0, (t.n || 0) - (t.trung || 0));
+  // 01 thẻ: vạch màu và ô icon bên trái; bên phải icon là tên thẻ (dòng trên) và số (dòng dưới)
+  function veThe(t, mau, icon) {
+    const [c, bg] = MAU_THE[mau];
+    return `<div class="tile" role="button" tabindex="0" data-key="${esc(t.key)}" data-url="${esc(t.url)}" title="${esc(t.tip)}" style="--tc:${c};--tbg:${bg}">`
+      + `<span class="ic"><i class="fa-solid ${esc(icon)}" aria-hidden="true"></i></span>`
+      + `<span class="tx"><span class="lb">${esc(t.lb)}</span><span class="n">${t.n == null ? '…' : t.n}</span></span></div>`;
+  }
   const pendingEl = document.getElementById('pending');
   function veCho() {
     const bands = dsCho();
     let total = 0, dangTinh = false;
     pendingEl.innerHTML = bands.length ? bands.map(g => {
       const p = phOf(g.ph);
-      const nLd = g.lead ? g.lead.n : 0;
-      if ((g.lead && nLd == null) || g.tiles.some(t => t.n == null || ('trung' in t && t.trung == null))) dangTinh = true;
-      const sum = (nLd || 0) + g.tiles.reduce((s, t) => s + soCong(t), 0);
+      if (g.tiles.some(t => t.n == null)) dangTinh = true;
+      const sum = g.tiles.reduce((s, t) => s + (t.n || 0), 0);
       total += sum;
-      const lead = g.lead ? `<div class="tile lead" role="button" tabindex="0" data-key="${esc(g.lead.m.key)}" title="Mở «${BLV}»"><span class="li"><i class="fa-solid fa-user-tie"></i></span><div class="tx"><b>${BLV}</b><span>Công việc chờ phân công, ký duyệt của các phân hệ BTNN</span></div><span class="n">${nLd == null ? '…' : nLd}</span></div>` : '';
-      const tiles = g.tiles.map(t => `<div class="tile" role="button" tabindex="0" data-key="${esc(t.key)}" data-url="${esc(t.url)}" title="${esc(t.tip)}"><i class="fa-solid fa-chevron-right go"></i><span class="n">${t.n == null ? '…' : t.n}</span><span class="lb">${esc(t.lb)}</span></div>`).join('');
-      let hint = '';
-      if (g.lead) {
-        const hd = g.tiles.find(t => 'trung' in t);
-        if (hd && hd.n > 0 && hd.trung > 0) hint = `Thẻ ${HOI_DAP} có ${Math.min(hd.n, hd.trung)} câu hỏi chờ duyệt, phân công đã tính trong Bàn làm việc Lãnh đạo, không cộng lại vào tổng.`;
-        if (hint) hint = `<div class="hint">${esc(hint)}</div>`;
-      }
-      return `<div class="band" data-ph="${esc(p.ma)}"><div class="band-h"><span class="pi" style="color:${p.c};background:${p.bg}"><i class="fa-solid ${p.icon}"></i></span><span class="pn">${esc(g.ph)}</span><span class="pt">· ${sum} công việc</span></div><div class="tiles">${lead}${tiles}</div>${hint}</div>`;
+      let truoc = '';
+      const tiles = g.tiles.map(t => {
+        const th = theOf(t.key, g.ph);
+        // Hai thẻ liền nhau trùng màu (menu dùng chung màu, các thẻ ở giữa không có việc chờ): thẻ sau lấy màu kế tiếp trong bảng
+        const mau = th.mau === truoc ? DS_MAU[(DS_MAU.indexOf(th.mau) + 1) % DS_MAU.length] : th.mau;
+        truoc = mau;
+        return veThe(t, mau, th.icon);
+      }).join('');
+      return `<div class="band" data-ph="${esc(p.ma)}"><div class="band-h"><span class="pi" style="color:${p.c};background:${p.bg}"><i class="fa-solid ${p.icon}"></i></span><span class="pn">${esc(g.ph)}</span><span class="pt">· ${sum} công việc</span></div><div class="tiles">${tiles}</div></div>`;
     }).join('') : '<div class="trong"><i class="fa-regular fa-circle-check"></i>Không có công việc chờ xử lý.</div>';
     // Khung đang nạp ngầm các phân hệ để tính badge menu: báo số liệu đang cập nhật
     const dangDo = dangDoKhung();
     document.getElementById('pendTotal').innerHTML = ((dangTinh || dangDo) ? '<span class="dang-tinh"><i class="fa-solid fa-spinner fa-spin"></i> Đang cập nhật số liệu</span>' : '') + 'Tổng <b>' + total + '</b> công việc';
-    // Chú thích: thẻ theo badge và thẻ theo bộ lọc có sẵn của màn hình
-    const coBadge = bands.some(g => g.lead || g.tiles.some(t => !t.loc));
-    const tenLoc = [];
-    bands.forEach(g => g.tiles.forEach(t => {
-      if (!t.loc) return;
-      const ten = g.ph === QTHT ? 'Quản trị hệ thống' : t.lb;
-      if (!tenLoc.includes(ten)) tenLoc.push(ten);
-    }));
-    document.getElementById('pendNote').textContent = tenLoc.length
-      ? (coBadge ? 'Số trên thẻ bằng badge của mục menu, bấm thẻ mở tab «Chờ xử lý». ' : '') + 'Thẻ ' + tenLoc.join(', ') + ': số bản ghi theo bộ lọc có sẵn của màn hình, bấm mở màn hình với bộ lọc đó.'
-      : 'Số trên thẻ bằng số badge của mục menu tương ứng. Bấm thẻ để mở mục menu đó tại tab «Chờ xử lý».';
+    // 02/12/2026 (BA): bỏ dòng chú thích ở chân khối (cách đếm số vẫn theo quy tắc chung của SRS, chỉ không hiện chữ trên màn hình)
     veCho.ky = chuKy(dangDo);
   }
-  const chuKy = dangDo => [DS.map(m => m.badge).join(','), tongLd, hdLd, JSON.stringify(soQt), P && P.soBdg ? P.soBdg('hoiDap') : '', soHdNap, dangDo].join('|');
-  if (coQuyenBlv()) tinhTongLd();
+  const chuKy = dangDo => [DS.map(m => m.badge).join(','), JSON.stringify(soQt), P && P.soBdg ? P.soBdg('hoiDap') : '', soHdNap, dangDo].join('|');
   veCho();
   // Badge menu của khung tính dần (khung nạp ngầm từng phân hệ): theo dõi để cập nhật số trên thẻ
-  if (P) setInterval(() => {
-    DS = docMenu();
-    if (chuKy(dangDoKhung()) !== veCho.ky) veCho();
-  }, 1500);
+  const dongBo = () => { DS = docMenu(); if (chuKy(dangDoKhung()) !== veCho.ky) veCho(); };
+  if (P) setInterval(dongBo, 1500);
+  // 02/12/2026: badge trên Left Menu đổi thì thẻ đổi theo ngay (không chờ nhịp 1,5 giây), tránh lúc thẻ còn số cũ trong khi badge đã có số mới
+  try {
+    const menuKhung = P && window.parent.document.getElementById('sidebarMenu');
+    if (menuKhung && window.parent.MutationObserver) {
+      let hen = 0;
+      const theoDoi = new window.parent.MutationObserver(() => { clearTimeout(hen); hen = setTimeout(dongBo, 120); });
+      theoDoi.observe(menuKhung, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['style', 'class'] });
+      // Rời Trang chủ (khung mở menu khác): bỏ theo dõi để khung không gọi vào trang đã đóng
+      window.addEventListener('pagehide', () => { clearTimeout(hen); try { theoDoi.disconnect(); } catch (e) { /* bỏ qua */ } });
+    }
+  } catch (e) { /* khác nguồn: chỉ dùng nhịp 1,5 giây */ }
   const kichHoat = (el, fn) => {
     el.addEventListener('click', e => { const t = e.target.closest('[data-key]'); if (t) { e.preventDefault(); fn(t); } });
     el.addEventListener('keydown', e => { if (e.key !== 'Enter' && e.key !== ' ') return; const t = e.target.closest('[data-key]'); if (t) { e.preventDefault(); fn(t); } });
   };
   kichHoat(pendingEl, t => moMuc(t.dataset.key, t.dataset.url || ''));
 
-  // ---------- Truy cập nhanh ----------
-  // Tối đa 06 menu có quyền (không gồm Trang chủ), nhiều lần mở nhất trong 90 ngày lên đầu; bằng nhau theo thứ tự Left Menu.
+  // ---------- Chức năng thường xuyên sử dụng (trước 02/12/2026 tên «Truy cập nhanh») ----------
+  // Tối đa 05 menu có quyền (không gồm Trang chủ), nhiều lần mở nhất trong 90 ngày lên đầu; bằng nhau theo thứ tự Left Menu.
   // Thiếu thì bù menu chưa dùng, chia đều theo phân hệ (lấy ở phân hệ đang ít dòng nhất, theo thứ tự Left Menu); thứ tự chỉ tính lại khi mở Trang chủ.
   // Không loại menu đã có thẻ ở Công việc chờ xử lý. Mockup: khi bù, bỏ qua menu chưa có màn hình (temp_placeholder, Coming Soon).
   const quickEl = document.getElementById('quick');
@@ -419,90 +425,50 @@ body { font-family: var(--font-family); font-size: 14px; color: var(--text-main)
     }
     return kq;
   }
-  const nhieuPH = PHAN_HE.length > 1;   // chỉ 01 phân hệ thì không cần nhãn phân hệ
+  // 02/12/2026 (BA): mỗi dòng chỉ còn icon (màu theo phân hệ), tên chức năng và mũi tên; bỏ nhãn phân hệ (chip) ở cuối dòng
   quickEl.innerHTML = chonQuick().map(({ m, n }) => {
     const p = phOf(m.phanHe);
     const tip = n ? `Đã mở ${n} lần trong 90 ngày gần nhất` : 'Chưa mở trong 90 ngày gần nhất, bổ sung chia đều theo phân hệ, theo thứ tự trên Left Menu';
-    return `<a href="#" data-key="${esc(m.key)}" data-n="${n}" title="${esc(tip)}"><span class="qi" style="color:${p.c};background:${p.bg}"><i class="${esc(iconOf(m))}"></i></span><span class="qt">${esc(m.title)}</span>${nhieuPH ? `<span class="chip ${p.ma}">${esc(p.short)}</span>` : ''}<i class="fa-solid fa-chevron-right ar"></i></a>`;
+    return `<a href="#" data-key="${esc(m.key)}" data-n="${n}" title="${esc(tip)}"><span class="qi" style="color:${p.c};background:${p.bg}"><i class="${esc(iconOf(m))}"></i></span><span class="qt">${esc(m.title)}</span><i class="fa-solid fa-chevron-right ar"></i></a>`;
   }).join('') || '<div class="trong">Chưa có menu.</div>';
   kichHoat(quickEl, a => moMuc(a.dataset.key, ''));
 
   // ---------- Hoạt động gần đây của tôi (dữ liệu mẫu) ----------
-  // BA chốt 01/12/2026: tối đa 10 thao tác gần nhất trong 30 ngày gần nhất, mới nhất ở trên.
-  // Nguồn: các thao tác nghiệp vụ người dùng đã thực hiện trên hồ sơ, lấy từ Lịch sử xử lý (người thực hiện = người đang đăng nhập);
-  // không tính thao tác chỉ xem; chỉ thao tác thuộc phân hệ người dùng có quyền (phân hệ có trên Left Menu của khung).
-  // Mockup: mỗi trường hợp (cán bộ BTNN, Lãnh đạo BTNN, nhiều phân hệ) có khoảng 12 thao tác mẫu, thời điểm = hiện tại trừ số phút ở cột cuối,
-  // trong đó 02 thao tác cũ hơn 30 ngày để minh họa bị loại; máy lọc 30 ngày, sắp mới nhất trước, lấy tối đa 10.
-  const SO_ACT = 10, HAN_ACT = 30, PHUT = 1, GIO = 60, NGAY_ = 1440;
-  const ACT = {
-    btnnCanBo: [
-      [BTNN, 'fa-paper-plane', 'Trình ký Phiếu tiếp nhận hồ sơ <b>VVBT-2026-118</b>', 10 * PHUT],
-      [BTNN, 'fa-file-pen', 'Cập nhật thông tin giải quyết vụ việc <b>VVBT-2026-097</b>', 35 * PHUT],
-      [BTNN, 'fa-inbox', 'Tiếp nhận hồ sơ <b>XD-2026-044</b>', 75 * PHUT],
-      [BTNN, 'fa-paper-plane', 'Trình ký Thông báo thụ lý hồ sơ <b>BT-2026-061</b>', 3 * GIO + 20],
-      [BTNN, 'fa-reply', 'Yêu cầu bổ sung hồ sơ <b>XD-2026-039</b>', 26 * GIO],
-      [BTNN, 'fa-comments', 'Gửi câu hỏi nghiệp vụ <b>HD-2026-012</b>', 31 * GIO],
-      [BTNN, 'fa-money-bill-transfer', 'Lập đề nghị tạm ứng kinh phí <b>BT-2026-052</b>', 3 * NGAY_ + 95],
-      [BTNN, 'fa-paper-plane', 'Trình ký Thông báo chi trả tiền bồi thường <b>BT-2026-047</b>', 6 * NGAY_ + 210],
-      [BTNN, 'fa-file-pen', 'Cập nhật kết quả thương lượng <b>BT-2026-061</b>', 9 * NGAY_ + 40],
-      [BTNN, 'fa-rotate-left', 'Lập hồ sơ xem xét trách nhiệm hoàn trả <b>HT-2026-021</b>', 14 * NGAY_ + 300],
-      [BTNN, 'fa-share-from-square', 'Chuyển hồ sơ <b>XD-2026-031</b> cho cơ quan giải quyết bồi thường', 22 * NGAY_ + 130],
-      [BTNN, 'fa-check', 'Cập nhật kết quả chi trả tiền bồi thường <b>BT-2026-040</b>', 33 * NGAY_],
-      [BTNN, 'fa-inbox', 'Tiếp nhận hồ sơ <b>VVBT-2026-075</b>', 41 * NGAY_ + 60]],
-    btnnLanhDao: [
-      [BTNN, 'fa-signature', 'Ký duyệt Phiếu tiếp nhận <b>VVBT-2026-959</b>', 15 * PHUT],
-      [BTNN, 'fa-diagram-project', 'Phân công hồ sơ <b>VVBT-2026-092</b>', 40 * PHUT],
-      [BTNN, 'fa-reply', 'Từ chối Kết quả xác định CQGQBT <b>XD-2026-106</b>', 2 * GIO + 10],
-      [BTNN, 'fa-signature', 'Ký duyệt Thông báo thụ lý hồ sơ <b>BT-2026-073</b>', 5 * GIO],
-      [BTNN, 'fa-signature', 'Ký duyệt Quyết định GQBT <b>BT-2026-061</b>', 27 * GIO],
-      [BTNN, 'fa-comments', 'Duyệt câu hỏi nghiệp vụ <b>HD-2026-004</b>', 32 * GIO],
-      [BTNN, 'fa-signature', 'Ký duyệt QĐ tạm ứng kinh phí <b>BT-2026-052</b>', 4 * NGAY_ + 120],
-      [BTNN, 'fa-diagram-project', 'Phân công hồ sơ <b>XD-2026-044</b>', 7 * NGAY_ + 45],
-      [BTNN, 'fa-signature', 'Ký duyệt Thông báo chi trả <b>BT-2026-047</b>', 11 * NGAY_ + 200],
-      [BTNN, 'fa-signature', 'Ký duyệt QĐ thành lập Hội đồng xem xét hoàn trả <b>HT-2026-006</b>', 16 * NGAY_ + 90],
-      [BTNN, 'fa-reply', 'Từ chối Quyết định hoàn trả <b>HT-2026-021</b>', 25 * NGAY_ + 15],
-      [BTNN, 'fa-signature', 'Ký duyệt Phiếu tiếp nhận <b>VVBT-2026-070</b>', 36 * NGAY_],
-      [BTNN, 'fa-diagram-project', 'Phân công hồ sơ <b>XD-2026-020</b>', 52 * NGAY_ + 30]],
-    // Nhiều phân hệ (khung HomePageAdmin.html): thao tác BTNN lấy theo vai trò (dòng null = thao tác BTNN thứ k của cán bộ hoặc Lãnh đạo)
-    nhieu: [
-      [BPBD, 'fa-paper-plane', 'Trình ký Phiếu đăng ký <b>GDBD-2026-000823</b>', 5 * PHUT],
-      [QTHT, 'fa-rotate-right', 'Gửi lại bản tin đồng bộ Dịch vụ công của hồ sơ <b>XD-2026-031</b>', 25 * PHUT],
-      [null, 0, '', 65 * PHUT],
-      [QTHT, 'fa-lock-open', 'Mở khóa tài khoản cán bộ <b>cb.tuphap03</b>', 2 * GIO + 5],
-      [BPBD, 'fa-check', 'Duyệt chờ ký Yêu cầu cung cấp thông tin <b>GDBD-2026-000811</b>', 26 * GIO],
-      [null, 1, '', 30 * GIO],
-      [BPBD, 'fa-inbox', 'Tiếp nhận hồ sơ <b>GDBD-2026-000802</b>', 3 * NGAY_ + 70],
-      [QTHT, 'fa-lock', 'Khóa tài khoản cán bộ <b>cb.tuphap07</b>', 5 * NGAY_ + 150],
-      [null, 2, '', 8 * NGAY_ + 30],
-      [BPBD, 'fa-pen-to-square', 'Chỉnh lý thông tin đăng ký <b>GDBD-2026-000777</b>', 13 * NGAY_ + 240],
-      [BPBD, 'fa-paper-plane', 'Trình ký Yêu cầu cung cấp bản sao <b>GDBD-2026-000765</b>', 21 * NGAY_ + 60],
-      [QTHT, 'fa-rotate-right', 'Gửi lại bản tin đồng bộ Dịch vụ công của hồ sơ <b>XD-2026-018</b>', 34 * NGAY_],
-      [BPBD, 'fa-check', 'Duyệt chờ ký Phiếu đăng ký <b>GDBD-2026-000701</b>', 45 * NGAY_ + 20]]
-  };
-  const laLd = !!(T && T.laLanhDao(UID));
-  const actBtnn = laLd ? ACT.btnnLanhDao : ACT.btnnCanBo;
-  const actMau = PHAN_HE.includes(BPBD) ? ACT.nhieu.map(a => a[0] ? a : [BTNN, actBtnn[a[1]][1], actBtnn[a[1]][2], a[3]]) : actBtnn;
+  // BA chốt 02/12/2026 (theo Dev): 10 bản ghi mới nhất của nhật ký hệ thống (menu «Quản lý nhật ký hệ thống» của phân hệ Quản trị hệ thống)
+  // có «Người gọi» là người đang đăng nhập, sắp theo «Thời điểm» giảm dần, không giới hạn khoảng thời gian.
+  // Mỗi dòng: tên thao tác (dòng trên của ô «Đường dẫn» trong nhật ký) và «Thời điểm» dd/mm/yyyy HH:mm.
+  // Mockup: màn Quản lý nhật ký hệ thống chưa có, nên dữ liệu mẫu đặt tại đây, tên thao tác giống Dev; thời điểm = hiện tại trừ số giây ở cột cuối
+  // (lệch thêm vài phút theo người dùng giả lập).
+  const SO_ACT = 10;
+  const NK_CHUNG = [
+    ['Tìm kiếm vụ việc yêu cầu bồi thường', 40], ['Số lượng vụ việc của hai tab (nạp số lượng trên tab Chờ xử lý, Đã xử lý)', 41],
+    ['Tải danh mục dùng chung', 43], ['Tải danh mục dùng chung', 44], ['Tải danh mục dùng chung', 44], ['Tải danh mục dùng chung', 45],
+    ['Số báo cáo công tác chờ xử lý', 47], ['Tải thông tin người dùng đăng nhập', 48], ['Tra cứu', 372], ['Xem chi tiết hồ sơ', 390],
+    ['Tải tệp đính kèm', 1560], ['Cập nhật', 7200], ['Đăng nhập', 10800]
+  ];
+  const NK_RIENG = (T && T.laLanhDao(UID))
+    ? [['Ký duyệt', 300], ['Phân công', 720], ['Xem chi tiết hồ sơ', 760]]
+    : [['Thêm mới', 1500], ['Trình ký', 7500], ['Xem chi tiết hồ sơ', 7530]];
   const hai = n => String(n).padStart(2, '0');
   const ngayGio = d => hai(d.getDate()) + '/' + hai(d.getMonth() + 1) + '/' + d.getFullYear() + ' ' + hai(d.getHours()) + ':' + hai(d.getMinutes());
-  // Thời gian: dưới 1 giờ «N phút trước», dưới 24 giờ «N giờ trước», hôm qua «Hôm qua, hh:mm», cũ hơn «dd/mm/yyyy hh:mm»
-  function thoiGian(d, nay) {
-    const phut = Math.floor((nay - d) / 60000);
-    if (phut < 60) return Math.max(1, phut) + ' phút trước';
-    if (phut < 1440) return Math.floor(phut / 60) + ' giờ trước';
-    const hq = new Date(nay); hq.setDate(hq.getDate() - 1);
-    if (d.toDateString() === hq.toDateString()) return 'Hôm qua, ' + hai(d.getHours()) + ':' + hai(d.getMinutes());
-    return ngayGio(d);
-  }
-  const nayAct = new Date(), tuAct = new Date(nayAct); tuAct.setDate(tuAct.getDate() - HAN_ACT);
-  const act = actMau
-    .map(([ph, ic, t, phut]) => ({ ph, ic, t, d: new Date(Math.floor((nayAct.getTime() - phut * 60000) / 60000) * 60000) }))
-    .filter(a => PHAN_HE.includes(a.ph) && a.d >= tuAct)
-    .sort((a, b) => b.d - a.d)
+  const nayAct = Date.now(), lechNk = (bamKhoa(UID) % 7) * 60;
+  const act = NK_CHUNG.concat(NK_RIENG)
+    .map(([t, giay]) => ({ t, d: new Date(nayAct - (giay + lechNk) * 1000) }))
+    .sort((x, y) => y.d - x.d)
     .slice(0, SO_ACT);
-  document.getElementById('act').innerHTML = act.length ? act.map(({ ph, ic, t, d }) => {
-    const p = phOf(ph);
-    return `<div class="it"><span class="ai" style="color:${p.c};background:${p.bg}"><i class="fa-solid ${ic}"></i></span><div class="ax">${t}<div class="am"><span class="chip ${p.ma}">${esc(p.short)}</span><span title="${ngayGio(d)}"><i class="fa-regular fa-clock"></i> ${thoiGian(d, nayAct)}</span></div></div></div>`;
-  }).join('') : '<div class="trong">Chưa có hoạt động trong 30 ngày gần nhất.</div>';
+  document.getElementById('act').innerHTML = act.length
+    ? act.map(({ t, d }) => `<div class="it" title="${esc(t)}"><span class="ten">${esc(t)}</span><span class="tg">${ngayGio(d)}</span></div>`).join('')
+    : '<div class="trong">Chưa có hoạt động.</div>';
+  // «Xem đầy đủ nhật ký»: mở mục menu «Quản lý nhật ký hệ thống» như khi bấm Left Menu. Người dùng không có mục menu này trên Left Menu
+  // (không được phân quyền, hoặc khung không có menu, VD HomePageBTNN.html) thì ẩn link.
+  const NK_MENU = 'Quản lý nhật ký hệ thống';
+  const menuNk = DS.find(m => m.phanHe === QTHT && m.title === NK_MENU);
+  const xemNk = document.getElementById('xemNhatKy');
+  if (menuNk) {
+    xemNk.hidden = false;
+    xemNk.title = 'Mở menu «' + NK_MENU + '»';
+    xemNk.addEventListener('click', e => { e.preventDefault(); moMuc(menuNk.key, ''); });
+  }
 
   // ---------- Người dùng giả lập (mockup): đổi người dùng thì Trang chủ tính lại theo người dùng mới ----------
   // Trang chủ mở trong khung: ô đặt bên phải thanh breadcrumb của khung (dòng «Trang chủ»), không chiếm chỗ bố cục Trang chủ;

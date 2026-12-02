@@ -942,7 +942,7 @@
                 children: [
                     // 06/11/2026: đồng bộ theo HomePageBTNN.html (sắp xếp menu theo góp ý khách hàng ngày 02/11/2026); sửa menu BTNN thì sửa cả 2 trang
                     // Badge số lượng (badgeKey bdg_*) = badge tab Chờ xử lý của phân hệ, tính qua tiện ích dùng chung BDG (btnn_badge_cho_xu_ly.js)
-                    { title: "Bàn làm việc Lãnh đạo", url: "../03_Boi_thuong_nha_nuoc/dashboard_lanh_dao_btnn.html?v=20261113hd1" },
+                    // 02/12/2026: BA bỏ menu Bàn làm việc Lãnh đạo (việc chờ xem tại Trang chủ và tab Chờ xử lý của từng menu); Ban hành văn bản thành mục đầu của nhóm
                     { title: "Ban hành văn bản", url: "../03_Boi_thuong_nha_nuoc/ban_hanh_van_ban.html?v=20261112dd4", badgeKey: "bdg_banHanh", badgeType: "danger" },
                     { title: "Tiếp nhận hồ sơ", url: "../03_Boi_thuong_nha_nuoc/tiep_nhan_ycbt.html?v=20261109tt1", badgeKey: "bdg_tiepNhan", badgeType: "danger" },
                     { title: "Xác định cơ quan giải quyết bồi thường", badgeKey: "bdg_xdcq", badgeType: "danger", url: "../03_Boi_thuong_nha_nuoc/xac_dinh_co_quan_boi_thuong.html?v=20261109tt2" },
@@ -950,7 +950,7 @@
                         // Badge nhóm = tổng badge 2 mục con (bdg_gqGroup, tính trong BDG.mountMenu)
                         title: "Giải quyết bồi thường", badgeKey: "bdg_gqGroup", badgeType: "danger",
                         children: [
-                            { title: "Giải quyết yêu cầu bồi thường", badgeKey: "bdg_gqYcbt", badgeType: "danger", url: "../03_Boi_thuong_nha_nuoc/quan_ly_boi_thuong.html?v=20261201tthai" },
+                            { title: "Giải quyết yêu cầu bồi thường", badgeKey: "bdg_gqYcbt", badgeType: "danger", url: "../03_Boi_thuong_nha_nuoc/quan_ly_boi_thuong.html?v=20261202dcpd" },
                             { title: "Quyết định giải quyết bồi thường", badgeKey: "bdg_qdGqbt", badgeType: "danger", url: "../03_Boi_thuong_nha_nuoc/quyet_dinh_giai_quyet_boi_thuong.html?v=20261106q1" }
                         ]
                     },
@@ -963,7 +963,7 @@
                             { title: "Chi trả tiền bồi thường", badgeKey: "bdg_kpChiTra", badgeType: "danger", url: "../03_Boi_thuong_nha_nuoc/quan_ly_kinh_phi_boi_thuong.html?v=20261106q1&menu=chi-tra" }
                         ]
                     },
-                    { title: "Xem xét trách nhiệm hoàn trả", badgeKey: "bdg_hoanTra", badgeType: "danger", url: "../03_Boi_thuong_nha_nuoc/xem_xet_trach_nhiem_hoan_tra.html?v=20261106vt2" },
+                    { title: "Xem xét trách nhiệm hoàn trả", badgeKey: "bdg_hoanTra", badgeType: "danger", url: "../03_Boi_thuong_nha_nuoc/xem_xet_trach_nhiem_hoan_tra.html?v=20261202blv1" },
                     { title: "Tra cứu vụ việc", url: "../03_Boi_thuong_nha_nuoc/tra_cuu_ho_so_boi_thuong.html?v=20261201tthai" },
                     { title: "Theo dõi vụ việc tại Tòa án", url: "../03_Boi_thuong_nha_nuoc/theo_doi_vu_viec_toa_an.html" },
                     { title: "Quản lý chấm điểm công tác BTNN", url: "../03_Boi_thuong_nha_nuoc/quan_ly_cham_diem_btnn.html", hidden: true },
@@ -1484,7 +1484,6 @@
             'chi_tiet_ho_so_hoan_tra.html': '../03_Boi_thuong_nha_nuoc/chi_tiet_ho_so_hoan_tra.html',
             'dang_ky_bpbd_can_bo.html': '../02_Bien_phap_bao_dam/dang_ky_bpbd_can_bo.html',
             'dashboard_btnn.html': '../03_Boi_thuong_nha_nuoc/dashboard_btnn.html',
-            'dashboard_lanh_dao_btnn.html': '../03_Boi_thuong_nha_nuoc/dashboard_lanh_dao_btnn.html',
             'du_thao_chinh_ly.html': '../02_Bien_phap_bao_dam/du_thao_chinh_ly.html',
             'kiem_tra_ho_so.html': '../02_Bien_phap_bao_dam/kiem_tra_ho_so.html',
             'ky_duyet_ho_so.html': '../02_Bien_phap_bao_dam/ky_duyet_ho_so.html',
@@ -1909,7 +1908,7 @@
     <script>window.HDSD_DS = [{ ten: 'Bồi thường nhà nước', tep: '../../../H%C6%B0%E1%BB%9Bng%20d%E1%BA%ABn%20s%E1%BB%AD%20d%E1%BB%A5ng/BTNN/HDSD_BTNN.docx', tai: 'HDSD_BTNN.docx' }, { ten: 'Biện pháp bảo đảm' }, { ten: 'Quản trị hệ thống' }];</script>
     <script src="../tro_giup_hdsd.js?v=20261127lang3"></script>
     <!-- 01/12/2026 (BA duyệt): Trang chủ mới - lối vào Trang chủ (ngôi nhà, breadcrumb, logo) và ghi số lần mở menu cho khối Truy cập nhanh -->
-    <script src="../trang_chu_dung.js?v=20261201tc5"></script>
+    <script src="../trang_chu_dung.js?v=20261202tc8"></script>
 </body>
 
 </html>

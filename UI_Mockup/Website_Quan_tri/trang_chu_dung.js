@@ -5,9 +5,12 @@
  *    Trang mặc định của khung là Trang chủ (BA chốt 01/12/2026: sau khi đăng nhập, màn hình mở đầu tiên là Trang chủ): mở khung không chỉ định
  *    trang (không tham số menu, không #trang=) thì mở Trang chủ, không mục menu nào được đánh dấu. Có tham số menu (?menu=search, ?menu=phdd)
  *    hoặc #trang= (khung BTNN nhớ trang khi F5) thì khung mở đúng trang đó như trước.
- * 2. Số lần mở menu (khối Truy cập nhanh): mỗi lần mở 01 mục menu (Left Menu, Tìm nhanh chức năng, Truy cập nhanh, thẻ Công việc chờ xử lý)
- *    ghi 01 mốc thời gian vào localStorage «btpTrangChuDung» theo người dùng giả lập (BTNN_WF); Truy cập nhanh đếm số lần mở trong 90 ngày.
- *    Trang mở lúc khởi tạo khung (theo tham số menu, mở lại trang đã ghi khi F5) không tính. Người dùng chưa có lịch sử: tạo số liệu mẫu để Truy cập nhanh không trống.
+ * 2. Số lần mở menu (khối Chức năng thường xuyên sử dụng, trước 02/12/2026 tên «Truy cập nhanh»): mỗi lần mở 01 mục menu (Left Menu,
+ *    Tìm nhanh chức năng, dòng của khối Chức năng thường xuyên sử dụng, thẻ Công việc chờ xử lý) ghi 01 mốc thời gian vào localStorage
+ *    «btpTrangChuDung» theo người dùng giả lập (BTNN_WF); khối Chức năng thường xuyên sử dụng (tối đa 05 dòng, giới hạn đặt ở trang_chu.html)
+ *    đếm số lần mở trong 90 ngày. Trang mở lúc khởi tạo khung (theo tham số menu, mở lại trang đã ghi khi F5) không tính.
+ *    Người dùng chưa có lịch sử: tạo số liệu mẫu để khối không trống.
+ *    02/12/2026: BA bỏ Bàn làm việc Lãnh đạo - bỏ mục menu này khỏi số liệu mẫu của Lãnh đạo.
  * 3. API cho trang_chu.html (cùng nguồn, gọi qua parent.TCD): dsMenu(), mo(), dem(), moTrangChu(), soBdg().
  *    dsMenu() trả số badge đủ (badge «99+» thì đọc số từ nguồn của badge) và coBadge (mục menu có gắn badge không).
  */
@@ -16,7 +19,7 @@
     var KHOA = 'btpTrangChuDung';
     var SEP = '|';
     var NGAY = 86400000, HAN = 90 * NGAY, TOI_DA = 400;
-    var V_TRANG_CHU = '20261201tc5';
+    var V_TRANG_CHU = '20261202tc8';
     var nguonTep = (document.currentScript && document.currentScript.src) || '';
     var URL_TRANG_CHU = (function () {
         try { return new URL('trang_chu.html?v=' + V_TRANG_CHU, nguonTep || location.href).href; } catch (e) { return '../trang_chu.html?v=' + V_TRANG_CHU; }
@@ -52,7 +55,6 @@
         [VB, 1]
     ];
     var MAU_LANH_DAO = [
-        [BTNN + '|Bàn làm việc Lãnh đạo', 26],
         [BTNN + '|Tra cứu vụ việc', 15],
         [BPBD + '|Ký duyệt hồ sơ', 12],
         [BTNN + '|Nghiệp vụ quản lý nhà nước về công tác BTNN|Báo cáo công tác BTNN|Báo cáo công tác BTNN', 9],

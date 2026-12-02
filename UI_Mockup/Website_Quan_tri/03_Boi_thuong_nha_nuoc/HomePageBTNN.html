@@ -938,8 +938,8 @@
                 icon: "fa-solid fa-hand-holding-dollar",
                 children: [
                     // Badge số lượng (badgeKey bdg_*) = badge tab Chờ xử lý của phân hệ, tính qua tiện ích dùng chung BDG (btnn_badge_cho_xu_ly.js)
-                    { title: "Bàn làm việc Lãnh đạo", icon: "fa-solid fa-user-tie", url: "dashboard_lanh_dao_btnn.html?v=20261113hd1" },
-                    // [dd1] 12/11/2026: Văn thư đóng dấu, ban hành văn bản khi cán bộ tích "Đóng dấu cơ quan" lúc trình ký; đặt ngay sau Bàn làm việc Lãnh đạo (người dùng chốt)
+                    // [dd1] 12/11/2026: Văn thư đóng dấu, ban hành văn bản khi cán bộ tích "Đóng dấu cơ quan" lúc trình ký
+                    // [blv] 02/12/2026: BA bỏ menu Bàn làm việc Lãnh đạo (việc chờ xem tại Trang chủ và tab Chờ xử lý của từng menu); Ban hành văn bản thành mục đầu của nhóm
                     { title: "Ban hành văn bản", icon: "fa-solid fa-stamp", url: "ban_hanh_van_ban.html?v=20261112dd4", badgeKey: "bdg_banHanh", badgeType: "danger" },
                     { title: "Tiếp nhận hồ sơ", icon: "fa-solid fa-inbox", url: "tiep_nhan_ycbt.html?v=20261201pq3", badgeKey: "bdg_tiepNhan", badgeType: "danger" },
                     { title: "Xác định cơ quan giải quyết bồi thường", icon: "fa-solid fa-building-columns", badgeKey: "bdg_xdcq", badgeType: "danger", url: "xac_dinh_co_quan_boi_thuong.html?v=20261201pq2" },
@@ -947,7 +947,7 @@
                         // Badge nhóm = tổng badge 2 mục con (bdg_gqGroup, tính trong BDG.mountMenu)
                         title: "Giải quyết bồi thường", icon: "fa-solid fa-gavel", badgeKey: "bdg_gqGroup", badgeType: "danger",
                         children: [
-                            { title: "Giải quyết yêu cầu bồi thường", icon: "fa-solid fa-file-pen", badgeKey: "bdg_gqYcbt", badgeType: "danger", url: "quan_ly_boi_thuong.html?v=20261201tthai" },
+                            { title: "Giải quyết yêu cầu bồi thường", icon: "fa-solid fa-file-pen", badgeKey: "bdg_gqYcbt", badgeType: "danger", url: "quan_ly_boi_thuong.html?v=20261202dcpd" },
                             { title: "Quyết định giải quyết bồi thường", icon: "fa-solid fa-file-signature", badgeKey: "bdg_qdGqbt", badgeType: "danger", url: "quyet_dinh_giai_quyet_boi_thuong.html?v=20261201nk1" }
                         ]
                     },
@@ -960,7 +960,7 @@
                             { title: "Chi trả tiền bồi thường", icon: "fa-solid fa-money-check-dollar", badgeKey: "bdg_kpChiTra", badgeType: "danger", url: "quan_ly_kinh_phi_boi_thuong.html?v=20261201tu3&menu=chi-tra" }
                         ]
                     },
-                    { title: "Xem xét trách nhiệm hoàn trả", icon: "fa-solid fa-rotate-left", badgeKey: "bdg_hoanTra", badgeType: "danger", url: "xem_xet_trach_nhiem_hoan_tra.html?v=20261201htt" },
+                    { title: "Xem xét trách nhiệm hoàn trả", icon: "fa-solid fa-rotate-left", badgeKey: "bdg_hoanTra", badgeType: "danger", url: "xem_xet_trach_nhiem_hoan_tra.html?v=20261202blv1" },
                     { title: "Tra cứu vụ việc", icon: "fa-solid fa-magnifying-glass", url: "tra_cuu_ho_so_boi_thuong.html?v=20261201tthai" },
                     { title: "Theo dõi vụ việc tại Tòa án", icon: "fa-solid fa-landmark", url: "theo_doi_vu_viec_toa_an.html" },
                     { title: "Quản lý chấm điểm công tác BTNN", url: "quan_ly_cham_diem_btnn.html", hidden: true },
@@ -1644,7 +1644,7 @@
         // Select the default first child leaf node on startup (Tiếp nhận hồ sơ)
         function selectDefaultLeaf() {
             toggleRootItem(0); // Mở Bồi thường nhà nước
-            // Trang mặc định giữ là Tiếp nhận hồ sơ (Bàn làm việc Lãnh đạo đứng đầu menu nhưng không tự mở)
+            // Trang mặc định giữ là Tiếp nhận hồ sơ (Ban hành văn bản đứng đầu menu nhưng không tự mở)
             let idx = menuData[0].children.findIndex(item => item.title === 'Tiếp nhận hồ sơ');
             if (idx < 0) idx = 0;
             const firstLeaf = menuData[0].children[idx];
@@ -1899,12 +1899,12 @@
     </script>
     <script src="admin-ui-standardizer.js"></script>
     <script src="../../Common/grid_align.js?v=20261030s2"></script>
-    <script src="bctt_chuong.js?v=20261105nv"></script>
+    <script src="bctt_chuong.js?v=20261202blv1"></script>
     <!-- 27/11 (BA chọn): icon «Trợ giúp» trước chuông thông báo, biểu tượng Đổi ngôn ngữ sau chuông; danh sách HDSD theo phân hệ được phân quyền -->
     <script>window.HDSD_DS = [{ ten: 'Bồi thường nhà nước', tep: '../../../H%C6%B0%E1%BB%9Bng%20d%E1%BA%ABn%20s%E1%BB%AD%20d%E1%BB%A5ng/BTNN/HDSD_BTNN.docx', tai: 'HDSD_BTNN.docx' }];</script>
     <script src="../tro_giup_hdsd.js?v=20261127lang3"></script>
     <!-- 01/12/2026 (BA duyệt): Trang chủ mới - lối vào Trang chủ (ngôi nhà, breadcrumb, logo) và ghi số lần mở menu cho khối Truy cập nhanh -->
-    <script src="../trang_chu_dung.js?v=20261201tc5"></script>
+    <script src="../trang_chu_dung.js?v=20261202tc8"></script>
 </body>
 
 </html>

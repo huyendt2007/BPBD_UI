@@ -9801,7 +9801,7 @@
             if (initKind === 'has-phdd') tcvvGqQuickPhdd = true;
             else if (initKind && document.getElementById('searchRequestKind')) document.getElementById('searchRequestKind').value = initKind;
             bdgRestoreGqSim();
-            // Mở từ Dashboard Lãnh đạo: ?role=thu-truong (Lãnh đạo đơn vị) &tab=cho-xu-ly|da-xu-ly
+            // Mở theo tham số (Trang chủ gửi ?tab=pending): ?role=thu-truong (Lãnh đạo đơn vị) &tab=cho-xu-ly|da-xu-ly
             const dashQ = new URLSearchParams(window.location.search);
             if (/^(thu-truong|lanh-dao)$/.test(dashQ.get("role") || "")) { const rs = document.getElementById("roleSelectorGiaLap") || document.getElementById("roleSelectorMain"); if (rs) { rs.value = "thu-truong"; syncRole(rs); } }
             if (dashQ.get("tab")) activeClaimsWorkflowTab = /^(done|da-xu-ly)$/.test(dashQ.get("tab")) ? "da-xu-ly" : "cho-xu-ly";
@@ -16238,7 +16238,8 @@ Phục hồi danh dự: ${phddStatusLabel(claim.phddStatus)}`
 
             // Render Timeline
             renderPhddTimeline(claim);
-                    // Vụ việc đã Đình chỉ giải quyết: dừng nhánh Phục hồi danh dự, chỉ xem
+                    // Dữ liệu cũ có Trạng thái Phục hồi danh dự = Đình chỉ giải quyết: chỉ xem
+            // (02/12/2026: vụ việc Đình chỉ giải quyết không dừng nhánh Phục hồi danh dự, vẫn cập nhật như Dừng giải quyết)
             const phddStopBox = document.getElementById('detailSubTabPhdd');
             if (phddStopBox) phddStopBox.querySelectorAll('.gq-stop-hide').forEach(el => el.classList.remove('gq-stop-hide'));
             if (phddStopBox && claim.phddStatus === 'Đình chỉ giải quyết') {
@@ -22013,7 +22014,7 @@ Phục hồi danh dự: ${phddStatusLabel(claim.phddStatus)}`
             if (!Array.isArray(c.timeline)) c.timeline = [];
             c.timeline.push({ title: CNG_KIND, date: d, desc: `${desc} Hồ sơ chuyển sang trạng thái [${getClaimCaseStatus(c)}].`, status: 'completed' });
         }
-        // Đồng bộ kết quả ký duyệt phiếu trình "Cử người giải quyết" từ kho luồng (Lãnh đạo ký duyệt tại phân hệ hoặc Dashboard Lãnh đạo)
+        // Đồng bộ kết quả ký duyệt phiếu trình "Cử người giải quyết" từ kho luồng (Lãnh đạo ký duyệt tại phân hệ)
         function cngSyncRecord(c, r) {
             const W = gqW();
             const a = r && r.approval;
@@ -24829,10 +24830,11 @@ Phục hồi danh dự: ${phddStatusLabel(claim.phddStatus)}`
                     return big(a, a.key === 'reject' ? 'btn-danger' : (a.key === 'supplement' ? 'btn-warning' : 'btn-primary'));
                 }).join('') + d.more.filter(a => a.allowed).map(a => big(a, (a.key === 'stop' || a.key === 'dgq') ? 'btn-outline-danger detail-secondary-action' : 'btn-outline-primary detail-secondary-action')).join('');
                 // 01/12/2026: vụ việc Yêu cầu cả hai có Trạng thái vụ việc theo Giải quyết YCBT (nhánh này chưa Hoàn thành):
-                // «Cập nhật tiến trình phục hồi danh dự» khi Trạng thái Phục hồi danh dự Đang / Hoãn phục hồi danh dự, vụ việc khác Đình chỉ giải quyết, Đã chuyển CQGQBT
+                // «Cập nhật tiến trình phục hồi danh dự» khi Trạng thái Phục hồi danh dự Đang / Hoãn phục hồi danh dự, vụ việc khác Đã chuyển CQGQBT
+                // 02/12/2026: vụ việc Đình chỉ giải quyết giống Dừng giải quyết - vẫn cập nhật nhánh Phục hồi danh dự, Trạng thái vụ việc giữ nguyên
                 const phCase = claim.phddStatus ? gqldPhddName(claim.phddStatus) : '';
                 if (claimRequestKind(claim) === 'both' && (phCase === 'Đang phục hồi danh dự' || phCase === 'Hoãn phục hồi danh dự')
-                    && st !== 'Đang phục hồi danh dự' && st !== 'Hoãn phục hồi danh dự' && st !== 'Đình chỉ giải quyết' && st !== 'Đã chuyển CQGQBT') {
+                    && st !== 'Đang phục hồi danh dự' && st !== 'Hoãn phục hồi danh dự' && st !== 'Đã chuyển CQGQBT') {
                     html = `<button class="btn btn-outline-primary detail-secondary-action" id="btnCaseUpdatePhdd" data-action="update-phdd" onclick="showCaseDetail('${claim.id}', true, 'phdd')"><i class="fa-solid fa-pen-to-square"></i> Cập nhật tiến trình phục hồi danh dự</button>` + html;
                 }
             }

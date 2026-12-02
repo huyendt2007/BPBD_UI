@@ -5,10 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Trang chủ Bồi thường nhà nước - Công tác bồi thường nhà nước</title>
     <!-- Sinh bởi skill /tao-ui ngày 13/11/2026 theo yêu cầu của nhanhl2: trang chủ chung cho mọi cấp người dùng phân hệ BTNN.
-         Căn cứ: SRS_BTNN_Dashboard.md (Bàn làm việc Lãnh đạo: 09 khối việc chờ xử lý; quy tắc nguồn số liệu vụ việc).
-         Thẻ «Việc của tôi» giống hệt thẻ của Bàn làm việc Lãnh đạo (dashboard_lanh_dao_btnn.html); thẻ số liệu theo khối thống kê của
+         Căn cứ: SRS_BTNN_Dashboard.md (quy tắc nguồn số liệu vụ việc).
+         Thẻ «Việc của tôi» dùng lớp dash-*; thẻ số liệu theo khối thống kê của
          Tổng hợp báo cáo Công tác BTNN (xu_ly_bao_cao_cong_tac_btnn.html, lớp th-the) - nhanhl2 chốt 13/11/2026.
-         SRS chưa có trang chủ chung cho mọi vai trò: trang này là thiết kế đề xuất, cần bổ sung SRS. Dữ liệu là dữ liệu mẫu. -->
+         SRS chưa có trang chủ chung cho mọi vai trò: trang này là thiết kế đề xuất, cần bổ sung SRS. Dữ liệu là dữ liệu mẫu.
+         02/12/2026: không có menu nào mở trang này (Trang chủ dùng ../trang_chu.html); màn hình MH04 của SRS Dashboard đã bỏ, 09 khối việc chờ ở đây chỉ là dữ liệu mẫu cũ. -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.css">
@@ -728,8 +729,8 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
         .th-so small { font-size: 12px; font-weight: 600; color: var(--text-muted); }
         .th-nhan { font-size: 13px; font-weight: 600; color: var(--text-main); margin-top: 2px; }
 
-        /* Thẻ «Việc của tôi»: chép từ Bàn làm việc Lãnh đạo (dashboard_lanh_dao_btnn.html, lớp dash-*); màu số và nút dùng --primary-color (#1E3A8A,
-           cùng giá trị với --primary-light của quan_ly_boi_thuong.css mà trang Bàn làm việc dùng) */
+        /* Thẻ «Việc của tôi»: lớp dash-*; màu số và nút dùng --primary-color (#1E3A8A,
+           cùng giá trị với --primary-light của quan_ly_boi_thuong.css) */
         .dash-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; background: #fff; border: 1px solid var(--border-color); border-radius: var(--border-radius-md); padding: 10px 20px; margin: 0 0 16px; box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06); }
         .dash-head h3 { margin: 0; font-size: 18px; color: var(--primary-color); display: flex; align-items: center; gap: 10px; }
         .dash-total { display: flex; align-items: baseline; gap: 8px; color: var(--text-muted); font-size: 13px; font-weight: 600; }
@@ -772,7 +773,7 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
         <!-- Thẻ số liệu năm hiện tại, một hàng ngang -->
         <div class="th-the-hang" id="tcSo"></div>
 
-        <!-- Việc của tôi: thẻ giống Bàn làm việc Lãnh đạo -->
+        <!-- Việc của tôi -->
         <div class="dash-head">
             <h3><i class="fa-solid fa-list-check"></i> Việc của tôi</h3>
         </div>
@@ -1288,7 +1289,7 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
         chamDiem: 'quan_ly_cham_diem_btnn.html'
     };
 
-    // Màu thẻ theo phân hệ: giữ đúng bảng màu của Bàn làm việc Lãnh đạo (dashboard_lanh_dao_btnn.html, BLOCKS)
+    // Màu thẻ theo phân hệ
     const MAU = {
         tiepNhan: ['#0369a1', '#e0f2fe'], xacDinh: ['#7c3aed', '#ede9fe'], giaiQuyet: ['#15803d', '#dcfce7'], quyetDinh: ['#a16207', '#fef3c7'],
         tamUng: ['#b91c1c', '#fee2e2'], chiTra: ['#be123c', '#ffe4e6'], hoanTra: ['#334155', '#e2e8f0'], hoiDap: ['#0f766e', '#ccfbf1'],
@@ -1311,7 +1312,7 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
         },
         lanh_dao: {
             ten: 'Lãnh đạo đơn vị - Trần Minh Hải', chuc: 'Phó Giám đốc', donVi: 'Sở Tư pháp Thành phố Hà Nội',
-            // 09 khối theo SRS Dashboard, mục Bàn làm việc Lãnh đạo (thứ tự, tên, icon giữ nguyên)
+            // 09 khối mẫu (dữ liệu mẫu cũ, MH04 SRS Dashboard đã bỏ ngày 02/12/2026)
             viec: [
                 { icon: 'fa-diagram-project', ten: 'Chờ phân công, duyệt Phiếu tiếp nhận', ph: 'Tiếp nhận hồ sơ', so: 3, url: 'tiepNhan', ds: [['TN-2026-0209', 'Chờ phân công xử lý'], ['TN-2026-0208', 'Chờ phân công xử lý'], ['TN-2026-0204', 'Chờ duyệt Phiếu tiếp nhận']] },
                 { icon: 'fa-compass', ten: 'Chờ duyệt Xác định CQGQBT', ph: 'Xác định cơ quan giải quyết bồi thường', so: 1, url: 'xacDinh', ds: [['XD-2026-0031', 'Chờ duyệt Văn bản xác định cơ quan giải quyết bồi thường']] },
@@ -1351,7 +1352,7 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
     const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
     const so = n => Number(n).toLocaleString('vi-VN');
 
-    // Mở phân hệ trong trang chủ Quản trị (chọn đúng mục menu); chạy độc lập thì chuyển trang (cách làm của Bàn làm việc Lãnh đạo)
+    // Mở phân hệ trong trang chủ Quản trị (chọn đúng mục menu); chạy độc lập thì chuyển trang
     function moTrang(url) {
         url = URL_PH[url] || url;
         if (window.parent && window.parent !== window) {
@@ -1399,7 +1400,7 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
             + the('trung', 'fa-rotate-left', so(s.hoanTra), 'Hồ sơ xem xét hoàn trả');
     }
 
-    // Thẻ «Việc của tôi»: cùng cấu trúc thẻ của Bàn làm việc Lãnh đạo (dash-card-top, dash-list hoặc dash-empty, dash-foot)
+    // Thẻ «Việc của tôi»: cấu trúc thẻ dash-card-top, dash-list hoặc dash-empty, dash-foot
     function veViec(v) {
         $('#tcViec').innerHTML = v.viec.map((b, i) => {
             const [mau, nen] = MAU[b.url] || MAU.hoanTra;

@@ -1095,7 +1095,7 @@ document.addEventListener('DOMContentLoaded', () => {
     renderUnitFilterOptions();
     renderApprovalKindOptions();
     applyScopeNotice();
-    // Mở tab theo tham số từ Dashboard Lãnh đạo: ?tab=pending|done
+    // Mở tab theo tham số (Trang chủ gửi ?tab=pending): ?tab=pending|done
     switchXdTab((window.BTNN_LD && BTNN_LD.tabParam()) || 'pending');
 
     const detailCode = params.get('detail');

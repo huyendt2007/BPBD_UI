@@ -27,7 +27,7 @@
     function biTraVe(r) { return r.status === 'Bị trả lại' && !!r.reject && !!r.reject.traVe && r.submit.current + 1 < r.reject.level; }
 
     // Việc chờ của một vai trò ở hai trang (vt: vai trò trang Báo cáo công tác BTNN, vb: vai trò trang Tổng hợp báo cáo Công tác BTNN).
-    // Dùng cho chuông thông báo của trang chủ và khối «Báo cáo công tác BTNN» của trang Bàn làm việc Lãnh đạo (05/11/2026).
+    // Dùng cho chuông thông báo của trang chủ (05/11/2026).
     // Mỗi việc: icon, màu, noiDung (HTML của thông báo), ngan (tóm tắt cho thẻ), at, url, tieuDe, r (báo cáo).
     function layViec(vt, vb) {
         var db = null;
@@ -46,7 +46,7 @@
                 var ly = String((r.returned && r.returned.reason) || ''), ngan = ly.length > 90 ? ly.slice(0, 88) + '…' : ly;
                 var traBo = !!r.returned && !r.reject && ['Bị trả lại', 'Đang phân công', 'Yêu cầu điều chỉnh'].indexOf(r.status) >= 0;
                 // 06/11/2026: bỏ luồng Bộ Tư pháp trả lại báo cáo nên không còn thông báo bị trả lại, phân công xử lý
-                // 06/11/2026 (nhanhl2, QDDA_020): báo cáo đã gửi Bộ Tư pháp - thông báo Cán bộ lập báo cáo và Lãnh đạo Sở (thông tin, không phải việc chờ của Bàn làm việc Lãnh đạo)
+                // 06/11/2026 (nhanhl2, QDDA_020): báo cáo đã gửi Bộ Tư pháp - thông báo Cán bộ lập báo cáo và Lãnh đạo Sở (thông tin, không phải việc chờ)
                 // 06/11/2026 (nhanhl2): chỉ Lãnh đạo Sở đã ký nháy ở Cấp 2 của lần trình này nhận thông báo, không phải mọi Lãnh đạo Sở (khớp SRS quy tắc 14)
                 var cap2 = r.submit && Array.isArray(r.submit.levels) ? r.submit.levels.filter(function (l) { return l.level === 2; })[0] : null;
                 var guiBo = r.status === 'Đã gửi BTP' && ((vt === 'ld_so' && !!cap2 && cap2.leaderId === UID_SO.ld_so) || (vt === 'cb_stp' && (!r.preparer || r.preparer.userId === UID_SO.cb_stp)));
@@ -127,17 +127,6 @@
 
     function chay() { doiTenMenu(); bocChuong(); thongBaoBctt(); setTimeout(doiTenMenu, 800); }
     window.thongBaoBctt = thongBaoBctt;
-    // Cho trang Bàn làm việc Lãnh đạo: vai trò ứng với người dùng giả lập của luồng BTNN (cùng mã người dùng) và việc chờ của người đó
-    window.BCTT_VIEC = {
-        UID_SO: UID_SO, UID_BO: UID_BO, SO: SO, BO: BO,
-        vaiTro: function (uid) {
-            var vt = '', vb = '', k;
-            for (k in UID_SO) if (UID_SO[k] === uid) vt = k;
-            for (k in UID_BO) if (UID_BO[k] === uid) vb = k;
-            return { vt: vt, vb: vb };
-        },
-        cua: function (uid) { var v = this.vaiTro(uid); return v.vt || v.vb ? layViec(v.vt || '-', v.vb || '-').filter(function (x) { return !x.thongTin; }) : []; }   // 06/11/2026 (nhanhl2, QDDA_020): chỉ việc chờ, bỏ thông báo thông tin
-    };
     window.addEventListener('storage', function (e) { if (!e.key || e.key === 'bctt_bao_cao_v1' || e.key === 'bctt_role_v1' || e.key === 'bctt_role_v1_bo') thongBaoBctt(); });
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', chay); else chay();
 })();
