@@ -448,6 +448,30 @@
             margin-left: 4px;
         }
 
+        /* Lỗi kiểm tra dữ liệu ngay dưới ô nhập (popup Cập nhật thông tin liên hệ) */
+        .form-control.is-invalid,
+        .form-control.is-invalid:focus {
+            border-color: var(--danger-color);
+            box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.15);
+        }
+
+        .field-error {
+            display: none;
+            margin-top: 4px;
+            font-size: 12px;
+            color: var(--danger-color);
+        }
+
+        .field-error.active {
+            display: block;
+        }
+
+        .form-hint {
+            margin-top: 4px;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
         /* Chữ ký / Chữ ký nháy (ảnh chữ ký hình ảnh) */
         .sig-desc {
             font-size: 12px;
@@ -607,8 +631,8 @@
                 </h3>
                 
                 <div class="detail-row">
-                    <div class="detail-label">Tên đăng nhập</div>
-                    <div class="detail-value"><code>nguyenvancanbo</code></div>
+                    <div class="detail-label">Email (Tên đăng nhập)</div>
+                    <div class="detail-value" id="display-email">nguyenvancanbo@moj.gov.vn</div>
                 </div>
                 <div class="detail-row">
                     <div class="detail-label">Họ và tên</div>
@@ -617,10 +641,6 @@
                 <div class="detail-row">
                     <div class="detail-label">Số điện thoại liên hệ</div>
                     <div class="detail-value" id="display-phone">0901234567</div>
-                </div>
-                <div class="detail-row">
-                    <div class="detail-label">Email</div>
-                    <div class="detail-value" id="display-email">nguyenvancanbo@moj.gov.vn</div>
                 </div>
             </div>
 
@@ -748,17 +768,20 @@
             <div class="form-group">
                 <label class="form-label" for="edit-name">Họ và tên <span class="required-mark">*</span></label>
                 <input type="text" class="form-control" id="edit-name" value="Nguyễn Văn Cán Bộ" required>
+                <div class="field-error" id="err-edit-name"></div>
             </div>
             <div class="form-group">
                 <label class="form-label" for="edit-phone">Số điện thoại liên hệ <span class="required-mark">*</span></label>
                 <input type="tel" class="form-control" id="edit-phone" value="0901234567" required>
+                <div class="field-error" id="err-edit-phone"></div>
             </div>
             <div class="form-group">
-                <label class="form-label" for="edit-email">Email <span class="required-mark">*</span></label>
+                <label class="form-label" for="edit-email">Email (Tên đăng nhập) <span class="required-mark">*</span></label>
                 <input type="email" class="form-control" id="edit-email" value="nguyenvancanbo@moj.gov.vn" required>
+                <div class="field-error" id="err-edit-email"></div>
             </div>
             <div style="font-size: 11px; color: var(--text-muted); background: #FFFBEB; border: 1px solid #FCD34D; padding: 10px; border-radius: 4px; margin-top: 15px;">
-                <i class="fa-solid fa-circle-info" style="color: var(--accent-color);"></i> <b>Lưu ý:</b> Việc thay đổi thông tin liên hệ trên đây chỉ cập nhật thông tin hiển thị và liên lạc, không làm thay đổi tài khoản đăng nhập hoặc thông tin trên chữ ký số công vụ.
+                <i class="fa-solid fa-circle-info" style="color: var(--accent-color);"></i> <b>Lưu ý:</b> Khi thay đổi Email thì tên đăng nhập cũng thay đổi.
             </div>
         </div>
         <!-- Sticky Footer -->
@@ -796,9 +819,8 @@
             avatar: "CB",
             fullName: "Nguyễn Văn Cán Bộ",
             roleName: "Cán bộ phê duyệt",
-            email: "nguyenvancanbo@moj.gov.vn",
+            email: "nguyenvancanbo@moj.gov.vn", // Email đồng thời là Tên đăng nhập
             phone: "0901234567",
-            username: "nguyenvancanbo",
             position: "Cán bộ phê duyệt",
             userGroup: "Ban lãnh đạo / Đăng ký viên",
             sysRole: "Ký duyệt kết quả, Kết xuất báo cáo, Xem nhật ký đối soát",
@@ -822,9 +844,8 @@
             avatar: "CV",
             fullName: "Trần Thị Chuyên Viên",
             roleName: "Chuyên viên kiểm tra",
-            email: "tranthichuyenvien@moj.gov.vn",
+            email: "tranthichuyenvien@moj.gov.vn", // Email đồng thời là Tên đăng nhập
             phone: "0987654321",
-            username: "tranthichuyenvien",
             position: "Chuyên viên kiểm tra",
             userGroup: "Cán bộ chuyên môn xét duyệt",
             sysRole: "Kiểm tra hồ sơ, Yêu cầu bổ sung, Từ chối hồ sơ",
@@ -886,10 +907,8 @@
         document.getElementById('edit-name').value = cachedName;
         document.getElementById('edit-phone').value = cachedPhone;
         document.getElementById('edit-email').value = cachedEmail;
+        clearContactErrors();
 
-        // Username
-        document.querySelector('code').innerText = data.username;
-        
         // Update Job / Department details
         const jobRows = document.querySelectorAll('.grid-left .card-section')[1].querySelectorAll('.detail-row');
         jobRows[2].querySelector('.detail-value').innerText = data.position;
@@ -1124,8 +1143,75 @@
         sigToastTimer = setTimeout(() => t.classList.remove('active'), 3000);
     }
 
-    // Modal controls
+    // ===== Popup Cập nhật thông tin liên hệ =====
+    // Email đồng thời là Tên đăng nhập, phải duy nhất.
+    // Email (Tên đăng nhập) của các tài khoản cán bộ khác, giả lập theo dữ liệu mẫu tại quan_ly_tk_can_bo.html
+    // (gồm cả tài khoản Bị khóa, Đóng). Email của tài khoản giả lập còn lại được thêm khi kiểm tra.
+    const OTHER_OFFICER_EMAILS = [
+        'nva@moj.gov.vn', 'ttb@moj.gov.vn', 'lmc@moj.gov.vn', 'phd@moj.gov.vn', 'vte@moj.gov.vn',
+        'hnf@moj.gov.vn', 'dcg@chinhphu.vn', 'bth@moj.gov.vn', 'lvi@chinhphu.vn', 'tdk@moj.gov.vn',
+        'ntl@moj.gov.vn', 'ct_vh@hanoi.gov.vn', 'cv_vh1@hanoi.gov.vn', 'ct_bde@hanoi.gov.vn',
+        'cv_bde1@hanoi.gov.vn', 'ct_ha@haiphong.gov.vn', 'cv_ha1@haiphong.gov.vn'
+    ];
+    const EMAIL_PATTERN = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
+    const CONTACT_FIELDS = ['edit-name', 'edit-phone', 'edit-email'];
+    const MSG_REQUIRED = 'Đây là trường bắt buộc'; // MSG-ERR-VAL-001
+    const MSG_EMAIL_FORMAT = 'Địa chỉ email không đúng định dạng (ví dụ: abc@domain.com)'; // MSG-ERR-VAL-002
+    const MSG_SAVE_OK = 'Cập nhật dữ liệu thành công.'; // MSG-SUC-SYS-002
+
+    function normalizeEmail(value) {
+        return String(value || '').trim().toLowerCase();
+    }
+
+    function readStored(key) {
+        try { return localStorage.getItem(key); } catch (e) { return null; }
+    }
+
+    function writeStored(key, value) {
+        try { localStorage.setItem(key, value); } catch (e) { /* bỏ qua khi trình duyệt chặn lưu */ }
+    }
+
+    // Email hiện tại của tài khoản giả lập đang đăng nhập
+    function currentAccountEmail() {
+        return readStored('officer_email_' + currentSimRole) || ROLES_DATA[currentSimRole].email;
+    }
+
+    // Email của mọi tài khoản cán bộ khác (không gồm tài khoản đang đăng nhập)
+    function otherAccountEmails() {
+        const list = OTHER_OFFICER_EMAILS.slice();
+        Object.keys(ROLES_DATA).forEach(key => {
+            if (key === currentSimRole) return;
+            list.push(readStored('officer_email_' + key) || ROLES_DATA[key].email);
+        });
+        return list;
+    }
+
+    function setFieldError(id, msg) {
+        const input = document.getElementById(id);
+        const err = document.getElementById('err-' + id);
+        if (input) input.classList.toggle('is-invalid', !!msg);
+        if (err) {
+            err.textContent = msg || '';
+            err.classList.toggle('active', !!msg);
+        }
+    }
+
+    function clearContactErrors() {
+        CONTACT_FIELDS.forEach(id => setFieldError(id, ''));
+    }
+
+    // Nhập lại thì ẩn lỗi của ô đó
+    CONTACT_FIELDS.forEach(id => {
+        const input = document.getElementById(id);
+        if (input) input.addEventListener('input', () => setFieldError(id, ''));
+    });
+
+    // Modal controls: mở popup, điền sẵn giá trị hiện tại
     function openEditModal() {
+        document.getElementById('edit-name').value = document.getElementById('display-name').innerText.trim();
+        document.getElementById('edit-phone').value = document.getElementById('display-phone').innerText.trim();
+        document.getElementById('edit-email').value = currentAccountEmail();
+        clearContactErrors();
         const modal = document.getElementById('editModal');
         modal.classList.add('active');
     }
@@ -1134,33 +1220,56 @@
     function closeEditModal() {
         const modal = document.getElementById('editModal');
         modal.classList.remove('active');
+        clearContactErrors();
     }
 
-    // Save edited inputs
+    // Lưu thay đổi: bắt buộc, định dạng Email, trùng Email
     function saveContactInfo() {
         const name = document.getElementById('edit-name').value.trim();
         const phone = document.getElementById('edit-phone').value.trim();
         const email = document.getElementById('edit-email').value.trim();
+        const values = { 'edit-name': name, 'edit-phone': phone, 'edit-email': email };
 
-        if (!name || !phone || !email) {
-            alert('Vui lòng điền đầy đủ các thông tin bắt buộc (*)');
+        clearContactErrors();
+        let firstInvalid = null;
+        const markInvalid = (id, msg) => {
+            setFieldError(id, msg);
+            if (!firstInvalid) firstInvalid = id;
+        };
+
+        // TH1 - Bỏ trống trường bắt buộc
+        CONTACT_FIELDS.forEach(id => { if (!values[id]) markInvalid(id, MSG_REQUIRED); });
+
+        if (email) {
+            if (!EMAIL_PATTERN.test(email)) {
+                // TH3 - Email không đúng định dạng
+                markInvalid('edit-email', MSG_EMAIL_FORMAT);
+            } else if (normalizeEmail(email) !== normalizeEmail(currentAccountEmail())
+                && otherAccountEmails().some(e => normalizeEmail(e) === normalizeEmail(email))) {
+                // TH2 - Email đã được sử dụng (MSG-ERR-VAL-009); Email không đổi thì không báo trùng
+                markInvalid('edit-email', `Dữ liệu Email (Tên đăng nhập) '${email}' đã tồn tại trên hệ thống. Vui lòng kiểm tra lại.`);
+            }
+        }
+
+        if (firstInvalid) {
+            document.getElementById(firstInvalid).focus();
             return;
         }
 
         // Save to localStorage under currentSimRole suffix for role-specific persistence
-        localStorage.setItem('officer_name_' + currentSimRole, name);
-        localStorage.setItem('officer_phone_' + currentSimRole, phone);
-        localStorage.setItem('officer_email_' + currentSimRole, email);
+        writeStored('officer_name_' + currentSimRole, name);
+        writeStored('officer_phone_' + currentSimRole, phone);
+        writeStored('officer_email_' + currentSimRole, email);
 
-        // Update UI
+        // Update UI (Email đồng thời là Tên đăng nhập)
         document.getElementById('display-name').innerText = name;
         document.getElementById('display-phone').innerText = phone;
         document.getElementById('display-email').innerText = email;
 
         closeEditModal();
-        
+
         // Notify user
-        alert('Cập nhật thông tin cá nhân thành công!');
+        showSigToast(MSG_SAVE_OK);
     }
 </script>
     <script src="admin-ui-standardizer.js"></script>
