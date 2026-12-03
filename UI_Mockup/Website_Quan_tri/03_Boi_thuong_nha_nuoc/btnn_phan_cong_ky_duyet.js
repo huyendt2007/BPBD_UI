@@ -561,7 +561,18 @@
         // Đơn vị của Lãnh đạo cấp cuối và mọi cấp trên không có con dấu Hoạt động: khóa ô tích, bỏ tích (không chặn trình)
         const locked = () => !!lastLeader() && dvList().length === 0;
         const ddOn = () => online() && !locked() && !!S.dongDau;
-        function normalizeLast() { const n = S.levels.length; S.levels.forEach((l, i) => { l.kySo = i === n - 1 ? true : !!l.kySoChon; }); }
+        // [kn1] BA 03/12/2026: cấp cuối bắt buộc Ký số, không được tích Ký nháy; cấp thôi là cấp cuối (Thêm cấp, Lên / Xuống)
+        // về mặc định của cấp trung gian: tích Ký nháy, tắt Ký số
+        function normalizeLast() {
+            const n = S.levels.length;
+            S.levels.forEach((l, i) => {
+                const last = i === n - 1;
+                if (!last && l.laCuoi) { l.kyNhay = true; l.kySoChon = false; }
+                if (last) l.kyNhay = false;
+                l.kySo = last ? true : !!l.kySoChon;
+                l.laCuoi = last;
+            });
+        }
         // Địa danh mặc định: tích Đóng dấu cơ quan - Tỉnh/Thành phố của Đơn vị ban hành (chưa có Đơn vị ban hành: đơn vị Lãnh đạo cấp cuối,
         // chưa chọn: đơn vị cán bộ trình - như cũ); [vt2] 13/11/2026 bỏ tích (hoặc ô tích bị khóa): để trống, người dùng tự nhập
         function diaDanhDefault() {
@@ -647,7 +658,7 @@
                     <span class="pc-lbl" style="font-size:12px;">Lãnh đạo<span class="pc-req">*</span></span>
                     <div class="pc-lv-leader"></div><div class="pc-err" data-err="leader">Đây là trường bắt buộc</div>
                     <div class="pc-lv-opts">
-                        <label><input type="checkbox" data-act="kn" ${l.kyNhay ? 'checked' : ''}> Ký nháy</label>
+                        <label title="${last ? 'Cấp cuối không ký nháy' : ''}"${last ? ' style="opacity:.6; cursor:not-allowed;"' : ''}><input type="checkbox" data-act="kn" ${l.kyNhay ? 'checked' : ''} ${last ? 'disabled' : ''}> Ký nháy</label>
                         ${on ? `<label title="${last ? 'Cấp cuối bắt buộc Ký số' : ''}"><span class="pc-sw"><input type="checkbox" data-act="ks" ${l.kySo ? 'checked' : ''} ${last ? 'disabled' : ''}><span></span></span> Ký số ${last ? '<i class="fa-solid fa-lock pc-lock"></i>' : ''}</label>` : ''}
                     </div>
                     <div class="pc-sig-ctrls">${l.sig
@@ -689,7 +700,7 @@
                 });
                 card.querySelectorAll('input[type="checkbox"]').forEach(inp => inp.addEventListener('change', () => {
                     const act = inp.getAttribute('data-act');
-                    if (act === 'kn') S.levels[i].kyNhay = inp.checked;
+                    if (act === 'kn' && i !== S.levels.length - 1) S.levels[i].kyNhay = inp.checked;
                     if (act === 'ks' && i !== S.levels.length - 1) S.levels[i].kySoChon = inp.checked;
                     normalizeLast(); render(); renderSigs();
                 }));

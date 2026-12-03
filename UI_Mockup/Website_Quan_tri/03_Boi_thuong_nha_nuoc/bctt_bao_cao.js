@@ -3239,6 +3239,19 @@
     // 12/11/2026 (người dùng chốt): Mẫu 42/BTNN không có chữ ký Người lập biểu - không có ô ảnh chữ ký Chuyên viên trên Mẫu 42
     function ktNlOn(fid) { var f = ktF(fid); return f !== 'm42' && sub.nl.on[f] !== false; }
     function ktO(k) { return k === 'nl' ? sub.nl : sub.levels[k]; }
+    // [kn1] BA 03/12/2026: cấp cuối bắt buộc Ký số, không được tích Ký nháy; cấp thôi là cấp cuối (Thêm cấp, Lên / Xuống) về mặc định
+    // của cấp trung gian: tích Ký nháy, tắt Ký số. Cấp đổi loại ô ký (ký số sang ký nháy hoặc ngược lại) thì bỏ ô ký đã đặt trên cả 04 biểu mẫu
+    function chuanCap() {
+        var n = sub.levels.length;
+        sub.levels.forEach(function (l, i) {
+            var last = i === n - 1, cu = l.laCuoi === undefined ? null : ((l.laCuoi || l.kySo) ? 'so' : (l.kyNhay ? 'nhay' : ''));
+            if (!last && l.laCuoi) { l.kyNhay = true; l.kySo = false; }
+            if (last) l.kyNhay = false;
+            var moi = (last || l.kySo) ? 'so' : (l.kyNhay ? 'nhay' : '');
+            if (cu !== null && cu !== moi) { l.placed = {}; l.viTri = {}; }
+            l.laCuoi = last;
+        });
+    }
     function ktDat(k, fid) { return !!ktO(k).placed[ktF(fid)]; }
     function subSign(doNeo, fid) {
         fid = ktF(fid);
@@ -3350,7 +3363,7 @@
                 // 10/11/2026 (nhanhl2): thẻ cấp cuối ghi rõ «Cấp n - Cấp cuối (ký ban hành)» như khối thiết lập dùng chung; đơn vị của Lãnh đạo ở dòng dưới
                 + (last && dv ? '<div class="bctt-cap-dv">' + esc(dv) + '</div>' : '')
                 + '<span class="form-label">Lãnh đạo<span style="color:red;">*</span></span><div class="bctt-cb" data-cb="' + i + '"></div><div class="bctt-err" data-cap-err="' + i + '">Đây là trường bắt buộc</div>'
-                + '<div class="bctt-cap-tc"><label><input type="checkbox" data-cap-kn="' + i + '"' + (l.kyNhay ? ' checked' : '') + '> Ký nháy</label>'
+                + '<div class="bctt-cap-tc"><label' + (last ? ' title="Cấp cuối không ký nháy" style="opacity:.6;cursor:not-allowed;"' : '') + '><input type="checkbox" data-cap-kn="' + i + '"' + (l.kyNhay ? ' checked' : '') + (last ? ' disabled' : '') + '> Ký nháy</label>'
                 + '<label title="' + (last ? 'Cấp cuối bắt buộc Ký số' : 'Lãnh đạo cấp này ký số văn bản khi Ký duyệt') + '"><span class="bctt-sw"><input type="checkbox" data-cap-ks="' + i + '"' + (ks ? ' checked' : '') + (last ? ' disabled' : '') + '><span></span></span> Ký số' + (last ? ' <i class="fa-solid fa-lock" style="font-size:10px;color:#94a3b8;"></i>' : '') + '</label></div>'
                 + (kn ? '<label class="bctt-kt-chk"><input type="checkbox" data-kt-nhay="' + i + '"' + (ktKyNhay(i) ? ' checked' : '') + '><span>Áp dụng ký nháy Lãnh đạo cấp ' + (i + 1) + '</span></label>' : '')
                 + (!ktCoO(i) ? '' : datO(i, KT_CO[ks ? 'so' : 'nhay'], last || (!ks && ktKyNhay(i))))
@@ -3486,6 +3499,7 @@
         }
         function cacO() { var ds = ktNlOn() ? ['nl'] : []; sub.levels.forEach(function (l, i) { if (ktCoO(i)) ds.push(i); }); return ds; }
         function veThe() {
+            chuanCap();   // [kn1]
             $('bcttKtMau').innerHTML = 'Đang thiết lập cho: <strong>' + esc(formCode(sub.fid)) + '</strong>'; theBox.innerHTML = theNl() + sub.levels.map(the).join('');
             theBox.querySelectorAll('[data-cb]').forEach(function (h) { ganChonLd(h, +h.getAttribute('data-cb')); });
             capNhatToaDo();
@@ -3590,7 +3604,7 @@
         });
         theBox.addEventListener('change', function (e) {
             var s = e.target;
-            if (s.matches('[data-cap-kn]')) { sub.levels[+s.getAttribute('data-cap-kn')].kyNhay = s.checked; doiCap(); }
+            if (s.matches('[data-cap-kn]')) { var ik = +s.getAttribute('data-cap-kn'); if (ik !== sub.levels.length - 1) sub.levels[ik].kyNhay = s.checked; doiCap(); }
             else if (s.matches('[data-cap-ks]')) { sub.levels[+s.getAttribute('data-cap-ks')].kySo = s.checked; doiCap(); }
             else if (s.matches('[data-kt-nhay]')) { var lb = sub.levels[+s.getAttribute('data-kt-nhay')]; lb.bo = lb.bo || {}; lb.bo[sub.fid] = !s.checked; veThe(); veVanBan(); }
             else if (s.matches('[data-kt-nl-on]')) { sub.nl.on[sub.fid] = s.checked; veThe(); veVanBan(); }
