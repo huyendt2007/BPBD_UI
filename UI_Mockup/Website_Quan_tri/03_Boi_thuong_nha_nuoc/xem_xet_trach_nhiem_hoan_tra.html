@@ -948,7 +948,7 @@
             <div>
                 <span class="form-label">Từ ngày</span>
                 <div class="date-input-wrapper">
-                    <input type="text" class="form-control" id="filterFromDate" value="01/09/2026" placeholder="dd/mm/yyyy">
+                    <input type="text" class="form-control" id="filterFromDate" placeholder="dd/mm/yyyy">
                     <i class="fa-regular fa-calendar-days"></i>
                 </div>
             </div>
@@ -1499,10 +1499,19 @@
                 <p style="font-size:13px; color:var(--text-muted); margin-bottom: 15px;">Dưới đây là danh sách các vụ việc đã hoàn tất chi trả tiền bồi thường (vụ việc thụ lý tại cơ quan giải quyết bồi thường, kể cả hồ sơ tồn, và vụ việc tại Tòa án), đủ điều kiện để khởi tạo hồ sơ xem xét trách nhiệm hoàn trả công quỹ:</p>
                 <!-- [hta2] Khối lọc của popup (SRS 24/11/2026): áp dụng khi bấm Tìm kiếm hoặc Enter; mở popup và Xóa bộ lọc đưa mọi ô về mặc định -->
                 <div id="claimFilterBox" style="border:1px solid var(--border-color); border-radius:var(--border-radius-md); padding:12px 14px; margin-bottom:12px; background:#fff;">
-                    <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:10px; margin-bottom:8px;">
+                    <!-- BA 03/12/2026: tách ô Mã hồ sơ GQBT riêng (mỗi ô một tiêu chí); các ô tìm theo mã đặt liền nhau ở đầu bộ lọc -->
+                    <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:10px; margin-bottom:8px;">
                         <div>
                             <span class="form-label">Mã vụ việc</span>
-                            <input type="text" class="form-control" id="claimFilterMa" maxlength="50" placeholder="Nhập mã vụ việc hoặc mã hồ sơ GQBT (VVBT-..., BT-...)" onkeydown="if(event.key==='Enter')applyClaimFilters()">
+                            <input type="text" class="form-control" id="claimFilterMa" maxlength="50" placeholder="Nhập mã vụ việc (VVBT-...)" onkeydown="if(event.key==='Enter')applyClaimFilters()">
+                        </div>
+                        <div>
+                            <span class="form-label">Mã hồ sơ GQBT</span>
+                            <input type="text" class="form-control" id="claimFilterMaGq" maxlength="50" placeholder="Nhập mã hồ sơ GQBT (BT-...)" onkeydown="if(event.key==='Enter')applyClaimFilters()">
+                        </div>
+                        <div>
+                            <span class="form-label">Số bản án/Quyết định</span>
+                            <input type="text" class="form-control" id="claimFilterSoBanAn" maxlength="100" placeholder="Nhập số bản án/quyết định..." onkeydown="if(event.key==='Enter')applyClaimFilters()">
                         </div>
                         <div>
                             <span class="form-label">Nơi thụ lý</span>
@@ -1511,10 +1520,6 @@
                                 <option value="Thụ lý tại Tòa án">Thụ lý tại Tòa án</option>
                                 <option value="Thụ lý tại CQGQBT">Thụ lý tại CQGQBT</option>
                             </select>
-                        </div>
-                        <div>
-                            <span class="form-label">Số bản án/Quyết định</span>
-                            <input type="text" class="form-control" id="claimFilterSoBanAn" maxlength="100" placeholder="Nhập số bản án/quyết định..." onkeydown="if(event.key==='Enter')applyClaimFilters()">
                         </div>
                     </div>
                     <div style="display:grid; grid-template-columns: 2fr 1fr 1fr; gap:10px;">
@@ -3009,7 +3014,7 @@
             if (document.getElementById('filterAgency')) document.getElementById('filterAgency').value = '';
             if (document.getElementById('filterStatusRefund')) document.getElementById('filterStatusRefund').value = '';
             if (document.getElementById('filterHoSoTonHt')) document.getElementById('filterHoSoTonHt').value = '';
-            if (document.getElementById('filterFromDate')) document.getElementById('filterFromDate').value = '01/09/2026';
+            if (document.getElementById('filterFromDate')) document.getElementById('filterFromDate').value = ''; // [tn1] Từ ngày mặc định trống
             if (document.getElementById('filterToDate')) document.getElementById('filterToDate').value = '11/09/2026';
 
             // Reset lọc nhanh về Tất cả
@@ -3068,7 +3073,8 @@
             // [hta2] Áp bộ lọc đã chốt khi bấm Tìm kiếm (claimFilter): mọi điều kiện kết hợp với nhau
             const f = claimFilter, has = (v, q) => String(v || '').toLowerCase().includes(q);
             const rows = cq.concat(ta).filter(x => {
-                if (f.ma && !(has(x.vv, f.ma) || has(x.gq, f.ma))) return false;
+                if (f.ma && !has(x.vv, f.ma)) return false;
+                if (f.gq && !has(x.gq, f.gq)) return false;
                 if (f.ntl && x.ntl !== f.ntl) return false;
                 if (f.ba && !has(x.ba, f.ba)) return false;
                 if (f.ten && !has(x.ten, f.ten)) return false;
@@ -3093,7 +3099,7 @@
         }
         // [hta2] Bộ lọc của popup chọn vụ việc (SRS 24/11/2026, MH02)
         var claimFilter = {};
-        const CLAIM_FILTER_IDS = ['claimFilterMa', 'claimFilterNoiThuLy', 'claimFilterSoBanAn', 'claimFilterTen', 'claimFilterTuNgay', 'claimFilterDenNgay'];
+        const CLAIM_FILTER_IDS = ['claimFilterMa', 'claimFilterMaGq', 'claimFilterNoiThuLy', 'claimFilterSoBanAn', 'claimFilterTen', 'claimFilterTuNgay', 'claimFilterDenNgay'];
         function claimNgay(id) {
             const m = String((document.getElementById(id) || {}).value || '').trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
             return m ? m[3] + m[2].padStart(2, '0') + m[1].padStart(2, '0') : '';
@@ -3111,7 +3117,7 @@
             }
             if (loi) loi.style.display = 'none';
             if (denEl) denEl.style.borderColor = '';
-            claimFilter = { ma: v('claimFilterMa').toLowerCase(), ntl: v('claimFilterNoiThuLy'), ba: v('claimFilterSoBanAn').toLowerCase(), ten: v('claimFilterTen').toLowerCase(), tu, den };
+            claimFilter = { ma: v('claimFilterMa').toLowerCase(), gq: v('claimFilterMaGq').toLowerCase(), ntl: v('claimFilterNoiThuLy'), ba: v('claimFilterSoBanAn').toLowerCase(), ten: v('claimFilterTen').toLowerCase(), tu, den };
             currentPageClaim = 1;
             renderSelectClaimRows();
         }
@@ -4165,7 +4171,7 @@
     <!-- [hta] Vụ việc tại Tòa án (SRS 23/11/2026): dữ liệu mẫu, Nơi thụ lý, liên kết Số bản án/Quyết định -->
     <script src="btnn_noi_thu_ly.js?v=20261104ntl1"></script>
     <script src="ht_toa_an_mau.js?v=20261124hta3"></script>
-    <script src="xem_xet_hoan_tra_pham_vi.js?v=20261124hta3"></script>
+    <script src="xem_xet_hoan_tra_pham_vi.js?v=20261203tn1"></script>
     <!-- [hst] Nhập hồ sơ hoàn trả tồn (đặt sau pham_vi: bọc htInTab, renderRefundTable dùng HTT.row) -->
     <script src="xem_xet_hoan_tra_hst.js?v=20261201htt"></script>
     <script src="btnn_gia_lap_bar.js?v=20261026gl"></script>

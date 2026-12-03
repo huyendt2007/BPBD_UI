@@ -211,6 +211,10 @@
             '.tlkt-empty { text-align: center; color: #94a3b8; font-style: italic; }',
             '.tlkt-sec-title { font-weight: 700; color: #0f172a; font-size: 13px; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }',
             '.tlkt-req { color: #dc2626; margin-left: 2px; }',
+            '.tlkt-fixed-name { font-weight: 600; color: #0f172a; font-size: 13px; line-height: 1.45; }',
+            '.tlkt-bb { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 10px; font-size: 11px; font-weight: 600; background: #fee2e2; color: #b91c1c; vertical-align: middle; }',
+            '.tlkt-fixed-link { margin-left: 8px; font-weight: 600; font-size: 12.5px; color: #1d4ed8; white-space: nowrap; text-decoration: none; }',
+            '.tlkt-fixed-link:hover { text-decoration: underline; }',
             '.tlkt-view { border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; background: #fff; }',
             '.tlkt-view-box .tlkt-table { min-width: 0; }',
             '.tlkt-view-box .tlkt-table th, .tlkt-view-box .tlkt-table td { padding: 6px 8px; }',
@@ -232,6 +236,9 @@
             var o = { name: (d && d.name) || '', file: f };
             if (d && d.scope) o.scope = d.scope;
             if (d && d.unit) o.unit = d.unit;
+            // [fx1] Dòng cố định bắt buộc (trang truyền): tên khóa, không xóa dòng, bắt buộc tệp; link phụ cạnh tên (VD Tải Mẫu 35/BTNN)
+            if (d && d.fixed) o.fixed = true;
+            if (d && d.link && d.link.fn) o.link = { text: d.link.text || '', fn: d.link.fn };
             return o;
         });
     }
@@ -301,13 +308,18 @@
             var fileCell = r.file
                 ? '<div class="tlkt-file"><i class="' + fileIcon(r.file.name) + '"></i><span>' + esc(r.file.name) + '</span>' + (r.file.size ? '<small>(' + fmtSize(r.file.size) + ')</small>' : '') + '</div>'
                 : '<button type="button" class="tlkt-btn tlkt-btn-pri" id="tlkt_' + key + '_b' + i + '" onclick="document.getElementById(\'tlkt_' + key + '_f' + i + '\').click()"><i class="fa-solid fa-cloud-arrow-up"></i> Tải file</button>';
+            // [fx1] Dòng cố định: tên hiển thị dạng chữ (không sửa) kèm nhãn «Bắt buộc» (như các bảng tài liệu khác của BTNN) và link phụ (nếu có)
+            var nameCell = r.fixed
+                ? '<div class="tlkt-fixed-name">' + esc(r.name) + '<span class="tlkt-bb">Bắt buộc</span>'
+                    + (r.link ? '<a class="tlkt-fixed-link" href="javascript:void(0)" onclick="' + esc(r.link.fn) + '()">' + esc(r.link.text) + '</a>' : '') + '</div>'
+                : '<input type="text" class="tlkt-name" id="tlkt_' + key + '_n' + i + '" maxlength="500" value="' + esc(r.name) + '" placeholder="Nhập tên tài liệu, văn bản" oninput="tlktOnName(\'' + key + '\',' + i + ')">';
             return '<tr>'
                 + '<td class="tlkt-c">' + (i + 1) + '</td>'
-                + '<td><input type="text" class="tlkt-name" id="tlkt_' + key + '_n' + i + '" maxlength="500" value="' + esc(r.name) + '" placeholder="Nhập tên tài liệu, văn bản" oninput="tlktOnName(\'' + key + '\',' + i + ')">'
+                + '<td>' + nameCell
                 + '<div class="tlkt-err" id="tlkt_' + key + '_ne' + i + '">' + MSG_REQ + '</div></td>'
                 + '<td class="tlkt-fc"><input type="file" id="tlkt_' + key + '_f' + i + '" accept="' + s.exts.join(',') + '" style="display:none;" onchange="tlktPick(\'' + key + '\',' + i + ',this)">' + fileCell
                 + '<div class="tlkt-err" id="tlkt_' + key + '_fe' + i + '">' + MSG_REQ + '</div></td>'
-                + '<td class="tlkt-c"><span class="tlkt-acts">' + actsHtml(key, i, !!r.file) + '</span></td></tr>';
+                + '<td class="tlkt-c"><span class="tlkt-acts">' + actsHtml(key, i, !!r.file, !!r.fixed) + '</span></td></tr>';
         }).join('');
         host.innerHTML = '<div class="' + esc(s.secClass) + ' tlkt-sec">'
             + '<div class="' + esc(s.titleClass) + '"><i class="fa-solid fa-paperclip"></i> ' + esc(s.title) + (s.required ? '<span class="tlkt-req">*</span>' : '') + '</div>'
@@ -319,9 +331,10 @@
         host.style.display = s.visible === false ? 'none' : '';
     }
     // Cột Thao tác dạng icon: Xem file (mắt), Xóa (thùng rác), có tooltip
-    function actsHtml(key, i, hasFile) {
+    function actsHtml(key, i, hasFile, fixed) {
+        // [fx1] Dòng cố định: nút Xóa chỉ gỡ tệp (giữ dòng), khóa khi chưa có tệp
         return '<button type="button" data-admin-icon-normalized="1" class="tlkt-ib' + (hasFile ? '' : ' is-disabled') + '" title="Xem file" aria-label="Xem file" onclick="tlktOpenRow(\'' + key + '\',' + i + ')"><i class="fa-solid fa-eye"></i></button>'
-            + '<button type="button" data-admin-icon-normalized="1" class="tlkt-ib tlkt-ib-del" title="Xóa" aria-label="Xóa" onclick="tlktRemove(\'' + key + '\',' + i + ')"><i class="fa-solid fa-trash"></i></button>';
+            + '<button type="button" data-admin-icon-normalized="1" class="tlkt-ib tlkt-ib-del' + (fixed && !hasFile ? ' is-disabled' : '') + '" title="' + (fixed ? 'Xóa tệp' : 'Xóa') + '" aria-label="' + (fixed ? 'Xóa tệp' : 'Xóa') + '" onclick="tlktRemove(\'' + key + '\',' + i + ')"><i class="fa-solid fa-trash"></i></button>';
     }
     function setErr(id, on, msg) { var e = document.getElementById(id); if (!e) return; if (msg) e.textContent = msg; e.classList.toggle('on', !!on); }
 
@@ -396,6 +409,8 @@
         var s = S[key]; if (!s) return;
         sync(key);
         var r = s.rows[i]; if (!r) return;
+        // [fx1] Dòng cố định: chỉ gỡ tệp, giữ dòng
+        if (r.fixed) { r.file = null; render(key); return; }
         // Xóa thẳng dòng tài liệu, không hỏi xác nhận (chốt 23/10)
         s.rows.splice(i, 1); render(key);
     };
@@ -410,7 +425,7 @@
             return iss.concat(inn);
         }
         sync(key);
-        return cloneList(s.rows.filter(function (r) { return String(r.name || '').trim() || r.file; }).map(function (r) { return { name: String(r.name || '').trim(), file: r.file }; }));
+        return cloneList(s.rows.filter(function (r) { return String(r.name || '').trim() || r.file; }).map(function (r) { var o = { name: String(r.name || '').trim(), file: r.file }; if (r.fixed) o.fixed = true; return o; }));
     };
     // Kiểm tra: dòng có dữ liệu phải đủ Tên + Tệp; bảng bắt buộc phải có tối thiểu 01 dòng đủ Tên + Tệp.
     // Trả về true nếu hợp lệ; nếu lỗi: tô viền đỏ ô lỗi, hiển thị thông báo dưới ô, focus ô lỗi đầu tiên.

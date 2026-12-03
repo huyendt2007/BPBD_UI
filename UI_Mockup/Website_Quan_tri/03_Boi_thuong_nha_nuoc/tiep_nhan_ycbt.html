@@ -1552,7 +1552,7 @@
         function switchReceptionTab(tab) {
             const prevTab = receptionTab;
             receptionTab = tab === "done" ? "done" : "pending";
-            if (prevTab !== receptionTab) initDates(); // [vt2] Từ ngày theo tab (chỉ khi đổi tab)
+            if (prevTab !== receptionTab) initDates(); // [tn1] Đổi tab: Từ ngày về Trống (chỉ khi đổi tab)
             document.querySelectorAll(".tn-tabs-card .tn-tab").forEach(b => b.classList.toggle("active", b.dataset.tab === receptionTab));
             // Ẩn nút "Tiếp nhận mới" khi ở tab "Đã xử lý", chỉ hiển thị tại tab "Chờ xử lý"
             const btnNew = document.getElementById("btnNewReception");
@@ -2014,13 +2014,10 @@
             });
         }
 
-        // Khoảng lọc mặc định theo tab: [vt2] tab Chờ xử lý: Từ ngày trống (mọi hồ sơ đang chờ đều hiển thị);
-        // tab Đã xử lý: 03 tháng gần nhất (từ cùng ngày của 03 tháng trước). Đến ngày: ngày hiện tại
+        // Khoảng lọc mặc định: [tn1] 03/12/2026 BA bỏ mặc định Từ ngày: Từ ngày trống ở cả 02 tab (mọi hồ sơ đều hiển thị). Đến ngày: ngày hiện tại
         function initDates() {
             const now = new Date();
-            const from = new Date(now.getFullYear(), now.getMonth() - 3, now.getDate());
-            if (typeof receptionTab !== "undefined" && receptionTab === "done") setDateValue("filterFromDate", from);
-            else { const el = document.getElementById("filterFromDate"); if (el) { if (el._flatpickr) el._flatpickr.clear(false); el.value = ""; } }
+            const el = document.getElementById("filterFromDate"); if (el) { if (el._flatpickr) el._flatpickr.clear(false); el.value = ""; }
             setDateValue("filterToDate", now);
         }
 

@@ -12,6 +12,7 @@
  *    Yêu cầu phục hồi danh dự): tên không sửa, không nhãn Bắt buộc, Xóa chỉ xóa tệp, không kiểm tra khi lưu, chưa có tệp thì không lưu.
  * 5. [phddbs] Vụ việc bổ sung yêu cầu phục hồi danh dự tại bước Xác minh thiệt hại / Thương lượng (phddBs): đầu Khối 1 tab Phục hồi danh dự
  *    có trường nhập "Hình thức phục hồi danh dự (Điều 56)" (02 ô tích như Nhập liệu); bắt buộc trước khi mở popup Trình ký Thông báo (Mẫu 26).
+ *    [pd1] Lần đầu nhập: mặc định tích "Trực tiếp xin lỗi ... (Điều 58)"; đã lưu: theo bản ghi; trình lại sau Bị trả lại: theo lần trước.
  * Dùng tiện ích sẵn có của quan_ly_boi_thuong.html (gq*, ktlx*, tlkt*, pt*, phdd*) và btnn_tai_lieu_kem_theo.js.
  */
 var CTVV_KIND = 'Thông báo tổ chức thực hiện phục hồi danh dự'; // Loại trình
@@ -856,11 +857,16 @@ var CTVV_HT_OPTS = [
     { k: 'news', label: 'Đăng báo xin lỗi và cải chính công khai (Điều 59)' }
 ];
 function ctvvHtIs(claim) { return !!(claim && claim.phddBs); }
-// Giá trị: theo phiếu trình đã lưu (trừ Bị trả lại: theo hồ sơ để cán bộ sửa); chưa trình: theo hồ sơ, mặc định chưa chọn
+// Giá trị: theo phiếu trình đã lưu (trừ Bị trả lại: theo hồ sơ để cán bộ sửa); chưa trình: theo hồ sơ
+// [pd1] BA 03/12/2026: lần đầu nhập (hồ sơ chưa lưu Hình thức) mặc định tích "Trực tiếp xin lỗi... (Điều 58)", "Đăng báo... (Điều 59)" không tích; cho bỏ tích / tích thêm
 function ctvvHtVal(claim) {
     var m = claim.ctvvM26;
     if (m && m.forms && m.state !== 'Bị trả lại') return { apology: !!m.forms.apology, news: !!m.forms.news };
-    return { apology: claim.phddFormApology === true, news: claim.phddFormNews === true };
+    // Hồ sơ đã lưu Hình thức (trường bắt buộc nên có ít nhất 01 lựa chọn; vụ việc chỉ tiền ghi false/false = chưa lưu)
+    if (claim.phddFormApology === true || claim.phddFormNews === true) return { apology: claim.phddFormApology === true, news: claim.phddFormNews === true };
+    // Bị trả lại mà hồ sơ chưa ghi Hình thức: theo lần trình trước
+    if (m && m.forms) return { apology: !!m.forms.apology, news: !!m.forms.news };
+    return { apology: true, news: false };
 }
 function ctvvHtHtml(claim, editable) {
     var v = ctvvHtVal(claim);

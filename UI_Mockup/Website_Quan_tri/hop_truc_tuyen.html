@@ -1787,10 +1787,8 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
             // BA 03/12/2026: cột Thời gian 3 dòng — ngày (đậm), khoảng giờ, thời lượng (chữ nhỏ màu xám)
             { hien: h => `<span class="cell-strong nowrap tg-dong">${fNgay(h.batDau)}</span><span class="nowrap tg-dong">${khoangGio(h)}</span><span class="cell-sub">${h.phut} phút</span>` },
             { hien: h => { const c = CB_MAP[h.chuTri]; return `<span class="nowrap">${esc(c.ten)}</span><span class="cell-sub">${esc(c.cv)}</span>`; } },
-            { hien: h => {
-                const t = trangThai(h), n = h.tp.length + 1, da = Object.keys(h.thamGia).length;
-                return (t === 'dang' || t === 'xong') ? `<span class="thanh-phan nowrap"><b>${da}</b>/${n} đã tham gia</span>` : `<span class="thanh-phan nowrap">${n} người tham dự</span>`;
-            } },
+            // BA 03/12/2026: cột «Thành phần» chỉ hiện «[n] người tham gia», n là tổng số người tham dự tính cả Chủ trì
+            { hien: h => `<span class="thanh-phan nowrap">${nguoiThamDu(h.chuTri, h.tp).length} người tham gia</span>` },
             { hien: h => nhanTT(h) }
         ],
         thaoTac: h => {

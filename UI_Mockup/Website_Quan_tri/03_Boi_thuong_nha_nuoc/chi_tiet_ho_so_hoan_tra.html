@@ -1394,8 +1394,7 @@
                     <span class="invalid-feedback" id="ht2YKienChungError" style="display:none; color:red; font-size:12px; margin-top:4px;">Đây là trường bắt buộc</span>
                     <div id="ht2YKienChungView" class="info-value" style="display:none; white-space:pre-line; background:#f8fafc; padding:10px 14px; border:1px solid var(--border-color); border-radius:6px;"></div>
                 </div>
-                <!-- Tài liệu đính kèm (bảng chuẩn): Biên bản họp Hội đồng và tài liệu khác -->
-                <div id="ht2Tlkt"></div>
+                <!-- BA 03/12/2026: khối Tài liệu đính kèm chuyển xuống cuối Bước 2 (#s2TlktCard) -->
             </div>
         </div>
 
@@ -1431,17 +1430,15 @@
                 <span class="invalid-feedback" id="ht2OfficerError" style="display:none; color:red; font-size:12px; margin-top:6px;"></span>
                 <!-- Phân tách theo cơ quan trực tiếp quản lý người thi hành công vụ gây thiệt hại (hiển thị sau khi Hoàn thành Bước 2) -->
                 <div id="ht2UnitSplit" style="display:none; margin-top:16px;"></div>
+            </div>
+        </div>
 
-                <!-- Văn bản kiến nghị về việc ban hành quyết định hoàn trả (bắt buộc) -->
-                <div class="form-group" id="ykhdKienNghiGroup" style="margin-top:16px; margin-bottom:0;">
-                    <span class="form-label">Văn bản kiến nghị về việc ban hành quyết định hoàn trả đối với vụ việc yêu cầu bồi thường <span style="color:red;">*</span>
-                        <a class="action-link" href="javascript:void(0)" id="ykhdTaiMau35Link" onclick="ykhdDownloadMau35()" style="margin-left:8px; font-weight:600;">Tải Mẫu 35/BTNN</a></span>
-                    <button type="button" class="btn btn-secondary" id="ykhdKienNghiUploadBtn" onclick="document.getElementById('ykhdKienNghiFileInput').click()"><i class="fa-solid fa-cloud-arrow-up"></i> Tải file</button>
-                    <input type="file" id="ykhdKienNghiFileInput" accept=".pdf,.doc,.docx" multiple style="display:none;" onchange="ykhdUploadField('kienNghi', this)">
-                    <div id="ykhdKienNghiHint" style="font-size:12px; color:var(--text-muted); margin-top:4px;">Định dạng: .pdf, .doc, .docx; cho phép nhiều tệp, mỗi tệp tối đa 50MB.</div>
-                    <span class="invalid-feedback" id="ykhdKienNghiError" style="display:none; color:red; font-size:12px; margin-top:4px;">Đây là trường bắt buộc</span>
-                    <div id="ykhdKienNghiList" style="display:flex; flex-direction:column; gap:6px; margin-top:8px;"></div>
-                </div>
+        <!-- Tài liệu đính kèm (bảng chuẩn), cuối Bước 2 - BA 03/12/2026: dòng 1 điền sẵn, cố định, bắt buộc
+             «Văn bản kiến nghị về việc ban hành quyết định hoàn trả đối với vụ việc yêu cầu bồi thường» (kèm link Tải Mẫu 35/BTNN);
+             thay ô riêng Văn bản kiến nghị trước đây. Các dòng sau: Biên bản họp Hội đồng và tài liệu khác (không bắt buộc) -->
+        <div class="card" id="s2TlktCard" style="margin-bottom: 20px;">
+            <div class="card-body">
+                <div id="ht2Tlkt"></div>
             </div>
         </div>
     </div>
@@ -2429,7 +2426,7 @@
                         <span class="form-label">Số tiền cần hoàn trả (đ) <span style="color:red;">*</span></span>
                         <input type="text" class="form-control" id="oAmt" placeholder="Nhập số tiền cần hoàn trả" style="text-align: right; font-weight:700;" oninput="handleModalAmtInput(this.value); ht2ClearErr('oAmt')" required>
                         <span class="invalid-feedback" id="oAmtError" style="display:none; color:red; font-size:12px; margin-top:4px;">Đây là trường bắt buộc</span>
-                        <div id="oAmtText" style="font-size:12.5px; color:var(--text-muted); font-style:italic; margin-top:4px;">Chưa nhập số tiền</div>
+                        <div id="oAmtText" style="font-size:12.5px; color:var(--text-muted); font-style:italic; margin-top:4px;"></div>
                     </div>
 
                     <!-- Giảm/Miễn hoàn trả theo ý kiến của Hội đồng: không bắt buộc, chọn tối đa 01 (không chọn = hoàn trả toàn bộ) -->
@@ -2447,7 +2444,7 @@
                             <span class="form-label">Số tiền sau giảm (đ) <span style="color:red;">*</span></span>
                             <input type="text" class="form-control" id="ht2Giam" placeholder="Nhập số tiền sau giảm" style="text-align: right; font-weight:700;" oninput="ht2OnMoneyInput(this, 'ht2GiamText'); ht2ClearErr('ht2Giam')">
                             <span class="invalid-feedback" id="ht2GiamError" style="display:none; color:red; font-size:12px; margin-top:4px;">Đây là trường bắt buộc</span>
-                            <div id="ht2GiamText" style="font-size:12.5px; color:var(--text-muted); font-style:italic; margin-top:4px;">Chưa nhập số tiền</div>
+                            <div id="ht2GiamText" style="font-size:12.5px; color:var(--text-muted); font-style:italic; margin-top:4px;"></div>
                         </div>
                         <div class="form-group" style="margin-bottom: 16px;">
                             <span class="form-label">Lý do giảm <span style="color:red;">*</span></span>
@@ -2714,7 +2711,7 @@
 
         <script src="btnn_luong_xu_ly.js?v=20261201pq3"></script>
         <script src="btnn_phan_cong_ky_duyet.js?v=20261203kn1"></script>
-        <script src="btnn_tai_lieu_kem_theo.js?v=20261029stt48"></script>
+        <script src="btnn_tai_lieu_kem_theo.js?v=20261203ht2"></script>
         <script>
             // Xem xét trách nhiệm hoàn trả: đơn vị người xem theo vai trò giả lập (htMockScope); Lãnh đạo (ký duyệt) xem được mọi khối.
             // Tài liệu không ban hành kèm theo của phiếu trình chỉ đơn vị trình (mặc định Đơn vị tạo Hội đồng; Quyết định của cơ quan trực tiếp quản lý người thi hành công vụ gây thiệt hại: đơn vị đó) và Lãnh đạo xem được
@@ -7174,7 +7171,7 @@
                 postponeAttachedFile = null;
                 document.getElementById('oPostponeFileInfo').style.display = 'none';
                 document.getElementById('oPostponeFileName').innerText = '';
-                document.getElementById('oAmtText').innerText = 'Chưa nhập số tiền';
+                document.getElementById('oAmtText').innerText = '';   // BA 03/12/2026: bỏ chữ «Chưa nhập số tiền»
                 document.getElementById('oAmtText').style.color = 'var(--text-muted)';
                 ykhdPrepareOfficerModal(null);
 
@@ -7210,7 +7207,7 @@
                     el.classList.remove('is-invalid');
                     if (amtErr) amtErr.style.display = 'none';
                 } else {
-                    label.innerText = "Chưa nhập số tiền";
+                    label.innerText = "";   // BA 03/12/2026: bỏ chữ «Chưa nhập số tiền»
                     label.style.color = "var(--text-muted)";
                 }
             }
@@ -7465,7 +7462,7 @@
                 
                 const amtStr = o.total ? o.total.toLocaleString('vi-VN') : "";
                 document.getElementById('oAmt').value = amtStr;
-                document.getElementById('oAmtText').innerText = o.total ? docSoTien(o.total) : "Chưa nhập số tiền";
+                document.getElementById('oAmtText').innerText = o.total ? docSoTien(o.total) : "";
                 document.getElementById('oAmtText').style.color = o.total ? "var(--success-color)" : "var(--text-muted)";
                 document.getElementById('oNote').value = o.note || "";
                 
@@ -8114,7 +8111,7 @@
     <script src="btnn_noi_thu_ly.js?v=20261104ntl1"></script>
     <script src="ht_toa_an_mau.js?v=20261124hta3"></script>
     <!-- Bước 1 / Bước 2 Ý kiến của Hội đồng, Stepper 04 bước, phạm vi người xem theo đơn vị -->
-    <script src="chi_tiet_ho_so_hoan_tra_ykhd.js?v=20261125cd1"></script>
+    <script src="chi_tiet_ho_so_hoan_tra_ykhd.js?v=20261203ht1"></script>
     <!-- Bước 3: trình ký 02 tầng tại đơn vị (QĐ hoàn trả Mẫu 36; QĐ miễn Mẫu 38 / QĐ giảm Mẫu 37; QĐ đình chỉ Mẫu 39 cấp cán bộ) -->
     <script src="chi_tiet_ho_so_hoan_tra_qd.js?v=20261125cd1"></script>
     <!-- Bước 4: thu tiền hoàn trả theo phần đơn vị (nộp tiền nhiều đợt, miễn / giảm bổ sung, trả lại tiền) -->

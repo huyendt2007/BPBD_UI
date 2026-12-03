@@ -574,6 +574,22 @@
             }).join('')
             + '</tbody></table>';
     }
+    // ===== BA 03/12/2026: Văn bản kiến nghị là dòng 1 cố định, bắt buộc của bảng Tài liệu đính kèm Bước 2 =====
+    const KN_TEN = 'Văn bản kiến nghị về việc ban hành quyết định hoàn trả đối với vụ việc yêu cầu bồi thường';
+    function knRows() {
+        const kn = ykhdFiles('kienNghi');
+        const tf = f => f ? { id: f.tlktId || '', name: f.name, size: f.bytes || 0, type: '' } : null;
+        const fixed = { name: KN_TEN, fixed: true, link: { text: 'Tải Mẫu 35/BTNN', fn: 'ykhdDownloadMau35' }, file: tf(kn[0]) };
+        // Dữ liệu cũ có nhiều tệp kiến nghị: tệp thứ 2 trở đi thành dòng thường cùng tên
+        const extra = kn.slice(1).map(f => ({ name: KN_TEN, file: tf(f) }));
+        return [fixed].concat(extra, (activeDossier.ht2Tlkt || []).filter(d => !d.fixed));
+    }
+    function syncKn(list) {
+        const fx = (list || []).find(d => d.fixed);
+        const fmt = b => (typeof ykhdFormatSize === 'function' && b ? ykhdFormatSize(b) : '');
+        activeDossier.ykhdKienNghiFiles = fx && fx.file ? [{ name: fx.file.name, size: fmt(fx.file.size), bytes: fx.file.size || 0, tlktId: fx.file.id || '' }] : [];
+        activeDossier.ht2Tlkt = (list || []).filter(d => !d.fixed);
+    }
     window.renderStep2 = function () {
         const ro = !canEditStep2();
         const date = el('s2ConclusionDate');
@@ -599,7 +615,8 @@
         if (ykv) { ykv.style.display = ro ? 'block' : 'none'; ykv.innerText = activeDossier.ht2YKienChung || (yk && yk.value) || '-'; }
         const host = el('ht2Tlkt');
         if (host) {
-            const list = activeDossier.ht2Tlkt || [];
+            // BA 03/12/2026: khối Tài liệu đính kèm ở cuối Bước 2; dòng 1 cố định, bắt buộc = Văn bản kiến nghị (dữ liệu vẫn lưu ở ykhdKienNghiFiles)
+            const list = knRows();
             if (!ro && typeof tlktMount === 'function') {
                 if (host.dataset.ht2Mounted !== activeDossier.code) {
                     tlktMount('ht2', 'ht2Tlkt', { required: false, rows: list, secClass: 'gqx-sec', titleClass: 'tlkt-sec-title', noLeader: true });
@@ -607,23 +624,24 @@
                 }
             } else {
                 host.dataset.ht2Mounted = '';
-                // Chế độ xem: chỉ hiển thị bảng khi có tài liệu
-                host.innerHTML = typeof tlktViewHtml === 'function' && list.length ? tlktViewHtml(list, { split: false }) : ''; // Không thuộc phiếu trình: 01 bảng Tài liệu đính kèm
+                // Chế độ xem: chỉ hiển thị bảng khi có tài liệu (dòng Văn bản kiến nghị chưa có tệp thì không hiện)
+                const vl = list.filter(d => d.file || !d.fixed);
+                host.innerHTML = typeof tlktViewHtml === 'function' && vl.length ? tlktViewHtml(vl, { split: false }) : ''; // Không thuộc phiếu trình: 01 bảng Tài liệu đính kèm
             }
+            const card = el('s2TlktCard'); if (card) card.style.display = host.innerHTML ? '' : 'none';
         }
         const add = el('s2AddOfficerBtn'); if (add) add.style.display = ro ? 'none' : 'inline-flex';
         renderOfficerTable();
-        ykhdRenderField('kienNghi', ro);
-        const mau35 = el('ykhdTaiMau35Link'); if (mau35) mau35.style.display = ro ? 'none' : 'inline';
         renderUnitSplit();
         renderKetQua(ro);
     };
-    // ===== Kết quả xác định người thi hành công vụ gây thiệt hại (Bước 2): Radio button 02 lựa chọn nằm ngang, dưới Tài liệu đính kèm =====
+    // ===== Kết quả xác định người thi hành công vụ gây thiệt hại (Bước 2): Radio button 02 lựa chọn nằm ngang, dưới Ý kiến chung của Hội đồng
+    // (BA 03/12/2026: Tài liệu đính kèm chuyển xuống cuối Bước 2) =====
     const ketQuaOf = () => (activeDossier && activeDossier.ketQuaXacDinh) || KQ_YES;
     const ketQuaInput = () => { const r = document.querySelector('input[name="ht2KetQua"]:checked'); return r ? r.value : KQ_YES; };
     function ensureKetQuaField() {
         if (el('ht2KetQuaGroup')) return;
-        const tl = el('ht2Tlkt'); if (!tl) return;
+        const yk = el('ht2YKienChung'), tl = yk && yk.closest('.form-group'); if (!tl) return;
         const rl = 'cursor: pointer; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; font-weight: 500; color: var(--text-main);';
         tl.insertAdjacentHTML('afterend', '<div class="form-group" id="ht2KetQuaGroup" style="margin-top:16px; margin-bottom:0;">'
             + '<span class="form-label">Kết quả xác định người thi hành công vụ gây thiệt hại <span style="color:red;">*</span></span>'
@@ -658,7 +676,7 @@
         const n = parseMoney(input.value);
         input.value = n ? money(n) : '';
         const t = el(textId);
-        if (t) t.innerText = n ? (typeof docSoTien === 'function' ? docSoTien(n) : money(n) + ' đồng') : 'Chưa nhập số tiền';
+        if (t) t.innerText = n ? (typeof docSoTien === 'function' ? docSoTien(n) : money(n) + ' đồng') : '';   // BA 03/12/2026: bỏ «Chưa nhập số tiền»
     };
     function xlValue() { const r = document.querySelector('input[name="ht2Xl"]:checked'); return r ? r.value : 'Hoàn trả'; }
     // Trạng thái người thi hành công vụ gây thiệt hại (popup cán bộ)
@@ -673,12 +691,12 @@
         if (amtG) amtG.style.display = nf ? 'none' : '';
         if (xlG) xlG.style.display = blk ? 'none' : '';
         if (hoanG) hoanG.style.display = blk ? 'none' : '';
-        if (nf && clear !== false) { el('oAmt').value = ''; const t = el('oAmtText'); if (t) t.innerText = 'Chưa nhập số tiền'; ht2ClearErr('oAmt'); }
+        if (nf && clear !== false) { el('oAmt').value = ''; const t = el('oAmtText'); if (t) t.innerText = ''; ht2ClearErr('oAmt'); }
         if (!blk) { ht2OnXlChange(); return; }
         if (clear !== false) {
             document.querySelectorAll('input[name="ht2Xl"]').forEach(x => { x.checked = false; });
             ['ht2Giam', 'ht2LyDoGiam', 'ht2LyDoMien', 'oMethod', 'oPostponeReason', 'oPostponeStart', 'oPostponeEnd'].forEach(id => { const x = el(id); if (x) x.value = ''; ht2ClearErr(id); });
-            const gt = el('ht2GiamText'); if (gt) gt.innerText = 'Chưa nhập số tiền';
+            const gt = el('ht2GiamText'); if (gt) gt.innerText = '';
             ht2ClearErr('ht2Xl');
             if (typeof ykhdSetPostponeFiles === 'function') ykhdSetPostponeFiles('');
             if (typeof ykhdOnDieuKienHoanInput === 'function') ykhdOnDieuKienHoanInput();
@@ -699,7 +717,7 @@
         el('ht2GiamWrap').style.display = xl === 'Giảm mức hoàn trả' ? 'block' : 'none';
         el('ht2MienWrap').style.display = xl === 'Miễn hoàn trả' ? 'block' : 'none';
         el('ht2MethodWrap').style.display = xl === 'Miễn hoàn trả' ? 'none' : 'block';
-        if (xl !== 'Giảm mức hoàn trả') { el('ht2Giam').value = ''; el('ht2GiamText').innerText = 'Chưa nhập số tiền'; el('ht2LyDoGiam').value = ''; ht2ClearErr('ht2Giam'); ht2ClearErr('ht2LyDoGiam'); }
+        if (xl !== 'Giảm mức hoàn trả') { el('ht2Giam').value = ''; el('ht2GiamText').innerText = ''; el('ht2LyDoGiam').value = ''; ht2ClearErr('ht2Giam'); ht2ClearErr('ht2LyDoGiam'); }
         if (xl !== 'Miễn hoàn trả') { el('ht2LyDoMien').value = ''; ht2ClearErr('ht2LyDoMien'); }
         else { el('oMethod').value = ''; ht2ClearErr('oMethod'); }
     };
@@ -857,7 +875,7 @@
     function collectStep2() {
         activeDossier.conclusionDate = el('s2ConclusionDate').value.trim();
         activeDossier.ht2YKienChung = el('ht2YKienChung').value.trim();
-        if (typeof tlktGet === 'function' && el('ht2Tlkt') && el('ht2Tlkt').dataset.ht2Mounted) activeDossier.ht2Tlkt = tlktGet('ht2');
+        if (typeof tlktGet === 'function' && el('ht2Tlkt') && el('ht2Tlkt').dataset.ht2Mounted) syncKn(tlktGet('ht2'));
     }
     function confirmBox(title, message, okText, onYes) {
         const modal = el('customConfirmModal');
@@ -901,11 +919,7 @@
             e.scrollIntoView({ block: 'center' });
             return;
         }
-        if (!ykhdFiles('kienNghi').length) {
-            ykhdSetKienNghiError(REQ);
-            const b = el('ykhdKienNghiUploadBtn'); if (b) { b.focus(); b.scrollIntoView({ block: 'center' }); }
-            return;
-        }
+        // Văn bản kiến nghị (dòng 1 cố định của bảng Tài liệu đính kèm) đã được tlktValidate kiểm tra bắt buộc tệp ở trên
         collectStep2();
         // TH3 - Không xác định được người thi hành công vụ gây thiệt hại; TH4 - Không còn người phải hoàn trả (mọi cán bộ chưa đình chỉ đều Đã chết hoặc Không có lỗi)
         if (kq === KQ_NO || officers.every(o => isDead(o) || isNoFault(o))) {

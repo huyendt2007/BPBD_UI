@@ -1073,8 +1073,7 @@ let fileCache = {
 
 // Khởi tạo màn hình
 document.addEventListener('DOMContentLoaded', () => {
-    // Tự động tính toán mặc định 'Từ ngày' (3 tháng trước) đến 'Đến ngày' (ngày hiện tại)
-    // [vt2] Từ ngày / Đến ngày mặc định theo tab (xdApplyTabDates): tab Chờ xử lý - Từ ngày trống
+    // [tn1] Từ ngày / Đến ngày mặc định (xdApplyTabDates): Từ ngày trống, Đến ngày là ngày hiện tại
     xdApplyTabDates();
     const pageSizeSelect = document.getElementById('pageSizeSelect');
     if (pageSizeSelect) pageSizeSelect.value = String(pageSize);
@@ -1251,7 +1250,7 @@ function xdInTab(tab, item) {
 function switchXdTab(tab) {
     const prevTab = xdTab;
     xdTab = tab === 'done' ? 'done' : 'pending';
-    if (prevTab !== xdTab) xdApplyTabDates(); // [vt2] Từ ngày theo tab (chỉ khi đổi tab)
+    if (prevTab !== xdTab) xdApplyTabDates(); // [tn1] Đổi tab: Từ ngày về Trống (chỉ khi đổi tab)
     document.querySelectorAll('.xd-tabs .xd-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === xdTab));
     const sel = document.getElementById('filterStatus');
     if (sel) {
@@ -3114,13 +3113,11 @@ function resetFilters() {
     filterData();
 }
 
-// [vt2] Bộ lọc ngày mặc định theo tab: Chờ xử lý - Từ ngày trống (mọi hồ sơ đang chờ đều hiển thị); Đã xử lý - Ngày hiện tại trừ 03 tháng. Đến ngày: ngày hiện tại
+// [tn1] 03/12/2026 BA bỏ mặc định Từ ngày: Từ ngày trống ở cả 02 tab (mọi hồ sơ đều hiển thị). Đến ngày: ngày hiện tại
 function xdApplyTabDates() {
     const today = new Date();
-    const threeMonthsAgo = new Date();
-    threeMonthsAgo.setMonth(today.getMonth() - 3);
     const f = document.getElementById('filterFromDate'), t = document.getElementById('filterToDate');
-    if (f) { f.value = xdTab === 'done' ? formatDateValue(threeMonthsAgo) : ''; if (f._flatpickr) f._flatpickr.setDate(f.value || null, false, 'd/m/Y'); }
+    if (f) { f.value = ''; if (f._flatpickr) f._flatpickr.clear(false); }
     if (t) t.value = formatDateValue(today);
 }
 

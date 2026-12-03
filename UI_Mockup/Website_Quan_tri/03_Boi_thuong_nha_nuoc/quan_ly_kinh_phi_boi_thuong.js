@@ -1331,9 +1331,8 @@ function initKinhPhiApp() {
     flatpickr("#formNycBirth", { dateFormat: "d/m/Y", allowInput: true });
     flatpickr("#formNycCardDate", { dateFormat: "d/m/Y", allowInput: true });
 
-    // Default dates: first day of current month to current date (Rule 2)
+    // Mặc định bộ lọc: [tn1] 03/12/2026 BA bỏ mặc định Từ ngày: Từ ngày trống; Đến ngày = ngày hiện tại
     const today = new Date();
-    const firstDayOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
 
     const formatDate = (date) => {
         const d = String(date.getDate()).padStart(2, '0');
@@ -1345,7 +1344,7 @@ function initKinhPhiApp() {
     const sFrom = document.getElementById('searchFromDate');
     const sTo = document.getElementById('searchToDate');
     const fDate = document.getElementById('formProposalDate');
-    if (sFrom) sFrom.value = formatDate(firstDayOfMonth);
+    if (sFrom) sFrom.value = '';
     if (sTo) sTo.value = formatDate(today);
     if (fDate) fDate.value = formatDate(today);
 
@@ -1355,7 +1354,7 @@ function initKinhPhiApp() {
     // Vai trò giả lập theo tài khoản đang đăng nhập (thuộc Nhóm lãnh đạo: Lãnh đạo) để badge tab Chờ xử lý và badge menu trái cùng vai trò
     else if (window.BTNN_WF && typeof kptbIsLeaderAccount === "function" && kptbIsLeaderAccount(BTNN_WF.getCurrentUserId())) { const rs = document.getElementById("roleSelector"); if (rs) rs.value = "lanh-dao"; }
     if (dashQ.get("tab")) kpActiveTab = /^(done|da-xu-ly)$/.test(dashQ.get("tab")) ? "done" : "pending";
-    kpApplyTabDates(); // [vt2] Từ ngày mặc định theo tab
+    kpApplyTabDates(); // [tn1] Từ ngày mặc định trống
 
     // Populate table on load
     renderProposalsTable();
@@ -2755,7 +2754,6 @@ function clearFilters() {
     document.getElementById('searchCbXuLy').value = '';
 
     const today = new Date();
-    const firstDayOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
 
     const formatDate = (date) => {
         const d = String(date.getDate()).padStart(2, '0');
@@ -2764,9 +2762,9 @@ function clearFilters() {
         return `${d}/${m}/${y}`;
     };
 
-    document.getElementById('searchFromDate').value = formatDate(firstDayOfMonth);
+    document.getElementById('searchFromDate').value = '';
     document.getElementById('searchToDate').value = formatDate(today);
-    kpApplyTabDates(); // [vt2] tab Chờ xử lý: Từ ngày trống
+    kpApplyTabDates(); // [tn1] Từ ngày trống, Đến ngày = ngày hiện tại
 
     // Reset lọc nhanh về Tất cả
     activeKpiFilterKp = 'all';
@@ -5668,11 +5666,11 @@ function kpRefreshTabUi() {
     const table = document.getElementById('proposalsTable');
     if (table) table.classList.toggle('kp-done', kpActiveTab === 'done');
 }
-// [vt2] Bộ lọc ngày mặc định theo tab: Chờ xử lý - Từ ngày trống (mọi bản ghi đang chờ đều hiển thị); Đã xử lý - ngày đầu tháng hiện tại. Đến ngày: ngày hiện tại
+// [tn1] 03/12/2026 BA bỏ mặc định Từ ngày: Từ ngày trống ở cả 02 tab (mọi bản ghi đều hiển thị). Đến ngày: ngày hiện tại
 function kpApplyTabDates() {
     const today = new Date(), p2 = n => String(n).padStart(2, '0');
     const f = document.getElementById('searchFromDate'), t = document.getElementById('searchToDate');
-    if (f) { f.value = kpActiveTab === 'done' ? `01/${p2(today.getMonth() + 1)}/${today.getFullYear()}` : ''; if (f._flatpickr) f._flatpickr.setDate(f.value || null, false, 'd/m/Y'); }
+    if (f) { f.value = ''; if (f._flatpickr) f._flatpickr.clear(false); }
     if (t) t.value = `${p2(today.getDate())}/${p2(today.getMonth() + 1)}/${today.getFullYear()}`;
 }
 function kpSetTab(tab) {

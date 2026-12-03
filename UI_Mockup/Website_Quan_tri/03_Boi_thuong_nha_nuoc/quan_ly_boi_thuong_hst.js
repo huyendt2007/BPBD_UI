@@ -142,6 +142,8 @@ var HST_VERSION = '20261119hst1';
             '.hst-kq td:first-child,.hst-kq th:first-child{min-width:320px}',
             '.hst-kq tr.grp td{background:#f8fafc;font-weight:600}.hst-kq td.num{text-align:right;white-space:nowrap}.hst-kq tr.tong td{font-weight:700;border-top:2px solid #cbd5e1}',
             '.hst-badge{display:inline-block;white-space:nowrap;background:#e5e7eb;color:#374151;border-radius:4px;padding:2px 6px;font-size:10.5px;font-weight:600;margin-top:4px}',
+            // 03/12/2026 (BA chốt «Thêm nhãn»): nhãn «Hồ sơ tồn» ở dòng tiêu đề màn Chi tiết, ngay trước nhãn trạng thái (góc phải), cùng kiểu nhãn ở lưới
+            '.hst-head-tag{margin-left:auto;margin-right:8px;display:inline-block;white-space:nowrap;background:#e5e7eb;color:#374151;border-radius:4px;padding:5px 10px;font-size:11px;font-weight:600;cursor:default}',
             '.hst-acc-tag{margin-left:auto;margin-right:10px;display:inline-flex;align-items:center;gap:5px;background:#f1f5f9;color:#475569;border:1px solid #cbd5e1;border-radius:4px;padding:2px 8px;font-size:11px;font-weight:600}',
             '.hst-det-note{background:#f8fafc;border:1px solid #cbd5e1;border-left:4px solid #64748b;border-radius:6px;padding:10px 14px;margin:0 0 14px;font-size:13px;color:#334155;display:flex;gap:8px;align-items:flex-start}',
             '@media(max-width:1100px){.hst-wrap .hst-grid,.hst-top .hst-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}'
@@ -894,10 +896,17 @@ var HST_VERSION = '20261119hst1';
     // ------------------------------------------------------------------ Chi tiết: nhãn "Hồ sơ tồn" trên khối đã nhập
     function tagDetail(id) {
         var c = typeof gqClaim === 'function' ? gqClaim(id) : null;
-        document.querySelectorAll('.hst-acc-tag').forEach(function (x) { x.remove(); });
+        document.querySelectorAll('.hst-acc-tag, .hst-head-tag').forEach(function (x) { x.remove(); });
         var old = el('hstDetNote'); if (old) old.remove();
         if (!c || !c.ton) return;
         css();
+        // 03/12/2026 (BA chốt «Thêm nhãn»): nhãn «Hồ sơ tồn» cạnh nhãn trạng thái ở dòng tiêu đề màn Chi tiết; hồ sơ thường không có (gỡ ở trên)
+        var stBadge = el('caseDetailStatusBadge');
+        if (stBadge && stBadge.parentNode) {
+            var ht = document.createElement('span'); ht.className = 'hst-head-tag'; ht.textContent = 'Hồ sơ tồn';
+            ht.title = 'Hồ sơ đã giải quyết trên giấy, nhập vào hệ thống';
+            stBadge.parentNode.insertBefore(ht, stBadge);
+        }
         [].forEach(function (k) { // 19/11 tối: bỏ nhãn trên tiêu đề khối
             var hd = el('accHead_' + k); if (!hd) return;
             var icon = hd.querySelector('.accordion-icon');
@@ -921,7 +930,8 @@ var HST_VERSION = '20261119hst1';
         if (!toa) { k.value = ''; k.classList.remove('is-invalid'); el('hstTkkErr').style.display = 'none'; }
         k.title = k.value;
     };
-    H.badge = function (item) { return item && item.ton ? '<br><span class="hst-badge" title="Hồ sơ đã giải quyết trên giấy, nhập vào hệ thống">Hồ sơ tồn</span>' : ''; };
+    // 03/12/2026: nạp CSS khi lưới cần nhãn (trước đây chỉ nạp khi mở form nhập hoặc màn Chi tiết, nên nhãn ở lưới hiện chữ trơn không nền xám)
+    H.badge = function (item) { if (!(item && item.ton)) return ''; css(); return '<br><span class="hst-badge" title="Hồ sơ đã giải quyết trên giấy, nhập vào hệ thống">Hồ sơ tồn</span>'; };
 
     // ------------------------------------------------------------------ Dữ liệu mẫu hồ sơ tồn (dựng bằng sxmBuild của seedxm)
     function seeds() {

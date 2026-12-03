@@ -290,7 +290,7 @@
     window.switchRefundTab = function (tab) {
         const prevTab = htTab;
         htTab = tab === 'done' ? 'done' : 'pending';
-        if (prevTab !== htTab) setDefaultDateRange(); // [vt2] Từ ngày theo tab (chỉ khi đổi tab)
+        if (prevTab !== htTab) setDefaultDateRange(); // [tn1] Đổi tab: Từ ngày về Trống (chỉ khi đổi tab)
         // [hta] Chuyển tab: Nơi thụ lý về Tất cả (SRS 23/11/2026)
         if (prevTab !== htTab) { const ntl = document.getElementById('filterNoiThuLyHt'); if (ntl) ntl.value = ''; }
         document.querySelectorAll('.ht-tabs-card .ht-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === htTab));
@@ -531,11 +531,11 @@
         });
     };
     window.applyRefundFilters = function () { currentPageRefund = 1; renderRefundTable(); };
-    // Mặc định Đến ngày = ngày hiện tại; Từ ngày: [vt2] tab Chờ xử lý trống (mọi hồ sơ đang chờ đều hiển thị), tab Đã xử lý ngày đầu tháng hiện tại
+    // Mặc định Đến ngày = ngày hiện tại; Từ ngày: [tn1] 03/12/2026 BA bỏ mặc định Từ ngày: trống ở cả 02 tab (mọi hồ sơ đều hiển thị)
     function setDefaultDateRange() {
         const now = new Date(), p2 = n => String(n).padStart(2, '0'), my = p2(now.getMonth() + 1) + '/' + now.getFullYear();
         const f = document.getElementById('filterFromDate'), t = document.getElementById('filterToDate');
-        if (f) { f.value = htTab === 'done' ? '01/' + my : ''; if (f._flatpickr) f._flatpickr.setDate(f.value || null, false, 'd/m/Y'); }
+        if (f) { f.value = ''; if (f._flatpickr) f._flatpickr.clear(false); }
         if (t) t.value = p2(now.getDate()) + '/' + my;
     }
     setDefaultDateRange();

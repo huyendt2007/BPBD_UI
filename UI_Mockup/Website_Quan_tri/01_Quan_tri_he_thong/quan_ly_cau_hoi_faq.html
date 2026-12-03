@@ -1479,9 +1479,10 @@
                 return `${dd}/${mm}/${yyyy}`;
             };
 
-            const defFromDate = formatDate(twoMonthsAgo);
+            // BA 03/12/2026: BTNN bỏ mặc định «Từ ngày tạo» (để trống); BPBĐ giữ lùi 02 tháng
+            const defFromDate = currentSystem === 'btnn' ? '' : formatDate(twoMonthsAgo);
             const defToDate = formatDate(today);
-            
+
             document.getElementById('filterFromDate').value = defFromDate;
             document.getElementById('filterToDate').value = defToDate;
 
@@ -1877,14 +1878,15 @@
                 return `${dd}/${mm}/${yyyy}`;
             };
 
-            const defFromDate = formatDate(twoMonthsAgo);
+            // BA 03/12/2026: BTNN bỏ mặc định «Từ ngày tạo» (để trống); BPBĐ giữ lùi 02 tháng
+            const defFromDate = currentSystem === 'btnn' ? '' : formatDate(twoMonthsAgo);
             const defToDate = formatDate(today);
 
             const elStart = document.getElementById("filterFromDate");
             const elEnd = document.getElementById("filterToDate");
             if (elStart) {
                 elStart.value = defFromDate;
-                if (elStart._flatpickr) elStart._flatpickr.setDate(defFromDate);
+                if (elStart._flatpickr) { if (defFromDate) elStart._flatpickr.setDate(defFromDate); else elStart._flatpickr.clear(); }
             }
             if (elEnd) {
                 elEnd.value = defToDate;

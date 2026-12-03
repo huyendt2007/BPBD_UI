@@ -1776,10 +1776,9 @@
             flatpickr("#filterToDate", { dateFormat: "d/m/Y", allowInput: true });
             flatpickr(".date-picker-input", { dateFormat: "d/m/Y", allowInput: true });
 
-            // Set default date filter: 1st of month to today
+            // Bộ lọc ngày mặc định: [tn1] 03/12/2026 BA bỏ mặc định Từ ngày: Từ ngày trống; Đến ngày = ngày hiện tại
             const today = new Date();
-            const firstDay = new Date(today.getFullYear(), today.getMonth(), 1);
-            document.getElementById('filterFromDate').value = formatDateVi(firstDay);
+            document.getElementById('filterFromDate').value = '';
             document.getElementById('filterToDate').value = formatDateVi(today);
 
             updateStatusFilterOptions(currentTab);
@@ -1904,8 +1903,8 @@
             document.getElementById('filterType').value = '';
 
             const today = new Date();
-            const firstDay = new Date(today.getFullYear(), today.getMonth(), 1);
-            document.getElementById('filterFromDate').value = formatDateVi(firstDay);
+            const elFrom = document.getElementById('filterFromDate'); // [tn1] Từ ngày mặc định trống
+            elFrom.value = ''; if (elFrom._flatpickr) elFrom._flatpickr.clear(false);
             document.getElementById('filterToDate').value = formatDateVi(today);
 
             currentPage = 1;

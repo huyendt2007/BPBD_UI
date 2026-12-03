@@ -9633,11 +9633,10 @@
             return words.trim().replace(/\s+/g, ' ') + " đồng";
         }
 
-        // Mặc định Từ ngày = ngày đầu tháng hiện tại, Đến ngày = ngày hiện tại (dùng chung cho
-        // lần tải trang đầu tiên và cho nút "Xóa bộ lọc").
+        // Mặc định Từ ngày trống, Đến ngày = ngày hiện tại (dùng chung cho
+        // lần tải trang đầu tiên, nút "Xóa bộ lọc" và khi đổi tab).
         function setDefaultClaimsSearchDates() {
             const today = new Date();
-            const firstDayOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
             const formatDate = (date) => {
                 const d = String(date.getDate()).padStart(2, '0');
                 const m = String(date.getMonth() + 1).padStart(2, '0');
@@ -9646,10 +9645,10 @@
             };
             const elFrom = document.getElementById('searchFromDate');
             const elTo = document.getElementById('searchToDate');
-            // [vt2] Tab Chờ xử lý: Tiếp nhận: Từ ngày trống (mọi vụ việc đang chờ đều hiển thị); tab Đã xử lý: ngày đầu tiên của tháng hiện tại
+            // [tn1] 03/12/2026 BA bỏ mặc định Từ ngày: Tiếp nhận: Từ ngày trống ở cả 02 tab (mọi vụ việc đều hiển thị)
             if (elFrom) {
-                elFrom.value = activeClaimsWorkflowTab === 'da-xu-ly' ? formatDate(firstDayOfMonth) : '';
-                if (elFrom._flatpickr) elFrom._flatpickr.setDate(elFrom.value || null, false, 'd/m/Y');
+                elFrom.value = '';
+                if (elFrom._flatpickr) elFrom._flatpickr.clear(false);
             }
             if (elTo) elTo.value = formatDate(today);
         }
@@ -10064,7 +10063,7 @@
             if (tab !== 'da-xu-ly') tab = 'cho-xu-ly';
             const prevClaimsTab = activeClaimsWorkflowTab;
             activeClaimsWorkflowTab = tab;
-            if (prevClaimsTab !== tab) setDefaultClaimsSearchDates(); // [vt2] Từ ngày theo tab (chỉ khi đổi tab)
+            if (prevClaimsTab !== tab) setDefaultClaimsSearchDates(); // [tn1] Đổi tab: Tiếp nhận: Từ ngày về Trống (chỉ khi đổi tab)
             const tabPending = document.getElementById('workflowTabChoXuLy');
             const tabDone = document.getElementById('workflowTabDaXuLy');
             if (tabPending) tabPending.classList.toggle('active', tab === 'cho-xu-ly');
@@ -25075,7 +25074,7 @@ Phục hồi danh dự: ${phddStatusLabel(claim.phddStatus)}`
     <script src="bpbd_filter_toggle.js?v=20261012"></script>
     <script src="filter_toggle_auto.js?v=20261012"></script>
     <!-- [ctvv] Chi tiết vụ việc: khối các bước đã qua, tên 03 tab, Trình ký Mẫu 26/BTNN, bảng Tài liệu đính kèm đồng nhất (đặt sau các script chính để bọc hàm) -->
-    <script src="quan_ly_boi_thuong_ctvv.js?v=20261202phdd1"></script>
+    <script src="quan_ly_boi_thuong_ctvv.js?v=20261203pd1"></script>
     <!-- [ttgq] Popup Trình ký Quyết định tiếp tục giải quyết bồi thường (Mẫu số 23/BTNN) -->
     <script src="quan_ly_boi_thuong_ttgq.js?v=20261126hst"></script>
     <!-- [ycbs] Tiếp nhận hồ sơ bổ sung: nhãn Hồ sơ gốc / Bổ sung, Đã cập nhật bổ sung (bọc hàm màn Nhập liệu hồ sơ vụ việc) -->
@@ -25116,7 +25115,7 @@ Phục hồi danh dự: ${phddStatusLabel(claim.phddStatus)}`
     <!-- [gql] Hủy QĐ -> Đình chỉ hoặc Giải quyết lại: thao tác Giải quyết lại (Thao tác khác MH01 / thanh thao tác MH04), dòng phụ "QĐ đã bị hủy", lần thương lượng, khối Quyết định đã bị hủy; dữ liệu mẫu BT-2026-561, BT-2026-562 -->
     <script src="quan_ly_boi_thuong_gql.js?v=20261106gql16"></script>
     <!-- [hst] Nhập hồ sơ tồn: form Nhập liệu hồ sơ vụ việc chế độ hồ sơ tồn, nhãn Hồ sơ tồn ở lưới / chi tiết, dữ liệu mẫu BT-2025-901..904 (đặt sau gql, cdpd) -->
-    <script src="quan_ly_boi_thuong_hst.js?v=20261201tthai"></script>
+    <script src="quan_ly_boi_thuong_hst.js?v=20261203hst1"></script>
     <script src="btnn_gia_lap_bar.js?v=20261026gl"></script>
     <script src="../../Common/grid_align.js?v=20261030s2"></script>
     <script src="btnn_tieu_de_man.js?v=20261103td2"></script>
