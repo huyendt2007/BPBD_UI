@@ -753,6 +753,33 @@
             transform: translateY(-50%);
             color: rgba(255, 255, 255, 0.6);
         }
+
+        /* 02/12/2026 (BA): mục menu cấp 1 không có menu con (VD «Họp trực tuyến») - trông như menu cấp 1, bấm mở trang trong khung,
+           đánh dấu đang chọn như mục menu con (dùng chung lớp menu-leaf-item để các hàm bỏ/đặt đánh dấu, Tìm nhanh chức năng nhận được) */
+        .menu-leaf-item.menu-root-leaf {
+            padding: 12px 20px;
+            gap: 12px;
+            font-size: 14px;
+            font-weight: 500;
+            line-height: 1.5;
+        }
+
+        .menu-root-leaf > .menu-root-ico {
+            flex-shrink: 0;
+            width: 18px;
+            font-size: 15px;
+            text-align: center;
+        }
+
+        .menu-leaf-item.menu-root-leaf.active {
+            font-weight: 600;
+        }
+
+        /* Breadcrumb của mục menu cấp 1 không có menu con: ẩn cấp cha trống và dấu «/» theo sau */
+        #breadcrumbParent:empty,
+        #breadcrumbParent:empty + span {
+            display: none;
+        }
     </style>
 </head>
 
@@ -947,7 +974,7 @@
                         // Badge nhóm = tổng badge 2 mục con (bdg_gqGroup, tính trong BDG.mountMenu)
                         title: "Giải quyết bồi thường", icon: "fa-solid fa-gavel", badgeKey: "bdg_gqGroup", badgeType: "danger",
                         children: [
-                            { title: "Giải quyết yêu cầu bồi thường", icon: "fa-solid fa-file-pen", badgeKey: "bdg_gqYcbt", badgeType: "danger", url: "quan_ly_boi_thuong.html?v=20261202dcpd" },
+                            { title: "Giải quyết yêu cầu bồi thường", icon: "fa-solid fa-file-pen", badgeKey: "bdg_gqYcbt", badgeType: "danger", url: "quan_ly_boi_thuong.html?v=20261202phdd1" },
                             { title: "Quyết định giải quyết bồi thường", icon: "fa-solid fa-file-signature", badgeKey: "bdg_qdGqbt", badgeType: "danger", url: "quyet_dinh_giai_quyet_boi_thuong.html?v=20261201nk1" }
                         ]
                     },
@@ -956,8 +983,8 @@
                         // Badge nhóm = tổng badge 2 mục con (bdg_kpGroup, tính trong BDG.mountMenu)
                         title: "Kinh phí", icon: "fa-solid fa-coins", badgeKey: "bdg_kpGroup", badgeType: "danger",
                         children: [
-                            { title: "Tạm ứng kinh phí", icon: "fa-solid fa-money-bill-transfer", badgeKey: "bdg_kpTamUng", badgeType: "danger", url: "quan_ly_kinh_phi_boi_thuong.html?v=20261201tu2n&menu=tam-ung" },
-                            { title: "Chi trả tiền bồi thường", icon: "fa-solid fa-money-check-dollar", badgeKey: "bdg_kpChiTra", badgeType: "danger", url: "quan_ly_kinh_phi_boi_thuong.html?v=20261201tu3&menu=chi-tra" }
+                            { title: "Tạm ứng kinh phí", icon: "fa-solid fa-money-bill-transfer", badgeKey: "bdg_kpTamUng", badgeType: "danger", url: "quan_ly_kinh_phi_boi_thuong.html?v=20261202tu6&menu=tam-ung" },
+                            { title: "Chi trả tiền bồi thường", icon: "fa-solid fa-money-check-dollar", badgeKey: "bdg_kpChiTra", badgeType: "danger", url: "quan_ly_kinh_phi_boi_thuong.html?v=20261202tu6&menu=chi-tra" }
                         ]
                     },
                     { title: "Xem xét trách nhiệm hoàn trả", icon: "fa-solid fa-rotate-left", badgeKey: "bdg_hoanTra", badgeType: "danger", url: "xem_xet_trach_nhiem_hoan_tra.html?v=20261202blv1" },
@@ -1116,6 +1143,9 @@
                     }
                 ]
             },
+            // 02/12/2026 (BA): «Họp trực tuyến» là mục menu cấp 1 riêng, không có menu con, đứng ngay trước «Quản trị hệ thống»;
+            // trang dùng chung cho mọi phân hệ (../hop_truc_tuyen.html). Sửa thì sửa cả HomePageAdmin.html
+            { title: "Họp trực tuyến", icon: "fa-solid fa-video", url: "../hop_truc_tuyen.html?v=20261202htt7" },
             {
                 title: "Quản trị hệ thống",
                 icon: "fa-solid fa-gears",
@@ -1228,6 +1258,23 @@
             menuData.forEach((root, rootIdx) => {
                 const groupDiv = document.createElement('div');
                 groupDiv.className = 'menu-root-group';
+
+                // Mục menu cấp 1 không có menu con (VD «Họp trực tuyến»): bấm mở trang trong khung, breadcrumb chỉ 1 cấp
+                if (!root.children) {
+                    const rootLeaf = document.createElement('a');
+                    rootLeaf.className = 'menu-leaf-item menu-root-leaf';
+                    rootLeaf.id = `leaf-${rootIdx}`;
+                    rootLeaf.href = '#';
+                    rootLeaf.innerHTML = `<i class="${root.icon} menu-root-ico" aria-hidden="true"></i><span class="menu-leaf-text"></span>`;
+                    rootLeaf.querySelector('.menu-leaf-text').innerText = root.title;
+                    rootLeaf.onclick = (e) => {
+                        e.preventDefault();
+                        selectLeaf(root, [root.title], rootLeaf.id);
+                    };
+                    groupDiv.appendChild(rootLeaf);
+                    container.appendChild(groupDiv);
+                    return;
+                }
 
                 const rootBtn = document.createElement('button');
                 rootBtn.className = 'menu-root-item';
@@ -1484,6 +1531,11 @@
             const sameLeaf = url => normalizeMenuUrl(url) === target && (!targetMenu || !menuParamOf(url) || menuParamOf(url) === targetMenu);
             for (let rootIdx = 0; rootIdx < menuData.length; rootIdx++) {
                 const root = menuData[rootIdx];
+                // Mục menu cấp 1 không có menu con (VD «Họp trực tuyến»)
+                if (!root.children) {
+                    if (root.url && sameLeaf(root.url)) return { rootIdx, leaf: root, path: [root.title], elementId: `leaf-${rootIdx}`, menuGoc: true };
+                    continue;
+                }
                 for (let childIdx = 0; childIdx < root.children.length; childIdx++) {
                     const child = root.children[childIdx];
                     if (child.children) {
@@ -1596,6 +1648,11 @@
                 ghiTrang(url);
                 return;
             }
+            // Mục menu cấp 1 không có menu con: không có nhóm cần mở
+            if (match.menuGoc) {
+                selectLeaf(match.leaf, match.path, match.elementId, url);
+                return;
+            }
 
             const rootContainer = document.getElementById(`sub-container-${match.rootIdx}`);
             if (!rootContainer || !rootContainer.classList.contains('expanded')) {
@@ -1624,7 +1681,7 @@
                 const match = findMenuLeafByUrl(resolveModuleUrl(data.activeUrl));
                 if (match) {
                     const rc = document.getElementById(`sub-container-${match.rootIdx}`);
-                    if (!rc || !rc.classList.contains('expanded')) toggleRootItem(match.rootIdx);
+                    if (!match.menuGoc && (!rc || !rc.classList.contains('expanded'))) toggleRootItem(match.rootIdx);
                     const sg = document.getElementById(`subgroup-container-${match.rootIdx}-${match.childIdx}`);
                     if (sg && !sg.classList.contains('expanded')) toggleSubGroup(match.rootIdx, match.childIdx);
                     if (match.leafIdx !== undefined) {
@@ -1635,7 +1692,7 @@
                     const el = document.getElementById(match.elementId);
                     if (el) el.classList.add('active');
                     const p = match.path;
-                    document.getElementById('breadcrumbParent').innerText = p.length === 3 ? `${p[0]} / ${p[1]}` : p[0];
+                    document.getElementById('breadcrumbParent').innerText = p.slice(0, -1).join(' / ');   // 1-4 cấp (mục cấp 1 không có menu con: trống)
                     document.getElementById('breadcrumbChild').innerText = p[p.length - 1];
                 }
             }
@@ -1727,7 +1784,7 @@
                     if (arrow) arrow.classList.add('rotated');
                     if (btn) btn.classList.add('expanded');
 
-                    root.children.forEach((child, childIdx) => {
+                    (root.children || []).forEach((child, childIdx) => {
                         if (child.children) {
                             const subgroupContainer = document.getElementById(`subgroup-container-${rootIdx}-${childIdx}`);
                             const subgroupArrow = document.getElementById(`subgroup-arrow-${rootIdx}-${childIdx}`);
@@ -1747,7 +1804,7 @@
                         if (arrow) arrow.classList.remove('rotated');
                         if (btn) btn.classList.remove('expanded');
                     }
-                    root.children.forEach((child, childIdx) => {
+                    (root.children || []).forEach((child, childIdx) => {
                         if (child.children && (rootIdx !== 0 || childIdx !== 0)) {
                             const subgroupContainer = document.getElementById(`subgroup-container-${rootIdx}-${childIdx}`);
                             const subgroupArrow = document.getElementById(`subgroup-arrow-${rootIdx}-${childIdx}`);

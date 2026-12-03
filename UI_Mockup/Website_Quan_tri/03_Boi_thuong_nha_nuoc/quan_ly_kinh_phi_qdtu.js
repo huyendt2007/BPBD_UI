@@ -263,7 +263,18 @@ const QDTU_SEED_CLAIMS = [
     { code: 'BT-2026-174', nyc: 'Đặng Văn Sơn', nycType: 'Cá nhân', nbth: 'Đặng Văn Sơn', status: 'Chờ ban hành QĐ', agency: 'Sở Tư pháp Thành phố Hà Nội',
         nycCardNo: '001079006611', nycCardDate: '08/08/2021', nycCardPlace: 'Cục Cảnh sát quản lý hành chính về trật tự xã hội', nycAddressDetail: 'Số 40 phố Đội Cấn', nycPhuongXa: 'Phường Ba Đình', nycTinhThanh: 'Thành phố Hà Nội', nycCountry: 'Việt Nam',
         advanceNum: 50000000, advanceTinhThan: 30000000, advanceKhac: 20000000, advanceRecKenh: 'tien-mat',
-        officerName: 'Nguyễn Văn Cán Bộ', date: '20/09/2026' }
+        officerName: 'Nguyễn Văn Cán Bộ', date: '20/09/2026' },
+    // [tu6] Hồ sơ mẫu kiểm tra danh sách chọn hồ sơ (quy tắc 1 Luồng Tạo Quyết định tạm ứng): không hiển thị với Nguyễn Văn Cán Bộ
+    // - BT-2026-175: cán bộ chủ trì là Trần Thị Thu Hà (chuTriId) - hồ sơ do cán bộ khác chủ trì
+    { code: 'BT-2026-175', nyc: 'Vương Thị Ngọc Anh', nycType: 'Cá nhân', nbth: 'Vương Thị Ngọc Anh', status: 'Xác minh thiệt hại', agency: 'Sở Tư pháp Thành phố Hà Nội',
+        nycCardNo: '001190007788', nycCardDate: '15/06/2022', nycCardPlace: 'Cục Cảnh sát quản lý hành chính về trật tự xã hội', nycAddressDetail: 'Số 21 phố Trần Quang Diệu', nycPhuongXa: 'Phường Đống Đa', nycTinhThanh: 'Thành phố Hà Nội', nycCountry: 'Việt Nam',
+        advanceNum: 70000000, advanceTinhThan: 40000000, advanceKhac: 30000000, advanceRecKenh: 'chuyen-khoan', advanceBankUser: 'Vương Thị Ngọc Anh', advanceBankAccount: '0491000123456', advanceBankName: 'Vietcombank', advanceBankBranch: 'Chi nhánh Đống Đa',
+        officerName: 'Trần Thị Thu Hà', chuTriId: 'hatt', date: '30/09/2026' },
+    // - BT-2026-176: vụ việc đã có Quyết định tạm ứng Chờ chi trả (bản ghi mẫu P_QDTU_S3) - chặn trùng theo quy tắc 1a
+    { code: 'BT-2026-176', nyc: 'Quách Văn Lâm', nycType: 'Cá nhân', nbth: 'Quách Văn Lâm', status: 'Thương lượng', agency: 'Sở Tư pháp Thành phố Hà Nội',
+        nycCardNo: '001085009922', nycCardDate: '02/11/2021', nycCardPlace: 'Cục Cảnh sát quản lý hành chính về trật tự xã hội', nycAddressDetail: 'Số 5 ngõ 12 phố Kim Mã', nycPhuongXa: 'Phường Giảng Võ', nycTinhThanh: 'Thành phố Hà Nội', nycCountry: 'Việt Nam',
+        advanceNum: 60000000, advanceTinhThan: 40000000, advanceKhac: 20000000, advanceRecKenh: 'tien-mat',
+        officerName: 'Nguyễn Văn Cán Bộ', chuTriId: 'canbonv', date: '22/09/2026' }
 ];
 
 function qdtuW() { return window.BTNN_WF || null; }
@@ -351,10 +362,23 @@ function qdtuHasEffective(code, exceptId) {
 }
 // Hồ sơ GQBT có tích chọn Tạm ứng ("Có đề nghị tạm ứng kinh phí bồi thường"): có số tiền đề nghị tạm ứng > 0
 function kpcdHasAdvance(c) { return !!c && (c.needAdvance === true || (qdtuNum(c.advanceNum) + qdtuNum(c.advanceTinhThan) + qdtuNum(c.advanceKhac)) > 0); }
-// Danh sách chọn (ô tìm nhanh + Tìm kiếm nâng cao): hồ sơ GQBT có tích chọn Tạm ứng VÀ trạng thái thuộc QDTU_ELIGIBLE.
-// Trùng QĐ tạm ứng không loại khỏi danh sách: kiểm tra và chặn khi bấm Tiếp tục (kpcdQdtuDup).
+// [tu6] Người dùng đang đăng nhập là cán bộ chủ trì của hồ sơ: theo hồ sơ luồng (chuTri) hoặc hồ sơ mẫu (chuTriId);
+// hồ sơ giả lập không có thông tin chủ trì coi như của người dùng đang đăng nhập (như qdtuRecLike)
+function qdtuIsChuTri(c) {
+    const me = qdtuMe();
+    if (!c || !me) return false;
+    if (c.chuTriId) return c.chuTriId === me;
+    const W = qdtuW();
+    const rec = W && W.getRecord ? W.getRecord(c.code) : null;
+    return rec && rec.chuTri ? rec.chuTri === me : true;
+}
+// Hồ sơ thỏa quy tắc 1 trừ điều kiện chặn trùng: bằng tiền, có tích chọn Tạm ứng, trạng thái thuộc QDTU_ELIGIBLE, người dùng là cán bộ chủ trì
+function qdtuBaseEligible(c) { return qdtuIsMoneyClaim(c) && kpcdHasAdvance(c) && QDTU_ELIGIBLE.includes(qdtuNormStatus(c.status)) && qdtuIsChuTri(c); }
+// Danh sách chọn (ô tìm nhanh + Tìm kiếm nâng cao) theo quy tắc 1: không gồm hồ sơ do cán bộ khác chủ trì, hồ sơ của vụ việc đã có QĐ tạm ứng chặn trùng (quy tắc 1a).
+// Tiếp tục vẫn kiểm tra lại chặn trùng (kpcdQdtuDup) cho trường hợp vụ việc phát sinh QĐ tạm ứng sau khi đã chọn hồ sơ.
 function qdtuEligibleClaims() {
-    return qdtuAllClaims().filter(c => qdtuIsMoneyClaim(c) && kpcdHasAdvance(c) && QDTU_ELIGIBLE.includes(qdtuNormStatus(c.status)));
+    const dup = qdtuDupKeys();
+    return qdtuAllClaims().filter(c => qdtuBaseEligible(c) && !dup.has(c.code) && !dup.has(kpcdVv(c.code)));
 }
 // Cập nhật QĐ tạm ứng Bị trả lại: vụ việc phải còn ở trạng thái QDTU_ELIGIBLE (không tìm thấy hồ sơ thì không chặn)
 const QDTU_MSG_NOT_ELIGIBLE = 'Vụ việc không còn ở trạng thái được phép tạo Quyết định tạm ứng.';
@@ -370,11 +394,23 @@ function kpcdQdtuDup(code, exceptId) {
     return proposalsList.find(p => p && kpIsAdv(p) && p.id !== exceptId && KPCD_QDTU_DUP_ST.includes(kpNormStatus(p.status))
         && (p.ycbtCode === code || (vv && kpcdVv(p.ycbtCode) === vv))) || null;
 }
+// [tu6] Mã hồ sơ, Mã vụ việc đã có QĐ tạm ứng chặn trùng (tính 01 lần cho cả danh sách chọn)
+function qdtuDupKeys() {
+    const keys = new Set();
+    proposalsList.forEach(p => {
+        if (!p || !kpIsAdv(p) || !KPCD_QDTU_DUP_ST.includes(kpNormStatus(p.status))) return;
+        if (p.ycbtCode) keys.add(p.ycbtCode);
+        const vv = kpcdVv(p.ycbtCode); if (vv) keys.add(vv);
+    });
+    return keys;
+}
+// [MSG-ERR-BTNN-KP-012]
+function qdtuMsgDup(dup) { return `Vụ việc ${kpcdVv(dup.ycbtCode) || dup.ycbtCode} đã có Quyết định tạm ứng kinh phí ${dup.code} ở trạng thái ${kpNormStatus(dup.status)}. Không thể tạo Quyết định tạm ứng mới.`; }
 function qdtuVv(code) { const W = qdtuW(); try { return (W && W.vuViecOf && W.vuViecOf(code)) || ''; } catch (e) { return ''; } }
-function qdtuFindEligible(val) {
+function qdtuFindEligible(val, list) {
     const v = String(val || '').trim().split(/\s+/)[0].toLowerCase();
     if (!v) return null;
-    return qdtuEligibleClaims().find(c => c.code.toLowerCase() === v || String(qdtuVv(c.code)).toLowerCase() === v) || null;
+    return (list || qdtuEligibleClaims()).find(c => c.code.toLowerCase() === v || String(qdtuVv(c.code)).toLowerCase() === v) || null;
 }
 function qdtuClaimName(c) { return (c && (c.nyc || c.nycName)) || ''; }
 function qdtuClaimNbth(c) { return (c && (c.nbth || c.nbthName || c.victimName)) || qdtuClaimName(c); }
@@ -497,6 +533,7 @@ const QDTU_PAGE_CSS = [
     '.qdtu-lk-table { width:100%; border-collapse:collapse; font-size:13px; }',
     '.qdtu-lk-table th, .qdtu-lk-table td { border-bottom:1px solid #e2e8f0; padding:8px; text-align:left; vertical-align:middle; }',
     '.qdtu-lk-table th { background:#f8fafc; font-weight:700; color:#334155; }',
+    '.qdtu-lk-table td:nth-child(2), .qdtu-lk-table td:nth-child(3), .qdtu-lk-table td:nth-child(6), .qdtu-lk-table td:nth-child(7), .qdtu-lk-table td:nth-child(8) { white-space:nowrap; }',
     '.qdtu-lk-pages { display:flex; gap:4px; justify-content:flex-end; margin-top:10px; }',
     '.qdtu-lk-pages span { border:1px solid #cbd5e1; border-radius:4px; padding:3px 9px; cursor:pointer; font-size:12px; }',
     '.qdtu-lk-pages span.active { background:#2563eb; color:#fff; border-color:#2563eb; }',
@@ -665,6 +702,10 @@ function qdtuSearchClaim() {
     const er = qdtuEl('qdtuClaimInputErr');
     if (!val) { er.innerText = 'Đây là trường bắt buộc'; qdtuMark('qdtuClaimInput', true); qdtuEl('qdtuClaimInput').focus(); return; }
     const c = qdtuFindEligible(val);
+    // [tu6] TH2a: hồ sơ thỏa quy tắc 1 trừ chặn trùng nhưng vụ việc đã có QĐ tạm ứng (quy tắc 1a): MSG-ERR-BTNN-KP-012, không chọn hồ sơ
+    const dupHs = c ? null : qdtuFindEligible(val, qdtuAllClaims().filter(qdtuBaseEligible));
+    const dupQd = dupHs ? kpcdQdtuDup(dupHs.code) : null;
+    if (dupQd) { qdtuMark('qdtuClaimInput', false); showToast(qdtuMsgDup(dupQd), 'error'); return; }
     if (!c) { er.innerText = 'Không tìm thấy hồ sơ đủ điều kiện tạo Quyết định tạm ứng.'; qdtuMark('qdtuClaimInput', true); qdtuEl('qdtuClaimInput').focus(); return; }
     qdtuSelectClaim(c.code);
 }
@@ -800,7 +841,7 @@ function qdtuContinue() {
     if (qdtuState.id && !qdtuClaimStillEligible(qdtuState.claimCode)) { showToast(QDTU_MSG_NOT_ELIGIBLE, 'error'); return; }
     // Chặn trùng QĐ tạm ứng của vụ việc (Chờ duyệt / Chờ chi trả / Hoàn thành) - MSG-ERR-BTNN-KP-012
     const dup = kpcdQdtuDup(qdtuState.claimCode, qdtuState.id);
-    if (dup) { showToast(`Vụ việc ${kpcdVv(dup.ycbtCode) || dup.ycbtCode} đã có Quyết định tạm ứng kinh phí ${dup.code} ở trạng thái ${kpNormStatus(dup.status)}. Không thể tạo Quyết định tạm ứng mới.`, 'error'); return; }
+    if (dup) { showToast(qdtuMsgDup(dup), 'error'); return; }
     // Khóa tạm ứng khi Quyết định giải quyết bồi thường đang trình ký - MSG-ERR-BTNN-KP-015
     if (qdtuQdSigning(qdtuState.claimCode)) { showToast(qdtuMsgQdSigning(qdtuState.claimCode), 'error'); return; }
     qdtuOpenSign(qdtuFormData());
@@ -825,12 +866,12 @@ function qdtuOpenLookup() {
     m.className = 'qdtu-modal open'; m.id = 'qdtuLkModal';
     const f = (id, label) => `<div class="qdtu-gqx-field"><label class="form-label" for="${id}">${label}</label><input type="text" class="form-control" id="${id}" onkeydown="if(event.key==='Enter') qdtuRenderLookup()"></div>`;
     m.innerHTML = `<div class="qdtu-modal-box qdtu-qs-box" style="width:1000px;">
-        <div class="qdtu-qs-head"><div><div class="qdtu-qs-head-title"><span class="qdtu-qs-head-ico"><i class="fa-solid fa-magnifying-glass-plus"></i></span><span>TÌM KIẾM NÂNG CAO MÃ HỒ SƠ</span></div>
-            <div class="qdtu-qs-sub">Hồ sơ có đề nghị tạm ứng, trạng thái: ${QDTU_ELIGIBLE.map(qdtuEsc).join(', ')}</div></div>
+        <div class="qdtu-qs-head"><div><div class="qdtu-qs-head-title"><span class="qdtu-qs-head-ico"><i class="fa-solid fa-magnifying-glass-plus"></i></span><span>TÌM KIẾM NÂNG CAO MÃ HỒ SƠ GIẢI QUYẾT BỒI THƯỜNG</span></div>
+            <div class="qdtu-qs-sub">Hồ sơ do bạn chủ trì, có đề nghị tạm ứng, chưa có Quyết định tạm ứng Chờ duyệt, Chờ chi trả hoặc Hoàn thành; trạng thái: ${QDTU_ELIGIBLE.map(qdtuEsc).join(', ')}</div></div>
             <button type="button" class="qdtu-qs-head-close" onclick="qdtuCloseLookup()" title="Đóng">&times;</button></div>
         <div class="qdtu-qs-body qdtu-gqx-body">
             <div class="qdtu-gqx-sec">
-                <div class="qdtu-gqx-grid2" style="grid-template-columns:repeat(4,1fr);">${f('qdtuLkVv', 'Mã vụ việc')}${f('qdtuLkCode', 'Mã hồ sơ')}${f('qdtuLkNyc', 'Tên cá nhân/Tổ chức yêu cầu')}${f('qdtuLkNbth', 'Tên cá nhân/Tổ chức bị thiệt hại')}</div>
+                <div class="qdtu-gqx-grid2" style="grid-template-columns:repeat(4,1fr);">${f('qdtuLkVv', 'Mã vụ việc')}${f('qdtuLkCode', 'Mã hồ sơ GQBT')}${f('qdtuLkNyc', 'Tên cá nhân/Tổ chức yêu cầu')}${f('qdtuLkNbth', 'Tên cá nhân/Tổ chức bị thiệt hại')}</div>
                 <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px;"><button type="button" class="btn btn-secondary btn-sm" onclick="['qdtuLkVv','qdtuLkCode','qdtuLkNyc','qdtuLkNbth'].forEach(function(x){document.getElementById(x).value='';}); qdtuRenderLookup();"><i class="fa-solid fa-filter-circle-xmark"></i> Xóa bộ lọc</button><button type="button" class="btn btn-primary btn-sm" onclick="qdtuRenderLookup()"><i class="fa-solid fa-magnifying-glass"></i> Tìm kiếm</button></div>
             </div>
             <div class="qdtu-gqx-sec"><div style="overflow-x:auto;"><table class="qdtu-lk-table"><thead><tr><th style="text-align:center; width:48px;">STT</th><th>Mã vụ việc</th><th>Mã hồ sơ GQBT</th><th>Tên cá nhân/Tổ chức yêu cầu</th><th>Tên cá nhân/Tổ chức bị thiệt hại</th><th style="text-align:right;">Số tiền đề nghị tạm ứng (VNĐ)</th><th style="text-align:center;">Trạng thái</th><th style="text-align:center;">Thao tác</th></tr></thead><tbody id="qdtuLkBody"></tbody></table></div>
@@ -1723,6 +1764,34 @@ function qdtuSeedReturned() {
     proposalsList.unshift(item);
     return true;
 }
+// [tu6] Dữ liệu mẫu: 01 Quyết định tạm ứng Chờ chi trả (Ký ngoài) - vụ việc BT-2026-176 Thương lượng;
+// hồ sơ không hiển thị tại danh sách chọn hồ sơ của MH20, MH20a (quy tắc 1a)
+function qdtuSeedPaid() {
+    if (proposalsList.some(p => p && p.id === 'P_QDTU_S3')) return false;
+    const c = QDTU_SEED_CLAIMS.find(x => x.code === 'BT-2026-176');
+    if (!c) return false;
+    const unitId = qdtuClaimUnit(c);
+    const W = qdtuW();
+    const root = W ? (W.getRootId(unitId) || unitId) : unitId;
+    const addr = qdtuClaimAddress(c);
+    const form = { claimCode: c.code, unitId: root, unitName: qdtuUnitName(root), isOrg: false, nycRole: 'Người bị thiệt hại', nycName: c.nyc, nycIdNo: c.nycCardNo, nycAddress: addr,
+        tinhThan: c.advanceTinhThan, khac: c.advanceKhac, rateTT: 75, rateKhac: 75, amount: 45000000, recName: c.nyc, recIdNo: c.nycCardNo, recAddress: addr, officer: c.officerName,
+        payMethod: QDTU_CASH, accHolder: '', account: '', bank: '', branch: '', cashPlace: qdtuUnitName(root) };
+    const levels = qdtuLevels(c.code);
+    const signer = (levels[0] && levels[0].leaders[0]) || '';
+    const sign = { method: 'Ký ngoài', docNo: '125/QĐ-STP', docDate: '28/10/2026', offSigner: signer, signedFile: qdtuDocBaseName(c.code) + '_da_ky.pdf', issuedAt: '15:00 28/10/2026', issuedBy: 'canbonv', attachments: [] };
+    const item = { id: 'P_QDTU_S3', code: nextKinhPhiCode(), type: QDTU_TYPE, origin: 'Tạo QĐ tạm ứng', date: '28/10/2026', files: [], notes: '', source: '', cqCap: '',
+        ycbtCode: c.code, nycName: c.nyc, nycRole: 'Người bị thiệt hại', amount: form.amount, agency: form.unitName, advApproveTinhThan: form.tinhThan, advApproveKhac: form.khac,
+        payoutMethod: 'Nhận tiền mặt', signMethod: 'Ký ngoài', docNo: sign.docNo, docDate: sign.docDate, draftDoc: qdtuDocBaseName(c.code) + '.doc', signedFile: sign.signedFile, signedUploadedAt: sign.issuedAt, digitalSign: null,
+        approvedDate: sign.issuedAt, approvedLeader: qdtuUserName(signer), approvedLeaderId: signer, leaderOpinion: '',
+        user: 'Nguyễn Văn Cán Bộ', status: QDTU_ST.PAY, qdtu: Object.assign({}, form, { sign }), qdtuApproval: null,
+        qdtuHistory: [
+            { at: '14:40 28/10/2026', userId: 'canbonv', userName: 'Nguyễn Văn Cán Bộ', action: 'Tạo Quyết định tạm ứng', note: `Mã hồ sơ ${c.code}; số tiền tạm ứng 45.000.000 đồng.` },
+            { at: '15:00 28/10/2026', userId: 'canbonv', userName: 'Nguyễn Văn Cán Bộ', action: 'Ban hành Quyết định tạm ứng (Ký ngoài)', note: `Số quyết định ${sign.docNo} ngày ${sign.docDate}; Người ký ${qdtuUserName(signer)}; tệp đã ký: ${sign.signedFile}.` }
+        ] };
+    proposalsList.unshift(item);
+    return true;
+}
 // Dữ liệu mẫu đã lưu trong trình duyệt: sửa bản ghi mẫu Tạm ứng có số tiền lệch Bảng số tiền tạm ứng (MH20, MH23):
 // Mức tiền tạm ứng = Mức đề xuất x Tỷ lệ / 100, Số tiền tạm ứng = tổng Mức tiền tạm ứng. Chạy 01 lần cho mỗi bản ghi (đánh dấu phiên bản),
 // chỉ sửa khi bản ghi còn đúng giá trị mẫu cũ (không ghi đè dữ liệu người dùng đã cập nhật).
@@ -1761,8 +1830,9 @@ function qdtuFixSeedAmounts() {
 function qdtuImportAndSeed() {
     const s1 = qdtuSeed();
     const s2 = qdtuSeedReturned();
+    const s3 = qdtuSeedPaid();
     const fx = qdtuFixSeedAmounts();
-    if (s1 || s2 || fx) saveProposalsToLocal();
+    if (s1 || s2 || s3 || fx) saveProposalsToLocal();
     proposalsList.forEach(qdtuEnsureMockClaim);
 }
 

@@ -4061,6 +4061,47 @@ const systemPermissions = [
                                           ]
                          },
                          {
+                             "id":  "WebAdmin-30",
+                             "name":  "Họp trực tuyến",
+                             "children":  [
+                                              {
+                                                  "id":  "WebAdmin-30-01",
+                                                  "name":  "Xem danh sách, Tìm kiếm, Xem chi tiết cuộc họp trực tuyến",
+                                                  "children":  [
+
+                                                               ]
+                                              },
+                                              {
+                                                  "id":  "WebAdmin-30-02",
+                                                  "name":  "Thêm mới cuộc họp trực tuyến",
+                                                  "children":  [
+
+                                                               ]
+                                              },
+                                              {
+                                                  "id":  "WebAdmin-30-03",
+                                                  "name":  "Sửa cuộc họp trực tuyến",
+                                                  "children":  [
+
+                                                               ]
+                                              },
+                                              {
+                                                  "id":  "WebAdmin-30-04",
+                                                  "name":  "Hủy cuộc họp trực tuyến",
+                                                  "children":  [
+
+                                                               ]
+                                              },
+                                              {
+                                                  "id":  "WebAdmin-30-05",
+                                                  "name":  "Tham gia, Bắt đầu cuộc họp trực tuyến",
+                                                  "children":  [
+
+                                                               ]
+                                              }
+                                          ]
+                         },
+                         {
                              "id":  "WebAdmin-29",
                              "name":  "Quản trị hệ thống",
                              "children":  [

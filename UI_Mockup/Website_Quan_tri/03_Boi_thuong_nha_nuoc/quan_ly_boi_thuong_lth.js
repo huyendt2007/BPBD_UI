@@ -10,9 +10,13 @@
  *   Mức tiền bồi thường nhập theo mục; dòng nhóm / Tổng tự cộng.
  * - Thương lượng: mục kế thừa bỏ tích được (ghi ngầm negotiation.offKeys).
  * - Xem chi tiết (Kết quả xác minh, Lịch sử các lần xác minh, Kết quả thương lượng): bảng 02 cấp chỉ gồm nhóm / mục có dữ liệu.
- * - Ô "Yêu cầu phục hồi danh dự" dưới bảng thiệt hại tại Xác minh / Thương lượng: hồ sơ đã có yêu cầu PHDD tích sẵn, khóa (nhãn "Theo yêu cầu");
- *   hồ sơ chưa có: tích bổ sung (nhãn "Bổ sung") -> khi lưu: Loại yêu cầu "Chỉ yêu cầu bồi thường thiệt hại bằng tiền" chuyển "Yêu cầu cả hai",
- *   requestType = 'both', phddBs = true, phddBsStep = 'xm' | 'tl', mở nhánh Phục hồi danh dự (syncClaimTracks), ghi lịch sử xử lý.
+ * - Ô "Yêu cầu phục hồi danh dự" dưới bảng thiệt hại tại Xác minh / Thương lượng (BA chốt 02/12/2026): chỉ vẽ khi vụ việc chưa có yêu cầu PHDD
+ *   (Loại yêu cầu "Chỉ yêu cầu bồi thường thiệt hại bằng tiền"); vụ việc có PHDD từ đầu hoặc đã bổ sung ở bước trước / bước này: không vẽ ô.
+ *   Mặc định chưa tích, cho tích / bỏ tích trước khi lưu. Tích: bảng Tài liệu đính kèm của bước thêm dòng "Văn bản yêu cầu phục hồi danh dự"
+ *   (không bắt buộc, tên cố định, Xóa chỉ xóa tệp); bỏ tích: ẩn dòng.
+ *   Lưu có tích: popup xác nhận bổ sung (sau popup riêng của thao tác nếu có: Xác nhận hoàn thành xác minh, Tình trạng tham gia thương lượng)
+ *   -> Đồng ý: Loại yêu cầu tự chuyển "Yêu cầu cả hai", requestType = 'both', phddBs = true, phddBsStep = 'xm' | 'tl',
+ *   mở nhánh Phục hồi danh dự (syncClaimTracks), ghi lịch sử xử lý; Hủy bỏ: không lưu, giữ dữ liệu đang nhập. Không có thao tác bỏ bổ sung sau khi lưu.
  * - Hoàn thành xác minh: popup xác nhận [MSG-CFM-BTNN-GQBT-001] trước khi hoàn thành.
  * - Quy đổi dữ liệu cũ (06 loại phẳng) sang mã mục chi tiết khi tải trang / mở hồ sơ: BTNN_TH.normClaim.
  */
@@ -97,58 +101,89 @@
 
     // ======================= Yêu cầu phục hồi danh dự (Xác minh / Thương lượng) =======================
     function reqKind(c) { return typeof claimRequestKind === 'function' ? claimRequestKind(c) : (c.requestType === 'honor' ? 'honor' : (c.restoreHonor ? 'both' : 'money')); }
+    // Chỉ vẽ ô tích khi vụ việc chưa có yêu cầu phục hồi danh dự; mặc định chưa tích; không hiển thị nhãn Theo yêu cầu / Bổ sung cạnh ô tích
     function phddBoxHtml(claim, step) {
-        var has = reqKind(claim) !== 'money';
-        var bs = !!claim.phddBs;
-        var locked = has && (!bs || claim.phddBsStep !== step);
-        var tip = !has ? '' : (bs ? 'Đã bổ sung yêu cầu phục hồi danh dự tại bước ' + STEP_NAME[claim.phddBsStep || 'xm'] : 'Hồ sơ đã có yêu cầu phục hồi danh dự');
+        if (!claim || reqKind(claim) !== 'money') return '';
         return '<div class="form-group lth-opt lth-phdd" id="lthPhddBox_' + step + '">'
-            + '<label class="lth-chk"><input type="checkbox" id="lthPhdd_' + step + '"' + (has ? ' checked' : '') + (locked ? ' disabled' : '') + (tip ? ' title="' + esc(tip) + '"' : '')
-            + ' onchange="lthPhddTick(\'' + step + '\', this.checked)"> <span>Yêu cầu phục hồi danh dự</span></label>'
-            + '<span id="lthPhddBadge_' + step + '"></span></div>'; // Không hiển thị nhãn Theo yêu cầu / Bổ sung cạnh ô tích
+            + '<label class="lth-chk"><input type="checkbox" id="lthPhdd_' + step + '"'
+            + ' onchange="lthPhddTick(\'' + step + '\', this.checked)"> <span>Yêu cầu phục hồi danh dự</span></label></div>';
     }
-    window.lthPhddTick = function (step, on) {
-        var b = el('lthPhddBadge_' + step);
-        if (b) b.innerHTML = '';
-    };
+    window.lthPhddTick = function (step, on) { phddDocToggle(step, !!on); };
+
+    // Dòng "Văn bản yêu cầu phục hồi danh dự" trong bảng Tài liệu đính kèm của bước (bảng dùng chung ctvvDocs, cờ optRow):
+    // Xác minh: ngay sau dòng Báo cáo xác minh thiệt hại; Thương lượng Đồng ý: ngay sau dòng Biên bản; 03 tình trạng không thương lượng: cuối bảng.
+    var PHDD_DOC_NAME = 'Văn bản yêu cầu phục hồi danh dự';
+    var PHDD_DOC_KEYS = { xm: ['xm'], tl: ['tl_docs', 'tl_ev'] };
+    function phddTicked(step) { var cb = el('lthPhdd_' + step); return !!(cb && cb.checked); }
+    function phddDocApply(key, on) {
+        var s = typeof CTVV_DOCS !== 'undefined' ? CTVV_DOCS[key] : null;
+        if (!s || !el(s.hostId) || typeof ctvvDocsRender !== 'function') return;
+        if (typeof ctvvDocsSync === 'function') ctvvDocsSync(key);
+        var i = s.rows.findIndex(function (r) { return r.optRow || (!r.fixedRow && r.title === PHDD_DOC_NAME); });
+        if (on) {
+            if (i >= 0) { if (s.rows[i].optRow) return; s.rows[i].optRow = true; }
+            else {
+                var row = { title: PHDD_DOC_NAME, file: '', size: '', fileId: '', optRow: true };
+                if (s.fixed) s.rows.splice(1, 0, row); else s.rows.push(row);
+            }
+        } else {
+            if (i < 0) return;
+            s.rows.splice(i, 1);
+        }
+        ctvvDocsRender(key);
+        if (typeof ctvvDocsSync === 'function') ctvvDocsSync(key);
+    }
+    function phddDocToggle(step, on) { (PHDD_DOC_KEYS[step] || []).forEach(function (k) { phddDocApply(k, on); }); }
+    // Bảng được dựng lại (đổi Tình trạng tham gia thương lượng, mở lại form): giữ dòng khi ô đang tích
+    if (typeof window.ctvvDocsMount === 'function') {
+        var origDocsMount = window.ctvvDocsMount;
+        window.ctvvDocsMount = function (key) {
+            var r = origDocsMount.apply(this, arguments);
+            var step = key === 'xm' ? 'xm' : (key === 'tl_docs' || key === 'tl_ev' ? 'tl' : '');
+            if (step && phddTicked(step)) phddDocApply(key, true);
+            return r;
+        };
+    }
+
+    // Popup xác nhận bổ sung yêu cầu phục hồi danh dự trước khi lưu (lưu có tích)
+    var PHDD_CFM_TITLE = 'Xác nhận bổ sung yêu cầu phục hồi danh dự';
+    var PHDD_CFM_MSG = 'Vụ việc sẽ chuyển sang Yêu cầu cả hai (Bồi thường tiền & Phục hồi danh dự) và phát sinh nhánh Phục hồi danh dự. Thao tác này không hoàn tác được. Bạn có chắc chắn muốn tiếp tục?';
+    var phddOk = false; // đang lưu sau khi đã Đồng ý
+    function phddNeedConfirm(claim, step) { return !phddOk && !!claim && reqKind(claim) === 'money' && phddTicked(step); }
+    function phddConfirm(go) {
+        var show = function () {
+            if (typeof showConfirmModal !== 'function') { go(); return; }
+            showConfirmModal(PHDD_CFM_MSG, function () { phddOk = true; try { go(); } finally { phddOk = false; } },
+                { title: PHDD_CFM_TITLE, btnYesText: 'Đồng ý', btnNoText: 'Hủy bỏ', btnYesClass: 'btn-primary' });
+        };
+        // Gọi trong callback của popup khác: chờ popup cũ đóng hẳn (closeConfirmModal ẩn khung sau 200 ms, xóa callback)
+        var ov = el('customConfirmOverlay');
+        if (ov && ov.style.display === 'flex') setTimeout(show, 260); else show();
+    }
     var PHDD_KEYS = ['requestType', 'restoreHonor', 'phddBs', 'phddBsStep', 'phddBsAt', 'phddBsPrevType', 'phddStatus', 'phddStarted'];
     function phddSnap(c) { var s = { tl: (c.timeline || []).length }; PHDD_KEYS.forEach(function (k) { s[k] = c[k]; }); return s; }
     function phddRestore(c, s) {
         PHDD_KEYS.forEach(function (k) { if (s[k] === undefined) delete c[k]; else c[k] = s[k]; });
         if (Array.isArray(c.timeline)) c.timeline.length = s.tl;
     }
-    // Áp dụng trạng thái ô "Yêu cầu phục hồi danh dự" của form vào hồ sơ: 'add' | 'remove' | ''
+    // Áp dụng ô "Yêu cầu phục hồi danh dự" của form vào hồ sơ: 'add' (lưu có tích, vụ việc chưa có PHDD) | ''
     function phddApply(claim, step) {
         var cb = el('lthPhdd_' + step);
-        if (!claim || !cb || cb.disabled) return '';
-        var kind = reqKind(claim), on = !!cb.checked;
+        if (!claim || !cb || !cb.checked || reqKind(claim) !== 'money') return '';
         if (!Array.isArray(claim.timeline)) claim.timeline = [];
         var who = typeof getCurrentSimulatedOfficer === 'function' ? getCurrentSimulatedOfficer() : '';
-        if (on && kind === 'money') {
-            claim.phddBsPrevType = claim.requestType || 'money';
-            claim.requestType = 'both'; // [d1] Loại yêu cầu theo requestType; không đổi Điều 57 (restoreHonor)
-            claim.phddBs = true;
-            claim.phddBsStep = step;
-            claim.phddBsAt = today();
-            try { if (typeof syncClaimTracks === 'function') syncClaimTracks(claim); } catch (e) { /* mockup */ }
-            if (!claim.phddStatus) { claim.phddStatus = 'Đang thực hiện'; claim.phddStarted = true; }
-            claim.timeline.push({ title: 'Bổ sung yêu cầu phục hồi danh dự', date: today(), desc: 'Bổ sung yêu cầu phục hồi danh dự tại bước ' + STEP_NAME[step] + '. Loại yêu cầu chuyển thành "Yêu cầu cả hai (Bồi thường tiền & Phục hồi danh dự)".', status: 'completed', officer: who });
-            return 'add';
-        }
-        if (!on && claim.phddBs && claim.phddBsStep === step) {
-            claim.requestType = claim.phddBsPrevType || 'money';
-            ['phddBs', 'phddBsStep', 'phddBsAt', 'phddBsPrevType', 'phddStatus', 'phddStarted'].forEach(function (k) { delete claim[k]; });
-            claim.timeline.push({ title: 'Bỏ bổ sung yêu cầu phục hồi danh dự', date: today(), desc: 'Bỏ yêu cầu phục hồi danh dự đã bổ sung tại bước ' + STEP_NAME[step] + '. Loại yêu cầu trở lại "Chỉ yêu cầu bồi thường thiệt hại bằng tiền".', status: 'completed', officer: who });
-            return 'remove';
-        }
-        return '';
+        claim.phddBsPrevType = claim.requestType || 'money';
+        claim.requestType = 'both'; // [d1] Loại yêu cầu tự chuyển theo requestType; không đổi Điều 57 (restoreHonor)
+        claim.phddBs = true;
+        claim.phddBsStep = step;
+        claim.phddBsAt = today();
+        try { if (typeof syncClaimTracks === 'function') syncClaimTracks(claim); } catch (e) { /* mockup */ }
+        if (!claim.phddStatus) { claim.phddStatus = 'Đang thực hiện'; claim.phddStarted = true; }
+        claim.timeline.push({ title: 'Bổ sung yêu cầu phục hồi danh dự', date: today(), desc: 'Bổ sung yêu cầu phục hồi danh dự tại bước ' + STEP_NAME[step] + '. Loại yêu cầu chuyển thành "Yêu cầu cả hai (Bồi thường tiền & Phục hồi danh dự)".', status: 'completed', officer: who });
+        return 'add';
     }
     function phddPersist(claim, change) {
         try {
-            if (change === 'remove' && typeof phddReadJson === 'function') {
-                var tr = phddReadJson(PHDD_TRACK_KEY, {});
-                if (tr[claim.code]) { delete tr[claim.code]; phddWriteJson(PHDD_TRACK_KEY, tr); }
-            }
             var patch = { requestType: claim.requestType, restoreHonor: !!claim.restoreHonor, phddBs: !!claim.phddBs, phddBsStep: claim.phddBsStep || '', phddBsAt: claim.phddBsAt || '', phddBsPrevType: claim.phddBsPrevType || '', timeline: claim.timeline || [] };
             if (typeof gqEnsureRecord === 'function') gqEnsureRecord(claim);
             if (typeof gqSaveData === 'function') gqSaveData(claim, patch);
@@ -242,6 +277,12 @@
         var table = el('xmThTable');
         // [xmbc] Báo cáo xác minh thiệt hại (bắt buộc khi Hoàn thành xác minh); Thỏa thuận kéo dài thời gian xác minh
         var complete = !!arguments[0];
+        // Ô Yêu cầu phục hồi danh dự đang tích, dữ liệu hợp lệ: popup xác nhận bổ sung trước khi lưu; Đồng ý thì lưu lại từ lớp ngoài cùng
+        if (phddNeedConfirm(claim, 'xm') && xmPrecheck(complete)) {
+            var xmArgs = arguments, xmSelf = this;
+            phddConfirm(function () { window.saveXacMinhRound.apply(xmSelf, xmArgs); });
+            return;
+        }
         var xmFirst = xmBcValidate(complete);
         if (xmFirst) { showToast('Vui lòng nhập đầy đủ các trường bắt buộc.', 'error'); if (xmFirst.focus) xmFirst.focus(); if (xmFirst.scrollIntoView) xmFirst.scrollIntoView({ block: 'center' }); return; }
         var extVals = xmExtValues();
@@ -323,10 +364,11 @@
     };
 
     // Hoàn thành xác minh: kiểm tra trường bắt buộc; hợp lệ thì mở popup xác nhận [MSG-CFM-BTNN-GQBT-001]
-    function xmPrecheck() {
+    // complete = false (Lưu kết quả xác minh): dòng Báo cáo xác minh thiệt hại không bắt buộc
+    function xmPrecheck(complete) {
         var ok = true;
         var t = el('xmThTable');
-        if (xmBcCheck(true)) return false;
+        if (xmBcCheck(complete === undefined ? true : !!complete)) return false;
         if (t && TH.validateKhac(t)) return false;
         TH.codes(t).forEach(function (c) {
             if (!xmTicked(c)) return;
@@ -640,6 +682,8 @@
     var origTSD = window.tlSyncDocs;
     if (typeof origTSD === 'function') window.tlSyncDocs = function (k) {
         if ((k || 'docs') === 'docs' && el('ctvvDocs_tl_docs') && typeof ctvvDocsSync === 'function') { ctvvDocsSync('tl_docs'); return; }
+        // Bảng minh chứng (03 tình trạng không thương lượng) có dòng Văn bản yêu cầu phục hồi danh dự không có ô tên: đồng bộ qua bảng dùng chung
+        if (k === 'ev' && el('ctvvDocs_tl_ev') && typeof ctvvDocsSync === 'function') { ctvvDocsSync('tl_ev'); return; }
         return origTSD.apply(this, arguments);
     };
     // Xem chi tiết: dòng Biên bản đứng đầu bảng Tài liệu đính kèm
@@ -940,6 +984,16 @@
             return;
         }
         if (tlBbBad && neg && neg.participation === 'DONG_Y') { var bbE = el('tlDocBtn_0'); if (bbE && bbE.focus) bbE.focus(); return; }
+        // Ô Yêu cầu phục hồi danh dự đang tích, dữ liệu hợp lệ (03 tình trạng không thương lượng: sau popup xác nhận Tình trạng tham gia thương lượng):
+        // popup xác nhận bổ sung trước khi lưu; Đồng ý thì lưu lại từ lớp ngoài cùng (giữ danh sách mục bổ sung / bỏ tích của lần bấm lưu)
+        if (phddNeedConfirm(claim, 'tl')) {
+            var keepAdded = tlAdded.slice(), keepOff = tlOff.slice(), tlSelf = this;
+            phddConfirm(function () {
+                tlAdded = keepAdded; tlOff = keepOff;
+                try { window.tlSave.call(tlSelf, claim, neg); } finally { tlAdded = []; tlOff = []; }
+            });
+            return;
+        }
         if (neg && neg.participation === 'DONG_Y' && el('ctvvDocs_tl_docs')) { neg.bienBan = tlBbDraft ? Object.assign({}, tlBbDraft) : null; if (Array.isArray(neg.docs)) neg.docs = neg.docs.filter(function (d) { return !bbIs(d); }); }
         if (neg && neg.participation === 'DONG_Y' && el('lthTlAgree')) Object.assign(neg, tlAgreeValues());
         if (neg && Array.isArray(neg.items)) {

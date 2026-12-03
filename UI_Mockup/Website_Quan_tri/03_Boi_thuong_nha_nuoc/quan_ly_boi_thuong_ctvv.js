@@ -8,6 +8,10 @@
  * 4. Bảng "Tài liệu đính kèm" đồng nhất (chuẩn màn Tham mưu kết quả xác định cơ quan giải quyết bồi thường):
  *    STT | Tên tài liệu, văn bản | File đính kèm | Thao tác (Xem file / Xóa - xóa thẳng); nút Thêm tài liệu dưới bảng;
  *    chế độ xem: Thao tác Xem file / Tải file, bảng rỗng thì không hiển thị.
+ *    Dòng tên cố định không bắt buộc (cờ optRow, ví dụ "Văn bản yêu cầu phục hồi danh dự" do quan_ly_boi_thuong_lth.js thêm khi tích
+ *    Yêu cầu phục hồi danh dự): tên không sửa, không nhãn Bắt buộc, Xóa chỉ xóa tệp, không kiểm tra khi lưu, chưa có tệp thì không lưu.
+ * 5. [phddbs] Vụ việc bổ sung yêu cầu phục hồi danh dự tại bước Xác minh thiệt hại / Thương lượng (phddBs): đầu Khối 1 tab Phục hồi danh dự
+ *    có trường nhập "Hình thức phục hồi danh dự (Điều 56)" (02 ô tích như Nhập liệu); bắt buộc trước khi mở popup Trình ký Thông báo (Mẫu 26).
  * Dùng tiện ích sẵn có của quan_ly_boi_thuong.html (gq*, ktlx*, tlkt*, pt*, phdd*) và btnn_tai_lieu_kem_theo.js.
  */
 var CTVV_KIND = 'Thông báo tổ chức thực hiện phục hồi danh dự'; // Loại trình
@@ -110,8 +114,9 @@ function ctvvDocsMount(key, hostId, rows, opts) {
 }
 function ctvvDocsSync(key) {
     var s = CTVV_DOCS[key]; if (!s) return;
-    s.rows.forEach(function (r, i) { if (r.fixedRow) { r.title = s.fixed.name; return; } var el = ctvvEl(s.idp + 'Name_' + i); if (el) r.title = el.value.trim(); });
-    if (s.onSync) s.onSync(s.rows.map(function (r) { return Object.assign({}, r); }));
+    s.rows.forEach(function (r, i) { if (r.fixedRow) { r.title = s.fixed.name; return; } if (r.optRow) return; var el = ctvvEl(s.idp + 'Name_' + i); if (el) r.title = el.value.trim(); });
+    // Dòng tên cố định không bắt buộc (optRow) chưa có tệp: không lưu
+    if (s.onSync) s.onSync(s.rows.filter(function (r) { return !(r.optRow && !r.file); }).map(function (r) { return Object.assign({}, r); }));
 }
 function ctvvDocsRender(key) {
     var s = CTVV_DOCS[key]; if (!s) return;
@@ -127,13 +132,14 @@ function ctvvDocsRender(key) {
         return '<tr data-doc-idx="' + i + '"' + (r.fixedRow ? ' data-fixed="1"' : '') + '>'
             + '<td class="tlkt-c">' + (i + 1) + '</td>'
             + (r.fixedRow ? '<td><span class="ctvv-fixed-name">' + ctvvE(s.fixed.name) + '</span><span class="ctvv-req-badge">Bắt buộc</span>'
+                : r.optRow ? '<td><span class="ctvv-fixed-name">' + ctvvE(r.title) + '</span>'
                 : '<td><input type="text" class="tlkt-name" id="' + s.idp + 'Name_' + i + '" maxlength="500" value="' + ctvvE(r.title) + '" placeholder="Nhập tên tài liệu, văn bản" oninput="ctvvDocsOnName(\'' + key + '\',' + i + ')">')
             + '<div class="tlkt-err error-message" id="' + s.idp + 'NameErr_' + i + '" style="display:none;">' + CTVV_REQ + '</div></td>'
             + '<td class="tlkt-fc"><input type="file" id="' + s.idp + 'File_' + i + '" accept="' + (r.fixedRow ? s.fixed.exts : CTVV_EXTS).join(',') + '" style="display:none;" onchange="ctvvDocsPick(\'' + key + '\',' + i + ',this)">' + fileCell
             + '<div class="tlkt-err error-message" id="' + s.idp + 'FileErr_' + i + '" style="display:none;">' + CTVV_REQ + '</div></td>'
             + '<td class="tlkt-c"><span class="tlkt-acts">'
             + '<button type="button" data-admin-icon-normalized="1" class="tlkt-ib' + (r.file ? '' : ' is-disabled') + '" title="Xem file" aria-label="Xem file" onclick="ctvvDocsView(\'' + key + '\',' + i + ')"><i class="fa-solid fa-eye"></i></button>'
-            + '<button type="button" data-admin-icon-normalized="1" class="tlkt-ib tlkt-ib-del' + (r.fixedRow && !r.file ? ' is-disabled' : '') + '" id="' + s.idp + 'Del_' + i + '" title="' + (r.fixedRow ? 'Xóa file' : 'Xóa') + '" aria-label="' + (r.fixedRow ? 'Xóa file' : 'Xóa') + '"' + (r.fixedRow && !r.file ? ' disabled' : '') + ' onclick="ctvvDocsDel(\'' + key + '\',' + i + ')"><i class="fa-solid fa-trash"></i></button>'
+            + '<button type="button" data-admin-icon-normalized="1" class="tlkt-ib tlkt-ib-del' + ((r.fixedRow || r.optRow) && !r.file ? ' is-disabled' : '') + '" id="' + s.idp + 'Del_' + i + '" title="' + (r.fixedRow || r.optRow ? 'Xóa file' : 'Xóa') + '" aria-label="' + (r.fixedRow || r.optRow ? 'Xóa file' : 'Xóa') + '"' + ((r.fixedRow || r.optRow) && !r.file ? ' disabled' : '') + ' onclick="ctvvDocsDel(\'' + key + '\',' + i + ')"><i class="fa-solid fa-trash"></i></button>'
             + '</span></td></tr>';
     }).join('');
     host.innerHTML = '<div class="ctvv-docs tlkt-sec" id="ctvvDocs_' + key + '">'
@@ -181,7 +187,7 @@ function ctvvDocsPick(key, i, input) {
 function ctvvDocsDel(key, i) {
     var s = CTVV_DOCS[key]; if (!s) return;
     ctvvDocsSync(key);
-    if (s.rows[i] && s.rows[i].fixedRow) { s.rows[i].file = ''; s.rows[i].size = ''; s.rows[i].fileId = ''; } else s.rows.splice(i, 1);
+    if (s.rows[i] && (s.rows[i].fixedRow || s.rows[i].optRow)) { s.rows[i].file = ''; s.rows[i].size = ''; s.rows[i].fileId = ''; } else s.rows.splice(i, 1);
     ctvvDocsRender(key);
     ctvvDocsSync(key);
 }
@@ -204,8 +210,11 @@ function ctvvDocsValidate(key, required, fixedReq) {
     ctvvDocsSync(key);
     var req = required === undefined ? s.required : !!required;
     var first = null, full = 0;
-    var anyData = s.rows.some(function (r) { return !r.fixedRow && (r.title || r.file); });
+    var anyData = s.rows.some(function (r) { return !r.fixedRow && !r.optRow && (r.title || r.file); });
+    var firstFree = -1;
+    s.rows.forEach(function (r, k) { if (firstFree < 0 && !r.fixedRow && !r.optRow) firstFree = k; });
     s.rows.forEach(function (r, i) {
+        if (r.optRow) return; // dòng tên cố định không bắt buộc: không kiểm tra, không tính vào yêu cầu tối thiểu
         if (r.fixedRow) {
             if (fixedReq === undefined) return;
             var bf = !!fixedReq && !r.file, fb = ctvvEl(s.idp + 'Btn_' + i);
@@ -214,7 +223,7 @@ function ctvvDocsValidate(key, required, fixedReq) {
             if (!first && bf) first = fb;
             return;
         }
-        var need = !!(r.title || r.file) || (req && !anyData && i === (s.fixed ? 1 : 0));
+        var need = !!(r.title || r.file) || (req && !anyData && i === firstFree);
         var badName = need && !r.title, badFile = need && !r.file;
         var n = ctvvEl(s.idp + 'Name_' + i), b = ctvvEl(s.idp + 'Btn_' + i);
         if (n) n.classList.toggle('is-invalid', badName);
@@ -841,10 +850,55 @@ function ctvvmRenderInfo(claim) {
     box.innerHTML = row('Người bị thiệt hại', vic.name) + row('Địa chỉ', vic.address) + row('Văn bản làm căn cứ yêu cầu bồi thường', ctvvmBaseDoc(claim))
         + row('Lĩnh vực', typeof getFieldGroupName === 'function' ? getFieldGroupName(claim.fieldGroup) : claim.fieldGroup) + row('Hình thức phục hồi danh dự', fText);
 }
+// [phddbs] Hình thức phục hồi danh dự (Điều 56) của vụ việc bổ sung yêu cầu phục hồi danh dự tại bước Xác minh thiệt hại / Thương lượng
+var CTVV_HT_OPTS = [
+    { k: 'apology', label: 'Trực tiếp xin lỗi và cải chính công khai tại nơi cư trú / trụ sở (Điều 58)' },
+    { k: 'news', label: 'Đăng báo xin lỗi và cải chính công khai (Điều 59)' }
+];
+function ctvvHtIs(claim) { return !!(claim && claim.phddBs); }
+// Giá trị: theo phiếu trình đã lưu (trừ Bị trả lại: theo hồ sơ để cán bộ sửa); chưa trình: theo hồ sơ, mặc định chưa chọn
+function ctvvHtVal(claim) {
+    var m = claim.ctvvM26;
+    if (m && m.forms && m.state !== 'Bị trả lại') return { apology: !!m.forms.apology, news: !!m.forms.news };
+    return { apology: claim.phddFormApology === true, news: claim.phddFormNews === true };
+}
+function ctvvHtHtml(claim, editable) {
+    var v = ctvvHtVal(claim);
+    return '<div id="ctvvHtBox" style="margin-bottom:12px; padding:12px 14px; border:1px solid #e2e8f0; border-radius:8px; background:#fff;">'
+        + '<div style="font-weight:600; font-size:13px; color:#334155; margin-bottom:8px;">Hình thức phục hồi danh dự (Điều 56)' + (editable ? ' <span style="color:#dc2626;">*</span>' : '') + '</div>'
+        + '<div id="ctvvHtOpts" style="display:flex; flex-direction:column; gap:8px; padding:4px 6px; border:1px solid transparent; border-radius:6px;">'
+        + CTVV_HT_OPTS.map(function (o) {
+            return '<label style="font-size:13px; display:flex; align-items:center; gap:8px; color:#334155; cursor:' + (editable ? 'pointer' : 'default') + ';">'
+                + '<input type="checkbox" id="ctvvHt_' + o.k + '"' + (v[o.k] ? ' checked' : '') + (editable ? ' onchange="ctvvHtChange()"' : ' disabled') + '> ' + ctvvE(o.label) + '</label>';
+        }).join('') + '</div>'
+        + '<div class="error-message" id="ctvvHtErr" style="display:none; color:#dc2626; font-size:12px; margin-top:4px;">' + CTVV_REQ + '</div></div>';
+}
+function ctvvHtChange() {
+    var b = ctvvEl('ctvvHtOpts'); if (b) b.style.borderColor = 'transparent';
+    var e = ctvvEl('ctvvHtErr'); if (e) e.style.display = 'none';
+}
+// Kiểm tra trước khi mở popup trình ký: chưa chọn thì báo lỗi dưới nhóm [MSG-ERR-VAL-001], không mở popup; hợp lệ thì ghi Hình thức vào hồ sơ
+function ctvvHtCommit(claim) {
+    if (!ctvvHtIs(claim)) return true;
+    var a = ctvvEl('ctvvHt_apology'), n = ctvvEl('ctvvHt_news');
+    if (!a || !n || a.disabled) return true;
+    if (!a.checked && !n.checked) {
+        var b = ctvvEl('ctvvHtOpts'); if (b) b.style.borderColor = '#dc2626';
+        var e = ctvvEl('ctvvHtErr'); if (e) e.style.display = 'block';
+        if (a.scrollIntoView) a.scrollIntoView({ block: 'center' });
+        a.focus();
+        return false;
+    }
+    claim.phddFormApology = a.checked;
+    claim.phddFormNews = n.checked;
+    claim.phddForm = a.checked && n.checked ? 'Cả hai hình thức' : (a.checked ? 'Trực tiếp xin lỗi và cải chính công khai' : 'Đăng báo xin lỗi và cải chính công khai');
+    return true;
+}
 // Mở từ khối Thông báo phục hồi danh dự (chế độ cập nhật) hoặc thao tác "Cập nhật" vụ việc Bị trả lại có Loại trình này
 function openCtvvmModal(claimId) {
     var claim = gqClaim(claimId || selectedClaimId);
     if (!claim) return;
+    if (!ctvvHtCommit(claim)) return;
     ctvvmEnsureModal();
     gqFrameFull(true);
     ctvvmClaim = claim;
@@ -1239,8 +1293,10 @@ function ctvvM26Decorate(claim) {
     // Bị trả lại (Loại trình Thông báo tổ chức thực hiện phục hồi danh dự): Cập nhật và trình ký lại
     var canResubmit = !!m && m.state === 'Bị trả lại' && atNotice && caseSt === 'Bị trả lại' && pdtbCanUpdate(claim);
     var btn = function (label) { return '<button type="button" class="btn btn-primary btn-sm" id="ctvvBtnTrinhM26" onclick="openCtvvmModal(\'' + claim.id + '\')" style="display:inline-flex; align-items:center; gap:6px;"><i class="fa-solid fa-file-signature"></i> ' + label + '</button>'; };
+    // [phddbs] Vụ việc bổ sung yêu cầu phục hồi danh dự: Hình thức phục hồi danh dự (Điều 56) đầu khối; cho sửa khi có nút trình ký / trình ký lại
+    var ht = ctvvHtIs(claim) ? ctvvHtHtml(claim, m ? canResubmit : canSubmit) : '';
     if (!m) {
-        panel.innerHTML = '<div class="ctvv-m26-empty"><span><i class="fa-solid fa-circle-info" style="color:#2563eb;"></i> Chưa trình ký Thông báo tổ chức thực hiện phục hồi danh dự (' + CTVV_FORM + ').</span>' + (canSubmit ? btn('Trình ký Thông báo tổ chức thực hiện phục hồi danh dự') : '') + '</div>';
+        panel.innerHTML = ht + '<div class="ctvv-m26-empty"><span><i class="fa-solid fa-circle-info" style="color:#2563eb;"></i> Chưa trình ký Thông báo tổ chức thực hiện phục hồi danh dự (' + CTVV_FORM + ').</span>' + (canSubmit ? btn('Trình ký Thông báo tổ chức thực hiện phục hồi danh dự') : '') + '</div>';
         return;
     }
     var issued = m.state === 'Đã ban hành';
@@ -1272,7 +1328,7 @@ function ctvvM26Decorate(claim) {
             ? tlktSplitRender(m.attachments || [], { ownerUnit: ((typeof gqRecord === 'function' && gqRecord(claim)) || {}).rootUnitId || '' }, function (rows, title) { return ctvvDocsViewHtml(rows.map(function (d) { return { title: d.name, file: d.file ? d.file.name : '', size: d.file ? d.file.size : '', fileId: d.file ? d.file.id : '' }; }), { title: title }); })
             : ctvvDocsViewHtml((m.attachments || []).map(function (d) { return { title: d.name, file: d.file ? d.file.name : '', size: d.file ? d.file.size : '', fileId: d.file ? d.file.id : '' }; }), { title: 'Tài liệu đính kèm' }))
         + (canResubmit ? '<div style="display:flex; justify-content:flex-end; margin-top:10px;">' + btn('Cập nhật và trình ký lại') + '</div>' : '');
-    panel.innerHTML = html;
+    panel.innerHTML = ht + html;
 }
 // [pdtb] Nhánh Phục hồi danh dự đang ở bước Thông báo tổ chức phục hồi danh dự
 function pdtbAtNoticeStep(claim) {
