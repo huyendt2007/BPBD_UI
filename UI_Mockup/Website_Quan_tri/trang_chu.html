@@ -14,7 +14,8 @@
      thẻ chỉ hiện khi được phân quyền menu, hiện cả khi số bằng 0; dải BTNN đúng 10 thẻ (BA chốt), thẻ Hỏi đáp nghiệp vụ theo quyền menu;
      thẻ theo ảnh mẫu của người dùng (vạch màu bên trái, ô icon, tên ở trên, số ở dưới; màu, icon theo từng menu);
      khối «Truy cập nhanh» đổi tên «Chức năng thường xuyên sử dụng», tối đa 05 chức năng, bỏ nhãn phân hệ ở cuối dòng;
-     tc8: khối «Hoạt động gần đây của tôi» theo Dev (10 bản ghi mới nhất của nhật ký hệ thống, link «Xem đầy đủ nhật ký» mở menu Quản lý nhật ký hệ thống). -->
+     tc8: khối «Hoạt động gần đây của tôi» theo Dev (10 bản ghi mới nhất của nhật ký hệ thống, link «Xem đầy đủ nhật ký» mở menu Quản lý nhật ký hệ thống).
+     03/12/2026 (tc9): BA bỏ khối «Hoạt động gần đây của tôi»; Trang chủ còn khối lời chào và 01 hàng: Công việc chờ xử lý, Chức năng thường xuyên sử dụng. -->
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <style>
@@ -71,18 +72,6 @@ body { font-family: var(--font-family); font-size: 14px; color: var(--text-main)
 .ql a .ar { font-size: 10px; color: #CBD5E1; }
 .ql a:hover .qt, .ql a:focus-visible .qt { color: var(--primary-color); }
 .ql a:focus-visible { outline: none; background: #F8FAFC; }
-/* Hoạt động gần đây (02/12/2026, theo Dev): đầu khối nền xám nhạt, link «Xem đầy đủ nhật ký» bên phải; mỗi dòng: tên thao tác (01 dòng, dài thì «…»)
-   bên trái, thời điểm dd/mm/yyyy HH:mm chữ xám bên phải, đường kẻ mảnh giữa các dòng; 10 dòng, khối cao khoảng 07 dòng, cuộn bên trong */
-#cardAct .card-h { background: #F8FAFC; border-radius: 10px 10px 0 0; }
-.xem-nk { font-size: 13px; font-weight: 500; color: var(--primary-color); text-decoration: none; white-space: nowrap; border-radius: 4px; }
-.xem-nk:hover, .xem-nk:focus-visible { text-decoration: underline; outline: none; }
-.xem-nk:focus-visible { box-shadow: 0 0 0 2px #BFDBFE; }
-.act { display: flex; flex-direction: column; max-height: 286px; overflow-y: auto; padding-right: 6px; overscroll-behavior: contain; }
-.act .trong { padding: 18px 0; }
-.act .it { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 4px; border-bottom: 1px solid #EEF2F6; }
-.act .it:last-child { border-bottom: none; }
-.act .ten { flex: 1; min-width: 0; font-size: 13px; color: #1e293b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.act .tg { flex-shrink: 0; font-size: 12.5px; color: #64748b; white-space: nowrap; font-variant-numeric: tabular-nums; }
 /* Người dùng giả lập: trong khung đặt bên phải thanh breadcrumb của khung (CSS chèn vào khung, xem TC_USER_CSS);
    không lấy được thanh breadcrumb thì nổi cố định góc trên phải, không chiếm chỗ bố cục Trang chủ */
 #tcUser.noi { position: fixed; top: 8px; right: 12px; z-index: 50; display: flex; align-items: center; gap: 6px; background: #fff; border: 1px solid #cbd5e1; border-radius: 999px; padding: 3px 4px 3px 10px; box-shadow: 0 2px 8px rgba(15,23,42,.12); font: 500 12px Inter, system-ui, sans-serif; color: #475569; white-space: nowrap; max-width: calc(100% - 24px); }
@@ -110,13 +99,6 @@ body { font-family: var(--font-family); font-size: 14px; color: var(--text-main)
     </section>
   </div>
 
-  <div class="row full" id="rowAct">
-    <section class="card" id="cardAct">
-      <div class="card-h"><div class="tt"><span class="hi"><i class="fa-solid fa-clock-rotate-left"></i></span>Hoạt động gần đây của tôi</div><a href="#" class="xem-nk" id="xemNhatKy" hidden>Xem đầy đủ nhật ký</a></div>
-      <!-- Nguồn (không hiện trên giao diện): 10 bản ghi mới nhất của nhật ký hệ thống (menu Quản lý nhật ký hệ thống) có Người gọi là người đang đăng nhập -->
-      <div class="card-b"><div class="act" id="act"></div></div>
-    </section>
-  </div>
 </main>
 <div class="toast-tc" id="toastTc"></div>
 
@@ -432,43 +414,6 @@ body { font-family: var(--font-family); font-size: 14px; color: var(--text-main)
     return `<a href="#" data-key="${esc(m.key)}" data-n="${n}" title="${esc(tip)}"><span class="qi" style="color:${p.c};background:${p.bg}"><i class="${esc(iconOf(m))}"></i></span><span class="qt">${esc(m.title)}</span><i class="fa-solid fa-chevron-right ar"></i></a>`;
   }).join('') || '<div class="trong">Chưa có menu.</div>';
   kichHoat(quickEl, a => moMuc(a.dataset.key, ''));
-
-  // ---------- Hoạt động gần đây của tôi (dữ liệu mẫu) ----------
-  // BA chốt 02/12/2026 (theo Dev): 10 bản ghi mới nhất của nhật ký hệ thống (menu «Quản lý nhật ký hệ thống» của phân hệ Quản trị hệ thống)
-  // có «Người gọi» là người đang đăng nhập, sắp theo «Thời điểm» giảm dần, không giới hạn khoảng thời gian.
-  // Mỗi dòng: tên thao tác (dòng trên của ô «Đường dẫn» trong nhật ký) và «Thời điểm» dd/mm/yyyy HH:mm.
-  // Mockup: màn Quản lý nhật ký hệ thống chưa có, nên dữ liệu mẫu đặt tại đây, tên thao tác giống Dev; thời điểm = hiện tại trừ số giây ở cột cuối
-  // (lệch thêm vài phút theo người dùng giả lập).
-  const SO_ACT = 10;
-  const NK_CHUNG = [
-    ['Tìm kiếm vụ việc yêu cầu bồi thường', 40], ['Số lượng vụ việc của hai tab (nạp số lượng trên tab Chờ xử lý, Đã xử lý)', 41],
-    ['Tải danh mục dùng chung', 43], ['Tải danh mục dùng chung', 44], ['Tải danh mục dùng chung', 44], ['Tải danh mục dùng chung', 45],
-    ['Số báo cáo công tác chờ xử lý', 47], ['Tải thông tin người dùng đăng nhập', 48], ['Tra cứu', 372], ['Xem chi tiết hồ sơ', 390],
-    ['Tải tệp đính kèm', 1560], ['Cập nhật', 7200], ['Đăng nhập', 10800]
-  ];
-  const NK_RIENG = (T && T.laLanhDao(UID))
-    ? [['Ký duyệt', 300], ['Phân công', 720], ['Xem chi tiết hồ sơ', 760]]
-    : [['Thêm mới', 1500], ['Trình ký', 7500], ['Xem chi tiết hồ sơ', 7530]];
-  const hai = n => String(n).padStart(2, '0');
-  const ngayGio = d => hai(d.getDate()) + '/' + hai(d.getMonth() + 1) + '/' + d.getFullYear() + ' ' + hai(d.getHours()) + ':' + hai(d.getMinutes());
-  const nayAct = Date.now(), lechNk = (bamKhoa(UID) % 7) * 60;
-  const act = NK_CHUNG.concat(NK_RIENG)
-    .map(([t, giay]) => ({ t, d: new Date(nayAct - (giay + lechNk) * 1000) }))
-    .sort((x, y) => y.d - x.d)
-    .slice(0, SO_ACT);
-  document.getElementById('act').innerHTML = act.length
-    ? act.map(({ t, d }) => `<div class="it" title="${esc(t)}"><span class="ten">${esc(t)}</span><span class="tg">${ngayGio(d)}</span></div>`).join('')
-    : '<div class="trong">Chưa có hoạt động.</div>';
-  // «Xem đầy đủ nhật ký»: mở mục menu «Quản lý nhật ký hệ thống» như khi bấm Left Menu. Người dùng không có mục menu này trên Left Menu
-  // (không được phân quyền, hoặc khung không có menu, VD HomePageBTNN.html) thì ẩn link.
-  const NK_MENU = 'Quản lý nhật ký hệ thống';
-  const menuNk = DS.find(m => m.phanHe === QTHT && m.title === NK_MENU);
-  const xemNk = document.getElementById('xemNhatKy');
-  if (menuNk) {
-    xemNk.hidden = false;
-    xemNk.title = 'Mở menu «' + NK_MENU + '»';
-    xemNk.addEventListener('click', e => { e.preventDefault(); moMuc(menuNk.key, ''); });
-  }
 
   // ---------- Người dùng giả lập (mockup): đổi người dùng thì Trang chủ tính lại theo người dùng mới ----------
   // Trang chủ mở trong khung: ô đặt bên phải thanh breadcrumb của khung (dòng «Trang chủ»), không chiếm chỗ bố cục Trang chủ;

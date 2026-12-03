@@ -19,7 +19,7 @@
     var KHOA = 'btpTrangChuDung';
     var SEP = '|';
     var NGAY = 86400000, HAN = 90 * NGAY, TOI_DA = 400;
-    var V_TRANG_CHU = '20261202tc8';
+    var V_TRANG_CHU = '20261203tc9';
     var nguonTep = (document.currentScript && document.currentScript.src) || '';
     var URL_TRANG_CHU = (function () {
         try { return new URL('trang_chu.html?v=' + V_TRANG_CHU, nguonTep || location.href).href; } catch (e) { return '../trang_chu.html?v=' + V_TRANG_CHU; }
