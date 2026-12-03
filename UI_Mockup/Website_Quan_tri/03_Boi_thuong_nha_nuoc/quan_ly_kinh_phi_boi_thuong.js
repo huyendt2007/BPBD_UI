@@ -5622,9 +5622,13 @@ function kpInTab(tab, item) {
 }
 // Bản ghi thuộc menu con đang chọn và tab đang chọn
 function kpInActiveTab(item) { return kpInMenu(item) && kpInTab(kpActiveTab, item); }
+// 03/12/2026 (BA): menu Tạm ứng kinh phí không có Chờ thông báo chi trả, Đề nghị cấp bổ sung kinh phí, Trả lại ngân sách nhà nước (chỉ có ở bản ghi Chi trả tiền bồi thường)
+const KP_CHI_TRA_ONLY_STATES = ['Chờ thông báo chi trả', 'Đề nghị cấp bổ sung kinh phí', 'Trả lại ngân sách nhà nước'];
 function kpTabStates(tab) {
-    if (kpRole() === 'lanh-dao') return tab === 'pending' ? ['Chờ duyệt'] : ['Chờ chi trả', 'Bị trả lại', 'Chờ thu hồi', ...KP_DONE_STATES];
-    return tab === 'pending' ? KP_PENDING_STATES : KP_DONE_STATES;
+    const all = kpRole() === 'lanh-dao'
+        ? (tab === 'pending' ? ['Chờ duyệt'] : ['Chờ chi trả', 'Bị trả lại', 'Chờ thu hồi', ...KP_DONE_STATES])
+        : (tab === 'pending' ? KP_PENDING_STATES : KP_DONE_STATES);
+    return kpMenuState === 'tam-ung' ? all.filter(s => !KP_CHI_TRA_ONLY_STATES.includes(s)) : all;
 }
 function kpRefreshTabUi() {
     const cP = document.getElementById('kpTabPendingCount');

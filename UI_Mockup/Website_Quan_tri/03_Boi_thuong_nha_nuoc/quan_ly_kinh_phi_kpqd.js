@@ -13,7 +13,9 @@
  *            còn lại -> Chờ thu hồi các khoản đã chi.
  *   + Tạm ứng (KH chốt 05/11/2026): không xét bản ghi Tạm ứng kinh phí (bỏ Bảng B: thu hồi tạm ứng thừa, Tạm dừng chi tạm ứng).
  *   + Số tiền phải chi trả còn lại bằng 0, không còn khoản chưa hoàn tất: hồ sơ GQBT Hoàn thành (kpqdScDone).
- *   + Chỉ thay đổi thông tin người nhận / phương thức: cập nhật bản ghi chưa chi, giữ trạng thái.
+ *   + Chỉ thay đổi thông tin người yêu cầu / phương thức: cập nhật bản ghi chưa chi, giữ trạng thái.
+ *   + [dnn] Đổi người nhận (người dùng chốt 03/12/2026): bản ghi người nhận cũ chưa chi -> Đã hủy, đang chi -> Hoàn thành (kèm Lý do);
+ *     tạo bản ghi mới cho người nhận mới bằng phần còn phải chi; Chờ duyệt -> trình ký xong rồi mới xử lý (kpqdDnnFlush).
  * - Hủy QĐ: bản ghi kinh phí giữ trạng thái, bị chặn chi tiếp (quan_ly_kinh_phi_hlqd.js); QĐ mới sau Giải quyết lại: Bảng A, thu hồi tạm ứng vượt
  *   (khác Sửa chữa, bổ sung), Hoàn thành vụ việc (mục [gql] cuối tệp).
  * - Hiển thị: dòng phụ "Theo QĐ sửa chữa, bổ sung" dưới badge trạng thái (MH01, MH10, MH23); Khối Căn cứ thay đổi theo Quyết định tại MH10, MH23.
@@ -155,8 +157,11 @@ function kpqdInfoPatch(ev, p) {
     var a = ev.after || {};
     if (p.kptbDec) {
         p.kptbDec.nycName = a.nycName; p.kptbDec.nycAddress = a.nycAddress;
-        p.kptbDec.recipient = JSON.parse(JSON.stringify(a.recipient || {}));
-        p.kptbDec.payout = JSON.parse(JSON.stringify(a.payout || {}));
+        // [dnn] Bản ghi của người nhận cũ khi đổi người nhận: không sửa người nhận, phương thức (bản ghi cũ đóng, tạo bản ghi mới)
+        if (!p._kpqdDnn) {
+            p.kptbDec.recipient = JSON.parse(JSON.stringify(a.recipient || {}));
+            p.kptbDec.payout = JSON.parse(JSON.stringify(a.payout || {}));
+        }
         p.kptbDec.total = a.total; p.kptbDec.advance = a.advance;
     }
     p.nycName = a.nycName || p.nycName;
@@ -170,9 +175,16 @@ function kpqdApplySc(list, ev) {
     var B = kpqdN(ev.after.total), adv = kpqdN(ev.after.advance);
     var unpaid = function (p) { var st = kpqdSt(p); return KPQD_UNPAID.indexOf(st) >= 0 || (st === 'Chờ chi trả' && kpqdPaid(p) === 0); };
     var U = pays.filter(unpaid), F = pays.filter(function (p) { return !unpaid(p); });
-    // Chỉ đổi thông tin người nhận / phương thức chi trả: cập nhật bản ghi chưa chi, giữ trạng thái
+    // [dnn] Đổi người nhận tiền bồi thường (người dùng chốt 03/12/2026): bản ghi đang ghi người nhận cũ không sửa người nhận;
+    // xử lý Bảng A (nếu đổi số tiền) trước, rồi kpqdDnnOne: chưa chi -> Đã hủy + bản ghi mới; đang chi -> Hoàn thành + bản ghi mới phần còn lại; Chờ duyệt -> chờ ký xong
+    var dnnKey = function (r) { r = r || {}; return String(r.name || '').trim() + '|' + String(r.idNo || '').trim(); };
+    var dnn = !ev.advOnly && !!ev.before && !!ev.after && dnnKey(ev.before.recipient) !== dnnKey(ev.after.recipient);
+    var dnnOld = dnn ? pays.filter(function (p) { return dnnKey((p.kptbDec || {}).recipient) !== dnnKey(ev.after.recipient); }) : [];
+    dnnOld.forEach(function (p) { p._kpqdDnn = true; });
+    // Chỉ đổi thông tin người yêu cầu / phương thức chi trả: cập nhật bản ghi chưa chi, giữ trạng thái
     if (!ev.moneyChanged) {
         U.forEach(function (p) {
+            if (dnnOld.indexOf(p) >= 0) return;
             kpqdInfoPatch(ev, p);
             kpqdBasis(ev, p, kpqdSt(p), kpqdSt(p));
             kpqdHist(p, 'Cập nhật theo QĐ sửa chữa, bổ sung', 'Căn cứ: ' + kpqdRef(ev) + '. Cập nhật thông tin người yêu cầu, người nhận tiền, phương thức chi trả; giữ trạng thái ' + kpqdSt(p) + '.');
@@ -280,7 +292,83 @@ function kpqdApplySc(list, ev) {
             });
         }
     }
+    dnnOld.forEach(function (p) { delete p._kpqdDnn; if (kpqdSt(p) !== 'Đã hủy') kpqdDnnOne(list, ev, p, mark); });
     return changed;
+}
+
+// ---------- [dnn] Đổi người nhận tiền bồi thường (người dùng chốt 03/12/2026) ----------
+function kpqdDnnName(r) { return (r && r.name) || '-'; }
+function kpqdDnnWhy(ev) {
+    return 'Đổi người nhận tiền bồi thường từ ' + kpqdDnnName(ev.before && ev.before.recipient) + ' thành ' + kpqdDnnName(ev.after && ev.after.recipient)
+        + ' theo ' + KPQD_TYPE.sc + (ev.docNo ? ' số ' + ev.docNo : '') + (ev.docDate ? ' ngày ' + ev.docDate : '') + '.';
+}
+// Bản ghi người nhận cũ: Chờ duyệt -> chờ phiếu trình kết thúc; chưa chi -> Đã hủy; đang chi -> Hoàn thành; rồi tạo bản ghi mới phần còn phải chi
+function kpqdDnnOne(list, ev, p, mark) {
+    var st = kpqdSt(p), paid = kpqdPaid(p), why = kpqdDnnWhy(ev), old = kpqdN(p.amount), rest;
+    if (st === 'Chờ duyệt') {
+        if (p.kpqdDnnPending) return;
+        p.kpqdDnnPending = JSON.parse(JSON.stringify(ev));
+        kpqdHist(p, 'Chờ đổi người nhận theo QĐ sửa chữa, bổ sung', 'Căn cứ: ' + kpqdRef(ev) + '. Lý do: ' + why + ' Phiếu trình Thông báo chi trả đang chờ ký: tiếp tục ký duyệt như bình thường; phiếu trình kết thúc thì hệ thống đóng bản ghi và tạo bản ghi cho người nhận mới.');
+        mark(p);
+        return;
+    }
+    if (KPQD_UNPAID.indexOf(st) >= 0 || (st === 'Chờ chi trả' && paid === 0)) {
+        rest = old;
+        if (rest <= 0) return;
+        var c = kpqdCancelApprovals(p, KPQD_LBL.sc);
+        p.status = 'Đã hủy';
+        kpqdBasis(ev, p, st, 'Đã hủy', { amountBefore: old, reason: why });
+        kpqdHist(p, 'Hủy theo QĐ sửa chữa, bổ sung', 'Căn cứ: ' + kpqdRef(ev) + '. Lý do: ' + why + ' Trạng thái trước: ' + st + '.' + (c.length ? ' Hủy phiếu trình ' + c.join(', ') + ' đang chờ duyệt.' : ''));
+    } else if (st === 'Chờ chi trả') {
+        rest = old - paid;
+        if (rest <= 0) return;
+        kpqdFinishPartial(ev, p, null, 'sc');
+        p.kpqd.reason = why;
+        p.kpdcHistory[p.kpdcHistory.length - 1].note = 'Căn cứ: ' + kpqdRef(ev) + '. Lý do: ' + why + ' Đã trả thực tế cho ' + kpqdDnnName(ev.before && ev.before.recipient) + ' ' + kpqdFmt(paid)
+            + ' đồng: dừng chi trả, Số tiền chi trả từ ' + kpqdFmt(old) + ' thành ' + kpqdFmt(paid) + ' đồng; trạng thái sau: Hoàn thành.';
+    } else {
+        return;
+    }
+    var nw = kpqdDnnNew(list, ev, p, rest, why);
+    if (nw) {
+        var h = p.kpdcHistory[p.kpdcHistory.length - 1];
+        h.note += ' Tạo bản ghi ' + (nw.code || '') + ' cho người nhận mới (' + kpqdFmt(rest) + ' đồng).';
+        h.linkId = nw.id; h.linkCode = nw.code || '';
+        mark(nw);
+    }
+    mark(p);
+}
+function kpqdDnnNew(list, ev, old, amount, why) {
+    if (typeof kptbBuildRecord !== 'function') return null;
+    var a = ev.after || {}, od = old.kptbDec || {};
+    var dec = Object.assign({}, od, {
+        recipient: JSON.parse(JSON.stringify(a.recipient || {})), payout: JSON.parse(JSON.stringify(a.payout || od.payout || {})),
+        nycName: a.nycName || od.nycName || old.nycName || '', nycAddress: a.nycAddress || od.nycAddress || '', total: a.total, advance: a.advance,
+        decId: ev.decId, claimCode: ev.claimCode, decNo: ev.decNo, issueDate: ev.decDate, unitName: od.unitName || old.agency || '', net: amount,
+        sourceLabel: 'Đổi người nhận tiền bồi thường theo QĐ sửa chữa, bổ sung' + (ev.docNo ? ' số ' + ev.docNo : '') + ' của Quyết định giải quyết bồi thường', at: kpqdNow()
+    });
+    var rec = kptbBuildRecord(dec, { id: 'P_DNN_' + old.id + '_' + (ev.n || 1), date: ev.docDate || (typeof kptbToday === 'function' ? kptbToday() : ''), nycRole: old.nycRole || 'Người bị thiệt hại' });
+    rec.amount = amount; if (rec.kptbDec) rec.kptbDec.net = amount;
+    if (!rec.nycName) rec.nycName = dec.nycName;
+    if (!rec.user) rec.user = old.user || '';
+    kpqdBasis(ev, rec, '', 'Chờ thông báo chi trả', { amountBefore: 0, amountAfter: amount, chiThem: true, dnn: true, reason: why, swapFrom: { id: old.id, code: old.code || '' } });
+    kpqdHist(rec, 'Tạo bản ghi theo QĐ sửa chữa, bổ sung', 'Căn cứ: ' + kpqdRef(ev) + '. Lý do: ' + why + ' Thay bản ghi ' + (old.code || '') + ' (' + kpqdSt(old) + '). Số tiền chi trả: ' + kpqdFmt(amount) + ' đồng.');
+    var h = rec.kpdcHistory[rec.kpdcHistory.length - 1]; h.linkId = old.id; h.linkCode = old.code || '';
+    list.unshift(rec);
+    return rec;
+}
+// Bản ghi Chờ duyệt chờ đổi người nhận: phiếu trình đã kết thúc (ký duyệt / từ chối / rút) thì xử lý như bản ghi chưa chi
+function kpqdDnnFlush(list) {
+    if (!Array.isArray(list)) return 0;
+    var n = 0;
+    list.slice().forEach(function (p) {
+        if (!p || !p.kpqdDnnPending || kpqdSt(p) === 'Chờ duyệt') return;
+        var ev = p.kpqdDnnPending; delete p.kpqdDnnPending;
+        var ch = [];
+        kpqdDnnOne(list, ev, p, function (x) { if (ch.indexOf(x) < 0) ch.push(x); });
+        n += ch.length;
+    });
+    return n;
 }
 // Số tiền đã tạm ứng thực tế của bản ghi Tạm ứng kinh phí (trừ phần phải thu hồi theo QĐ sửa chữa, bổ sung của dữ liệu cũ)
 function kpqdAdvPaid(p) {
@@ -336,7 +424,8 @@ function kpqdReduceRecover(ev, p, amt, mark) {
 // ---------- Áp hàng đợi ----------
 function kpqdApplyAll(list) {
     var q = kpqdRead(KPQD_EVT_KEY, []), done = kpqdRead(KPQD_DONE_KEY, []);
-    if (!Array.isArray(q) || !q.length || !Array.isArray(list)) return 0;
+    var m = kpqdDnnFlush(list);
+    if (!Array.isArray(q) || !q.length || !Array.isArray(list)) return m;
     if (!Array.isArray(done)) done = [];
     var n = 0;
     q.forEach(function (ev) {
@@ -349,7 +438,7 @@ function kpqdApplyAll(list) {
         done.push(ev.id); n += ch.length || 0.5;
     });
     kpqdWrite(KPQD_DONE_KEY, done);
-    return Math.ceil(n);
+    return Math.ceil(n) + m;
 }
 // [schl] Vụ việc Hoàn thành mà Quyết định sửa chữa, bổ sung Có hiệu lực phát sinh khoản chi trả thêm / Chờ thu hồi: Trạng thái Giải quyết YCBT về Chờ chi trả;
 // vụ việc Hoàn thành lại khi các bản ghi Chi trả tiền bồi thường hoàn tất và không còn bản ghi Chờ thu hồi theo Quyết định (kpqdScTryComplete, kpCompleteClaim)
@@ -449,6 +538,7 @@ function kpqdBasisCard(item) {
         + fld(gq ? 'Quyết định giải quyết bồi thường đã bị hủy' : 'Quyết định giải quyết bồi thường', kpqdE((b.baseDecNo || '-') + (b.baseDecDate ? ' ngày ' + b.baseDecDate : '')))
         + fld('File quyết định', b.file ? '<i class="fa-solid fa-file-pdf" style="color:#dc2626;"></i> ' + kpqdE(b.file) + ' <button type="button" class="btn btn-secondary btn-sm" onclick="showToast(\'Giả lập mở tệp: ' + kpqdE(b.file).replace(/'/g, '') + '\', \'info\')"><i class="fa-solid fa-eye"></i> Xem file</button>' : '')
         + fld(gq ? 'Lý do hủy Quyết định' : 'Nội dung sửa chữa, bổ sung', kpqdE(b.content).replace(/\n/g, '<br>'), true)
+        + (b.reason ? fld('Lý do', kpqdE(b.reason) + (b.swapFrom && b.swapFrom.code ? ' Thay bản ghi <a href="javascript:void(0)" style="color:var(--primary-light); text-decoration:underline; font-weight:600;" onclick="kpdtOpen(\'' + kpqdE(b.swapFrom.id) + '\')">' + kpqdE(b.swapFrom.code) + '</a>.' : ''), true) : '')
         + (b.kind === 'sc' && b.totalBefore != null ? fld('Tổng số tiền bồi thường theo Quyết định trước / sau sửa chữa, bổ sung (VNĐ)', kpqdFmt(b.totalBefore) + ' → ' + kpqdFmt(b.totalAfter)) : '')
         + (b.amountAfter != null ? fld(b.recoverNeed != null ? 'Số tiền giữ lại trước / sau (VNĐ)' : (adv ? 'Số tiền của bản ghi trước / sau (VNĐ)' : 'Số tiền chi trả trước / sau (VNĐ)'), kpqdFmt(b.amountBefore) + ' → ' + kpqdFmt(b.amountAfter)) : '')
         + (b.recoverNeed != null ? fld('Số tiền đã chi / Số tiền phải thu hồi (VNĐ)', kpqdFmt(b.amountBefore) + ' / ' + kpqdFmt(b.recoverNeed)) : '')
@@ -466,10 +556,11 @@ function kpqdBornHtml(item, b, fld) {
     if (!o || o === b || (o.evId && o.evId === b.evId)) return '';
     var gq = o.kind === 'gql';
     var ref = (gq ? 'Quyết định giải quyết bồi thường (giải quyết lại)' : 'QĐ sửa chữa, bổ sung') + (o.decisionNo ? ' số ' + o.decisionNo : '') + (o.decisionDate ? ' ngày ' + o.decisionDate : '');
-    return '<div class="kpdt-full" style="grid-column:1 / -1; border-top:1px dashed #cbd5e1; margin-top:6px; padding-top:10px; font-weight:700; color:var(--primary);">Căn cứ tạo bản ghi chi trả thêm</div>'
+    return '<div class="kpdt-full" style="grid-column:1 / -1; border-top:1px dashed #cbd5e1; margin-top:6px; padding-top:10px; font-weight:700; color:var(--primary);">' + (o.dnn ? 'Căn cứ tạo bản ghi' : 'Căn cứ tạo bản ghi chi trả thêm') + '</div>'
         + fld('Quyết định làm căn cứ', kpqdE(ref))
+        + (o.reason ? fld('Lý do', kpqdE(o.reason), true) : '')
         + (o.totalBefore != null ? fld('Tổng số tiền bồi thường theo Quyết định trước / sau (VNĐ)', kpqdFmt(o.totalBefore) + ' → ' + kpqdFmt(o.totalAfter)) : (o.totalAfter != null ? fld('Tổng số tiền bồi thường theo Quyết định (VNĐ)', kpqdFmt(o.totalAfter)) : ''))
-        + fld('Số tiền chi trả thêm (VNĐ)', kpqdFmt(o.amountAfter))
+        + fld(o.dnn ? 'Số tiền chi trả (VNĐ)' : 'Số tiền chi trả thêm (VNĐ)', kpqdFmt(o.amountAfter))
         + (Array.isArray(o.priorRecs) && o.priorRecs.length ? kpqdPriorHtml(o) : '')
         + fld('Thời điểm tạo', kpqdE(o.changedAt));
 }
