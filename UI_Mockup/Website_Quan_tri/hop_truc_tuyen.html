@@ -718,19 +718,24 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
         .combo-list .goi-y-cb span { display: block; font-size: 12px; color: var(--text-muted); }
         .combo-list .goi-y-cb.on, .combo-list .goi-y-cb:hover { background: var(--primary-light); }
 
-        /* Khung chọn thành phần tham dự: Đơn vị | Cán bộ | Khách mời bên ngoài */
-        .chon-tp { display: grid; grid-template-columns: 250px minmax(0, 1fr) 260px; gap: 12px; }
-        .chon-cot { display: flex; flex-direction: column; height: 340px; min-width: 0; border: 1px solid var(--border-color); border-radius: var(--border-radius-lg); background: #fff; overflow: hidden; }
+        /* Popup Chọn cán bộ tham dự (BA 03/12/2026): Đơn vị | Cán bộ */
+        .chon-tp { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 12px; }
+        .chon-cot { display: flex; flex-direction: column; height: min(440px, 62vh); min-width: 0; border: 1px solid var(--border-color); border-radius: var(--border-radius-lg); background: #fff; overflow: hidden; }
         .chon-cot-dau { padding: 10px 12px; border-bottom: 1px solid var(--border-color); background: var(--bg-subtle); }
         .chon-cot-ten { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: var(--text-label); margin-bottom: 8px; min-width: 0; }
         .chon-cot-ten > i { color: var(--secondary-color); }
         .chon-cot-ten .dv-dang-chon { font-weight: 600; color: var(--primary-color); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .chon-cot-dau .form-control { height: 34px; }
         .chon-cot-than { flex: 1; min-height: 0; overflow: auto; }
-        .chon-cot-chan { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; padding: 10px 12px; border-top: 1px solid var(--border-color); background: var(--bg-subtle); }
-        .chon-cot.khach .chon-cot-than { padding: 12px; }
-        .chon-cot.khach .form-group { margin-bottom: 12px; }
-        .chon-cot.khach .btn { width: 100%; }
+        /* Popup Thêm khách mời bên ngoài: bảng nhập nhiều dòng */
+        /* Độ rộng cột cố định: cột không co giãn khi gõ hoặc khi hiện lỗi */
+        .bang-khach { table-layout: fixed; }
+        .bang-khach th, .bang-khach td { padding: 8px 10px; vertical-align: top; }
+        .bang-khach td.stt { padding-top: 16px; }
+        .bang-khach .form-control { height: 36px; }
+        .bang-khach .error-message { white-space: normal; }
+        .bang-khach .cot-thao-tac { padding-top: 10px; }
+        .them-dong { margin-top: 10px; }
         /* Cây đơn vị */
         .cay-dv, .cay-dv ul { list-style: none; }
         .cay-dv { padding: 6px; }
@@ -749,12 +754,8 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
         .bang-gon tbody tr.da-them { cursor: default; }
         .bang-gon input[type=checkbox], .bang-gon input[type=radio] { width: 16px; height: 16px; accent-color: var(--primary-color); cursor: pointer; vertical-align: middle; }
 
-        /* Bảng «Người tham dự»: tiêu đề có số đếm, khung cuộn tối đa 320px */
-        .ds-tham-du { margin-top: 16px; }
-        .ds-dau { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
-        .ds-dau .ds-ten { font-size: 14px; font-weight: 700; color: var(--primary-color); }
-        .ds-dau .ds-dem { font-size: 12.5px; color: var(--text-muted); }
-        .ds-dau .btn { margin-left: auto; }
+        /* Bảng «Người tham dự» (BA 03/12/2026): số người ở tiêu đề khối, dải nút căn phải trên bảng, khung cuộn tối đa 320px */
+        .ds-dau { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
         .khung-cuon { max-height: 320px; overflow: auto; }
 
         /* Chân popup: ô tích gửi thông báo nằm bên trái, nút bên phải */
@@ -792,13 +793,9 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
         #formHuy textarea.form-control { display: block; }
         #formHuy > .alert { margin: 0; }
 
-        /* Khung nhìn hẹp (iframe khoảng 1100px): khối Khách mời bên ngoài xuống hàng dưới, ô xếp ngang */
+        /* Khung nhìn hẹp (iframe khoảng 1100px): cây đơn vị của popup Chọn cán bộ tham dự hẹp lại */
         @media (max-width: 1180px) {
             .chon-tp { grid-template-columns: 230px minmax(0, 1fr); }
-            .chon-cot.khach { grid-column: 1 / -1; height: auto; }
-            .chon-cot.khach .chon-cot-than { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 12px; align-items: start; }
-            .chon-cot.khach .form-group { margin-bottom: 0; }
-            .chon-cot.khach .btn { width: auto; margin-top: 25px; }
         }
     </style>
 </head>
@@ -934,59 +931,16 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
                 </div>
             </div>
 
+            <!-- BA 03/12/2026: khối chỉ còn bảng Người tham dự; chọn cán bộ và thêm khách mời mở popup riêng; số người ở tiêu đề khối (ẩn khi bằng 0) -->
             <div class="khoi-hop">
-                <div class="section-title">Thành phần tham dự</div>
-                <div class="chon-tp">
-                    <!-- Cột 1: cây đơn vị -->
-                    <div class="chon-cot">
-                        <div class="chon-cot-dau">
-                            <div class="chon-cot-ten"><i class="fa-solid fa-sitemap"></i> Đơn vị</div>
-                            <div class="input-icon left"><input id="timDv" class="form-control" placeholder="Nhập tên đơn vị..." autocomplete="off"><i class="fa-solid fa-magnifying-glass"></i></div>
-                        </div>
-                        <div class="chon-cot-than" id="cayDv"></div>
-                    </div>
-                    <!-- Cột 2: cán bộ của đơn vị đang chọn hoặc kết quả tìm trong toàn hệ thống -->
-                    <div class="chon-cot">
-                        <div class="chon-cot-dau">
-                            <div class="chon-cot-ten"><i class="fa-solid fa-users"></i> <span id="tieuDeDsCb" class="dv-dang-chon"></span></div>
-                            <div class="input-icon left"><input id="timCb" class="form-control" placeholder="Nhập họ và tên để tìm cán bộ trong toàn hệ thống..." autocomplete="off"><i class="fa-solid fa-magnifying-glass"></i></div>
-                        </div>
-                        <div class="chon-cot-than">
-                            <table class="custom-table bang-gon" id="bangChonCb">
-                                <thead><tr><th class="text-center"><input type="checkbox" id="chonTatCaCb" aria-label="Chọn tất cả cán bộ trong danh sách"></th><th>Họ và tên</th><th>Chức vụ</th><th>Email</th></tr></thead>
-                                <tbody></tbody>
-                            </table>
-                        </div>
-                        <div class="chon-cot-chan">
-                            <button type="button" class="btn btn-secondary btn-sm" id="nutThemCaDv"><i class="fa-solid fa-users-rectangle"></i> Thêm cả đơn vị</button>
-                            <button type="button" class="btn btn-primary btn-sm" id="nutThemDaChon"><i class="fa-solid fa-user-plus"></i> Thêm người đã chọn</button>
-                        </div>
-                    </div>
-                    <!-- Cột 3: khách mời bên ngoài (khối không bắt buộc, chỉ báo lỗi khi bấm Thêm khách mời) -->
-                    <div class="chon-cot khach">
-                        <div class="chon-cot-dau" style="padding-bottom:2px"><div class="chon-cot-ten"><i class="fa-solid fa-user-tie"></i> Khách mời bên ngoài</div></div>
-                        <div class="chon-cot-than">
-                            <div class="form-group">
-                                <label class="form-label" for="fKhTen">Họ và tên<span class="required-mark">*</span></label>
-                                <input id="fKhTen" class="form-control" placeholder="Nhập họ và tên khách mời..." data-kieu="String(255)">
-                                <div class="error-message"></div>
-                            </div>
-                            <div class="form-group">
-                                <label class="form-label" for="fKhEmail">Email<span class="required-mark">*</span></label>
-                                <input id="fKhEmail" class="form-control" placeholder="Nhập email khách mời..." data-kieu="String(255)">
-                                <div class="error-message"></div>
-                            </div>
-                            <button type="button" class="btn btn-outline-primary" id="nutThemKhach"><i class="fa-solid fa-plus"></i> Thêm khách mời</button>
-                        </div>
-                    </div>
-                </div>
+                <div class="section-title"><span>Thành phần tham dự<span id="soNguoiTd"></span></span></div>
 
                 <!-- Danh sách người tham dự đã chọn: Chủ trì luôn ở dòng đầu -->
                 <div class="ds-tham-du">
                     <div class="ds-dau">
-                        <span class="ds-ten" id="dsTen">Người tham dự (1)</span>
-                        <span class="ds-dem" id="dsDem">Chủ trì: 1 · Thành phần tham dự: 0</span>
                         <button type="button" class="btn btn-secondary btn-sm" id="nutGoDaChon" disabled><i class="fa-solid fa-trash"></i> Gỡ người đã chọn</button>
+                        <button type="button" class="btn btn-secondary btn-sm" id="nutMoKhach"><i class="fa-solid fa-user-tie"></i> Thêm khách mời</button>
+                        <button type="button" class="btn btn-primary btn-sm" id="nutMoChonCb"><i class="fa-solid fa-user-plus"></i> Thêm cán bộ</button>
                     </div>
                     <div class="table-container khung-cuon">
                         <table class="custom-table bang-gon" id="bangThamDu">
@@ -1040,6 +994,70 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
         </div>
         <div class="modal-footer">
             <button type="button" class="btn btn-secondary" data-dong><i class="fa-solid fa-xmark"></i> Đóng</button>
+        </div>
+    </div>
+</div>
+
+<!-- ===================== Popup Chọn cán bộ tham dự (BA 03/12/2026) ===================== -->
+<div class="modal-overlay" id="popupChonCb" role="dialog" aria-modal="true" aria-labelledby="popupChonCbTieuDe">
+    <div class="modal-content xl">
+        <div class="modal-header">
+            <div><h3 id="popupChonCbTieuDe">Chọn cán bộ tham dự</h3></div>
+            <button type="button" class="close-modal" data-dong aria-label="Đóng"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="modal-body">
+            <div class="chon-tp">
+                <!-- Cột 1: cây đơn vị -->
+                <div class="chon-cot">
+                    <div class="chon-cot-dau">
+                        <div class="chon-cot-ten"><i class="fa-solid fa-sitemap"></i> Đơn vị</div>
+                        <div class="input-icon left"><input id="timDv" class="form-control" placeholder="Nhập tên đơn vị..." autocomplete="off"><i class="fa-solid fa-magnifying-glass"></i></div>
+                    </div>
+                    <div class="chon-cot-than" id="cayDv"></div>
+                </div>
+                <!-- Cột 2: cán bộ của đơn vị đang chọn hoặc kết quả tìm trong toàn hệ thống -->
+                <div class="chon-cot">
+                    <div class="chon-cot-dau">
+                        <div class="chon-cot-ten"><i class="fa-solid fa-users"></i> <span id="tieuDeDsCb" class="dv-dang-chon"></span></div>
+                        <div class="input-icon left"><input id="timCb" class="form-control" placeholder="Nhập họ và tên để tìm cán bộ trong toàn hệ thống..." autocomplete="off"><i class="fa-solid fa-magnifying-glass"></i></div>
+                    </div>
+                    <div class="chon-cot-than">
+                        <table class="custom-table bang-gon" id="bangChonCb">
+                            <thead><tr><th class="text-center"><input type="checkbox" id="chonTatCaCb" aria-label="Chọn tất cả cán bộ trong danh sách"></th><th>Họ và tên</th><th>Chức vụ</th><th>Email</th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-dong><i class="fa-solid fa-xmark"></i> Đóng</button>
+            <button type="button" class="btn btn-secondary" id="nutThemCaDv"><i class="fa-solid fa-users-rectangle"></i> Thêm cả đơn vị</button>
+            <button type="button" class="btn btn-primary" id="nutThemDaChon"><i class="fa-solid fa-user-plus"></i> Thêm người đã chọn</button>
+        </div>
+    </div>
+</div>
+
+<!-- ===================== Popup Thêm khách mời bên ngoài (BA 03/12/2026): nhập nhiều khách mời một lần ===================== -->
+<div class="modal-overlay" id="popupKhach" role="dialog" aria-modal="true" aria-labelledby="popupKhachTieuDe">
+    <div class="modal-content xl">
+        <div class="modal-header">
+            <div><h3 id="popupKhachTieuDe">Thêm khách mời bên ngoài</h3></div>
+            <button type="button" class="close-modal" data-dong aria-label="Đóng"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="modal-body">
+            <div class="table-container">
+                <table class="custom-table bang-khach" id="bangKhach">
+                    <colgroup><col style="width:64px"><col style="width:24%"><col style="width:18%"><col style="width:27%"><col style="width:31%"><col style="width:92px"></colgroup>
+                    <thead><tr><th class="text-center">STT</th><th>Họ và tên<span class="required-mark">*</span></th><th>Chức vụ</th><th>Đơn vị</th><th>Email<span class="required-mark">*</span></th><th>Thao tác</th></tr></thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm them-dong" id="nutThemDongKh"><i class="fa-solid fa-plus"></i> Thêm dòng</button>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-dong><i class="fa-solid fa-xmark"></i> Hủy bỏ</button>
+            <button type="button" class="btn btn-primary" id="nutThemKhach"><i class="fa-solid fa-user-plus"></i> Thêm vào danh sách</button>
         </div>
     </div>
 </div>
@@ -1651,9 +1669,10 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
     const conDv = id => DV.filter(d => d.cha === id).map(d => d.id);
     const thuocCay = (dv, goc) => { for (let x = dv; x; x = DV_MAP[x] && DV_MAP[x].cha) if (x === goc) return true; return false; };
     const KHACH = {
-        phuoc: { loai: 'kh', ten: 'Nguyễn Hữu Phước', email: 'phuocnh@luatminhan.example.vn' },
-        tam: { loai: 'kh', ten: 'Lê Thị Thanh Tâm', email: 'tamltt@doitackythuat.example.vn' },
-        bao: { loai: 'kh', ten: 'Trần Quốc Bảo', email: 'baotq@vks-haiphong.example.vn' }
+        // Khách mời: Họ và tên, Email bắt buộc; Chức vụ, Đơn vị không bắt buộc (BA 03/12/2026)
+        phuoc: { loai: 'kh', ten: 'Nguyễn Hữu Phước', cv: 'Luật sư', dv: 'Công ty Luật TNHH Minh An', email: 'phuocnh@luatminhan.example.vn' },
+        tam: { loai: 'kh', ten: 'Lê Thị Thanh Tâm', cv: '', dv: '', email: 'tamltt@doitackythuat.example.vn' },
+        bao: { loai: 'kh', ten: 'Trần Quốc Bảo', cv: 'Kiểm sát viên', dv: 'Viện kiểm sát nhân dân thành phố Hải Phòng', email: 'baotq@vks-haiphong.example.vn' }
     };
 
     // ---------------------------------------------------------------- Thời gian
@@ -1749,7 +1768,7 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
     // Danh sách người tham dự: Chủ trì luôn ở dòng đầu, sau đó là Thành phần tham dự theo thứ tự đã thêm
     function nguoiThamDu(chuTri, tp) {
         const mot = (x, vaiTro) => {
-            if (x.loai === 'kh') return { key: khoaNguoi(x), loai: 'kh', ten: x.ten, email: x.email, dv: '', cv: '', vaiTro };
+            if (x.loai === 'kh') return { key: khoaNguoi(x), loai: 'kh', ten: x.ten, email: x.email, dv: x.dv || '', cv: x.cv || '', vaiTro };
             const c = CB_MAP[x.id]; return { key: khoaNguoi(x), loai: 'cb', id: c.id, ten: c.ten, email: c.email, dv: tenDv(c.dv), cv: c.cv, vaiTro };
         };
         return (chuTri ? [mot({ loai: 'cb', id: chuTri }, 'chu-tri')] : []).concat(tp.filter(x => !(x.loai === 'cb' && x.id === chuTri)).map(x => mot(x, 'tp')));
@@ -2057,39 +2076,87 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
     });
     $('#chonTatCaCb').addEventListener('change', e => { dsCbDangXem().filter(c => !daCo(c.id)).forEach(c => { if (e.target.checked) F.chon.add(c.id); else F.chon.delete(c.id); }); veDsCb(); });
     $('#timCb').addEventListener('input', e => { F.timCb = e.target.value; F.chon.clear(); veCay(); veDsCb(); });
+    // Thêm xong: đóng popup Chọn cán bộ tham dự, quay về bảng Người tham dự (BA 03/12/2026)
     function themCb(ids) {
         const moi = ids.filter(id => !daCo(id));
         moi.forEach(id => F.tp.push({ loai: 'cb', id }));
         F.chon.clear(); veDsThamDu(); veDsCb();
-        if (moi.length) UI.toast(`Đã thêm ${moi.length} người vào danh sách người tham dự.`, 'success');
+        if (!moi.length) return;
+        UI.dong('popupChonCb');
+        UI.toast(`Đã thêm ${moi.length} người vào danh sách người tham dự.`, 'success');
     }
     $('#nutThemDaChon').onclick = () => themCb(CB.map(c => c.id).filter(id => F.chon.has(id)));
     $('#nutThemCaDv').onclick = () => themCb(CB.filter(c => thuocCay(c.dv, F.dv)).map(c => c.id));
+    // Mở popup Chọn cán bộ tham dự: giữ đơn vị đang chọn, xóa chữ tìm và các ô đã tích
+    $('#nutMoChonCb').onclick = () => {
+        F.timDv = ''; F.timCb = ''; F.chon.clear();
+        $('#timDv').value = ''; $('#timCb').value = '';
+        veCay(); veDsCb();
+        UI.mo('popupChonCb');
+    };
 
-    // Khách mời bên ngoài: không bắt buộc; chỉ kiểm tra khi bấm «Thêm khách mời»
+    // Popup Thêm khách mời bên ngoài: bảng nhập nhiều dòng; Họ và tên, Email bắt buộc; Chức vụ, Đơn vị không bắt buộc
+    const KH_COT = [['ten', 'Nhập họ và tên...'], ['cv', 'Nhập chức vụ...'], ['dv', 'Nhập đơn vị...'], ['email', 'Nhập email...']];
+    const oKhach = (tr, k) => $(`input[data-k="${k}"]`, tr);
+    function danhSoKhach() {
+        const ds = $$('#bangKhach tbody tr'), mot = ds.length === 1;
+        ds.forEach((tr, i) => {
+            $('.stt', tr).textContent = i + 1;
+            const b = $('button[data-xoa-dong]', tr);
+            b.disabled = mot; b.classList.toggle('disabled', mot);
+            b.title = mot ? 'Xóa dòng - Phải có ít nhất 01 dòng' : 'Xóa dòng';
+        });
+    }
+    function themDongKhach(focus) {
+        const tb = $('#bangKhach tbody');
+        tb.insertAdjacentHTML('beforeend', `<tr><td class="text-center stt"></td>${KH_COT.map(([k, ph]) => `<td><input class="form-control" data-k="${k}" placeholder="${ph}" maxlength="255" autocomplete="off"><div class="error-message"></div></td>`).join('')}
+            <td class="cot-thao-tac"><div class="action-flex">${UI.nutThaoTac('xoa', { title: 'Xóa dòng', data: { 'xoa-dong': '1' } })}</div></td></tr>`);
+        const tr = tb.lastElementChild;
+        $$('input', tr).forEach(o => o.addEventListener('input', () => UI.xoaLoi(o)));
+        // Enter tại ô Email của dòng cuối: thêm 01 dòng mới
+        oKhach(tr, 'email').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); if (tr === tb.lastElementChild) themDongKhach(true); } });
+        // admin-ui-standardizer.js chặn lan sự kiện bấm trong cột Thao tác: gắn sự kiện trực tiếp lên nút
+        $('button[data-xoa-dong]', tr).onclick = e => { e.stopPropagation(); if ($$('#bangKhach tbody tr').length > 1) { tr.remove(); danhSoKhach(); } };
+        danhSoKhach();
+        if (focus) oKhach(tr, 'ten').focus();
+    }
+    $('#nutThemDongKh').onclick = () => themDongKhach(true);
+    $('#nutMoKhach').onclick = () => {
+        $('#bangKhach tbody').innerHTML = '';
+        themDongKhach(false);
+        UI.mo('popupKhach');
+    };
     function themKhach() {
-        const tEl = $('#fKhTen'), eEl = $('#fKhEmail'), ten = tEl.value.trim(), em = eEl.value.trim();
-        [tEl, eEl].forEach(UI.xoaLoi);
-        let loi = null;
-        if (!ten) { UI.baoLoi(tEl, MSG.VAL001); loi = loi || tEl; }
-        if (!em) { UI.baoLoi(eEl, MSG.VAL001); loi = loi || eEl; }
-        else if (!RE_EMAIL.test(em)) { UI.baoLoi(eEl, MSG.VAL002); loi = loi || eEl; }
-        else if (nguoiThamDu(F.chuTri, F.tp).some(n => n.email.toLowerCase() === em.toLowerCase())) { UI.baoLoi(eEl, 'Email đã có trong danh sách người tham dự.'); loi = loi || eEl; }
-        if (loi) { loi.focus(); return; }
-        F.tp.push({ loai: 'kh', ten, email: em });
-        tEl.value = ''; eEl.value = ''; veDsThamDu();
-        UI.toast(`Đã thêm khách mời ${ten} vào danh sách người tham dự.`, 'success');
-        tEl.focus();
+        const ds = $$('#bangKhach tbody tr');
+        $$('#bangKhach input').forEach(UI.xoaLoi);
+        const coNhap = ds.filter(tr => $$('input', tr).some(o => o.value.trim()));   // dòng trống cả 04 ô: bỏ qua
+        let dau = null;
+        const loi = (o, m) => { UI.baoLoi(o, m); dau = dau || o; };
+        if (!coNhap.length) { loi(oKhach(ds[0], 'ten'), MSG.VAL001); loi(oKhach(ds[0], 'email'), MSG.VAL001); dau.focus(); return; }
+        const daCoEmail = new Set(nguoiThamDu(F.chuTri, F.tp).map(n => n.email.toLowerCase())), daNhap = new Set(), moi = [];
+        coNhap.forEach(tr => {
+            const v = k => oKhach(tr, k).value.trim(), em = v('email'), emT = em.toLowerCase();
+            if (!v('ten')) loi(oKhach(tr, 'ten'), MSG.VAL001);
+            if (!em) loi(oKhach(tr, 'email'), MSG.VAL001);
+            else if (!RE_EMAIL.test(em)) loi(oKhach(tr, 'email'), MSG.VAL002);
+            else if (daCoEmail.has(emT)) loi(oKhach(tr, 'email'), 'Email đã có trong danh sách người tham dự.');
+            else if (daNhap.has(emT)) loi(oKhach(tr, 'email'), 'Email trùng với dòng khác.');
+            if (em) daNhap.add(emT);
+            moi.push({ loai: 'kh', ten: v('ten'), cv: v('cv'), dv: v('dv'), email: em });
+        });
+        if (dau) { dau.focus(); return; }
+        moi.forEach(x => F.tp.push(x));
+        veDsThamDu(); veDsCb();
+        UI.dong('popupKhach');
+        UI.toast(`Đã thêm ${moi.length} khách mời vào danh sách người tham dự.`, 'success');
     }
     $('#nutThemKhach').onclick = themKhach;
-    ['#fKhTen', '#fKhEmail'].forEach(s => $(s).addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); themKhach(); } }));
 
     // Bảng Người tham dự: Chủ trì dòng đầu (không gỡ được), Thành phần tham dự gỡ từng người hoặc gỡ người đã chọn
     function veDsThamDu() {
         const ds = nguoiThamDu(F.chuTri, F.tp), soTp = ds.filter(n => n.vaiTro === 'tp').length;
         [...F.chonGo].forEach(k => { if (!ds.some(n => n.key === k && n.vaiTro === 'tp')) F.chonGo.delete(k); });
-        $('#dsTen').textContent = `Người tham dự (${ds.length})`;
-        $('#dsDem').textContent = `Chủ trì: ${F.chuTri ? 1 : 0} · Thành phần tham dự: ${soTp}`;
+        $('#soNguoiTd').textContent = ds.length ? ` (${ds.length})` : '';   // số người tham dự ở tiêu đề khối, ẩn khi bằng 0
         const lyDoGo = 'Chủ trì luôn có trong danh sách; đổi Chủ trì tại ô Chủ trì';
         let html = ds.map((n, i) => {
             const chuTri = n.vaiTro === 'chu-tri';
@@ -2098,7 +2165,7 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
                 <td style="min-width:140px">${oDonVi(n)}</td><td>${emailNgat(n.email)}</td>
                 <td class="cot-thao-tac"><div class="action-flex">${UI.nutThaoTac('xoa', { title: 'Gỡ khỏi danh sách', tat: chuTri, lyDo: chuTri ? lyDoGo : '', data: { go: n.key } })}</div></td></tr>`;
         }).join('');
-        if (!soTp) html += `<tr class="empty-row"><td colspan="8" style="padding:18px 16px"><i class="fa-solid fa-user-plus" style="font-size:20px"></i>Chưa có thành phần tham dự. Chọn cán bộ ở khung trên hoặc thêm khách mời bên ngoài.</td></tr>`;
+        if (!soTp) html += `<tr class="empty-row"><td colspan="8" style="padding:18px 16px"><i class="fa-solid fa-user-plus" style="font-size:20px"></i>Chưa có thành phần tham dự. Bấm «Thêm cán bộ» hoặc «Thêm khách mời» để thêm.</td></tr>`;
         if (!ds.length) html = `<tr class="empty-row"><td colspan="8"><i class="fa-regular fa-folder-open"></i>Chưa chọn Chủ trì và thành phần tham dự.</td></tr>`;
         $('#bangThamDu tbody').innerHTML = html;
         // admin-ui-standardizer.js chặn lan sự kiện bấm trong cột Thao tác: gắn sự kiện trực tiếp lên từng nút
@@ -2133,7 +2200,7 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
             datNgay($('#fNgay'), fNgay(g)); datGio(fGio(g)); $('#fPhut').value = 60;
         }
         $('#fNguoiTao').value = CB_MAP[F.nguoiTao].ten;
-        $('#fKhTen').value = ''; $('#fKhEmail').value = ''; $('#timDv').value = ''; $('#timCb').value = '';
+        $('#timDv').value = ''; $('#timCb').value = '';
         datChuTri(h ? h.chuTri : ND);
         F.dv = (CB_MAP[F.chuTri] || nd).dv;
         for (let x = F.dv; x; x = DV_MAP[x].cha) F.mo.add(x);
