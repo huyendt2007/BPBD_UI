@@ -689,6 +689,7 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
 
         /* Dòng bấm được: tên cuộc họp đổi xanh, gạch chân khi rê chuột (bảng kiểm thiết kế /tao-ui) */
         .ten-hop { display: block; max-width: 520px; }
+        .tg-dong { display: block; min-width: 124px; }   /* BA 03/12/2026: cột Thời gian rộng thêm (min-width đặt ở nội dung vì ô bảng bỏ qua min-width) */
         .custom-table tbody tr.admin-row-clickable:hover .ten-hop { color: var(--secondary-color); text-decoration: underline; }
         .thanh-phan b { color: var(--text-strong); }
 
@@ -1742,7 +1743,8 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
     const laNguoiDuocMoi = (h, id) => h.tp.some(x => x.loai === 'cb' && x.id === id);
     // Phạm vi danh sách (BA 02/12/2026, chờ chốt): cuộc họp người dùng đang đăng nhập là Người tạo, Chủ trì hoặc Người tham dự
     const laCuaToi = h => h.chuTri === ND || h.nguoiTao === ND || laNguoiDuocMoi(h, ND);
-    const laChuHop = h => h.chuTri === ND || h.nguoiTao === ND;     // Người tạo hoặc Chủ trì: Sửa, Hủy cuộc họp, Bắt đầu cuộc họp
+    const laChuHop = h => h.chuTri === ND || h.nguoiTao === ND;     // Người tạo hoặc Chủ trì: Sửa, Hủy cuộc họp
+    const laChuTri = h => h.chuTri === ND;                          // BA 03/12/2026: chỉ Chủ trì thấy «Bắt đầu cuộc họp»
     const lyDoKhongSua = (h, viec) => { const t = trangThai(h); if (t !== 'sap') return `Chỉ ${viec} được cuộc họp Sắp diễn ra`; if (!laChuHop(h)) return `Chỉ Người tạo hoặc Chủ trì được ${viec} cuộc họp`; return ''; };
     // Danh sách người tham dự: Chủ trì luôn ở dòng đầu, sau đó là Thành phần tham dự theo thứ tự đã thêm
     function nguoiThamDu(chuTri, tp) {
@@ -1772,7 +1774,8 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
         cot: [
             { hien: (h, stt) => stt },
             { hien: h => `<span class="cell-strong ten-hop">${esc(h.tieuDe)}</span>` },
-            { hien: h => `<span class="nowrap">${fNgay(h.batDau)} ${khoangGio(h)}</span><span class="cell-sub">${h.phut} phút</span>` },
+            // BA 03/12/2026: cột Thời gian 3 dòng — ngày (đậm), khoảng giờ, thời lượng (chữ nhỏ màu xám)
+            { hien: h => `<span class="cell-strong nowrap tg-dong">${fNgay(h.batDau)}</span><span class="nowrap tg-dong">${khoangGio(h)}</span><span class="cell-sub">${h.phut} phút</span>` },
             { hien: h => { const c = CB_MAP[h.chuTri]; return `<span class="nowrap">${esc(c.ten)}</span><span class="cell-sub">${esc(c.cv)}</span>`; } },
             { hien: h => {
                 const t = trangThai(h), n = h.tp.length + 1, da = Object.keys(h.thamGia).length;
@@ -1782,9 +1785,11 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
         ],
         thaoTac: h => {
             const t = trangThai(h), coTG = t === 'sap' || t === 'dang';
-            // «Tham gia» là thao tác mới (chưa có trong bộ icon chuẩn): đề xuất mã tham-gia-hop, icon fa-video, lớp submit; vẽ tay, giữ data-admin-icon-normalized
-            const goiY = coTG ? (t === 'dang' ? 'Tham gia - Cuộc họp đang diễn ra' : 'Tham gia') : 'Tham gia - ' + (t === 'huy' ? 'Cuộc họp đã hủy' : 'Cuộc họp đã kết thúc');
-            const nutTG = `<button type="button" data-admin-icon-normalized="1" class="icon-btn submit${t === 'dang' ? ' noi-bat' : ''}${coTG ? '' : ' disabled'}" title="${esc(goiY)}" aria-label="Tham gia" data-act="tham-gia" data-id="${h.id}"${coTG ? '' : ' disabled'}><i class="fa-solid fa-video"></i></button>`;
+            // «Tham gia», «Bắt đầu cuộc họp» là thao tác mới (chưa có trong bộ icon chuẩn): icon fa-video, fa-play, lớp submit; vẽ tay, giữ data-admin-icon-normalized
+            // BA 03/12/2026: mỗi người chỉ thấy 01 nút vào phòng họp — Chủ trì thấy «Bắt đầu cuộc họp»; người khác, kể cả Người tạo, thấy «Tham gia»
+            const bd = laChuTri(h), ten = bd ? 'Bắt đầu cuộc họp' : 'Tham gia';
+            const goiY = coTG ? (t === 'dang' ? ten + ' - Cuộc họp đang diễn ra' : ten) : ten + ' - ' + (t === 'huy' ? 'Cuộc họp đã hủy' : 'Cuộc họp đã kết thúc');
+            const nutTG = `<button type="button" data-admin-icon-normalized="1" class="icon-btn submit${t === 'dang' ? ' noi-bat' : ''}${coTG ? '' : ' disabled'}" title="${esc(goiY)}" aria-label="${ten}" data-act="${bd ? 'bat-dau' : 'tham-gia'}" data-id="${h.id}"${coTG ? '' : ' disabled'}><i class="fa-solid ${bd ? 'fa-play' : 'fa-video'}"></i></button>`;
             const lySua = lyDoKhongSua(h, 'sửa'), lyHuy = lyDoKhongSua(h, 'hủy');
             return nutTG + UI.nutThaoTac('cap-nhat', { title: 'Sửa', tat: !!lySua, lyDo: lySua, data: { act: 'sua', id: h.id } })
                 + UI.nutThaoTac('tu-choi', { title: 'Hủy cuộc họp', tat: !!lyHuy, lyDo: lyHuy, data: { act: 'huy', id: h.id } });
@@ -1794,7 +1799,7 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
             $$('#bangHop tbody tr.admin-row-clickable').forEach(tr => { tr.title = 'Bấm để xem chi tiết cuộc họp'; });
             // admin-ui-standardizer.js chặn lan sự kiện bấm trong cột Thao tác: gắn sự kiện trực tiếp lên từng nút
             $$('#bangHop [data-act]').forEach(b => { b.onclick = e => { e.stopPropagation(); const h = timHop(b.dataset.id); if (!h) return;
-                if (b.dataset.act === 'tham-gia') thamGia(h, false); else if (b.dataset.act === 'sua') moSua(h); else if (b.dataset.act === 'huy') moHuy(h); }; });
+                if (b.dataset.act === 'tham-gia') thamGia(h, false); else if (b.dataset.act === 'bat-dau') thamGia(h, true); else if (b.dataset.act === 'sua') moSua(h); else if (b.dataset.act === 'huy') moHuy(h); }; });
         }
     };
     let LUOI = null;   // hai tab không hiển thị số đếm (BA 02/12/2026)
@@ -1859,9 +1864,10 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
     function moChiTiet(id) { CT = id; CT_LOC = 'tat-ca'; veChiTiet(); UI.mo('popupChiTiet'); $('#ctThan').scrollTop = 0; }
     function veChiTiet() {
         const h = timHop(CT); if (!h) return;
-        const t = trangThai(h), coTG = t === 'sap' || t === 'dang', chu = laChuHop(h);
+        const t = trangThai(h), coTG = t === 'sap' || t === 'dang', chu = laChuTri(h);
         const ds = nguoiThamDu(h.chuTri, h.tp), daVao = ds.filter(n => h.thamGia[n.key]), ct = CB_MAP[h.chuTri], tao = CB_MAP[h.nguoiTao];
-        const nutHero = coTG ? `<div class="hero-nut">${chu ? `<button type="button" class="btn btn-outline-primary" id="ctBatDau" title="Mở phòng họp với vai trò Chủ trì (chỉ Người tạo hoặc Chủ trì)"><i class="fa-solid fa-play"></i> Bắt đầu cuộc họp</button>` : ''}<button type="button" class="btn btn-success" id="ctThamGia"><i class="fa-solid fa-video"></i> Tham gia</button></div>` : '';
+        // BA 03/12/2026: chỉ 01 nút vào phòng họp — Chủ trì: «Bắt đầu cuộc họp»; người khác, kể cả Người tạo: «Tham gia»
+        const nutHero = coTG ? `<div class="hero-nut">${chu ? `<button type="button" class="btn btn-success" id="ctBatDau" title="Mở phòng họp với vai trò Chủ trì"><i class="fa-solid fa-play"></i> Bắt đầu cuộc họp</button>` : `<button type="button" class="btn btn-success" id="ctThamGia"><i class="fa-solid fa-video"></i> Tham gia</button>`}</div>` : '';
         const khoiHuy = h.huy ? `<div class="alert alert-danger" role="alert"><div class="alert-body"><i class="fa-solid fa-circle-exclamation"></i><div><span class="alert-title">Cuộc họp đã bị hủy</span>
             <span class="alert-text">Lý do hủy: ${esc(h.huy.lyDo)}</span><span class="alert-text">Người hủy: ${esc(CB_MAP[h.huy.nguoi].ten)} · Thời gian hủy: ${fNgayGio(h.huy.luc)}</span></div></div></div>` : '';
         const loc = n => CT_LOC === 'da' ? !!h.thamGia[n.key] : CT_LOC === 'chua' ? !h.thamGia[n.key] : true;
@@ -1869,8 +1875,8 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
             const g = h.thamGia[n.key];
             const dau = g ? fNgayGio(g.dau) : (t === 'huy' ? '<span class="chu-mo">--</span>' : '<span class="chu-mo">Chưa tham gia</span>');
             return `<tr><td>${i + 1}</td><td><span class="cell-strong nowrap">${esc(n.ten)}</span>${n.cv ? `<span class="cell-sub nowrap">${esc(n.cv)}</span>` : ''}</td><td>${nhanVaiTro(n.vaiTro)}</td><td>${nhanLoai(n.loai)}</td>
-                <td style="min-width:140px">${oDonVi(n)}</td><td>${emailNgat(n.email)}</td><td>${dau}</td><td>${g ? g.lan : (t === 'huy' ? '<span class="chu-mo">--</span>' : 0)}</td></tr>`;
-        }).join('') || `<tr class="empty-row"><td colspan="8"><i class="fa-regular fa-folder-open"></i>Không có người tham dự phù hợp</td></tr>`;
+                <td style="min-width:140px">${oDonVi(n)}</td><td>${emailNgat(n.email)}</td><td>${dau}</td></tr>`;
+        }).join('') || `<tr class="empty-row"><td colspan="7"><i class="fa-regular fa-folder-open"></i>Không có người tham dự phù hợp</td></tr>`;
         const the = (ma, ic, mau, nen, so, nhan, phu) => `<button type="button" data-loc="${ma}" class="${CT_LOC === ma ? 'active' : ''}"><span class="ic" style="color:${mau};background:${nen}"><i class="fa-solid ${ic}"></i></span><span><span class="nhan">${nhan}</span><span class="so">${so}</span>${phu ? `<span class="phu">${phu}</span>` : ''}</span></button>`;
         $('#ctThan').innerHTML = `
             <div class="hop-hero">
@@ -1890,19 +1896,18 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
                 <div><span class="info-label">Ngày tạo</span><span class="info-value">${fNgayGio(h.ngayTao)}</span></div>
                 <div class="col-full"><span class="info-label">Nội dung</span><span class="info-value noi-dung-hop">${h.noiDung ? esc(h.noiDung) : '<span class="chu-mo">--</span>'}</span></div>
             </div>
-            <div class="section-title" style="margin-top:22px">Thành phần tham dự <span class="tieu-de-phu">Chủ trì: 1 · Thành phần tham dự: ${ds.length - 1}</span></div>
+            <div class="section-title" style="margin-top:22px">Thành phần tham dự</div>
             <div class="the-so${t === 'huy' ? ' hidden' : ''}">
                 ${the('tat-ca', 'fa-users', '#1D4ED8', '#EFF6FF', ds.length, 'Người tham dự', '1 chủ trì, ' + (ds.length - 1) + ' thành phần tham dự')}
-                ${the('da', 'fa-user-check', '#047857', '#ECFDF5', daVao.length, 'Đã tham gia', 'Đã bấm Tham gia trên hệ thống')}
-                ${the('chua', 'fa-user-clock', '#B45309', '#FFFBEB', ds.length - daVao.length, 'Chưa tham gia', 'Chưa bấm Tham gia trên hệ thống')}
+                ${the('da', 'fa-user-check', '#047857', '#ECFDF5', daVao.length, 'Đã tham gia', '')}
+                ${the('chua', 'fa-user-clock', '#B45309', '#FFFBEB', ds.length - daVao.length, 'Chưa tham gia', '')}
             </div>
             <div class="table-container">
                 <table class="custom-table bang-gon" id="bangCtThamDu">
-                    <thead><tr><th>STT</th><th>Họ và tên</th><th>Vai trò trong cuộc họp</th><th>Loại</th><th>Đơn vị</th><th>Email</th><th>Lần vào phòng đầu</th><th>Số lần vào phòng họp</th></tr></thead>
+                    <thead><tr><th>STT</th><th>Họ và tên</th><th>Vai trò trong cuộc họp</th><th>Loại</th><th>Đơn vị</th><th>Email</th><th>Thời gian tham gia</th></tr></thead>
                     <tbody>${dong}</tbody>
                 </table>
-            </div>
-            <div class="ghi-chu-bang"><i class="fa-solid fa-circle-info" style="margin-top:2px"></i><span>Thời gian vào phòng họp được ghi nhận khi người tham dự bấm «Tham gia» trên hệ thống.</span></div>`;
+            </div>`;
         $$('#ctThan .the-so [data-loc]').forEach(b => b.onclick = () => { CT_LOC = CT_LOC === b.dataset.loc && b.dataset.loc !== 'tat-ca' ? 'tat-ca' : b.dataset.loc; veChiTiet(); });
         const nTG = $('#ctThamGia'), nBD = $('#ctBatDau'), nSC = $('#ctSaoChep');
         if (nTG) nTG.onclick = () => thamGia(h, false);
