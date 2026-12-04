@@ -1779,6 +1779,7 @@
             </div>
             <div class="card-section"
                 style="padding: 20px; border-radius: var(--border-radius-md); background: white; margin-bottom: 20px;">
+                <!-- Mọi ô lọc nằm trong 01 lưới 4 cột liên tục: ô Loại trình (chỉ hiện khi Trạng thái = Chờ duyệt / Bị trả lại) chen vào thì các ô sau tự dồn, không tách hàng lẻ -->
                 <div class="grid-4-cols" style="margin-bottom: 16px;">
                     <div>
                         <span class="form-label">Mã vụ việc</span>
@@ -1796,8 +1797,6 @@
                         <span class="form-label">Tên cá nhân/Tổ chức yêu cầu</span>
                         <input type="text" class="form-control" id="searchNyc" placeholder="Nhập tên cá nhân/tổ chức yêu cầu...">
                     </div>
-                </div>
-                <div class="grid-4-cols" style="margin-bottom: 16px;">
                     <div>
                         <span class="form-label">Lĩnh vực phát sinh thiệt hại</span>
                         <select class="form-control" id="searchFieldGroup">
@@ -1831,8 +1830,6 @@
                         <span class="form-label">Tiếp nhận: Đến ngày</span>
                         <input type="text" class="form-control" id="searchToDate" placeholder="dd/mm/yyyy">
                     </div>
-                </div>
-                <div class="grid-4-cols" style="margin-bottom: 16px;">
                     <div>
                         <span class="form-label">Nguồn hồ sơ</span>
                         <select class="form-control" id="searchNguonHoSo">
@@ -1867,8 +1864,6 @@
                         <input type="text" class="form-control" id="searchAgency"
                             placeholder="Nhập cơ quan giải quyết...">
                     </div>
-                </div>
-                <div class="grid-4-cols" style="margin-bottom: 16px;">
                     <div>
                         <span class="form-label">Hồ sơ tồn</span>
                         <!-- [hst] Hồ sơ đã giải quyết trên giấy, nhập bằng chức năng Nhập hồ sơ tồn -->

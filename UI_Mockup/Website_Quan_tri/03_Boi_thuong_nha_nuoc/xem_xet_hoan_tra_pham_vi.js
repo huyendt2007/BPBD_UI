@@ -481,6 +481,10 @@
             stt: r => r.d.code, code: r => r.d.code, officer: r => (r.off[0] || {}).name || '', agency: r => (r.off[0] || {}).unit || '',
             maVuViec: r => dossierVuViec(r.d) || '', claimCode: r => r.d.claimCode || '', refundTotal: r => r.m.tong,
             noiThuLy: r => ntlOf(r.d), soBanAn: r => (laToaAn(r.d) && r.d.verdictNo) || '',
+            // [BA 04/12/2026] Cột gộp: Mã hồ sơ GQBT (Thụ lý tại CQGQBT) hoặc Số bản án/Quyết định (Thụ lý tại Tòa án)
+            nguon: r => laToaAn(r.d) ? (r.d.verdictNo || '') : (r.d.claimCode || ''),
+            // Mặc định (SRS MH01): ngày khởi tạo hồ sơ giảm dần; cùng ngày thì theo Mã hồ sơ
+            ngayTao: r => (dayNum(r.d.dateCreated) || 0) * 1e6 + (parseInt(String(r.d.code || '').replace(/\D/g, '').slice(-6), 10) || 0),
             progress: r => r.m.tong ? r.m.paid / r.m.tong : 0, status: r => CHUNG_ORDER.indexOf(r.chung)
         }[currentSortColumn] || (r => r.d.code);
         rows.sort((a, b) => { const x = key(a), y = key(b); const c = typeof x === 'string' ? x.localeCompare(y, 'vi') : (x < y ? -1 : x > y ? 1 : 0); return currentSortDirection === 'asc' ? c : -c; });
@@ -497,33 +501,37 @@
         ph += '<span class="page-item ' + (currentPageRefund === pages ? 'disabled' : '') + '" onclick="setPageRefund(' + (currentPageRefund + 1) + ')" title="Trang sau">&gt;</span><span class="page-item ' + (currentPageRefund === pages ? 'disabled' : '') + '" onclick="setPageRefund(' + pages + ')" title="Trang cuối">&gt;&gt;&verbar;</span>';
         document.getElementById('paginationPagesRefund').innerHTML = ph;
         tbody.innerHTML = '';
-        if (!total) { tbody.innerHTML = '<tr><td colspan="12" style="text-align:center; color:var(--text-muted); font-style:italic; padding: 30px;">Không tìm thấy hồ sơ xem xét trách nhiệm hoàn trả nào phù hợp.</td></tr>'; return; }
+        if (!total) { tbody.innerHTML = '<tr><td colspan="10"style="text-align:center; color:var(--text-muted); font-style:italic; padding: 30px;">Không tìm thấy hồ sơ xem xét trách nhiệm hoàn trả nào phù hợp.</td></tr>'; return; }
         rows.slice(start, end).forEach((r, i) => {
             const d = r.d, m = r.m;
             const tr = document.createElement('tr');
             tr.style.cursor = 'pointer';
             tr.onclick = e => { if (!e.target.closest('.icon-btn') && !e.target.closest('a') && e.target.tagName !== 'BUTTON') { if (d.ton && window.HTT) { HTT.view(d.id); return; } window.location.href = detailUrl(d, 'view', focusStepOf(d, r.sc)); } };
             const pct = m.tong ? Math.min(100, Math.floor(m.paid / m.tong * 100)) : 0;
-            const tip = ('Số tiền theo ý kiến Hội đồng: ' + fmt(m.hd) + ' đ\nTiền hoàn trả (sau giảm, trừ miễn, đình chỉ): ' + fmt(m.tong) + ' đ\nĐã thu: ' + fmt(m.paid) + ' đ\nCòn phải thu: ' + fmt(m.conLai) + ' đ');
-            const tien = m.anyIssued ? '<span title="' + tip + '">' + fmt(m.tong) + '</span>' : '-'; // SRS MH01 dòng 334: chưa ban hành Quyết định hoàn trả hiển thị `-`
+            const tip = ('Số tiền theo ý kiến Hội đồng: ' + fmt(m.hd) + ' đ\nSố tiền phải hoàn trả (sau giảm, trừ miễn, đình chỉ): ' + fmt(m.tong) + ' đ\nĐã thu: ' + fmt(m.paid) + ' đ\nCòn phải thu: ' + fmt(m.conLai) + ' đ');
+            // SRS MH01: chưa ban hành Quyết định hoàn trả hiển thị `-` (màu chữ thường, không tô đỏ)
+            const tien = m.anyIssued ? '<span style="color:var(--danger-color);" title="' + tip + '">' + fmt(m.tong) + '</span>' : '<span style="color:var(--text-muted); font-weight:400;">-</span>';
+            // [BA 04/12/2026] Tiến độ: số tiền và tỷ lệ tách rõ, dòng số cán bộ đã kết thúc trên 01 dòng
+            const ketThuc = '<div style="font-size:11px; color:#64748b; white-space:nowrap;">' + m.ended + '/' + m.n + ' cán bộ đã kết thúc</div>';
             const prog = m.anyIssued && !m.tong
-                ? '<div style="font-size:11px; color:#64748b;">' + m.ended + '/' + m.n + ' cán bộ đã kết thúc</div>'
+                ? ketThuc
                 : m.anyIssued
-                ? '<div style="font-size:11px; display:flex; justify-content:space-between; font-weight:600; margin-bottom:2px;" title="' + tip + '"><span>' + fmt(m.paid) + 'đ</span><span style="color:#16a34a; font-weight:700;">' + pct + '%</span></div><div class="progress-bar-container" style="height:5px; margin-bottom:2px; background-color:#e2e8f0; border-radius:3px;"><div class="progress-bar-fill" style="width:' + pct + '%; height:100%; background-color:#22c55e; border-radius:3px;"></div></div><div style="font-size:11px; color:#64748b;">' + m.ended + '/' + m.n + ' cán bộ đã kết thúc</div>'
-                : '<span style="color:var(--text-muted); font-style:italic; font-size:11px;">Chưa ban hành QĐ</span>';
+                ? '<div style="font-size:11px; display:flex; justify-content:space-between; gap:8px; font-weight:600; margin-bottom:3px; white-space:nowrap;" title="' + tip + '"><span>' + fmt(m.paid) + ' đ</span><span style="color:#16a34a; font-weight:700;">' + pct + '%</span></div><div class="progress-bar-container" style="height:5px; margin-bottom:3px; background-color:#e2e8f0; border-radius:3px;"><div class="progress-bar-fill" style="width:' + pct + '%; height:100%; background-color:#22c55e; border-radius:3px;"></div></div>' + ketThuc
+                : '<span style="color:var(--text-muted); font-style:italic; font-size:11px; white-space:nowrap;">Chưa ban hành QĐ</span>';
+            // [BA 04/12/2026] Mã vụ việc kèm badge Nơi thụ lý bên dưới; cột gộp Mã hồ sơ GQBT hoặc Số bản án/Quyết định
+            const vvCell = '<div style="font-weight:600; white-space:nowrap;" title="' + vvLabel(d) + '">' + (dossierVuViec(d) || '-') + '</div><div style="margin-top:4px;">' + ntlCell(d) + '</div>';
+            const nguonCell = laToaAn(d) ? soBanAnCell(d) : gqbtCell(d);
             // Cột Trạng thái: chỉ 01 badge trạng thái chung (trạng thái chi tiết xem tại màn chi tiết)
             // Ngoại lệ Bước 1: dòng Loại trình dưới badge Chờ duyệt / Bị trả lại
             const tl = trinhLabel(d);
             const sub = tl ? '<div class="ht-trinh-sub">' + tl + '</div>' : '';
             tr.innerHTML = '<td style="text-align:center;">' + (start + i + 1) + '</td>'
                 + '<td style="text-align:center; font-weight:700; color:var(--primary-color);">' + d.code + (window.HTT ? HTT.badge(d) : '') + '</td>'
+                + '<td style="text-align:center;">' + vvCell + '</td>'
+                + '<td style="text-align:center;">' + nguonCell + '</td>'
                 + '<td>' + officerCell(r.off) + '</td>'
-                + '<td style="max-width:150px; white-space:normal;">' + unitCell(r.off) + '</td>'
-                + '<td style="text-align:center; font-weight:600;" title="' + vvLabel(d) + '">' + (dossierVuViec(d) || '-') + '</td>'
-                + '<td style="text-align:center;">' + ntlCell(d) + '</td>'
-                + '<td style="text-align:center;">' + gqbtCell(d) + '</td>'
-                + '<td style="text-align:center;">' + soBanAnCell(d) + '</td>'
-                + '<td style="text-align:right; font-weight:600; color:var(--danger-color);">' + tien + '</td>'
+                + '<td style="white-space:normal;">' + unitCell(r.off) + '</td>'
+                + '<td style="text-align:right; font-weight:600;">' + tien + '</td>'
                 + '<td>' + prog + '</td>'
                 + '<td style="text-align:center; vertical-align:middle;">' + chungBadge(r.chung) + sub + '</td>'
                 + '<td style="text-align:center; vertical-align:middle;">' + getActionButtonsHtml(d) + '</td>';

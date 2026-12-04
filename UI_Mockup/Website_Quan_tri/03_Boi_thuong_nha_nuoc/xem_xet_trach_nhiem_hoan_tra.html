@@ -133,9 +133,19 @@
 
         /* [hta] Lưới MH01 thêm 02 cột Nơi thụ lý, Số bản án/Quyết định (SRS 23/11/2026): bảng rộng thì cuộn ngang thay vì ép cột;
            mã và tiêu đề cột ngắn giữ trên một dòng; cột Thao tác cố định bên phải (quy tắc lưới của bộ mẫu) */
-        #refundTable { min-width: 1600px; }
-        #refundTable thead th:not(:nth-child(3)):not(:nth-child(4)) { white-space: nowrap !important; } /* style dùng chung đặt white-space: normal !important cho tiêu đề cột */
-        #refundTable tbody td:nth-child(2), #refundTable tbody td:nth-child(5), #refundTable tbody td:nth-child(7), #refundTable tbody td:nth-child(8) { white-space: nowrap; }
+        /* [BA 04/12/2026] 10 cột: STT, Mã hồ sơ, Mã vụ việc (kèm Nơi thụ lý), Mã hồ sơ GQBT/Số bản án, Người thi hành công vụ, Cơ quan, Số tiền phải hoàn trả, Tiến độ, Trạng thái, Thao tác.
+           Bỏ ép rộng 1600px: ở khổ từ 1366px bảng vừa khung, cột Thao tác cố định không che cột Trạng thái */
+        #refundTable { min-width: 1240px; }
+        #refundTable thead th:not(:nth-child(4)):not(:nth-child(5)):not(:nth-child(6)):not(:nth-child(7)) { white-space: nowrap !important; } /* style dùng chung đặt white-space: normal !important cho tiêu đề cột */
+        #refundTable tbody td:nth-child(2), #refundTable tbody td:nth-child(3), #refundTable tbody td:nth-child(4), #refundTable tbody td:nth-child(7), #refundTable tbody td:nth-child(9) { white-space: nowrap; }
+        /* Tiêu đề dài luôn được xuống dòng (lớp uxu-fit của btnn_cot_thao_tac.js ép một dòng khi danh sách ít dòng, làm chữ tiêu đề đè sang cột bên) */
+        #refundTable thead th:nth-child(4), #refundTable thead th:nth-child(5), #refundTable thead th:nth-child(6), #refundTable thead th:nth-child(7) { white-space: normal !important; }
+        #refundTable th:nth-child(4), #refundTable td:nth-child(4) { min-width: 125px; }
+        #refundTable th:nth-child(5), #refundTable td:nth-child(5) { min-width: 190px; }
+        #refundTable th:nth-child(6), #refundTable td:nth-child(6) { min-width: 150px; max-width: 220px; }
+        #refundTable th:nth-child(7) { min-width: 90px; }
+        #refundTable th:nth-child(8), #refundTable td:nth-child(8) { min-width: 145px; }
+        #refundTable th:nth-child(9), #refundTable td:nth-child(9) { min-width: 160px; }
         #refundTable thead th:last-child, #refundTable tbody td:last-child { position: sticky; right: 0; z-index: 1; box-shadow: -3px 0 5px rgba(15, 23, 42, 0.06); }
         #refundTable tbody td:last-child { background: #fff; }
 
@@ -1000,15 +1010,14 @@
                     <tr>
                         <th style="width: 44px; text-align:center; cursor:pointer;" onclick="sortRefundTable('stt')" title="Sắp xếp theo STT">STT <i class="fa-solid fa-sort" id="sortIcon_stt" style="font-size:11px; opacity:0.4;"></i></th>
                         <th style="width: 105px; text-align:center; cursor:pointer;" onclick="sortRefundTable('code')" title="Sắp xếp theo Mã hồ sơ">Mã hồ sơ <i class="fa-solid fa-sort" id="sortIcon_code" style="font-size:11px; opacity:0.4;"></i></th>
-                        <th style="min-width: 210px; width: 20%; cursor:pointer;" onclick="sortRefundTable('officer')" title="Sắp xếp theo Cán bộ">Người thi hành công vụ gây thiệt hại <i class="fa-solid fa-sort" id="sortIcon_officer" style="font-size:11px; opacity:0.4;"></i></th>
-                        <th style="width: 135px; cursor:pointer;" onclick="sortRefundTable('agency')" title="Sắp xếp theo Cơ quan trực tiếp quản lý người thi hành công vụ gây thiệt hại">Cơ quan trực tiếp quản lý người thi hành công vụ gây thiệt hại <i class="fa-solid fa-sort" id="sortIcon_agency" style="font-size:11px; opacity:0.4;"></i></th>
-                        <th style="width: 170px; text-align:center; cursor:pointer;" onclick="sortRefundTable('maVuViec')" title="Sắp xếp theo Mã vụ việc">Mã vụ việc <i class="fa-solid fa-sort" id="sortIcon_maVuViec" style="font-size:11px; opacity:0.4;"></i></th>
-                        <th style="width: 150px; text-align:center; cursor:pointer; white-space:nowrap;" onclick="sortRefundTable('noiThuLy')" title="Sắp xếp theo Nơi thụ lý">Nơi thụ lý <i class="fa-solid fa-sort" id="sortIcon_noiThuLy" style="font-size:11px; opacity:0.4;"></i></th>
-                        <th style="width: 120px; text-align:center; cursor:pointer;" onclick="sortRefundTable('claimCode')" title="Sắp xếp theo Mã hồ sơ GQBT">Mã hồ sơ GQBT <i class="fa-solid fa-sort" id="sortIcon_claimCode" style="font-size:11px; opacity:0.4;"></i></th>
-                        <th style="width: 150px; text-align:center; cursor:pointer; white-space:nowrap;" onclick="sortRefundTable('soBanAn')" title="Sắp xếp theo Số bản án/Quyết định">Số bản án/Quyết định <i class="fa-solid fa-sort" id="sortIcon_soBanAn" style="font-size:11px; opacity:0.4;"></i></th>
-                        <th style="text-align:right; width: 125px; cursor:pointer;" onclick="sortRefundTable('refundTotal')" title="Sắp xếp theo Số tiền phải hoàn trả">Tiền hoàn trả (đ) <i class="fa-solid fa-sort" id="sortIcon_refundTotal" style="font-size:11px; opacity:0.4;"></i></th>
-                        <th style="width: 145px; cursor:pointer;" onclick="sortRefundTable('progress')" title="Sắp xếp theo Tiến độ">Tiến độ thu tiền <i class="fa-solid fa-sort" id="sortIcon_progress" style="font-size:11px; opacity:0.4;"></i></th>
-                        <th style="width: 145px; text-align:center; cursor:pointer;" onclick="sortRefundTable('status')" title="Sắp xếp theo Trạng thái">Trạng thái <i class="fa-solid fa-sort" id="sortIcon_status" style="font-size:11px; opacity:0.4;"></i></th>
+                        <!-- BA 04/12/2026: cột theo luồng nghiệp vụ (hồ sơ, vụ việc nguồn, người hoàn trả, tiền, trạng thái); Nơi thụ lý là badge dưới Mã vụ việc; gộp Mã hồ sơ GQBT và Số bản án/Quyết định (loại trừ nhau trên mỗi dòng) -->
+                        <th style="width: 140px; text-align:center; cursor:pointer;" onclick="sortRefundTable('maVuViec')" title="Sắp xếp theo Mã vụ việc">Mã vụ việc <i class="fa-solid fa-sort" id="sortIcon_maVuViec" style="font-size:11px; opacity:0.4;"></i></th>
+                        <th style="width: 130px; text-align:center; cursor:pointer;" onclick="sortRefundTable('nguon')" title="Sắp xếp theo Mã hồ sơ GQBT hoặc Số bản án/Quyết định">Mã hồ sơ GQBT/ Số bản án <i class="fa-solid fa-sort" id="sortIcon_nguon" style="font-size:11px; opacity:0.4;"></i></th>
+                        <th style="min-width: 190px; cursor:pointer;" onclick="sortRefundTable('officer')" title="Sắp xếp theo Cán bộ">Người thi hành công vụ gây thiệt hại <i class="fa-solid fa-sort" id="sortIcon_officer" style="font-size:11px; opacity:0.4;"></i></th>
+                        <th style="min-width: 170px; cursor:pointer;" onclick="sortRefundTable('agency')" title="Sắp xếp theo Cơ quan trực tiếp quản lý người thi hành công vụ gây thiệt hại">Cơ quan trực tiếp quản lý người thi hành công vụ gây thiệt hại <i class="fa-solid fa-sort" id="sortIcon_agency" style="font-size:11px; opacity:0.4;"></i></th>
+                        <th style="text-align:right; width: 120px; cursor:pointer;" onclick="sortRefundTable('refundTotal')" title="Sắp xếp theo Số tiền phải hoàn trả">Số tiền phải hoàn trả (đ) <i class="fa-solid fa-sort" id="sortIcon_refundTotal" style="font-size:11px; opacity:0.4;"></i></th>
+                        <th style="width: 175px; cursor:pointer;" onclick="sortRefundTable('progress')" title="Sắp xếp theo Tiến độ">Tiến độ thu tiền <i class="fa-solid fa-sort" id="sortIcon_progress" style="font-size:11px; opacity:0.4;"></i></th>
+                        <th style="width: 190px; text-align:center; cursor:pointer;" onclick="sortRefundTable('status')" title="Sắp xếp theo Trạng thái">Trạng thái <i class="fa-solid fa-sort" id="sortIcon_status" style="font-size:11px; opacity:0.4;"></i></th>
                         <th style="width: 90px; min-width: 90px; text-align:center;" id="thActionsRefund">Thao tác</th>
                     </tr>
                 </thead>
@@ -1500,7 +1509,8 @@
                 <!-- [hta2] Khối lọc của popup (SRS 24/11/2026): áp dụng khi bấm Tìm kiếm hoặc Enter; mở popup và Xóa bộ lọc đưa mọi ô về mặc định -->
                 <div id="claimFilterBox" style="border:1px solid var(--border-color); border-radius:var(--border-radius-md); padding:12px 14px; margin-bottom:12px; background:#fff;">
                     <!-- BA 03/12/2026: tách ô Mã hồ sơ GQBT riêng (mỗi ô một tiêu chí); các ô tìm theo mã đặt liền nhau ở đầu bộ lọc -->
-                    <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:10px; margin-bottom:8px;">
+                    <!-- BA 04/12/2026: 01 lưới 4 cột đều nhau, 02 hàng ô nhập; nút Xóa bộ lọc, Tìm kiếm nằm hàng riêng phía dưới, căn phải -->
+                    <div style="display:grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap:12px; row-gap:12px; align-items:start;">
                         <div>
                             <span class="form-label">Mã vụ việc</span>
                             <input type="text" class="form-control" id="claimFilterMa" maxlength="50" placeholder="Nhập mã vụ việc (VVBT-...)" onkeydown="if(event.key==='Enter')applyClaimFilters()">
@@ -1521,8 +1531,6 @@
                                 <option value="Thụ lý tại CQGQBT">Thụ lý tại CQGQBT</option>
                             </select>
                         </div>
-                    </div>
-                    <div style="display:grid; grid-template-columns: 2fr 1fr 1fr; gap:10px;">
                         <div>
                             <span class="form-label">Tên cá nhân/Tổ chức yêu cầu</span>
                             <input type="text" class="form-control" id="claimFilterTen" maxlength="255" placeholder="Nhập tên cá nhân/tổ chức yêu cầu..." onkeydown="if(event.key==='Enter')applyClaimFilters()">
@@ -1543,7 +1551,7 @@
                             <div id="claimFilterNgayLoi" style="display:none; color:var(--danger-color); font-size:12px; margin-top:4px;">Từ ngày không được lớn hơn Đến ngày</div>
                         </div>
                     </div>
-                    <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:10px;">
+                    <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:12px;">
                         <button type="button" class="btn btn-clear-filter" onclick="resetClaimFilters()"><i class="fa-solid fa-filter-circle-xmark"></i> Xóa bộ lọc</button>
                         <button type="button" class="btn btn-primary" onclick="applyClaimFilters()"><i class="fa-solid fa-magnifying-glass"></i> Tìm kiếm</button>
                     </div>
@@ -1552,10 +1560,9 @@
                     <table class="custom-table" style="font-size:12.5px;">
                         <thead>
                             <tr>
+                                <!-- BA 04/12/2026: như lưới danh sách hồ sơ - Nơi thụ lý là badge dưới Mã vụ việc; gộp Mã hồ sơ GQBT và Số bản án/Quyết định -->
                                 <th>Mã vụ việc</th>
-                                <th style="text-align:center;">Nơi thụ lý</th>
-                                <th>Mã hồ sơ GQBT</th>
-                                <th>Số bản án/Quyết định</th>
+                                <th>Mã hồ sơ GQBT/Số bản án</th>
                                 <th>Tên cá nhân/Tổ chức yêu cầu</th>
                                 <th style="text-align:right;">Số tiền bồi thường (đ)</th>
                                 <th style="text-align:center;">Ngày hoàn tất chi</th>
@@ -2314,8 +2321,9 @@
         let currentPageRefund = 1;
         let pageSizeRefund = 10;
         let currentMockRole = sessionStorage.getItem('mockUserRole') || 'chuyen_vien';
-        let currentSortColumn = 'code';
-        let currentSortDirection = 'asc';
+        // SRS MH01: mặc định sắp xếp theo ngày khởi tạo hồ sơ giảm dần
+        let currentSortColumn = 'ngayTao';
+        let currentSortDirection = 'desc';
         let activeKpiFilterRefund = 'all';
 
         // ===== 02 tab Chờ xử lý / Đã xử lý theo bước xử lý (gate) của người dùng =====
@@ -2583,7 +2591,7 @@
         }
 
         function updateSortIcons() {
-            const cols = ['stt', 'code', 'officer', 'agency', 'maVuViec', 'noiThuLy', 'claimCode', 'soBanAn', 'claimAmt', 'refundTotal', 'progress', 'status'];
+            const cols = ['stt', 'code', 'officer', 'agency', 'maVuViec', 'nguon', 'claimAmt', 'refundTotal', 'progress', 'status'];
             cols.forEach(c => {
                 const icon = document.getElementById(`sortIcon_${c}`);
                 if (!icon) return;
@@ -3047,10 +3055,8 @@
                 const ton = ((window.HT_SOURCE_CLAIMS || []).find(s => s.claimCode === c) || {}).ton;
                 const tonTag = ton ? '<div><span style="display:inline-block; margin-top:3px; padding:0 6px; border-radius:4px; background:#e5e7eb; color:#4b5563; font-size:11px; font-weight:600;">Hồ sơ tồn</span></div>' : '';
                 return { ngay: seed.paidDate, vv: vuViecOfClaim(c), gq: c, ntl: 'Thụ lý tại CQGQBT', ba: '', ten: CLAIMANT_BY_CODE[c] || seed.claimant || '', html: `<tr>
-                    <td><strong>${vuViecOfClaim(c)}</strong></td>
-                    <td style="text-align:center;">${badge('Thụ lý tại CQGQBT')}</td>
+                    <td><div style="font-weight:700; white-space:nowrap;">${vuViecOfClaim(c)}</div><div style="margin-top:4px;">${badge('Thụ lý tại CQGQBT')}</div></td>
                     <td><a href="javascript:void(0)" onclick="openLinkedClaimDetail('${c}')" style="color:var(--secondary-color); text-decoration:underline; font-weight:700;">${c}</a>${tonTag}</td>
-                    <td style="text-align:center;">-</td>
                     <td>${CLAIMANT_BY_CODE[c] || seed.claimant || ''}</td>
                     <td style="text-align:right; font-weight:600; color:var(--danger-color);">${seed.claimAmt.toLocaleString('vi-VN')}</td>
                     <td style="text-align:center;">${seed.paidDate}</td>
@@ -3060,9 +3066,7 @@
             const ta = (TA ? TA.LINES : []).filter(l => TA.thuocDien(l) && (typeof htSourceInScope !== 'function' || htSourceInScope({ agency: l.court.agency })) && !existingCourtRefundCodeOf(l.court.id)).map(l => {
                 const c = l.court;
                 return { ngay: l.chiTra.ngayHoanTat, vv: c.code, gq: '', ntl: 'Thụ lý tại Tòa án', ba: c.verdictNo || '', ten: c.nyc.name || '', html: `<tr>
-                    <td><strong>${c.code}</strong></td>
-                    <td style="text-align:center;">${badge('Thụ lý tại Tòa án')}</td>
-                    <td style="text-align:center;">-</td>
+                    <td><div style="font-weight:700; white-space:nowrap;">${c.code}</div><div style="margin-top:4px;">${badge('Thụ lý tại Tòa án')}</div></td>
                     <td>${TA.soBanAnHtml(c.id, c.verdictNo, true)}</td>
                     <td>${c.nyc.name}</td>
                     <td style="text-align:right; font-weight:600; color:var(--danger-color);" title="${l.chiTra.motPhan ? 'Số tiền đã chi thực tế, không gồm ' + l.chiTra.traLai.toLocaleString('vi-VN') + ' đ trả lại ngân sách nhà nước' : 'Số tiền đã chi thực tế'}">${l.chiTra.daChi.toLocaleString('vi-VN')}</td>
@@ -3095,7 +3099,7 @@
             ph += `<span class="page-item ${p === soTrang ? 'disabled' : ''}" onclick="${p === soTrang ? '' : 'setPageClaim(' + (p + 1) + ')'}" title="Trang sau">&gt;</span>`
                 + `<span class="page-item ${p === soTrang ? 'disabled' : ''}" onclick="${p === soTrang ? '' : 'setPageClaim(' + soTrang + ')'}" title="Trang cuối">&gt;&gt;&verbar;</span>`;
             document.getElementById('paginationPagesClaim').innerHTML = ph;
-            body.innerHTML = tong ? rows.slice(dau, cuoi).join('') : '<tr><td colspan="8" style="text-align:center; color:var(--text-muted); font-style:italic;">Không tìm thấy dữ liệu phù hợp.</td></tr>';
+            body.innerHTML = tong ? rows.slice(dau, cuoi).join('') : '<tr><td colspan="7" style="text-align:center; color:var(--text-muted); font-style:italic;">Không tìm thấy dữ liệu phù hợp.</td></tr>';
         }
         // [hta2] Bộ lọc của popup chọn vụ việc (SRS 24/11/2026, MH02)
         var claimFilter = {};
@@ -4171,7 +4175,7 @@
     <!-- [hta] Vụ việc tại Tòa án (SRS 23/11/2026): dữ liệu mẫu, Nơi thụ lý, liên kết Số bản án/Quyết định -->
     <script src="btnn_noi_thu_ly.js?v=20261104ntl1"></script>
     <script src="ht_toa_an_mau.js?v=20261124hta3"></script>
-    <script src="xem_xet_hoan_tra_pham_vi.js?v=20261203tn1"></script>
+    <script src="xem_xet_hoan_tra_pham_vi.js?v=20261204sotien"></script>
     <!-- [hst] Nhập hồ sơ hoàn trả tồn (đặt sau pham_vi: bọc htInTab, renderRefundTable dùng HTT.row) -->
     <script src="xem_xet_hoan_tra_hst.js?v=20261201htt"></script>
     <script src="btnn_gia_lap_bar.js?v=20261026gl"></script>
