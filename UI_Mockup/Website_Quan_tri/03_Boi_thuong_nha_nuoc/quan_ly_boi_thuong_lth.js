@@ -197,13 +197,40 @@
     }
 
     // ======================= Xác minh thiệt hại: bảng Tổng số tiền theo từng hạng mục (02 cấp) =======================
+    // [xmct] Khối Chi tiết quá trình xác minh (sửa 03/12/2026, BA báo nhập đủ 04 ô vẫn báo "Đây là trường bắt buộc"):
+    // - Ngày tiến hành: lịch cho phép gõ tay dd/mm/yyyy (trước đây ô bị khóa chỉ đọc, gõ tay không vào); gõ sai giữ nguyên chữ đã gõ, báo sai định dạng;
+    //   lớn hơn ngày hiện tại: [MSG-ERR-VAL-008].
+    // - Lỗi của ô tự mất ngay khi nhập / chọn ngày (trước đây viền đỏ và chữ lỗi còn tới lần bấm lưu sau).
+    // - Lưu / Hoàn thành: kiểm tra mọi trường bắt buộc của form trong 01 lượt (xmValidateAll), hiển thị đủ lỗi, không còn lỗi cũ của lần bấm trước.
+    var XM_DET = ['editXmDate_', 'editXmPlace_', 'editXmMethodText_', 'editXmCalculation_'];
+    var XM_MSG_REQ = 'Đây là trường bắt buộc'; // [MSG-ERR-VAL-001]
+    var XM_MSG_FMT = 'Ngày không đúng định dạng dd/mm/yyyy';
+    var XM_MSG_FUTURE = 'Ngày nhập vào không được lớn hơn ngày hiện tại'; // [MSG-ERR-VAL-008]
+    var XM_FP = { dateFormat: 'd/m/Y', allowInput: true, disableMobile: true, onChange: function (s, str, fp) { if (fp && fp.input) xmDetMark(fp.input, ''); } };
+    function xmDetMark(e, msg) {
+        if (!e) return;
+        var g = e.closest('.form-group'), m = g ? g.querySelector('.error-message') : null;
+        e.classList.toggle('is-invalid', !!msg);
+        if (m) { if (msg) m.textContent = msg; m.style.display = msg ? 'block' : 'none'; }
+    }
+    window.lthXmDetClr = function (e) { xmDetMark(e, ''); };
+    // Ô ngày gõ tay: giữ chữ người dùng gõ khi rời ô (lịch tự xóa / tự đổi ngày sai như 31/02)
+    document.addEventListener('input', function (ev) { var t = ev.target; if (t && t.classList && t.classList.contains('lth-xm-date') && ev.isTrusted) t._lthRaw = t.value; }, true);
+    document.addEventListener('focusout', function (ev) {
+        var t = ev.target;
+        if (!t || !t.classList || !t.classList.contains('lth-xm-date')) return;
+        setTimeout(function () {
+            var raw = t._lthRaw; t._lthRaw = null;
+            if (raw != null && raw.trim() && !ttParse(raw.trim())) { t.value = raw; xmDetMark(t, XM_MSG_FMT); }
+        }, 0);
+    }, true);
     function xmDetailRow(c, d) {
         var k = 'T' + c, on = !!d;
         var errDiv = '<div class="error-message" style="color: red; font-size: 11px; display: none;">Đây là trường bắt buộc</div>';
         var fg = function (label, id, val, ph, date) {
             return '<div class="form-group" style="margin-bottom: 0;"><span class="form-label">' + label + ' <span class="required">*</span></span>'
-                + (date ? '<div class="date-input-wrapper"><input type="text" class="form-control form-control-sm datepicker-input lth-xm-date" id="' + id + '" value="' + esc(val) + '" placeholder="dd/mm/yyyy" style="font-size: 13px;"><i class="fa-regular fa-calendar-days"></i></div>'
-                    : '<input type="text" class="form-control form-control-sm" id="' + id + '" value="' + esc(val) + '" placeholder="' + ph + '" style="font-size: 13px;">')
+                + (date ? '<div class="date-input-wrapper"><input type="text" class="form-control form-control-sm lth-xm-det lth-xm-date" id="' + id + '" value="' + esc(val) + '" placeholder="dd/mm/yyyy" autocomplete="off" style="font-size: 13px;" oninput="lthXmDetClr(this)"><i class="fa-regular fa-calendar-days"></i></div>'
+                    : '<input type="text" class="form-control form-control-sm lth-xm-det" id="' + id + '" value="' + esc(val) + '" placeholder="' + ph + '" style="font-size: 13px;" oninput="lthXmDetClr(this)">')
                 + errDiv + '</div>';
         };
         return '<tr id="xmDetailRow_' + k + '" class="xm-detail-row" style="display: none;"><td colspan="5" style="background-color: #f8fafc; padding: 15px; border-top: none;">'
@@ -251,17 +278,18 @@
         var box = el('lthPhddBox_xm');
         if (box) box.remove();
         table.insertAdjacentHTML('afterend', phddBoxHtml(claim, 'xm'));
-        if (typeof flatpickr !== 'undefined') flatpickr('#editXacMinhTableBody .lth-xm-date', { dateFormat: 'd/m/Y' });
+        if (typeof flatpickr !== 'undefined') flatpickr('#editXacMinhTableBody .lth-xm-date', XM_FP);
     }
     window.lthXmTick = function (c, on) {
         var det = el('xmDetailRow_T' + c), icon = el('xmDetailIcon_T' + c);
         if (det) det.style.display = on ? 'table-row' : 'none';
         if (icon) { icon.classList.toggle('fa-chevron-up', !!on); icon.classList.toggle('fa-chevron-down', !on); }
         if (on) { var v = el('editXmVal_T' + c); if (v) v.focus(); }
+        else XM_DET.forEach(function (p) { xmDetMark(el(p + 'T' + c), ''); }); // dòng bỏ tích: không kiểm tra, bỏ lỗi cũ
     };
     // Thêm dòng thiệt hại khác tại Xác minh: mở Khối Chi tiết quá trình xác minh của dòng
     window.lthXmKhac = function (c, act) {
-        if (act === 'add') { var det = el('xmDetailRow_T' + c); if (det) det.style.display = 'table-row'; if (typeof flatpickr !== 'undefined') flatpickr('#editXmDate_T' + c, { dateFormat: 'd/m/Y' }); }
+        if (act === 'add') { var det = el('xmDetailRow_T' + c); if (det) det.style.display = 'table-row'; if (typeof flatpickr !== 'undefined') flatpickr('#editXmDate_T' + c, XM_FP); }
     };
     function xmActive() {
         var b = el('editXacMinhTableBody'), blk = el('xacminhEditBlock');
@@ -277,19 +305,19 @@
         var table = el('xmThTable');
         // [xmbc] Báo cáo xác minh thiệt hại (bắt buộc khi Hoàn thành xác minh); Thỏa thuận kéo dài thời gian xác minh
         var complete = !!arguments[0];
+        // [xmct] Kiểm tra mọi trường bắt buộc trong 01 lượt (Chi tiết quá trình xác minh, Tên thiệt hại khác, Thành phần tham gia,
+        // Thỏa thuận kéo dài, Tài liệu đính kèm; Báo cáo xác minh thiệt hại khi Hoàn thành xác minh): lỗi thì hiển thị đủ, không lưu
+        var xmFirst = xmValidateAll(complete);
+        if (xmFirst) { xmFocusErr(xmFirst); showToast('Vui lòng nhập đầy đủ các trường bắt buộc.', 'error'); return; }
         // Ô Yêu cầu phục hồi danh dự đang tích, dữ liệu hợp lệ: popup xác nhận bổ sung trước khi lưu; Đồng ý thì lưu lại từ lớp ngoài cùng
-        if (phddNeedConfirm(claim, 'xm') && xmPrecheck(complete)) {
+        if (phddNeedConfirm(claim, 'xm')) {
             var xmArgs = arguments, xmSelf = this;
             phddConfirm(function () { window.saveXacMinhRound.apply(xmSelf, xmArgs); });
             return;
         }
-        var xmFirst = xmBcValidate(complete);
-        if (xmFirst) { showToast('Vui lòng nhập đầy đủ các trường bắt buộc.', 'error'); if (xmFirst.focus) xmFirst.focus(); if (xmFirst.scrollIntoView) xmFirst.scrollIntoView({ block: 'center' }); return; }
         var extVals = xmExtValues();
         var teEl = el('editXacMinhTimeExtension');
         if (teEl) teEl.value = extText(extVals);
-        // Nhóm VII: bắt buộc Tên / nội dung thiệt hại của dòng đang chọn
-        if (TH.validateKhac(table)) { showToast('Vui lòng nhập đầy đủ các trường bắt buộc.', 'error'); return; }
         var prevList = (claim.thietHaiList || []).slice();
         var prevItems = prevList.map(function (it) { return Object.assign({}, it); });
         var histLen = (claim.xmHistory || []).length;
@@ -363,24 +391,62 @@
         return r;
     };
 
-    // Hoàn thành xác minh: kiểm tra trường bắt buộc; hợp lệ thì mở popup xác nhận [MSG-CFM-BTNN-GQBT-001]
-    // complete = false (Lưu kết quả xác minh): dòng Báo cáo xác minh thiệt hại không bắt buộc
-    function xmPrecheck(complete) {
-        var ok = true;
-        var t = el('xmThTable');
-        if (xmBcCheck(complete === undefined ? true : !!complete)) return false;
-        if (t && TH.validateKhac(t)) return false;
+    // [xmct] Kiểm tra Khối Chi tiết quá trình xác minh của các dòng đang tích (theo id 'T' + mã mục đang hiển thị):
+    // bắt buộc 04 ô; Ngày tiến hành đúng dd/mm/yyyy, không lớn hơn ngày hiện tại. Dòng bỏ tích: bỏ lỗi cũ.
+    // Lỗi: mở rộng Khối Chi tiết của hạng mục lỗi đầu tiên (và nhóm chứa ô lỗi); trả về ô lỗi đầu tiên hoặc null
+    function xmDetValidate(t) {
+        var first = null, firstCode = '', now = new Date();
+        now.setHours(0, 0, 0, 0);
         TH.codes(t).forEach(function (c) {
-            if (!xmTicked(c)) return;
-            ['editXmDate_', 'editXmPlace_', 'editXmMethodText_', 'editXmCalculation_'].forEach(function (p) { var e = el(p + 'T' + c); if (e && !e.value.trim()) ok = false; });
+            var on = xmTicked(c);
+            XM_DET.forEach(function (p) {
+                var e = el(p + 'T' + c);
+                if (!e) return;
+                var v = e.value.trim(), msg = '';
+                if (on && !v) msg = XM_MSG_REQ;
+                else if (on && p === 'editXmDate_') { var d = ttParse(v); msg = !d ? XM_MSG_FMT : (d > now ? XM_MSG_FUTURE : ''); }
+                xmDetMark(e, msg);
+                if (msg && !first) { first = e; firstCode = c; }
+            });
         });
-        if (!ok) return false;
-        try { if (typeof ptValues === 'function' && !ptValues('xm').some(function (p) { return p && String(p.name || '').trim(); })) return false; } catch (e) { /* mockup */ }
-        try { if (typeof ctvvDocsValidate === 'function' && !ctvvDocsValidate('xm', false)) return false; } catch (e) { /* mockup */ }
-        return true;
+        if (first) {
+            var det = el('xmDetailRow_T' + firstCode), icon = el('xmDetailIcon_T' + firstCode);
+            if (det) det.style.display = 'table-row';
+            if (icon) { icon.classList.add('fa-chevron-up'); icon.classList.remove('fa-chevron-down'); }
+            openInvalidGroups(t);
+        }
+        return first;
     }
+    function domFirst(list) {
+        var r = null;
+        list.forEach(function (e) { if (e && (!r || (r.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_PRECEDING))) r = e; });
+        return r;
+    }
+    // Kiểm tra toàn bộ form (Lưu kết quả xác minh: complete = false; Hoàn thành xác minh: complete = true, bắt buộc tệp Báo cáo xác minh thiệt hại)
+    // Hiển thị lỗi tại mọi ô vi phạm trong 01 lượt; trả về ô lỗi đứng trước nhất trên màn hình hoặc null
+    function xmValidateAll(complete) {
+        var t = el('xmThTable');
+        var bc = xmBcValidate(!!complete);
+        var kh = t ? TH.validateKhac(t) : null;
+        var det = t ? xmDetValidate(t) : null;
+        var pt = null;
+        try {
+            if (typeof ptValidate === 'function' && !ptValidate('xm')) {
+                pt = el('ptTableWrap_xm') ? el('ptTableWrap_xm').querySelector('.is-invalid') : null;
+                pt = pt || el('ptErr_xm') || el('ptTableWrap_xm');
+            }
+        } catch (e) { /* mockup */ }
+        return domFirst([bc, kh, det, pt]);
+    }
+    function xmFocusErr(e) {
+        if (!e) return;
+        if (e.scrollIntoView) e.scrollIntoView({ block: 'center' });
+        if (e.focus && /INPUT|SELECT|TEXTAREA|BUTTON/.test(e.tagName)) e.focus();
+    }
+    // Hoàn thành xác minh: kiểm tra như Lưu kết quả xác minh (TH1, TH2) và dòng Báo cáo xác minh thiệt hại; hợp lệ thì mở popup xác nhận [MSG-CFM-BTNN-GQBT-001]
     window.submitXacMinhUpdate = function () {
-        if (!xmPrecheck()) return window.saveXacMinhRound(true); // xử lý gốc hiển thị lỗi, không lưu
+        var bad = xmValidateAll(true);
+        if (bad) { xmFocusErr(bad); showToast('Vui lòng nhập đầy đủ các trường bắt buộc.', 'error'); return; }
         showConfirmModal('Bạn có chắc chắn muốn hoàn thành xác minh không?', function () { window.saveXacMinhRound(true); },
             { title: 'Xác nhận hoàn thành xác minh', btnYesText: 'Xác nhận', btnNoText: 'Hủy bỏ', btnYesClass: 'btn-success' });
     };

@@ -8,7 +8,7 @@
  *    Bỏ thao tác "Đính kèm văn bản đã ký": Quyết định tạm ứng Ký ngoài đã có văn bản đã ký khi chuyển Chờ chi trả.
  * 3. Xem chi tiết: lưới nhãn - giá trị gọn (04 cột trên màn rộng), Footer nút cố định, nút "Đóng" chỉ ở Footer.
  * 4. Bảng Tài liệu đính kèm chỉ hiển thị khi có dữ liệu.
- * 5. Khối "Thông tin thông báo chi trả tiền bồi thường và hạn nhận tiền bồi thường": chỉ loại Chi trả tiền bồi thường, nhập 01 lần (không Thêm thông báo, chỉ xem sau khi lưu),
+ * 5. Khối "Thông tin nhận thông báo chi trả" (không có trường Số thông báo): chỉ loại Chi trả tiền bồi thường, nhập 01 lần (không Thêm thông báo, chỉ xem sau khi lưu),
  *    sau khi Thông báo chi trả đã ký (Chờ chi trả trở đi); Cán bộ nhập khi Chờ chi trả; Hạn nhận tiền = Ngày người yêu cầu nhận thông báo + 03 năm.
  */
 (function () {
@@ -384,7 +384,7 @@
         return [{ no: (item.kptbNotice || {}).docNo || '', date: item.noticeReceivedDate, note: item.noticeNote || '', files: noticeDocs(item) }];
     }
     function hasNotice(item) { return noticeList(item).length > 0; }
-    // Dữ liệu thông báo trên bản ghi (Số thông báo, Ngày người yêu cầu nhận thông báo, Hạn nhận tiền); nhãn Quá hạn 3 năm, cột Hạn nhận/Trả lại ngân sách nhà nước,
+    // Dữ liệu thông báo trên bản ghi (Ngày người yêu cầu nhận thông báo, Hạn nhận tiền; khóa no chỉ còn ở dữ liệu cũ, không hiển thị); nhãn Quá hạn 3 năm, cột Hạn nhận/Trả lại ngân sách nhà nước,
     // điều kiện Trả lại ngân sách nhà nước đọc Ngày người yêu cầu nhận thông báo (noticeReceivedDate) + 03 năm
     function setLatest(item) {
         var ch = false;
@@ -406,20 +406,20 @@
         var canEdit = noticeCanEdit(item);
         var editing = canEdit && ntEditId === item.id;
         var one = noticeList(item)[0] || null;
-        var title = 'Thông tin thông báo chi trả tiền bồi thường và hạn nhận tiền bồi thường';
+        // BA 03/12/2026: đổi tiêu đề khối, bỏ trường «Số thông báo» (nhập và xem)
+        var title = 'Thông tin nhận thông báo chi trả';
         var btns = editing
             ? headBtn('btn-secondary', 'fa-xmark', 'Hủy', 'kpuxNoticeCancel()') + headBtn('btn-primary', 'fa-floppy-disk', 'Lưu thông báo', "kpuxNoticeSave('" + item.id + "')")
             : (canEdit ? headBtn('btn-outline-primary', 'fa-pen-to-square', 'Nhập thông báo', "kpuxNoticeEdit('" + item.id + "')") : '');
         var body;
         if (editing) {
             body = '<div class="kpux-form">'
-                + fld('kpuxNtNo', 'Số thông báo', false, '', 'maxlength="100" placeholder="Nhập số thông báo..."')
                 + '<div class="kpux-f"><label class="form-label" for="kpuxNtDate">Ngày người yêu cầu nhận thông báo<span class="kpux-req">*</span></label><input type="text" class="form-control" id="kpuxNtDate" placeholder="dd/mm/yyyy" value="" oninput="kpuxNtPreview()" onchange="kpuxNtPreview()"><div class="kpux-err" id="kpuxNtDateErr">Đây là trường bắt buộc</div></div>'
                 + '<div class="kpux-f"><span class="form-label">Hạn nhận tiền bồi thường</span><div class="kpux-ro" id="kpuxNtDeadline">-</div></div>'
                 + '<div class="kpux-f kpux-full"><label class="form-label" for="kpuxNtNote">Ghi chú thông báo</label><textarea class="form-control" id="kpuxNtNote" rows="2" maxlength="1000" placeholder="Nhập hình thức gửi, kết quả liên hệ..."></textarea></div>'
                 + '<div class="kpux-f kpux-full" id="kpuxNtTlkt"></div></div>';
         } else if (one) {
-            body = '<div class="kpdt-grid">' + kpdtFld('Số thông báo', esc(one.no || '')) + kpdtFld('Ngày người yêu cầu nhận thông báo', esc(one.date || '')) + kpdtFld('Hạn nhận tiền bồi thường', esc(deadlineText(one.date)))
+            body = '<div class="kpdt-grid">' + kpdtFld('Ngày người yêu cầu nhận thông báo', esc(one.date || '')) + kpdtFld('Hạn nhận tiền bồi thường', esc(deadlineText(one.date)))
                 + kpdtFld('Ghi chú thông báo', esc(one.note || ''), true) + '</div>'
                 + (kpdtDocsNorm(one.files || []).length ? '<div style="margin-top:12px;">' + kpdtDocsHtml(one.files || []) + '</div>' : '');
         } else {
@@ -455,7 +455,7 @@
         // Bỏ nút ở góc trên bên phải (Đóng chỉ ở Footer)
         var hb = document.querySelector('body #kpdtPanel .kpdt-head-right button'); if (hb) hb.remove();
         var hs = el('kpdtHeadStatus'); if (hs && getTreasuryInfo(item).isEligible && !hs.querySelector('.kpux-overdue')) hs.insertAdjacentHTML('beforeend', overdueHtml());
-        // Khối Theo dõi hạn nhận -> khối Thông tin thông báo chi trả tiền bồi thường và hạn nhận tiền bồi thường
+        // Khối Theo dõi hạn nhận -> khối Thông tin nhận thông báo chi trả
         Array.prototype.slice.call(body.querySelectorAll('.kpdt-card')).forEach(function (c) {
             var h = c.querySelector('.kpdt-card-head');
             if (h && /Theo dõi hạn nhận kinh phí/i.test(h.textContent)) {
@@ -748,18 +748,17 @@
         var tlOk = typeof tlktValidate === 'function' ? tlktValidate('kpuxNt') : true;
         if (bad) { mark('kpuxNtDate', bad); el('kpuxNtDate').focus(); return null; }
         if (!tlOk) return null;
-        return { no: el('kpuxNtNo') ? el('kpuxNtNo').value.trim() : '', date: dv, note: el('kpuxNtNote') ? el('kpuxNtNote').value.trim() : '', files: typeof tlktGet === 'function' ? tlktGet('kpuxNt') : [] };
+        return { date: dv, note: el('kpuxNtNote') ? el('kpuxNtNote').value.trim() : '', files: typeof tlktGet === 'function' ? tlktGet('kpuxNt') : [] };
     }
     // Đã nhập ít nhất 01 trường của khối thông báo (màn Cập nhật chi trả: thông báo không bắt buộc)
     function noticeTyped() {
         var t = function (id) { return el(id) ? el(id).value.trim() : ''; };
         var files = typeof tlktGet === 'function' ? tlktGet('kpuxNt') : [];
-        return !!(t('kpuxNtDate') || t('kpuxNtNo') || t('kpuxNtNote') || (files && files.length));
+        return !!(t('kpuxNtDate') || t('kpuxNtNote') || (files && files.length));
     }
     // Nội dung popup xác nhận lưu thông báo (dùng chung cho Lưu thông báo và Hoàn thành chi trả khi đang nhập thông báo)
     function noticeConfirmHtml(entry) {
         return '<div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:6px; padding:12px; margin-bottom:12px; line-height:1.6; text-align:left;">'
-            + (entry.no ? '<div>• <strong>Số thông báo:</strong> ' + esc(entry.no) + '</div>' : '')
             + '<div>• <strong>Ngày người yêu cầu nhận thông báo:</strong> ' + esc(entry.date) + '</div>'
             + '<div>• <strong>Hạn nhận tiền bồi thường:</strong> ' + esc(deadlineText(entry.date)) + '</div></div>'
             + '<p style="margin:0 0 6px; text-align:left;"><strong>Lưu ý:</strong> Sau khi lưu không sửa lại được thông tin thông báo.</p>';
@@ -770,7 +769,7 @@
         item.noticeList = [entry];
         item.noticeReceivedDate = entry.date; item.noticeNote = entry.note; item.noticeFiles = entry.files;
         setLatest(item);
-        var note = (entry.no ? 'Số thông báo ' + entry.no + '; ' : '') + 'Ngày người yêu cầu nhận thông báo ' + entry.date + '; Hạn nhận tiền bồi thường ' + deadlineText(entry.date) + '.';
+        var note = 'Ngày người yêu cầu nhận thông báo ' + entry.date + '; Hạn nhận tiền bồi thường ' + deadlineText(entry.date) + '.';
         if (isTb(item)) kptbHist(item, 'Nhập thông báo chi trả', note);
         saveProposalsToLocal();
         ntEditId = null;
