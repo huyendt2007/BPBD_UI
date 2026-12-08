@@ -768,6 +768,21 @@
         }
             /* Chế độ xem chi tiết: chỉ hiển thị thông tin, ẩn vùng tải lên, thanh định dạng và dấu bắt buộc */
         .modal-content.view-mode .upload-area, .modal-content.view-mode .rich-text-toolbar, .modal-content.view-mode .form-label > span[style*="danger"] { display: none !important; }
+        /* 08/12/2026: khối Tài liệu đính kèm (Thêm mới, Sửa, Xem chi tiết) đồng nhất mẫu chung BTNN - màn Theo dõi, đôn đốc / Phối hợp thực hiện công tác BTNN:
+           tiêu đề icon kẹp giấy, chữ đậm navy; bảng viền bo góc 4 cột (STT 60px | Tên tài liệu, văn bản | File đính kèm 260px | Thao tác 110px); tên tệp xanh lá đậm, icon PDF đỏ */
+        #docTlktHost .form-section-title { font-size: 15px; font-weight: 800; color: #1e3a8a; border-bottom: 0; padding-bottom: 0; margin: 10px 0 12px 0; gap: 8px; }
+        #docTlktHost .tlkt-wrap { border: 1px solid #e2e8f0; border-radius: 8px; }
+        #docTlktHost .tlkt-table { font-size: 13px; }
+        #docTlktHost .tlkt-table th { background: #f1f5f9; color: #475569; font-weight: 800; font-size: 13px; padding: 11px 12px; border-bottom: 1px solid #e2e8f0; }
+        #docTlktHost .tlkt-table td { padding: 12px; border-bottom: 1px solid #e2e8f0; color: #1e293b; vertical-align: middle; }
+        #docTlktHost .tlkt-table tr:last-child td { border-bottom: 0; }
+        #docTlktHost .tlkt-table thead th:nth-child(1) { width: 60px !important; }
+        #docTlktHost .tlkt-table thead th:nth-child(3) { width: 260px !important; }
+        #docTlktHost .tlkt-table thead th:nth-child(4) { width: 110px !important; }
+        #docTlktHost .tlkt-file, #docTlktHost .tlkt-file span { font-weight: 600; font-size: 13px; color: #166534; }
+        #docTlktHost .tlkt-file .tlkt-ico-pdf { color: #ef4444; }
+        #docTlktHost input.tlkt-name { height: 38px; padding: 8px 10px; font-size: 13.5px; border-radius: 6px; }
+        #docTlktHost .tlkt-add { margin-top: 10px; }
     </style>
 </head>
 <body>
@@ -1522,7 +1537,8 @@
             if (typeof tlktMount === 'function') tlktMount(TLKT_KEY, 'docTlktHost', {
                 split: false, noLeader: true, required: true, rows: tempDocFiles, exts: TLKT_EXTS,
                 title: 'Tài liệu đính kèm', secClass: 'form-section', titleClass: 'form-section-title',
-                hintText: 'Chỉ nhận tệp .pdf.', maxBytes: Number.MAX_SAFE_INTEGER // 10/11/2026: chỉ nêu định dạng, không nêu dung lượng, số lượng tối đa
+                // 08/12/2026: bỏ dòng ghi chú định dạng dưới bảng (mẫu chung BTNN); hệ thống vẫn chỉ nhận tệp .pdf khi tải lên
+                noHint: true, maxBytes: Number.MAX_SAFE_INTEGER
             });
         }
 

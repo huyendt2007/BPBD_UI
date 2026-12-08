@@ -2168,7 +2168,9 @@
         // 07/12/2026 (SRS Tổng hợp quy tắc 7, 11): trang mở từ tab Xử lý báo cáo có thêm khối Quá trình phân công, Lịch sử xử lý tại Bộ Tư pháp và nút phân công
         if (typeof detailOpt.them === 'function') html += detailOpt.them(r);
         if (view.tab === 'hist') view.tab = 'm42';
-        var acts = '<button class="btn btn-secondary" id="bcttBack2"><i class="fa-solid fa-arrow-left"></i> Quay lại</button>'
+        // 08/12/2026: báo cáo chờ người dùng Ký duyệt: thanh nút kết thúc bằng Đóng | Từ chối | Ký duyệt như các phân hệ BTNN khác (nút Đóng giữ id bcttBack2)
+        var kyDuyet = canApprove(r);
+        var acts = (kyDuyet ? '' : '<button class="btn btn-secondary" id="bcttBack2"><i class="fa-solid fa-arrow-left"></i> Quay lại</button>')
             + '<button class="btn btn-secondary" id="bcttPreview"><i class="fa-solid fa-file-pdf"></i> Xem trước PDF</button>';
         // 05/11/2026 (nhanhl2): nút Cập nhật dữ liệu cho Mẫu 41/BTNN, Mẫu 43/BTNN, Mẫu số 04 (thay nút Tổng hợp của Tab Mẫu 43/BTNN)
         if (ed && !isBtpReport(r) && !AN_DONG_BO_DL) acts += '<button class="btn btn-warning" id="bcttDataSync" title="Lấy dữ liệu Mẫu 41/BTNN, Mẫu 43/BTNN, Mẫu số 04 (TT 08/2019) từ hồ sơ trên hệ thống"><i class="fa-solid fa-rotate"></i> Đồng bộ dữ liệu</button>';   // 06/11/2026: đổi tên từ «Cập nhật dữ liệu»
@@ -2181,8 +2183,9 @@
                 : '<button class="btn btn-success" id="bcttSubmit"><i class="fa-solid fa-paper-plane"></i> Gửi phê duyệt</button>');
         if (coPhanCongSo(r)) acts += '<button class="btn btn-primary" id="bcttPC"><i class="fa-solid fa-diagram-project"></i> Phân công</button>';
         if (typeof detailOpt.nut === 'function') acts += detailOpt.nut(r);
-        if (canApprove(r)) acts += '<button class="btn btn-danger" id="bcttRej"><i class="fa-solid fa-ban"></i> Từ chối</button><button class="btn btn-primary" id="bcttApp1"><i class="fa-solid fa-file-signature"></i> Ký duyệt</button>';
         if (canReturn(r)) acts += '<button class="btn btn-warning" id="bcttReturn"><i class="fa-solid fa-reply"></i> Trả lại</button>';
+        if (kyDuyet) acts += '<button class="btn btn-secondary btnn-kd-dong" id="bcttBack2"><i class="fa-solid fa-xmark"></i> Đóng</button>'
+            + '<button class="btn btn-danger btnn-kd-tuchoi" id="bcttRej"><i class="fa-solid fa-ban"></i> Từ chối</button><button class="btn btn-primary btnn-kd-kyduyet" id="bcttApp1"><i class="fa-solid fa-file-signature"></i> Ký duyệt</button>';
         // 04/11/2026 (nhanhl2): thanh nút chức năng của trang chi tiết luôn cố định dưới màn hình khi cuộn
         html += '<div class="card-section bctt-thanh-nut"><div class="toolbar-row" style="justify-content:flex-end;margin:0;">' + acts + '</div></div>';
         $('bcttApp').innerHTML = html;

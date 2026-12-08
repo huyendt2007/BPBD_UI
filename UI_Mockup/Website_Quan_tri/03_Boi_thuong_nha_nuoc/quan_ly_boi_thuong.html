@@ -12745,7 +12745,7 @@ Phục hồi danh dự: ${phddStatusLabel(claim.phddStatus)}`
             const isAssignedToOther = isClaimAssignedToOther(claim, currentRole, currentOfficer);
 
             // Close button (only shown in read-only mode)
-            const closeBtnHtml = `<button class="btn btn-secondary" onclick="closeCaseDetailWithCheck()"><i class="fa-solid fa-circle-xmark"></i> Đóng</button>`;
+            const closeBtnHtml = `<button class="btn btn-secondary btnn-kd-dong" onclick="closeCaseDetailWithCheck()"><i class="fa-solid fa-xmark"></i> Đóng</button>`;
 
             // Cancel button (only shown in edit mode)
             const cancelBtnHtml = `<button class="btn btn-secondary" onclick="switchToReadOnlyMode()">Hủy bỏ</button>`;
@@ -24707,9 +24707,9 @@ Phục hồi danh dự: ${phddStatusLabel(claim.phddStatus)}`
                     { key: 'update', cls: 'edit', icon: upd.label.includes('kết quả') ? 'fa-solid fa-clipboard-check' : 'fa-solid fa-pen-to-square', label: upd.label, allowed: upd.allowed, fn: upd.fn + fl, edit: upd.edit || '' }
                 ],
                 leader: [
-                    // Icon chuẩn (đồng nhất màn Xác định cơ quan GQBT): lưới Ký duyệt fa-file-signature / Từ chối fa-ban; thanh nút Từ chối fa-circle-xmark (barIcon)
+                    // Icon chuẩn (đồng nhất các phân hệ BTNN): Ký duyệt fa-file-signature / Từ chối fa-ban (lưới và thanh nút)
                     { key: 'approve', cls: 'accept sign', icon: 'fa-solid fa-file-signature', label: 'Ký duyệt', allowed: leaderOk, fn: `gqldOpenDecision('${id}', 'approve');` },
-                    { key: 'decline', cls: 'delete reject', icon: 'fa-solid fa-ban', barIcon: 'fa-solid fa-circle-xmark', label: 'Từ chối', allowed: leaderOk, fn: `gqldOpenDecision('${id}', 'reject');` }
+                    { key: 'decline', cls: 'delete reject', icon: 'fa-solid fa-ban', label: 'Từ chối', allowed: leaderOk, fn: `gqldOpenDecision('${id}', 'reject');` }
                 ],
                 more: [
                     { key: 'transfer', icon: 'fa-solid fa-right-left', label: 'Chuyển CQGQBT', allowed: GQ_TRANSFER_CASE_STATES.includes(st), fn: `openGqTransferModal('${id}');` },
@@ -24818,8 +24818,10 @@ Phục hồi danh dự: ${phddStatusLabel(claim.phddStatus)}`
             const big = (a, cls) => `<button class="btn ${cls}" data-action="${a.key}" onclick="${a.fn.replace(/ gqOpenedFromList = true;/g, '')}"><i class="${a.icon}"></i> ${gqldEsc(a.label)}</button>`;
             let html = '';
             if (currentRole === 'thu-truong') {
-                html = d.leader.filter(a => a.allowed).map(a => a.key === 'approve' ? big(a, 'btn-primary')
-                    : big(Object.assign({}, a, { icon: a.barIcon || a.icon }), 'btn-danger').replace('<button ', '<button style="background:#ef4444; color:#fff; border:none;" ')).join('');
+                // 08/12/2026: thanh nút Lãnh đạo thống nhất các phân hệ BTNN: Đóng | Từ chối | Ký duyệt
+                const ld = d.leader.filter(a => a.allowed);
+                const tc = ld.find(a => a.key === 'decline'), kd = ld.find(a => a.key === 'approve');
+                return closeBtnHtml + (tc ? big(tc, 'btn-danger btnn-kd-tuchoi') : '') + (kd ? big(kd, 'btn-primary btnn-kd-kyduyet') : '');
             } else if (!gqldGateReason(claim, currentRole, currentOfficer) && !gqIsPhoiHop(claim, currentOfficer)) {
                 html = d.main.filter(a => a.allowed).map(a => {
                     if (a.key === 'update' && a.edit) return `<button class="btn btn-primary" data-action="update" onclick="switchToEditMode('${a.edit}')"><i class="${a.icon}"></i> ${gqldEsc(a.label)}</button>`;
@@ -24997,7 +24999,7 @@ Phục hồi danh dự: ${phddStatusLabel(claim.phddStatus)}`
                 </div>
                 <div class="gqld-foot"><button type="button" class="btn btn-secondary" onclick="gqldCloseDecision()">Hủy bỏ</button>${approve
                     ? '<button type="button" class="btn btn-primary" onclick="gqldSubmitDecision()"><i class="fa-solid fa-file-signature"></i> Ký duyệt</button>'
-                    : '<button type="button" class="btn btn-danger" onclick="gqldSubmitDecision()"><i class="fa-solid fa-circle-xmark"></i> Từ chối</button>'}</div>
+                    : '<button type="button" class="btn btn-danger" onclick="gqldSubmitDecision()"><i class="fa-solid fa-ban"></i> Từ chối</button>'}</div>
             </div>`;
             document.body.appendChild(ov);
             // [ro1] Phiếu trình tự thiết lập các cấp: ô ký theo cấp trên văn bản; cấp bật Ký số -> khối Ký số, không bật -> gán chữ ký / chữ ký nháy

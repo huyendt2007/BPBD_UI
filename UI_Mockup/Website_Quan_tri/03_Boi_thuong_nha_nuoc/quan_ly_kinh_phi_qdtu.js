@@ -1533,7 +1533,7 @@ function qdtuLdOpen(id, mode) {
         </div>
         <div class="qdtuld-foot"><button type="button" class="btn btn-secondary" onclick="qdtuLdClose()">Hủy bỏ</button>${approve
             ? `<button type="button" class="btn btn-primary" onclick="qdtuLdSubmit()"><i class="fa-solid fa-file-signature"></i> Ký duyệt</button>`
-            : '<button type="button" class="btn btn-danger" onclick="qdtuLdSubmit()"><i class="fa-solid fa-circle-xmark"></i> Từ chối</button>'}</div>
+            : '<button type="button" class="btn btn-danger" onclick="qdtuLdSubmit()"><i class="fa-solid fa-ban"></i> Từ chối</button>'}</div>
     </div>`;
     document.body.appendChild(ov);
     qdtuFrameFull(true);
@@ -1635,7 +1635,7 @@ function qdtuView(id) {
     const hist = (item.qdtuHistory || []).slice().reverse().map(h => `<div class="qdtu-hist-row"><span style="color:#64748b;">${qdtuEsc(h.at)}</span><span style="font-weight:600;">${qdtuEsc(h.userName)}</span><span><b>${qdtuEsc(h.action)}</b>${h.note ? ': ' + qdtuEsc(h.note) : ''}</span></div>`).join('');
     let btns = '';
     if (kpRole() === 'lanh-dao') {
-        if (qdtuCanAct(item)) btns = `<button type="button" class="btn btn-danger" onclick="qdtuLdOpen('${item.id}','reject')" style="background:#ef4444; color:#fff; border:none;"><i class="fa-solid fa-circle-xmark"></i> Từ chối</button><button type="button" class="btn btn-primary" onclick="qdtuLdOpen('${item.id}','approve')"><i class="fa-solid fa-file-signature"></i> Ký duyệt</button>`;
+        if (qdtuCanAct(item)) btns = `<button type="button" class="btn btn-secondary btnn-kd-dong" onclick="qdtuCloseView()"><i class="fa-solid fa-xmark"></i> Đóng</button><button type="button" class="btn btn-danger btnn-kd-tuchoi" onclick="qdtuLdOpen('${item.id}','reject')"><i class="fa-solid fa-ban"></i> Từ chối</button><button type="button" class="btn btn-primary btnn-kd-kyduyet" onclick="qdtuLdOpen('${item.id}','approve')"><i class="fa-solid fa-file-signature"></i> Ký duyệt</button>`;
     } else {
         if (item.status === QDTU_ST.REJECT) btns += `<button type="button" class="btn btn-primary" onclick="qdtuCloseView(); qdtuOpenPage('${item.id}')"><i class="fa-solid fa-pen-to-square"></i> Cập nhật Quyết định tạm ứng</button>`;
         if (item.status === QDTU_ST.PAY) btns += `<button type="button" class="btn btn-success" onclick="qdtuCloseView(); payProposalDirect('${item.id}')"><i class="fa-solid fa-hand-holding-dollar"></i> Cập nhật chi trả</button>`;
@@ -1658,7 +1658,7 @@ function qdtuView(id) {
             ${paid ? sec('fa-receipt', 'Kết quả chi trả', paid) : ''}
             ${sec('fa-clock-rotate-left', 'Lịch sử xử lý', hist || '<div style="color:#64748b;">Chưa có lịch sử.</div>')}
         </div>
-        <div class="qdtu-modal-foot qdtu-qs-foot"><div class="qdtu-qs-foot-btns">${btns}<button type="button" class="btn btn-secondary" onclick="qdtuCloseView()">Đóng</button></div></div>
+        <div class="qdtu-modal-foot qdtu-qs-foot"><div class="qdtu-qs-foot-btns">${btns}${btns.indexOf('btnn-kd-dong') >= 0 ? '' : '<button type="button" class="btn btn-secondary btnn-kd-dong" onclick="qdtuCloseView()"><i class="fa-solid fa-xmark"></i> Đóng</button>'}</div></div>
     </div>`;
     document.body.appendChild(m);
 }

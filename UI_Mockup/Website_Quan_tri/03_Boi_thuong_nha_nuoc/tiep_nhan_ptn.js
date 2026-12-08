@@ -1165,13 +1165,15 @@ function ldDetailButtons(code, show) {
     if (!back) return;
     let ok = el('ptnBtnApprove'), no = el('ptnBtnReject');
     if (!ok) {
-        ok = document.createElement('button'); ok.id = 'ptnBtnApprove'; ok.className = 'btn btn-primary'; ok.style.display = 'none';
+        // 08/12/2026: thứ tự thống nhất Đóng | Từ chối | Ký duyệt (cùng order với nút Đóng trong thanh thao tác MH03)
+        ok = document.createElement('button'); ok.id = 'ptnBtnApprove'; ok.className = 'btn btn-primary btnn-kd-kyduyet'; ok.style.cssText = 'display:none; order:1;';
         ok.innerHTML = '<i class="fa-solid fa-file-signature"></i> Ký duyệt';
-        no = document.createElement('button'); no.id = 'ptnBtnReject'; no.className = 'btn btn-danger'; no.style.cssText = 'display:none; background-color:#ef4444; color:#fff; border:none;';
+        no = document.createElement('button'); no.id = 'ptnBtnReject'; no.className = 'btn btn-danger btnn-kd-tuchoi'; no.style.cssText = 'display:none; order:1;';
         no.innerHTML = '<i class="fa-solid fa-ban"></i> Từ chối';
-        back.parentNode.insertBefore(ok, back.nextSibling);
-        back.parentNode.insertBefore(no, ok.nextSibling);
+        back.parentNode.insertBefore(no, back.nextSibling);
+        back.parentNode.insertBefore(ok, no.nextSibling);
     }
+    back.classList.add('btnn-kd-dong');
     const can = !!code && canActCode(code);
     setDetailBtn(ok, can, can, 'Ký duyệt Phiếu tiếp nhận');
     setDetailBtn(no, can, can, 'Từ chối Phiếu tiếp nhận');
@@ -2218,8 +2220,8 @@ function ptxLdOpen(code, mode, cb) {
     el('ptxLdErr').style.display = 'none';
     const c = esc(code);
     el('ptxLdFoot').innerHTML = approve ? `<button class="ld-btn" onclick="PTN.x.ldClose()">Hủy bỏ</button><button class="ld-btn primary" onclick="PTN.x.ldSubmit()"><i class="fa-solid fa-file-signature"></i> Ký duyệt</button>`
-        : reject ? `<button class="ld-btn" onclick="PTN.x.ldClose()">Hủy bỏ</button><button class="ld-btn danger" onclick="PTN.x.ldSubmit()"><i class="fa-solid fa-circle-xmark"></i> Từ chối</button>`
-        : `<button class="ld-btn" onclick="PTN.x.ldClose()">Đóng</button>${can && cb !== 'done' ? `<button class="ld-btn danger" onclick="PTN.ldOpen('${c}','reject')"><i class="fa-solid fa-circle-xmark"></i> Từ chối</button><button class="ld-btn primary" onclick="PTN.ldOpen('${c}','approve')"><i class="fa-solid fa-file-signature"></i> Ký duyệt</button>` : ''}`;
+        : reject ? `<button class="ld-btn" onclick="PTN.x.ldClose()">Hủy bỏ</button><button class="ld-btn danger" onclick="PTN.x.ldSubmit()"><i class="fa-solid fa-ban"></i> Từ chối</button>`
+        : `<button class="ld-btn btnn-kd-dong" onclick="PTN.x.ldClose()"><i class="fa-solid fa-xmark"></i> Đóng</button>${can && cb !== 'done' ? `<button class="ld-btn danger btnn-kd-tuchoi" onclick="PTN.ldOpen('${c}','reject')"><i class="fa-solid fa-ban"></i> Từ chối</button><button class="ld-btn primary btnn-kd-kyduyet" onclick="PTN.ldOpen('${c}','approve')"><i class="fa-solid fa-file-signature"></i> Ký duyệt</button>` : ''}`;
     el('ptxLdOverlay').classList.add('open');
     // [ro1] Phiếu trình tự thiết lập các cấp: ô ký theo cấp; cấp bật Ký số -> khối Ký số, không bật -> gán chữ ký / chữ ký nháy
     const pkb = document.getElementById('pcKyBlock'); if (pkb) pkb.remove();

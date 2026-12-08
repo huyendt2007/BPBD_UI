@@ -3983,7 +3983,7 @@
             const btn = document.getElementById('htkdSubmit');
             btn.className = approve ? 'btn btn-primary' : 'btn btn-danger';
             btn.style.cssText = approve ? '' : 'background:#ef4444; color:#fff; border:none;';
-            btn.innerHTML = approve ? '<i class="fa-solid fa-file-signature"></i> Ký duyệt' : '<i class="fa-solid fa-circle-xmark"></i> Từ chối';
+            btn.innerHTML = approve ? '<i class="fa-solid fa-file-signature"></i> Ký duyệt' : '<i class="fa-solid fa-ban"></i> Từ chối';
             document.getElementById('htkdModal').classList.add('visible');
             if (!approve) setTimeout(() => note.focus(), 50);
         }

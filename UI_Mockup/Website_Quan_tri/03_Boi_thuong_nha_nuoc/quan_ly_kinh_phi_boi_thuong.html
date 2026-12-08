@@ -1797,9 +1797,9 @@
                     class="fa-solid fa-circle-check"></i> Hoàn thành chi trả</button>
             <button class="btn btn-success" id="btnCompleteTreasuryForfeit" onclick="completeTreasuryForfeit()" style="display: none;"><i
                     class="fa-solid fa-circle-check"></i> Hoàn thành trả lại ngân sách nhà nước</button>
-            <button class="btn btn-danger" id="btnLeaderReject" onclick="openRejectModal(selectedProposalId)" style="display: none; background:#ef4444; color:#fff; border:none;"><i
-                    class="fa-solid fa-circle-xmark"></i> Từ chối</button>
-            <button class="btn btn-primary" id="btnLeaderApprove" onclick="openApproveModal(selectedProposalId)" style="display: none;"><i
+            <button class="btn btn-danger btnn-kd-tuchoi" id="btnLeaderReject" onclick="openRejectModal(selectedProposalId)" style="display: none;"><i
+                    class="fa-solid fa-ban"></i> Từ chối</button>
+            <button class="btn btn-primary btnn-kd-kyduyet" id="btnLeaderApprove" onclick="openApproveModal(selectedProposalId)" style="display: none;"><i
                     class="fa-solid fa-file-signature"></i> Ký duyệt</button>
         </div>
     </div>
@@ -2090,7 +2090,7 @@
             <div class="confirm-modal-footer" style="padding: 16px 24px 24px 24px; background-color: #f8fafc; border-top: 1px solid #e2e8f0; display: flex; justify-content: flex-end; gap: 10px;">
                 <button type="button" class="btn btn-secondary btn-sm" onclick="closeRejectModal(false)">Hủy bỏ</button>
                 <button type="button" class="btn btn-danger btn-sm" onclick="closeRejectModal(true)" style="background-color: var(--danger-color, #ef4444); border: none; padding: 8px 18px; font-weight: 600; display: flex; align-items: center; gap: 6px;">
-                    <i class="fa-solid fa-circle-xmark"></i> Từ chối
+                    <i class="fa-solid fa-ban"></i> Từ chối
                 </button>
             </div>
         </div>

@@ -498,13 +498,13 @@
             document.getElementById('dTitle').textContent = `Chi tiết công việc: ${t.type} - ${t.code}`;
             document.getElementById('dBody').innerHTML = html;
             const url = caseUrlOf(t);
-            let footer = `<button class="btn btn-secondary" onclick="closeOverlay('detailOverlay')">Đóng</button>`;
+            let footer = `<button class="btn btn-secondary btnn-kd-dong" onclick="closeOverlay('detailOverlay')"><i class="fa-solid fa-xmark"></i> Đóng</button>`;
             if (url) footer += `<button class="btn btn-secondary" onclick="openModule('${url}', '${t.source === 'wf' && t.rec.module === 'XD' ? 'xac_dinh_co_quan_boi_thuong.html?v=20261008' : 'tra_cuu_ho_so_boi_thuong.html?v=1'}')"><i class="fa-solid fa-up-right-from-square"></i> Xem hồ sơ vụ việc</button>`;
             const c = esc(t.code);
             if (activeTab === 'pending') {
                 if (t.type === WT.PHAN_CONG && WF.canAssign(rec, me)) footer += `<button class="btn btn-primary" onclick="closeOverlay('detailOverlay'); openAssign('${c}')"><i class="fa-solid fa-diagram-project"></i> Phân công</button>`;
-                if ((t.type === WT.PHE_DUYET || t.type === WT.KY_QD) && WF.canApprove(rec, me)) footer += `<button class="btn btn-danger" style="background:#ef4444; color:#fff; border:none;" onclick="closeOverlay('detailOverlay'); openDecision('${c}','reject')"><i class="fa-solid fa-circle-xmark"></i> Từ chối</button><button class="btn btn-primary" onclick="closeOverlay('detailOverlay'); openDecision('${c}','approve')"><i class="fa-solid fa-file-signature"></i> ${WF.approveVerb(rec)}</button>`;
-                if (t.type === WT.KY_KP && t.proposal.status === 'Chờ duyệt') footer += `<button class="btn btn-danger" style="background:#ef4444; color:#fff; border:none;" onclick="closeOverlay('detailOverlay'); openKpDecision('${esc(t.proposal.id)}','reject')"><i class="fa-solid fa-circle-xmark"></i> Từ chối</button><button class="btn btn-primary" onclick="closeOverlay('detailOverlay'); openKpDecision('${esc(t.proposal.id)}','approve')"><i class="fa-solid fa-file-signature"></i> Ký duyệt</button>`;
+                if ((t.type === WT.PHE_DUYET || t.type === WT.KY_QD) && WF.canApprove(rec, me)) footer += `<button class="btn btn-danger btnn-kd-tuchoi" onclick="closeOverlay('detailOverlay'); openDecision('${c}','reject')"><i class="fa-solid fa-ban"></i> Từ chối</button><button class="btn btn-primary btnn-kd-kyduyet" onclick="closeOverlay('detailOverlay'); openDecision('${c}','approve')"><i class="fa-solid fa-file-signature"></i> ${WF.approveVerb(rec)}</button>`;
+                if (t.type === WT.KY_KP && t.proposal.status === 'Chờ duyệt') footer += `<button class="btn btn-danger btnn-kd-tuchoi" onclick="closeOverlay('detailOverlay'); openKpDecision('${esc(t.proposal.id)}','reject')"><i class="fa-solid fa-ban"></i> Từ chối</button><button class="btn btn-primary btnn-kd-kyduyet" onclick="closeOverlay('detailOverlay'); openKpDecision('${esc(t.proposal.id)}','approve')"><i class="fa-solid fa-file-signature"></i> Ký duyệt</button>`;
             } else if (t.source === 'wf' && isLatestDoneOf(t) && WF.getRecallInfo(rec, me)) {
                 footer += `<button class="btn btn-secondary" onclick="closeOverlay('detailOverlay'); confirmRecall('${c}')"><i class="fa-solid fa-rotate-left"></i> Thu hồi</button>`;
             }
@@ -530,7 +530,7 @@
             resetXdSign();
             document.getElementById('decContext').style.display = '';
             const btn = document.getElementById('decSubmit');
-            btn.innerHTML = mode === 'approve' ? '<i class="fa-solid fa-file-signature"></i> Ký duyệt' : '<i class="fa-solid fa-circle-xmark"></i> Từ chối';
+            btn.innerHTML = mode === 'approve' ? '<i class="fa-solid fa-file-signature"></i> Ký duyệt' : '<i class="fa-solid fa-ban"></i> Từ chối';
             btn.className = mode === 'approve' ? 'btn btn-primary' : 'btn btn-danger';
             btn.style.cssText = mode === 'approve' ? '' : 'background:#ef4444; color:#fff; border:none;';
             openOverlay('decideOverlay');
@@ -656,7 +656,7 @@
                 document.getElementById('decContext').style.display = '';
             }
             const btn = document.getElementById('decSubmit');
-            btn.innerHTML = approve ? '<i class="fa-solid fa-file-signature"></i> Ký duyệt' : '<i class="fa-solid fa-circle-xmark"></i> Từ chối';
+            btn.innerHTML = approve ? '<i class="fa-solid fa-file-signature"></i> Ký duyệt' : '<i class="fa-solid fa-ban"></i> Từ chối';
             btn.className = approve ? 'btn btn-primary' : 'btn btn-danger';
             btn.style.cssText = approve ? '' : 'background:#ef4444; color:#fff; border:none;';
             openOverlay('decideOverlay');

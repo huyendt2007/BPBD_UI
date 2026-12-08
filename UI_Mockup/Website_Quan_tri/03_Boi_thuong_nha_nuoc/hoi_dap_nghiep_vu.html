@@ -1241,19 +1241,19 @@
 
             // Nút thao tác: chỉ hiển thị khi câu hỏi chờ người dùng xử lý (quy tắc 2) và người dùng được phân quyền thao tác của trạng thái (không áp dụng thì ẩn)
             const act = HDM.canAct(q);
-            let foot = '<button class="btn btn-secondary" onclick="closeModal(\'detailModal\')">Đóng</button>';
+            let foot = '<button class="btn btn-secondary btnn-kd-dong" onclick="closeModal(\'detailModal\')"><i class="fa-solid fa-xmark"></i> Đóng</button>';
             if (act && q.status === ST.RETURNED && HDM.canEdit(q)) {
                 foot += `<button class="btn btn-outline-danger" onclick="deleteQuestion(${q.id})"><i class="fa-solid fa-trash"></i> Xóa</button>`;
                 foot += `<button class="btn btn-outline-primary" onclick="openEditModal(${q.id})"><i class="fa-solid fa-pen-to-square"></i> Sửa</button>`
                     + `<button class="btn btn-primary" onclick="submitToLeader(${q.id})"><i class="fa-solid fa-paper-plane"></i> Trình ${HDM.routeOnSubmit(q).label}</button>`;
             }
             if (act && q.status === ST.WAIT_PHONG_SO) {
-                foot += `<button class="btn btn-outline-danger" onclick="openReturn(${q.id})"><i class="fa-solid fa-rotate-left"></i> Trả lại</button>`
-                    + `<button class="btn btn-primary" onclick="approvePhongSo(${q.id})"><i class="fa-solid fa-check"></i> Duyệt, trình Lãnh đạo Sở</button>`;
+                foot += `<button class="btn btn-danger btnn-kd-tuchoi" onclick="openReturn(${q.id})"><i class="fa-solid fa-ban"></i> Trả lại</button>`
+                    + `<button class="btn btn-primary btnn-kd-kyduyet" onclick="approvePhongSo(${q.id})"><i class="fa-solid fa-check"></i> Duyệt, trình Lãnh đạo Sở</button>`;
             }
             if (act && q.status === ST.WAIT_SO) {
-                foot += `<button class="btn btn-outline-danger" onclick="openReturn(${q.id})"><i class="fa-solid fa-rotate-left"></i> Trả lại</button>`
-                    + `<button class="btn btn-primary" onclick="approveSo(${q.id})"><i class="fa-solid fa-check"></i> Duyệt, gửi Bộ Tư pháp</button>`;
+                foot += `<button class="btn btn-danger btnn-kd-tuchoi" onclick="openReturn(${q.id})"><i class="fa-solid fa-ban"></i> Trả lại</button>`
+                    + `<button class="btn btn-primary btnn-kd-kyduyet" onclick="approveSo(${q.id})"><i class="fa-solid fa-check"></i> Duyệt, gửi Bộ Tư pháp</button>`;
             }
             if (act && (q.status === ST.WAIT_CUC || q.status === ST.WAIT_PHONG)) foot += `<button class="btn btn-primary" onclick="openAssign(${q.id})"><i class="fa-solid fa-user-plus"></i> Phân công</button>`;
             if (act && q.status === ST.ANSWERING) foot += `<button class="btn btn-primary" onclick="openAnswer(${q.id})"><i class="fa-solid fa-reply"></i> Trả lời</button>`;

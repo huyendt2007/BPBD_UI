@@ -2469,7 +2469,7 @@ function showDetailScreen(id) {
 
     // Nút thao tác theo trạng thái và vai trò
     const footer = document.getElementById('detailWorkflowActions');
-    footer.innerHTML = `<button class="btn btn-secondary" onclick="closeDetailOrReturn()">Đóng</button>`;
+    footer.innerHTML = `<button class="btn btn-secondary btnn-kd-dong" onclick="closeDetailOrReturn()"><i class="fa-solid fa-xmark"></i> Đóng</button>`;
     // UBND cấp tỉnh (chỉ xem): không có thao tác xử lý; chỉ Ký duyệt / Từ chối hồ sơ được giao ở cấp ký duyệt cuối
     if (readOnlyView || (isXdViewOnly() && !isLeaderMe())) return;
 
@@ -2478,8 +2478,8 @@ function showDetailScreen(id) {
     if (isLeaderMe()) {
         const code = escapeAttr(item.code);
         if (item.status === XD_ST.CHO_DUYET && BTNN_WF.canApprove(item, getMe())) {
-            footer.innerHTML += `<button class="btn btn-danger" onclick="BTNN_LD.openDecision('${code}','reject', afterXdLeaderAction)" style="background:#ef4444; color:#fff; border:none;"><i class="fa-solid fa-circle-xmark"></i> Từ chối</button>`
-                + `<button class="btn btn-primary" onclick="BTNN_LD.openDecision('${code}','approve', afterXdLeaderAction)"><i class="fa-solid fa-file-signature"></i> ${escapeHtml(BTNN_WF.approveVerb(item))}</button>`;
+            footer.innerHTML += `<button class="btn btn-danger btnn-kd-tuchoi" onclick="BTNN_LD.openDecision('${code}','reject', afterXdLeaderAction)"><i class="fa-solid fa-ban"></i> Từ chối</button>`
+                + `<button class="btn btn-primary btnn-kd-kyduyet" onclick="BTNN_LD.openDecision('${code}','approve', afterXdLeaderAction)"><i class="fa-solid fa-file-signature"></i> ${escapeHtml(BTNN_WF.approveVerb(item))}</button>`;
         }
         return;
     }

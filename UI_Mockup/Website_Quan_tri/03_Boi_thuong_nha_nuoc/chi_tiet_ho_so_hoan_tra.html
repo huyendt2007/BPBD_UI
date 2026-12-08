@@ -2593,7 +2593,7 @@
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" onclick="closeRejectReasonModal()">Hủy bỏ</button>
-                <button type="button" class="btn btn-danger" onclick="submitRejectReason()" style="background:#ef4444; border-color:#ef4444; color:#fff;"><i class="fa-solid fa-circle-xmark"></i> Từ chối</button>
+                <button type="button" class="btn btn-danger" onclick="submitRejectReason()" style="background:#ef4444; border-color:#ef4444; color:#fff;"><i class="fa-solid fa-ban"></i> Từ chối</button>
             </div>
         </div>
     </div>
@@ -3772,10 +3772,10 @@
             }
 
             // ===== Màn Ký duyệt / Từ chối Lãnh đạo (htkd) - đồng nhất màn Xác định cơ quan GQBT / QĐ GQBT =====
-            // Thanh nút Lãnh đạo: Từ chối (đỏ, fa-circle-xmark) + Ký duyệt (chính, fa-file-signature) như màn Xác định cơ quan GQBT
+            // Thanh nút Lãnh đạo: Từ chối (đỏ, fa-ban) + Ký duyệt (navy, fa-file-signature); thanh nút cuối màn: Đóng | Từ chối | Ký duyệt (thống nhất các phân hệ BTNN)
             function htkdBarButtons(rejectJs, approveJs) {
-                return `<button type="button" class="btn btn-danger" onclick="${rejectJs}" style="background:#ef4444; color:#fff; border:none;"><i class="fa-solid fa-circle-xmark"></i> Từ chối</button>`
-                    + `<button type="button" class="btn btn-primary" onclick="${approveJs}"><i class="fa-solid fa-file-signature"></i> Ký duyệt</button>`;
+                return `<button type="button" class="btn btn-danger btnn-kd-tuchoi" onclick="${rejectJs}"><i class="fa-solid fa-ban"></i> Từ chối</button>`
+                    + `<button type="button" class="btn btn-primary btnn-kd-kyduyet" onclick="${approveJs}"><i class="fa-solid fa-file-signature"></i> Ký duyệt</button>`;
             }
             // Văn bản trình ký của lần trình: file sinh theo mẫu (Mẫu 33 / Mẫu 39 / QĐ hoàn trả) hoặc file cán bộ tải lên
             // Trả về { name, html (nội dung văn bản sinh theo mẫu; rỗng khi là file tải lên), open() mở xem tab mới }
@@ -4200,6 +4200,8 @@
                 if (isViewMode) {
                     // Xử lý theo vai trò
                     if (currentPerspective === 'leader') {
+                        // Nút Đóng đứng đầu: Đóng | Từ chối | Ký duyệt
+                        html += `<button type="button" class="btn btn-secondary btnn-kd-dong" onclick="closeRefundDetail()" title="Đóng màn hình"><i class="fa-solid fa-xmark"></i> Đóng</button>`;
                         // Lãnh đạo chỉ hiển thị Phê duyệt / Từ chối khi hồ sơ ở trạng thái chờ duyệt
                         // QĐ thành lập Hội đồng: chỉ Lãnh đạo được giao tại cấp hiện hành thấy Ký duyệt / Từ chối
                         if (status === 'Chờ duyệt QĐ thành lập') {
@@ -4209,8 +4211,6 @@
                         } else if (status === 'Chờ duyệt QĐ hoàn trả') {
                             html += htkdBarButtons('handleHeaderReject()', 'handleHeaderApprove()');
                         }
-                        // Nút Đóng
-                        html += `<button type="button" class="btn btn-secondary" onclick="closeRefundDetail()" title="Đóng màn hình"><i class="fa-solid fa-xmark"></i> Đóng</button>`;
                     } else {
                     // Vai trò Chuyên viên / Tra cứu
                     // Nút "Thành lập hội đồng" đã được hiển thị tại CTA card Bước 1, không render ở footer nữa.
@@ -4229,7 +4229,7 @@
                     }
 
                     // 6. "Đóng": Luôn hiển thị
-                    html += `<button type="button" class="btn btn-secondary" onclick="closeRefundDetail()" title="Đóng màn hình"><i class="fa-solid fa-xmark"></i> Đóng</button>`;
+                    html += `<button type="button" class="btn btn-secondary btnn-kd-dong" onclick="closeRefundDetail()" title="Đóng màn hình"><i class="fa-solid fa-xmark"></i> Đóng</button>`;
                     }} else {
                     // Chế độ Cập nhật (mode=edit): Bỏ nút "Xem chi tiết", hiển thị nút tác vụ của bước + nút "Đóng"
                     if (currentViewStep === 1) {
@@ -4255,7 +4255,7 @@
                     }
 
                     // Nút Đóng: Luôn có mặt trong thanh sticky footer
-                    html += `<button type="button" class="btn btn-secondary" onclick="closeRefundDetail()" title="Đóng màn hình"><i class="fa-solid fa-xmark"></i> Đóng</button>`;
+                    html += `<button type="button" class="btn btn-secondary btnn-kd-dong" onclick="closeRefundDetail()" title="Đóng màn hình"><i class="fa-solid fa-xmark"></i> Đóng</button>`;
                 }
 
                 if (footerContainer) footerContainer.innerHTML = html;

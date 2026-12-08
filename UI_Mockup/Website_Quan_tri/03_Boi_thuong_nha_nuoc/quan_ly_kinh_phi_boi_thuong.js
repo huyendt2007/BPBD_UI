@@ -2272,7 +2272,7 @@ function startTreasuryForfeitFromDetail() {
     const btnCancel = document.getElementById('btnCancelForm');
     if (btnCancel) {
         btnCancel.style.display = 'inline-flex';
-        btnCancel.innerText = 'Đóng';
+        btnCancel.innerHTML = '<i class="fa-solid fa-xmark"></i> Đóng'; btnCancel.classList.add('btnn-kd-dong');
     }
 
     setTimeout(() => {
@@ -3730,7 +3730,7 @@ function openCreateProposalForm() {
     // Handle Cancel button display rules: MH02 uses "Hủy"
     const btnCancel = document.getElementById('btnCancelForm');
     btnCancel.style.display = 'inline-flex';
-    btnCancel.innerText = 'Hủy';
+    btnCancel.innerText = 'Hủy'; btnCancel.classList.remove('btnn-kd-dong');
 }
 
 // Thao tác Hủy / Đóng form:
@@ -4103,7 +4103,7 @@ function updateProposalDirect(id) {
     const btnCancel = document.getElementById('btnCancelForm');
     if (btnCancel) {
         btnCancel.style.display = 'inline-flex';
-        btnCancel.innerText = 'Hủy';
+        btnCancel.innerText = 'Hủy'; btnCancel.classList.remove('btnn-kd-dong');
     }
 
     // Attached files
@@ -4333,7 +4333,7 @@ function viewProposalDetail(id) {
     const btnCancel = document.getElementById('btnCancelForm');
     if (btnCancel) {
         btnCancel.style.display = 'inline-flex';
-        btnCancel.innerText = 'Đóng';
+        btnCancel.innerHTML = '<i class="fa-solid fa-xmark"></i> Đóng'; btnCancel.classList.add('btnn-kd-dong');
     }
 
     // Reject notice banner (Khối Lý do bị trả lại theo SRS 4.3.3.2.7.2)
@@ -4959,7 +4959,7 @@ function payProposalDirect(id) {
         const btnCancel = document.getElementById('btnCancelForm');
         if (btnCancel) {
             btnCancel.style.display = 'inline-flex';
-            btnCancel.innerText = 'Đóng';
+            btnCancel.innerHTML = '<i class="fa-solid fa-xmark"></i> Đóng'; btnCancel.classList.add('btnn-kd-dong');
         }
 
         // Reload attached files as read-only (1-2 pre-filled files)

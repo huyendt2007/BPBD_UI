@@ -109,6 +109,21 @@
             (document.head || document.documentElement).appendChild(st);
         } catch (e) { /* bỏ qua */ }
     })();
+    // 08/12/2026: thanh nút màn Xem chi tiết hồ sơ Chờ duyệt dùng chung mọi phân hệ BTNN: Đóng | Từ chối | Ký duyệt (căn phải)
+    // Đóng: nền trắng, viền + chữ navy, fa-xmark; Từ chối: nền đỏ #EF4444, chữ trắng, fa-ban; Ký duyệt: nền navy #1E3A8A, chữ trắng, fa-file-signature
+    (function cssNutKyDuyet() {
+        try {
+            if (document.getElementById('btnnNutKyDuyetCss')) return;
+            const st = document.createElement('style'); st.id = 'btnnNutKyDuyetCss';
+            st.textContent = '.btn.btnn-kd-dong, .ld-btn.btnn-kd-dong { background: #fff !important; color: #1E3A8A !important; border: 1px solid #1E3A8A !important; }'
+                + ' .btn.btnn-kd-dong:hover, .ld-btn.btnn-kd-dong:hover { background: #EFF6FF !important; }'
+                + ' .btn.btnn-kd-tuchoi, .ld-btn.btnn-kd-tuchoi { background: #EF4444 !important; color: #fff !important; border: 1px solid #EF4444 !important; }'
+                + ' .btn.btnn-kd-tuchoi:hover, .ld-btn.btnn-kd-tuchoi:hover { background: #DC2626 !important; border-color: #DC2626 !important; }'
+                + ' .btn.btnn-kd-kyduyet, .ld-btn.btnn-kd-kyduyet { background: #1E3A8A !important; color: #fff !important; border: 1px solid #1E3A8A !important; }'
+                + ' .btn.btnn-kd-kyduyet:hover, .ld-btn.btnn-kd-kyduyet:hover { background: #1E40AF !important; border-color: #1E40AF !important; }';
+            (document.head || document.documentElement).appendChild(st);
+        } catch (e) { /* bỏ qua */ }
+    })();
     (function chuanHoaBiTraLai() {
         const OLD = 'Bị từ chối';
         const PAIRS = [[OLD, 'Bị trả lại'], ['Thu hồi tiền hoàn trả', 'Thu tiền hoàn trả'], ['thu hồi tiền hoàn trả', 'thu tiền hoàn trả']];

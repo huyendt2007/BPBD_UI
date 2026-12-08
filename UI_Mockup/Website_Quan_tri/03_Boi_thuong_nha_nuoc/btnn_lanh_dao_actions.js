@@ -621,7 +621,7 @@
         document.getElementById('ldDNext').innerHTML = '';
         // Không có Ghi chú kết quả, không có khối Chứng thư số / Mã PIN (chốt 23/10)
         const btn = document.getElementById('ldDSubmit');
-        btn.innerHTML = approve ? '<i class="fa-solid fa-file-signature"></i> Ký duyệt' : '<i class="fa-solid fa-circle-xmark"></i> Từ chối';
+        btn.innerHTML = approve ? '<i class="fa-solid fa-file-signature"></i> Ký duyệt' : '<i class="fa-solid fa-ban"></i> Từ chối';
         btn.className = approve ? 'ld-btn primary' : 'ld-btn danger';
         open('ldDecideOverlay');
     }

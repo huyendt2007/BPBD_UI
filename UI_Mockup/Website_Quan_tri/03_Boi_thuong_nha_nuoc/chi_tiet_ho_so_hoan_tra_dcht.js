@@ -1021,13 +1021,15 @@ function dchtFooterButtons() {
     });
     // Badge trạng thái hồ sơ: 9 trạng thái hiển thị, Chờ duyệt / Bị trả lại kèm nhãn Loại trình
     wrap('getDossierStatusBadge', orig => function (status) { return htStBadgeHtml(status); });
-    // Thanh nút: thêm Đình chỉ / Trình ký lại (Cán bộ xử lý), Ký duyệt / Từ chối (Lãnh đạo được giao) trước nút Đóng
+    // Thanh nút: thêm Đình chỉ / Trình ký lại (Cán bộ xử lý) trước nút Đóng, Ký duyệt / Từ chối (Lãnh đạo được giao) sau nút Đóng
     wrap('renderPageHeaderActions', orig => function () {
         const r = orig.apply(this, arguments);
         try {
             const box = dchtEl('stickyFooterActionsContainer');
             const html = activeDossier ? dchtFooterButtons() : '';
-            if (box && html) box.insertAdjacentHTML('afterbegin', html);
+            // Lãnh đạo: Ký duyệt / Từ chối đứng sau nút Đóng (Đóng | Từ chối | Ký duyệt); vai trò khác: trước nút Đóng
+            const laLd = typeof currentPerspective !== 'undefined' && currentPerspective === 'leader';
+            if (box && html) box.insertAdjacentHTML(laLd ? 'beforeend' : 'afterbegin', html);
         } catch (e) { /* bỏ qua */ }
         return r;
     });

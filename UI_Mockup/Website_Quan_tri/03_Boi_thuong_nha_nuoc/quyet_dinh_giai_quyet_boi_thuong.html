@@ -3459,8 +3459,10 @@
             if (qdRole() === 'lanh-dao') {
                 // Ký duyệt / Từ chối: chỉ Quyết định Chờ duyệt, Lãnh đạo được giao ở cấp phê duyệt hiện hành
                 if (qdldCanAct(d)) {
-                    btns.push(`<button class="btn btn-danger" onclick="qdldOpen('${d.id}','reject')" style="background:#ef4444; color:#fff; border:none;"><i class="fa-solid fa-circle-xmark"></i> Từ chối</button>`);
-                    btns.push(`<button class="btn btn-primary" onclick="qdldOpen('${d.id}','approve')"><i class="fa-solid fa-file-signature"></i> Ký duyệt</button>`);
+                    // 08/12/2026: thứ tự thống nhất các phân hệ BTNN: Đóng | Từ chối | Ký duyệt
+                    btns.push(`<button class="btn btn-secondary btnn-kd-dong" onclick="showList()"><i class="fa-solid fa-xmark"></i> Đóng</button>`);
+                    btns.push(`<button class="btn btn-danger btnn-kd-tuchoi" onclick="qdldOpen('${d.id}','reject')"><i class="fa-solid fa-ban"></i> Từ chối</button>`);
+                    btns.push(`<button class="btn btn-primary btnn-kd-kyduyet" onclick="qdldOpen('${d.id}','approve')"><i class="fa-solid fa-file-signature"></i> Ký duyệt</button>`);
                 }
             } else if (qdInMyScope(d)) {
                 if (d.status === ST.TRA_LAI && d.wfKind === KIND_QD) {
@@ -3476,7 +3478,7 @@
                     btns.push(`<button class="btn btn-danger" onclick="openRequest('${d.id}','cancel')"><i class="fa-solid fa-file-circle-xmark"></i> Hủy QĐ</button>`);
                 }
             }
-            btns.push(`<button class="btn btn-secondary" onclick="showList()"><i class="fa-solid fa-arrow-left-long"></i> Đóng</button>`);
+            if (!btns.some(b => b.indexOf('btnn-kd-dong') >= 0)) btns.push(`<button class="btn btn-secondary btnn-kd-dong" onclick="showList()"><i class="fa-solid fa-xmark"></i> Đóng</button>`);
             $('qdDetailFooter').innerHTML = btns.join('');
             $('contentListDecisions').style.display = 'none';
             $('qdFormPanel').style.display = 'none';
@@ -5313,7 +5315,7 @@
                 </div>
                 <div class="qdld-foot"><button type="button" class="btn btn-secondary" onclick="qdldClose()">Hủy bỏ</button>${approve
                     ? `<button type="button" class="btn btn-primary" onclick="qdldSubmit()"><i class="fa-solid fa-file-signature"></i> Ký duyệt</button>`
-                    : '<button type="button" class="btn btn-danger" onclick="qdldSubmit()"><i class="fa-solid fa-circle-xmark"></i> Từ chối</button>'}</div>
+                    : '<button type="button" class="btn btn-danger" onclick="qdldSubmit()"><i class="fa-solid fa-ban"></i> Từ chối</button>'}</div>
             </div>`;
             document.body.appendChild(ov);
             const fr = document.getElementById('qdldFrame');

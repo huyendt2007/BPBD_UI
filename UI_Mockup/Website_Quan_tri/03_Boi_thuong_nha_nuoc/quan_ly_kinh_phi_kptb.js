@@ -1118,7 +1118,7 @@ function kptbLdOpen(id, mode) {
         </div>
         <div class="kptbld-foot"><button type="button" class="btn btn-secondary" onclick="kptbLdClose()">Hủy bỏ</button>${approve
             ? `<button type="button" class="btn btn-primary" onclick="kptbLdSubmit()"><i class="fa-solid fa-file-signature"></i> Ký duyệt</button>`
-            : '<button type="button" class="btn btn-danger" onclick="kptbLdSubmit()"><i class="fa-solid fa-circle-xmark"></i> Từ chối</button>'}</div>
+            : '<button type="button" class="btn btn-danger" onclick="kptbLdSubmit()"><i class="fa-solid fa-ban"></i> Từ chối</button>'}</div>
     </div>`;
     document.body.appendChild(ov);
     kptbFrameFull(true);
@@ -1370,7 +1370,7 @@ function kptbView(id) {
     const isLeader = kpRole() === 'lanh-dao';
     let btns = '';
     if (isLeader) {
-        if (kptbCanAct(item)) btns = `<button type="button" class="btn btn-danger" onclick="kptbLdOpen('${item.id}','reject')" style="background:#ef4444; color:#fff; border:none;"><i class="fa-solid fa-circle-xmark"></i> Từ chối</button><button type="button" class="btn btn-primary" onclick="kptbLdOpen('${item.id}','approve')"><i class="fa-solid fa-file-signature"></i> Ký duyệt</button>`;
+        if (kptbCanAct(item)) btns = `<button type="button" class="btn btn-secondary btnn-kd-dong" onclick="kptbCloseView()"><i class="fa-solid fa-xmark"></i> Đóng</button><button type="button" class="btn btn-danger btnn-kd-tuchoi" onclick="kptbLdOpen('${item.id}','reject')"><i class="fa-solid fa-ban"></i> Từ chối</button><button type="button" class="btn btn-primary btnn-kd-kyduyet" onclick="kptbLdOpen('${item.id}','approve')"><i class="fa-solid fa-file-signature"></i> Ký duyệt</button>`;
     } else {
         if (item.status === KPTB_ST.WAIT) btns += `<button type="button" class="btn btn-secondary" onclick="kptbOpenSupp('${item.id}')"><i class="fa-solid fa-file-invoice-dollar"></i> Đề nghị cấp bổ sung kinh phí</button>`;
         if (kptbCanSubmit(item)) btns += `<button type="button" class="btn btn-primary" onclick="kptbOpenSign('${item.id}')"><i class="fa-solid fa-file-signature"></i> Trình thông báo chi trả</button>`;
@@ -1399,7 +1399,7 @@ function kptbView(id) {
             ${payBody ? sec('fa-receipt', 'Kết quả chi trả', payBody) : ''}
             ${sec('fa-clock-rotate-left', 'Lịch sử xử lý', hist || '<div style="color:#64748b;">Chưa có lịch sử.</div>')}
         </div>
-        <div class="kptb-modal-foot kptb-qs-foot"><div class="kptb-qs-foot-btns">${btns}<button type="button" class="btn btn-secondary" onclick="kptbCloseView()">Đóng</button></div></div>
+        <div class="kptb-modal-foot kptb-qs-foot"><div class="kptb-qs-foot-btns">${btns}${btns.indexOf('btnn-kd-dong') >= 0 ? '' : '<button type="button" class="btn btn-secondary btnn-kd-dong" onclick="kptbCloseView()"><i class="fa-solid fa-xmark"></i> Đóng</button>'}</div></div>
     </div>`;
     document.body.appendChild(m);
 }
