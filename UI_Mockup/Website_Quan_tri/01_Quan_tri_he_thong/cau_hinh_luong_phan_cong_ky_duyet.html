@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cấu hình luồng phân công/ký duyệt</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* Cấu hình luồng phân công/ký duyệt (tiền tố chl-), dựng theo màn hình trên Dev ngày 07/12/2026 */
+        :root { --bg-body: #F3F4F6; }
+        body { padding: 20px; background: var(--bg-body); }
+        .container { max-width: 100%; padding: 0; }
+        .chl-title { color: var(--primary-color); font-size: 20px; font-weight: 700; margin-bottom: 16px; letter-spacing: .2px; }
+        .card-section { background: #fff; border: 1px solid var(--border-color); border-radius: 8px; box-shadow: 0 1px 3px rgba(0, 0, 0, .05); padding: 16px 20px; margin-bottom: 16px; }
+        .chl-filter-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 16px; align-items: start; }
+        .form-group { margin-bottom: 0; min-width: 0; }
+        .form-label { display: block; font-size: 13px; font-weight: 600; color: var(--text-main); margin-bottom: 6px; min-height: 19px; }
+        .form-control, .form-select { width: 100%; height: 36px; border: 1px solid var(--border-color); border-radius: 6px; padding: 6px 10px; font-size: 13px; font-family: inherit; color: var(--text-main); background: #fff; outline: none; }
+        textarea.form-control { height: auto; min-height: 64px; resize: vertical; }
+        .form-control:focus, .form-select:focus { border-color: var(--secondary-color); box-shadow: 0 0 0 3px rgba(59, 130, 246, .15); }
+        .form-control:disabled { background: #F8FAFC; color: var(--text-muted); cursor: not-allowed; }
+        .form-control.is-invalid, .form-select.is-invalid, .chl-ms.is-invalid .chl-ms-box { border-color: #DC2626 !important; }
+        .required-mark { color: #DC2626; margin-left: 3px; }
+        .chl-err { color: #DC2626; font-size: 12px; margin-top: 4px; display: none; }
+        .chl-hint { color: #64748B; font-size: 12px; margin-top: 4px; line-height: 1.45; }
+        .chl-filter-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px; }
+        .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 36px; padding: 0 16px; border-radius: 6px; font-size: 13px; font-weight: 600; font-family: inherit; cursor: pointer; border: 1px solid transparent; white-space: nowrap; }
+        .btn-primary { background: var(--primary-color); color: #fff; }
+        .btn-primary:hover { background: var(--primary-hover); }
+        .btn-primary:disabled { background: #94A3B8; cursor: not-allowed; }
+        .btn-secondary { background: #fff; color: var(--primary-color); border-color: var(--primary-color); }
+        .btn-secondary:hover { background: #EFF6FF; }
+        .btn-light { background: #fff; color: #334155; border-color: #CBD5E1; }
+        .btn-light:hover { background: #F1F5F9; }
+        .btn-danger { background: #DC2626; color: #fff; }
+        .chl-toolbar { display: flex; justify-content: flex-end; align-items: center; margin-bottom: 12px; gap: 10px; }
+        .table-container { width: 100%; overflow-x: auto; border: 1px solid var(--border-color); border-radius: 8px; }
+        .custom-table { width: 100%; min-width: 1480px; border-collapse: separate; border-spacing: 0; font-size: 13px; table-layout: fixed; }
+        .custom-table th { background: var(--table-header-bg); color: #475569; font-weight: 600; padding: 11px 12px; border-bottom: 2px solid var(--border-color); white-space: nowrap; text-align: left; }
+        .custom-table td { padding: 10px 12px; border-bottom: 1px solid var(--border-color); vertical-align: middle; background: #fff; }
+        .custom-table tbody tr.chl-row { cursor: pointer; }
+        .custom-table tbody tr.chl-row:hover td { background: #F8FAFC; }
+        .custom-table th.cot-thao-tac, .custom-table td.cot-thao-tac { position: sticky; right: 0; z-index: 2; width: 184px; text-align: center; box-shadow: -4px 0 6px -4px rgba(15, 23, 42, .15); }
+        .custom-table th.cot-thao-tac { background: var(--table-header-bg); z-index: 3; }
+        .action-cell { display: flex; gap: 6px; justify-content: center; align-items: center; flex-wrap: nowrap; }
+        .icon-btn { width: 30px; height: 30px; border-radius: 6px; border: none; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; font-size: 13px; }
+        .icon-btn.view { color: #2563EB; background: #EFF6FF; }
+        .icon-btn.edit { color: #16A34A; background: #F0FDF4; }
+        .icon-btn.reject { color: #D97706; background: #FFFBEB; }
+        .icon-btn.delete { color: #EF4444; background: #FEF2F2; }
+        .icon-btn:hover { filter: brightness(.95); }
+        .chl-link { color: #2563EB; font-weight: 600; text-decoration: none; cursor: pointer; }
+        .chl-link:hover { text-decoration: underline; }
+        .chl-tag { display: inline-block; padding: 1px 8px; border-radius: 4px; font-size: 12px; line-height: 20px; border: 1px solid #BFDBFE; background: #EFF6FF; color: #1D4ED8; margin: 0 4px 4px 0; }
+        .chl-tags { display: flex; flex-wrap: wrap; text-align: left; }
+        .chl-tags .chl-tag, .chl-chain { text-align: left; }
+        .badge { display: inline-block; padding: 3px 10px; border-radius: 50px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+        .badge-active { background: #DCFCE7; color: #166534; }
+        .badge-suspended { background: #FEE2E2; color: #991B1B; }
+        .chl-chain { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.45; }
+        .chl-empty-row td { text-align: center; font-style: italic; color: var(--text-muted); padding: 18px; }
+        .pagination-container { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; font-size: 13px; color: var(--text-muted); gap: 12px; flex-wrap: wrap; }
+        .pagination-buttons { display: flex; align-items: center; gap: 5px; }
+        .page-btn { min-width: 32px; height: 32px; padding: 0 6px; border: 1px solid var(--border-color); border-radius: 6px; background: #fff; color: var(--text-main); cursor: pointer; font-family: inherit; }
+        .page-btn.active { background: var(--primary-color); border-color: var(--primary-color); color: #fff; }
+        .page-btn:disabled { opacity: .5; cursor: not-allowed; }
+        .page-size { height: 32px; border: 1px solid var(--border-color); border-radius: 6px; padding: 0 6px; margin-left: 8px; font-family: inherit; }
+        /* Popup */
+        .modal-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, .45); display: none; align-items: flex-start; justify-content: center; z-index: 1000; padding: 20px 12px; overflow-y: auto; }
+        .modal-overlay.active { display: flex; }
+        .modal-content { background: #fff; border-radius: 8px; width: 100%; max-width: 560px; display: flex; flex-direction: column; max-height: calc(100vh - 40px); box-shadow: 0 20px 25px -5px rgba(0, 0, 0, .15); }
+        .modal-content.wide { max-width: min(1400px, 94vw); }
+        .modal-content.mid { max-width: 1000px; }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; padding: 14px 20px; border-bottom: 1px solid var(--border-color); }
+        .modal-header h3 { color: var(--primary-color); font-size: 16px; font-weight: 700; }
+        .close-modal { background: none; border: none; font-size: 18px; color: var(--text-muted); cursor: pointer; }
+        .modal-body { padding: 16px 20px; overflow-y: auto; flex: 1; }
+        .modal-footer { display: flex; justify-content: flex-end; gap: 10px; padding: 12px 20px; border-top: 1px solid var(--border-color); background: #F8FAFC; border-radius: 0 0 8px 8px; }
+        .chl-form-grid { display: grid; grid-template-columns: minmax(0, 15fr) minmax(0, 9fr); gap: 20px; align-items: start; }
+        .chl-row2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; }
+        .chl-row-code { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 16px; }
+        .chl-field { margin-bottom: 14px; min-width: 0; }
+        .chl-counter { text-align: right; font-size: 12px; color: var(--text-muted); margin-top: 3px; }
+        .chl-radio { display: flex; gap: 18px; align-items: center; height: 36px; font-size: 13px; }
+        .chl-radio label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+        .chl-radio input:disabled + span { color: #94A3B8; }
+        .chl-step { border: 1px solid #E2E8F0; border-radius: 8px; padding: 12px 14px; margin-bottom: 12px; background: #fff; }
+        .chl-step-h { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+        .chl-step-h b { font-size: 13.5px; }
+        .chl-step-badge { font-size: 11.5px; padding: 1px 8px; border-radius: 4px; background: #E0F2FE; color: #0369A1; border: 1px solid #BAE6FD; }
+        .chl-step-badge.sign { background: #FEF3C7; color: #92400E; border-color: #FDE68A; }
+        .chl-step-tools { margin-left: auto; display: flex; gap: 6px; }
+        .chl-mini { width: 26px; height: 26px; border: 1px solid #CBD5E1; border-radius: 6px; background: #fff; color: #1E3A8A; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; }
+        .chl-mini:disabled { color: #CBD5E1; cursor: not-allowed; }
+        .chl-mini.del { color: #DC2626; border-color: #FCA5A5; }
+        .chl-sub { font-size: 13px; font-weight: 600; margin: 4px 0 6px; }
+        .chl-sublabel { font-size: 12px; color: #475569; margin-bottom: 4px; }
+        .chl-switch { position: relative; display: inline-block; width: 40px; height: 22px; }
+        .chl-switch input { opacity: 0; width: 0; height: 0; }
+        .chl-slider { position: absolute; inset: 0; background: #CBD5E1; border-radius: 22px; cursor: pointer; transition: .2s; }
+        .chl-slider:before { content: ""; position: absolute; width: 16px; height: 16px; left: 3px; top: 3px; background: #fff; border-radius: 50%; transition: .2s; }
+        .chl-switch input:checked + .chl-slider { background: #1E3A8A; }
+        .chl-switch input:checked + .chl-slider:before { transform: translateX(18px); }
+        .chl-preview { position: sticky; top: 0; border: 1px solid #E2E8F0; border-radius: 8px; padding: 12px; background: #F8FAFC; }
+        .chl-preview-title { font-weight: 700; font-size: 13.5px; margin-bottom: 10px; color: #0F172A; }
+        .chl-pv-node { border: 1px solid #E2E8F0; border-radius: 8px; background: #fff; }
+        .chl-pv-h { display: flex; align-items: center; gap: 8px; padding: 9px 12px; background: #F8FAFC; border-bottom: 1px solid #EEF2F7; border-radius: 8px 8px 0 0; font-size: 13px; }
+        .chl-pv-h i { color: #1E3A8A; }
+        .chl-pv-b { padding: 9px 12px; font-size: 12.5px; color: #334155; line-height: 1.55; }
+        .chl-pv-muted { color: #94A3B8; font-style: italic; }
+        .chl-pv-arrow { text-align: center; color: #3B82F6; margin: 4px 0; }
+        .chl-pv-or { color: #64748B; margin: 0 4px; font-size: 12px; }
+        /* Ô chọn nhiều có tìm kiếm, cây đơn vị */
+        .chl-ms { position: relative; }
+        .chl-ms-box { min-height: 36px; border: 1px solid var(--border-color); border-radius: 6px; padding: 3px 28px 3px 6px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; cursor: pointer; background: #fff; font-size: 13px; }
+        .chl-ms-box:after { content: "\f107"; font-family: "Font Awesome 6 Free"; font-weight: 900; position: absolute; right: 10px; top: 9px; color: #94A3B8; font-size: 12px; }
+        .chl-ms-ph { color: #94A3B8; padding-left: 4px; }
+        .chl-ms-tag { background: #F1F5F9; border: 1px solid #E2E8F0; border-radius: 4px; padding: 0 6px; font-size: 12px; line-height: 22px; display: inline-flex; align-items: center; gap: 4px; max-width: 100%; }
+        .chl-ms-tag span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .chl-ms-tag i { cursor: pointer; color: #64748B; font-size: 11px; }
+        .chl-ms-dd { position: absolute; left: 0; right: 0; top: calc(100% + 4px); background: #fff; border: 1px solid #E2E8F0; border-radius: 8px; box-shadow: 0 10px 20px rgba(15, 23, 42, .12); z-index: 50; display: none; }
+        .chl-ms.open .chl-ms-dd { display: block; }
+        .chl-ms-search { padding: 8px; border-bottom: 1px solid #EEF2F7; display: grid; gap: 6px; }
+        .chl-ms-search .form-control, .chl-ms-search .form-select { height: 32px; }
+        .chl-ms-tools { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+        .chl-ms-list { max-height: 240px; overflow-y: auto; padding: 4px 0; }
+        .chl-ms-group { padding: 6px 12px 2px; font-size: 11.5px; color: #94A3B8; }
+        .chl-ms-opt { display: flex; align-items: center; gap: 8px; padding: 6px 12px; font-size: 13px; cursor: pointer; }
+        .chl-ms-opt:hover { background: #F1F5F9; }
+        .chl-ms-opt.disabled { color: #CBD5E1; cursor: not-allowed; }
+        .chl-ms-opt .sfx { color: #94A3B8; }
+        .chl-ms-none { padding: 10px 12px; color: #94A3B8; font-size: 12.5px; text-align: center; }
+        .chl-tree-node { display: flex; align-items: center; gap: 6px; padding: 4px 12px; font-size: 13px; }
+        .chl-tree-node .tg { width: 14px; color: #64748B; cursor: pointer; text-align: center; }
+        .chl-tree-node.dis { color: #CBD5E1; }
+        /* Chi tiết */
+        .chl-tabs { display: flex; gap: 4px; border-bottom: 1px solid #E2E8F0; margin-bottom: 14px; }
+        .chl-tab { padding: 8px 14px; border: none; background: none; cursor: pointer; font-family: inherit; font-size: 13.5px; color: #475569; border-bottom: 2px solid transparent; }
+        .chl-tab.active { color: #1E3A8A; border-bottom-color: #1E3A8A; font-weight: 600; }
+        .chl-desc { display: grid; grid-template-columns: 170px minmax(0, 1fr) 170px minmax(0, 1fr); border: 1px solid #E2E8F0; border-radius: 6px; overflow: hidden; font-size: 13px; margin-bottom: 14px; }
+        .chl-desc > div { padding: 8px 12px; border-bottom: 1px solid #EEF2F7; }
+        .chl-desc .k { background: #F8FAFC; color: #475569; }
+        .chl-desc .full { grid-column: span 3; }
+        .chl-alert { border-radius: 6px; padding: 9px 12px; font-size: 13px; margin-bottom: 12px; border: 1px solid #BFDBFE; background: #EFF6FF; color: #1E3A8A; }
+        .chl-alert.ok { border-color: #BBF7D0; background: #F0FDF4; color: #166534; }
+        .chl-alert.warn { border-color: #FDE68A; background: #FFFBEB; color: #92400E; }
+        .chl-vtable { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 12px; }
+        .chl-vtable th { background: #F1F5F9; color: #475569; text-align: left; padding: 8px 10px; font-weight: 600; }
+        .chl-vtable td { padding: 8px 10px; border-bottom: 1px solid #EEF2F7; cursor: pointer; }
+        .chl-vtable tr.sel td { background: #EFF6FF; }
+        .chl-vtable td.r { text-align: right !important; }
+        .chl-sec-title { font-weight: 700; font-size: 13.5px; margin: 6px 0 8px; color: #0F172A; }
+        .chl-changes { margin: 0 0 12px 18px; font-size: 13px; line-height: 1.6; }
+        .chl-meta { color: #64748B; font-size: 12.5px; margin-top: 8px; }
+        .chl-confirm-text { font-size: 14px; line-height: 1.55; color: #0F172A; }
+        /* Toast */
+        .toast { position: fixed; top: 20px; right: 20px; background: #fff; color: var(--text-main); padding: 12px 18px; border-radius: 6px; box-shadow: 0 6px 16px rgba(0, 0, 0, .15); z-index: 9999; display: flex; align-items: center; gap: 10px; font-size: 13px; border-left: 4px solid #10B981; transform: translateY(-80px); opacity: 0; transition: all .3s; max-width: 520px; }
+        .toast.visible { transform: translateY(0); opacity: 1; }
+        .toast.error { border-left-color: #EF4444; }
+        .toast i { color: #10B981; }
+        .toast.error i { color: #EF4444; }
+        @media (max-width: 1100px) { .chl-filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .chl-form-grid { grid-template-columns: minmax(0, 1fr); } .chl-preview { position: static; } }
+        @media (max-width: 640px) { .chl-filter-grid, .chl-row2, .chl-row-code { grid-template-columns: minmax(0, 1fr); } .chl-desc { grid-template-columns: 120px minmax(0, 1fr); } .chl-desc .full { grid-column: span 1; } }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="chl-title" id="chlPageTitle">CẤU HÌNH LUỒNG PHÂN CÔNG/KÝ DUYỆT BTNN</div>
+
+    <!-- I. Khối Lọc, tìm kiếm -->
+    <section class="card-section" id="chlFilter">
+        <div class="chl-filter-grid">
+            <div class="form-group">
+                <label class="form-label" for="fCode">Mã luồng</label>
+                <input type="text" id="fCode" class="form-control" placeholder="Nhập mã luồng" maxlength="50">
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="fName">Tên luồng</label>
+                <input type="text" id="fName" class="form-control" placeholder="Nhập tên luồng" maxlength="255">
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="fType">Loại luồng</label>
+                <select id="fType" class="form-select">
+                    <option value="">-- Tất cả --</option>
+                    <option value="ASSIGNMENT">Phân công</option>
+                    <option value="APPROVAL">Ký duyệt</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="fBusiness">Nghiệp vụ</label>
+                <select id="fBusiness" class="form-select"></select>
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="fStatus">Trạng thái</label>
+                <select id="fStatus" class="form-select">
+                    <option value="">-- Tất cả --</option>
+                    <option value="ACTIVE">Hoạt động</option>
+                    <option value="SUSPENDED">Tạm ngưng</option>
+                </select>
+            </div>
+        </div>
+        <div class="chl-filter-actions">
+            <button type="button" class="btn btn-secondary" onclick="chlReset()"><i class="fa-solid fa-filter-circle-xmark"></i> Xóa bộ lọc</button>
+            <button type="button" class="btn btn-primary" onclick="chlSearch()"><i class="fa-solid fa-magnifying-glass"></i> Tìm kiếm</button>
+        </div>
+    </section>
+
+    <!-- II. Bảng danh sách luồng -->
+    <section class="card-section">
+        <div class="chl-toolbar">
+            <button type="button" class="btn btn-primary" id="chlBtnAdd" onclick="chlOpenForm(null)"><i class="fa-solid fa-plus"></i> Thêm mới</button>
+        </div>
+        <div class="table-container">
+            <table class="custom-table" id="chlTable">
+                <colgroup>
+                    <col style="width:56px"><col style="width:140px"><col style="width:200px"><col style="width:105px"><col style="width:215px"><col style="width:86px"><col style="width:260px"><col style="width:112px"><col style="width:122px"><col style="width:184px">
+                </colgroup>
+                <thead>
+                    <tr>
+                        <th style="text-align:center">STT</th>
+                        <th>Mã luồng</th>
+                        <th>Tên luồng</th>
+                        <th>Loại luồng</th>
+                        <th>Nghiệp vụ</th>
+                        <th style="text-align:center">Phiên bản</th>
+                        <th>Các bước</th>
+                        <th style="text-align:center">Trạng thái</th>
+                        <th style="text-align:center">Ngày cập nhật</th>
+                        <th class="cot-thao-tac">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody id="chlBody"></tbody>
+            </table>
+        </div>
+        <div class="pagination-container" id="chlPager"></div>
+    </section>
+</div>
+
+<!-- MH02 - Popup Thêm mới / Cập nhật luồng -->
+<div class="modal-overlay" id="chlFormModal">
+    <div class="modal-content wide">
+        <div class="modal-header">
+            <h3 id="chlFormTitle">THÊM MỚI LUỒNG</h3>
+            <button type="button" class="close-modal" title="Đóng" onclick="chlCloseForm()"><i class="fa fa-times"></i></button>
+        </div>
+        <div class="modal-body">
+            <div class="chl-form-grid">
+                <div>
+                    <div class="chl-row-code chl-field" id="chlCodeRow">
+                        <div id="chlCodeWrap">
+                            <label class="form-label" for="iCode">Mã luồng</label>
+                            <input type="text" id="iCode" class="form-control" disabled>
+                        </div>
+                        <div>
+                            <label class="form-label" for="iName">Tên luồng<span class="required-mark">*</span></label>
+                            <input type="text" id="iName" class="form-control" maxlength="255" oninput="chlCount('iName',255)">
+                            <div class="chl-counter" id="iNameCount">0 / 255</div>
+                            <div class="chl-err" id="eName"></div>
+                        </div>
+                    </div>
+                    <div class="chl-field">
+                        <label class="form-label">Nghiệp vụ<span class="required-mark">*</span></label>
+                        <div class="chl-ms" id="iBusiness"></div>
+                        <div class="chl-err" id="eBusiness"></div>
+                        <div class="chl-hint">Mỗi nghiệp vụ chỉ có một luồng đang hoạt động cùng loại cho mỗi nơi bắt đầu (bước 1 / cấp 1).</div>
+                    </div>
+                    <div class="chl-row2 chl-field">
+                        <div>
+                            <label class="form-label">Loại luồng</label>
+                            <div class="chl-radio">
+                                <label><input type="radio" name="iType" value="ASSIGNMENT" disabled><span>Phân công</span></label>
+                                <label><input type="radio" name="iType" value="APPROVAL" disabled><span>Ký duyệt</span></label>
+                            </div>
+                            <div class="chl-hint">Loại luồng suy từ nghiệp vụ: nghiệp vụ Phân công chỉ vào luồng Phân công, nghiệp vụ khác chỉ vào luồng Ký duyệt.</div>
+                        </div>
+                        <div>
+                            <label class="form-label">Trạng thái<span class="required-mark">*</span></label>
+                            <div class="chl-radio">
+                                <label><input type="radio" name="iStatus" value="ACTIVE" checked><span>Hoạt động</span></label>
+                                <label><input type="radio" name="iStatus" value="SUSPENDED"><span>Tạm ngưng</span></label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="chl-field">
+                        <label class="form-label" for="iNote">Ghi chú</label>
+                        <textarea id="iNote" class="form-control" rows="2" maxlength="1000" oninput="chlCount('iNote',1000)"></textarea>
+                        <div class="chl-counter" id="iNoteCount">0 / 1000</div>
+                    </div>
+                    <div class="chl-field">
+                        <label class="form-label"><span id="chlStepsTitle">Các bước</span><span class="required-mark">*</span></label>
+                        <div class="chl-hint" id="chlStepsHint" style="margin-bottom:10px"></div>
+                        <button type="button" class="btn btn-light" id="chlBtnReverse" style="display:none; margin-bottom:10px" onclick="chlOpenReverse()"><i class="fa-solid fa-retweet"></i> Lấy theo luồng tiếp nhận</button>
+                        <div id="chlSteps"></div>
+                        <div class="chl-err" id="eSteps"></div>
+                        <button type="button" class="btn btn-light" id="chlBtnAddStep" onclick="chlAddStep()"><i class="fa-solid fa-plus"></i> <span id="chlAddStepText">Thêm bước</span></button>
+                    </div>
+                </div>
+                <div class="chl-preview">
+                    <div class="chl-preview-title" id="chlPreviewTitle">Xem trước luồng</div>
+                    <div id="chlPreview"></div>
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" onclick="chlCloseForm()"><i class="fa-solid fa-xmark"></i> Hủy</button>
+            <button type="button" class="btn btn-primary" onclick="chlSave()"><i class="fa-solid fa-floppy-disk"></i> Lưu</button>
+        </div>
+    </div>
+</div>
+
+<!-- MH03 - Popup Lấy theo luồng tiếp nhận -->
+<div class="modal-overlay" id="chlReverseModal" style="z-index:1100">
+    <div class="modal-content" style="max-width:700px">
+        <div class="modal-header">
+            <h3>Lấy theo luồng tiếp nhận</h3>
+            <button type="button" class="close-modal" title="Đóng" onclick="chlCloseReverse()"><i class="fa fa-times"></i></button>
+        </div>
+        <div class="modal-body">
+            <label class="form-label" for="iReverse">Luồng Phân công</label>
+            <select id="iReverse" class="form-select" onchange="chlReverseChanged()"></select>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" onclick="chlCloseReverse()"><i class="fa-solid fa-xmark"></i> Hủy</button>
+            <button type="button" class="btn btn-primary" id="chlBtnReverseOk" disabled onclick="chlReverseOk()">Xác nhận</button>
+        </div>
+    </div>
+</div>
+
+<!-- MH04 - Popup Chi tiết luồng -->
+<div class="modal-overlay" id="chlDetailModal">
+    <div class="modal-content mid">
+        <div class="modal-header">
+            <h3>CHI TIẾT LUỒNG</h3>
+            <button type="button" class="close-modal" title="Đóng" onclick="chlCloseDetail()"><i class="fa fa-times"></i></button>
+        </div>
+        <div class="modal-body">
+            <div class="chl-tabs">
+                <button type="button" class="chl-tab active" data-tab="cur" onclick="chlTab('cur')">Luồng hiện tại</button>
+                <button type="button" class="chl-tab" data-tab="his" onclick="chlTab('his')">Lịch sử phiên bản</button>
+            </div>
+            <div id="chlTabCur"></div>
+            <div id="chlTabHis" style="display:none"></div>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" onclick="chlCloseDetail()"><i class="fa-solid fa-xmark"></i> Đóng</button>
+            <button type="button" class="btn btn-primary" id="chlBtnDetailEdit" onclick="chlEditFromDetail()"><i class="fa-solid fa-pen-to-square"></i> Cập nhật</button>
+        </div>
+    </div>
+</div>
+
+<!-- Popup xác nhận dùng chung -->
+<div class="modal-overlay" id="chlConfirmModal" style="z-index:1200; align-items:center">
+    <div class="modal-content" style="max-width:460px">
+        <div class="modal-header">
+            <h3 id="chlConfirmTitle">Xác nhận</h3>
+            <button type="button" class="close-modal" title="Đóng" onclick="chlConfirmClose(false)"><i class="fa fa-times"></i></button>
+        </div>
+        <div class="modal-body"><div class="chl-confirm-text" id="chlConfirmText"></div></div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" onclick="chlConfirmClose(false)">Hủy bỏ</button>
+            <button type="button" class="btn btn-primary" id="chlConfirmOk" onclick="chlConfirmClose(true)">Đồng ý</button>
+        </div>
+    </div>
+</div>
+
+<div class="toast" id="chlToast"><i class="fa-solid fa-circle-check"></i><span id="chlToastText"></span></div>
+
+<script src="dm_loai_co_quan.js"></script>
+<script src="cau_hinh_luong_phan_cong_ky_duyet.js?v=20261207a"></script>
+<script src="bpbd_filter_toggle.js"></script>
+<script src="filter_toggle_auto.js"></script>
+<script src="admin-ui-standardizer.js"></script>
+<script src="../../Common/grid_align.js?v=20261030s2"></script>
+</body>
+</html>

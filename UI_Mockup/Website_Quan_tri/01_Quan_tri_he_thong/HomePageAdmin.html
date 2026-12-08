@@ -311,6 +311,43 @@
             flex: 1;
         }
 
+        /* Icon menu con (thuộc tính icon trong menuData, đồng bộ HomePageBTNN) */
+        .menu-ico {
+            flex-shrink: 0;
+            width: 16px;
+            margin-right: 10px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.55);
+            transition: color 0.2s;
+        }
+
+        .menu-leaf-item .menu-ico {
+            margin-right: 2px;
+        }
+
+        .menu-sub-group-header.level-3 .menu-ico,
+        .menu-leaf-item.level-3 .menu-ico {
+            width: 14px;
+            font-size: 11.5px;
+            color: rgba(255, 255, 255, 0.45);
+        }
+
+        .menu-leaf-item.level-4 .menu-ico {
+            width: 12px;
+            font-size: 10.5px;
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        .menu-sub-group-header:hover .menu-ico,
+        .menu-sub-group-header.expanded .menu-ico,
+        .menu-leaf-item:hover .menu-ico,
+        .menu-leaf-item.active .menu-ico {
+            color: #ffffff;
+        }
+
         .sidebar-footer {
             padding: 14px 20px;
             background-color: rgba(0, 0, 0, 0.2);
@@ -1146,30 +1183,78 @@
             {
                 title: "Quản trị hệ thống",
                 icon: "fa-solid fa-gears",
+                // 07/12/2026 (BA): đủ 26 menu Quản trị hệ thống như trên Dev (bỏ Quản lý sổ văn bản); 06 menu tổ chức, tài khoản đứng trực tiếp, các menu còn lại chia 05 nhóm.
+                // 07/12/2026: 13 menu trước đây mở trang tạm nay đã có trang mockup dựng theo Dev.
+                // Sửa thì sửa cả HomePageBTNN.html và khóa menu «Quản trị hệ thống|…» trong ../trang_chu_dung.js
                 children: [
-                    { title: "Quản lý nội dung (CMS)", url: "quan_ly_noi_dung_cms.html" },
-                    { title: "Quản lý chức năng", url: "quan_ly_chuc_nang.html" },
-                    { title: "Quản lý vai trò", url: "quan_ly_vai_tro_phan_quyen.html" },
-                    { title: "Quản lý cơ cấu tổ chức", url: "quan_ly_co_cau_to_chuc.html" },
-                    { title: "Quản lý nhóm người dùng", url: "quan_ly_nhom_nguoi_dung.html" },
-                    { title: "Quản lý tài khoản cán bộ", url: "quan_ly_tk_can_bo.html?v=20261201tc1" },
-                    { title: "Quản lý tài khoản khách hàng", url: "quan_ly_tk_khach_hang.html" },
-                    { title: "Quản lý loại danh mục", url: "quan_ly_loai_danh_muc.html" },
-                    { title: "Quản lý danh mục", url: "quan_ly_danh_muc.html" },
-                    { title: "Danh mục Địa bàn", url: "quan_ly_danh_muc_dia_ban.html" },
-                    { title: "Quản lý cấu hình", url: "quan_ly_cau_hinh.html" },
-                    { title: "Nhật ký đồng bộ Dịch vụ công", url: "nhat_ky_dong_bo_dvc.html?v=20261201tc1" },
-                    { title: "Quản lý nhật ký hệ thống", url: "../temp_placeholder.html" },
-                    { title: "Quản lý sao lưu, phục hồi dữ liệu", url: "../temp_placeholder.html" }
+                    { title: "Quản lý cơ cấu tổ chức", icon: "fa-solid fa-building", url: "quan_ly_co_cau_to_chuc.html" },
+                    { title: "Quản lý tài khoản cán bộ", icon: "fa-solid fa-id-card", url: "quan_ly_tk_can_bo.html?v=20261201tc1" },
+                    { title: "Quản lý tài khoản khách hàng", icon: "fa-solid fa-user-plus", url: "quan_ly_tk_khach_hang.html" },
+                    { title: "Quản lý nhóm người dùng", icon: "fa-solid fa-users", url: "quan_ly_nhom_nguoi_dung.html" },
+                    { title: "Quản lý vai trò", icon: "fa-solid fa-shield-halved", url: "quan_ly_vai_tro_phan_quyen.html" },
+                    { title: "Quản lý chức năng", icon: "fa-solid fa-circle-nodes", url: "quan_ly_chuc_nang.html" },
+                    {
+                        title: "Danh mục",
+                        icon: "fa-solid fa-layer-group",
+                        children: [
+                            { title: "Quản lý loại danh mục", icon: "fa-solid fa-folder-open", url: "quan_ly_loai_danh_muc.html" },
+                            { title: "Quản lý danh mục", icon: "fa-solid fa-list-ul", url: "quan_ly_danh_muc.html" },
+                            { title: "Danh mục Địa bàn", icon: "fa-solid fa-earth-asia", url: "quan_ly_danh_muc_dia_ban.html" },
+                            { title: "Bộ tiêu chí chấm điểm", icon: "fa-solid fa-list-ol", url: "quan_ly_bo_tieu_chi_cham_diem.html?v=20261207q1" }
+                        ]
+                    },
+                    {
+                        title: "Văn bản và lịch",
+                        icon: "fa-solid fa-file-signature",
+                        children: [
+                            { title: "Quản lý mẫu văn bản", icon: "fa-solid fa-file-lines", url: "quan_ly_mau_van_ban.html?v=20261207q1" },
+                            { title: "Quản lý lịch làm việc", icon: "fa-solid fa-calendar-days", url: "quan_ly_lich_lam_viec.html?v=20261207q1" }
+                        ]
+                    },
+                    {
+                        title: "Cấu hình",
+                        icon: "fa-solid fa-screwdriver-wrench",
+                        children: [
+                            { title: "Quản lý cấu hình", icon: "fa-solid fa-sliders", url: "quan_ly_cau_hinh.html" },
+                            { title: "Cấu hình luồng phân công/ký duyệt", icon: "fa-solid fa-code-fork", url: "cau_hinh_luong_phan_cong_ky_duyet.html?v=20261207q1" },
+                            { title: "Quản lý nội dung (CMS)", icon: "fa-solid fa-table-columns", url: "quan_ly_noi_dung_cms.html" },
+                            { title: "Quản lý hàng đợi email", icon: "fa-solid fa-envelope", url: "quan_ly_hang_doi_email.html?v=20261207q1" }
+                        ]
+                    },
+                    {
+                        title: "Tích hợp và đồng bộ",
+                        icon: "fa-solid fa-network-wired",
+                        children: [
+                            { title: "Kết nối chia sẻ dữ liệu", icon: "fa-solid fa-plug", url: "ket_noi_chia_se_du_lieu.html?v=20261207q1" },
+                            { title: "Nhật ký tích hợp hệ thống", icon: "fa-solid fa-plug", url: "nhat_ky_tich_hop_he_thong.html?v=20261207q1" },
+                            { title: "Nhật ký đồng bộ Dịch vụ công", icon: "fa-solid fa-rotate", url: "nhat_ky_dong_bo_dvc.html?v=20261201tc1" },
+                            { title: "Lịch sử chạy tiến trình", icon: "fa-solid fa-clock-rotate-left", url: "lich_su_chay_tien_trinh.html?v=20261207q1" }
+                        ]
+                    },
+                    {
+                        title: "Nhật ký và sao lưu",
+                        icon: "fa-solid fa-clipboard-list",
+                        children: [
+                            { title: "Quản lý nhật ký hệ thống", icon: "fa-solid fa-server", url: "quan_ly_nhat_ky_he_thong.html?v=20261207q1" },
+                            { title: "Quản lý nhật ký đăng nhập", icon: "fa-solid fa-right-to-bracket", url: "quan_ly_nhat_ky_dang_nhap.html?v=20261207q1" },
+                            { title: "Quản lý nhật ký lỗi", icon: "fa-solid fa-bug", url: "quan_ly_nhat_ky_loi.html?v=20261207q1" },
+                            { title: "Quản lý nhật ký quản lý tài khoản", icon: "fa-solid fa-user-gear", url: "quan_ly_nhat_ky_quan_ly_tai_khoan.html?v=20261207q1" },
+                            { title: "Quản lý lịch sử thay đổi", icon: "fa-solid fa-file-shield", url: "quan_ly_lich_su_thay_doi.html?v=20261207q1" },
+                            { title: "Quản lý sao lưu dữ liệu", icon: "fa-solid fa-cloud-arrow-up", url: "../temp_placeholder.html" }
+                        ]
+                    }
                 ]
             }
         ];
 
-        // Ẩn các chức năng chưa làm đợt này (hidden: true)
+        // Ẩn các chức năng chưa làm đợt này (hidden: true); nhóm menu không còn mục con thì ẩn luôn
         (function pruneHidden(list) {
             for (let i = list.length - 1; i >= 0; i--) {
                 if (list[i].hidden) list.splice(i, 1);
-                else if (list[i].children) pruneHidden(list[i].children);
+                else if (list[i].children) {
+                    pruneHidden(list[i].children);
+                    if (!list[i].children.length) list.splice(i, 1);
+                }
             }
         })(menuData);
 
@@ -1206,6 +1291,11 @@
         });
 
         // Dynamic Menu tree generation
+        // Icon menu con (thuộc tính icon trong menuData); mục chưa khai báo icon thì không vẽ icon
+        function menuIconHtml(item) {
+            return item.icon ? `<i class="menu-ico ${item.icon}" aria-hidden="true"></i>` : '';
+        }
+
         function renderSidebarMenu() {
             const container = document.getElementById('sidebarMenu');
             container.innerHTML = '';
@@ -1258,7 +1348,7 @@
                         subGroupBtn.id = `subgroup-item-${rootIdx}-${childIdx}`;
                         subGroupBtn.onclick = () => toggleSubGroup(rootIdx, childIdx);
                         subGroupBtn.innerHTML = `
-                            <span>${child.title}</span>
+                            <span>${menuIconHtml(child)}${child.title}</span>
                             ${child.badgeKey ? `<span class="menu-badge ${child.badgeType || 'danger'}" data-badge-key="${child.badgeKey}" style="margin-left:auto; margin-right:8px; display:none;"></span>` : (child.badge ? `<span class="menu-badge ${child.badgeType || 'danger'}" style="margin-left:auto; margin-right:8px;">${child.badge}</span>` : '')}
                             <i class="fa fa-chevron-down menu-sub-group-arrow" id="subgroup-arrow-${rootIdx}-${childIdx}"></i>
                         `;
@@ -1275,7 +1365,7 @@
                                 l3Btn.className = 'menu-sub-group-header level-3';
                                 l3Btn.id = `subgroup-item-${key}`;
                                 l3Btn.onclick = () => toggleSubGroup(rootIdx, childIdx, leafIdx);
-                                l3Btn.innerHTML = `<span>${leaf.title}</span>${leaf.badgeKey ? `<span class="menu-badge ${leaf.badgeType || 'danger'}" data-badge-key="${leaf.badgeKey}" style="margin-left:auto; margin-right:8px; display:none;"></span>` : ''}<i class="fa fa-chevron-down menu-sub-group-arrow" id="subgroup-arrow-${key}"></i>`;
+                                l3Btn.innerHTML = `<span>${menuIconHtml(leaf)}${leaf.title}</span>${leaf.badgeKey ? `<span class="menu-badge ${leaf.badgeType || 'danger'}" data-badge-key="${leaf.badgeKey}" style="margin-left:auto; margin-right:8px; display:none;"></span>` : ''}<i class="fa fa-chevron-down menu-sub-group-arrow" id="subgroup-arrow-${key}"></i>`;
                                 const l3Box = document.createElement('div');
                                 l3Box.className = 'menu-sub-group-container';
                                 l3Box.id = `subgroup-container-${key}`;
@@ -1286,6 +1376,7 @@
                                     const t4 = document.createElement('span');
                                     t4.className = 'menu-leaf-text';
                                     t4.innerText = leaf4.title;
+                                    a4.insertAdjacentHTML('beforeend', menuIconHtml(leaf4));
                                     a4.appendChild(t4);
                                     if (leaf4.badgeKey) {
                                         const badge4 = document.createElement('span');
@@ -1312,6 +1403,7 @@
                             const textSpan = document.createElement('span');
                             textSpan.className = 'menu-leaf-text';
                             textSpan.innerText = leaf.title;
+                            leafLink.insertAdjacentHTML('beforeend', menuIconHtml(leaf));
                             leafLink.appendChild(textSpan);
 
                             // Add badge if present
@@ -1348,6 +1440,7 @@
                         const textSpan = document.createElement('span');
                         textSpan.className = 'menu-leaf-text';
                         textSpan.innerText = child.title;
+                        leafLink.insertAdjacentHTML('beforeend', menuIconHtml(child));
                         leafLink.appendChild(textSpan);
 
                         // Add badge if present (badgeKey: số lượng cập nhật động, bằng 0 thì ẩn)

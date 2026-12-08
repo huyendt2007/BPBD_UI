@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý nhật ký đăng nhập</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../03_Boi_thuong_nha_nuoc/quan_ly_boi_thuong.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.css">
+    <style>
+        /* [nkdn1] Quản lý nhật ký đăng nhập - cùng phong cách Nhật ký đồng bộ Dịch vụ công (nhat_ky_dong_bo_dvc.html) */
+        body { background: var(--bg-body); padding: 20px; }
+        .page-header { margin-bottom: 16px; }
+        .page-title h2 { color: var(--primary-color); display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 700; line-height: 1.3; margin: 0; }
+        .page-title p { color: var(--text-muted); font-size: 13px; margin-top: 4px; }
+        .filter-panel { background: #fff; border: 1px solid var(--border-color); border-radius: var(--border-radius-md); box-shadow: var(--box-shadow); margin-bottom: 16px; padding: 16px; }
+        .filter-grid { display: grid; gap: 14px; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: start; }
+        .form-block { min-width: 0; }
+        .form-label { color: var(--text-main); display: block; font-size: 12px; font-weight: 600; margin-bottom: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .form-control { background: #fff; border: 1px solid var(--border-color); border-radius: var(--border-radius-sm); color: var(--text-main); font-size: 13px; height: 36px; outline: none; padding: 7px 10px; width: 100%; font-family: inherit; }
+        .form-control:focus { border-color: var(--secondary-color); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12); }
+        .form-control.is-invalid { border-color: #dc2626; }
+        .nkdn-field-err { color: #dc2626; font-size: 12px; margin-top: 4px; display: none; }
+        .filter-actions { border-top: 1px dashed var(--border-color); display: flex; gap: 10px; justify-content: flex-end; margin-top: 14px; padding-top: 12px; }
+        .table-card { background: #fff; border: 1px solid var(--border-color); border-radius: var(--border-radius-md); box-shadow: var(--box-shadow); overflow: hidden; }
+        .table-header { align-items: center; border-bottom: 1px solid var(--border-color); display: flex; justify-content: flex-end; padding: 12px 16px; }
+        .table-responsive { overflow: auto; }
+        .custom-table { min-width: 1100px; }
+        .custom-table td { white-space: nowrap; }
+        .custom-table td.nkdn-wrap { white-space: normal; word-break: break-all; }
+        .custom-table th, .custom-table td { vertical-align: middle; }
+        .nkdn-tag { display: inline-block; padding: 1px 8px; border-radius: 4px; font-size: 12px; font-weight: 600; border: 1px solid; line-height: 20px; white-space: nowrap; }
+        .nkdn-tag.login { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+        .nkdn-tag.logout { background: #f8fafc; color: #334155; border-color: #cbd5e1; }
+        .nkdn-tag.ok { background: #f0fdf4; color: #15803d; border-color: #bbf7d0; }
+        .nkdn-tag.fail { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
+        /* admin-ui-standardizer.js coi cột cuối là cột Thao tác và căn giữa; lưới không có cột Thao tác nên giữ căn trái cho Mã phiên */
+        #nkdnTable td.admin-actions-cell, #nkdnTable th.admin-actions-cell { text-align: left !important; }
+        .nkdn-mono { font-family: Consolas, 'Courier New', monospace; font-size: 12.5px; }
+        .pagination-bar { align-items: center; border-top: 1px solid var(--border-color); display: flex; justify-content: space-between; gap: 12px; padding: 12px 16px; }
+        .pagination-left, .pagination-pages { align-items: center; color: var(--text-muted); display: flex; flex-wrap: wrap; font-size: 13px; gap: 8px; }
+        .page-size-select { background: #fff; border: 1px solid var(--border-color); border-radius: var(--border-radius-sm); height: 32px; padding: 4px 8px; }
+        .page-item { align-items: center; border: 1px solid var(--border-color); border-radius: var(--border-radius-sm); color: var(--text-main); cursor: pointer; display: inline-flex; height: 30px; justify-content: center; min-width: 30px; padding: 0 8px; background: #fff; font: inherit; font-size: 13px; }
+        .page-item.active { background: var(--primary-light); border-color: var(--primary-light); color: #fff; }
+        .page-item.disabled { color: #cbd5e1; cursor: not-allowed; }
+        .nkdn-empty-row td { text-align: center; color: #94a3b8; font-style: italic; padding: 18px; }
+        .nkdn-toast { position: fixed; right: 20px; bottom: 20px; z-index: 2000; background: #0f172a; color: #fff; border-left: 4px solid #f59e0b; border-radius: 6px; padding: 10px 14px; font-size: 13px; box-shadow: 0 10px 20px rgba(15, 23, 42, .18); display: none; max-width: 420px; }
+        @media (max-width: 900px) { .filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        @media (max-width: 720px) { body { padding: 12px; } .filter-grid { grid-template-columns: 1fr; } .filter-actions, .pagination-bar { flex-direction: column; align-items: stretch; } }
+    </style>
+</head>
+
+<body>
+    <div class="page-header">
+        <div class="page-title">
+            <h2>Quản lý nhật ký đăng nhập</h2>
+            <p>Sự kiện đăng nhập, đăng xuất và đăng nhập hỏng, đồng bộ từ Keycloak</p>
+        </div>
+    </div>
+
+    <!-- I. Khối Lọc, tìm kiếm thông tin: mỗi ô một tiêu chí, ô mã đặt đầu bộ lọc -->
+    <div class="filter-panel" data-bpbd-filter>
+        <div data-bpbd-filter-body>
+            <div class="filter-grid">
+                <div class="form-block">
+                    <label class="form-label" for="nkdnSession">Mã phiên</label>
+                    <input type="text" class="form-control" id="nkdnSession" placeholder="Nhập mã phiên">
+                </div>
+                <div class="form-block">
+                    <label class="form-label" for="nkdnUser">Tên đăng nhập</label>
+                    <input type="text" class="form-control" id="nkdnUser" placeholder="Nhập tên đăng nhập">
+                </div>
+                <div class="form-block">
+                    <label class="form-label" for="nkdnIp">Địa chỉ IP</label>
+                    <input type="text" class="form-control" id="nkdnIp" placeholder="Nhập địa chỉ IP">
+                </div>
+                <div class="form-block">
+                    <label class="form-label" for="nkdnEvent">Sự kiện</label>
+                    <select class="form-control" id="nkdnEvent">
+                        <option value="">Tất cả</option>
+                        <option value="LOGIN">LOGIN</option>
+                        <option value="LOGOUT">LOGOUT</option>
+                    </select>
+                </div>
+                <div class="form-block">
+                    <label class="form-label" for="nkdnResult">Kết quả</label>
+                    <select class="form-control" id="nkdnResult">
+                        <option value="">Tất cả</option>
+                        <option value="SUCCESS">Thành công</option>
+                        <option value="FAILED">Thất bại</option>
+                    </select>
+                </div>
+                <div class="form-block">
+                    <label class="form-label" for="nkdnFrom">Từ ngày</label>
+                    <input type="text" class="form-control" id="nkdnFrom" placeholder="dd/mm/yyyy">
+                    <div class="nkdn-field-err" id="nkdnFromErr"></div>
+                </div>
+                <div class="form-block">
+                    <label class="form-label" for="nkdnTo">Đến ngày</label>
+                    <input type="text" class="form-control" id="nkdnTo" placeholder="dd/mm/yyyy">
+                    <div class="nkdn-field-err" id="nkdnToErr"></div>
+                </div>
+            </div>
+            <div class="filter-actions">
+                <button class="btn btn-secondary" type="button" onclick="nkdnReset()"><i class="fa-solid fa-filter-circle-xmark"></i> Xóa bộ lọc</button>
+                <button class="btn btn-primary" type="button" onclick="nkdnSearch()"><i class="fa-solid fa-magnifying-glass"></i> Tìm kiếm</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- II. Danh sách sự kiện đăng nhập: không có tiêu đề lưới, tổng số bản ghi tại thanh phân trang -->
+    <div class="table-card">
+        <div class="table-header" data-grid-toolbar>
+            <button class="btn btn-secondary" type="button" id="nkdnExportBtn" onclick="nkdnExportExcel()"><i class="fa-solid fa-file-excel" style="color:#16a34a;"></i> Kết xuất Excel</button>
+        </div>
+        <div class="table-responsive">
+            <table class="custom-table ga-skip" id="nkdnTable">
+                <thead>
+                    <tr>
+                        <th style="width:54px; text-align:center;">STT</th>
+                        <th style="width:134px; text-align:center;">Thời điểm</th>
+                        <th style="width:94px; text-align:center;">Sự kiện</th>
+                        <th style="width:118px; text-align:center;">Kết quả</th>
+                        <th style="min-width:170px;">Tên đăng nhập</th>
+                        <th style="width:120px;">Địa chỉ IP</th>
+                        <th style="width:110px;">Ứng dụng</th>
+                        <th style="width:190px;">Lý do hỏng</th>
+                        <th style="width:210px;">Mã phiên</th>
+                    </tr>
+                </thead>
+                <tbody id="nkdnBody"></tbody>
+            </table>
+        </div>
+        <div class="pagination-bar">
+            <div class="pagination-left">
+                <span>Số dòng hiển thị:</span>
+                <select class="page-size-select" id="nkdnSize" onchange="nkdnChangeSize(this.value)">
+                    <option value="10">10</option>
+                    <option value="20" selected>20</option>
+                    <option value="50">50</option>
+                    <option value="100">100</option>
+                </select>
+                <span>Hiển thị <strong id="nkdnRange">0 - 0</strong> của <strong id="nkdnTotal">0</strong> bản ghi</span>
+            </div>
+            <div class="pagination-pages" id="nkdnPages"></div>
+        </div>
+    </div>
+
+    <div class="nkdn-toast" id="nkdnToast"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/l10n/vn.js"></script>
+    <script src="quan_ly_nhat_ky_dang_nhap.js?v=20261207nkdn1"></script>
+    <script src="bpbd_filter_toggle.js"></script>
+    <script src="admin-ui-standardizer.js?v=20261012"></script>
+    <script src="../../Common/grid_align.js?v=20261030s2"></script>
+    <script src="../03_Boi_thuong_nha_nuoc/btnn_grid_toolbar.js?v=20261030gt1"></script>
+</body>
+
+</html>

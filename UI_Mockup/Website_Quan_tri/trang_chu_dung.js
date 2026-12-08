@@ -38,16 +38,18 @@
     // Khóa của 01 menu = đường dẫn tiêu đề trên Left Menu nối bằng «|» (giống nhau ở 02 khung)
     var BTNN = 'Bồi thường nhà nước', BPBD = 'Biện pháp bảo đảm', QTHT = 'Quản trị hệ thống';
     var VB = BTNN + '|Văn bản liên quan đến công tác BTNN|Văn bản quy phạm pháp luật';
+    // 07/12/2026: menu Quản trị hệ thống chia nhóm (trừ các menu tổ chức, tài khoản), khóa có thêm tên nhóm
+    var TK_CB = QTHT + '|Quản lý tài khoản cán bộ', NK_DVC = QTHT + '|Tích hợp và đồng bộ|Nhật ký đồng bộ Dịch vụ công';
     // Số liệu mẫu (số lần mở trong 90 ngày) khi người dùng chưa có lịch sử; menu khung không có thì không tính
     var MAU_CAN_BO = [
         [BPBD + '|Kiểm tra và xử lý hồ sơ|Phiếu đăng ký', 21],
         [BTNN + '|Xác định cơ quan giải quyết bồi thường', 19],
         [BPBD + '|Tra cứu hồ sơ', 16],
         [BTNN + '|Tiếp nhận hồ sơ', 14],
-        [QTHT + '|Nhật ký đồng bộ Dịch vụ công', 11],
+        [NK_DVC, 11],
         [BTNN + '|Giải quyết bồi thường|Giải quyết yêu cầu bồi thường', 10],
         [BTNN + '|Tra cứu vụ việc', 7],
-        [QTHT + '|Quản lý tài khoản cán bộ', 6],
+        [TK_CB, 6],
         [BTNN + '|Kinh phí|Chi trả tiền bồi thường', 5],
         [BPBD + '|Ký duyệt hồ sơ', 4],
         [BTNN + '|Hỏi đáp|Hỏi đáp nghiệp vụ', 4],
@@ -59,7 +61,7 @@
         [BPBD + '|Ký duyệt hồ sơ', 12],
         [BTNN + '|Nghiệp vụ quản lý nhà nước về công tác BTNN|Báo cáo công tác BTNN|Báo cáo công tác BTNN', 9],
         [BTNN + '|Theo dõi vụ việc tại Tòa án', 6],
-        [QTHT + '|Quản lý tài khoản cán bộ', 5],
+        [TK_CB, 5],
         [VB, 4],
         [BTNN + '|Hỏi đáp|Hỏi đáp nghiệp vụ', 3],
         [BTNN + '|Hỏi đáp|Câu hỏi và trả lời thường gặp', 2],

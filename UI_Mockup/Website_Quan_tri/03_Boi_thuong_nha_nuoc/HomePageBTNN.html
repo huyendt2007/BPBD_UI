@@ -1149,29 +1149,77 @@
             {
                 title: "Quản trị hệ thống",
                 icon: "fa-solid fa-gears",
+                // 07/12/2026 (BA): đủ 26 menu Quản trị hệ thống như trên Dev (bỏ Quản lý sổ văn bản), chia nhóm giống HomePageAdmin.html. Sửa thì sửa cả HomePageAdmin.html
+                // 07/12/2026: 13 menu trước đây Coming Soon nay đã có trang mockup dựng theo Dev; Quản lý tài khoản khách hàng vẫn ẩn
                 children: [
-                    { title: "Quản lý nội dung (CMS)", url: "../01_Quan_tri_he_thong/quan_ly_noi_dung_cms.html", hidden: true },
-                    { title: "Quản lý chức năng", icon: "fa-solid fa-puzzle-piece", url: "../01_Quan_tri_he_thong/quan_ly_chuc_nang.html" },
-                    { title: "Quản lý vai trò", icon: "fa-solid fa-user-shield", url: "../01_Quan_tri_he_thong/quan_ly_vai_tro_phan_quyen.html" },
-                    { title: "Quản lý cơ cấu tổ chức", icon: "fa-solid fa-sitemap", url: "../01_Quan_tri_he_thong/quan_ly_co_cau_to_chuc.html" },
-                    { title: "Quản lý nhóm người dùng", icon: "fa-solid fa-users", url: "../01_Quan_tri_he_thong/quan_ly_nhom_nguoi_dung.html" },
+                    { title: "Quản lý cơ cấu tổ chức", icon: "fa-solid fa-building", url: "../01_Quan_tri_he_thong/quan_ly_co_cau_to_chuc.html" },
                     { title: "Quản lý tài khoản cán bộ", icon: "fa-solid fa-id-card", url: "../01_Quan_tri_he_thong/quan_ly_tk_can_bo.html?v=20261201tc1" },
-                    { title: "Quản lý tài khoản khách hàng", url: "../01_Quan_tri_he_thong/quan_ly_tk_khach_hang.html", hidden: true },
-                    { title: "Quản lý loại danh mục", icon: "fa-solid fa-layer-group", url: "../01_Quan_tri_he_thong/quan_ly_loai_danh_muc.html" },
-                    { title: "Quản lý danh mục", icon: "fa-solid fa-list-ul", url: "../01_Quan_tri_he_thong/quan_ly_danh_muc.html" },
-                    { title: "Danh mục Địa bàn", icon: "fa-solid fa-earth-asia", url: "../01_Quan_tri_he_thong/quan_ly_danh_muc_dia_ban.html" },
-                    { title: "Quản lý cấu hình", icon: "fa-solid fa-sliders", url: "../01_Quan_tri_he_thong/quan_ly_cau_hinh.html" },
-                    { title: "Quản lý nhật ký hệ thống", url: "../temp_placeholder.html", hidden: true },
-                    { title: "Quản lý sao lưu, phục hồi dữ liệu", url: "../temp_placeholder.html", hidden: true }
+                    { title: "Quản lý tài khoản khách hàng", icon: "fa-solid fa-user-plus", url: "../01_Quan_tri_he_thong/quan_ly_tk_khach_hang.html", hidden: true },
+                    { title: "Quản lý nhóm người dùng", icon: "fa-solid fa-users", url: "../01_Quan_tri_he_thong/quan_ly_nhom_nguoi_dung.html" },
+                    { title: "Quản lý vai trò", icon: "fa-solid fa-shield-halved", url: "../01_Quan_tri_he_thong/quan_ly_vai_tro_phan_quyen.html" },
+                    { title: "Quản lý chức năng", icon: "fa-solid fa-circle-nodes", url: "../01_Quan_tri_he_thong/quan_ly_chuc_nang.html" },
+                    {
+                        title: "Danh mục",
+                        icon: "fa-solid fa-layer-group",
+                        children: [
+                            { title: "Quản lý loại danh mục", icon: "fa-solid fa-folder-open", url: "../01_Quan_tri_he_thong/quan_ly_loai_danh_muc.html" },
+                            { title: "Quản lý danh mục", icon: "fa-solid fa-list-ul", url: "../01_Quan_tri_he_thong/quan_ly_danh_muc.html" },
+                            { title: "Danh mục Địa bàn", icon: "fa-solid fa-earth-asia", url: "../01_Quan_tri_he_thong/quan_ly_danh_muc_dia_ban.html" },
+                            { title: "Bộ tiêu chí chấm điểm", icon: "fa-solid fa-list-ol", url: "../01_Quan_tri_he_thong/quan_ly_bo_tieu_chi_cham_diem.html?v=20261207q1" }
+                        ]
+                    },
+                    {
+                        title: "Văn bản và lịch",
+                        icon: "fa-solid fa-file-signature",
+                        children: [
+                            { title: "Quản lý mẫu văn bản", icon: "fa-solid fa-file-lines", url: "../01_Quan_tri_he_thong/quan_ly_mau_van_ban.html?v=20261207q1" },
+                            { title: "Quản lý lịch làm việc", icon: "fa-solid fa-calendar-days", url: "../01_Quan_tri_he_thong/quan_ly_lich_lam_viec.html?v=20261207q1" }
+                        ]
+                    },
+                    {
+                        title: "Cấu hình",
+                        icon: "fa-solid fa-screwdriver-wrench",
+                        children: [
+                            { title: "Quản lý cấu hình", icon: "fa-solid fa-sliders", url: "../01_Quan_tri_he_thong/quan_ly_cau_hinh.html" },
+                            { title: "Cấu hình luồng phân công/ký duyệt", icon: "fa-solid fa-code-fork", url: "../01_Quan_tri_he_thong/cau_hinh_luong_phan_cong_ky_duyet.html?v=20261207q1" },
+                            { title: "Quản lý nội dung (CMS)", icon: "fa-solid fa-table-columns", url: "../01_Quan_tri_he_thong/quan_ly_noi_dung_cms.html" },
+                            { title: "Quản lý hàng đợi email", icon: "fa-solid fa-envelope", url: "../01_Quan_tri_he_thong/quan_ly_hang_doi_email.html?v=20261207q1" }
+                        ]
+                    },
+                    {
+                        title: "Tích hợp và đồng bộ",
+                        icon: "fa-solid fa-network-wired",
+                        children: [
+                            { title: "Kết nối chia sẻ dữ liệu", icon: "fa-solid fa-plug", url: "../01_Quan_tri_he_thong/ket_noi_chia_se_du_lieu.html?v=20261207q1" },
+                            { title: "Nhật ký tích hợp hệ thống", icon: "fa-solid fa-plug", url: "../01_Quan_tri_he_thong/nhat_ky_tich_hop_he_thong.html?v=20261207q1" },
+                            { title: "Nhật ký đồng bộ Dịch vụ công", icon: "fa-solid fa-rotate", url: "../01_Quan_tri_he_thong/nhat_ky_dong_bo_dvc.html?v=20261201tc1" },
+                            { title: "Lịch sử chạy tiến trình", icon: "fa-solid fa-clock-rotate-left", url: "../01_Quan_tri_he_thong/lich_su_chay_tien_trinh.html?v=20261207q1" }
+                        ]
+                    },
+                    {
+                        title: "Nhật ký và sao lưu",
+                        icon: "fa-solid fa-clipboard-list",
+                        children: [
+                            { title: "Quản lý nhật ký hệ thống", icon: "fa-solid fa-server", url: "../01_Quan_tri_he_thong/quan_ly_nhat_ky_he_thong.html?v=20261207q1" },
+                            { title: "Quản lý nhật ký đăng nhập", icon: "fa-solid fa-right-to-bracket", url: "../01_Quan_tri_he_thong/quan_ly_nhat_ky_dang_nhap.html?v=20261207q1" },
+                            { title: "Quản lý nhật ký lỗi", icon: "fa-solid fa-bug", url: "../01_Quan_tri_he_thong/quan_ly_nhat_ky_loi.html?v=20261207q1" },
+                            { title: "Quản lý nhật ký quản lý tài khoản", icon: "fa-solid fa-user-gear", url: "../01_Quan_tri_he_thong/quan_ly_nhat_ky_quan_ly_tai_khoan.html?v=20261207q1" },
+                            { title: "Quản lý lịch sử thay đổi", icon: "fa-solid fa-file-shield", url: "../01_Quan_tri_he_thong/quan_ly_lich_su_thay_doi.html?v=20261207q1" },
+                            { title: "Quản lý sao lưu dữ liệu", icon: "fa-solid fa-cloud-arrow-up", url: "../temp_placeholder.html", hidden: true }
+                        ]
+                    }
                 ]
             }
         ];
 
-        // Ẩn các chức năng chưa công bố trên Trang chủ BTNN (hidden: true)
+        // Ẩn các chức năng chưa công bố trên Trang chủ BTNN (hidden: true); nhóm menu không còn mục con thì ẩn luôn
         (function pruneHidden(list) {
             for (let i = list.length - 1; i >= 0; i--) {
                 if (list[i].hidden) list.splice(i, 1);
-                else if (list[i].children) pruneHidden(list[i].children);
+                else if (list[i].children) {
+                    pruneHidden(list[i].children);
+                    if (!list[i].children.length) list.splice(i, 1);
+                }
             }
         })(menuData);
 

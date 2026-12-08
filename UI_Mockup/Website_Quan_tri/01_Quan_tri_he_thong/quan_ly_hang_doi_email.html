@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý hàng đợi email</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.css">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* Quản lý hàng đợi email (tiền tố emq-), dựng theo SRS Quan_ly_hang_doi_email.md, đối chiếu Dev ngày 07/12/2026 */
+        :root { --bg-body: #F3F4F6; }
+        body { padding: 20px; background: var(--bg-body); }
+        .container { max-width: 100%; padding: 0; }
+        .emq-title { color: var(--primary-color); font-size: 20px; font-weight: 700; margin-bottom: 16px; }
+        .card-section { background: #fff; border: 1px solid var(--border-color); border-radius: 8px; box-shadow: 0 1px 3px rgba(0, 0, 0, .05); padding: 16px 20px; margin-bottom: 16px; }
+        .emq-filter-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px 16px; align-items: start; }
+        .form-group { margin-bottom: 0; min-width: 0; }
+        .form-label { display: block; font-size: 13px; font-weight: 600; color: var(--text-main); margin-bottom: 6px; min-height: 19px; }
+        .form-control, .form-select { width: 100%; height: 36px; border: 1px solid var(--border-color); border-radius: 6px; padding: 6px 10px; font-size: 13px; font-family: inherit; color: var(--text-main); background: #fff; outline: none; }
+        .form-control:focus, .form-select:focus { border-color: var(--secondary-color); box-shadow: 0 0 0 3px rgba(59, 130, 246, .15); }
+        .form-control.is-invalid { border-color: #DC2626; }
+        .emq-date { position: relative; }
+        .emq-date i { position: absolute; right: 10px; top: 11px; color: #94A3B8; font-size: 13px; pointer-events: none; }
+        .required-mark { color: #DC2626; margin-left: 3px; }
+        .emq-err { color: #DC2626; font-size: 12px; margin-top: 4px; display: none; }
+        .emq-filter-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px; }
+        .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 36px; padding: 0 16px; border-radius: 6px; font-size: 13px; font-weight: 600; font-family: inherit; cursor: pointer; border: 1px solid transparent; white-space: nowrap; }
+        .btn-primary { background: var(--primary-color); color: #fff; }
+        .btn-primary:hover { background: var(--primary-hover); }
+        .btn-secondary { background: #fff; color: var(--primary-color); border-color: var(--primary-color); }
+        .btn-secondary:hover { background: #EFF6FF; }
+        .btn-excel { background: #fff; color: #15803D; border-color: #22C55E; }
+        .btn-excel:hover { background: #F0FDF4; }
+        .btn:disabled { opacity: .5; cursor: not-allowed; }
+        .emq-toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 10px; flex-wrap: wrap; }
+        .emq-toolbar-title { font-weight: 700; font-size: 14px; color: var(--text-main); }
+        .emq-toolbar-actions { display: flex; gap: 10px; }
+        .table-container { width: 100%; overflow-x: auto; border: 1px solid var(--border-color); border-radius: 8px; }
+        .custom-table { width: 100%; min-width: 1486px; border-collapse: separate; border-spacing: 0; font-size: 13px; table-layout: fixed; }
+        .custom-table th { background: var(--table-header-bg); color: #475569; font-weight: 600; padding: 11px 10px; border-bottom: 2px solid var(--border-color); text-align: left; white-space: nowrap; }
+        .custom-table td { padding: 10px; border-bottom: 1px solid var(--border-color); vertical-align: middle; background: #fff; }
+        .custom-table tbody tr:hover td { background: #F8FAFC; }
+        .custom-table th.cot-thao-tac, .custom-table td.cot-thao-tac { position: sticky; right: 0; z-index: 2; width: 152px; text-align: center; box-shadow: -4px 0 6px -4px rgba(15, 23, 42, .15); }
+        .custom-table th.cot-thao-tac { background: var(--table-header-bg); z-index: 3; }
+        .emq-cb { width: 16px; height: 16px; accent-color: #1E3A8A; cursor: pointer; }
+        .emq-cb:disabled { cursor: not-allowed; opacity: .45; }
+        .action-cell { display: flex; gap: 6px; justify-content: center; align-items: center; flex-wrap: nowrap; }
+        .icon-btn { width: 30px; height: 30px; border-radius: 6px; border: none; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; font-size: 13px; }
+        .icon-btn.view { color: #2563EB; background: #EFF6FF; }
+        .icon-btn.submit { color: #1D4ED8; background: #DBEAFE; }
+        .icon-btn.edit { color: #16A34A; background: #F0FDF4; }
+        .badge { display: inline-block; padding: 3px 10px; border-radius: 50px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+        .st-QUEUED { background: #DBEAFE; color: #1E40AF; }
+        .st-SENT { background: #DCFCE7; color: #166534; }
+        .st-RETRY { background: #FEF3C7; color: #92400E; }
+        .st-DLQ { background: #FEE2E2; color: #991B1B; }
+        .emq-smtp { color: #DC2626; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .emq-empty-row td { text-align: center; font-style: italic; color: var(--text-muted); padding: 18px; }
+        .pagination-container { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; font-size: 13px; color: var(--text-muted); gap: 12px; flex-wrap: wrap; }
+        .pagination-buttons { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+        .page-btn { min-width: 32px; height: 32px; padding: 0 6px; border: 1px solid var(--border-color); border-radius: 6px; background: #fff; color: var(--text-main); cursor: pointer; font-family: inherit; }
+        .page-btn.active { background: var(--primary-color); border-color: var(--primary-color); color: #fff; }
+        .page-btn:disabled { opacity: .5; cursor: not-allowed; }
+        .page-size { height: 32px; border: 1px solid var(--border-color); border-radius: 6px; padding: 0 6px; margin-left: 8px; font-family: inherit; }
+        .modal-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, .45); display: none; align-items: flex-start; justify-content: center; z-index: 1000; padding: 20px 12px; overflow-y: auto; }
+        .modal-overlay.active { display: flex; }
+        .modal-content { background: #fff; border-radius: 8px; width: 100%; max-width: 900px; display: flex; flex-direction: column; max-height: calc(100vh - 40px); box-shadow: 0 20px 25px -5px rgba(0, 0, 0, .15); }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; padding: 14px 20px; border-bottom: 1px solid var(--border-color); }
+        .modal-header h3 { color: var(--primary-color); font-size: 16px; font-weight: 700; }
+        .close-modal { background: none; border: none; font-size: 18px; color: var(--text-muted); cursor: pointer; }
+        .modal-body { padding: 16px 20px; overflow-y: auto; flex: 1; }
+        .modal-footer { display: flex; justify-content: flex-end; gap: 10px; padding: 12px 20px; border-top: 1px solid var(--border-color); background: #F8FAFC; border-radius: 0 0 8px 8px; }
+        .emq-desc { width: 100%; border-collapse: collapse; font-size: 13px; }
+        .emq-desc th { width: 40%; background: #F8FAFC; color: #475569; font-weight: 500; text-align: left; padding: 9px 12px; border: 1px solid #E2E8F0; }
+        .emq-desc td { padding: 9px 12px; border: 1px solid #E2E8F0; word-break: break-word; text-align: left !important; }
+        .toast { position: fixed; top: 20px; right: 20px; background: #fff; color: var(--text-main); padding: 12px 18px; border-radius: 6px; box-shadow: 0 6px 16px rgba(0, 0, 0, .15); z-index: 9999; display: flex; align-items: center; gap: 10px; font-size: 13px; border-left: 4px solid #10B981; transform: translateY(-80px); opacity: 0; transition: all .3s; max-width: 520px; }
+        .toast.visible { transform: translateY(0); opacity: 1; }
+        .toast.error { border-left-color: #EF4444; }
+        .toast i { color: #10B981; }
+        .toast.error i { color: #EF4444; }
+        @media (max-width: 1200px) { .emq-filter-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+        @media (max-width: 720px) { .emq-filter-grid { grid-template-columns: minmax(0, 1fr); } }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="emq-title">Quản lý hàng đợi email</div>
+
+    <!-- I. Bộ lọc tìm kiếm -->
+    <section class="card-section" id="emqFilter">
+        <div class="emq-filter-grid">
+            <div class="form-group">
+                <label class="form-label" for="fDossier">Mã hồ sơ</label>
+                <input type="text" id="fDossier" class="form-control" placeholder="Nhập mã hồ sơ" maxlength="50">
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="fEmail">Email nhận</label>
+                <input type="text" id="fEmail" class="form-control" placeholder="Nhập email nhận" maxlength="255">
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="fStatus">Trạng thái gửi</label>
+                <select id="fStatus" class="form-select">
+                    <option value="">-- Tất cả --</option>
+                    <option value="QUEUED">Đang gửi</option>
+                    <option value="SENT">Đã gửi thành công</option>
+                    <option value="RETRY">Chờ retry</option>
+                    <option value="DLQ">Lỗi vĩnh viễn/DLQ</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="fFrom">Từ ngày</label>
+                <div class="emq-date"><input type="text" id="fFrom" class="form-control" placeholder="dd/mm/yyyy"><i class="fa-regular fa-calendar"></i></div>
+                <div class="emq-err" id="eFrom"></div>
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="fTo">Đến ngày</label>
+                <div class="emq-date"><input type="text" id="fTo" class="form-control" placeholder="dd/mm/yyyy"><i class="fa-regular fa-calendar"></i></div>
+                <div class="emq-err" id="eTo"></div>
+            </div>
+        </div>
+        <div class="emq-filter-actions">
+            <button type="button" class="btn btn-secondary" onclick="emqReset()"><i class="fa-solid fa-filter-circle-xmark"></i> Xóa bộ lọc</button>
+            <button type="button" class="btn btn-primary" onclick="emqSearch()"><i class="fa-solid fa-magnifying-glass"></i> Tìm kiếm</button>
+        </div>
+    </section>
+
+    <!-- II. Bảng danh sách hàng đợi email -->
+    <section class="card-section">
+        <div class="emq-toolbar">
+            <div class="emq-toolbar-title">Danh sách</div>
+            <div class="emq-toolbar-actions">
+                <button type="button" class="btn btn-secondary" id="emqBtnBulk" onclick="emqBulk()"><i class="fa-solid fa-rotate-right"></i> Gửi lại hàng loạt</button>
+                <span id="emqExportWrap"><button type="button" class="btn btn-excel" id="emqBtnExport" onclick="emqExport()"><i class="fa-solid fa-file-excel"></i> Kết xuất Excel</button></span>
+            </div>
+        </div>
+        <div class="table-container">
+            <table class="custom-table" id="emqTable">
+                <colgroup>
+                    <col style="width:44px"><col style="width:56px"><col style="width:150px"><col style="width:220px"><col style="width:200px"><col style="width:140px"><col style="width:100px"><col style="width:140px"><col style="width:170px"><col style="width:220px"><col style="width:152px">
+                </colgroup>
+                <thead>
+                    <tr>
+                        <th style="text-align:center"><input type="checkbox" class="emq-cb" id="emqCheckAll" title="Chọn tất cả email lỗi trên trang" aria-label="Chọn tất cả"></th>
+                        <th style="text-align:center">STT</th>
+                        <th>Mã hồ sơ</th>
+                        <th>Email nhận</th>
+                        <th>Loại email</th>
+                        <th style="text-align:center">Trạng thái</th>
+                        <th style="text-align:right">Số lần gửi lại</th>
+                        <th style="text-align:center">Thời gian tạo</th>
+                        <th style="text-align:center">Thời gian gửi gần nhất</th>
+                        <th>Lỗi SMTP chi tiết</th>
+                        <th class="cot-thao-tac">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody id="emqBody"></tbody>
+            </table>
+        </div>
+        <div class="pagination-container" id="emqPager"></div>
+    </section>
+</div>
+
+<!-- MH02 - Popup Chi tiết email -->
+<div class="modal-overlay" id="emqDetailModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 id="emqDetailTitle"></h3>
+            <button type="button" class="close-modal" title="Đóng" onclick="emqCloseDetail()"><i class="fa fa-times"></i></button>
+        </div>
+        <div class="modal-body"><table class="emq-desc ga-skip" id="emqDetailBody"></table></div>
+    </div>
+</div>
+
+<!-- MH03 - Popup Cập nhật địa chỉ nhận -->
+<div class="modal-overlay" id="emqRecipientModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Cập nhật địa chỉ nhận</h3>
+            <button type="button" class="close-modal" title="Đóng" onclick="emqCloseRecipient()"><i class="fa fa-times"></i></button>
+        </div>
+        <div class="modal-body">
+            <label class="form-label" for="iToEmail">Người nhận<span class="required-mark">*</span></label>
+            <input type="text" id="iToEmail" class="form-control" maxlength="255">
+            <div class="emq-err" id="eToEmail"></div>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" onclick="emqCloseRecipient()"><i class="fa-solid fa-xmark"></i> Hủy</button>
+            <button type="button" class="btn btn-primary" onclick="emqSaveRecipient()"><i class="fa-solid fa-floppy-disk"></i> Lưu</button>
+        </div>
+    </div>
+</div>
+
+<div class="toast" id="emqToast"><i class="fa-solid fa-circle-check"></i><span id="emqToastText"></span></div>
+
+<script src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/l10n/vn.js"></script>
+<script src="quan_ly_hang_doi_email.js?v=20261207a"></script>
+<script src="bpbd_filter_toggle.js"></script>
+<script src="filter_toggle_auto.js"></script>
+<script src="admin-ui-standardizer.js"></script>
+<script src="../../Common/grid_align.js?v=20261030s2"></script>
+</body>
+</html>
