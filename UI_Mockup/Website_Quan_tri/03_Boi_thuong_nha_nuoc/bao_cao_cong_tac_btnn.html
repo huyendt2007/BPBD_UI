@@ -866,6 +866,21 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
     .toast.error { border-left-color: var(--danger-color); }
     .toast.warning { border-left-color: var(--warning-color); }
     @keyframes slideIn { from { transform: translateX(30px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        /* 07/12/2026 lần 2 (SRS Báo cáo quy tắc 18, MH02): ô «Đơn vị báo cáo» dạng cây của người tạo thay (bctt_cay_don_vi.js, như MH07 của Tổng hợp) */
+        .th-tv { position: relative; }
+        .th-tv input { padding-right: 32px; }
+        .th-tv-mui { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font-size: 12px; color: var(--text-muted, #64748b); pointer-events: none; }
+        .th-tv-list { position: absolute; left: 0; right: 0; top: calc(100% + 2px); z-index: 60; max-height: 340px; overflow-y: auto; background: #fff; border: 1px solid var(--border-color, #e5e7eb); border-radius: 8px; box-shadow: 0 8px 24px rgba(15, 23, 42, .12); padding: 4px 0; }
+        .th-tv-dong { display: flex; align-items: center; gap: 6px; padding: 6px 10px; font-size: 13.5px; cursor: pointer; }
+        .th-tv-dong:hover { background: #eff6ff; }
+        .th-tv-dong.chon { background: #eff6ff; font-weight: 600; color: var(--primary-color, #1e3a8a); }
+        .th-tv-dong.tat { color: var(--text-muted, #94a3b8); cursor: default; }
+        .th-tv-dong.tat:hover { background: transparent; }
+        .th-tv-dong.tat .bctt-cay-ic { opacity: .55; }
+        .th-tv-dong.mo { color: #1e293b; opacity: .45; cursor: not-allowed; }
+        .th-tv-mo { width: 14px; flex: 0 0 14px; text-align: center; color: var(--text-muted, #64748b); cursor: pointer; }
+        .th-tv-ten { flex: 1; min-width: 0; }
+        .th-tv .combo-empty { padding: 8px 12px; color: var(--text-muted, #64748b); font-size: 13px; }
 </style>
 </head>
 <body>
@@ -1378,7 +1393,9 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
     <script src="btnn_tab_xu_ly.js?v=20261026tab2"></script>
     <script src="btnn_cot_thao_tac.js?v=20261026bctt"></script>
     <script src="btnn_badge_cho_xu_ly.js?v=20261103nhanh"></script>
-    <script src="bctt_bao_cao.js?v=20261203kn1"></script>
+    <script src="../01_Quan_tri_he_thong/cctc_du_lieu.js?v=20261207tv2"></script><!-- 07/12/2026 lần 2 (SRS Báo cáo quy tắc 18): cây cơ cấu tổ chức dùng chung, biết đơn vị và đơn vị cha của người tạo thay -->
+    <script src="bctt_cay_don_vi.js?v=20261207tt1"></script><!-- 07/12/2026 lần 2: ô Đơn vị báo cáo dạng cây của popup Tạo báo cáo (người tạo thay) -->
+    <script src="bctt_bao_cao.js?v=20261208nx9"></script>
     <script src="btnn_gia_lap_bar.js?v=20261026gl"></script>
     <script src="../../Common/grid_align.js?v=20261030s2"></script>
     <script src="btnn_tieu_de_man.js?v=20261103td2"></script>

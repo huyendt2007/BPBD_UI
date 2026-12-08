@@ -259,7 +259,7 @@ td.nw{white-space:nowrap}
         <div class="blk"><div class="blk-h"><span>1. Tiếp nhận hồ sơ bồi thường</span><span class="paper"><i class="fa-solid fa-box-archive"></i> Hồ sơ tồn</span></div>
             <div class="blk-b"><div class="kv">
                 <div><span>Ngày tiếp nhận</span>12/03/2025</div><div><span>Ngày thụ lý</span>20/03/2025</div><div><span>Thông báo thụ lý</span>Số 15/TB-UBND ngày 20/03/2025 <span class="kn-tag">Ký ngoài</span></div>
-                <div><span>Quyết định cử người giải quyết bồi thường</span>Số 22/QĐ-UBND ngày 25/03/2025 <span class="kn-tag">Ký ngoài</span></div><div><span>Cán bộ được cử giải quyết</span>Nguyễn Văn Chuyên Viên (Chủ trì)</div><div><span>File</span><a class="link">QD_cu_nguoi_22.pdf</a></div>
+                <div><span>Quyết định cử người giải quyết bồi thường</span>Số 22/QĐ-UBND ngày 25/03/2025 <span class="kn-tag">Ký ngoài</span></div><div><span>Cán bộ được cử giải quyết</span>Nguyễn Văn Chuyên Viên</div><div><span>File</span><a class="link">QD_cu_nguoi_22.pdf</a></div>
             </div></div></div>
         <div class="blk"><div class="blk-h"><span>2. Xác minh thiệt hại thực tế</span><span class="paper"><i class="fa-solid fa-box-archive"></i> Hồ sơ tồn</span></div>
             <div class="blk-b"><div class="kv"><div><span>Ngày lập biên bản xác minh</span>15/05/2025</div><div><span>Tổng mức xác minh (đ)</span>173.000.000</div><div><span>Biên bản xác minh</span><a class="link">BB_xac_minh.pdf</a></div></div></div></div>
@@ -646,8 +646,8 @@ function renderForm() {
     if (bt && s) {
         if (done >= 1) h += blk(++n, 'Tiếp nhận hồ sơ bồi thường - Thụ lý', `<div class="grid"><div><label class="form-label">Ngày thụ lý<span class="req">*</span></label><input class="form-control" placeholder="dd/mm/yyyy"></div></div>` + kn('Thông báo thụ lý hồ sơ (Mẫu 04/BTNN)'));
         if (done >= 2) h += blk(++n, 'Tiếp nhận hồ sơ bồi thường - Cử người giải quyết bồi thường', kn('Quyết định cử người giải quyết bồi thường') + `<div style="margin-top:12px"><label class="form-label">Cán bộ được cử giải quyết<span class="req">*</span></label>
-            <table><thead><tr><th>STT</th><th>Cán bộ</th><th>Vai trò</th></tr></thead><tbody><tr><td>1</td><td><select class="form-control"><option>Nguyễn Văn Chuyên Viên</option></select></td><td><select class="form-control"><option>Chủ trì</option><option>Phối hợp</option></select></td></tr></tbody></table>
-            <div class="note">Tài khoản cán bộ trên hệ thống; cán bộ Chủ trì nhận hồ sơ để xử lý tiếp.</div></div>`);
+            <table><thead><tr><th>STT</th><th>Cán bộ</th></tr></thead><tbody><tr><td>1</td><td><select class="form-control"><option>Nguyễn Văn Chuyên Viên</option></select></td></tr></tbody></table>
+            <div class="note">Tài khoản cán bộ trên hệ thống.</div></div>`);
         // Tạm ứng kinh phí đã chi trên giấy (vụ việc chưa tới Chờ chi trả): tạo bản ghi Tạm ứng để Quyết định sau này trừ số đã tạm ứng
         if (done >= 1 && done <= 4 && !['KT', 'CQ'].includes(s.v)) h += blk(++n, 'Tạm ứng kinh phí bồi thường (nếu có)', `<div class="grid">
                 <div><label class="form-label">Đã tạm ứng kinh phí<span class="req">*</span></label><select class="form-control" id="tuCo" onchange="tuVe()"><option value="0">Chưa tạm ứng</option><option value="1">Đã tạm ứng</option></select></div>

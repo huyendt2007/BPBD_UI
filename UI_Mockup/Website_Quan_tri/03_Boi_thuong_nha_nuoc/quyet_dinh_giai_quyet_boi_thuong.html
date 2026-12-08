@@ -2922,24 +2922,53 @@
             }
             return QD_TAB_STATES[tab].includes(d.status) && qdInMyScope(d);
         }
-        // [vt1] Phạm vi Cán bộ xử lý: Quyết định của hồ sơ thuộc cơ quan giải quyết bồi thường của người dùng (cây đơn vị gốc);
-        // hồ sơ đã cử người giải quyết có cán bộ chọn từ tài khoản: chỉ các cán bộ đó (cùng quy tắc phân hồ sơ tại Giải quyết YCBT)
-        function qdInMyScope(d) {
-            const me = W.getCurrentUserId();
+        // [cd1] 07/12/2026 (người dùng chốt): Quyết định GQBT không xét cán bộ chủ trì, cán bộ phối hợp. Người được thao tác (tạo mới, trình, sửa, xóa, ban hành Ký ngoài,
+        // sửa chữa bổ sung, hủy, cập nhật hiệu lực; tab Chờ xử lý / Đã xử lý) = cán bộ có tài khoản trong danh sách cử người giải quyết bồi thường của vụ việc
+        // (hồ sơ thường: Quyết định cử người, Mẫu 06/BTNN; hồ sơ tồn: bảng Cán bộ được cử giải quyết của Nhập hồ sơ tồn - cùng khóa appointedOfficers của vụ việc);
+        // danh sách không có ai có tài khoản: mọi cán bộ thuộc cơ quan giải quyết bồi thường của vụ việc (cây đơn vị gốc), trừ Nhóm lãnh đạo
+        function qdNguoiDuocThaoTac(code, unitId, me) {
+            me = me || W.getCurrentUserId();
             const u = W.getUser(me);
-            if (!u || !d) return false;
-            // [ro1] Cán bộ phối hợp của vụ việc: không có dòng tại danh sách (chỉ xem QĐ qua liên kết tại màn chi tiết Giải quyết YCBT)
-            if (W.isPhoiHopOnly && W.isPhoiHopOnly(d.claimCode, me)) return false;
+            if (!u || !code) return false;
             const myRoot = W.getRootId(u.unitId) || u.unitId;
-            const decUnit = d.unitId || (W.resolveAgencyUnit ? W.resolveAgencyUnit(d.agency || '') : '');
-            const decRoot = decUnit ? (W.getRootId(decUnit) || decUnit) : '';
+            const decRoot = unitId ? (W.getRootId(unitId) || unitId) : '';
             if (!decRoot || decRoot !== myRoot) return false;
             const claims = readJson('claimsList', null);
-            const c = Array.isArray(claims) ? claims.find(x => x && x.code === d.claimCode) : null;
+            const c = Array.isArray(claims) ? claims.find(x => x && x.code === code) : null;
             const named = c && Array.isArray(c.appointedOfficers) ? c.appointedOfficers.filter(o => o && !o.freeText && (o.userId || o.name)) : [];
-            if (!named.length) return true;
-            return named.some(o => (o.userId && W.getUser(o.userId)) ? o.userId === me : o.name === u.name);
+            if (named.length) return named.some(o => (o.userId && W.getUser(o.userId)) ? o.userId === me : o.name === u.name);
+            return !(W.isNhomLanhDaoUser && W.isNhomLanhDaoUser(me));
         }
+        function qdInMyScope(d) {
+            if (!d) return false;
+            const decUnit = d.unitId || (W.resolveAgencyUnit ? W.resolveAgencyUnit(d.agency || '') : '');
+            return qdNguoiDuocThaoTac(d.claimCode, decUnit);
+        }
+        // Cơ quan giải quyết bồi thường của vụ việc khi lập Quyết định (hồ sơ tồn: ô Cơ quan giải quyết bồi thường chọn khi nhập)
+        function qdClaimUnit(code, claim) { return (claim && claim.cqgqUnitId) || claimUnitId(code, claim); }
+        const QD_MSG_KHONG_QUYEN = 'Bạn không có quyền thực hiện thao tác với Quyết định giải quyết bồi thường của vụ việc này.';
+        // Trình Lãnh đạo (Quyết định GQBT, Hủy QĐ, Sửa chữa, bổ sung QĐ): kiểm tra người trình theo người được thao tác.
+        // Luồng dùng chung (btnn_luong_xu_ly.js) còn kiểm tra cán bộ chủ trì của hồ sơ luồng cho mọi Loại trình, nên trang này ghi tạm người trình vào hồ sơ luồng
+        // trong lúc trình rồi trả lại như cũ: các Loại trình khác của Giải quyết YCBT giữ nguyên cán bộ chủ trì
+        function qdTrinhLanhDao(code, kind, content, files, extra, unitId) {
+            const me = W.getCurrentUserId();
+            if (!qdNguoiDuocThaoTac(code, unitId || qdClaimUnit(code, claimByCode(code)), me)) return { ok: false, message: QD_MSG_KHONG_QUYEN };
+            const rec = W.getRecord(code);
+            const cu = rec ? rec.chuTri : undefined;
+            if (rec && cu !== me) { rec.chuTri = me; W.upsertRecord(rec); }
+            try {
+                return W.submitForApproval(code, kind, content, files, extra);
+            } finally {
+                const r2 = rec && cu !== me ? W.getRecord(code) : null;
+                if (r2) { r2.chuTri = cu; W.upsertRecord(r2); }
+            }
+        }
+        // Cập nhật hiệu lực QĐ (quyet_dinh_gqbt_hlqd.js, nạp sau): chỉ người được thao tác với Quyết định của vụ việc
+        document.addEventListener('DOMContentLoaded', () => {
+            if (typeof qdhlCan !== 'function') return;
+            const goc = qdhlCan;
+            qdhlCan = function (d) { return goc.apply(this, arguments) && qdInMyScope(d); };
+        });
 
         // ---------------- MH01 - Danh sách ----------------
         let currentPage = 1, pageSize = 10;
@@ -3433,7 +3462,7 @@
                     btns.push(`<button class="btn btn-danger" onclick="qdldOpen('${d.id}','reject')" style="background:#ef4444; color:#fff; border:none;"><i class="fa-solid fa-circle-xmark"></i> Từ chối</button>`);
                     btns.push(`<button class="btn btn-primary" onclick="qdldOpen('${d.id}','approve')"><i class="fa-solid fa-file-signature"></i> Ký duyệt</button>`);
                 }
-            } else {
+            } else if (qdInMyScope(d)) {
                 if (d.status === ST.TRA_LAI && d.wfKind === KIND_QD) {
                     btns.push(`<button class="btn btn-danger" onclick="confirmDelete('${d.id}')"><i class="fa-solid fa-trash"></i> Xóa</button>`);
                     btns.push(`<button class="btn btn-primary" onclick="openForm('${d.id}')"><i class="fa-solid fa-pen-to-square"></i> Sửa</button>`);
@@ -3458,7 +3487,9 @@
         // ---------------- MH02 - Lập / Cập nhật Quyết định ----------------
         let form = null; // { id, claimCode, unitId, proposal, items, advance, uploadedName }
         function eligibleClaims() {
-            return loadClaims().filter(c => isMoneyClaim(c) && c.status === 'Chờ ban hành QĐ' && !decisions.some(d => d.claimCode === c.code && d.status !== ST.DA_HUY));
+            // [cd1] Cán bộ xử lý chỉ lập Quyết định cho vụ việc mình được thao tác (danh sách cử người giải quyết bồi thường)
+            return loadClaims().filter(c => isMoneyClaim(c) && c.status === 'Chờ ban hành QĐ' && !decisions.some(d => d.claimCode === c.code && d.status !== ST.DA_HUY)
+                && (qdRole() === 'lanh-dao' || qdNguoiDuocThaoTac(c.code, qdClaimUnit(c.code, c))));
         }
         function claimUnitId(code, claim) {
             const rec = W.getRecord(code);
@@ -3472,7 +3503,8 @@
         function recLikeFor(code) {
             const rec = W.getRecord(code);
             const me = W.getCurrentUserId();
-            if (rec && rec.chuTri) return rec;
+            // [cd1] Không xét cán bộ chủ trì: cấp phê duyệt theo người đang trình
+            if (rec && rec.chuTri) return Object.assign({}, rec, { chuTri: me });
             return { chuTri: me, createdBy: me, routes: rec ? rec.routes || [] : [] };
         }
         function fillLeaderSelect(selId, code, selected) {
@@ -3976,7 +4008,7 @@
             // Văn bản trình: Mẫu 18/BTNN hệ thống sinh kèm thân văn bản (để Lãnh đạo xem (vai trò Lãnh đạo đơn vị))
             const wfDraft = Object.assign({ formNo: 'Mẫu số 18/BTNN' }, data.draftDoc);
             if (wfDraft.source === 'generated') wfDraft.bodyHtml = buildQdDocHtml(data);
-            const res = W.submitForApproval(data.claimCode, KIND_QD, data.note || 'Trình Lãnh đạo ký duyệt dự thảo Quyết định giải quyết bồi thường.', [], { assignee: data.leaderId, draftDoc: wfDraft, resultStatus: RESULT_STATUS[KIND_QD] });
+            const res = qdTrinhLanhDao(data.claimCode, KIND_QD, data.note || 'Trình Lãnh đạo ký duyệt dự thảo Quyết định giải quyết bồi thường.', [], { assignee: data.leaderId, draftDoc: wfDraft, resultStatus: RESULT_STATUS[KIND_QD] }, data.unitId);
             if (!res.ok) { showToast(res.message, 'error'); if (/Lãnh đạo/.test(res.message)) markInvalid($('qdLeader'), true); return; }
             const isNew = !form.id;
             let d = isNew ? null : getDec(form.id);
@@ -4059,7 +4091,7 @@
             ensureWorkflowRecord(data.claimCode, data.unitId, (claim && claim.status) || 'Chờ ban hành QĐ');
             const wfDraft = Object.assign({ formNo: 'Mẫu số 18/BTNN' }, data.draftDoc);
             if (wfDraft.source === 'generated') wfDraft.bodyHtml = extra.bodyHtml || buildQdDocHtml(data);
-            const res = W.submitForApproval(data.claimCode, KIND_QD, data.note || 'Trình Lãnh đạo ký duyệt dự thảo Quyết định giải quyết bồi thường.', [], { assignee: data.leaderId, assignees: extra.assignees, draftDoc: wfDraft, signDoc: extra.signDoc, resultStatus: RESULT_STATUS[KIND_QD], levels: extra.levels, pcSig: extra.pcSig });
+            const res = qdTrinhLanhDao(data.claimCode, KIND_QD, data.note || 'Trình Lãnh đạo ký duyệt dự thảo Quyết định giải quyết bồi thường.', [], { assignee: data.leaderId, assignees: extra.assignees, draftDoc: wfDraft, signDoc: extra.signDoc, resultStatus: RESULT_STATUS[KIND_QD], levels: extra.levels, pcSig: extra.pcSig }, data.unitId);
             if (!res.ok) { showToast(res.message, 'error'); return false; }
             // Gắn Tài liệu đính kèm vào sự kiện Trình của lần trình này (Lịch sử trình ký)
             if (extra.signDoc && (extra.signDoc.attachments || []).length && typeof tlktTagHistory === 'function') tlktTagHistory(W, res.record, extra.signDoc.attachments);
@@ -4712,7 +4744,7 @@
             ensureWorkflowRecord(d.claimCode, d.unitId, ST.DA_BH);
             const wfDraft = Object.assign({ formNo: 'Mẫu số 20/BTNN' }, draftDoc);
             if (f.generated) wfDraft.bodyHtml = f.html;
-            const res = W.submitForApproval(d.claimCode, KIND_HUY, note || `Lý do hủy Quyết định: ${data.reason}`, [], { assignee: leaderId, assignees: hqd.assignees.slice(), draftDoc: wfDraft, signDoc, resultStatus: RESULT_STATUS[KIND_HUY], levels: lv ? lv.levels : undefined, pcSig: lv ? lv.pcSig : undefined });
+            const res = qdTrinhLanhDao(d.claimCode, KIND_HUY, note || `Lý do hủy Quyết định: ${data.reason}`, [], { assignee: leaderId, assignees: hqd.assignees.slice(), draftDoc: wfDraft, signDoc, resultStatus: RESULT_STATUS[KIND_HUY], levels: lv ? lv.levels : undefined, pcSig: lv ? lv.pcSig : undefined }, d.unitId);
             if (!res.ok) { showToast(res.message, 'error'); return; }
             if (typeof tlktTagHistory === 'function') tlktTagHistory(W, res.record, signDoc.attachments);
             d.request = { kind: KIND_HUY, content: data.reason, effectiveDate: data.effectiveDate, draftDoc, bodyHtml: f.generated ? f.html : '', leaderId, signMethod: 'Ký số', signDoc, note, submittedAt: res.record.approval.submittedAt, submittedBy: W.getCurrentUserId() };
@@ -5022,7 +5054,7 @@
             ensureWorkflowRecord(d.claimCode, d.unitId, ST.DA_BH);
             const wfDraft = Object.assign({ formNo: 'Mẫu số 21/BTNN' }, draftDoc);
             if (f.generated) wfDraft.bodyHtml = f.html;
-            const res = W.submitForApproval(d.claimCode, KIND_SC, note || `Nội dung sửa chữa, bổ sung: ${data.content}`, [], { assignee: leaderId, assignees: scb.assignees.slice(), draftDoc: wfDraft, signDoc, resultStatus: RESULT_STATUS[KIND_SC], levels: lv ? lv.levels : undefined, pcSig: lv ? lv.pcSig : undefined });
+            const res = qdTrinhLanhDao(d.claimCode, KIND_SC, note || `Nội dung sửa chữa, bổ sung: ${data.content}`, [], { assignee: leaderId, assignees: scb.assignees.slice(), draftDoc: wfDraft, signDoc, resultStatus: RESULT_STATUS[KIND_SC], levels: lv ? lv.levels : undefined, pcSig: lv ? lv.pcSig : undefined }, d.unitId);
             if (!res.ok) { showToast(res.message, 'error'); return; }
             if (typeof tlktTagHistory === 'function') tlktTagHistory(W, res.record, signDoc.attachments);
             d.request = { kind: KIND_SC, content: data.content, effectiveDate: data.effectiveDate, draftDoc, bodyHtml: f.generated ? f.html : '', leaderId, signMethod: 'Ký số', signDoc, note, submittedAt: res.record.approval.submittedAt, submittedBy: W.getCurrentUserId() };

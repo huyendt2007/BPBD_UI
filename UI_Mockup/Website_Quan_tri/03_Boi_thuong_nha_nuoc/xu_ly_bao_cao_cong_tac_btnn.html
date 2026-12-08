@@ -787,6 +787,21 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
         .th-icon.canh { background: var(--st-warning-bg); color: var(--st-warning-fg); }
         .th-icon.xau { background: var(--st-danger-bg); color: var(--st-danger-fg); }
         /* 06/11/2026: thẻ số liệu bấm được để lọc danh sách; thẻ đang lọc viền xanh navy, nền xanh nhạt, có nhãn «Đang lọc» */
+        /* 07/12/2026 lần 2 (SRS MH07): kỳ chưa lập báo cáo tổng hợp - ô Đơn vị báo cáo bị khóa, dòng chữ nhỏ màu cam dưới ô */
+        .th-dv-chua { margin-top: 4px; font-size: 11.5px; color: var(--warning-color); }
+        /* 07/12/2026 lần 3 (SRS MH07 ô Đơn vị báo cáo): danh sách dạng cây cha, con như cây cơ cấu tổ chức */
+        .th-tv { position: relative; }
+        .th-tv input { padding-right: 32px; }
+        .th-tv-mui { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font-size: 12px; color: var(--text-muted, #64748b); pointer-events: none; }
+        .th-tv-list { position: absolute; left: 0; right: 0; top: calc(100% + 2px); z-index: 60; max-height: 340px; overflow-y: auto; background: #fff; border: 1px solid var(--border-color, #e5e7eb); border-radius: 8px; box-shadow: 0 8px 24px rgba(15, 23, 42, .12); padding: 4px 0; }
+        .th-tv-dong { display: flex; align-items: center; gap: 6px; padding: 6px 10px; font-size: 13.5px; cursor: pointer; }
+        .th-tv-dong:hover { background: #eff6ff; }
+        .th-tv-dong.chon { background: #eff6ff; font-weight: 600; color: var(--primary-color, #1e3a8a); }
+        .th-tv-dong.tat { color: var(--text-muted, #94a3b8); cursor: default; }
+        .th-tv-dong.tat:hover { background: transparent; }
+        .th-tv-dong.tat .bctt-cay-ic { opacity: .55; }
+        .th-tv-mo { width: 14px; flex: 0 0 14px; text-align: center; color: var(--text-muted, #64748b); cursor: pointer; }
+        .th-tv-ten { flex: 1; min-width: 0; }
         .th-the-loc { position: relative; cursor: pointer; transition: border-color .15s, box-shadow .15s, background .15s; }
         .th-the-loc:hover { border-color: var(--primary-color); box-shadow: 0 2px 8px rgba(30, 58, 138, .12); }
         .th-the-loc:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
@@ -813,6 +828,44 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
         /* Ô chọn nhiều báo cáo để phân công */
         #boBang input[type=checkbox], #boChonHet { width: 16px; height: 16px; accent-color: var(--primary-color); cursor: pointer; }
     </style>
+<style>
+/* 07/12/2026 (skill /tao-ui, SRS Tổng hợp MH08, MH09): tab «Xử lý báo cáo» - phân công báo cáo của đơn vị tới cán bộ phụ trách tổng hợp.
+   Chỉ dùng biến màu của bộ mẫu; tên lớp bắt đầu bằng pc- để không trùng lớp của bộ mẫu. */
+.tab-bar.tab-con { margin: 4px 0 12px; border-bottom: 1px solid var(--border-color, #e5e7eb); }
+.tab-bar.tab-con .tab-btn { font-size: 13px; padding: 8px 14px; }
+.pc-thanh-chon { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 12px; margin-bottom: 10px;
+  background: #f8fafc; border: 1px solid var(--border-color, #e5e7eb); border-radius: 8px; font-size: 13px; color: var(--text-muted, #64748b); }
+#pcBang th, #pcBang td { white-space: nowrap; }
+/* 07/12/2026 lần 5: danh sách Đơn vị nhận của Lãnh đạo Bộ - thụt theo cấp, dòng đơn vị cha, đơn vị chưa có người có quyền Phân công thì mờ */
+#pcPopup .pc-dv-cha { display: block; font-size: 11.5px; color: var(--text-muted, #64748b); }
+#pcPopup .pc-dv-tat { opacity: .5; cursor: not-allowed; }
+#pcBang td .badge-sub { white-space: normal; max-width: 280px; }
+/* 07/12/2026: tên đơn vị gửi báo cáo dài (Ủy ban nhân dân …, cơ quan trung ương) xuống dòng trong khung 110 - 118 px, để cột «Trạng thái xử lý» không bị đẩy dưới cột «Thao tác» cố định */
+#pcBang .pc-dv { display: inline-block; white-space: normal; min-width: 110px; max-width: 118px; }
+#pcBang .pc-cot-chon, #pcBang td:first-child input[type=checkbox] { width: 36px; text-align: center; }
+.pc-cham { display: table; margin-top: 4px; }
+.pc-moi { display: block; margin-top: 4px; font-size: 11.5px; color: var(--warning-color); }
+.pc-chua { color: var(--text-muted, #64748b); font-style: italic; }
+.pc-trinh-lai { color: var(--warning-color); }
+.pc-khoi .table-container { margin-top: 8px; }
+.pc-khoi td.pc-nd { white-space: normal; min-width: 320px; line-height: 1.5; }
+.modal-content.pc-popup { width: 640px; max-width: 96vw; }
+.pc-ngu-canh { margin-top: 2px; font-size: 12.5px; color: var(--text-muted, #64748b); font-weight: 400; }
+.pc-ds-chon { max-height: calc(5 * 1.75em + 16px); /* 07/12/2026 lần 2 (lỗi U4): cao đúng 05 dòng, cuộn bên trong */ overflow-y: auto; margin-bottom: 12px; padding: 8px 12px; background: #f8fafc; border: 1px solid var(--border-color, #e5e7eb);
+  border-radius: 8px; font-size: 13px; line-height: 1.75; }
+.pc-ht { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pc-ht-muc { display: flex; gap: 8px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--border-color, #e5e7eb); border-radius: 8px; cursor: pointer; }
+.pc-ht-muc:has(input:checked) { border-color: var(--primary-color, #1e3a8a); background: #eff6ff; }
+.pc-ht-muc.tat { opacity: .55; cursor: not-allowed; }
+.pc-ht-muc span { display: flex; flex-direction: column; gap: 2px; font-size: 13px; }
+.pc-ht-muc small { color: var(--text-muted, #64748b); font-size: 12px; }
+.pc-the { display: flex; flex-wrap: wrap; gap: 6px; }
+.pc-the:not(:empty) { margin-bottom: 6px; }
+.pc-chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 4px 3px 10px; background: #eff6ff; color: var(--primary-color, #1e3a8a);
+  border: 1px solid #bfdbfe; border-radius: 999px; font-size: 12.5px; }
+.pc-chip button { border: 0; background: transparent; color: inherit; font-size: 15px; line-height: 1; cursor: pointer; padding: 0 4px; }
+#pcPopup [data-ht].hidden { display: none; }
+</style>
 </head>
 <body>
 <div class="container">
@@ -824,10 +877,13 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
         </div>
         <div class="tab-bar" id="boMainTabs">
             <!-- 06/11/2026 (yêu cầu khách hàng): bỏ tab Xử lý báo cáo (quy trình rà soát); tab Tình hình gửi báo cáo đứng sau tab Tổng hợp báo cáo -->
-            <button type="button" class="tab-btn active" data-chinh="tong"><i class="fa-solid fa-layer-group"></i> Tổng hợp báo cáo <span class="tab-count" id="boDemTong"></span></button>
+            <!-- 07/12/2026 (nhanhl2, SRS MH08): thêm lại tab Xử lý báo cáo đứng đầu, chỉ để phân công tới cán bộ phụ trách tổng hợp -->
+            <button type="button" class="tab-btn active" data-chinh="xl"><i class="fa-solid fa-diagram-project"></i> Xử lý báo cáo <span class="tab-count" id="boDemXl"></span></button>
+            <button type="button" class="tab-btn" data-chinh="tong"><i class="fa-solid fa-layer-group"></i> Tổng hợp báo cáo <span class="tab-count" id="boDemTong"></span></button>
             <button type="button" class="tab-btn" data-chinh="th"><i class="fa-solid fa-chart-column"></i> Tình hình gửi báo cáo</button>
         </div>
-        <div id="boPanel_tong"><section id="bcttApp"></section></div>
+        <div id="boPanel_xl"></div>
+        <div id="boPanel_tong" class="hidden"><section id="bcttApp"></section></div>
         <div id="boPanel_th" class="hidden"></div>
     </section>
 
@@ -1333,8 +1389,11 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
     // Thông báo của engine bctt_bao_cao.js (cần #toastContainer hoặc window.showToast) hiển thị bằng UI.toast của bộ mẫu
     window.showToast = function (msg, type) { UI.toast(msg, type || 'success'); };
 </script>
-<script src="bctt_bao_cao.js?v=20261203kn1"></script>
-<script src="bctt_bo_xu_ly.js?v=20261119dvbc"></script>
+<script src="../01_Quan_tri_he_thong/cctc_du_lieu.js?v=20261207tv2"></script><!-- 07/12/2026: cây cơ cấu tổ chức dùng chung với Quản lý cơ cấu tổ chức (MH10) -->
+<script src="bctt_cay_don_vi.js?v=20261207tt1"></script><!-- 07/12/2026: ô lọc Đơn vị báo cáo dạng cây dùng chung của MH07, MH08 -->
+<script src="bctt_bao_cao.js?v=20261208nx9"></script>
+<script src="bctt_bo_phan_cong.js?v=20261207ng1"></script>
+<script src="bctt_bo_xu_ly.js?v=20261208ng1"></script>
 <script src="btnn_gia_lap_bar.js?v=20261026gl"></script>
 <script src="../../Common/grid_align.js?v=20261030s2"></script>
 </body>
