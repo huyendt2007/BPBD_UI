@@ -172,7 +172,7 @@
         }
 
         .custom-table {
-            min-width: 1680px;
+            min-width: 1390px;
         }
 
         .custom-table th,
@@ -363,11 +363,7 @@
                     </div>
                     <div class="form-block">
                         <label class="form-label" for="tcvvTinh">Tỉnh/Thành phố</label>
-                        <select class="form-control" id="tcvvTinh" onchange="tcvvSyncWards(false)"></select>
-                    </div>
-                    <div class="form-block">
-                        <label class="form-label" for="tcvvPhuong">Phường/Xã</label>
-                        <select class="form-control" id="tcvvPhuong" disabled></select>
+                        <select class="form-control" id="tcvvTinh"></select>
                     </div>
                     <div class="form-block">
                         <label class="form-label" for="tcvvPhdd">Yêu cầu phục hồi danh dự</label>
@@ -407,7 +403,8 @@
                         <thead>
                             <tr>
                                 <th style="width:52px; text-align:center;">STT</th>
-                                <th style="width:132px; text-align:center;">Mã vụ việc</th>
+                                <!-- Nơi thụ lý: badge dưới Mã vụ việc, không là cột riêng (như lưới Xem xét trách nhiệm hoàn trả) -->
+                                <th style="width:140px; text-align:center;">Mã vụ việc</th>
                                 <th style="width:124px; text-align:center;">Mã hồ sơ GQBT</th>
                                 <th style="min-width:160px;">Tên cá nhân/Tổ chức yêu cầu</th>
                                 <th style="width:130px; text-align:center;">Số giấy tờ người yêu cầu</th>
@@ -417,9 +414,7 @@
                                 <th style="min-width:150px;">Lĩnh vực phát sinh thiệt hại</th>
                                 <th style="min-width:190px;">Cơ quan giải quyết</th>
                                 <th style="min-width:120px;">Tỉnh/Thành phố</th>
-                                <th style="min-width:140px;">Phường/Xã</th>
                                 <th style="width:110px; text-align:center;">Yêu cầu phục hồi danh dự</th>
-                                <th style="width:150px; text-align:center;">Nơi thụ lý</th>
                                 <th style="width:150px; text-align:center;">Trạng thái</th>
                             </tr>
                         </thead>
@@ -519,7 +514,7 @@
 
         // Đổi khoá khi thay đổi bộ tiêu chí, để bộ lọc cũ đã lưu trong phiên không làm danh sách rỗng khi mở lại màn hình.
         const FILTER_STORAGE_KEY = 'traCuuVuViec_filterState_v6';
-        const tcvvFilterFields = ['tcvvCode', 'tcvvHoSoCode', 'tcvvNyc', 'tcvvNycDoc', 'tcvvVictim', 'tcvvVictimDoc', 'tcvvVbcc', 'tcvvFieldGroup', 'tcvvAgency', 'tcvvTinh', 'tcvvPhuong', 'tcvvPhdd', 'tcvvNoiThuLy', 'tcvvStatus'];
+        const tcvvFilterFields = ['tcvvCode', 'tcvvHoSoCode', 'tcvvNyc', 'tcvvNycDoc', 'tcvvVictim', 'tcvvVictimDoc', 'tcvvVbcc', 'tcvvFieldGroup', 'tcvvAgency', 'tcvvTinh', 'tcvvPhdd', 'tcvvNoiThuLy', 'tcvvStatus'];
         // Nơi thụ lý (hệ thống tự gán): hồ sơ Giải quyết YCBT -> Thụ lý tại CQGQBT; vụ việc tại Tòa án -> Thụ lý tại Tòa án
         const NTL_TOA_AN = (window.BTNN_NTL && BTNN_NTL.TOA_AN) || 'Thụ lý tại Tòa án';
         const NTL_CQGQBT = (window.BTNN_NTL && BTNN_NTL.CQGQBT) || 'Thụ lý tại CQGQBT';
@@ -576,7 +571,6 @@
             tcvvFilterFields.forEach(id => {
                 if (id === 'tcvvStatus') populateStatusSelects(false);
                 if (Object.prototype.hasOwnProperty.call(saved, id)) document.getElementById(id).value = saved[id];
-                if (id === 'tcvvTinh') tcvvSyncWards(true);
             });
             return true;
         }
@@ -651,8 +645,7 @@
         }
 
         // Combobox Cơ quan giải quyết: toàn bộ cơ quan giải quyết trên toàn hệ thống (theo dữ liệu vụ việc), có giá trị Tất cả
-        // Tỉnh/Thành phố, Phường/Xã của Cơ quan giải quyết: địa chỉ của Cơ quan giải quyết theo Cơ cấu tổ chức (BTNN_WF.agencyAddress); danh mục địa bàn giả lập BTNN_WF.ADDR_WARDS
-        const tcvvWardName = w => String(w || '').replace(/^\d+\s*-\s*/, '');
+        // Tỉnh/Thành phố của Cơ quan giải quyết: địa chỉ của Cơ quan giải quyết theo Cơ cấu tổ chức (BTNN_WF.agencyAddress); danh mục địa bàn giả lập BTNN_WF.ADDR_WARDS
         function tcvvAgencyAddr(item) {
             try { return (window.BTNN_WF && BTNN_WF.agencyAddress) ? BTNN_WF.agencyAddress(item.agencyUnitId || item.agency) : { tinh: '', phuong: '' }; } catch (e) { return { tinh: '', phuong: '' }; }
         }
@@ -663,19 +656,6 @@
             tcvvList.forEach(r => { if (r.agencyTinh) set.add(r.agencyTinh); });
             const opts = Array.from(set).sort((a, b) => a.localeCompare(b, 'vi'));
             document.getElementById('tcvvTinh').innerHTML = '<option value="">Tất cả</option>' + opts.map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('');
-            tcvvSyncWards(false);
-        }
-        // Combobox Phường/Xã: lọc theo Tỉnh/Thành phố đã chọn; chưa chọn Tỉnh/Thành phố: khóa
-        function tcvvSyncWards(keep) {
-            const W = window.BTNN_WF;
-            const tinh = document.getElementById('tcvvTinh').value;
-            const sel = document.getElementById('tcvvPhuong');
-            const cur = sel.value;
-            const wards = tinh ? (((W && W.ADDR_WARDS) || {})[tinh] || []).map(tcvvWardName) : [];
-            tcvvList.forEach(r => { const n = tcvvWardName(r.agencyPhuong); if (tinh && r.agencyTinh === tinh && n && !wards.includes(n)) wards.push(n); });
-            sel.innerHTML = '<option value="">Tất cả</option>' + wards.map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('');
-            sel.disabled = !tinh;
-            sel.value = keep && wards.includes(cur) ? cur : '';
         }
         function tcvvPopulateAgencies() {
             const map = new Map();
@@ -825,7 +805,6 @@
                 // Cơ quan giải quyết: tên theo Cơ cấu tổ chức khi xác định được đơn vị; còn lại theo tên trên hồ sơ
                 agencyName: agencyUnitId ? BTNN_WF.unitName(agencyUnitId) : (item.agency || ''),
                 agencyTinh: tcvvAgencyAddr({ agencyUnitId, agency: item.agency }).tinh,
-                agencyPhuong: tcvvAgencyAddr({ agencyUnitId, agency: item.agency }).phuong,
                 hasPhdd: claimKind(item) !== 'money',
                 noiThuLy: window.BTNN_NTL ? BTNN_NTL.of(item, false) : NTL_CQGQBT
             };
@@ -839,7 +818,7 @@
                 court: true, courtId: rec.id, id: rec.id, code: '', maVuViec: rec.code || '', _vvChecked: true,
                 date: rec.acceptDate || '', nyc: like.nyc, status: rec.status || '', fieldGroup: rec.fieldGroup || '',
                 victimName: tcvvVictimName(like), nycDocNo: tcvvNycDocNo(like), victimDocNo: tcvvVictimDocNo(like), vbccNames: tcvvVbccNames(like),
-                agencyUnitId: ag.id, agency: ag.name, agencyName: ag.name, agencyStp: '', agencyTinh: addr.tinh, agencyPhuong: addr.phuong,
+                agencyUnitId: ag.id, agency: ag.name, agencyName: ag.name, agencyStp: '', agencyTinh: addr.tinh,
                 hasPhdd: null, noiThuLy: BTNN_NTL.of(rec, true)
             };
         }
@@ -977,7 +956,6 @@
             const fieldGroup = val('tcvvFieldGroup');
             const agency = val('tcvvAgency');
             const tinh = val('tcvvTinh');
-            const phuong = val('tcvvPhuong');
             const phdd = val('tcvvPhdd');
             const noiThuLy = val('tcvvNoiThuLy');
             const status = val('tcvvStatus');
@@ -993,7 +971,6 @@
                 if (fieldGroup && item.fieldGroup !== fieldGroup) return false;
                 if (agency && tcvvAgencyKey(item) !== agency) return false;
                 if (tinh && item.agencyTinh !== tinh) return false;
-                if (phuong && tcvvWardName(item.agencyPhuong) !== phuong) return false;
                 // Vụ việc tại Tòa án không có thông tin Yêu cầu phục hồi danh dự: không thỏa khi lọc Có / Không
                 if (phdd && (item.hasPhdd === null || (phdd === 'yes') !== !!item.hasPhdd)) return false;
                 if (noiThuLy && item.noiThuLy !== noiThuLy) return false;
@@ -1013,7 +990,6 @@
         function tcvvResetFilters() {
             tcvvFilterFields.forEach(id => { document.getElementById(id).value = ''; });
             populateStatusSelects(false);
-            tcvvSyncWards(false);
             tcvvSearch();
             showToast('Đã xóa bộ lọc');
         }
@@ -1047,7 +1023,7 @@
             const end = Math.min(start + tcvvPageSize, total);
             document.getElementById('tcvvRange').innerText = total ? `${start + 1}-${end}` : '0-0';
             if (!total) {
-                tbody.innerHTML = '<tr><td colspan="15" style="text-align:center; color:var(--text-muted); padding:24px;">Không tìm thấy vụ việc phù hợp</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="13" style="text-align:center; color:var(--text-muted); padding:24px;">Không tìm thấy vụ việc phù hợp</td></tr>';
                 renderPages('tcvvPages', tcvvPage, totalPages, page => { tcvvPage = page; tcvvRender(); });
                 return;
             }
@@ -1064,7 +1040,7 @@
                     : (item.code ? `<span class="tcvv-code-plain" title="${TCVV_NO_DETAIL_MSG}">${escapeHtml(item.code)}</span>` : '-');
                 tr.innerHTML = `
                     <td style="text-align:center;">${start + idx + 1}</td>
-                    <td class="code-cell">${escapeHtml(vuViecOfItem(item) || '-')}</td>
+                    <td class="code-cell"><div style="font-weight:600; white-space:nowrap; font-size:12.5px; line-height:1.35; color:#334155;">${escapeHtml(vuViecOfItem(item) || '-')}</div><div style="margin-top:4px;">${window.BTNN_NTL ? BTNN_NTL.badge(item.noiThuLy) : escapeHtml(item.noiThuLy)}</div></td>
                     <td style="text-align:center;">${codeHtml}${item.ton ? '<br><span title="Hồ sơ đã giải quyết trên giấy, nhập vào hệ thống" style="display:inline-block;white-space:nowrap;background:#e5e7eb;color:#374151;border-radius:4px;padding:2px 6px;font-size:10.5px;font-weight:600;margin-top:4px">Hồ sơ tồn</span>' : ''}</td>
                     <td>${escapeHtml(item.nyc || '-')}</td>
                     <td style="text-align:center;">${escapeHtml(item.nycDocNo || '-')}</td>
@@ -1074,9 +1050,7 @@
                     <td>${escapeHtml(getFieldGroupName(item.fieldGroup))}</td>
                     <td>${escapeHtml(item.agencyName || '-')}</td>
                     <td>${escapeHtml(item.agencyTinh || '---')}</td>
-                    <td>${escapeHtml(tcvvWardName(item.agencyPhuong) || '---')}</td>
                     <td style="text-align:center;">${item.hasPhdd === null ? '-' : `<input type="checkbox" class="tcvv-check" disabled ${item.hasPhdd ? 'checked' : ''} aria-label="Yêu cầu phục hồi danh dự">`}</td>
-                    <td style="text-align:center;">${window.BTNN_NTL ? BTNN_NTL.badge(item.noiThuLy) : escapeHtml(item.noiThuLy)}</td>
                     <td style="text-align:center;">${statusBadge(item.status || '-')}</td>
                 `;
                 // Bấm vào dòng: chỉ vụ việc được xem chi tiết (cùng hành vi bấm Mã hồ sơ GQBT); vụ việc tại Tòa án: mở Xem chi tiết vụ việc tại Tòa án (chỉ xem)
@@ -1192,12 +1166,12 @@
             return `quan_ly_boi_thuong.html?${params.toString()}`;
         }
 
-        // Kết xuất Excel: đúng 15 cột của lưới, theo bộ lọc hiện tại (toàn bộ bản ghi, không theo trang); Văn bản làm căn cứ: liệt kê đủ
-        const TCVV_EXPORT_HEADERS = ['STT', 'Mã vụ việc', 'Mã hồ sơ GQBT', 'Tên cá nhân/Tổ chức yêu cầu', 'Số giấy tờ người yêu cầu', 'Tên cá nhân/Tổ chức bị thiệt hại', 'Số giấy tờ người bị thiệt hại', 'Văn bản làm căn cứ bồi thường', 'Lĩnh vực phát sinh thiệt hại', 'Cơ quan giải quyết', 'Tỉnh/Thành phố', 'Phường/Xã', 'Yêu cầu phục hồi danh dự', 'Nơi thụ lý', 'Trạng thái'];
+        // Kết xuất Excel: 14 cột theo thứ tự lưới; riêng Nơi thụ lý (trên lưới là badge dưới Mã vụ việc) xuất thành cột chữ riêng ngay trước Trạng thái; theo bộ lọc hiện tại (toàn bộ bản ghi, không theo trang); Văn bản làm căn cứ: liệt kê đủ
+        const TCVV_EXPORT_HEADERS = ['STT', 'Mã vụ việc', 'Mã hồ sơ GQBT', 'Tên cá nhân/Tổ chức yêu cầu', 'Số giấy tờ người yêu cầu', 'Tên cá nhân/Tổ chức bị thiệt hại', 'Số giấy tờ người bị thiệt hại', 'Văn bản làm căn cứ bồi thường', 'Lĩnh vực phát sinh thiệt hại', 'Cơ quan giải quyết', 'Tỉnh/Thành phố', 'Yêu cầu phục hồi danh dự', 'Nơi thụ lý', 'Trạng thái'];
         function tcvvExportRows() {
             return tcvvFiltered.map((item, idx) => [
                 idx + 1, vuViecOfItem(item), item.code || '-', item.nyc, item.nycDocNo || '-', item.victimName, item.victimDocNo || '-',
-                item.vbccNames.length ? item.vbccNames.join('; ') : '-', getFieldGroupName(item.fieldGroup), item.agencyName, item.agencyTinh || '---', tcvvWardName(item.agencyPhuong) || '---',
+                item.vbccNames.length ? item.vbccNames.join('; ') : '-', getFieldGroupName(item.fieldGroup), item.agencyName, item.agencyTinh || '---',
                 item.hasPhdd === null ? '-' : (item.hasPhdd ? 'x' : ''), item.noiThuLy, item.status
             ]);
         }

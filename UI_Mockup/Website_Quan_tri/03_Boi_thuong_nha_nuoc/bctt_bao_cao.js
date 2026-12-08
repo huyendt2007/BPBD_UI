@@ -1178,8 +1178,10 @@
         return { rows: dong, n: n };
     }
     // Popup xác nhận rồi màn chờ; Hệ thống không tự lưu báo cáo
-    // 08/12/2026 (nhanhl2): tạm ẩn nút «Đồng bộ dữ liệu» của báo cáo đơn vị để đánh giá lại; đổi thành false để hiện lại
-    var AN_DONG_BO_DL = true;
+    // 08/12/2026 (nhanhl2): mở lại nút «Đồng bộ dữ liệu» sau khi chốt phạm vi theo Cấp đơn vị (SRS quy tắc 17); đặt true để ẩn tạm
+    var AN_DONG_BO_DL = false;
+    // Câu phạm vi đơn vị trong popup xác nhận: theo Cấp đơn vị của đơn vị gửi báo cáo (SRS quy tắc 17, chức năng 5 của MH03)
+    function phamViDongBo(r) { return laTw(r) ? 'Phạm vi: ' + esc(twTen(r.unitId)) + ' và các đơn vị Trung ương trực thuộc.' : 'Phạm vi: các cơ quan cấp Tỉnh, cấp Xã thuộc ' + esc(r.province) + '.'; }
     function xacNhanCapNhatDuLieu(r) {
         collect(r);
         var html = '<div class="bctt-modal" style="width:600px;"><div class="bctt-mh"><div><div class="tt">Đồng bộ dữ liệu</div></div><button class="bctt-x" data-close>&times;</button></div>'
@@ -1189,6 +1191,7 @@
             + '<li><strong>Mẫu 41/BTNN</strong> - Danh mục vụ việc giải quyết yêu cầu bồi thường</li>'
             + '<li><strong>Mẫu 43/BTNN</strong> - Tổng hợp tình hình yêu cầu bồi thường, giải quyết bồi thường và chi trả tiền bồi thường</li>'
             + '<li><strong>Mẫu số 04 (TT 08/2019)</strong> - Tình hình thực hiện trách nhiệm hoàn trả</li></ul>'
+            + '<p style="margin-top:8px;">' + phamViDongBo(r) + '</p>'
             + '<p style="margin-top:8px;">Hệ thống không tự lưu báo cáo. Bạn có muốn tiếp tục?</p></div>'
             + '<div class="bctt-mf"><button class="btn btn-secondary" data-close>Hủy bỏ</button><button class="btn btn-primary" id="bcttDataSyncOk"><i class="fa-solid fa-rotate"></i> Đồng bộ</button></div></div>';
         openOv('bcttOv2', html); bindClose('bcttOv2');
@@ -1375,9 +1378,8 @@
             '#bcttM42sTbl th{white-space:nowrap;}#bcttM42sTbl .so{text-align:right;white-space:nowrap;}#bcttM42sTbl th.so{text-align:center;cursor:help;}',
             '#bcttM42sTbl.ctdv-mau thead{position:sticky;top:0;z-index:5;}#bcttM42sTbl.ctdv-mau thead th{position:static;white-space:normal;min-width:72px;}',
             '#bcttM42sTbl.ctdv-mau .ctdv-c1{position:sticky;left:0;z-index:2;background:#fff;width:60px;min-width:60px;text-align:center;}',
-            '#bcttM42sTbl.ctdv-mau .ctdv-dp{position:sticky;left:60px;z-index:2;background:#fff;width:170px;min-width:170px;}',
-            '#bcttM42sTbl.ctdv-mau .ctdv-c2{position:sticky;left:230px;z-index:2;background:#fff;min-width:220px;box-shadow:inset -1px 0 0 #cbd5e1;}',
-            '#bcttM42sTbl.ctdv-mau thead .ctdv-c1,#bcttM42sTbl.ctdv-mau thead .ctdv-dp,#bcttM42sTbl.ctdv-mau thead .ctdv-c2{z-index:6;background:#f1f5f9;}#bcttM42sTbl.ctdv-mau tbody tr.list-row:hover td{background:#f8fafc;}',
+            '#bcttM42sTbl.ctdv-mau .ctdv-dp{position:sticky;left:60px;z-index:2;background:#fff;width:240px;min-width:240px;box-shadow:inset -1px 0 0 #cbd5e1;}',   // 08/12/2026: bỏ cột «Cơ quan ký ban hành» (SRS Tổng hợp MH05)
+                        '#bcttM42sTbl.ctdv-mau thead .ctdv-c1,#bcttM42sTbl.ctdv-mau thead .ctdv-dp{z-index:6;background:#f1f5f9;}#bcttM42sTbl.ctdv-mau tbody tr.list-row:hover td{background:#f8fafc;}',
             '#bcttM42sTbl.ctdv-mau tr.ctdv-tong td{background:#fff;font-weight:700;border-bottom:2px solid #94a3b8;}',
             '#bcttM42sTbl.bctt-m41 .m41s-o{white-space:pre-wrap;}#bcttM42sTbl.ctdv-mau .ctdv-pl{min-width:200px;text-align:left;}',
             '.m41s-ds{margin:0;padding-left:18px;line-height:1.55;}.m41s-ds li+li{margin-top:4px;}',
@@ -2413,7 +2415,7 @@
             + '<div class="form-group" style="margin:0;"><label class="form-label" for="bcttCsCot">Cột</label><select class="form-control" id="bcttCsCot" style="text-overflow:ellipsis;">' + opCot + '</select></div>'
             + '<div class="form-group" style="margin:0;"><label class="form-label" for="bcttCsDv">Đơn vị báo cáo</label><select class="form-control" id="bcttCsDv"><option value="">Tất cả</option>' + gui.map(function (x) { return '<option value="' + esc(x.id) + '">' + esc(tenGui(khoaDv(x))) + '</option>'; }).join('') + '</select></div></div>'
             + '<div id="bcttCsSo"></div>'
-            + '<div class="table-container" style="max-height:46vh;overflow:auto;"><table class="custom-table" id="bcttCellDet"><thead><tr><th style="width:60px;">STT</th><th style="width:260px;">Đơn vị báo cáo</th><th>Cơ quan ký ban hành</th><th style="width:180px;text-align:right;">Số liệu</th></tr></thead><tbody></tbody></table></div></div>'
+            + '<div class="table-container" style="max-height:46vh;overflow:auto;"><table class="custom-table" id="bcttCellDet"><thead><tr><th style="width:60px;">STT</th><th>Đơn vị báo cáo</th><th style="width:180px;text-align:right;">Số liệu</th></tr></thead><tbody></tbody></table></div></div>'
             + '<div class="bctt-mf"><button class="btn btn-secondary" data-close>Đóng</button></div></div>';
         openOv('bcttOv1', html); bindClose('bcttOv1');
         function ve() {
@@ -2425,8 +2427,9 @@
                 + '<div><label>Số trên báo cáo của Bộ' + goiY('Số đang ghi ở ô tương ứng trên báo cáo tổng hợp của Bộ Tư pháp. Số này lấy từ lần «Đồng bộ số liệu từ các đơn vị» gần nhất và có thể đã được cán bộ Bộ Tư pháp sửa tay, nên có thể khác Tổng giá trị từ các đơn vị báo cáo.') + '</label><strong>' + fmt(cur, tien) + '</strong></div></div>';
             var hien = gui.filter(function (x) { return !loc.dv || x.id === loc.dv; });
             $('bcttCellDet').tBodies[0].innerHTML = hien.length ? hien.map(function (x, i) {
-                return '<tr><td>' + (i + 1) + '</td><td class="text-left">' + esc(tenGui(khoaDv(x))) + '</td><td class="text-left"><button class="bctt-link" data-srid="' + x.id + '" title="Bấm để xem báo cáo của ' + esc(dvBcHt(x)) + '">' + esc(dvBcHt(x)) + '</button></td><td style="text-align:right;">' + fmt(giaTri(x), tien) + '</td></tr>';
-            }).join('') : '<tr><td colspan="4">Không có dữ liệu</td></tr>';
+                // 08/12/2026 (nhanhl2): bỏ cột «Cơ quan ký ban hành»; tên đơn vị gửi báo cáo là liên kết mở báo cáo
+                return '<tr><td>' + (i + 1) + '</td><td class="text-left"><button class="bctt-link" data-srid="' + x.id + '" title="Bấm để xem báo cáo của ' + esc(tenGui(khoaDv(x))) + '">' + esc(tenGui(khoaDv(x))) + '</button></td><td style="text-align:right;">' + fmt(giaTri(x), tien) + '</td></tr>';
+            }).join('') : '<tr><td colspan="3">Không có dữ liệu</td></tr>';
         }
         $('bcttCsNhom').onchange = function () { loc.g = this.value; ve(); };
         $('bcttCsCot').onchange = function () { loc.c = +this.value; ve(); };
@@ -2626,10 +2629,10 @@
     }
     // Mẫu 41/BTNN, Mẫu 43/BTNN, Mẫu số 04: tiêu đề bảng theo đúng mẫu, chèn cột «Đơn vị báo cáo» và «Nhóm» (I - VI) ngay sau cột STT
     function ctdvHeadMau(form) {
-        if (form === 'm41') return '<thead><tr><th class="ctdv-c1">STT</th><th class="ctdv-dp">Đơn vị báo cáo</th><th class="ctdv-c2">Cơ quan ký ban hành</th><th class="ctdv-pl">Nhóm</th>' + M41_COLS.map(function (c) { return '<th class="m41-c-' + c.k + '">' + c.label + ' (' + c.no + ')</th>'; }).join('') + '</tr></thead>';
+        if (form === 'm41') return '<thead><tr><th class="ctdv-c1">STT</th><th class="ctdv-dp">Đơn vị báo cáo</th><th class="ctdv-pl">Nhóm</th>' + M41_COLS.map(function (c) { return '<th class="m41-c-' + c.k + '">' + c.label + ' (' + c.no + ')</th>'; }).join('') + '</tr></thead>';
         var n = form === 'm43' ? 5 : 3, h = form === 'm43' ? m43Head() : m04Head();
-        h = h.replace('<th rowspan="' + n + '" style="min-width:150px;">STT</th>', '<th rowspan="' + n + '" class="ctdv-c1">STT</th><th rowspan="' + n + '" class="ctdv-dp">Đơn vị báo cáo</th><th rowspan="' + n + '" class="ctdv-c2">Cơ quan ký ban hành</th><th rowspan="' + n + '" class="ctdv-pl">Nhóm</th>');
-        return h.replace('<tr class="column-number-row"><th>1</th>', '<tr class="column-number-row"><th class="ctdv-c1">1</th><th class="ctdv-dp"></th><th class="ctdv-c2"></th><th class="ctdv-pl"></th>');
+        h = h.replace('<th rowspan="' + n + '" style="min-width:150px;">STT</th>', '<th rowspan="' + n + '" class="ctdv-c1">STT</th><th rowspan="' + n + '" class="ctdv-dp">Đơn vị báo cáo</th><th rowspan="' + n + '" class="ctdv-pl">Nhóm</th>');
+        return h.replace('<tr class="column-number-row"><th>1</th>', '<tr class="column-number-row"><th class="ctdv-c1">1</th><th class="ctdv-dp"></th><th class="ctdv-pl"></th>');
     }
     // Dòng của bảng theo mẫu, chỉ bản ghi có dữ liệu (04/11/2026, nhanhl2): Mẫu 41 mỗi vụ việc một dòng; Mẫu 43, Mẫu số 04 mỗi đơn vị đã gửi một dòng số liệu của nhóm.
     // Đơn vị chưa gửi hoặc không có vụ việc thì không hiện. Thứ tự: nhóm I - VI, trong nhóm theo danh mục đơn vị
@@ -2646,7 +2649,7 @@
     }
     function ctdvTdMau(form, x, stt) {
         var d = x.d, g = x.g;
-        var dau = '<td class="ctdv-c1">' + stt + '</td><td class="ctdv-dp text-left">' + esc(d.hien) + '</td><td class="ctdv-c2 text-left"><span class="m42s-ten">' + esc(d.ten) + '</span></td><td class="ctdv-pl text-left">' + g.k + '. ' + esc(g.name) + '</td>';
+        var dau = '<td class="ctdv-c1">' + stt + '</td><td class="ctdv-dp text-left">' + esc(d.hien) + '</td><td class="ctdv-pl text-left">' + g.k + '. ' + esc(g.name) + '</td>';
         if (form === 'm41') return dau + M41_COLS.map(function (c) { return '<td class="text-left m41s-o m41-c-' + c.k + '">' + esc(x.v[c.k] || '') + '</td>'; }).join('');
         return dau + (form === 'm43' ? rowCells(m43Row(d.r.m43[g.k]), 'view', '') : rowCells04(m04Row((d.r.m04 || {})[g.k]), 'view', ''));
     }
@@ -2661,7 +2664,7 @@
             var hang = form === 'm43' ? m43Row(x.d.r.m43[x.g.k]) : m04Row((x.d.r.m04 || {})[x.g.k]);
             for (var c = 2; c <= den; c++) tong[c] += num(hang[c]);
         });
-        return '<tr class="t ctdv-tong"><td class="ctdv-c1"></td><td class="ctdv-dp text-left">Tổng cộng</td><td class="ctdv-c2"></td><td class="ctdv-pl"></td>' + (form === 'm43' ? rowCells(tong, 'view', '') : rowCells04(tong, 'view', '')) + '</tr>';
+        return '<tr class="t ctdv-tong"><td class="ctdv-c1"></td><td class="ctdv-dp text-left">Tổng cộng</td><td class="ctdv-pl"></td>' + (form === 'm43' ? rowCells(tong, 'view', '') : rowCells04(tong, 'view', '')) + '</tr>';
     }
     function openCtdv(r, form, key) {
         var f = FORMS.find(function (x) { return x.id === form; }), ds = ctdvDs(r), gui = ds.filter(function (d) { return d.gui; }), mau = form !== 'm42';
@@ -2695,7 +2698,7 @@
         }
         function tdM42(x) {
             var nd = String(x.d.r.m42.items[x.it.k] || '').trim();
-            return '<td class="text-left">' + esc(x.d.hien) + '</td><td class="text-left"><span class="m42s-ten">' + esc(x.d.ten) + '</span></td><td class="text-left m42s-ct">' + esc(m42ChiTieu(x.it, r.m42)) + '</td>'
+            return '<td class="text-left">' + esc(x.d.hien) + '</td><td class="text-left m42s-ct">' + esc(m42ChiTieu(x.it, r.m42)) + '</td>'
                 + '<td>' + esc((x.d.r.issued && x.d.r.issued.at) || x.d.r.sentAt || '--') + '</td>'
                 + '<td class="text-left">' + (nd ? '<div class="m42s-nd">' + esc(nd) + '</div>' : '<span class="m42s-rong">Đơn vị không nhập nội dung cho chỉ tiêu này.</span>') + '</td>';
         }
@@ -2704,10 +2707,10 @@
             var dong = mau ? ctdvDongMau(form, loc.nhom, hien) : dongM42(hien);
             var soTrang = Math.max(1, Math.ceil(dong.length / trang.size)); if (trang.page > soTrang) trang.page = soTrang;
             var dau = (trang.page - 1) * trang.size, phan = dong.slice(dau, dau + trang.size);
-            var head = mau ? ctdvHeadMau(form) : '<thead><tr><th style="width:60px;">STT</th><th style="width:220px;">Đơn vị báo cáo</th><th style="width:240px;">Cơ quan ký ban hành</th><th style="width:340px;">Chỉ tiêu</th><th style="width:150px;">Ngày gửi BTP</th><th>Nội dung</th></tr></thead>';
+            var head = mau ? ctdvHeadMau(form) : '<thead><tr><th style="width:60px;">STT</th><th style="width:260px;">Đơn vị báo cáo</th><th style="width:340px;">Chỉ tiêu</th><th style="width:150px;">Ngày gửi BTP</th><th>Nội dung</th></tr></thead>';
             $('bcttM42sBang').innerHTML = '<div class="table-container"><table class="custom-table' + (mau ? ' bctt-' + form + ' ctdv-mau' : '') + '" id="bcttM42sTbl">' + head + '<tbody>'
                 + (phan.length ? ctdvTongCong(form, dong) : '') + (phan.length ? phan.map(function (x, i) {
-                    return '<tr class="list-row" data-m42rid="' + esc(x.d.r.id) + '" title="Bấm để xem chi tiết báo cáo của ' + esc(x.d.ten) + '">'
+                    return '<tr class="list-row" data-m42rid="' + esc(x.d.r.id) + '" title="Bấm để xem chi tiết báo cáo của ' + esc(x.d.hien) + '">'
                         + (mau ? ctdvTdMau(form, x, dau + i + 1) : '<td>' + (dau + i + 1) + '</td>' + tdM42(x)) + '</tr>';
                 }).join('') : '<tr><td colspan="40">Không có dữ liệu</td></tr>')
                 + '</tbody></table></div>' + pagerHtml(dong.length, trang, 'bcttM42sPager');
