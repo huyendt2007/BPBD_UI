@@ -46,6 +46,7 @@
         B('TenCoQuanGiaiQuyetBoiThuong', 't', 1, 'Tên đơn vị cán bộ đang đăng nhập (Cơ quan giải quyết bồi thường), theo Quản lý cơ cấu tổ chức. Viết in hoa, in đậm.', 'SỞ TƯ PHÁP THÀNH PHỐ HÀ NỘI'),
         B('DiaDanh', 't', 1, 'Tỉnh/Thành phố của đơn vị cán bộ đang đăng nhập, theo Quản lý cơ cấu tổ chức.', 'Hà Nội'),
         B('ChucVuNguoiDungDau', 't', 0, 'Chức vụ của người đứng đầu cơ quan giải quyết bồi thường hoặc người có thẩm quyền.', 'GIÁM ĐỐC'),
+        B('ChucVuNguoiKy', 't', 1, 'Chức vụ đầu tiên theo Loại cơ quan [DM_57] của cơ quan ban hành trong Danh mục Chức vụ [DM_58].', 'GIÁM ĐỐC'),
         B('HoTenNguoiKy', 't', 1, 'Họ và tên của cán bộ, lãnh đạo ký văn bản. In hoa, in đậm dưới phần chữ ký.', 'NGUYỄN VĂN AN'),
         B('SoKyHieuVanBan', 't', 0, 'Số, ký hiệu văn bản theo giá trị trường Số, ký hiệu văn bản trên giao diện.', '15/TB-STP'),
         B('NgayThangNamBanHanh', 't', 1, 'Ngày văn bản. Định dạng: ngày dd tháng mm năm yyyy. Chưa nhập: ngày … tháng … năm …', 'ngày 10 tháng 03 năm 2026')
