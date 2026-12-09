@@ -1174,8 +1174,8 @@
 <!-- Toast Container -->
 <div class="toast-container" id="toastContainer"></div>
 
-<script src="../03_Boi_thuong_nha_nuoc/btnn_luong_xu_ly.js?v=20261120xhst6"></script>
-<script src="dm_loai_co_quan.js"></script>
+<script src="../03_Boi_thuong_nha_nuoc/btnn_luong_xu_ly.js?v=20261209pb1"></script>
+<script src="dm_loai_co_quan.js?v=20261209pb1"></script>
 <script>
     // --- Mock Data ---
     // Phòng ban theo Đơn vị (đơn vị lấy theo cây Cơ cấu tổ chức dùng chung)
@@ -1201,11 +1201,11 @@
     // Loại cơ quan của đơn vị (dữ liệu mẫu; thực tế lấy theo Loại cơ quan khai báo tại Cơ cấu tổ chức)
     const UNIT_LOAI_MAU = {
         'BTP-01': ['Bộ'], 'BTC': ['Bộ'], 'VPCP': ['Cơ quan ngang Bộ'], 'TTCP': ['Cơ quan ngang Bộ'],
-        'CĐK-01': ['Cục'], 'PLN-02': ['Phòng / Ban'],
+        'CĐK-01': ['Cục'], 'PLN-02': ['Phòng'],
         'CCTHADS-BT': ['Chi cục và tương đương'], 'CCTHADS-CG': ['Chi cục và tương đương'], 'CCTHADS-TT': ['Chi cục và tương đương'],
             'THADS-LD': ['Cục'], 'THADS-HP': ['Cục'], 'THADS-HN': ['Cục'],
             'STP-HN': ['Sở'], 'STP-HCM': ['Sở'], 'STP-HP': ['Sở'],
-            'STP-HN-HCTP': ['Phòng / Ban'], 'STP-HCM-HCTP': ['Phòng / Ban'], 'STP-HP-HCTP': ['Phòng / Ban'],
+            'STP-HN-HCTP': ['Phòng'], 'STP-HCM-HCTP': ['Phòng'], 'STP-HP-HCTP': ['Phòng'],
             'UBND-HN': ['UBND cấp Tỉnh/Thành phố'], 'UBND-LD': ['UBND cấp Tỉnh/Thành phố'],
         'TANDTC': ['TAND Tối cao', 'Tòa án nhân dân tối cao'],
         'TAND-HN': ['TAND cấp tỉnh', 'Tòa án nhân dân cấp tỉnh'], 'TAND-LD': ['TAND cấp tỉnh', 'Tòa án nhân dân cấp tỉnh'],
@@ -1232,7 +1232,8 @@
     // Chức vụ của tài khoản mẫu theo tên trong danh mục Chức vụ của Loại cơ quan
     const MOCK_TITLE_NAMES = {
         "Cục": { "CV01": "Cục trưởng", "CV02": "Phó Cục trưởng", "CV03": "Chuyên viên" },
-        "Phòng / Ban": { "CV01": "Trưởng phòng (hoặc Trưởng ban)", "CV02": "Phó Trưởng phòng (hoặc Phó Trưởng ban)", "CV03": "Chuyên viên" },
+        "Phòng": { "CV01": "Trưởng phòng", "CV02": "Phó Trưởng phòng", "CV03": "Chuyên viên" },
+        "Ban": { "CV01": "Trưởng ban", "CV02": "Phó Trưởng ban", "CV03": "Chuyên viên" },
         "Sở": { "CV01": "Giám đốc Sở", "CV02": "Phó Giám đốc Sở", "CV03": "Chuyên viên" },
         "UBND cấp Phường/Xã": { "CV01": "Chủ tịch UBND", "CV02": "Phó Chủ tịch UBND", "CV03": "Chuyên viên" }
     };

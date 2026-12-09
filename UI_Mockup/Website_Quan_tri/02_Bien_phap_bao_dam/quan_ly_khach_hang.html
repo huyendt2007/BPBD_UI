@@ -44,6 +44,9 @@
 
         /* Controls */
         .grid-3-cols { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: var(--spacing-md); margin-bottom: var(--spacing-md); }
+        /* Khối Bộ lọc tìm kiếm theo bố trí BTNN (07/12/2026): lưới 04 cột rộng bằng nhau; nút Xóa bộ lọc, Tìm kiếm ở hàng riêng, căn phải */
+        .grid-4-cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 18px; }
+        .search-actions { display: flex; justify-content: flex-end; align-items: center; gap: 10px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border-color); }
         .form-label { font-weight: 500; margin-bottom: 4px; display: block; color: var(--text-muted); font-size: 13px; }
         .form-control, .form-select { width: 100%; border: 1px solid var(--border-color); border-radius: 4px; padding: 8px 12px; font-size: 14px; outline: none; }
         .form-control:focus, .form-select:focus { border-color: var(--secondary-color); box-shadow: 0 0 0 2px rgba(59,130,246,0.2); }
@@ -90,8 +93,11 @@
             <div class="tab active" onclick="switchTab('tab-to-chuc', this)">2. Khách hàng Tổ chức / Ngân hàng</div>
             <div class="tab" onclick="switchTab('tab-co-quan', this)">3. Cơ quan Thẩm quyền (Miễn phí)</div>
         </div>
+    </div>
 
-        <div class="grid-3-cols" style="align-items: end;">
+    <!-- Bộ lọc tìm kiếm: khối riêng, không tiêu đề, lưới 04 cột rộng bằng nhau; nút ở hàng riêng, căn phải (bố trí BTNN, 07/12/2026) -->
+    <div class="card-section">
+        <div class="grid-4-cols">
             <div>
                 <label class="form-label">Tên tổ chức / Mã số thuế</label>
                 <input type="text" class="form-control" placeholder="Nhập từ khóa tìm kiếm...">
@@ -105,10 +111,10 @@
                     <option>Tài khoản phụ (PGD)</option>
                 </select>
             </div>
-            <div>
-                <button class="btn btn-outline"><i class="fa-solid fa-filter-circle-xmark"></i> Xóa bộ lọc</button>
-                <button class="btn btn-primary"><i class="fa-solid fa-magnifying-glass"></i> Tìm kiếm</button>
-            </div>
+        </div>
+        <div class="search-actions">
+            <button class="btn btn-outline"><i class="fa-solid fa-filter-circle-xmark"></i> Xóa bộ lọc</button>
+            <button class="btn btn-primary"><i class="fa-solid fa-magnifying-glass"></i> Tìm kiếm</button>
         </div>
     </div>
 

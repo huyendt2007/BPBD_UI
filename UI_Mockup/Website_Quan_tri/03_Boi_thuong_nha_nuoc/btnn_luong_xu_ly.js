@@ -227,29 +227,29 @@
     const ORG_UNITS = [
         { id: 'BTP-01', name: 'Bộ Tư pháp', parentId: null, loaiCoQuan: 'Bộ' },
         { id: 'CĐK-01', name: 'Cục Đăng ký giao dịch bảo đảm và Bồi thường nhà nước', parentId: 'BTP-01', loaiCoQuan: 'Cục' },
-        { id: 'PLN-02', name: 'Phòng Quản lý nghiệp vụ về bồi thường nhà nước', parentId: 'CĐK-01', loaiCoQuan: 'Phòng / Ban' },
+        { id: 'PLN-02', name: 'Phòng Quản lý nghiệp vụ về bồi thường nhà nước', parentId: 'CĐK-01', loaiCoQuan: 'Phòng' },
         // [ro1] Đơn vị con của Cục chưa có Lãnh đạo (không có trong danh sách Đơn vị nhận khi Phân công)
         { id: 'CĐK-01-VP', name: 'Văn phòng Cục Đăng ký giao dịch bảo đảm và Bồi thường nhà nước', parentId: 'CĐK-01', loaiCoQuan: 'Văn phòng', tinhThanh: 'Hà Nội', phuongXa: '00001 - Phường Ba Đình' },
         { id: 'STP-HN', name: 'Sở Tư pháp Thành phố Hà Nội', parentId: null, loaiCoQuan: 'Sở' },
-        { id: 'STP-HN-HCTP', name: 'Phòng Hành chính tư pháp - Sở Tư pháp Thành phố Hà Nội', parentId: 'STP-HN', loaiCoQuan: 'Phòng / Ban' },
+        { id: 'STP-HN-HCTP', name: 'Phòng Hành chính tư pháp - Sở Tư pháp Thành phố Hà Nội', parentId: 'STP-HN', loaiCoQuan: 'Phòng' },
         { id: 'STP-HCM', name: 'Sở Tư pháp Thành phố Hồ Chí Minh', parentId: null, loaiCoQuan: 'Sở' },
-        { id: 'STP-HCM-HCTP', name: 'Phòng Hành chính tư pháp - Sở Tư pháp Thành phố Hồ Chí Minh', parentId: 'STP-HCM', loaiCoQuan: 'Phòng / Ban' },
+        { id: 'STP-HCM-HCTP', name: 'Phòng Hành chính tư pháp - Sở Tư pháp Thành phố Hồ Chí Minh', parentId: 'STP-HCM', loaiCoQuan: 'Phòng' },
         { id: 'UBND-CG', name: 'UBND phường Cầu Giấy, Thành phố Hà Nội', parentId: null, loaiCoQuan: 'UBND cấp Phường/Xã' },
-        { id: 'UBND-CG-TP', name: 'Phòng Tư pháp - UBND phường Cầu Giấy', parentId: 'UBND-CG', loaiCoQuan: 'Phòng / Ban' },
+        { id: 'UBND-CG-TP', name: 'Phòng Tư pháp - UBND phường Cầu Giấy', parentId: 'UBND-CG', loaiCoQuan: 'Phòng' },
         { id: 'THADS-LD', name: 'Cục Thi hành án dân sự tỉnh Lâm Đồng', parentId: null, loaiCoQuan: 'Cục' },
-        { id: 'THADS-LD-NV', name: 'Phòng Nghiệp vụ và Tổ chức thi hành án - Cục THADS tỉnh Lâm Đồng', parentId: 'THADS-LD', loaiCoQuan: 'Phòng / Ban' },
+        { id: 'THADS-LD-NV', name: 'Phòng Nghiệp vụ và Tổ chức thi hành án - Cục THADS tỉnh Lâm Đồng', parentId: 'THADS-LD', loaiCoQuan: 'Phòng' },
         { id: 'UBND-HK', name: 'UBND phường Hoàn Kiếm, Thành phố Hà Nội', parentId: null, loaiCoQuan: 'UBND cấp Phường/Xã' },
         // Cơ quan giải quyết bồi thường của dữ liệu mẫu (BT-2026-088, hồ sơ hoàn trả): tên kèm Tỉnh/Thành phố để xác định Sở Tư pháp quản lý địa bàn
         { id: 'UBND-BD', name: 'UBND phường Ba Đình, Thành phố Hà Nội', parentId: null, loaiCoQuan: 'UBND cấp Phường/Xã' },
         { id: 'TAND-LD', name: 'Tòa án nhân dân tỉnh Lâm Đồng', parentId: null, loaiCoQuan: 'TAND cấp tỉnh' },
         // Cơ quan giải quyết bồi thường của dữ liệu mẫu Giải quyết yêu cầu bồi thường (phục vụ chọn cán bộ được cử giải quyết)
         { id: 'UBND-HM', name: 'UBND phường Bạch Mai, Thành phố Hà Nội', parentId: null, loaiCoQuan: 'UBND cấp Phường/Xã' },
-        { id: 'UBND-HM-TP', name: 'Phòng Tư pháp - UBND phường Bạch Mai', parentId: 'UBND-HM', loaiCoQuan: 'Phòng / Ban' },
+        { id: 'UBND-HM-TP', name: 'Phòng Tư pháp - UBND phường Bạch Mai', parentId: 'UBND-HM', loaiCoQuan: 'Phòng' },
         { id: 'CA-TX', name: 'Công an phường Thanh Xuân, Thành phố Hà Nội', parentId: null },
         { id: 'TAND-HN', name: 'Tòa án nhân dân Thành phố Hà Nội', parentId: null, loaiCoQuan: 'TAND cấp tỉnh' },
         { id: 'TAND-HK', name: 'Tòa án nhân dân quận Hoàn Kiếm, Thành phố Hà Nội', parentId: null, loaiCoQuan: 'TAND khu vực' },
         { id: 'STP-HP', name: 'Sở Tư pháp Thành phố Hải Phòng', parentId: null, loaiCoQuan: 'Sở' },
-        { id: 'STP-HP-HCTP', name: 'Phòng Hành chính tư pháp - Sở Tư pháp Thành phố Hải Phòng', parentId: 'STP-HP', loaiCoQuan: 'Phòng / Ban' },
+        { id: 'STP-HP-HCTP', name: 'Phòng Hành chính tư pháp - Sở Tư pháp Thành phố Hải Phòng', parentId: 'STP-HP', loaiCoQuan: 'Phòng' },
         { id: 'THADS-HP', name: 'Cục Thi hành án dân sự Thành phố Hải Phòng', parentId: null, loaiCoQuan: 'Cục' },
         { id: 'UBND-LD', name: 'UBND tỉnh Lâm Đồng', parentId: null, loaiCoQuan: 'UBND cấp Tỉnh/Thành phố' },
         { id: 'UBND-DD', name: 'UBND phường Văn Miếu - Quốc Tử Giám, Thành phố Hà Nội', parentId: null, loaiCoQuan: 'UBND cấp Phường/Xã' },
@@ -2083,7 +2083,7 @@
         return { ok: true, mode, targetUnitId: target, rootUnitId: tRoot, loaiYeuCau: loai, label: KTL_TRANSFER_LABELS[mode] };
     }
     // Khối "Chuyển cơ quan tiếp nhận mới" dùng chung (Popup Không thụ lý hồ sơ của cán bộ / Thủ trưởng):
-    // Radio theo Cấp đơn vị của đơn vị gốc: Trung ương -> Bộ Tư pháp; Tỉnh, Xã -> Sở Tư pháp quản lý; luôn kèm Cơ quan giải quyết bồi thường khác.
+    // Radio theo Cấp đơn vị của đơn vị gốc: Trung ương -> Bộ Tư pháp; Tỉnh, Khu vực, Xã -> Sở Tư pháp quản lý; luôn kèm Cơ quan giải quyết bồi thường khác.
     // Không hiển thị đồng thời Bộ Tư pháp và Sở Tư pháp. Chuyển Sở Tư pháp hiển thị chỉ đọc Sở Tư pháp xác định được; Chuyển trực tiếp hiển thị cây đơn vị (khóa đơn vị gốc của hồ sơ)
     function ktlIsTrungUong(rootId) {
         const u = getUnit(rootId);
@@ -4057,7 +4057,7 @@
     // Yêu cầu nạp ../01_Quan_tri_he_thong/dm_loai_co_quan.js (DM_LCQ). Đơn vị: mã đơn vị hoặc tên đơn vị.
     // Loại cơ quan lấy theo thuộc tính loaiCoQuan của đơn vị trên Cơ cấu tổ chức; đơn vị không có trên Cơ cấu tổ chức giả lập: mockup suy theo tên.
     const LCQ_BY_NAME = [
-        [/^Phòng\s/i, 'LDV_08'], [/^Sở\s/i, 'LDV_35'], [/^(UBND|Ủy ban nhân dân)\s+(phường|xã)(?=\s|$)/i, 'LDV_37'], [/^(UBND|Ủy ban nhân dân)\s/i, 'LDV_36'],
+        [/^Phòng\s/i, 'LDV_08'], [/^Ban\s/i, 'LDV_44'], [/^Sở\s/i, 'LDV_35'], [/^(UBND|Ủy ban nhân dân)\s+(phường|xã)(?=\s|$)/i, 'LDV_37'], [/^(UBND|Ủy ban nhân dân)\s/i, 'LDV_36'],
         [/^Bộ\s/i, 'LDV_01'], [/^(Văn phòng Chính phủ|Thanh tra Chính phủ|Ngân hàng Nhà nước)/i, 'LDV_02'], [/^Chi cục\s/i, 'LDV_07'], [/^Cục\s/i, 'LDV_06'],
         [/^Trung tâm\s/i, 'LDV_12'], [/^Tòa án nhân dân tối cao/i, 'LDV_14'], [/^Tòa án nhân dân (tỉnh|thành phố)\s/i, 'LDV_17'], [/^Tòa án nhân dân\s/i, 'LDV_18'],
         [/^Viện kiểm sát nhân dân tối cao/i, 'LDV_25'], [/^Viện kiểm sát nhân dân (tỉnh|thành phố)\s/i, 'LDV_29'], [/^Viện kiểm sát nhân dân\s/i, 'LDV_30']

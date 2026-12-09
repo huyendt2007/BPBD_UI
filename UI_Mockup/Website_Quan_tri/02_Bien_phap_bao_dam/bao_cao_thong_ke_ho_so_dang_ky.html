@@ -339,11 +339,17 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding-top: 10px;
-            border-top: 1px dashed var(--border-color);
-            margin-top: 6px;
+            padding-top: 12px;
+            border-top: 1px solid #E2E8F0;
+            margin-top: 12px;
             flex-wrap: wrap;
             gap: 12px;
+        }
+
+        /* Bố trí BTNN (07/12/2026): hàng nút chỉ có 01 đường kẻ liền phía trên cả hàng; nhóm nút Xóa bộ lọc, Xem báo cáo không kẻ thêm đường riêng */
+        body .filter-actions-row .bpbd-filter-actions {
+            border-top: 0 !important;
+            padding-top: 0 !important;
         }
 
         .filter-quick-chips {

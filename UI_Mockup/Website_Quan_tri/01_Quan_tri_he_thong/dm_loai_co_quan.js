@@ -12,7 +12,8 @@
         { typeCode: "DM_57", code: "LDV_05", name: "Thanh tra", nameEn: "", val: "", valEn: "", parentCode: "", notes: "Thuộc Bộ, Cơ quan ngang Bộ, Cục", status: "Hoạt động" },
         { typeCode: "DM_57", code: "LDV_06", name: "Cục", nameEn: "", val: "", valEn: "", parentCode: "", notes: "Thuộc Bộ, Cơ quan ngang Bộ", status: "Hoạt động" },
         { typeCode: "DM_57", code: "LDV_07", name: "Chi cục và tương đương", nameEn: "", val: "", valEn: "", parentCode: "", notes: "Thuộc Cục ở địa phương/khu vực", status: "Hoạt động" },
-        { typeCode: "DM_57", code: "LDV_08", name: "Phòng / Ban", nameEn: "", val: "", valEn: "", parentCode: "", notes: "Thuộc Vụ đặc thù, Văn phòng, Thanh tra, Cục, Chi cục, Đơn vị sự nghiệp, Sở", status: "Hoạt động" },
+        { typeCode: "DM_57", code: "LDV_08", name: "Phòng", nameEn: "", val: "", valEn: "", parentCode: "", notes: "Thuộc Vụ đặc thù, Văn phòng, Thanh tra, Cục, Chi cục, Đơn vị sự nghiệp, Sở", status: "Hoạt động" },
+        { typeCode: "DM_57", code: "LDV_44", name: "Ban", nameEn: "", val: "", valEn: "", parentCode: "", notes: "Thuộc Vụ đặc thù, Văn phòng, Thanh tra, Cục, Chi cục, Đơn vị sự nghiệp, Sở", status: "Hoạt động" },
         { typeCode: "DM_57", code: "LDV_09", name: "Đội / Trạm", nameEn: "", val: "", valEn: "", parentCode: "", notes: "Thuộc Chi cục hoặc Cục", status: "Hoạt động" },
         { typeCode: "DM_57", code: "LDV_10", name: "Viện nghiên cứu", nameEn: "", val: "", valEn: "", parentCode: "", notes: "Đơn vị sự nghiệp thuộc Bộ", status: "Hoạt động" },
         { typeCode: "DM_57", code: "LDV_11", name: "Học viện / Trường", nameEn: "", val: "", valEn: "", parentCode: "", notes: "Đơn vị sự nghiệp thuộc Bộ", status: "Hoạt động" },
@@ -106,8 +107,8 @@
         { typeCode: "DM_58", code: "CV_056", name: "Chấp hành viên", nameEn: "", val: "", valEn: "", parentCode: "LDV_07", notes: "", status: "Hoạt động" },
         { typeCode: "DM_58", code: "CV_057", name: "Trưởng phòng", nameEn: "", val: "", valEn: "", parentCode: "LDV_08", notes: "", status: "Hoạt động" },
         { typeCode: "DM_58", code: "CV_058", name: "Phó Trưởng phòng", nameEn: "", val: "", valEn: "", parentCode: "LDV_08", notes: "", status: "Hoạt động" },
-        { typeCode: "DM_58", code: "CV_059", name: "Trưởng ban", nameEn: "", val: "", valEn: "", parentCode: "LDV_08", notes: "", status: "Hoạt động" },
-        { typeCode: "DM_58", code: "CV_060", name: "Phó Trưởng ban", nameEn: "", val: "", valEn: "", parentCode: "LDV_08", notes: "", status: "Hoạt động" },
+        { typeCode: "DM_58", code: "CV_059", name: "Trưởng ban", nameEn: "", val: "", valEn: "", parentCode: "LDV_44", notes: "", status: "Hoạt động" },
+        { typeCode: "DM_58", code: "CV_060", name: "Phó Trưởng ban", nameEn: "", val: "", valEn: "", parentCode: "LDV_44", notes: "", status: "Hoạt động" },
         { typeCode: "DM_58", code: "CV_061", name: "Chuyên viên cao cấp", nameEn: "", val: "", valEn: "", parentCode: "LDV_08", notes: "", status: "Hoạt động" },
         { typeCode: "DM_58", code: "CV_062", name: "Chuyên viên chính", nameEn: "", val: "", valEn: "", parentCode: "LDV_08", notes: "", status: "Hoạt động" },
         { typeCode: "DM_58", code: "CV_063", name: "Chuyên viên", nameEn: "", val: "", valEn: "", parentCode: "LDV_08", notes: "", status: "Hoạt động" },
@@ -116,6 +117,14 @@
         { typeCode: "DM_58", code: "CV_066", name: "Văn thư viên", nameEn: "", val: "", valEn: "", parentCode: "LDV_08", notes: "", status: "Hoạt động" },
         { typeCode: "DM_58", code: "CV_067", name: "Lưu trữ viên", nameEn: "", val: "", valEn: "", parentCode: "LDV_08", notes: "", status: "Hoạt động" },
         { typeCode: "DM_58", code: "CV_068", name: "Nhân viên", nameEn: "", val: "", valEn: "", parentCode: "LDV_08", notes: "", status: "Hoạt động" },
+        { typeCode: "DM_58", code: "CV_384", name: "Chuyên viên cao cấp", nameEn: "", val: "", valEn: "", parentCode: "LDV_44", notes: "", status: "Hoạt động" },
+        { typeCode: "DM_58", code: "CV_385", name: "Chuyên viên chính", nameEn: "", val: "", valEn: "", parentCode: "LDV_44", notes: "", status: "Hoạt động" },
+        { typeCode: "DM_58", code: "CV_386", name: "Chuyên viên", nameEn: "", val: "", valEn: "", parentCode: "LDV_44", notes: "", status: "Hoạt động" },
+        { typeCode: "DM_58", code: "CV_387", name: "Cán sự", nameEn: "", val: "", valEn: "", parentCode: "LDV_44", notes: "", status: "Hoạt động" },
+        { typeCode: "DM_58", code: "CV_388", name: "Kế toán viên", nameEn: "", val: "", valEn: "", parentCode: "LDV_44", notes: "", status: "Hoạt động" },
+        { typeCode: "DM_58", code: "CV_389", name: "Văn thư viên", nameEn: "", val: "", valEn: "", parentCode: "LDV_44", notes: "", status: "Hoạt động" },
+        { typeCode: "DM_58", code: "CV_390", name: "Lưu trữ viên", nameEn: "", val: "", valEn: "", parentCode: "LDV_44", notes: "", status: "Hoạt động" },
+        { typeCode: "DM_58", code: "CV_391", name: "Nhân viên", nameEn: "", val: "", valEn: "", parentCode: "LDV_44", notes: "", status: "Hoạt động" },
         { typeCode: "DM_58", code: "CV_069", name: "Đội trưởng", nameEn: "", val: "", valEn: "", parentCode: "LDV_09", notes: "", status: "Hoạt động" },
         { typeCode: "DM_58", code: "CV_070", name: "Trạm trưởng", nameEn: "", val: "", valEn: "", parentCode: "LDV_09", notes: "", status: "Hoạt động" },
         { typeCode: "DM_58", code: "CV_071", name: "Phó Đội trưởng", nameEn: "", val: "", valEn: "", parentCode: "LDV_09", notes: "", status: "Hoạt động" },
@@ -435,6 +444,9 @@
     function list(typeCode) {
         let saved = [];
         try { saved = JSON.parse(localStorage.getItem('masterCategories')) || []; } catch (e) { saved = []; }
+        // Dữ liệu đã lưu theo bản khởi tạo cũ (Loại cơ quan "Phòng / Ban" chưa tách thành "Phòng", "Ban"; Quản lý danh mục chưa làm mới lên v5):
+        // dùng bản khởi tạo mới cho các giá trị LDV_xx, CV_xxx, giữ giá trị do Quản trị viên thêm (như Quản lý danh mục khi làm mới)
+        if (localStorage.getItem('dmLoaiCoQuanSeedV') !== 'v5' && saved.some(c => c.typeCode === 'DM_57')) saved = saved.filter(c => !((c.typeCode === 'DM_57' && /^LDV_\d{2}$/.test(c.code)) || (c.typeCode === 'DM_58' && /^CV_\d{3}$/.test(c.code)))).concat(SEED);
         const src = saved.some(c => c.typeCode === typeCode) ? saved : SEED;
         return src.filter(c => c.typeCode === typeCode && c.status === 'Hoạt động');
     }

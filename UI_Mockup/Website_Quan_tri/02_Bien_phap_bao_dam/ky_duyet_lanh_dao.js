@@ -443,10 +443,11 @@
                 <div class="form-group"><label class="form-label">Số biên lai</label><input type="text" class="form-control" id="ld-pdk-bienlai" placeholder="Nhập số biên lai..." autocomplete="off"></div>
                 <div class="form-group"><label class="form-label">Cán bộ xử lý</label><select class="form-select" id="ld-pdk-officer">${officerOptions()}</select></div>
                 ${dateInputs(threeMonthsAgo(), today())}
-                <div class="form-group" style="grid-column: 1 / span 2;"><label class="form-label">Loại tài sản</label><select class="form-select" id="filter-loaitaisan" onchange="LeaderUI.assetChange()"><option value="">Tất cả</option>${ASSET_TYPES.map(a => `<option value="${a.key}">${a.label}</option>`).join('')}</select></div>
+                <div class="form-group"><label class="form-label">Loại tài sản</label><select class="form-select" id="filter-loaitaisan" onchange="LeaderUI.assetChange()"><option value="">Tất cả</option>${ASSET_TYPES.map(a => `<option value="${a.key}">${a.label}</option>`).join('')}</select></div>
                 <div class="form-group"><label class="form-label">Trùng lặp</label><select class="form-select" id="ld-pdk-trunglap"><option value="">Tất cả</option><option value="chua">Có hồ sơ trùng chưa rà soát</option><option value="da">Có hồ sơ trùng đã rà soát</option><option value="khong">Không trùng lặp</option></select></div>
+                <!-- Bố trí BTNN (07/12/2026): mọi ô lọc rộng bằng nhau trong lưới 04 cột; khối lọc động theo Loại tài sản nằm chung lưới, tiếp sau ô Trùng lặp -->
+                <div id="ld-dynamic-filter" style="display:none"><div id="ld-dynamic-filter-fields" style="display:contents"></div></div>
             </div>
-            <div id="ld-dynamic-filter" style="display:none;margin-top:8px;padding:8px 12px;border:1px solid #E2E8F0;border-left:3px solid #2563EB;border-radius:5px;background:#F8FAFC"><div class="grid-4-cols" id="ld-dynamic-filter-fields"></div></div>
             ${filterButtons}`;
     }
 
@@ -473,7 +474,8 @@
             if (kind === 'vsdc') return `<div class="form-group"><label class="form-label">${label}</label><input type="text" class="form-control" id="dyn-${id}" placeholder="HH:mm dd/MM/yyyy" autocomplete="off"></div>`;
             return `<div class="form-group ld-dyn-${kind || 'text'}" ${kind === 'warehouse' ? 'style="display:none"' : ''}><label class="form-label">${label}</label><input type="text" class="form-control" id="dyn-${id}" autocomplete="off"></div>`;
         }).join('');
-        wrap.style.display = 'block';
+        // 'contents': các ô lọc động thành ô của lưới 04 cột chung (bố trí BTNN)
+        wrap.style.display = 'contents';
         renderPdkTable();
     }
     function goodsChange() {
@@ -1059,7 +1061,7 @@
                 <div class="form-group"><label class="form-label">Nguồn tiếp nhận</label><select class="form-select" id="ld-bs-source"><option value="">Tất cả</option><option>Dịch vụ công</option><option>Trực tuyến</option><option>Trực tiếp</option></select></div>
                 <div class="form-group"><label class="form-label">Cán bộ xử lý</label><select class="form-select" id="ld-bs-officer">${officerOptions()}</select></div>
                 ${dateInputs(firstOfMonth(), today())}
-                <div class="form-group" style="grid-column: 1 / span 2;"><label class="form-label">Loại cung cấp bản sao</label><select class="form-select" id="ld-bs-type"><option value="">Tất cả</option><option>Bản sao điện tử</option><option>Bản sao giấy</option></select></div>
+                <div class="form-group"><label class="form-label">Loại cung cấp bản sao</label><select class="form-select" id="ld-bs-type"><option value="">Tất cả</option><option>Bản sao điện tử</option><option>Bản sao giấy</option></select></div>
             </div>${filterButtons}`;
     }
     function filterCopy() {

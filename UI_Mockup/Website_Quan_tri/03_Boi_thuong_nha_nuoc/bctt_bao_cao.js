@@ -1181,7 +1181,7 @@
     // 08/12/2026 (nhanhl2): mở lại nút «Đồng bộ dữ liệu» sau khi chốt phạm vi theo Cấp đơn vị (SRS quy tắc 17); đặt true để ẩn tạm
     var AN_DONG_BO_DL = false;
     // Câu phạm vi đơn vị trong popup xác nhận: theo Cấp đơn vị của đơn vị gửi báo cáo (SRS quy tắc 17, chức năng 5 của MH03)
-    function phamViDongBo(r) { return laTw(r) ? 'Phạm vi: ' + esc(twTen(r.unitId)) + ' và các đơn vị Trung ương trực thuộc.' : 'Phạm vi: các cơ quan cấp Tỉnh, cấp Xã thuộc ' + esc(r.province) + '.'; }
+    function phamViDongBo(r) { return laTw(r) ? 'Phạm vi: ' + esc(twTen(r.unitId)) + ' và các đơn vị Trung ương trực thuộc.' : 'Phạm vi: các cơ quan cấp Tỉnh, cấp Khu vực, cấp Xã thuộc ' + esc(r.province) + '.'; }
     function xacNhanCapNhatDuLieu(r) {
         collect(r);
         var html = '<div class="bctt-modal" style="width:600px;"><div class="bctt-mh"><div><div class="tt">Đồng bộ dữ liệu</div></div><button class="bctt-x" data-close>&times;</button></div>'

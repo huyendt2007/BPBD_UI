@@ -1554,9 +1554,10 @@ function renderRegistrationFilterPanel(container, statusFilterHtml) {
                     <option value="khong">Không trùng lặp</option>
                 </select>
             </div>
-        </div>
-        <div id="reg-dynamic-filter" style="display:none;margin-top:8px;padding:8px 12px;border:1px solid #E2E8F0;border-left:3px solid #2563EB;border-radius:5px;background:#F8FAFC">
-            <div class="grid-4-cols" id="reg-dynamic-filter-fields"></div>
+            <!-- Khối lọc động theo Loại tài sản nằm chung lưới 04 cột (bố trí BTNN, 07/12/2026): các ô tiếp nối sau ô Trùng lặp, thẳng cột với các ô phía trên -->
+            <div id="reg-dynamic-filter" style="display:none">
+                <div id="reg-dynamic-filter-fields" style="display:contents"></div>
+            </div>
         </div>
         <div class="filter-action-row" style="margin-top: 8px; padding-top: 8px; border-top: 1px solid #F1F5F9; display: flex; justify-content: flex-end; align-items: center; gap: 8px;">
             <button class="btn btn-outline-secondary" onclick="resetFilters()"><i class="fa-solid fa-filter-circle-xmark"></i> Xóa bộ lọc</button>
@@ -1620,7 +1621,8 @@ function onRegAssetTypeChange() {
         if (kind === 'vsdc') return `<div class="form-group"><label class="form-label">${label}</label><input type="text" class="form-control" id="dyn-${id}" placeholder="HH:mm dd/MM/yyyy" autocomplete="off"></div>`;
         return `<div class="form-group dyn-${kind || 'text'}" ${hide}><label class="form-label">${label}</label><input type="text" class="form-control" id="dyn-${id}" autocomplete="off"></div>`;
     }).join('');
-    wrap.style.display = 'block';
+    // 'contents': các ô lọc động thành ô của lưới 04 cột chung (bố trí BTNN)
+    wrap.style.display = 'contents';
     renderTable(true);
 }
 

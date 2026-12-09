@@ -121,6 +121,9 @@
         .btn-primary:hover { background-color: var(--primary-hover); }
         .btn-outline-primary { background-color: transparent; color: var(--primary-color); border: 1px solid var(--primary-color); }
         .btn-outline-primary:hover { background-color: var(--primary-color); color: white; }
+        /* Nút Xóa bộ lọc nền trắng, viền xám như BTNN (07/12/2026) */
+        .btn-secondary { background-color: #FFFFFF; color: var(--text-main); border: 1px solid #CBD5E1; }
+        .btn-secondary:hover { background-color: #F1F5F9; border-color: #94A3B8; }
 
         /* Tables */
         .table { width: 100%; border-collapse: collapse; margin-bottom: var(--spacing-md); }
@@ -329,6 +332,8 @@
         .grid-4-cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 16px; }
         @media (max-width: 1100px) { .grid-4-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
         .lookup-filter { background-color: #FAFAFA; border: 1px solid var(--border-color); padding: 14px 18px; border-radius: var(--border-radius-md); margin-bottom: 16px; }
+        /* Khối lọc động theo Loại tài sản: các ô là ô của lưới 04 cột chung (bố trí BTNN, 07/12/2026) */
+        #cb-dynamic-filter { display: contents; }
         #cb-dynamic-filter[hidden] { display: none !important; }
         .lookup-filter-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 10px; border-top: 1px solid var(--border-color); padding-top: 12px; }
         .lookup-grid-toolbar { display: flex; justify-content: flex-end; align-items: center; margin-bottom: 12px; }
@@ -428,15 +433,13 @@
                         <div class="form-group"><label class="form-label">Loại tài sản</label>
                             <select class="form-select" id="cb-assetType" onchange="onCbAssetTypeChange()"><option value="Tất cả" selected>Tất cả</option></select>
                         </div>
-                    </div>
-                    <!-- Khối lọc động theo Loại tài sản: không hiển thị tiêu đề khối -->
-                    <div id="cb-dynamic-filter" class="grid-4-cols" hidden style="margin-top: 4px;"></div>
-                    <div class="grid-4-cols" style="margin-top: 4px;">
-                        <div class="form-group"><label class="form-label">Từ ngày</label><input type="text" class="form-control flatpickr-input" id="cb-fromDate" placeholder="dd/mm/yyyy"></div>
-                        <div class="form-group"><label class="form-label">Đến ngày</label><input type="text" class="form-control flatpickr-input" id="cb-toDate" placeholder="dd/mm/yyyy"></div>
+                        <!-- Bố trí BTNN (07/12/2026): mọi ô lọc nằm trong 01 lưới 04 cột liên tục; khối lọc động theo Loại tài sản (không tiêu đề) và cặp Từ ngày, Đến ngày tiếp nối, không tách hàng lẻ -->
+                        <div id="cb-dynamic-filter" hidden></div>
+                        <div class="form-group"><label class="form-label">Từ ngày</label><div class="date-filter-wrap"><input type="text" class="form-control flatpickr-input" id="cb-fromDate" placeholder="dd/mm/yyyy"><i class="fa-regular fa-calendar-days"></i></div></div>
+                        <div class="form-group"><label class="form-label">Đến ngày</label><div class="date-filter-wrap"><input type="text" class="form-control flatpickr-input" id="cb-toDate" placeholder="dd/mm/yyyy"><i class="fa-regular fa-calendar-days"></i></div></div>
                     </div>
                     <div class="lookup-filter-actions">
-                        <button class="btn btn-outline-primary" onclick="resetCanBoSearch()"><i class="fa-solid fa-filter-circle-xmark"></i> Xóa bộ lọc</button>
+                        <button class="btn btn-secondary" onclick="resetCanBoSearch()"><i class="fa-solid fa-filter-circle-xmark"></i> Xóa bộ lọc</button>
                         <button class="btn btn-primary" onclick="searchCanBo()"><i class="fa fa-search"></i> Tìm kiếm</button>
                     </div>
                 </div>
@@ -506,13 +509,12 @@
                                 <option value="Bị từ chối">Bị từ chối</option>
                             </select>
                         </div>
-                    </div>
-                    <div class="grid-4-cols" style="margin-top: 4px;">
-                        <div class="form-group"><label class="form-label">Từ ngày</label><input type="text" class="form-control flatpickr-input" id="ct-fromDate" placeholder="dd/mm/yyyy"></div>
-                        <div class="form-group"><label class="form-label">Đến ngày</label><input type="text" class="form-control flatpickr-input" id="ct-toDate" placeholder="dd/mm/yyyy"></div>
+                        <!-- Bố trí BTNN (07/12/2026): Từ ngày, Đến ngày nằm chung lưới 04 cột, tiếp sau Trạng thái hồ sơ -->
+                        <div class="form-group"><label class="form-label">Từ ngày</label><div class="date-filter-wrap"><input type="text" class="form-control flatpickr-input" id="ct-fromDate" placeholder="dd/mm/yyyy"><i class="fa-regular fa-calendar-days"></i></div></div>
+                        <div class="form-group"><label class="form-label">Đến ngày</label><div class="date-filter-wrap"><input type="text" class="form-control flatpickr-input" id="ct-toDate" placeholder="dd/mm/yyyy"><i class="fa-regular fa-calendar-days"></i></div></div>
                     </div>
                     <div class="lookup-filter-actions">
-                        <button class="btn btn-outline-primary" onclick="resetServiceSearch('cctt')"><i class="fa-solid fa-filter-circle-xmark"></i> Xóa bộ lọc</button>
+                        <button class="btn btn-secondary" onclick="resetServiceSearch('cctt')"><i class="fa-solid fa-filter-circle-xmark"></i> Xóa bộ lọc</button>
                         <button class="btn btn-primary" onclick="searchService('cctt')"><i class="fa fa-search"></i> Tìm kiếm</button>
                     </div>
                 </div>
@@ -596,13 +598,12 @@
                                 <option value="Bị từ chối">Bị từ chối</option>
                             </select>
                         </div>
-                    </div>
-                    <div class="grid-4-cols" style="margin-top: 4px;">
-                        <div class="form-group"><label class="form-label">Từ ngày</label><input type="text" class="form-control flatpickr-input" id="bs-fromDate" placeholder="dd/mm/yyyy"></div>
-                        <div class="form-group"><label class="form-label">Đến ngày</label><input type="text" class="form-control flatpickr-input" id="bs-toDate" placeholder="dd/mm/yyyy"></div>
+                        <!-- Bố trí BTNN (07/12/2026): Từ ngày, Đến ngày nằm chung lưới 04 cột -->
+                        <div class="form-group"><label class="form-label">Từ ngày</label><div class="date-filter-wrap"><input type="text" class="form-control flatpickr-input" id="bs-fromDate" placeholder="dd/mm/yyyy"><i class="fa-regular fa-calendar-days"></i></div></div>
+                        <div class="form-group"><label class="form-label">Đến ngày</label><div class="date-filter-wrap"><input type="text" class="form-control flatpickr-input" id="bs-toDate" placeholder="dd/mm/yyyy"><i class="fa-regular fa-calendar-days"></i></div></div>
                     </div>
                     <div class="lookup-filter-actions">
-                        <button class="btn btn-outline-primary" onclick="resetServiceSearch('copy')"><i class="fa-solid fa-filter-circle-xmark"></i> Xóa bộ lọc</button>
+                        <button class="btn btn-secondary" onclick="resetServiceSearch('copy')"><i class="fa-solid fa-filter-circle-xmark"></i> Xóa bộ lọc</button>
                         <button class="btn btn-primary" onclick="searchService('copy')"><i class="fa fa-search"></i> Tìm kiếm</button>
                     </div>
                 </div>

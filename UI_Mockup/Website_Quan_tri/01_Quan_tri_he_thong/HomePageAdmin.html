@@ -908,7 +908,7 @@
     </div>
 
     <!-- Luồng xử lý BTNN dùng chung: đếm hồ sơ tab Chờ xử lý cho badge menu Tiếp nhận hồ sơ -->
-    <script src="../03_Boi_thuong_nha_nuoc/btnn_luong_xu_ly.js?v=20261120xhst6"></script>
+    <script src="../03_Boi_thuong_nha_nuoc/btnn_luong_xu_ly.js?v=20261209pb1"></script>
     <script src="../03_Boi_thuong_nha_nuoc/btnn_badge_cho_xu_ly.js?v=20261112dd4"></script>
     <script>
         // Menu Data Model without numerical headers in titles
@@ -1008,13 +1008,13 @@
                     // Badge số lượng (badgeKey bdg_*) = badge tab Chờ xử lý của phân hệ, tính qua tiện ích dùng chung BDG (btnn_badge_cho_xu_ly.js)
                     // 02/12/2026: BA bỏ menu Bàn làm việc Lãnh đạo (việc chờ xem tại Trang chủ và tab Chờ xử lý của từng menu); Ban hành văn bản thành mục đầu của nhóm
                     { title: "Ban hành văn bản", url: "../03_Boi_thuong_nha_nuoc/ban_hanh_van_ban.html?v=20261112dd4", badgeKey: "bdg_banHanh", badgeType: "danger" },
-                    { title: "Tiếp nhận hồ sơ", url: "../03_Boi_thuong_nha_nuoc/tiep_nhan_ycbt.html?v=20261109tt1", badgeKey: "bdg_tiepNhan", badgeType: "danger" },
-                    { title: "Xác định cơ quan giải quyết bồi thường", badgeKey: "bdg_xdcq", badgeType: "danger", url: "../03_Boi_thuong_nha_nuoc/xac_dinh_co_quan_boi_thuong.html?v=20261209footer1" },
+                    { title: "Tiếp nhận hồ sơ", url: "../03_Boi_thuong_nha_nuoc/tiep_nhan_ycbt.html?v=20261209pb1", badgeKey: "bdg_tiepNhan", badgeType: "danger" },
+                    { title: "Xác định cơ quan giải quyết bồi thường", badgeKey: "bdg_xdcq", badgeType: "danger", url: "../03_Boi_thuong_nha_nuoc/xac_dinh_co_quan_boi_thuong.html?v=20261209kv1" },
                     {
                         // Badge nhóm = tổng badge 2 mục con (bdg_gqGroup, tính trong BDG.mountMenu)
                         title: "Giải quyết bồi thường", badgeKey: "bdg_gqGroup", badgeType: "danger",
                         children: [
-                            { title: "Giải quyết yêu cầu bồi thường", badgeKey: "bdg_gqYcbt", badgeType: "danger", url: "../03_Boi_thuong_nha_nuoc/quan_ly_boi_thuong.html?v=20261208hst3" },
+                            { title: "Giải quyết yêu cầu bồi thường", badgeKey: "bdg_gqYcbt", badgeType: "danger", url: "../03_Boi_thuong_nha_nuoc/quan_ly_boi_thuong.html?v=20261209pb1" },
                             { title: "Quyết định giải quyết bồi thường", badgeKey: "bdg_qdGqbt", badgeType: "danger", url: "../03_Boi_thuong_nha_nuoc/quyet_dinh_giai_quyet_boi_thuong.html?v=20261106q1" }
                         ]
                     },
@@ -1057,8 +1057,8 @@
                             {
                                 title: "Báo cáo công tác BTNN", badgeKey: "bdg_bcttGroup", badgeType: "danger",
                                 children: [
-                                    { title: "Báo cáo công tác BTNN", badgeKey: "bdg_bctt", badgeType: "danger", url: "../03_Boi_thuong_nha_nuoc/bao_cao_cong_tac_btnn.html" },
-                                    { title: "Tổng hợp báo cáo Công tác BTNN", badgeKey: "bdg_bctt_bo", badgeType: "danger", url: "../03_Boi_thuong_nha_nuoc/xu_ly_bao_cao_cong_tac_btnn.html" }
+                                    { title: "Báo cáo công tác BTNN", badgeKey: "bdg_bctt", badgeType: "danger", url: "../03_Boi_thuong_nha_nuoc/bao_cao_cong_tac_btnn.html?v=20261209kv1" },
+                                    { title: "Tổng hợp báo cáo Công tác BTNN", badgeKey: "bdg_bctt_bo", badgeType: "danger", url: "../03_Boi_thuong_nha_nuoc/xu_ly_bao_cao_cong_tac_btnn.html?v=20261209kv1" }
                                 ]
                             },
                             { title: "Thông tin đầu mối thực hiện công tác BTNN", url: "../03_Boi_thuong_nha_nuoc/dau_moi_theo_tinh.html?v=20261106db3" },
@@ -1090,7 +1090,7 @@
                     { title: "Khiếu nại, tố cáo, xử lý vi phạm trong công tác BTNN", url: "../03_Boi_thuong_nha_nuoc/quan_ly_nghiep_vu_btnn_tt08.html?module=khieu_nai&v=20261109stp1" },
                     {
                         title: "Hỏi đáp", children: [
-                            { title: "Hỏi đáp nghiệp vụ", url: "../03_Boi_thuong_nha_nuoc/hoi_dap_nghiep_vu.html?v=20261113hd1" },
+                            { title: "Hỏi đáp nghiệp vụ", url: "../03_Boi_thuong_nha_nuoc/hoi_dap_nghiep_vu.html?v=20261209pb1" },
                             { title: "Câu hỏi và trả lời thường gặp", url: "quan_ly_cau_hoi_faq.html?system=btnn&v=20261203tn1" },
                             { title: "Kiểm tra thử nghiệm ứng dụng hỏi đáp", url: "../temp_placeholder.html", hidden: true }
                         ]
@@ -1187,8 +1187,8 @@
                 // 07/12/2026: 13 menu trước đây mở trang tạm nay đã có trang mockup dựng theo Dev.
                 // Sửa thì sửa cả HomePageBTNN.html và khóa menu «Quản trị hệ thống|…» trong ../trang_chu_dung.js
                 children: [
-                    { title: "Quản lý cơ cấu tổ chức", icon: "fa-solid fa-building", url: "quan_ly_co_cau_to_chuc.html" },
-                    { title: "Quản lý tài khoản cán bộ", icon: "fa-solid fa-id-card", url: "quan_ly_tk_can_bo.html?v=20261201tc1" },
+                    { title: "Quản lý cơ cấu tổ chức", icon: "fa-solid fa-building", url: "quan_ly_co_cau_to_chuc.html?v=20261209pb1" },
+                    { title: "Quản lý tài khoản cán bộ", icon: "fa-solid fa-id-card", url: "quan_ly_tk_can_bo.html?v=20261209pb1" },
                     { title: "Quản lý tài khoản khách hàng", icon: "fa-solid fa-user-plus", url: "quan_ly_tk_khach_hang.html" },
                     { title: "Quản lý nhóm người dùng", icon: "fa-solid fa-users", url: "quan_ly_nhom_nguoi_dung.html" },
                     { title: "Quản lý vai trò", icon: "fa-solid fa-shield-halved", url: "quan_ly_vai_tro_phan_quyen.html" },
@@ -1198,7 +1198,7 @@
                         icon: "fa-solid fa-layer-group",
                         children: [
                             { title: "Quản lý loại danh mục", icon: "fa-solid fa-folder-open", url: "quan_ly_loai_danh_muc.html" },
-                            { title: "Quản lý danh mục", icon: "fa-solid fa-list-ul", url: "quan_ly_danh_muc.html" },
+                            { title: "Quản lý danh mục", icon: "fa-solid fa-list-ul", url: "quan_ly_danh_muc.html?v=20261209pb1" },
                             { title: "Danh mục Địa bàn", icon: "fa-solid fa-earth-asia", url: "quan_ly_danh_muc_dia_ban.html" },
                             { title: "Bộ tiêu chí chấm điểm", icon: "fa-solid fa-list-ol", url: "quan_ly_bo_tieu_chi_cham_diem.html?v=20261207q1" }
                         ]
@@ -1284,7 +1284,7 @@
                 }
             } else if (menuParam === 'phdd' || menuParam === 'phuc_hoi_danh_du') {
                 // Menu Phục hồi danh dự đã bỏ: mở Giải quyết YCBT, lọc sẵn vụ việc có yêu cầu phục hồi danh dự
-                window.openAdminModule('../03_Boi_thuong_nha_nuoc/quan_ly_boi_thuong.html?v=20261208hst3&requestKind=has-phdd');
+                window.openAdminModule('../03_Boi_thuong_nha_nuoc/quan_ly_boi_thuong.html?v=20261209pb1&requestKind=has-phdd');
             } else {
                 selectDefaultLeaf();
             }

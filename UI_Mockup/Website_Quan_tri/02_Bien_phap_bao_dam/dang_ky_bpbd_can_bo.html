@@ -448,18 +448,24 @@
                     <!-- Hàng 3 -->
                     <div class="form-group">
                         <label class="form-label">Từ ngày</label>
-                        <input type="text" class="form-control" id="filterFromDate" onchange="filterDossiers()" placeholder="dd/mm/yyyy">
+                        <div class="date-filter-wrap">
+                            <input type="text" class="form-control" id="filterFromDate" onchange="filterDossiers()" placeholder="dd/mm/yyyy">
+                            <i class="fa-regular fa-calendar-days"></i>
+                        </div>
                     </div>
                     <div class="form-group">
                         <label class="form-label">Đến ngày</label>
-                        <input type="text" class="form-control" id="filterToDate" onchange="filterDossiers()" placeholder="dd/mm/yyyy">
+                        <div class="date-filter-wrap">
+                            <input type="text" class="form-control" id="filterToDate" onchange="filterDossiers()" placeholder="dd/mm/yyyy">
+                            <i class="fa-regular fa-calendar-days"></i>
+                        </div>
                     </div>
                 </div>
 
-                <div style="text-align: right; margin-top: 15px;">
-                    <button type="button" class="btn btn-outline-secondary" onclick="resetDossierFilters()"
-                        style="margin-right: 8px;">Xóa bộ lọc</button>
-                    <button type="button" class="btn btn-primary" onclick="filterDossiers()">Tìm kiếm</button>
+                <!-- Hàng nút riêng, căn phải, thứ tự Xóa bộ lọc rồi Tìm kiếm (bố trí BTNN, 07/12/2026) -->
+                <div class="search-actions" style="display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin-top: 15px;">
+                    <button type="button" class="btn btn-outline-secondary" onclick="resetDossierFilters()"><i class="fa-solid fa-filter-circle-xmark"></i> Xóa bộ lọc</button>
+                    <button type="button" class="btn btn-primary" onclick="filterDossiers()"><i class="fa-solid fa-magnifying-glass"></i> Tìm kiếm</button>
                 </div>
             </div>
 

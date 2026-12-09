@@ -391,7 +391,7 @@ var HST_VERSION = '20261119hst1';
                 + '<div class="form-group" id="hstWDvc" style="display:none"><span class="form-label">Mã hồ sơ DVC</span><input type="text" class="form-control" id="hstDvc" maxlength="100" placeholder="Nhập mã hồ sơ DVC (nếu có)" oninput="HST.nguonDoi()"></div>';
             ngRow.parentNode.insertBefore(rg, ngRow.nextSibling);
         }
-        // 25/11: Cơ quan giải quyết bồi thường của hồ sơ tồn: Combobox bắt buộc, mặc định Đơn vị của tài khoản (Phòng / Ban: đơn vị cấp cha gần nhất),
+        // 25/11: Cơ quan giải quyết bồi thường của hồ sơ tồn: Combobox bắt buộc, mặc định Đơn vị của tài khoản (Phòng hoặc Ban: đơn vị cấp cha gần nhất),
         // danh sách = đơn vị đó và các đơn vị cấp trên trực tiếp tới đơn vị cấp cao nhất (như Tiếp nhận hồ sơ). Không đổi người nhận hồ sơ (người nhập vẫn chủ trì).
         var cqGoc = el('claimCqNhan');
         if (cqGoc && !el('hstCqgq')) {
@@ -463,33 +463,17 @@ var HST_VERSION = '20261119hst1';
     }
     // Người đang đăng nhập: người dùng giả lập (ô Người dùng giả lập); tên không khớp tài khoản thì tài khoản hiện tại của thư viện luồng xử lý
     function cbNguoi() { var W = window.BTNN_WF; return nguoiDung(H.me()) || (W && W.getCurrentUser ? W.getCurrentUser() : null); }
-    // Danh sách của ô Đơn vị: đơn vị của người đang đăng nhập (kể cả cấp Phòng / Ban) rồi các đơn vị cấp trên trực tiếp, lần lượt tới gốc
-    function cbChuoi() { var W = window.BTNN_WF, u = cbNguoi(); return u && u.unitId && W && W.getAncestors ? W.getAncestors(u.unitId) : []; }
-    // Đơn vị mặc định: Cơ quan giải quyết bồi thường đang chọn khi thuộc danh sách trên;
-    // không thuộc thì như cách tự điền trước đây (đơn vị của người đang đăng nhập, đơn vị cấp phòng lấy cơ quan cấp trên, như cngLoginUnitName)
-    function cbDvMacDinh() {
-        var W = window.BTNN_WF, ds = cbChuoi(), cq = el('hstCqgq') ? el('hstCqgq').value : '';
-        if (cq && ds.indexOf(cq) >= 0) return cq;
-        var u = cbNguoi(), unit = u && W ? W.getUnit(u.unitId) : null;
-        while (unit && unit.parentId && /^Phòng\b/i.test(unit.name || '')) unit = W.getUnit(unit.parentId);
-        return unit ? unit.id : cq;
-    }
+    // 09/12/2026: Đơn vị của từng dòng cán bộ = Cơ quan giải quyết bồi thường đang chọn, chỉ đọc (Text Label, như popup Cử người giải quyết bồi thường)
+    function cbDvMacDinh() { return el('hstCqgq') ? el('hstCqgq').value : ''; }
     function cbTenDv(id) { var W = window.BTNN_WF; return id && W ? W.unitName(id) : ''; }
-    // Option của ô Đơn vị; giá trị đã lưu không thuộc danh sách (hồ sơ do người khác nhập) giữ thành 01 lựa chọn đầu danh sách
-    function cbDvOpts(val) {
-        var ds = cbChuoi();
-        var h = '<option value="">-- Chọn đơn vị --</option>';
-        if (val && ds.indexOf(val) < 0) h += '<option value="' + esc(val) + '" selected>' + esc(cbTenDv(val)) + '</option>';
-        return h + ds.map(function (id) { return '<option value="' + esc(id) + '"' + (id === val ? ' selected' : '') + '>' + esc(cbTenDv(id)) + '</option>'; }).join('');
-    }
-    var cbRows = null; // [{ name, position, userId, unitId, dvChon }] - như cngRows của popup; dvChon: người dùng đã chọn Đơn vị (đổi Cơ quan giải quyết bồi thường không ghi đè)
+    var cbRows = null; // [{ name, position, userId, unitId }] - như cngRows của popup; unitId luôn theo Cơ quan giải quyết bồi thường
     var cbCbx = { row: -1, items: [], active: -1 };
     // Dòng 1 mặc định: người nhập khi có trong danh sách tài khoản
     function cbMacDinh() {
         var u = nguoiDung(H.me());
         var a = u ? cbTaiKhoan().filter(function (x) { return x.id === u.id; })[0] : null;
         var dv = cbDvMacDinh();
-        return [a ? { name: a.name, position: a.title || '', userId: a.id, unitId: dv, dvChon: false } : { name: '', position: '', userId: '', unitId: dv, dvChon: false }];
+        return [a ? { name: a.name, position: a.title || '', userId: a.id, unitId: dv } : { name: '', position: '', userId: '', unitId: dv }];
     }
     function cbCbxMenu() {
         var m = el('hstCbxMenu');
@@ -591,16 +575,6 @@ var HST_VERSION = '20261119hst1';
     };
     H.cbxBlur = function (i) { setTimeout(function () { if (cbCbx.row === i && document.activeElement !== el('hstCbO' + i)) cbCbxClose(); }, 120); };
     H.cbPos = function (i, v) { if (cbRows && cbRows[i]) cbRows[i].position = v; };
-    // Đổi Đơn vị: danh sách Chức vụ theo đơn vị mới; Chức vụ không thuộc danh sách mới thì để trống
-    H.cbDv = function (i, v) {
-        var W = window.BTNN_WF;
-        if (!cbRows || !cbRows[i]) return;
-        cbRows[i].unitId = v; cbRows[i].dvChon = true;
-        if (cbRows[i].position && !(v && W && W.chucVuValid && W.chucVuValid(v, cbRows[i].position))) cbRows[i].position = '';
-        var pos = el('hstCbP' + i); if (pos && W) pos.innerHTML = W.chucVuOptionsHtml(v, cbRows[i].position || '');
-        var s = el('hstCbU' + i); if (s) s.title = cbTenDv(v);
-        if (v) cbClearErr('hstCbU' + i);
-    };
     // Vẽ các dòng (như cngRenderOfficers); ô có data-hst-rieng: không nằm trong ảnh chụp theo thứ tự ô, lưu riêng ở hst.cb
     function cbVe() {
         var W = window.BTNN_WF, body = el('hstCbBody');
@@ -608,7 +582,7 @@ var HST_VERSION = '20261119hst1';
         cbCbxClose();
         if (!cbRows || !cbRows.length) cbRows = cbMacDinh();
         var dvMd = cbDvMacDinh();
-        cbRows.forEach(function (r) { if (!r.dvChon) r.unitId = dvMd; }); // dòng chưa chọn Đơn vị: theo Cơ quan giải quyết bồi thường đang chọn
+        cbRows.forEach(function (r) { r.unitId = dvMd; }); // mọi dòng: Đơn vị theo Cơ quan giải quyết bồi thường đang chọn
         body.innerHTML = cbRows.map(function (r, i) {
             return '<tr>'
                 + '<td style="padding:6px 8px; text-align:center; vertical-align:top; padding-top:14px;">' + (i + 1) + '</td>'
@@ -616,7 +590,7 @@ var HST_VERSION = '20261119hst1';
                 + '<i class="fa-solid fa-chevron-down cng-cbx-caret" onmousedown="event.preventDefault(); var x = document.getElementById(\'hstCbO' + i + '\'); x.focus(); HST.cbxOpen(' + i + ');"></i></div>'
                 + '<div id="hstCbO' + i + 'Tag" class="cng-tag-wrap">' + cbTagHtml(r) + '</div><div id="hstCbO' + i + 'Err" class="gqx-err">Đây là trường bắt buộc</div></td>'
                 + '<td style="padding:6px 8px; vertical-align:top;"><select id="hstCbP' + i + '" data-hst-rieng="1" class="form-control" onchange="HST.cbPos(' + i + ', this.value)">' + W.chucVuOptionsHtml(r.unitId, r.position || '') + '</select></td>'
-                + '<td style="padding:6px 8px; vertical-align:top;"><select id="hstCbU' + i + '" data-hst-rieng="1" class="form-control" title="' + esc(cbTenDv(r.unitId)) + '" onchange="HST.cbDv(' + i + ', this.value)">' + cbDvOpts(r.unitId) + '</select><div id="hstCbU' + i + 'Err" class="gqx-err">Đây là trường bắt buộc</div></td>'
+                + '<td style="padding:6px 8px; vertical-align:top; padding-top:14px;"><span id="hstCbU' + i + '" class="gqnl-unit-label" style="color:#334155;">' + (esc(cbTenDv(r.unitId)) || '--') + '</span></td>'
                 + '<td style="width:72px; padding:6px 4px; vertical-align:top; text-align:center;">' + (cbRows.length > 1 ? '<button type="button" class="btn btn-secondary btn-sm gqx-danger" title="Xóa cán bộ" onclick="HST.cbXoa(' + i + ')"><i class="fa-solid fa-trash"></i></button>' : '') + '</td>'
                 + '</tr>';
         }).join('');
@@ -634,10 +608,15 @@ var HST_VERSION = '20261119hst1';
             + '<button type="button" class="btn btn-secondary btn-sm" style="margin-top:8px;" onclick="HST.cbThem()"><i class="fa-solid fa-plus"></i> Thêm cán bộ</button></div>';
     }
     // Thêm cán bộ / Xóa cán bộ (như cngAddOfficerRow, cngRemoveOfficerRow): luôn giữ tối thiểu 01 dòng
-    H.cbThem = function () { if (!cbRows) cbRows = cbMacDinh(); cbRows.push({ name: '', position: '', userId: '', unitId: cbDvMacDinh(), dvChon: false }); cbVe(); };
+    H.cbThem = function () { if (!cbRows) cbRows = cbMacDinh(); cbRows.push({ name: '', position: '', userId: '', unitId: cbDvMacDinh() }); cbVe(); };
     H.cbXoa = function (i) { if (cbRows && cbRows.length > 1) { cbRows.splice(i, 1); cbVe(); } };
-    // Đổi Cơ quan giải quyết bồi thường: vẽ lại (danh sách tài khoản; Đơn vị mặc định của các dòng chưa chọn Đơn vị; Chức vụ)
-    H.cbNap = function () { if (el('hstCbBody')) cbVe(); };
+    // Đổi Cơ quan giải quyết bồi thường: vẽ lại (danh sách tài khoản; Đơn vị của mọi dòng theo cơ quan mới; Chức vụ không thuộc danh sách của cơ quan mới thì để trống)
+    H.cbNap = function () {
+        var W = window.BTNN_WF, cq = cbDvMacDinh();
+        if (!el('hstCbBody')) return;
+        (cbRows || []).forEach(function (r) { if (r.position && !(cq && W && W.chucVuValid && W.chucVuValid(cq, r.position))) r.position = ''; });
+        cbVe();
+    };
     // Danh sách cán bộ đã nhập, bỏ dòng trống; người nhập tự do có freeText (không nhận hồ sơ)
     function cbLay() {
         var W = window.BTNN_WF;
@@ -647,7 +626,7 @@ var HST_VERSION = '20261119hst1';
             return { userId: u ? r.userId : '', name: t, position: String(r.position || '').trim(), email: u ? (u.email || '') : '', unitId: r.unitId || '', unit: cbTenDv(r.unitId), freeText: !u };
         }).filter(Boolean);
     }
-    // Lưu (như cngValidateOfficer): Họ và tên cán bộ, Đơn vị bắt buộc trên từng dòng; riêng hồ sơ tồn: Chức vụ không bắt buộc (08/12/2026 đợt 6);
+    // Lưu (như cngValidateOfficer): Họ và tên cán bộ bắt buộc trên từng dòng (Đơn vị chỉ đọc, theo Cơ quan giải quyết bồi thường); riêng hồ sơ tồn: Chức vụ không bắt buộc (08/12/2026 đợt 6);
     // riêng hồ sơ tồn: 02 dòng cùng tài khoản hoặc cùng họ tên nhập tự do -> [MSG-ERR-BTNN-HST-002] dưới ô Họ và tên cán bộ của dòng sau
     function cbKiem() {
         if (!el('hstCbBody') || !cbRows) return null;
@@ -660,7 +639,6 @@ var HST_VERSION = '20261119hst1';
                 var k = r.userId ? 'tk:' + r.userId : 'tu:' + ten.toLowerCase().replace(/\s+/g, ' '); // không phân biệt chữ hoa, chữ thường và khoảng trắng thừa
                 if (da[k]) loi('hstCbO' + i, 'Cán bộ đã có trong danh sách.'); else { da[k] = 1; cbClearErr('hstCbO' + i); }
             }
-            if (!r.unitId) loi('hstCbU' + i); else cbClearErr('hstCbU' + i);
         });
         return f;
     }
@@ -831,7 +809,7 @@ var HST_VERSION = '20261119hst1';
         var W = window.BTNN_WF; if (!W || !W.getCurrentUser || !W.getAncestors) return [];
         var u = nguoiDung(H.me()) || W.getCurrentUser(); if (!u || !u.unitId) return []; // 08/12/2026: theo người dùng giả lập đang chọn
         var ids = W.getAncestors(u.unitId), x = W.getUnit ? W.getUnit(ids[0]) : null;
-        var pb = !!x && /^phòng\s*\/\s*ban$/i.test(String(x.loaiCoQuan || '').trim());
+        var pb = !!x && /^(phòng|ban|phòng\s*\/\s*ban|LDV_08|LDV_44)$/i.test(String(x.loaiCoQuan || '').trim());
         return ids.length > 1 && pb ? ids.slice(1) : ids;
     };
     H.cqgqNap = function () {
@@ -1126,7 +1104,7 @@ var HST_VERSION = '20261119hst1';
             cbRows = cbCu.map(function (o) {
                 var u = o.userId && Wv ? Wv.getUser(o.userId) : (Wv && !o.freeText ? nguoiDung(o.name) : null);
                 var dv = o.unitId && Wv.getUnit(o.unitId) ? o.unitId : (o.unit && Wv.unitOfRef ? ((Wv.unitOfRef(o.unit) || {}).id || '') : '');
-                return { name: o.name || '', position: 'position' in o ? (o.position || '') : (u ? u.title || '' : ''), userId: u ? u.id : '', unitId: dv, dvChon: !!dv };
+                return { name: o.name || '', position: 'position' in o ? (o.position || '') : (u ? u.title || '' : ''), userId: u ? u.id : '', unitId: dv };
             });
             cbVe();
         }

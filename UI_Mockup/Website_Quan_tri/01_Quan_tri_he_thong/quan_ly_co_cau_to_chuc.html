@@ -882,6 +882,7 @@
                             <option value="">-- Chọn Cấp đơn vị --</option>
                             <option value="Trung ương">Trung ương</option>
                             <option value="Tỉnh">Tỉnh</option>
+                            <option value="Khu vực">Khu vực</option>
                             <option value="Xã">Xã</option>
                         </select>
                         <span class="field-error" id="errCapDonVi">Đây là trường bắt buộc</span>
@@ -1032,12 +1033,12 @@
     </div>
 
     <!-- TREE VIEW DATA AND SCRIPTS -->
-    <script src="cctc_du_lieu.js?v=20261207tv2"></script>
+    <script src="cctc_du_lieu.js?v=20261209pb1"></script>
     <script>
         // Organization tree structure raw database
         // 07/12/2026: dữ liệu cây dùng chung tại cctc_du_lieu.js (cùng tệp với popup Thiết lập đơn vị cần tổng hợp của Tổng hợp báo cáo Công tác BTNN)
         let orgData = window.CCTC_DU_LIEU;
-        // Cấp đơn vị mẫu (Trung ương / Tỉnh / Xã); mỗi cơ quan, đơn vị có Cấp đơn vị riêng
+        // Cấp đơn vị mẫu (Trung ương / Tỉnh / Khu vực / Xã); mỗi cơ quan, đơn vị có Cấp đơn vị riêng
         const ORG_CAP_MAU = window.CCTC_CAP_MAU;
         function initCapDonVi() { orgData.forEach(n => { if (!n.parentId && !n.capDonVi && ORG_CAP_MAU[n.id]) n.capDonVi = ORG_CAP_MAU[n.id]; }); }
         function rootOf(node) { let n = node; while (n && n.parentId) n = orgData.find(x => x.id === n.parentId); return n || node; }
@@ -1545,7 +1546,7 @@
         const IMPORT_HEADERS = ["STT", "Mã cơ quan, đơn vị cha", "Mã cơ quan, đơn vị (*)", "Tên cơ quan, đơn vị (*)", "Tên cơ quan, đơn vị viết tắt", "Loại cơ quan, đơn vị (*)", "Email", "Số điện thoại", "Tỉnh/Thành phố (*)", "Phường/Xã", "Địa chỉ chi tiết", "Trạng thái", "Cấp đơn vị"];
         const IMPORT_SAMPLE = [
             { row: 3, data: ["1", "", "STP-DN", "Sở Tư pháp Thành phố Đà Nẵng", "STP Đà Nẵng", "Sở", "stp@danang.gov.vn", "", "Thành phố Đà Nẵng", "Phường Hải Châu", "Số 1 đường Bạch Đằng", "Đang hoạt động", "Tỉnh"] },
-            { row: 4, data: ["2", "STP-DN", "STP-DN-HCTP", "Phòng Hành chính tư pháp - Sở Tư pháp Thành phố Đà Nẵng", "", "Phòng / Ban", "", "", "Thành phố Đà Nẵng", "", "", "", "Tỉnh"] },
+            { row: 4, data: ["2", "STP-DN", "STP-DN-HCTP", "Phòng Hành chính tư pháp - Sở Tư pháp Thành phố Đà Nẵng", "", "Phòng", "", "", "Thành phố Đà Nẵng", "", "", "", "Tỉnh"] },
             { row: 5, data: ["3", "", "BTP-01", "Bộ Tư pháp", "BTP", "Bộ", "", "0243823456", "Thành phố Hà Nội", "", "", "Đang hoạt động", "Trung ương"] },
             { row: 6, data: ["4", "", "UBND-DN", "", "", "Ủy ban nhân dân", "ubnd@danang", "", "", "", "", "Hoạt động", ""] }
         ];
@@ -1611,8 +1612,8 @@
             if (tel && !/^\d{10}$/.test(tel)) errs.push('Số điện thoại không hợp lệ (yêu cầu 10 chữ số)');
             if (!tinh) errs.push('Tỉnh/Thành phố không được để trống');
             if (status && status !== 'Đang hoạt động' && status !== 'Ngừng hoạt động') errs.push('Trạng thái không hợp lệ (chỉ nhận Đang hoạt động hoặc Ngừng hoạt động)');
-            // Cấp đơn vị: chỉ nhận Trung ương / Tỉnh / Xã; thêm mới bắt buộc, cập nhật bỏ trống thì giữ nguyên
-            if (cap && !['trung ương', 'tỉnh', 'xã'].includes(cap.toLowerCase())) errs.push('Cấp đơn vị không hợp lệ (chỉ nhận Trung ương, Tỉnh hoặc Xã)');
+            // Cấp đơn vị: chỉ nhận Trung ương / Tỉnh / Khu vực / Xã; thêm mới bắt buộc, cập nhật bỏ trống thì giữ nguyên
+            if (cap && !['trung ương', 'tỉnh', 'khu vực', 'xã'].includes(cap.toLowerCase())) errs.push('Cấp đơn vị không hợp lệ (chỉ nhận Trung ương, Tỉnh, Khu vực hoặc Xã)');
             else if (!cap && !(exists && mode !== 'Thêm mới')) errs.push('Cấp đơn vị không được để trống');
             return errs;
         }
@@ -1709,7 +1710,7 @@
             }, 3000);
         }
     </script>
-    <script src="dm_loai_co_quan.js"></script>
+    <script src="dm_loai_co_quan.js?v=20261209pb1"></script>
     <script src="admin-ui-standardizer.js"></script>
     <script src="../../Common/grid_align.js?v=20261030s2"></script>
 </body>

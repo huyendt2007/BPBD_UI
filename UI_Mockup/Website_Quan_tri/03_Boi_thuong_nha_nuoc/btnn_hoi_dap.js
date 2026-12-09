@@ -296,7 +296,7 @@
     //   Lãnh đạo nhận (không bắt buộc, chọn nhiều) = các tài khoản đó của Đơn vị nhận.
     // - Chuyển chuyên viên phụ trách trực tiếp: Chuyên viên xử lý = tài khoản thuộc các phòng của Bộ Tư pháp, được phân quyền Trả lời câu hỏi, không thuộc Nhóm Lãnh đạo.
     // Áp dụng cho bước Chờ Lãnh đạo Cục phân công; bước Chờ Lãnh đạo Phòng phân công xem [pc19].
-    const LOAI_PHONG = ['Phòng / Ban', 'Văn phòng'];
+    const LOAI_PHONG = ['Phòng', 'Ban', 'Văn phòng'];
     const DANG_PHAN_CONG = q => q.status === ST.WAIT_CUC || q.status === ST.WAIT_PHONG;
     function phongThuocBo() {
         const w = W();

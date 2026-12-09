@@ -12,13 +12,15 @@
  */
 var KTLC_VERSION = '20261027ktl2';
 var KTLC_LABELS = { BTP: 'Bộ Tư pháp', STP: 'Sở Tư pháp', CQ: 'Cơ quan giải quyết bồi thường khác' };
-// Thuộc tính "Cấp đơn vị" (Trung ương / Tỉnh / Xã) trên Cơ cấu tổ chức (Quản trị hệ thống): dữ liệu mẫu gán cho cây đơn vị của BTNN_WF
-// Tỉnh và Xã cùng nhóm địa phương: lựa chọn chuyển hồ sơ là Sở Tư pháp cùng tỉnh, thành phố
-var KTLC_CAP = { TW: 'Trung ương', TINH: 'Tỉnh', XA: 'Xã' };
+// Thuộc tính "Cấp đơn vị" (Trung ương / Tỉnh / Khu vực / Xã) trên Cơ cấu tổ chức (Quản trị hệ thống): dữ liệu mẫu gán cho cây đơn vị của BTNN_WF
+// Tỉnh, Khu vực và Xã cùng nhóm địa phương: lựa chọn chuyển hồ sơ là Sở Tư pháp cùng tỉnh, thành phố
+var KTLC_CAP = { TW: 'Trung ương', TINH: 'Tỉnh', KV: 'Khu vực', XA: 'Xã' };
 var KTLC_CAP_MAU = {
     'Trung ương': ['BTP-01', 'VKSNDTC', 'TANDTC', 'VPCP', 'TTCP', 'BTC'],
     'Tỉnh': ['STP-HN', 'STP-HCM', 'STP-HP', 'UBND-LD', 'UBND-HN', 'THADS-LD', 'THADS-HP', 'THADS-HN',
-        'TAND-LD', 'TAND-HN', 'TAND-HK', 'TAND-LC', 'TAND-NT', 'VKS-Q1', 'VKS-HP', 'CCTHADS-BT', 'CCTHADS-CG', 'CCTHADS-TT', 'CCTS-BD'],
+        'TAND-LD', 'TAND-HN', 'VKS-HP', 'CCTHADS-BT', 'CCTHADS-CG', 'CCTHADS-TT', 'CCTS-BD'],
+    // Tòa án nhân dân khu vực, Viện kiểm sát nhân dân khu vực (Loại cơ quan 'TAND khu vực', 'VKSND khu vực')
+    'Khu vực': ['TAND-HK', 'TAND-LC', 'TAND-NT', 'VKS-Q1'],
     'Xã': ['UBND-CG', 'UBND-HK', 'UBND-HM', 'UBND-DD', 'CA-TX', 'CA-HM']
 };
 // Suy cấp khi đơn vị chưa có thuộc tính Cấp đơn vị: đơn vị gốc trung ương (Bộ, cơ quan ngang Bộ, TAND tối cao, VKSND tối cao)
@@ -44,8 +46,9 @@ function ktlcCapOf(unitId) {
     var root = ktlcRoot(unitId);
     var u = W && root ? W.getUnit(root) : null;
     if (!u) return '';
-    if (u.capDonVi === KTLC_CAP.TW || u.capDonVi === KTLC_CAP.TINH || u.capDonVi === KTLC_CAP.XA) return u.capDonVi;
+    if (u.capDonVi === KTLC_CAP.TW || u.capDonVi === KTLC_CAP.TINH || u.capDonVi === KTLC_CAP.KV || u.capDonVi === KTLC_CAP.XA) return u.capDonVi;
     if (ktlcIsTWGuess(u, root)) return KTLC_CAP.TW;
+    if (/khu vực/i.test(u.loaiCoQuan || '') || /^(Tòa án|Viện kiểm sát) nhân dân khu vực/i.test(u.name || '')) return KTLC_CAP.KV;
     return /(^|\s)(UBND|Ủy ban nhân dân|Công an)\s+(phường|xã|đặc khu)/i.test(u.name || '') ? KTLC_CAP.XA : KTLC_CAP.TINH;
 }
 function ktlcIsTW(unitId) { return ktlcCapOf(unitId) === KTLC_CAP.TW; }
@@ -126,7 +129,7 @@ function ktlcRule(claim, rec, unitId) {
     var tw = ktlcIsTW(unitId);
     var stp = W && unitId ? W.stpOfUnit(unitId) : '';
     var modes;
-    // Không bao giờ hiển thị đồng thời Bộ Tư pháp và Sở Tư pháp: Trung ương -> Bộ Tư pháp; Tỉnh, Xã -> Sở Tư pháp quản lý
+    // Không bao giờ hiển thị đồng thời Bộ Tư pháp và Sở Tư pháp: Trung ương -> Bộ Tư pháp; Tỉnh, Khu vực, Xã -> Sở Tư pháp quản lý
     // Lần chuyển thứ 1: 02 lựa chọn (Bộ / Sở Tư pháp, Cơ quan khác); từ lần thứ 2 (mọi nguồn): bắt buộc Bộ / Sở Tư pháp
     if (info.lan >= 1) modes = [tw ? 'BTP' : 'STP'];
     else modes = [tw ? 'BTP' : 'STP', 'CQ'];

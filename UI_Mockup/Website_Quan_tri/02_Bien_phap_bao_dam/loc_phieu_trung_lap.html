@@ -785,8 +785,9 @@
         .date-invalid-msg.show { display: block; }
         .form-control.is-invalid { border-color: #EF4444 !important; background-color: #FFF5F5 !important; }
         /* ---- Lọc phiếu trùng lặp ---- */
-        .tl-dyn { display: none; margin-top: 12px; padding: 12px 14px; background: #F8FAFC; border: 1px dashed #CBD5E1; border-radius: 8px; }
-        .tl-dyn.show { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 16px; }
+        /* Khối lọc động theo Loại tài sản (bố trí BTNN, 07/12/2026): không khung riêng, các ô là ô của lưới 04 cột chung, tiếp sau ô cuối của bộ lọc */
+        .tl-dyn { display: none; }
+        .tl-dyn.show { display: contents; }
         .tl-chk { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #334155; cursor: pointer; user-select: none; }
         .tl-chk input { width: 16px; height: 16px; cursor: pointer; }
         .custom-table tr.tl-grp-row td { background: #F8FAFC; border-top: 2px solid #E2E8F0; cursor: pointer; }
@@ -800,7 +801,24 @@
         .tl-sub-head td { background: #F1F5F9 !important; color: #475569; font-size: 11.5px; font-weight: 600; text-transform: uppercase; }
         .tl-asset-cell { white-space: nowrap; font-size: 12.5px; color: #334155; line-height: 1.6; }
         .tl-loai-ts { max-width: 260px; font-size: 12.5px; color: #334155; }
-        @media (max-width: 900px) { .tl-dyn.show { grid-template-columns: 1fr; } }
+        /* Nút Thu gọn / Mở rộng của Bộ lọc tìm kiếm theo kiểu BTNN (07/12/2026): nút viền nhỏ ở góc phải khối, biểu tượng đứng trước chữ;
+           khi thu gọn, khối còn một thanh thấp có nhãn «Bộ lọc tìm kiếm» bên trái và nút «Mở rộng» bên phải (giống bpbd_filter_toggle.js) */
+        .card-filter .filter-body { margin-top: 6px; }
+        .card-filter .grid-filter { margin-bottom: 12px; }
+        .date-filter-wrap { position: relative; display: flex; align-items: center; }
+        .date-filter-wrap .form-control { width: 100%; padding-right: 34px; }
+        .date-filter-wrap > i { position: absolute; right: 11px; top: 50%; transform: translateY(-50%); color: #64748B; font-size: 13px; pointer-events: none; }
+        #filterHeader > div:last-child { display: inline-flex !important; flex-direction: row-reverse; align-items: center; gap: 5px; box-sizing: border-box; height: 26px; padding: 3px 10px;
+            border: 1px solid #CBD5E1; border-radius: 5px; background: #F8FAFC; color: #2563EB !important; font-size: 12px !important; font-weight: 500; line-height: 1; transition: all .15s ease; }
+        #filterHeader > div:last-child:hover { background: #EFF6FF; border-color: #93C5FD; color: #1D4ED8 !important; }
+        #iconToggleFilter { margin-left: 0 !important; font-size: 11px; }
+        body .card-filter.bpbd-filter-card:has(> .filter-body.collapsed) { padding: 4px 14px !important; height: 32px; box-sizing: border-box; margin-bottom: 8px !important;
+            background: #F8FAFC !important; border: 1px solid #E2E8F0 !important; border-radius: 6px !important; box-shadow: 0 1px 2px rgba(0,0,0,0.03) !important; }
+        body .card-filter:has(> .filter-body.collapsed) .filter-header { height: 100%; justify-content: space-between !important; }
+        body .card-filter:has(> .filter-body.collapsed) .filter-header-title.bpbd-filter-title-hide,
+        body .card-filter:has(> .filter-body.collapsed) .filter-header-title { display: inline-flex !important; gap: 6px; font-size: 12px; font-weight: 600; color: #475569; }
+        .card-filter:has(> .filter-body.collapsed) .filter-header-title i { color: #2563EB; }
+        .card-filter:has(> .filter-body.collapsed) #filterHeader > div:last-child { background: #EFF6FF; border-color: #BFDBFE; font-weight: 600; }
     </style>
 </head>
 <!-- MH01 - Màn hình Danh sách nhóm phiếu trùng lặp -->
@@ -828,21 +846,22 @@
     <!-- II. BỘ LỌC TÌM KIẾM -->
     <div class="card-filter">
         <div class="filter-header" id="filterHeader">
-            <div class="filter-header-title"><i class="fa-solid fa-filter"></i> BỘ LỌC TÌM KIẾM</div>
+            <div class="filter-header-title"><i class="fa-solid fa-filter"></i> Bộ lọc tìm kiếm</div>
             <div style="font-size: 12px; color: #64748b;"><span id="txtToggleFilter">Thu gọn</span> <i class="fa-solid fa-chevron-up" id="iconToggleFilter" style="margin-left: 4px;"></i></div>
         </div>
         <div class="filter-body" id="filterBody">
-            <div class="grid-filter" style="margin-top: 14px;">
+            <!-- Bố trí BTNN (07/12/2026): mọi ô lọc rộng bằng nhau trong 01 lưới 04 cột; khối lọc động theo Loại tài sản nằm chung lưới, tiếp sau ô cuối -->
+            <div class="grid-filter">
                 <div class="form-group"><label class="form-label" for="fSoDK">Số đăng ký</label>
                     <input type="text" class="form-control" id="fSoDK" maxlength="50" placeholder="Nhập số đăng ký..."></div>
                 <div class="form-group"><label class="form-label" for="fTuNgay">Từ ngày</label>
-                    <input type="text" class="form-control" id="fTuNgay" placeholder="dd/mm/yyyy"></div>
+                    <div class="date-filter-wrap"><input type="text" class="form-control" id="fTuNgay" placeholder="dd/mm/yyyy"><i class="fa-regular fa-calendar-days"></i></div></div>
                 <div class="form-group"><label class="form-label" for="fDenNgay">Đến ngày</label>
-                    <input type="text" class="form-control" id="fDenNgay" placeholder="dd/mm/yyyy">
+                    <div class="date-filter-wrap"><input type="text" class="form-control" id="fDenNgay" placeholder="dd/mm/yyyy"><i class="fa-regular fa-calendar-days"></i></div>
                     <div class="date-invalid-msg" id="errNgay"></div></div>
                 <div class="form-group"><label class="form-label" for="fMucTrung">Mức trùng</label>
                     <select class="form-select" id="fMucTrung"><option value="">Tất cả</option><option>Trùng hoàn toàn</option><option>Trùng tài sản</option></select></div>
-                <div class="form-group" style="grid-column: span 2;"><label class="form-label" for="fLoaiTS">Loại tài sản</label>
+                <div class="form-group"><label class="form-label" for="fLoaiTS">Loại tài sản</label>
                     <select class="form-select" id="fLoaiTS">
                         <option value="">Tất cả</option>
                         <option value="vehicle">Phương tiện giao thông cơ giới đường bộ, xe máy chuyên dùng CÓ số khung (ô tô, mô tô, xe gắn máy...)</option>
@@ -855,7 +874,6 @@
                     <input type="text" class="form-control" id="fBBD" maxlength="255" placeholder="Nhập tên hoặc số giấy tờ bên bảo đảm..."></div>
                 <div class="form-group"><label class="form-label" for="fBNBD">Tên bên nhận bảo đảm</label>
                     <input type="text" class="form-control" id="fBNBD" maxlength="255" placeholder="Nhập tên bên nhận bảo đảm..."></div>
-            </div>
             <!-- Khối lọc động theo Loại tài sản -->
             <div class="tl-dyn" id="dynVehicle">
                 <div class="form-group"><label class="form-label" for="fSoKhung">Số khung</label><input type="text" class="form-control" id="fSoKhung" maxlength="50" placeholder="Nhập số khung..."></div>
@@ -864,11 +882,12 @@
             </div>
             <div class="tl-dyn" id="dynShip">
                 <div class="form-group"><label class="form-label" for="fSoDKPT">Số đăng ký phương tiện</label><input type="text" class="form-control" id="fSoDKPT" maxlength="50" placeholder="Nhập số đăng ký phương tiện..."></div>
-                <div class="form-group" style="grid-column: span 2;"><label class="form-label" for="fCoQuanCap">Cơ quan cấp giấy chứng nhận</label><input type="text" class="form-control" id="fCoQuanCap" maxlength="255" placeholder="Nhập cơ quan cấp giấy chứng nhận..."></div>
+                <div class="form-group"><label class="form-label" for="fCoQuanCap">Cơ quan cấp giấy chứng nhận</label><input type="text" class="form-control" id="fCoQuanCap" maxlength="255" placeholder="Nhập cơ quan cấp giấy chứng nhận..."></div>
             </div>
             <div class="tl-dyn" id="dynKho">
-                <div class="form-group" style="grid-column: span 2;"><label class="form-label" for="fDiaChiKho">Địa chỉ kho hàng</label><input type="text" class="form-control" id="fDiaChiKho" maxlength="500" placeholder="Nhập địa chỉ kho hàng..."></div>
+                <div class="form-group"><label class="form-label" for="fDiaChiKho">Địa chỉ kho hàng</label><input type="text" class="form-control" id="fDiaChiKho" maxlength="500" placeholder="Nhập địa chỉ kho hàng..."></div>
                 <div class="form-group"><label class="form-label" for="fSoHieuKho">Số hiệu kho hàng/Dấu hiệu khác của vị trí kho hàng</label><input type="text" class="form-control" id="fSoHieuKho" maxlength="255" placeholder="Nhập số hiệu kho hàng..."></div>
+            </div>
             </div>
             <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 14px; flex-wrap: wrap;">
                 <label class="tl-chk"><input type="checkbox" id="fDaRaSoat"> Bao gồm nhóm đã rà soát</label>

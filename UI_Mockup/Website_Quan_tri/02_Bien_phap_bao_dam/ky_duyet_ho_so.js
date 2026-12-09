@@ -1412,7 +1412,7 @@ function renderFilterPanel() {
                         <i class="fa-regular fa-calendar-days"></i>
                     </div>
                 </div>
-                <div class="form-group" style="grid-column: 1 / span 2;">
+                <div class="form-group">
                     <label class="form-label">Loại tài sản đảm bảo</label>
                     <select class="form-select" id="filter-loaitaisan">
                         <option value="">Tất cả</option>

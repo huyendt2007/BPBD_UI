@@ -8,6 +8,26 @@
     <link rel="stylesheet" href="../../Common/style_iframe.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="nhan_du_lieu_bpbd.css?v=20261007g">
+    <style>
+        /* Nút Thu gọn / Mở rộng của Bộ lọc tìm kiếm theo kiểu BTNN (07/12/2026): nút viền nhỏ ở góc phải khối, có chữ;
+           khi thu gọn, khối còn một thanh thấp có nhãn «Bộ lọc tìm kiếm» bên trái và nút «Mở rộng» bên phải (giống bpbd_filter_toggle.js) */
+        .card-filter .filter-body { margin-top: 6px; }
+        .card-filter .grid-filter { margin-bottom: 12px; }
+        .loc-btnn-toggle { display: inline-flex; align-items: center; gap: 5px; box-sizing: border-box; height: 26px; padding: 3px 10px; border: 1px solid #CBD5E1; border-radius: 5px;
+            background: #F8FAFC; color: #2563EB; font-size: 12px; font-weight: 500; line-height: 1; transition: all .15s ease; }
+        .loc-btnn-toggle:hover { background: #EFF6FF; border-color: #93C5FD; color: #1D4ED8; }
+        .loc-btnn-toggle i { font-size: 11px; transition: transform .15s ease; }
+        .loc-btnn-toggle-chu::after { content: 'Thu gọn'; }
+        .card-filter:has(> .filter-body.collapsed) .loc-btnn-toggle-chu::after { content: 'Mở rộng'; }
+        .card-filter:has(> .filter-body.collapsed) .loc-btnn-toggle i { transform: rotate(180deg); }
+        body .card-filter.bpbd-filter-card:has(> .filter-body.collapsed) { padding: 4px 14px !important; height: 32px; box-sizing: border-box; margin-bottom: 8px !important;
+            background: #F8FAFC !important; border: 1px solid #E2E8F0 !important; border-radius: 6px !important; box-shadow: 0 1px 2px rgba(0,0,0,0.03) !important; }
+        body .card-filter:has(> .filter-body.collapsed) .filter-header { height: 100%; justify-content: space-between !important; }
+        body .card-filter:has(> .filter-body.collapsed) .filter-header-title.bpbd-filter-title-hide,
+        body .card-filter:has(> .filter-body.collapsed) .filter-header-title { display: inline-flex !important; gap: 6px; font-size: 12px; font-weight: 600; color: #475569; }
+        .card-filter:has(> .filter-body.collapsed) .filter-header-title i { color: #2563EB; }
+        .card-filter:has(> .filter-body.collapsed) .loc-btnn-toggle { background: #EFF6FF; border-color: #BFDBFE; font-weight: 600; }
+    </style>
     <script src="../../Common/iframe_helper.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
@@ -31,7 +51,7 @@
         <div class="card-filter">
             <div class="filter-header" onclick="document.getElementById('filterBody').classList.toggle('collapsed')">
                 <div class="filter-header-title"><i class="fa-solid fa-filter"></i> Bộ lọc tìm kiếm</div>
-                <i class="fa-solid fa-chevron-down" style="color:#64748B"></i>
+                <span class="loc-btnn-toggle" role="button" title="Thu gọn/Mở rộng khối tìm kiếm"><i class="fa-solid fa-chevron-up"></i><span class="loc-btnn-toggle-chu"></span></span>
             </div>
             <div class="filter-body" id="filterBody">
                 <div class="grid-filter">
