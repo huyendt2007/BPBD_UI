@@ -5,7 +5,10 @@
  *     không trả lại, không trình ký ở bước này.
  *   - Phân công theo quyền «Phân công» và đơn vị công tác (không theo Nhóm lãnh đạo), 02 hình thức như Tiếp nhận hồ sơ: «Phân công» (giao đơn vị
  *     trực thuộc cấp dưới trực tiếp, chọn thêm Lãnh đạo nhận) và «Chuyển chuyên viên phụ trách trực tiếp» (cán bộ chủ trì, cán bộ phối hợp).
- *   - Báo cáo «Chờ phân công»: Lãnh đạo Bộ hoặc Lãnh đạo Cục (có quyền Phân công) đều phân công được. Phân công lại ở mọi trạng thái; không thu hồi.
+ *   - Báo cáo «Chờ phân công»: Lãnh đạo Bộ hoặc Lãnh đạo Cục (có quyền Phân công) đều phân công được.
+ *   - 08/12/2026: bỏ «Phân công lại», thay bằng «Thu hồi» như Tiếp nhận hồ sơ (SRS Tổng hợp quy tắc 12). Chỉ thu hồi lượt chuyển gần nhất, tại
+ *     tab con «Đã xử lý» hoặc trang chi tiết mở từ tab đó; lượt bị thu hồi bị xóa khỏi «Quá trình phân công», báo cáo về trạng thái trước lượt.
+ *     Lượt «Chuyển chuyên viên phụ trách trực tiếp» luôn thu hồi được. Mockup coi quyền «Thu hồi» gán cùng tài khoản có quyền «Phân công».
  *   - 07/12/2026 lần 2 (nhanhl2): chỉ còn 03 trạng thái «Chờ phân công», «Đang phân công», «Đã phân công» (đã có cán bộ chủ trì);
  *     việc đưa số liệu vào báo cáo tổng hợp không đổi trạng thái, chỉ ghi ở cột «Đưa vào tổng hợp» và dòng phụ.
  *   - Không gửi thông báo chuông (giống phân công tại Tiếp nhận hồ sơ); việc mới báo bằng Badge.
@@ -106,19 +109,23 @@
         const c = cuoi(r), ld = (c.ldNhan || []).filter(id => { const n = ng(id); return n && n.pc && n.dv === c.nhan; });
         return ld.length ? ld.indexOf(u.id) >= 0 : u.dv === c.nhan;
     }
-    // Người được phân công lại: người được giao ở bước Chờ phân công (Bộ, Cục) hoặc có quyền Phân công thuộc đơn vị nhận của một lượt Phân công
-    function duocLai(r, u) {
-        if (!u.pc || duocGiao(r, u)) return false;
-        const L = hieuLuc(r);
-        if (!L.length) return false;
-        return u.dv === 'BTP' || u.dv === 'CUC' || L.some(l => l.ht === 'pc' && l.nhan === u.dv);
+    // Người được thu hồi (quy tắc 12): có quyền Thu hồi (mockup: tài khoản có quyền Phân công), thuộc đơn vị đã thực hiện lượt chuyển gần nhất,
+    // hoặc là Lãnh đạo nhận của lượt Phân công liền trước. Chỉ thu hồi lượt chuyển gần nhất; lượt Chuyển chuyên viên luôn thu hồi được
+    function lyDoKhongThuHoi(r, u) {
+        const L = hieuLuc(r), c = L[L.length - 1], truoc = L[L.length - 2];
+        if (!c) return 'Báo cáo chưa được phân công';
+        if (!u.pc) return 'Bạn không có quyền thu hồi';
+        if (u.dv === c.tu || (truoc && truoc.ht === 'pc' && (truoc.ldNhan || []).indexOf(u.id) >= 0)) return '';
+        if (L.some(l => l.tu === u.dv)) return c.ht === 'pc' ? 'Đơn vị nhận đã phân công tiếp' : 'Đơn vị nhận đã chuyển chuyên viên phụ trách trực tiếp';
+        return 'Bạn không thực hiện lượt chuyển gần nhất';
     }
+    const duocThuHoi = (r, u) => !lyDoKhongThuHoi(r, u);
     // 07/12/2026 lần 3 (SRS quy tắc 11, nhanhl2 chốt): Chờ xử lý = báo cáo đang chờ chính người dùng phân công, và báo cáo `Đã phân công` mà người dùng là cán bộ chủ trì
     // 07/12/2026 lần 6 (nhanhl2 chốt): báo cáo `Đã phân công` luôn ở Chờ xử lý của chuyên viên được giao, gồm cán bộ chủ trì và cán bộ phối hợp
     const choToi = (r, u) => duocGiao(r, u) || (trangThai(r) === 'da' && (chuTri(r) === u.id || phoiHop(r).indexOf(u.id) >= 0));
-    // Đã xử lý = báo cáo người dùng đã Phân công hoặc Chuyển chuyên viên, báo cáo người dùng phối hợp, báo cáo người dùng từng được giao hoặc từng chủ trì nhưng đã bị phân công lại; người không có việc gì với báo cáo thì không thấy
-    const daXuLy = (r, u) => !choToi(r, u) && (hs(r).luot.some(l => l.nguoi === u.id)
-        || hs(r).luot.some(l => l.tt === 'thay' && (l.chuTri === u.id || (l.ldNhan || []).indexOf(u.id) >= 0)));
+    // Đã xử lý = báo cáo người dùng đã Phân công hoặc Chuyển chuyên viên và không còn chờ người dùng; lượt bị thu hồi đã bị xóa nên bên nhận cũ
+    // không còn thấy báo cáo (08/12/2026, bỏ Phân công lại); người không có việc gì với báo cáo thì không thấy
+    const daXuLy = (r, u) => !choToi(r, u) && hieuLuc(r).some(l => l.nguoi === u.id);
     // 07/12/2026 lần 2: bỏ BCTT_CHU_TRI_KY - mọi người có quyền Lập… cập nhật báo cáo tổng hợp của mọi kỳ, không cần là cán bộ chủ trì
 
     // ---------------- Nội dung lượt chuyển và lịch sử ----------------
@@ -132,7 +139,6 @@
         return s;
     }
     function tinhTrangLuot(r, l) {
-        if (l.tt === 'thay') return 'Đã thay bằng lượt phân công lại';
         const c = cuoi(r);
         if (c !== l) return 'Đã xử lý';
         if (l.ht === 'ccv') { const t = tongHop(r); if (t && !t.cu && tg(t.at) >= tg(l.at)) return 'Đã xử lý'; }
@@ -272,16 +278,21 @@
         st.luoi = UI.luoi({
             bang: '#pcBang', duLieu: dl, kichThuoc: 10, rong: 'Không có dữ liệu', cot: cot,
             thaoTac: r => {
-                const g = duocGiao(r, u), l = duocLai(r, u);
                 // Không có nút Xem chi tiết: quy ước chung của nhóm là Click dòng để xem chi tiết (admin-ui-standardizer.js tự bỏ nút này)
-                return UI.nutThaoTac('phan-cong', { title: l ? 'Phân công lại' : 'Phân công', tat: !g && !l, lyDo: 'Bạn không được phân công báo cáo này', data: { pc: g ? 'pc' : 'lai', id: r.id } });
+                // 08/12/2026: tab con Chờ xử lý có nút Phân công, tab con Đã xử lý có nút Thu hồi (SRS MH08)
+                if (st.con === 'da') { const ly = lyDoKhongThuHoi(r, u); return UI.nutThaoTac('thu-hoi', { title: 'Thu hồi', tat: !!ly, lyDo: ly, data: { th: 1, id: r.id } }); }
+                return UI.nutThaoTac('phan-cong', { title: 'Phân công', tat: !duocGiao(r, u), lyDo: 'Bạn không được phân công báo cáo này', data: { pc: 'pc', id: r.id } });
             },
             khiBamDong: r => moChiTiet(r.id),
             sauKhiVe: phan => {
                 document.querySelectorAll('#pcBang tbody tr.admin-row-clickable').forEach(tr => { tr.title = 'Bấm để xem chi tiết báo cáo'; });
                 document.querySelectorAll('#pcBang [data-pc]').forEach(b => b.addEventListener('click', e => {
                     e.stopPropagation(); if (b.disabled) return;
-                    moPopup([b.dataset.id], b.dataset.pc === 'lai');
+                    moPopup([b.dataset.id]);
+                }));
+                document.querySelectorAll('#pcBang [data-th]').forEach(b => b.addEventListener('click', e => {
+                    e.stopPropagation(); if (b.disabled) return;
+                    thuHoi(b.dataset.id);
                 }));
                 document.querySelectorAll('#pcBang .pc-chon').forEach(c => c.addEventListener('change', () => { if (c.checked) st.chon.add(c.dataset.id); else st.chon.delete(c.dataset.id); capNhatChon(); }));
                 const het = $('pcChonHet');
@@ -310,7 +321,7 @@
             st.loc = { nam: $('pcLocNam').value, ky: $('pcLocKy').value, dp: $('pcLocDp').dataset.id || '', tt: $('pcLocTt').value, tu: vTu, den: vDen }; st.chon.clear(); ve();
         };
         $('pcXoaLoc').onclick = () => { st.loc = locMacDinh(); st.chon.clear(); ve(); };
-        if ($('pcPcNhieu')) $('pcPcNhieu').onclick = () => moPopup([...st.chon], false);
+        if ($('pcPcNhieu')) $('pcPcNhieu').onclick = () => moPopup([...st.chon]);
         if (window.BCTT_BO && window.BCTT_BO.capNhatDem) window.BCTT_BO.capNhatDem();
     }
     function capNhatChon() {
@@ -334,19 +345,23 @@
         const thanh = $('pcBang') && $('pcBang').closest('.table-container').nextElementSibling;
         if (thanh) { const a = thanh.querySelector('.page-btn.active'), s = thanh.querySelector('.page-size-select'); st.trangXem = { trang: a ? +a.dataset.p : 1, kich: s ? +s.value : 10 }; }
         ghiXem(r);
+        const tuTab = st.con;
         $('boMainTabs').classList.add('hidden');
         ['xl', 'th'].forEach(k => $('boPanel_' + k).classList.add('hidden'));
         $('boPanel_tong').classList.remove('hidden');
         B.showDetail(id, () => { B.showList(); if (window.BCTT_BO) window.BCTT_BO.veTab('xl'); window.scrollTo(0, 0); }, {
             anLichSu: true, ghi: 'Số liệu mới nhất của đơn vị, tính tới ' + B.nowText() + ' (chỉ đọc).',
             them: khoiPhanCong,
-            nut: rr => { const u = toi(), g = duocGiao(rr, u), l = duocLai(rr, u); return g || l ? `<button class="btn btn-primary" id="pcNutCt" data-lai="${l ? 1 : ''}"><i class="fa-solid fa-diagram-project"></i> ${l ? 'Phân công lại' : 'Phân công'}</button>` : ''; },
-            sauVe: rr => { const b = $('pcNutCt'); if (b) b.onclick = () => moPopup([rr.id], !!b.dataset.lai, true); if (B.ganGapLichSu) B.ganGapLichSu($('bcttApp')); }
+            // 08/12/2026 (SRS MH08 chức năng 8): mở từ tab con Chờ xử lý thì có nút Phân công, mở từ tab con Đã xử lý thì có nút Thu hồi
+            nut: rr => { const u = toi();
+                if (tuTab === 'da') return duocThuHoi(rr, u) ? '<button class="btn btn-outline-primary" id="pcNutTh"><i class="fa-solid fa-rotate-left"></i> Thu hồi</button>' : '';
+                return duocGiao(rr, u) ? '<button class="btn btn-primary" id="pcNutCt"><i class="fa-solid fa-diagram-project"></i> Phân công</button>' : ''; },
+            sauVe: rr => { const b = $('pcNutCt'), t = $('pcNutTh'); if (b) b.onclick = () => moPopup([rr.id], true); if (t) t.onclick = () => thuHoi(rr.id, true); if (B.ganGapLichSu) B.ganGapLichSu($('bcttApp')); }
         });
         window.scrollTo(0, 0);
     }
     function khoiPhanCong(r) {
-        const L = hs(r).luot;
+        const L = hieuLuc(r);
         const qt = L.length ? L.map((l, i) => `<tr><td>${i + 1}</td><td class="text-left pc-nd">${esc(noiDung(l)).replace(/\n/g, '<br>')}</td><td class="nowrap">${esc(l.at)}</td><td class="text-left">${esc(tinhTrangLuot(r, l))}</td></tr>`).join('')
             : '<tr class="empty-row"><td colspan="4">Không có dữ liệu</td></tr>';
         const ls = lichSu(r).map(x => `<tr><td class="text-left">${esc(x.tt)}</td><td class="text-left">${esc(x.ai)}</td><td class="nowrap">${esc(x.at)}</td><td class="text-left pc-nd">${esc(x.nd).replace(/\n/g, '<br>')}</td></tr>`).join('');
@@ -356,11 +371,32 @@
             <div class="table-container"><table class="custom-table"><thead><tr><th>Thao tác</th><th>Người thực hiện</th><th>Thời điểm</th><th>Nội dung</th></tr></thead><tbody>${ls || '<tr class="empty-row"><td colspan="4">Không có dữ liệu</td></tr>'}</tbody></table></div></div>`;
     }
 
+    // ---------------- Thu hồi lượt chuyển gần nhất (quy tắc 12, như Tiếp nhận hồ sơ MH06) ----------------
+    const veLaiDs = tuChiTiet => { if (tuChiTiet) { B.showList(); if (window.BCTT_BO) window.BCTT_BO.veTab('xl'); window.scrollTo(0, 0); } else ve(); };
+    function thuHoi(id, tuChiTiet) {
+        const r = B.getR(id), u = toi();
+        const khongDuoc = () => { UI.toast('Không thể thu hồi: bên nhận đã xử lý báo cáo.', 'error'); veLaiDs(tuChiTiet); };   // [MSG-ERR-BTNN-LXL-004]
+        if (!r || !duocThuHoi(r, u)) return khongDuoc();
+        const c = cuoi(r), ten = 'báo cáo năm ' + r.year + ' - ' + diaPhuong(r);
+        // [MSG-CFM-BTNN-LXL-001]: thêm thời điểm bên nhận đã xem khi bên nhận đã mở báo cáo
+        UI.xacNhan({ tieuDe: 'Xác nhận', noiDung: 'Bạn có chắc chắn muốn thu hồi ' + ten + '?' + (c.xemAt ? ' Bên nhận đã xem lúc ' + c.xemAt + '.' : '') }).then(ok => {
+            if (!ok) return;
+            if (!duocThuHoi(r, u) || cuoi(r) !== c) return khongDuoc();
+            const h = hs(r);
+            h.luot.splice(h.luot.indexOf(c), 1);   // xóa lượt bị thu hồi; lượt liền trước trở lại «Chưa xử lý»
+            h.ls.push({ at: B.nowText(), ai: u.ten, tt: 'Thu hồi', nd: c.ht === 'pc' ? 'Thu hồi báo cáo đã phân công ' + DV[c.nhan].ten + '.' : 'Thu hồi báo cáo đã chuyển chuyên viên ' + ((ng(c.chuTri) || {}).ten || c.chuTri) + '.' });
+            B.save();
+            UI.toast('Đã thu hồi ' + ten + '. Trạng thái: ' + TEN_TT[trangThai(r)] + '.', 'success');   // [MSG-SUC-BTNN-LXL-002]
+            st.chon.clear();
+            veLaiDs(tuChiTiet);
+        });
+    }
+
     // ---------------- MH09 - Popup Phân công xử lý báo cáo ----------------
-    function moPopup(ids, lai, tuChiTiet) {
+    function moPopup(ids, tuChiTiet) {
         const u = toi();
         let rs = ids.map(id => B.getR(id)).filter(Boolean);
-        const hopLe = r => lai ? duocLai(r, u) : duocGiao(r, u);
+        const hopLe = r => duocGiao(r, u);
         // Chức năng 1 TH1: mọi báo cáo không còn hợp lệ thì không mở popup
         if (!rs.some(hopLe)) { UI.toast('Hồ sơ đã được xử lý bởi người khác. Danh sách đã được tải lại.', 'error'); st.chon.clear(); ve(); return; }
         rs.forEach(ghiXem);
@@ -372,7 +408,7 @@
         const canBo = NG.filter(n => n.sua && !n.ld && conCua(n.dv, u.dv));
         const coPc = donViNhan.length > 0;
         const lyDoTat = !dsNhan.length ? 'Đơn vị không có đơn vị trực thuộc' : 'Đơn vị trực thuộc chưa có người được phân quyền phân công';
-        const tieu = (lai ? 'Phân công lại' : 'Phân công') + (rs.length === 1 ? ' xử lý báo cáo năm ' + rs[0].year + ' - ' + diaPhuong(rs[0]) : ' xử lý ' + rs.length + ' báo cáo');
+        const tieu = 'Phân công' + (rs.length === 1 ? ' xử lý báo cáo năm ' + rs[0].year + ' - ' + diaPhuong(rs[0]) : ' xử lý ' + rs.length + ' báo cáo');
         const o = document.createElement('div');
         o.className = 'modal-overlay'; o.id = 'pcPopup';
         o.innerHTML = `<div class="modal-content pc-popup" role="dialog" aria-modal="true" aria-labelledby="pcPopTieu">
@@ -444,11 +480,10 @@
             const at = B.nowText(), yk = $('pcYk').value.trim();
             con.forEach(r => {
                 const h = hs(r);
-                if (lai) h.luot.forEach(l => { if (l.tt !== 'thay' && DV[l.tu].cap >= DV[u.dv].cap) l.tt = 'thay'; });
                 const l = ht === 'pc' ? { ht: 'pc', tu: u.dv, nguoi: u.id, nhan: chon.dv, ldNhan: chon.ld.slice(), yk: yk, at: at, tt: '' }
                     : { ht: 'ccv', tu: u.dv, nguoi: u.id, chuTri: chon.ct, phoiHop: chon.ph.slice(), yk: yk, at: at, tt: '' };
                 h.luot.push(l);
-                h.ls.push({ at: at, ai: u.ten, tt: lai ? 'Phân công lại' : (ht === 'pc' ? 'Phân công' : 'Chuyển chuyên viên phụ trách trực tiếp'), nd: noiDung(l) });
+                h.ls.push({ at: at, ai: u.ten, tt: ht === 'pc' ? 'Phân công' : 'Chuyển chuyên viên phụ trách trực tiếp', nd: noiDung(l) });
             });
             B.save(); dong();
             const r0 = con[0];
@@ -456,7 +491,7 @@
             if (boQua) tb += ' ' + boQua + ' báo cáo đã được người khác xử lý nên không được phân công.';
             UI.toast(tb, 'success');
             st.chon.clear();
-            if (tuChiTiet) { B.showList(); if (window.BCTT_BO) window.BCTT_BO.veTab('xl'); window.scrollTo(0, 0); } else ve();
+            veLaiDs(tuChiTiet);
         };
     }
 

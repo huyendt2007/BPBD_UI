@@ -242,7 +242,7 @@
     function maTepId(u) { var m = /^STP-(\d+)$/.exec(String(u)); return m ? 'UBND-' + maTinhGia(+m[1]) : String(u).replace(/^STP-/, 'UBND-'); }
     // 19/11/2026 (BA lead, QDDA_034): Đơn vị báo cáo là cơ quan của Lãnh đạo cấp cuối (Sở Tư pháp hoặc Ủy ban nhân dân tỉnh), ghi khi Cán bộ bấm «Trình Lãnh đạo».
     // Báo cáo chưa trình thì chưa có đơn vị báo cáo (hiện «-», ô Cơ quan báo cáo để trống, biểu mẫu in dòng chấm). r.unitName giữ làm khóa tỉnh nội bộ, không hiển thị.
-    function dvBc(r) { return !r ? '' : isBtpReport(r) ? r.unitName : (r.dvBc || ''); }
+    function dvBc(r) { return !r ? '' : isBtpReport(r) ? r.unitName : (r.dvBc || (r.taoThay ? (laTw(r) ? r.unitName : dvName(r.province)) : '')); }   // 09/12/2026 (nhanhl2): báo cáo tạo thay có đơn vị báo cáo ngay khi tạo
     function dvBcHt(r) { return dvBc(r) || '-'; }
     function tdNam(r) { return dvBc(r) ? dvBc(r) + ' - năm ' + r.year : 'Năm ' + r.year; }
     function ghiDvBc(r) {
@@ -1329,7 +1329,7 @@
             '.bctt-tabs{display:flex;gap:4px;border-bottom:2px solid #e2e8f0;margin-bottom:14px;flex-wrap:wrap;}',
             '.bctt-tab{background:transparent;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;color:#64748b;cursor:pointer;font-size:13.5px;font-weight:600;padding:10px 16px;font-family:inherit;}',
             '.bctt-tab.active{color:#1e3a8a;border-bottom-color:#1e3a8a;}',
-            '.bctt-tabs-nut{margin-left:auto;display:flex;align-items:center;padding:0 0 4px;}.bctt-tabs-nut .btn{white-space:nowrap;padding:5px 10px;font-size:13px;line-height:1.4;}.bctt-tabs:has(.bctt-tabs-nut) .bctt-tab{padding:10px 11px;}',
+            '.bctt-tabs-nut{margin-left:auto;display:flex;align-items:center;gap:8px;padding:0 0 4px;}.bctt-tabs-nut .btn-outline-success{background:transparent;color:#10b981;border:1px solid #10b981;}.bctt-tabs-nut .btn-outline-success:hover{background:#10b981;color:#fff;}.bctt-tabs-nut .btn-outline-primary{background:transparent;color:var(--primary-color,#1e3a8a);border:1px solid var(--primary-color,#1e3a8a);}.bctt-tabs-nut .btn-outline-primary:hover{background:var(--primary-color,#1e3a8a);color:#fff;}.bctt-tabs-nut .btn{white-space:nowrap;padding:5px 10px;font-size:13px;line-height:1.4;}.bctt-tabs:has(.bctt-tabs-nut) .bctt-tab{padding:10px 11px;}',
             '.bctt-panel{display:none;}.bctt-panel.active{display:block;}',
             '.bctt-ta{width:100%;min-height:62px;padding:7px 9px;border:1px solid #e2e8f0;border-radius:4px;font:inherit;font-size:13px;resize:vertical;}',
             '.bctt-ta:disabled,.bctt-in:disabled{background:#f8fafc;color:#334155;}',
@@ -1563,6 +1563,14 @@
             '.bctt-chip{display:inline-flex;align-items:center;gap:2px;border:1px solid #e2e8f0;border-radius:6px;padding:2px 6px;margin:2px 4px 2px 0;font-size:12px;background:#f8fafc;}',
             '.bctt-err{display:none;color:#dc2626;font-size:12px;margin-top:4px;}.bctt-err.on{display:block;}',
             '.bctt-invalid{border-color:#dc2626 !important;box-shadow:0 0 0 2px rgba(220,38,38,.12) !important;}',
+            // 09/12/2026 (nhanhl2): popup Nhận Excel đồng bộ giao diện với popup Nhận Excel của Câu hỏi và trả lời thường gặp
+            '.bctt-nx-hd2{display:flex;gap:12px;align-items:flex-start;background:#F0F9FF;border:1px solid #BAE6FD;border-radius:8px;padding:12px 16px;margin-bottom:16px;font-size:13px;color:#0C4A6E;line-height:1.5;}.bctt-nx-hd2>i{color:#0284c7;font-size:18px;margin-top:2px;}',
+            '.bctt-nx-mau2{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;background:#F8FAFC;border:1px solid var(--border-color,#e5e7eb);border-radius:8px;margin-bottom:16px;}.bctt-nx-mau2 .t{font-weight:600;font-size:13px;color:var(--text-main,#0f172a);}.bctt-nx-mau2 .s{font-size:12px;color:var(--text-muted,#64748b);margin-top:2px;}.bctt-nx-mau2 .btn{white-space:nowrap;font-size:12.5px;padding:6px 14px;background:#fff;color:var(--primary-color,#1e3a8a);border:1px solid var(--primary-color,#1e3a8a);}.bctt-nx-mau2 .btn:hover{background:var(--primary-color,#1e3a8a);color:#fff;}',
+            '.bctt-drop2{border:2px dashed #CBD5E1;border-radius:10px;padding:28px 20px;text-align:center;background:#FAFBFD;cursor:pointer;transition:all .2s;margin-bottom:12px;}.bctt-drop2>i{font-size:36px;color:var(--primary-color,#1e3a8a);display:block;margin-bottom:8px;}.bctt-drop2 .m{font-size:13.5px;font-weight:600;color:var(--text-main,#0f172a);}.bctt-drop2 .m span{color:var(--primary-color,#1e3a8a);text-decoration:underline;}.bctt-drop2 .s{font-size:12px;color:var(--text-muted,#64748b);margin-top:4px;}.bctt-drop2.over,.bctt-drop2:hover{border-color:var(--primary-color,#1e3a8a);background:#EFF6FF;}.bctt-drop2.loi{border-color:#dc2626;}',
+            '.bctt-nx-tep2{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;background:#ECFDF5;border:1px solid #A7F3D0;border-radius:8px;margin-bottom:16px;}.bctt-nx-tep2 .l{display:flex;align-items:center;gap:10px;min-width:0;}.bctt-nx-tep2 .l>i{font-size:26px;color:#10B981;}.bctt-nx-tep2 .n{font-weight:600;font-size:13px;color:#065F46;word-break:break-all;}.bctt-nx-tep2 .z{font-size:11.5px;color:#047857;}.bctt-nx-tep2 .xoa{padding:4px 10px;font-size:12px;color:#EF4444;border:1px solid #FECACA;background:#fff;border-radius:4px;cursor:pointer;white-space:nowrap;}',
+            '#bcttNxOk[disabled]{opacity:.5;cursor:not-allowed;}',
+            // btnn_uxu_dong_bo.js tô mọi nút Excel màu xám (lớp uxu-btn-excel); nút Kết xuất Excel ở hàng tab giữ màu xanh lá như trang Câu hỏi và trả lời thường gặp
+            'body .bctt-tabs-nut .btn-outline-success.uxu-btn-excel{background:transparent !important;color:#10b981 !important;border:1px solid #10b981 !important;}body .bctt-tabs-nut .btn-outline-success.uxu-btn-excel>i{color:#10b981 !important;font-size:inherit !important;}body .bctt-tabs-nut .btn-outline-success.uxu-btn-excel:hover{background:#10b981 !important;color:#fff !important;}body .bctt-tabs-nut .btn-outline-success.uxu-btn-excel:hover>i{color:#fff !important;}',
             // 07/12/2026 lần 13 (SRS Báo cáo MH07): Popup Nhập số liệu từ tệp Excel
             '.bctt-nx-hd{display:flex;gap:10px;padding:12px 14px;border:1px solid #bfdbfe;border-left:4px solid #2563eb;border-radius:8px;background:#eff6ff;color:#1e3a8a;font-size:13px;line-height:1.6;margin-bottom:14px;}.bctt-nx-hd>i{margin-top:3px;}',
             '.bctt-nx-hd ul{margin:0;padding-left:18px;}.bctt-nx-mau{display:inline-flex;align-items:center;gap:6px;margin-top:6px;font-weight:600;color:#1d4ed8;text-decoration:underline;cursor:pointer;}',
@@ -1950,7 +1958,9 @@
             r.id = 'BC-' + y + '-' + (tt ? r.unitId : '01') + (p === 'chinh_thuc' ? 'C' : '') + '-' + Date.now().toString(36).slice(-3);
             r.m41 = emptyM41(); r.m42 = emptyM42(y); r.m43 = emptyM43(); r.m04 = emptyM04();
             var tenDv = tt ? (nutId(nut) || {}).name || tenGui(khoaDv(r)) : '';
-            if (tt) { r.preparer = { userId: me().userId, name: me().name, title: me().title }; r.taoThay = { userId: me().userId, name: me().name, nut: nut, ten: tenDv, at: nowText() }; }
+            if (tt) { r.preparer = { userId: me().userId, name: me().name, title: me().title }; r.taoThay = { userId: me().userId, name: me().name, nut: nut, ten: tenDv, at: nowText() };
+                // 09/12/2026 (nhanhl2; SRS Báo cáo quy tắc 4, 18): đơn vị được chọn là đơn vị báo cáo ngay khi tạo; chỉ đổi khi trình theo luồng Ký số
+                r.dvBcLoai = laTw(r) ? 'tw' : 'ubnd'; r.dvBc = laTw(r) ? r.unitName : dvName(r.province); }
             r.history = [{ at: nowText(), actor: me().name, action: 'Tạo báo cáo', note: tt ? 'Tạo thay ' + tenDv + '.' : '' }];
             DB.reports.push(r); save(); closeOv('bcttOv1'); toast('Đã tạo báo cáo công tác BTNN năm ' + y + '.'); showDetail(r.id);
         };
@@ -2158,8 +2168,9 @@
             + (isBtpReport(r) ? tinhHinhBtpHtml(r) : '')
             + '</div></div></div>';
         html += '<div class="card-section"><div class="bctt-tabs" id="bcttTabs">' + FORMS.map(function (f) { return '<button class="bctt-tab" data-tab="' + f.id + '">' + f.code + ' - ' + (f.id === 'm43' ? 'Tổng hợp tình hình' : (f.id === 'm04' ? 'Tình hình hoàn trả' : f.title)) + '</button>'; }).join('')
+            // 09/12/2026 (nhanhl2): đổi tên thành «Nhận Excel», thêm «Kết xuất Excel» ở mọi chế độ, màu và icon như trang Câu hỏi và trả lời thường gặp.
             // 08/12/2026 (nhanhl2): nút Nhập từ Excel chuyển từ thanh thao tác lên góc phải hàng tab biểu mẫu, chỉ ở chế độ nhập liệu
-            + (ed ? '<div class="bctt-tabs-nut"><button type="button" class="btn btn-secondary" id="bcttNhapExcel" title="Nhập số liệu 04 biểu mẫu từ tệp Excel theo tệp mẫu"><i class="fa-solid fa-file-excel" style="color:#16a34a;"></i> Nhập từ Excel</button></div>' : '')
+            + '<div class="bctt-tabs-nut">' + (ed ? '<button type="button" class="btn btn-outline-primary" id="bcttNhapExcel" title="Nhận số liệu 04 biểu mẫu từ tệp Excel theo tệp mẫu"><i class="fa-solid fa-file-import"></i> Nhận Excel</button>' : '') + '<button type="button" class="btn btn-outline-success" id="bcttXuatExcel" title="Kết xuất số liệu đang hiển thị của 04 biểu mẫu ra tệp Excel theo tệp mẫu, nhận lại được bằng Nhận Excel"><i class="fa-solid fa-file-excel"></i> Kết xuất Excel</button></div>'
             + '</div>'
             + '<div class="bctt-panel" id="bcttP_m41"></div><div class="bctt-panel" id="bcttP_m42"></div><div class="bctt-panel" id="bcttP_m43"></div><div class="bctt-panel" id="bcttP_m04"></div></div>';
         // 04/11/2026 (nhanhl2): Lịch sử xử lý là khối riêng cuối trang chi tiết (báo cáo của Sở và báo cáo tổng hợp của Bộ), như màn rà soát của tab Xử lý báo cáo;
@@ -2212,6 +2223,7 @@
         if ($('bcttSrcSync')) $('bcttSrcSync').onclick = function () { confirmSync(r); };
         if ($('bcttDataSync')) $('bcttDataSync').onclick = function () { xacNhanCapNhatDuLieu(r); };
         if ($('bcttNhapExcel')) $('bcttNhapExcel').onclick = function () { moNhapExcel(r); };
+        if ($('bcttXuatExcel')) $('bcttXuatExcel').onclick = function () { if (ed) collect(r); xuatExcel(r); };
         if ($('bcttReturn')) $('bcttReturn').onclick = function () { openReturn(r); };
         $('bcttPreview').onclick = function () {
             if (ed) collect(r);
@@ -3068,6 +3080,72 @@
         if (loi.length) return { loi: loi };
         return { du: du };
     }
+    // 09/12/2026 (nhanhl2; SRS Báo cáo quy tắc 19, SRS Tổng hợp quy tắc 14): Kết xuất Excel số liệu đang hiển thị của 04 biểu mẫu theo đúng tệp mẫu,
+    // để nhận lại được bằng nút Nhận Excel. Ô tự tính và dòng TỔNG CỘNG giữ công thức của tệp mẫu.
+    function xeTen(r) {
+        var ky = r.period === 'chinh_thuc' ? 'Chinh_thuc' : 'Thuc_te', d = new Date();
+        return (isBtpReport(r) ? 'Bao_cao_tong_hop_cong_tac_BTNN_' : 'Bao_cao_cong_tac_BTNN_') + r.year + '_' + ky + '_' + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + '.xlsx';
+    }
+    function xeDong41(r) {
+        var ds = [];
+        GROUPS.forEach(function (g) { ((r.m41 || {})[g.k] || []).forEach(function (row) { ds.push({ g: g.k, row: row }); }); });
+        return ds;
+    }
+    function xeGhi(r, ten, buf) {
+        var wb = new ExcelJS.Workbook(), btp = isBtpReport(r);
+        return wb.xlsx.load(buf).then(function () {
+            wb.worksheets.forEach(function (w) { if (w.properties) delete w.properties.outlineProperties; });
+            var tt = wb.getWorksheet('Thong_tin_chung');
+            tt.getCell('C5').value = r.year; tt.getCell('C6').value = PERIODS[r.period].label;
+            var w42 = wb.getWorksheet('Mau_42');
+            w42.getCell('C4').value = (r.m42 && r.m42.ngay) || null;
+            for (var i = 7; i <= w42.rowCount; i++) { var ma = String(w42.getCell('B' + i).value || '').trim(); if (ma && r.m42 && Object.prototype.hasOwnProperty.call(r.m42.items, ma)) w42.getCell('D' + i).value = r.m42.items[ma] || null; }
+            var w41 = wb.getWorksheet('Mau_41'), mau = w41.getRow(5);
+            xeDong41(r).forEach(function (x, n) {
+                var R = 5 + n, row = w41.getRow(R);
+                if (R > 5) for (var c = 1; c <= 9; c++) { var g0 = mau.getCell(c); row.getCell(c).style = JSON.parse(JSON.stringify(g0.style || {})); if (g0.dataValidation) row.getCell(c).dataValidation = g0.dataValidation; }
+                row.getCell(1).value = n + 1; row.getCell(2).value = x.g;
+                M41_COLS.forEach(function (c, k) { row.getCell(3 + k).value = x.row[c.k] || null; });
+                row.getCell(9).value = btp ? (x.row._unit || null) : null;
+                row.commit();
+            });
+            [['Mau_43', r.m43, 27, M43_FORMULA], ['Mau_04', r.m04, 15, M04_FORMULA]].forEach(function (b) {
+                var ws = wb.getWorksheet(b[0]); if (!b[1]) return;
+                GROUPS.forEach(function (g, n) { var o = b[1][g.k] || {}; for (var c = 2; c <= b[2]; c++) { if (b[3][c]) continue; ws.getCell(7 + n, c).value = Number(o[c]) || 0; } });
+            });
+            return wb.xlsx.writeBuffer();
+        }).then(function (out) { nxTaiBlob(new Uint8Array(out), ten); });
+    }
+    // Dự phòng khi không đọc được tệp mẫu (mở trang bằng file://): dựng tệp cùng tên sheet, cùng vị trí tiêu đề cột và ô như tệp mẫu, không có màu nền
+    function xeDuPhong(r, ten) {
+        var U = XLSX.utils, wb = U.book_new(), btp = isBtpReport(r), mang = function (n) { var a = []; for (var i = 0; i < n; i++) a.push([]); return a; };
+        var tt = mang(6); tt[0][0] = 'THÔNG TIN CHUNG'; tt[4][1] = 'Năm báo cáo'; tt[4][2] = r.year; tt[5][1] = 'Loại kỳ báo cáo'; tt[5][2] = PERIODS[r.period].label;
+        U.book_append_sheet(wb, U.aoa_to_sheet(tt), 'Thong_tin_chung');
+        var a42 = mang(6); a42[0][0] = 'MẪU 42/BTNN'; a42[3][1] = 'Ngày báo cáo'; a42[3][2] = (r.m42 && r.m42.ngay) || ''; a42[5] = NX_TD.Mau_42.cot.slice();
+        M42_ITEMS.forEach(function (x, n) { a42.push([n + 1, x.k, x.label || '', (r.m42 && r.m42.items[x.k]) || '']); });
+        U.book_append_sheet(wb, U.aoa_to_sheet(a42), 'Mau_42');
+        var a41 = mang(4); a41[0][0] = 'MẪU 41/BTNN'; a41[3] = NX_TD.Mau_41.cot.slice();
+        xeDong41(r).forEach(function (x, n) { a41.push([n + 1, x.g].concat(M41_COLS.map(function (c) { return x.row[c.k] || ''; })).concat([btp ? (x.row._unit || '') : ''])); });
+        U.book_append_sheet(wb, U.aoa_to_sheet(a41), 'Mau_41');
+        [['Mau_43', r.m43, 27, M43_FORMULA], ['Mau_04', r.m04, 15, M04_FORMULA]].forEach(function (b) {
+            var a = mang(6); a[0][0] = b[0] === 'Mau_43' ? 'MẪU 43/BTNN' : 'MẪU SỐ 04 (TT 08/2019)'; a[3] = NX_TD[b[0]].cot.slice();
+            GROUPS.forEach(function (g) { var o = (b[1] || {})[g.k] || {}, d = [g.k]; for (var c = 2; c <= b[2]; c++) d.push(b[3][c] ? '' : (Number(o[c]) || 0)); a.push(d); });
+            U.book_append_sheet(wb, U.aoa_to_sheet(a), b[0]);
+        });
+        U.book_append_sheet(wb, U.aoa_to_sheet([['Mã phiên bản', NX_PB]]), '_cau_hinh');
+        wb.Workbook = { Sheets: wb.SheetNames.map(function (n) { return { name: n, Hidden: n === '_cau_hinh' ? 1 : 0 }; }) };
+        XLSX.writeFile(wb, ten);
+    }
+    function xuatExcel(r) {
+        var ten = xeTen(r), xong = function () { toast('Đã kết xuất số liệu báo cáo ra tệp Excel.'); };
+        var duPhong = function () { nxNap(function (loi) { if (loi) { toast('Không tải được thư viện Excel. Vui lòng kiểm tra kết nối mạng và thử lại.', 'error'); return; } xeDuPhong(r, ten); xong(); }); };
+        if (!window.fetch || location.protocol === 'file:') { duPhong(); return; }
+        nxNapExcelJS(function (loiNap) {
+            if (loiNap) { duPhong(); return; }
+            fetch(NX_MAU).then(function (x) { if (!x.ok) throw new Error('mau'); return x.arrayBuffer(); })
+                .then(function (b) { return xeGhi(r, ten, b); }).then(xong).catch(duPhong);
+        });
+    }
     function nxXep(loi) {
         var thu = function (sh) { return sh ? NX_SHEET.indexOf(sh) : -1; };
         return loi.sort(function (a, b) { return thu(a.sh) - thu(b.sh) || (a.dong || 0) - (b.dong || 0) || a.ci - b.ci; });
@@ -3186,25 +3264,26 @@
     }
     function moNhapExcel(r) {
         var st = { tep: null, loi: null, wb: null, pg: { page: 1, size: 10 } };
-        var html = '<div class="bctt-modal" style="width:1040px;"><div class="bctt-mh"><div><div class="tt">Nhập số liệu từ tệp Excel</div><div class="st">Kỳ báo cáo: năm ' + r.year + ' - ' + esc(PERIODS[r.period].label) + '</div></div><button class="bctt-x" data-close>&times;</button></div>'
-            + '<div class="bctt-mb"><div class="bctt-nx-hd" role="note"><i class="fa-solid fa-circle-info"></i><div><ul>'
-            + '<li>Tải tệp mẫu, nhập số liệu vào các ô nền vàng, không đổi tên sheet và tiêu đề cột.</li>'
-            + '<li>Năm báo cáo và Loại kỳ báo cáo trong tệp phải trùng với báo cáo đang mở.</li>'
-            + '<li>Mỗi biểu mẫu có số liệu trong tệp sẽ thay toàn bộ số liệu đang có của biểu mẫu đó. Biểu mẫu để trống trong tệp được giữ nguyên.</li></ul>'
-            + '<a class="bctt-nx-mau" id="bcttNxMau" href="' + NX_MAU + '" download="' + NX_TEN_MAU + '"><i class="fa-solid fa-download"></i> Tải tệp mẫu</a></div></div>'
-            + '<div class="form-group" style="margin:0;"><span class="form-label">Tệp Excel<span style="color:red;">*</span></span><input type="file" id="bcttNxInput" accept=".xlsx" style="display:none;">'
-            + '<div class="bctt-drop" id="bcttNxDrop" role="button" tabindex="0" aria-label="Chọn tệp Excel"></div><div class="bctt-err" id="bcttNxErr"></div></div>'
+        // 09/12/2026 (nhanhl2; SRS Báo cáo MH07): giao diện như popup Nhận Excel của Câu hỏi và trả lời thường gặp; giữ dòng kỳ báo cáo, .xlsx tối đa 10MB và khối Kết quả kiểm tra
+        var html = '<div class="bctt-modal" id="bcttNxModal" style="width:680px;"><div class="bctt-mh"><div><div class="tt"><i class="fa-solid fa-file-import" style="color:var(--primary-color,#1e3a8a);margin-right:8px;"></i>Nhận số liệu báo cáo từ Excel</div><div class="st">Kỳ báo cáo: năm ' + r.year + ' - ' + esc(PERIODS[r.period].label) + '</div></div><button class="bctt-x" data-close>&times;</button></div>'
+            + '<div class="bctt-mb"><div class="bctt-nx-hd2" role="note"><i class="fa-solid fa-circle-info"></i><div><strong>Hướng dẫn nạp dữ liệu:</strong> Vui lòng tải file mẫu, nhập số liệu vào các ô nền vàng, không đổi tên sheet và tiêu đề cột. Năm báo cáo và Loại kỳ báo cáo trong tệp phải trùng với báo cáo đang mở. Mỗi biểu mẫu có số liệu trong tệp sẽ thay toàn bộ số liệu đang có của biểu mẫu đó, biểu mẫu để trống trong tệp được giữ nguyên.</div></div>'
+            + '<div class="bctt-nx-mau2"><div><div class="t">File biểu mẫu nhập liệu chuẩn</div><div class="s">Định dạng .xlsx gồm 05 sheet: Thông tin chung, Mẫu 42/BTNN, Mẫu 41/BTNN, Mẫu 43/BTNN, Mẫu số 04 (TT 08/2019).</div></div><button type="button" class="btn" id="bcttNxMau"><i class="fa-solid fa-file-arrow-down"></i> Tải file mẫu</button></div>'
+            + '<input type="file" id="bcttNxInput" accept=".xlsx" style="display:none;">'
+            + '<div class="bctt-drop2" id="bcttNxDrop" role="button" tabindex="0" aria-label="Chọn tệp Excel"><i class="fa-solid fa-cloud-arrow-up"></i><div class="m">Kéo thả tệp tin vào đây hoặc <span>chọn tệp từ máy tính</span></div><div class="s">Chỉ chấp nhận tệp định dạng .xlsx (Dung lượng tối đa 10MB)</div></div>'
+            + '<div class="bctt-err" id="bcttNxErr" style="margin:-6px 0 10px;"></div><div class="bctt-nx-tep2" id="bcttNxTep" style="display:none;"></div>'
             + '<div id="bcttNxKq" style="display:none;"></div></div>'
-            + '<div class="bctt-mf"><button class="btn btn-secondary" data-close>Hủy bỏ</button><button class="btn btn-secondary" id="bcttNxTaiKq" style="display:none;"><i class="fa-solid fa-file-arrow-down"></i> Tải tệp kết quả kiểm tra</button><button class="btn btn-primary" id="bcttNxOk"><i class="fa-solid fa-file-import"></i> Kiểm tra và nhập</button></div></div>';
+            + '<div class="bctt-mf"><button class="btn btn-secondary" data-close>Hủy</button><button class="btn btn-secondary" id="bcttNxTaiKq" style="display:none;"><i class="fa-solid fa-file-arrow-down"></i> Tải tệp kết quả kiểm tra</button><button class="btn btn-primary" id="bcttNxOk" disabled><i class="fa-solid fa-cloud-arrow-up"></i> Thực hiện nhận dữ liệu</button></div></div>';
         openOv('bcttOv1', html); bindClose('bcttOv1');
         nxNap(function () { /* nạp sẵn thư viện đọc tệp */ });
         var drop = $('bcttNxDrop'), inp = $('bcttNxInput'), err = $('bcttNxErr');
         function baoLoi(msg) { err.textContent = msg || ''; err.classList.toggle('on', !!msg); drop.classList.toggle('loi', !!msg); }
-        function anKq() { st.loi = null; st.wb = null; $('bcttNxKq').style.display = 'none'; $('bcttNxKq').innerHTML = ''; $('bcttNxTaiKq').style.display = 'none'; }
+        function anKq() { st.loi = null; st.wb = null; $('bcttNxKq').style.display = 'none'; $('bcttNxKq').innerHTML = ''; $('bcttNxTaiKq').style.display = 'none'; $('bcttNxModal').style.width = '680px'; }
+        // Khối thông tin tệp đã chọn (nền xanh lá) dưới vùng tải tệp; nút Thực hiện nhận dữ liệu chỉ mở khi đã chọn tệp
         function veDrop() {
-            drop.innerHTML = st.tep
-                ? '<div class="bctt-nx-tep"><i class="fa-solid fa-file-excel"></i><div class="t">' + esc(st.tep.name) + '<small>' + nxCo(st.tep.size) + '</small></div><button type="button" class="icon-btn danger" data-nx-xoa title="Xóa" aria-label="Xóa tệp"><i class="fa-solid fa-trash"></i></button></div>'
-                : '<i class="fa-solid fa-cloud-arrow-up"></i><div class="m">Kéo thả tệp vào đây hoặc <a>Click để chọn tệp</a></div><div class="s">(.xlsx, tối đa 10MB)</div>';
+            var k = $('bcttNxTep');
+            k.innerHTML = st.tep ? '<div class="l"><i class="fa-solid fa-file-excel"></i><div><div class="n">' + esc(st.tep.name) + '</div><div class="z">' + nxCo(st.tep.size) + ' • Đã sẵn sàng nhận dữ liệu</div></div></div><button type="button" class="xoa" data-nx-xoa><i class="fa-regular fa-trash-can"></i> Xóa tệp</button>' : '';
+            k.style.display = st.tep ? 'flex' : 'none';
+            $('bcttNxOk').disabled = !st.tep;
         }
         function nhan(f) {
             if (!f) return;
@@ -3213,7 +3292,8 @@
             st.tep = f; baoLoi(''); anKq(); veDrop();
         }
         veDrop();
-        drop.onclick = function (e) { if (e.target.closest('[data-nx-xoa]')) { st.tep = null; anKq(); baoLoi(''); veDrop(); return; } inp.click(); };
+        drop.onclick = function () { inp.click(); };
+        $('bcttNxTep').onclick = function (e) { if (e.target.closest('[data-nx-xoa]')) { st.tep = null; anKq(); baoLoi(''); veDrop(); } };
         drop.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); inp.click(); } };
         drop.ondragover = function (e) { e.preventDefault(); drop.classList.add('over'); };
         drop.ondragleave = function () { drop.classList.remove('over'); };
@@ -3235,7 +3315,7 @@
                 + '<div class="table-container"><table class="custom-table bctt-nx-bang" id="bcttNxBang"><thead><tr><th style="width:56px;">STT</th><th style="width:170px;">Sheet</th><th style="width:70px;">Dòng</th><th style="width:230px;">Cột</th><th style="width:200px;">Giá trị trong tệp</th><th>Mô tả lỗi</th></tr></thead><tbody>'
                 + loi.slice(tu, tu + ps.size).map(function (x, i) { return '<tr><td>' + (tu + i + 1) + '</td><td class="l">' + esc(NX_TEN[x.sh]) + '</td><td>' + (x.dong || '-') + '</td><td class="l">' + esc(x.cot || '-') + '</td><td class="l gt">' + esc(x.gt) + '</td><td class="l">' + esc(x.mt) + '</td></tr>'; }).join('')
                 + '</tbody></table></div>' + pagerHtml(n, ps, 'bcttNxPg');
-            $('bcttNxKq').style.display = ''; $('bcttNxTaiKq').style.display = '';
+            $('bcttNxKq').style.display = ''; $('bcttNxTaiKq').style.display = ''; $('bcttNxModal').style.width = '1040px';   // bảng lỗi cần rộng hơn
             if ($('bcttNxPg')) {
                 $('bcttNxPgSize').onchange = function () { ps.size = +this.value || 10; ps.page = 1; veKq(); };
                 $('bcttNxPg').querySelector('.pagination-pages').onclick = function (e) { var t = e.target.closest('[data-pg]'); if (!t || t.classList.contains('disabled') || t.classList.contains('active')) return; ps.page = +t.getAttribute('data-pg'); veKq(); };
@@ -3243,7 +3323,7 @@
         }
         $('bcttNxTaiKq').onclick = function () { if (st.loi && st.wb) nxKetQua(st.wb, st.loi, st.tep ? st.tep.name : 'tep.xlsx', st.buf); };
         $('bcttNxOk').onclick = function () {
-            if (!st.tep) { baoLoi('Đây là trường bắt buộc'); drop.focus(); return; }
+            if (!st.tep) return;   // nút bị khóa khi chưa chọn tệp
             var f = st.tep;
             nxNap(function (loiNap) {
                 if (loiNap) { toast('Không tải được thư viện đọc tệp Excel. Vui lòng kiểm tra kết nối mạng và thử lại.', 'error'); return; }
@@ -3269,7 +3349,7 @@
         if (du.m41) dong.push('Mẫu 41/BTNN: thay toàn bộ danh mục bằng ' + du.m41.length + ' vụ việc trong tệp.');
         if (du.m43) dong.push('Mẫu 43/BTNN: ' + GROUPS.length + ' nhóm số liệu.');
         if (du.m04) dong.push('Mẫu số 04 (TT 08/2019): ' + GROUPS.length + ' nhóm số liệu.');
-        openOv('bcttOv2', '<div class="bctt-modal" style="width:620px;"><div class="bctt-mh"><div><div class="tt">Nhập số liệu từ tệp Excel</div></div><button class="bctt-x" data-close>&times;</button></div>'
+        openOv('bcttOv2', '<div class="bctt-modal" style="width:620px;"><div class="bctt-mh"><div><div class="tt">Nhận số liệu báo cáo từ Excel</div></div><button class="bctt-x" data-close>&times;</button></div>'
             + '<div class="bctt-mb"><p style="margin:0 0 8px;">Số liệu trong tệp sẽ thay toàn bộ số liệu đang có của các biểu mẫu sau:</p><ul style="margin:0 0 10px;padding-left:20px;line-height:1.8;">'
             + dong.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul><p style="margin:0;">Số liệu chỉ được lưu khi bạn Click Lưu.</p></div>'
             + '<div class="bctt-mf"><button class="btn btn-secondary" data-close>Hủy bỏ</button><button class="btn btn-primary" id="bcttNxDy">Đồng ý</button></div></div>');
@@ -3681,7 +3761,7 @@
         sub.nguon = laTl(prev) && !laNgoai(prev) ? 'tl' : 'mau'; sub.teps = laTl(prev) && !laNgoai(prev) ? JSON.parse(JSON.stringify(tepsCua(prev))) : {};
         // 07/12/2026 (SRS quy tắc 4, MH04): Hình thức ký - lần trình đầu `Ký số trên hệ thống`; trình lại, trình phê duyệt lại: theo lần trình trước
         sub.hinhThuc = r.status !== ST.DANG && laNgoai(r.submit) ? 'ngoai' : 'so'; sub.tepNgoai = {};
-        sub.dvNgoai = laTw(r) ? r.unitName : (r.dvBc && r.status !== ST.DANG && laNgoai(r.submit) ? r.dvBc : dvName(r.province));
+        sub.dvNgoai = r.taoThay && dvBc(r) ? dvBc(r) : laTw(r) ? r.unitName : (r.dvBc && r.status !== ST.DANG && laNgoai(r.submit) ? r.dvBc : dvName(r.province));   // 09/12/2026: báo cáo tạo thay giữ đơn vị báo cáo hiện tại
         // [vt1] 12/11/2026: khối Thông tin ban hành văn bản - Đóng dấu cơ quan (mặc định tích), Đơn vị ban hành; báo cáo Bị trả lại: theo lần trình trước
         // (Đơn vị ban hành lần trước không còn hợp lệ thì để trống); ô Dấu không điền sẵn - đặt lại trên từng biểu mẫu
         var pbh = prev && prev.banHanh ? prev.banHanh : null;
@@ -3719,8 +3799,8 @@
             + '<div id="bcttKhoiNgoai"><div class="bctt-sec"><div class="h">Tệp báo cáo đã ký &amp; đóng dấu<span style="color:red;">*</span></div><input type="file" id="bcttNgInput" accept=".pdf" style="display:none;">'
             + '<div class="table-container"><table class="custom-table" id="bcttNgBang" style="min-width:760px;"><thead><tr><th style="width:60px;text-align:center;">STT</th><th style="text-align:center;">Tên tài liệu, văn bản</th><th style="width:300px;text-align:center;">File đính kèm</th><th style="width:110px;text-align:center;">Thao tác</th></tr></thead><tbody></tbody></table></div>'
             + '<div class="formula-hint" style="margin-top:8px;">Mỗi biểu mẫu tải lên 01 tệp PDF đã ký và đóng dấu (tối đa 50MB). Bộ Tư pháp vẫn tổng hợp theo số liệu trên các tab của báo cáo, kể cả khi tệp có số liệu khác.</div>'
-            + '<div class="form-group" style="margin-top:12px;max-width:520px;"><label class="form-label" for="bcttNgDv">Đơn vị báo cáo<span style="color:red;">*</span></label><select class="form-control" id="bcttNgDv" data-kieu="Enum(String(255))"' + (laTw(r) ? ' disabled' : '') + '>'
-            + (laTw(r) ? [r.unitName] : [dvName(r.province), soName(r.province)]).map(function (x) { return '<option' + (x === sub.dvNgoai ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') + '</select>'
+            + '<div class="form-group" style="margin-top:12px;max-width:520px;"><label class="form-label" for="bcttNgDv">Đơn vị báo cáo<span style="color:red;">*</span></label><select class="form-control" id="bcttNgDv" data-kieu="Enum(String(255))"' + (laTw(r) || (r.taoThay && dvBc(r)) ? ' disabled' + (r.taoThay ? ' title="Báo cáo tạo thay giữ đơn vị báo cáo hiện tại; chỉ đổi khi trình theo luồng Ký số"' : '') : '') + '>'
+            + (r.taoThay && dvBc(r) ? [dvBc(r)] : laTw(r) ? [r.unitName] : [dvName(r.province), soName(r.province)]).map(function (x) { return '<option' + (x === sub.dvNgoai ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') + '</select>'
             + '<div class="bctt-err" id="bcttNgDvErr">Đây là trường bắt buộc</div></div></div></div>'
             + '<div id="bcttSubTlkt"></div>';
         $('bcttSubBody1').innerHTML = html;

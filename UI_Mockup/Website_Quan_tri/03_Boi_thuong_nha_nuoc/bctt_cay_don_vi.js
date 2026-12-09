@@ -55,12 +55,12 @@
             list.innerHTML = (q || !tatCa ? '' : `<div class="th-tv-dong${inp.dataset.id ? '' : ' chon'}" data-id="" role="option" style="padding-left:8px"><span class="th-tv-mo"></span><span class="th-tv-ten">Tất cả</span></div>`)
                 + (than || '<div class="combo-empty">Không tìm thấy kết quả</div>');
         };
-        const moDs = () => { if (list.hidden) { moSan(); list.hidden = false; veDs(); } };
+        const moDs = () => { if (inp.disabled) return; /* 09/12/2026: ô mờ (chưa chọn đủ Năm, Loại kỳ) không mở danh sách; Chromium vẫn gửi sự kiện chuột cho ô bị khóa */ if (list.hidden) { moSan(); list.hidden = false; veDs(); } };
         const dong = () => { list.hidden = true; };
         const xoaTatCa = () => { if (tatCa && !inp.dataset.id && inp.value === 'Tất cả') inp.value = ''; };
         inp.addEventListener('pointerdown', () => { xoaTatCa(); if (inp.value && inp.value === tenCua(inp.dataset.id)) inp.select(); moDs(); });
         inp.addEventListener('focus', () => { xoaTatCa(); moDs(); });
-        inp.addEventListener('input', () => { list.hidden = false; veDs(); });
+        inp.addEventListener('input', () => { if (inp.disabled) return; list.hidden = false; veDs(); });
         inp.addEventListener('keydown', e => { if (e.key === 'Escape') { dong(); inp.blur(); } if (e.key === 'ArrowDown') moDs(); });
         inp.addEventListener('blur', () => setTimeout(() => { dong(); inp.value = inp.dataset.id ? tenCua(inp.dataset.id) : rong; }, 160));
         list.addEventListener('mousedown', e => {

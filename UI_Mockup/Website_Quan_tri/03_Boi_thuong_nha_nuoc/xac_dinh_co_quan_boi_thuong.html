@@ -19,6 +19,24 @@
         .xd-tab { border: 0; background: transparent; padding: 10px 16px; font-size: 13.5px; font-weight: 600; color: var(--text-muted); cursor: pointer; border-bottom: 3px solid transparent; display: inline-flex; align-items: center; gap: 8px; }
         .xd-tab.active { color: var(--primary-light); border-bottom-color: var(--primary-light); }
         .xd-tab-count { min-width: 20px; padding: 1px 7px; border-radius: 10px; background: #e2e8f0; color: #334155; font-size: 11.5px; font-weight: 700; text-align: center; }
+
+        /* [footer1] 09/12/2026: Thanh nút thao tác màn Chi tiết (MH04) cố định ở đáy vùng nội dung khi cuộn, cùng kiểu .sticky-footer-bar của chi_tiet_ho_so_hoan_tra.html.
+           Chỉ áp cho #detailWorkflowActions (lớp xd-sticky-footer); 02 .form-footer của form Nhập liệu và Tham mưu kết quả giữ nguyên.
+           Phần tử cuộn là cửa sổ của trang (mở trực tiếp) hoặc cửa sổ của iframe (HomePageBTNN, HomePageAdmin: iframe cao 100% khung); tổ tiên không có overflow nên sticky bám đúng đáy khung nhìn.
+           Thanh nằm trong luồng tài liệu nên khi cuộn hết, thanh đứng sau khối Lịch sử xử lý, không che nội dung cuối. */
+        #screenDetail .form-footer.xd-sticky-footer {
+            position: sticky;
+            bottom: 0;
+            z-index: 30;
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius-lg);
+            box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.08);
+            padding: 14px 24px;
+            margin: 24px -24px -24px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
     </style>
 </head>
 
@@ -1005,7 +1023,7 @@
                 <div id="dtHistoryBody" style="margin-top: 10px;"><div id="dtHistory"></div></div>
             </div>
 
-            <div class="form-footer" id="detailWorkflowActions">
+            <div class="form-footer xd-sticky-footer" id="detailWorkflowActions">
                 <!-- Action buttons based on status populated by JS -->
             </div>
         </div>

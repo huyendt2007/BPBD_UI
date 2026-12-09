@@ -415,6 +415,8 @@ function sxmSeedSubmit() {
             var content = 'Kính trình Lãnh đạo xem xét, ký duyệt ' + T.title.charAt(0).toLowerCase() + T.title.slice(1) + '.';
             var draftDoc = { source: 'uploaded', formNo: T.form, docTitle: T.title, generatedName: '', uploadedName: fileName, bodyHtml: '' };
             var signDoc = { method: 'Ký số', file: fileName, enableRoomSig: true, sigCoords: [], docSrc: 'upload', docFileMeta: { name: fileName, size: '286 KB', note: '', keepId: '' }, submitContent: content, attachments: [{ name: 'Tài liệu đính kèm phiếu trình', file: { id: '', name: 'Tai_lieu_kem_theo_' + c.code + '.pdf', size: '164 KB' } }] };
+            // [ycbs-cd] Yêu cầu bổ sung: 01 Tài liệu ban hành kèm theo + 01 Tài liệu không ban hành kèm theo
+            if (p.t === 'ycbs' && typeof ycbsSeedAttachments === 'function') signDoc.attachments = ycbsSeedAttachments(c.code);
             var extra = { assignee: assignees[0] || '', assignees: assignees, reason: T.reason, resultStatus: p.result, draftDoc: draftDoc, signDoc: signDoc };
             var patch = {};
             var prev = canonicalClaimStatus(c.status);

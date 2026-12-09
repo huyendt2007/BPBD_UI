@@ -385,8 +385,8 @@
         }
 
         /* Disabled state */
-        /* Màn hình xem chi tiết: không hiển thị nút dạng mờ (dòng chưa có tệp: ẩn icon Xem file) */
-        #caseDetailSection .tlkt-ib.is-disabled, #caseDetailSection .gq-stop-hide { display: none !important; }
+        /* [kqbs-nut] 09/12/2026: bảng Tài liệu đính kèm luôn hiển thị 02 nút Xem file, Xóa; dòng chưa có tệp: Xem file mờ (khóa) theo bảng chuẩn SRS */
+        #caseDetailSection .gq-stop-hide { display: none !important; }
         .icon-btn.disabled, .icon-btn:disabled {
             opacity: 0.35 !important;
             cursor: not-allowed !important;
@@ -2566,9 +2566,9 @@
                     </div>
                 </div>
 
-                <!-- VĂN BẢN LÀM CĂN CỨ YÊU CẦU BỒI THƯỜNG (không bắt buộc) -->
+                <!-- VĂN BẢN LÀM CĂN CỨ YÊU CẦU BỒI THƯỜNG (bắt buộc tối thiểu 01 dòng có tệp) -->
                 <div id="claimVanBanCanCuSection" style="margin-bottom: 20px;">
-                    <div class="info-group-title">Văn bản làm căn cứ yêu cầu bồi thường</div>
+                    <div class="info-group-title">Văn bản làm căn cứ yêu cầu bồi thường <span class="required" style="color:#dc2626">*</span></div>
                     <div class="table-container">
                         <table class="custom-table" id="claimVanBanCanCuTable" style="min-width: 760px;">
                             <thead>
@@ -4709,6 +4709,7 @@
             vanBanCanCuRows[idx].file = input.files[0].name;
             if (!vanBanCanCuRows[idx].name) vanBanCanCuRows[idx].name = input.files[0].name.replace(/\.[^.]+$/, '');
             renderVanBanCanCuRows();
+            gqVbccLoi(false);
             showToast('Tải file văn bản căn cứ thành công!', 'success');
         }
 
@@ -4729,6 +4730,32 @@
 
         function collectVanBanCanCuRows() {
             return vanBanCanCuRows.map(r => ({ name: String(r.name || '').trim(), file: r.file || '' })).filter(r => r.name || r.file);
+        }
+
+        // [vbccBB] Văn bản làm căn cứ yêu cầu bồi thường: bắt buộc tối thiểu 01 dòng có tệp (mọi hồ sơ)
+        const GQ_VBCC_MSG = 'Vui lòng nhập tối thiểu 01 văn bản làm căn cứ có tệp đính kèm.';
+        function gqVbccLoi(v) {
+            const sec = document.getElementById('claimVanBanCanCuSection');
+            if (!sec) return;
+            let e = document.getElementById('gqVbccErr');
+            if (!e && v) {
+                e = document.createElement('div');
+                e.id = 'gqVbccErr';
+                e.style.cssText = 'color:#dc2626;font-size:12px;margin-top:6px';
+                e.textContent = GQ_VBCC_MSG;
+                sec.appendChild(e);
+            }
+            if (e) e.style.display = v ? 'block' : 'none';
+            const tb = document.getElementById('claimVanBanCanCuTable');
+            if (tb) tb.style.outline = v ? '1px solid #dc2626' : '';
+        }
+        // Chưa có dòng có tệp: báo lỗi dưới bảng, trả về nút Tải file đầu tiên để focus; hợp lệ: null
+        function gqVbccValidate() {
+            const sec = document.getElementById('claimVanBanCanCuSection');
+            if (!sec || sec.offsetParent === null) return null;
+            const ok = collectVanBanCanCuRows().some(r => r.file);
+            gqVbccLoi(!ok);
+            return ok ? null : (sec.querySelector('.tlkt-btn-pri') || sec.querySelector('input.form-control') || sec);
         }
 
         function renderVanBanCanCuReadOnlyHtml(claim) {
@@ -10680,6 +10707,9 @@
 
             const nbthInvalid = validateNbthForm(role);
             if (nbthInvalid && !firstInvalid) firstInvalid = nbthInvalid;
+            // [vbccBB] Văn bản làm căn cứ yêu cầu bồi thường: tối thiểu 01 dòng có tệp
+            const vbccInvalid = gqVbccValidate();
+            if (vbccInvalid && !firstInvalid) firstInvalid = vbccInvalid;
 
 
             if (firstInvalid) {
@@ -11944,6 +11974,7 @@
             errors.forEach(err => {
                 err.style.display = 'none';
             });
+            gqVbccLoi(false);
         }
 
         function saveNewClaim() {
@@ -12084,6 +12115,9 @@
 
             const nbthInvalid = validateNbthForm(role);
             if (nbthInvalid && !firstInvalid) firstInvalid = nbthInvalid;
+            // [vbccBB] Văn bản làm căn cứ yêu cầu bồi thường: tối thiểu 01 dòng có tệp
+            const vbccInvalid = gqVbccValidate();
+            if (vbccInvalid && !firstInvalid) firstInvalid = vbccInvalid;
 
 
             // Không chọn Lãnh đạo trên form nhập liệu: Lãnh đạo từng cấp chọn tại Popup Trình duyệt tiếp nhận hồ sơ (openTndModal)
@@ -12288,13 +12322,7 @@
                     // trạng thái chỉ chuyển [Chờ duyệt] khi trình, Lãnh đạo phê duyệt cấp cuối -> [Cử người giải quyết bồi thường]
                     if (!claim.timeline) claim.timeline = [];
                     if (claim.status === 'Yêu cầu bổ sung') {
-                        if (!claim.bosungLogs) claim.bosungLogs = [];
-                        claim.bosungLogs.push({
-                            date: new Date().toLocaleDateString('vi-VN'),
-                            sender: "Người dân bổ sung",
-                            content: "Người dân đã cập nhật lại thông tin chi tiết và đính kèm hồ sơ bổ sung trực tiếp trên biểu mẫu yêu cầu."
-                        });
-
+                        // [kqbs] 09/12/2026: không ghi dòng "Người dân bổ sung" vào Lịch sử Yêu cầu bổ sung (mỗi lần yêu cầu bổ sung 01 dòng; kết quả bổ sung ghi tại Hoàn thành bổ sung)
                         claim.timeline.push({
                             title: "Tiếp nhận hồ sơ bổ sung",
                             date: new Date().toLocaleDateString('vi-VN'),
@@ -12544,7 +12572,8 @@
             migrateClaimForSrs(claim);
             const isPhddCase = isPhddStarted(claim);
 
-            if (!isPhddCase && editMode && claim.status === 'Yêu cầu bổ sung') {
+            // [kqbs] 09/12/2026: actionType 'kqbosung' (Cập nhật kết quả bổ sung) mở Tab Chi tiết giải quyết bồi thường ở chế độ cập nhật, không mở form Tiếp nhận
+            if (!isPhddCase && editMode && claim.status === 'Yêu cầu bổ sung' && actionType !== 'kqbosung') {
                 openInlineClaimForm(id);
                 return;
             }
@@ -13105,7 +13134,7 @@ Phục hồi danh dự: ${phddStatusLabel(claim.phddStatus)}`
 
                 ${relatedClaimBannerHtml(claim)}
 
-                ${renderSupplementRequestInfoHtml(claim, 'detail')}
+                <!-- [kqbs] 09/12/2026: khối Thông tin yêu cầu bổ sung hồ sơ chuyển sang Tab Chi tiết giải quyết bồi thường, khối Lịch sử Yêu cầu bổ sung hồ sơ bồi thường (quan_ly_boi_thuong_ycbs.js) -->
 
                 <!-- Section 1: Thông tin người yêu cầu -->
                 <div style="background: white; border: 1px solid var(--border-color); border-radius: 8px; padding: 18px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); margin-bottom: 20px;">
@@ -25075,7 +25104,7 @@ Phục hồi danh dự: ${phddStatusLabel(claim.phddStatus)}`
     <!-- [ttgq] Popup Trình ký Quyết định tiếp tục giải quyết bồi thường (Mẫu số 23/BTNN) -->
     <script src="quan_ly_boi_thuong_ttgq.js?v=20261126hst"></script>
     <!-- [ycbs] Tiếp nhận hồ sơ bổ sung: nhãn Hồ sơ gốc / Bổ sung, Đã cập nhật bổ sung (bọc hàm màn Nhập liệu hồ sơ vụ việc) -->
-    <script src="quan_ly_boi_thuong_ycbs.js?v=20261126tl1"></script>
+    <script src="quan_ly_boi_thuong_ycbs.js?v=20261209kqbs13"></script>
     <!-- [phdx] Tab Phục hồi danh dự: bấm Step -> khối tương ứng; thu gọn / mở rộng khối; khối Hoãn phục hồi danh dự + Tiếp tục thực hiện -->
     <script src="quan_ly_boi_thuong_phdd.js?v=20261201tthai"></script>
     <script src="quan_ly_boi_thuong_phddxa.js?v=20261029tldk"></script>
