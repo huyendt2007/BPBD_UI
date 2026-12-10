@@ -24684,9 +24684,9 @@ Phục hồi danh dự: ${phddStatusLabel(claim.phddStatus)}`
             return (tab === 'da-xu-ly' ? done : !done) && visible;
         }
         // Danh sách giá trị bộ lọc Trạng thái theo tab, mọi vai trò
-        // [ttab] Tab Chờ xử lý: bỏ Hoàn thành, Không thụ lý, Đã chuyển CQGQBT; Tab Đã xử lý: bỏ Chờ tiếp nhận
+        // [ttab] Tab Chờ xử lý: bỏ Hoàn thành, Không thụ lý, Đã chuyển CQGQBT, Từ chối phục hồi danh dự; Tab Đã xử lý: bỏ Chờ tiếp nhận
         const GQLD_STATUS_EXCLUDE = {
-            'cho-xu-ly': ['Hoàn thành', 'Không thụ lý', 'Đã chuyển CQGQBT'],
+            'cho-xu-ly': ['Hoàn thành', 'Không thụ lý', 'Đã chuyển CQGQBT', 'Từ chối phục hồi danh dự'],
             'da-xu-ly': ['Chờ tiếp nhận']
         };
         function gqldStatusOptions(tab, role) {
