@@ -1452,10 +1452,13 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
         { ma: 'NHOM_CB_XL_BTNN', ten: 'Nhóm cán bộ xử lý - BTNN' }, { ma: 'NHOM_CB_TN_BTNN', ten: 'Nhóm cán bộ tiếp nhận - BTNN' },
         { ma: 'NHOM_DKV', ten: 'Nhóm Đăng ký viên' }
     ];
-    // Vai trò giả lập: Quản trị hệ thống và Lãnh đạo thấy con dấu mọi đơn vị; người khác chỉ thấy đơn vị mình (SRS quy tắc 6)
+    // Vai trò giả lập (SRS quy tắc 6): phạm vi đơn vị = đơn vị của người dùng và các đơn vị cấp dưới ở mọi cấp.
+    // tatCa: true = được phân quyền «Cấu hình con dấu mọi đơn vị» (chỉ áp dụng cho con dấu; người ký luôn theo phạm vi đơn vị)
     const VAI_TRO = {
-        qtht: { ten: 'Quản trị hệ thống - Nguyễn Văn An', tatCa: true },
-        lanh_dao: { ten: 'Lãnh đạo - Đỗ Văn Khoa', tatCa: true },
+        qtht: { ten: 'Quản trị hệ thống - Nguyễn Văn An', tatCa: true, donVi: DON_VI[0] },
+        lanh_dao: { ten: 'Lãnh đạo - Đỗ Văn Khoa', tatCa: true, donVi: DON_VI[0] },
+        cb_cuc: { ten: 'Cán bộ Cục Đăng ký giao dịch bảo đảm và Bồi thường nhà nước (đơn vị cha) - Trần Minh Đức', tatCa: false, donVi: DON_VI[0] },
+        cb_tt_hn: { ten: 'Cán bộ Trung tâm Đăng ký tại Hà Nội (đơn vị con) - Mai Anh Thư', tatCa: false, donVi: DON_VI[1] },
         can_bo: { ten: 'Cán bộ Sở Tư pháp tỉnh Thái Nguyên (được cấp quyền) - Hoàng Thu Hà', tatCa: false, donVi: DON_VI[5] }
     };
     let vaiTro = 'qtht';
@@ -1524,7 +1527,9 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
         return null;
     }
 
-    /* ------------------------------------------------------------ Sơ đồ 13 hạng mục (SRS MH01) */
+    /* ------------------------------------------------------------ Sơ đồ 13 hạng mục */
+    // 11 hạng mục hiển thị ở MH01. Hai hạng mục có khóa «menu» (người ký, con dấu) mở từ menu riêng trong nhóm Cấu hình của Left Menu:
+    // quan_ly_cau_hinh.html?menu=nguoi-ky mở thẳng MH15, ?menu=con-dau mở thẳng MH17; không hiển thị ở MH01, màn danh sách không có nút «Quay lại danh mục cấu hình».
     const HD_TAT = ['Hoạt động', 'Tắt'];
     const HM = [
         { ma: 'UC551', loai: 'Vận hành', ten: 'Cấu hình quản lý chung API', moTa: 'Khai báo các kết nối API dùng chung của hệ thống', maNhan: 'Mã kết nối', tenNhan: 'Tên kết nối', tt: HD_TAT, ttLoc: true,
@@ -1551,7 +1556,7 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
           truong: [
               { k: 'loaiTT', nhan: 'Loại thông tin', loai: 'select', bb: true, cot: true, md: 'Email', ds: ['Email', 'Địa chỉ', 'Hotline', 'Website'] },
               { k: 'giaTri', nhan: 'Giá trị cấu hình', loai: 'text', bb: true, max: 500, cot: true, dai: true }] },
-        { ma: 'UC556', loai: 'Tổ chức', ten: 'Cấu hình thông tin về người ký', moTa: 'Cán bộ có thẩm quyền ký số trên kết quả đăng ký - chọn từ tài khoản cán bộ.', maNhan: 'Mã cán bộ ký', tenNhan: 'Tên người ký', tt: HD_TAT, loc2: 'donVi', loc2Nhan: 'Đơn vị trực thuộc', nguoiKy: true,
+        { ma: 'UC556', loai: 'Tổ chức', ten: 'Cấu hình thông tin về người ký', moTa: 'Cán bộ có thẩm quyền ký số trên kết quả đăng ký - chọn từ tài khoản cán bộ.', maNhan: 'Mã cán bộ ký', tenNhan: 'Tên người ký', tt: HD_TAT, loc2: 'donVi', loc2Nhan: 'Đơn vị trực thuộc', nguoiKy: true, menu: 'nguoi-ky',
           luu: 'Cập nhật người ký thành công', khoaXoa: 'Tham số cốt lõi của hệ thống, không xóa được',
           truong: [
               { k: 'chucVu', nhan: 'Chức vụ', loai: 'text', bb: true, max: 100, cot: true, tuTK: true },
@@ -1560,7 +1565,7 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
               { k: 'serial', nhan: 'Serial Chứng thư số', loai: 'text', bb: true, max: 100, cot: true },
               { k: 'hlTu', nhan: 'Hiệu lực từ', loai: 'date' },
               { k: 'hlDen', nhan: 'Hiệu lực đến', loai: 'date' }] },
-        { ma: 'UC557', loai: 'Tổ chức', ten: 'Cấu hình thông tin về con dấu', moTa: 'Mẫu dấu đóng lên văn bản kết quả', maNhan: 'Mã con dấu', tenNhan: 'Tên con dấu', tuKhoaNhan: 'Tên con dấu tìm kiếm', tt: HD_TAT, loc2: 'donViSH', loc2Nhan: 'Đơn vị áp dụng', conDau: true, maTuSinh: true,
+        { ma: 'UC557', loai: 'Tổ chức', ten: 'Cấu hình thông tin về con dấu', moTa: 'Mẫu dấu đóng lên văn bản kết quả', maNhan: 'Mã con dấu', tenNhan: 'Tên con dấu', tuKhoaNhan: 'Tên con dấu tìm kiếm', tt: HD_TAT, loc2: 'donViSH', loc2Nhan: 'Đơn vị áp dụng', conDau: true, maTuSinh: true, menu: 'con-dau',
           luu: 'Cập nhật con dấu thành công', khoaXoa: 'Tham số cốt lõi của hệ thống, không xóa được',
           // Thứ tự trong lưới hai cột: Đơn vị sở hữu | Đơn vị văn thư; Tài khoản văn thư | Hình ảnh con dấu; Kích thước (px) | Trạng thái (SRS MH18).
           // Đơn vị văn thư và Tài khoản văn thư luôn hiển thị, phải có ít nhất 1 ô có giá trị
@@ -1719,7 +1724,7 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
         ['MSG-ERR-APP-114', 'Tiến trình đang Tạm dừng. Bật lại trước khi chạy.', '', 'TOAST'],
         ['MSG-ERR-APP-115', 'Tiến trình này đã có một yêu cầu chạy đang chờ.', '', 'TOAST'],
         ['MSG-ERR-APP-116', 'Tiến trình đang xử lý, không được chạy chồng chéo.', '', 'TOAST'],
-        ['MSG-ERR-APP-1250', 'Bạn chỉ được cấu hình con dấu cho đơn vị của mình', 'You can only configure seals for your own unit', 'INLINE'],
+        ['MSG-ERR-APP-1250', 'Bạn chỉ được cấu hình con dấu cho đơn vị của mình hoặc đơn vị cấp dưới', 'You can only configure seals for your own unit or its subordinate units', 'INLINE'],
         ['MSG-ERR-APP-145', 'Mã chỉ được gồm chữ in hoa không dấu, chữ số và dấu gạch ngang.', '', 'INLINE'],
         ['MSG-ERR-APP-147', 'Số tiền không được là số âm.', '', 'INLINE'],
         ['MSG-ERR-APP-2900', 'Mã kết nối API đã tồn tại', '', 'INLINE'],
@@ -1771,13 +1776,23 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
     ganThuGon(document);
     $$('[data-ve-danh-muc]').forEach(b => b.onclick = () => { veDanhMuc(); UI.trang('mhDanhMuc'); });
     function thamSoCua(s) { return [...new Set((String(s || '').match(/\{\d+\}/g) || []))].sort(); }
-    function phamViConDau() { const v = VAI_TRO[vaiTro]; return v.tatCa ? null : v.donVi; }
-    const dsHangMuc = uc => DL.filter(d => d.uc === uc && (uc !== 'UC557' || !phamViConDau() || d.p.donViSH === phamViConDau()));
+    // Phạm vi đơn vị của người dùng: đơn vị của mình và các đơn vị cấp dưới ở mọi cấp trên cây cơ cấu tổ chức (SRS quy tắc 6)
+    function phamViDV() {
+        const v = VAI_TRO[vaiTro]; if (!v.donVi) return [];
+        const kq = [v.donVi];
+        for (let i = 0; i < kq.length; i++) CAY_DV.filter(d => d.cha === kq[i]).forEach(d => kq.push(d.ten));
+        return kq;
+    }
+    // Con dấu: null = mọi đơn vị (được phân quyền «Cấu hình con dấu mọi đơn vị»), còn lại là danh sách đơn vị trong phạm vi
+    function phamViConDau() { return VAI_TRO[vaiTro].tatCa ? null : phamViDV(); }
+    const dsHangMuc = uc => DL.filter(d => d.uc === uc
+        && (uc !== 'UC557' || !phamViConDau() || phamViConDau().includes(d.p.donViSH))
+        && (uc !== 'UC556' || phamViDV().includes(d.p.donVi)));
 
     /* ================================================================ MH01 - Danh mục cấu hình */
     function veDanhMuc() {
         const tu = UI.esc($('#dmTim').value.trim().toLowerCase()), loai = $('#dmLoai').value;
-        const ds = HM.filter(x => (!tu || (x.ma + ' ' + x.ten + ' ' + x.moTa).toLowerCase().includes($('#dmTim').value.trim().toLowerCase())) && (!loai || x.loai === loai));
+        const ds = HM.filter(x => !x.menu && (!tu || (x.ma + ' ' + x.ten + ' ' + x.moTa).toLowerCase().includes($('#dmTim').value.trim().toLowerCase())) && (!loai || x.loai === loai));
         $('#bangDanhMuc tbody').innerHTML = ds.length ? ds.map((x, i) => `<tr class="admin-row-clickable" data-mo-hm="${x.ma}" title="Click để mở hạng mục ${esc(x.ten)}">
             <td>${i + 1}</td><td><span class="ma-cau-hinh">${x.ma}</span></td>
             <td><strong>${esc(x.ten)}</strong><span class="the-loai">${x.loai}</span></td>
@@ -1802,13 +1817,15 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
     function moBanGhi(x) {
         hmDang = x;
         $('#bgTieuDe').textContent = x.ten; $('#bgMoTa').textContent = x.moTa;
+        // Hạng mục mở từ menu riêng (người ký, con dấu): không có nút quay lại MH01
+        $('#mhBanGhi [data-ve-danh-muc]').classList.toggle('hidden', !!x.menu);
         // Bộ lọc theo SRS từng hạng mục: Từ khóa, ô lọc thứ hai (nếu có), Trạng thái (nếu có)
         const ph = x.tuKhoaPh || (x.khongTen ? x.maNhan : `${x.maNhan} / ${x.tenNhan}`);
         let h = oNhom(x.tuKhoaNhan || 'Từ khóa tìm kiếm', `<input id="bgLocTu" class="form-control" placeholder="${esc(ph)}" data-kieu="String(255)">`);
         if (x.loc2) {
             const f = x.truong.find(t => t.k === x.loc2) || {};
             let ds = f.ds || [];
-            if (f.loai === 'donvi' || x.loc2 === 'donVi') ds = x.conDau ? (phamViConDau() ? [phamViConDau()] : DV_CON_DAU) : DON_VI;
+            if (f.loai === 'donvi' || x.loc2 === 'donVi') ds = x.conDau ? (phamViConDau() || DV_CON_DAU) : DON_VI.filter(t => !x.nguoiKy || phamViDV().includes(t));
             if (x.loc2Nguon === 'giaTri') ds = [...new Set(DL.filter(d => d.uc === x.ma).map(d => d.p[x.loc2]).filter(Boolean))].sort();
             h += oNhom(x.loc2Nhan || f.nhan, `<input id="bgLoc2" class="form-control" placeholder="-- Tất cả --" data-kieu="Enum(String(100))">`);
             setTimeout(() => UI.combo('#bgLoc2', ds), 0);
@@ -1935,7 +1952,7 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
             else if (t.loai === 'number') o = `<input class="form-control text-right" type="number" min="1" ${attr} data-kieu="Integer(10)" value="${esc(v)}">`;
             else if (t.loai === 'password') o = `<div class="input-icon"><input type="password" class="form-control" maxlength="${t.max}" ${attr} data-kieu="String(1000)" autocomplete="new-password"><i class="fa-solid fa-key"></i></div>`;
             else if (t.loai === 'date') o = `<div class="input-icon"><input class="form-control" data-ngay ${attr} data-kieu="Date" value="${esc(v)}"><i class="fa-regular fa-calendar-days"></i></div>`;
-            else if (t.loai === 'donvi') o = `<input class="form-control" ${attr} data-kieu="Enum(String(100))" value="${esc(v || (phamViConDau() || ''))}">`;
+            else if (t.loai === 'donvi') o = `<input class="form-control" ${attr} data-kieu="Enum(String(100))" value="${esc(v || ((phamViConDau() || []).length === 1 ? phamViConDau()[0] : ''))}">`;
             else if (t.loai === 'donvivt') o = `<input class="form-control" ${attr} data-kieu="Enum(String(100))" placeholder="-- Chọn đơn vị văn thư --" value="${esc(v)}">`;
             else if (t.loai === 'taikhoanvt') o = `<div class="combo-nhieu" id="f_${t.k}"><div class="form-control cn-o"><input class="cn-tim" id="f_${t.k}Tim" placeholder="-- Chọn tài khoản văn thư --" aria-label="Tìm tài khoản văn thư" autocomplete="off"></div><i class="fa-solid fa-chevron-down"></i><div class="combo-list" role="listbox"></div></div>`;
             else if (t.loai === 'anhdau') o = `<div class="anh-dau" id="f_${t.k}"><div class="huong-dan">Ảnh PNG hoặc JPG nền trong suốt, tối đa 1 MB, mỗi cạnh từ 40 đến 2000 điểm ảnh. Ảnh được đóng lên văn bản ở bước Đóng dấu và Ban hành, theo kích thước (px) khai bên dưới.</div>`
@@ -1951,7 +1968,7 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
         h += oNhom(x.moTaNhan || 'Mô tả', `<textarea id="fMoTa" class="form-control" rows="2" maxlength="500" data-kieu="Text(500)">${d ? esc(d.moTa) : ''}</textarea>`, false, true);
         $('#ppBanGhiTruong').innerHTML = h;
         UI.gan($('#ppBanGhiTruong'));
-        if (x.nguoiKy && !d) UI.combo('#fTK', TAI_KHOAN.map(t => ({ ma: t.ma, ten: `${t.ten} (${t.dn}) - ${t.ma}` })), t => {
+        if (x.nguoiKy && !d) UI.combo('#fTK', TAI_KHOAN.filter(t => phamViDV().includes(t.dv)).map(t => ({ ma: t.ma, ten: `${t.ten} (${t.dn}) - ${t.ma}` })), t => {
             const tk = TAI_KHOAN.find(a => a.ma === t.ma);
             $('#fMa').value = tk.ma; $('#fTen').value = tk.ten; $('#f_chucVu').value = tk.cv; $('#f_donVi').value = tk.dv;
         });
@@ -1985,7 +2002,7 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
             loi = loi || o;
         }
         const dv = $('#f_donViSH');
-        if (dv && phamViConDau() && dv.value !== phamViConDau()) { UI.baoLoi(dv, 'Bạn chỉ được cấu hình con dấu cho đơn vị của mình'); loi = loi || dv; }
+        if (dv && dv.value && phamViConDau() && !phamViConDau().includes(dv.value)) { UI.baoLoi(dv, 'Bạn chỉ được cấu hình con dấu cho đơn vị của mình hoặc đơn vị cấp dưới'); loi = loi || dv; }
         if (x.conDau) {
             // Máy chủ kiểm tra lại khi lưu (SRS MH18 chức năng Lưu TH3 - MSG-ERR-APP-1251, TH4 - MSG-ERR-APP-1252)
             const vt = $('#f_donViVT'), giaTriVT = vt.value.trim(), dsVT = dvVanThu(dv.value.trim());
@@ -2104,7 +2121,7 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
         };
         // Đổi Đơn vị sở hữu thì xóa giá trị của cả hai ô Đơn vị văn thư và Tài khoản văn thư
         const doiSH = () => { if (sh.value === shCu) return; shCu = sh.value; vt.value = ''; datTK([]); khoa(); };
-        UI.combo(sh, phamViConDau() ? [phamViConDau()] : DV_CON_DAU, doiSH);
+        UI.combo(sh, phamViConDau() || DV_CON_DAU, doiSH);
         sh.addEventListener('input', doiSH);
         sh.addEventListener('blur', () => setTimeout(() => { if (sh.value && !DV_CON_DAU.includes(sh.value)) { sh.value = ''; doiSH(); } }, 200));
         // Đổi Đơn vị văn thư thì bỏ các tài khoản đã chọn không thuộc đơn vị mới; xóa trắng ô thì giữ nguyên (mọi tài khoản đều thuộc Đơn vị sở hữu và đơn vị trực thuộc)
@@ -2293,7 +2310,10 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
         vaiTro = v;
         if (!$('#mhBanGhi').classList.contains('hidden') && hmDang) moBanGhi(hmDang); else veDanhMuc();
     });
-    veDanhMuc();
+    // Menu «Cấu hình thông tin về người ký» (?menu=nguoi-ky) và «Cấu hình thông tin về con dấu» (?menu=con-dau): mở thẳng màn danh sách của hạng mục
+    const hmTheoMenu = HM.find(x => x.menu && x.menu === new URLSearchParams(location.search).get('menu'));
+    if (hmTheoMenu) { document.title = hmTheoMenu.ten + ' - Quản trị hệ thống'; moBanGhi(hmTheoMenu); }
+    else veDanhMuc();
 })();
 </script>
 <!-- Không nạp admin-ui-standardizer.js: script này xóa mọi nút lớp «view» trong cột Thao tác, làm mất nút «Lịch sử chạy» (MH05) và «Xem» (MH21) mà SRS yêu cầu (nhanhl2 chọn giữ nút Xem ngày 11/11/2026). Icon và click dòng đã do bộ mẫu xử lý. -->

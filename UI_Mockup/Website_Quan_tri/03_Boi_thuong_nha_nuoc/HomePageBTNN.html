@@ -1151,6 +1151,7 @@
                 icon: "fa-solid fa-gears",
                 // 07/12/2026 (BA): đủ 26 menu Quản trị hệ thống như trên Dev (bỏ Quản lý sổ văn bản), chia nhóm giống HomePageAdmin.html. Sửa thì sửa cả HomePageAdmin.html
                 // 07/12/2026: 13 menu trước đây Coming Soon nay đã có trang mockup dựng theo Dev; Quản lý tài khoản khách hàng vẫn ẩn
+                // 10/12/2026: nhóm Cấu hình thêm 02 menu tách từ Quản lý cấu hình (người ký, con dấu), nay 28 menu.
                 children: [
                     { title: "Quản lý cơ cấu tổ chức", icon: "fa-solid fa-building", url: "../01_Quan_tri_he_thong/quan_ly_co_cau_to_chuc.html?v=20261209pb1" },
                     { title: "Quản lý tài khoản cán bộ", icon: "fa-solid fa-id-card", url: "../01_Quan_tri_he_thong/quan_ly_tk_can_bo.html?v=20261209pb1" },
@@ -1181,6 +1182,9 @@
                         icon: "fa-solid fa-screwdriver-wrench",
                         children: [
                             { title: "Quản lý cấu hình", icon: "fa-solid fa-sliders", url: "../01_Quan_tri_he_thong/quan_ly_cau_hinh.html" },
+                            // Hai hạng mục người ký, con dấu tách khỏi Quản lý cấu hình thành menu riêng; cùng trang quan_ly_cau_hinh.html, phân biệt bằng tham số menu
+                            { title: "Cấu hình thông tin về người ký", icon: "fa-solid fa-signature", url: "../01_Quan_tri_he_thong/quan_ly_cau_hinh.html?menu=nguoi-ky" },
+                            { title: "Cấu hình thông tin về con dấu", icon: "fa-solid fa-stamp", url: "../01_Quan_tri_he_thong/quan_ly_cau_hinh.html?menu=con-dau" },
                             { title: "Cấu hình luồng phân công/ký duyệt", icon: "fa-solid fa-code-fork", url: "../01_Quan_tri_he_thong/cau_hinh_luong_phan_cong_ky_duyet.html?v=20261207q1" },
                             { title: "Quản lý nội dung (CMS)", icon: "fa-solid fa-table-columns", url: "../01_Quan_tri_he_thong/quan_ly_noi_dung_cms.html" },
                             { title: "Quản lý hàng đợi email", icon: "fa-solid fa-envelope", url: "../01_Quan_tri_he_thong/quan_ly_hang_doi_email.html?v=20261207q1" }
@@ -1576,7 +1580,12 @@
             const target = normalizeMenuUrl(targetUrl);
             // Menu con dùng chung 01 trang (VD Kinh phí: menu=tam-ung / menu=chi-tra): khớp thêm tham số menu
             const targetMenu = menuParamOf(targetUrl);
-            const sameLeaf = url => normalizeMenuUrl(url) === target && (!targetMenu || !menuParamOf(url) || menuParamOf(url) === targetMenu);
+            // Khớp đúng tham số menu trước, không có mới khớp nới (VD quan_ly_cau_hinh.html?menu=con-dau phải ra «Cấu hình thông tin về con dấu»,
+            // không ra «Quản lý cấu hình» đứng trước cùng trang)
+            return findMenuLeafBy(url => normalizeMenuUrl(url) === target && menuParamOf(url) === targetMenu)
+                || findMenuLeafBy(url => normalizeMenuUrl(url) === target && (!targetMenu || !menuParamOf(url) || menuParamOf(url) === targetMenu));
+        }
+        function findMenuLeafBy(sameLeaf) {
             for (let rootIdx = 0; rootIdx < menuData.length; rootIdx++) {
                 const root = menuData[rootIdx];
                 // Mục menu cấp 1 không có menu con (VD «Họp trực tuyến»)
