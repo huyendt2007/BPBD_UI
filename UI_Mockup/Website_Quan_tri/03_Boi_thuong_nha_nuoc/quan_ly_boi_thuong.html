@@ -3502,7 +3502,7 @@
                             </div>
                         </div>
 
-                        <!-- 3. KHỐI THÔNG BÁO TỔ CHỨC PHỤC HỒI DANH DỰ (Điều 57) -->
+                        <!-- 3. KHỐI THÔNG BÁO TỔ CHỨC PHỤC HỒI DANH DỰ (10/12/2026: bỏ nhãn "(Điều 57)" ở tiêu đề) -->
                         <div id="phddSection1"
                             style="background: white; border: 1px solid var(--border-color); border-radius: var(--border-radius-lg); padding: 20px; box-shadow: var(--box-shadow);">
                             <div
@@ -3511,7 +3511,7 @@
                                     style="color: var(--primary-light); font-size: 14px; font-weight: 700; margin: 0; display: flex; align-items: center; gap: 8px;">
                                     <span
                                         style="background: var(--primary-light); color: white; width: 22px; height: 22px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 11px;">1</span>
-                                    KHỐI THÔNG BÁO TỔ CHỨC PHỤC HỒI DANH DỰ (Điều 57)
+                                    KHỐI THÔNG BÁO TỔ CHỨC PHỤC HỒI DANH DỰ
                                 </h5>
                                 <span class="badge bg-teal" id="phddStep1Badge"
                                     style="font-size: 11px; padding: 4px 8px; display: none !important;">Đang thực
@@ -15974,8 +15974,11 @@ Phục hồi danh dự: ${phddStatusLabel(claim.phddStatus)}`
             updatePhddStepper(claim.phddStatus);
 
             // Populate Section 1 values
-            const hasApology = formType.includes("Trực tiếp xin lỗi") || formType.includes("Cả hai hình thức");
-            const hasNews = formType.includes("Đăng báo") || formType.includes("Cả hai hình thức");
+            // 10/12/2026 [ht2]: Khối 3 hiện nhóm Trực tiếp xin lỗi / Đăng báo theo trường Hình thức phục hồi danh dự của Khối 1
+            // (Hình thức của Thông báo; Đã ban hành: theo Thông báo đã ban hành) - quan_ly_boi_thuong_ctvv.js ctvvmForms; Khối 3 không hiển thị trường này
+            const htF = typeof ctvvmForms === 'function' ? ctvvmForms(claim) : null;
+            const hasApology = htF ? !!htF.apology : (formType.includes("Trực tiếp xin lỗi") || formType.includes("Cả hai hình thức"));
+            const hasNews = htF ? !!htF.news : (formType.includes("Đăng báo") || formType.includes("Cả hai hình thức"));
 
             const groupDirect1 = document.getElementById('phddStep1ExpectedDirectGroup');
             const groupNews1 = document.getElementById('phddStep1ExpectedNewsGroup');
@@ -24472,18 +24475,10 @@ Phục hồi danh dự: ${phddStatusLabel(claim.phddStatus)}`
         }
         function gqReturnedBlockHtml(W, rec) {
             const r = rec.returned || {};
-            const a = rec.approval || null;
-            let lv = -1;
-            if (a && Array.isArray(a.path)) lv = r.unitId ? a.path.indexOf(r.unitId) : a.level;
-            if (a && lv < 0 && typeof a.level === 'number') lv = a.level;
-            const cap = a && lv >= 0 ? `Cấp ${lv + 1}/${a.path.length} - ${W.unitName(a.path[lv])}` : (r.unitId ? W.unitName(r.unitId) : '--');
-            const leader = r.by ? `${W.userName(r.by)}${r.unitId ? ' - ' + W.unitName(r.unitId) : ''}` : '--';
-            const cell = (k, v, wide) => `<div${wide ? ' style="grid-column:1 / -1;"' : ''}><div style="font-size:12px; color:#b45309; font-weight:600;">${k}</div><div style="color:#92400e; font-weight:500; white-space:pre-wrap;">${gqE(v || '--')}</div></div>`;
-            return `<div class="gq-returned-block" id="gqReturnedBlock" style="background:#fffbeb; border:1px solid #fde68a; border-left:4px solid #f59e0b; border-radius:8px; padding:12px 16px; margin-bottom:14px; font-size:13px;">
-                <div style="font-weight:700; color:#b45309; margin-bottom:8px;"><i class="fa-solid fa-rotate-left"></i> Lý do bị trả lại</div>
-                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:8px 16px;">
-                    ${cell('Lý do trả lại', r.reason, true)}${cell('Người trả lại', leader)}${cell('Thời điểm trả lại', r.at)}
-                </div></div>`;
+            // 10/12/2026: khối gọn, đồng nhất với Lý do bị trả lại tại Khối 1 Thông báo tổ chức phục hồi danh dự (Tab 3):
+            // dòng 1 "Lý do bị trả lại: [lý do]"; dòng 2 chữ nhỏ "Người từ chối: [Họ và tên] • Thời điểm: [HH:mm dd/mm/yyyy]"
+            const leader = r.by ? W.userName(r.by) : '--';
+            return `<div class="gq-returned-block" id="gqReturnedBlock" style="background:#fffbeb; border:1px solid #fde68a; border-radius:8px; padding:10px 12px; margin-bottom:14px; color:#92400e; font-size:13px; line-height:1.6;"><b>Lý do bị trả lại:</b> <span style="white-space:pre-wrap;">${gqE(r.reason || '--')}</span><div style="font-size:12px;">Người từ chối: ${gqE(leader)} • Thời điểm: ${gqE(r.at || '--')}</div></div>`;
         }
         function gqWfInfoHtml(claim) {
             const W = gqW();
@@ -24688,10 +24683,15 @@ Phục hồi danh dự: ${phddStatusLabel(claim.phddStatus)}`
             const visible = !gqldGateReason(item, currentRole, currentOfficer);
             return (tab === 'da-xu-ly' ? done : !done) && visible;
         }
-        // Danh sách giá trị bộ lọc Trạng thái: toàn bộ Trạng thái vụ việc, giống nhau tại cả 02 tab, mọi vai trò
-        // (cùng hồ sơ có thể ở Chờ xử lý của người này nhưng Đã xử lý của người khác)
+        // Danh sách giá trị bộ lọc Trạng thái theo tab, mọi vai trò
+        // [ttab] Tab Chờ xử lý: bỏ Hoàn thành, Không thụ lý, Đã chuyển CQGQBT; Tab Đã xử lý: bỏ Chờ tiếp nhận
+        const GQLD_STATUS_EXCLUDE = {
+            'cho-xu-ly': ['Hoàn thành', 'Không thụ lý', 'Đã chuyển CQGQBT'],
+            'da-xu-ly': ['Chờ tiếp nhận']
+        };
         function gqldStatusOptions(tab, role) {
-            return GQLD_STATUSES.slice();
+            const bo = GQLD_STATUS_EXCLUDE[tab === 'da-xu-ly' ? 'da-xu-ly' : 'cho-xu-ly'];
+            return GQLD_STATUSES.filter(s => bo.indexOf(s) < 0);
         }
 
         // ===== Cột Thao tác: nút cố định, chỉ hiển thị nút áp dụng cho trạng thái + vai trò =====
@@ -25100,11 +25100,11 @@ Phục hồi danh dự: ${phddStatusLabel(claim.phddStatus)}`
     <script src="bpbd_filter_toggle.js?v=20261012"></script>
     <script src="filter_toggle_auto.js?v=20261012"></script>
     <!-- [ctvv] Chi tiết vụ việc: khối các bước đã qua, tên 03 tab, Trình ký Mẫu 26/BTNN, bảng Tài liệu đính kèm đồng nhất (đặt sau các script chính để bọc hàm) -->
-    <script src="quan_ly_boi_thuong_ctvv.js?v=20261203pd1"></script>
+    <script src="quan_ly_boi_thuong_ctvv.js?v=20261210ht2"></script>
     <!-- [ttgq] Popup Trình ký Quyết định tiếp tục giải quyết bồi thường (Mẫu số 23/BTNN) -->
     <script src="quan_ly_boi_thuong_ttgq.js?v=20261126hst"></script>
     <!-- [ycbs] Tiếp nhận hồ sơ bổ sung: nhãn Hồ sơ gốc / Bổ sung, Đã cập nhật bổ sung (bọc hàm màn Nhập liệu hồ sơ vụ việc) -->
-    <script src="quan_ly_boi_thuong_ycbs.js?v=20261209kqbs13"></script>
+    <script src="quan_ly_boi_thuong_ycbs.js?v=20261210kqbs15"></script>
     <!-- [phdx] Tab Phục hồi danh dự: bấm Step -> khối tương ứng; thu gọn / mở rộng khối; khối Hoãn phục hồi danh dự + Tiếp tục thực hiện -->
     <script src="quan_ly_boi_thuong_phdd.js?v=20261201tthai"></script>
     <script src="quan_ly_boi_thuong_phddxa.js?v=20261029tldk"></script>
@@ -25133,7 +25133,7 @@ Phục hồi danh dự: ${phddStatusLabel(claim.phddStatus)}`
     <script src="btnn_lanh_dao_actions.js?v=20261112vt2"></script>
     <script src="btnn_phan_cong_ky_duyet.js?v=20261203kn1"></script>
     <script src="quan_ly_boi_thuong_ccq.js?v=20261125ccq4"></script>
-    <script src="quan_ly_boi_thuong_cdpd.js?v=20261119cqgq3"></script>
+    <script src="quan_ly_boi_thuong_cdpd.js?v=20261210cdpdcb1"></script>
     <!-- [dgq] Dừng giải quyết (Mẫu 05/BTNN): popup trình ký Thông báo dừng giải quyết, khối Thông tin dừng giải quyết, dữ liệu mẫu BT-2026-541..544 (đặt sau dcgq, hdcv) -->
     <script src="quan_ly_boi_thuong_dgq.js?v=20261112sn1"></script>
     <!-- [mh05] Xem chi tiết hồ sơ: khối Lý do bị trả lại / Không thụ lý / Chuyển CQGQBT / Thông tin xử lý và trình duyệt tại Tab 2; hồ sơ Bị trả lại mở Tab 2 + cuộn tới khối; dải thông báo không được xem (đặt sau mọi script bọc showCaseDetail) -->
@@ -25142,6 +25142,8 @@ Phục hồi danh dự: ${phddStatusLabel(claim.phddStatus)}`
     <script src="quan_ly_boi_thuong_gql.js?v=20261106gql16"></script>
     <!-- [hst] Nhập hồ sơ tồn: form Nhập liệu hồ sơ vụ việc chế độ hồ sơ tồn, nhãn Hồ sơ tồn ở lưới / chi tiết, dữ liệu mẫu BT-2025-901..904 (đặt sau gql, cdpd) -->
     <script src="quan_ly_boi_thuong_hst.js?v=20261209hst4"></script>
+    <!-- [mh04] Xem chi tiết (MH04) và Cập nhật kết quả xử lý (MH03) hồ sơ yêu cầu bồi thường: Tab luôn hiển thị, 04 khối đầu Tab 2, Lịch sử Yêu cầu bổ sung trước Tiếp nhận và Thụ lý hồ sơ, đánh số liên tục, dữ liệu giả lập tài liệu kèm theo; đặt sau mọi script bọc showCaseDetail -->
+    <script src="quan_ly_boi_thuong_mh04.js?v=20261210mh16"></script>
     <script src="btnn_gia_lap_bar.js?v=20261026gl"></script>
     <script src="../../Common/grid_align.js?v=20261030s2"></script>
     <script src="btnn_tieu_de_man.js?v=20261103td2"></script>

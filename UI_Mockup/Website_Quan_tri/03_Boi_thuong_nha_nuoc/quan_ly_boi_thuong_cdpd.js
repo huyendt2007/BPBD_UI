@@ -18,6 +18,12 @@
  * 5. Dữ liệu mẫu (người tạo Đỗ Văn Chung - cv_hn1, Sở Tư pháp TP. Hà Nội): Chờ duyệt, Bị trả lại, Cử người phục hồi danh dự (cấp Sở; cấp Phòng),
  *    Đang phục hồi danh dự (phân công Ngô Thị Lan - cv_hn2), theo phiên bản CDPD_SEED_VER.
  *    [pdchet] BT-2026-528: người bị thiệt hại đã chết, Cử người phục hồi danh dự (cấp Sở); chưa có thì bổ sung, không đổi phiên bản.
+ *    [cdpdtb] BT-2026-529: đã cử Ngô Thị Lan (cv_hn2), cán bộ đã trình ký Thông báo tổ chức thực hiện phục hồi danh dự (Mẫu số 26/BTNN, Ký số) -> Chờ duyệt;
+ *    chưa có thì bổ sung, không đổi phiên bản.
+ *    [cdpdcb1] Bộ dữ liệu mẫu của cán bộ mẫu Nguyễn Văn Chuyên Viên (CB1, không có tài khoản trên Cơ cấu tổ chức; tài khoản luồng canbonv,
+ *    Phòng Quản lý nghiệp vụ về bồi thường nhà nước): BT-2026-531 Chờ duyệt, 532 Bị trả lại, 533 Cử người phục hồi danh dự (Cục trưởng),
+ *    534 Cử người phục hồi danh dự (đã chuyển Phòng, Trưởng phòng), 535 Đang phục hồi danh dự (CB1 chủ trì, Trần Thị Thu Hà phối hợp),
+ *    536 Chờ duyệt Thông báo tổ chức thực hiện phục hồi danh dự (CB1 trình). Chưa có thì bổ sung, không đổi phiên bản.
  * Dùng tiện ích sẵn có: gq*, ktlx*, tlkt*, ctvvm* (quan_ly_boi_thuong_ctvv.js), saveNewClaim, openInlineClaimForm.
  */
 var CDPD_KIND = 'Chủ động phục hồi danh dự'; // Nội dung trình (Loại trình)
@@ -66,7 +72,10 @@ function cdpdApproved(c) { var r = typeof gqRecord === 'function' ? gqRecord(c) 
 function cdpdIsAssignee(c, officer) {
     var me = officer || (typeof getCurrentSimulatedOfficer === 'function' ? getCurrentSimulatedOfficer() : '');
     var r = typeof gqRecord === 'function' ? gqRecord(c) : null, W = gqW();
-    return !!(me && r && r.phddAssignee && W && cdpdNorm(W.userName(r.phddAssignee)) === cdpdNorm(me));
+    if (!(me && r && r.phddAssignee && W)) return false;
+    if (cdpdNorm(W.userName(r.phddAssignee)) === cdpdNorm(me)) return true;
+    // [cdpdcb1] Cán bộ mẫu không có tài khoản (CB1): tên hiển thị gắn với tài khoản luồng của lượt cử người hiện tại
+    return !!c.cdpdAssigneeName && c.cdpdAssigneeId === r.phddAssignee && cdpdNorm(c.cdpdAssigneeName) === cdpdNorm(me);
 }
 // Thông báo hiển thị trực tiếp trên popup trình (thay cho toast)
 function cdpdPopMsg(msg) {
@@ -977,16 +986,85 @@ var CDPD_SEEDS = [
     { id: 'CDPD-526', code: 'BT-2026-526', nyc: 'Nguyễn Văn Khải', birth: '09/07/1975', card: '001075076543', phone: '0912345606', ward: 'Phường Thanh Xuân', addr: 'Số 18 phố Khương Trung', field: 'hình sự', hanhVi: 'Ông Nguyễn Văn Khải bị khởi tố, tạm giam; cơ quan điều tra ra quyết định đình chỉ điều tra do hành vi không cấu thành tội phạm.', vb: 'Quyết định đình chỉ điều tra số 21/QĐ-CSĐT ngày 15/10/2026', state: 'approve' },
     { id: 'CDPD-527', code: 'BT-2026-527', nyc: 'Đặng Thị Thu', birth: '22/12/1988', card: '001188087654', phone: '0912345607', ward: 'Phường Láng Hạ', addr: 'Số 5 ngõ 120 Láng Hạ', field: 'hình sự', hanhVi: 'Bà Đặng Thị Thu bị truy tố, xét xử sơ thẩm; bản án phúc thẩm hủy bản án sơ thẩm, tuyên không phạm tội.', vb: 'Bản án hình sự phúc thẩm số 52/2026/HS-PT ngày 20/10/2026', state: 'approve' },
     // [pdchet] Người bị thiệt hại đã chết: chờ Lãnh đạo Sở (gdso_hn) phân công; sau Thông báo bỏ qua bước Ý kiến phản hồi, sang thẳng Tổ chức thực hiện
-    { id: 'CDPD-528', code: 'BT-2026-528', nyc: 'Vũ Đình Lộc', birth: '15/08/1949', card: '001049028528', phone: '0912345608', ward: 'Phường Tây Hồ', addr: 'Số 12 ngõ 31 Xuân Diệu', field: 'hình sự', hanhVi: 'Ông Vũ Đình Lộc bị khởi tố, tạm giam; cơ quan điều tra ra quyết định đình chỉ điều tra do không phạm tội. Ông Vũ Đình Lộc đã chết trước khi cơ quan giải quyết bồi thường lập hồ sơ.', vb: 'Quyết định đình chỉ điều tra số 26/QĐ-CSĐT ngày 22/10/2026', state: 'approve', dead: true }
+    { id: 'CDPD-528', code: 'BT-2026-528', nyc: 'Vũ Đình Lộc', birth: '15/08/1949', card: '001049028528', phone: '0912345608', ward: 'Phường Tây Hồ', addr: 'Số 12 ngõ 31 Xuân Diệu', field: 'hình sự', hanhVi: 'Ông Vũ Đình Lộc bị khởi tố, tạm giam; cơ quan điều tra ra quyết định đình chỉ điều tra do không phạm tội. Ông Vũ Đình Lộc đã chết trước khi cơ quan giải quyết bồi thường lập hồ sơ.', vb: 'Quyết định đình chỉ điều tra số 26/QĐ-CSĐT ngày 22/10/2026', state: 'approve', dead: true },
+    // [cdpdtb] Cán bộ được cử (Ngô Thị Lan) đã trình ký Thông báo tổ chức thực hiện phục hồi danh dự: Chờ duyệt
+    { id: 'CDPD-529', code: 'BT-2026-529', nyc: 'Tạ Thị Bích Ngọc', birth: '30/04/1983', card: '001183052529', phone: '0912345609', ward: 'Phường Long Biên', addr: 'Số 26 phố Nguyễn Văn Cừ', field: 'hình sự', hanhVi: 'Bà Tạ Thị Bích Ngọc bị khởi tố, tạm giam; tòa án cấp phúc thẩm tuyên bị cáo không phạm tội.', vb: 'Bản án hình sự phúc thẩm số 52/2026/HS-PT ngày 28/10/2026', state: 'notice' },
+    // [cdpdcb1] Cán bộ mẫu Nguyễn Văn Chuyên Viên (CB1) tạo hồ sơ
+    { id: 'CDPD-531', code: 'BT-2026-531', cb1: true, nyc: 'Lê Minh Quân', birth: '11/01/1980', card: '001080031531', phone: '0912345631', ward: 'Phường Ba Đình', addr: 'Số 8 phố Phan Đình Phùng', field: 'hình sự', hanhVi: 'Ông Lê Minh Quân bị tạm giữ hình sự; cơ quan điều tra ra quyết định đình chỉ điều tra do hành vi không cấu thành tội phạm.', vb: 'Quyết định đình chỉ điều tra số 31/QĐ-CSĐT ngày 15/10/2026', state: 'pending' },
+    { id: 'CDPD-532', code: 'BT-2026-532', cb1: true, nyc: 'Phan Thị Diệu Linh', birth: '19/06/1987', card: '001187032532', phone: '0912345632', ward: 'Phường Hoàn Kiếm', addr: 'Số 14 phố Hàng Bông', field: 'hình sự', hanhVi: 'Bà Phan Thị Diệu Linh bị khởi tố bị can; viện kiểm sát ra quyết định đình chỉ vụ án đối với bị can do không phạm tội.', vb: 'Quyết định đình chỉ vụ án số 21/QĐ-VKS ngày 20/10/2026', state: 'reject', reason: 'Đề nghị bổ sung văn bản làm căn cứ xác định người bị thiệt hại thuộc trường hợp được phục hồi danh dự.' },
+    { id: 'CDPD-533', code: 'BT-2026-533', cb1: true, nyc: 'Nguyễn Đức Thành', birth: '02/09/1972', card: '001072033533', phone: '0912345633', ward: 'Phường Đống Đa', addr: 'Số 3 ngõ 76 Chùa Bộc', field: 'hình sự', hanhVi: 'Ông Nguyễn Đức Thành bị khởi tố, tạm giam; tòa án cấp sơ thẩm tuyên không phạm tội, bản án có hiệu lực pháp luật.', vb: 'Bản án hình sự sơ thẩm số 88/2026/HS-ST ngày 05/10/2026', state: 'approve' },
+    { id: 'CDPD-534', code: 'BT-2026-534', cb1: true, nyc: 'Trần Văn Lực', birth: '25/12/1968', card: '001068034534', phone: '0912345634', ward: 'Phường Cầu Giấy', addr: 'Số 40 phố Trần Thái Tông', field: 'thi hành án hình sự', hanhVi: 'Ông Trần Văn Lực bị thi hành án phạt tù; bản án sau đó bị hủy theo thủ tục giám đốc thẩm, đình chỉ vụ án do không phạm tội.', vb: 'Quyết định giám đốc thẩm số 12/2026/HS-GĐT ngày 18/10/2026', state: 'unit' },
+    { id: 'CDPD-535', code: 'BT-2026-535', cb1: true, nyc: 'Đỗ Thị Thanh Mai', birth: '08/03/1991', card: '001191035535', phone: '0912345635', ward: 'Phường Thanh Xuân', addr: 'Số 19 phố Nguyễn Tuân', field: 'hình sự', hanhVi: 'Bà Đỗ Thị Thanh Mai bị khởi tố, truy tố; tòa án cấp phúc thẩm tuyên không phạm tội.', vb: 'Bản án hình sự phúc thẩm số 61/2026/HS-PT ngày 25/10/2026', state: 'officer' },
+    { id: 'CDPD-536', code: 'BT-2026-536', cb1: true, nyc: 'Vũ Quang Minh', birth: '14/07/1984', card: '001084036536', phone: '0912345636', ward: 'Phường Hai Bà Trưng', addr: 'Số 52 phố Bạch Mai', field: 'hình sự', hanhVi: 'Ông Vũ Quang Minh bị tạm giam; cơ quan điều tra ra quyết định đình chỉ điều tra do không phạm tội.', vb: 'Quyết định đình chỉ điều tra số 44/QĐ-CSĐT ngày 27/10/2026', state: 'notice' }
 ];
+// [cdpdcb1] Cán bộ mẫu Nguyễn Văn Chuyên Viên (CB1): không có tài khoản trên Cơ cấu tổ chức, dùng tài khoản luồng canbonv (Phòng Quản lý nghiệp vụ về bồi thường nhà nước)
+var CDPD_CB1 = { id: 'canbonv', name: 'Nguyễn Văn Chuyên Viên', phoiHop: 'hatt' };
+// Hồ sơ đã giao CB1 chủ trì: tên hiển thị của cán bộ được cử là CB1 (thay tên tài khoản luồng)
+function cdpdCb1Assignee(c, W) {
+    var r = W.getRecord(c.code);
+    if (!r || r.phddAssignee !== CDPD_CB1.id) return;
+    var u = W.getUser(CDPD_CB1.id) || {};
+    var wfName = u.name || '';
+    var a0 = (c.appointedOfficers || [])[0] || {};
+    var off = { userId: '', name: CDPD_CB1.name, position: u.title || 'Chuyên viên', email: '', unit: W.unitName(u.unitId), appointedAt: a0.appointedAt || gqNow() };
+    var fix = function (t) { if (t && wfName && typeof t.desc === 'string') t.desc = t.desc.split(wfName).join(CDPD_CB1.name); };
+    (c.timeline || []).forEach(fix);
+    (c.phddTimeline || []).forEach(fix);
+    gqSaveData(c, { appointedOfficers: [off], assignedOfficer: CDPD_CB1.name, officer: CDPD_CB1.name, cdpdAssigneeId: CDPD_CB1.id, cdpdAssigneeName: CDPD_CB1.name });
+}
+// [cdpdtb] Cán bộ được cử trình ký Thông báo tổ chức thực hiện phục hồi danh dự (Mẫu số 26/BTNN, Ký số, Bước 1 tab Phục hồi danh dự) -> Chờ duyệt
+function cdpdSeedNotice(c, W) {
+    if (typeof CTVV_KIND === 'undefined' || typeof ctvvmForms !== 'function' || typeof ctvvmDocBase !== 'function') return false;
+    var rec = W.getRecord(c.code);
+    if (!rec || rec.status !== CDPD_DANG || !rec.chuTri) return false;
+    var assignees = gqSignLevels(c).map(function (lv) { return (lv.leaders && lv.leaders[0] && lv.leaders[0].id) || ''; });
+    var forms = ctvvmForms(c);
+    var d = new Date(); d.setDate(d.getDate() + 10);
+    var p2 = function (n) { return String(n).padStart(2, '0'); };
+    var x = {
+        forms: forms, docNumber: '', docDate: '', agency6: ctvvmUnitName(c),
+        time: forms.apology ? '08:30 ' + p2(d.getDate()) + '/' + p2(d.getMonth() + 1) + '/' + d.getFullYear() : '',
+        place: forms.apology ? 'Hội trường Ủy ban nhân dân ' + (c.nycPhuongXa || 'phường') + ', Hà Nội' : '',
+        paper: forms.news ? 'Báo Pháp luật Việt Nam' : '', portal: false, portalAgency: '',
+        noiNhan: (typeof CTVV_NOI_NHAN_DEFAULT !== 'undefined' ? CTVV_NOI_NHAN_DEFAULT : ['- Như trên;', '- Lưu: VT, HSVV.']).slice()
+    };
+    var base = ctvvmDocBase(c), body = '';
+    try { body = typeof ctvvmBuildMau26 === 'function' ? ctvvmBuildMau26(c, x) : ''; } catch (e) { body = ''; }
+    var signDoc = { method: 'Ký số', file: base + '.pdf', enableRoomSig: true, sigCoords: {}, docNumber: x.docNumber, docDate: x.docDate, agency6: x.agency6, time: x.time, place: x.place, paper: x.paper, portal: false, portalAgency: '', noiNhan: x.noiNhan, attachments: [] };
+    var draftDoc = { source: 'generated', formNo: CTVV_FORM, docTitle: 'Thông báo về việc tổ chức thực hiện phục hồi danh dự', generatedName: base + '.doc', uploadedName: '', bodyHtml: body };
+    W.setCurrentUser(rec.chuTri);
+    var res = W.submitForApproval(c.code, CTVV_KIND, CTVV_CONTENT_DEFAULT, [], { assignee: assignees[0] || '', assignees: assignees, reason: CTVV_KIND, resultStatus: CDPD_DANG, draftDoc: draftDoc, signDoc: signDoc });
+    if (!res || !res.ok) return false;
+    c.status = 'Chờ duyệt';
+    if (!Array.isArray(c.phddTimeline)) c.phddTimeline = [];
+    c.phddTimeline.push({ title: 'Trình ký Thông báo tổ chức thực hiện phục hồi danh dự', date: gqToday(), desc: 'Trình Lãnh đạo ký duyệt ' + CTVV_FORM + ' (' + base + '.doc). Vụ việc chuyển sang trạng thái [Chờ duyệt].' });
+    var m26 = { state: 'Chờ duyệt', method: 'Ký số', docSrc: 'gen', formNo: CTVV_FORM, docNumber: x.docNumber, docDate: x.docDate, agency6: x.agency6, forms: forms, time: x.time, place: x.place, paper: x.paper, portal: false, portalAgency: '', noiNhan: x.noiNhan, draftFile: base + '.doc', draftFileId: '', bodyHtml: body, signFile: base + '.pdf', attachments: [], submittedAt: res.record.approval.submittedAt, resultStatus: CDPD_DANG };
+    gqSaveData(c, { ctvvM26: m26 });
+    return true;
+}
+// Văn bản Phê duyệt chủ động phục hồi danh dự đã được Lãnh đạo cấp cuối ký duyệt (dữ liệu mẫu đi tiếp sang Cử người / Đang phục hồi danh dự / trình Thông báo)
+function cdpdSeedApproved(c, W) {
+    var r = W.getRecord(c.code), a = r && r.approval;
+    if (!a || a.kind !== CDPD_KIND || !a.done) return;
+    var last = (a.steps || [])[(a.steps || []).length - 1] || {};
+    var u = last.userId ? W.getUser(last.userId) : null;
+    var d = c.cdpdDoc || {};
+    c.cdpdDoc = Object.assign({}, d, { state: 'Đã phê duyệt', signedFile: String(d.signFile || 'Phe_duyet_CDPD.pdf').replace(/\.[^.]+$/, '') + '_da_ky.pdf', signedBy: u ? u.name : '', issuedAt: last.at || gqNow() });
+}
+function cdpdSeedRoot(s, W) {
+    if (!s.cb1 || !W) return 'STP-HN';
+    var u = W.getUser(CDPD_CB1.id);
+    return u ? (W.getRootId(u.unitId) || u.unitId) : 'STP-HN';
+}
 function cdpdSeedClaim(s) {
-    var agency = 'Sở Tư pháp TP. Hà Nội';
     var W = gqW();
-    var me = W ? W.userName(CDPD_SEED_CREATOR) : 'Đỗ Văn Chung';
+    var agency = s.cb1 && W ? W.unitName(cdpdSeedRoot(s, W)) : 'Sở Tư pháp TP. Hà Nội';
+    var me = s.cb1 ? CDPD_CB1.name : (W ? W.userName(CDPD_SEED_CREATOR) : 'Đỗ Văn Chung');
+    var meId = s.cb1 ? CDPD_CB1.id : CDPD_SEED_CREATOR;
     var today = gqToday();
     return {
         id: s.id, code: s.code, maVuViec: '', date: today, deadline: today, cdpd: true, cdpdSeed: CDPD_SEED_VER,
-        cdpdCreatedBy: me, assignedOfficer: me, cdpdCreatedById: CDPD_SEED_CREATOR,
+        cdpdCreatedBy: me, assignedOfficer: me, cdpdCreatedById: meId,
         nguonHoSo: 'Tiếp nhận mới', hinhThucTiepNhan: CDPD_HTTN, requestType: 'honor', restoreHonor: true, phddStarted: false,
         phddFormApology: !s.dead, phddFormNews: !!s.dead || s.state === 'approve', victimAlive: s.dead ? 'no' : 'yes', victimAliveStatus: s.dead ? 'Đã chết' : 'Còn sống',
         fieldGroup: s.field, nyc: s.nyc, nycType: 'Cá nhân', nycBirth: s.birth,
@@ -1018,7 +1096,9 @@ function cdpdSeed() {
             var rec = gqEnsureRecord(c);
             if (!rec) return;
             // Người tạo = cán bộ chủ trì: Đỗ Văn Chung (Phòng Hành chính tư pháp - Sở Tư pháp TP. Hà Nội)
-            rec.chuTri = CDPD_SEED_CREATOR; rec.createdBy = CDPD_SEED_CREATOR; rec.rootUnitId = 'STP-HN'; rec.currentUnitId = 'STP-HN';
+            // [cdpdcb1] CB1: tài khoản luồng canbonv, đơn vị gốc theo tài khoản
+            var creatorId = s.cb1 ? CDPD_CB1.id : CDPD_SEED_CREATOR, rootId = cdpdSeedRoot(s, W);
+            rec.chuTri = creatorId; rec.createdBy = creatorId; rec.rootUnitId = rootId; rec.currentUnitId = rootId;
             W.upsertRecord(rec);
             c.maVuViec = rec.maVuViec || (W.vuViecOf ? W.vuViecOf(c.code) : '') || c.maVuViec;
             var assignees = gqSignLevels(c).map(function (lv) { return (lv.leaders && lv.leaders[0] && lv.leaders[0].id) || ''; });
@@ -1032,7 +1112,7 @@ function cdpdSeed() {
             c.cdpdDoc = { state: 'Chờ duyệt', method: 'Ký số', docSrc: 'upload', draftFile: file, draftFileId: '', signFile: file, attachments: [], submittedAt: res.record.approval.submittedAt };
             c.timeline.push({ title: (typeof gqTrinhTitle === 'function' ? gqTrinhTitle(assignees[0], CDPD_KIND) : 'Trình Lãnh đạo: ' + CDPD_KIND), date: gqToday(), desc: 'Trình Lãnh đạo phê duyệt [' + CDPD_KIND + '] (' + file + '). Hồ sơ chuyển sang trạng thái [Chờ duyệt].', status: 'active' });
             if (s.state === 'reject' && assignees[0]) { W.setCurrentUser(assignees[0]); W.rejectApproval(c.code, s.reason); }
-            if (['approve', 'unit', 'officer'].indexOf(s.state) >= 0) {
+            if (['approve', 'unit', 'officer', 'notice'].indexOf(s.state) >= 0) {
                 for (var i = 0; i < 6; i++) {
                     var r0 = W.getRecord(c.code);
                     if (!r0 || r0.status !== 'Chờ duyệt' || !r0.approval) break;
@@ -1050,12 +1130,24 @@ function cdpdSeed() {
                     if (!who || !W.canAssignPhdd(r1, who)) return false;
                     W.setCurrentUser(who);
                     if (node.allowUnit && (node.units || []).length) return !!W.assignPhddToUnit(c.code, node.units[0], 'Giao ' + W.unitName(node.units[0]) + ' cử cán bộ phục hồi danh dự.').ok;
-                    var off = (node.officers || []).indexOf('cv_hn2') >= 0 ? 'cv_hn2' : (node.officers || [])[0];
-                    // [ro1] Dữ liệu mẫu có Cán bộ phối hợp (Phó Trưởng phòng HCTP - chỉ xem hồ sơ)
-                    return n && !!off && !!W.assignPhddToOfficer(c.code, off, 'Chủ trì tổ chức phục hồi danh dự cho người bị thiệt hại.', (node.officers || []).indexOf('pp_hctp_hn') >= 0 && off !== 'pp_hctp_hn' ? ['pp_hctp_hn'] : []).ok;
+                    var pref = s.cb1 ? CDPD_CB1.id : 'cv_hn2', phId = s.cb1 ? CDPD_CB1.phoiHop : 'pp_hctp_hn';
+                    var off = (node.officers || []).indexOf(pref) >= 0 ? pref : (node.officers || [])[0];
+                    // [ro1] Dữ liệu mẫu có Cán bộ phối hợp (Phó Trưởng phòng HCTP / CB1: Trần Thị Thu Hà - chỉ xem hồ sơ)
+                    return n && !!off && !!W.assignPhddToOfficer(c.code, off, 'Chủ trì tổ chức phục hồi danh dự cho người bị thiệt hại.', (node.officers || []).indexOf(phId) >= 0 && off !== phId ? [phId] : []).ok;
                 };
+                if (s.state === 'notice') cdpdSeedApproved(c, W);
                 if (s.state === 'unit') phddStep(false);
-                if (s.state === 'officer') { for (var k = 0; k < 4; k++) { var r2 = W.getRecord(c.code); if (!r2 || r2.status !== CDPD_CU_NGUOI || !phddStep(true)) break; } }
+                if (s.state === 'officer' || s.state === 'notice') { for (var k = 0; k < 4; k++) { var r2 = W.getRecord(c.code); if (!r2 || r2.status !== CDPD_CU_NGUOI || !phddStep(true)) break; } }
+                // [cdpdtb] Cán bộ được cử nhận hồ sơ (Đang phục hồi danh dự) rồi trình ký Thông báo tổ chức thực hiện phục hồi danh dự
+                // [cdpdcb1] Hồ sơ giao CB1: tên hiển thị cán bộ được cử là CB1
+                if (s.state === 'notice' || (s.cb1 && s.state === 'officer')) {
+                    var r3 = W.getRecord(c.code);
+                    if (r3 && r3.status === CDPD_DANG) {
+                        cdpdApplyAssigned(c, r3);
+                        if (s.cb1) cdpdCb1Assignee(c, W);
+                        if (s.state === 'notice') cdpdSeedNotice(c, W);
+                    }
+                }
             }
             cdpdPersist(c);
             done = true;

@@ -10,8 +10,9 @@
  *    chế độ xem: Thao tác Xem file / Tải file, bảng rỗng thì không hiển thị.
  *    Dòng tên cố định không bắt buộc (cờ optRow, ví dụ "Văn bản yêu cầu phục hồi danh dự" do quan_ly_boi_thuong_lth.js thêm khi tích
  *    Yêu cầu phục hồi danh dự): tên không sửa, không nhãn Bắt buộc, Xóa chỉ xóa tệp, không kiểm tra khi lưu, chưa có tệp thì không lưu.
- * 5. [phddbs] Vụ việc bổ sung yêu cầu phục hồi danh dự tại bước Xác minh thiệt hại / Thương lượng (phddBs): đầu Khối 1 tab Phục hồi danh dự
- *    có trường nhập "Hình thức phục hồi danh dự (Điều 56)" (02 ô tích như Nhập liệu); bắt buộc trước khi mở popup Trình ký Thông báo (Mẫu 26).
+ * 5. [ht2] Mọi vụ việc có phục hồi danh dự (trước 10/12/2026 chỉ vụ việc bổ sung yêu cầu - phddBs): đầu Khối 1 tab Phục hồi danh dự
+ *    có trường "Hình thức phục hồi danh dự (Điều 56)" (02 ô tích như Nhập liệu); bắt buộc trước khi mở popup Trình ký Thông báo (Mẫu 26);
+ *    sửa khi Trình ký / Cập nhật và trình ký lại, chỉ xem khi Chờ duyệt / Đã ban hành; popup Trình ký và Khối 3 dùng giá trị này.
  *    [pd1] Lần đầu nhập: mặc định tích "Trực tiếp xin lỗi ... (Điều 58)"; đã lưu: theo bản ghi; trình lại sau Bị trả lại: theo lần trước.
  * Dùng tiện ích sẵn có của quan_ly_boi_thuong.html (gq*, ktlx*, tlkt*, pt*, phdd*) và btnn_tai_lieu_kem_theo.js.
  */
@@ -692,9 +693,10 @@ var ctvvmClaim = null, ctvvmDocSrc = 'gen', ctvvmOnlineFile = null, ctvvmOffline
 function ctvvmIsOffline() { var r = ctvvEl('ctvvmSigningMethodOffline'); return !!(r && r.checked); }
 function ctvvmClearErr(id) { var el = ctvvEl(id); if (el) el.classList.remove('is-invalid'); var er = ctvvEl(id + 'Err'); if (er) er.style.display = 'none'; }
 function ctvvmSetErr(id, msg) { var el = ctvvEl(id); if (el) el.classList.add('is-invalid'); var er = ctvvEl(id + 'Err'); if (er) { er.textContent = msg || CTVV_REQ; er.style.display = 'block'; } return el; }
+// 10/12/2026 [ht2]: Hình thức của Thông báo = trường Hình thức phục hồi danh dự (Điều 56) tại Khối 1 (ctvvHtVal);
+// dùng cho popup Trình ký (chỉ xem, nhóm nội dung (7)) và Khối 3 (hiện nhóm Trực tiếp xin lỗi / Đăng báo)
 function ctvvmForms(claim) {
-    var f = typeof phddFormsOf === 'function' ? phddFormsOf(claim) : { apology: true, news: false };
-    return { apology: !!f.apology, news: !!f.news };
+    return ctvvHtVal(claim);
 }
 // (3) (4) Người bị thiệt hại theo văn bản làm căn cứ yêu cầu bồi thường
 function ctvvmVictim(claim) {
@@ -856,17 +858,17 @@ var CTVV_HT_OPTS = [
     { k: 'apology', label: 'Trực tiếp xin lỗi và cải chính công khai tại nơi cư trú / trụ sở (Điều 58)' },
     { k: 'news', label: 'Đăng báo xin lỗi và cải chính công khai (Điều 59)' }
 ];
-function ctvvHtIs(claim) { return !!(claim && claim.phddBs); }
-// Giá trị: theo phiếu trình đã lưu (trừ Bị trả lại: theo hồ sơ để cán bộ sửa); chưa trình: theo hồ sơ
-// [pd1] BA 03/12/2026: lần đầu nhập (hồ sơ chưa lưu Hình thức) mặc định tích "Trực tiếp xin lỗi... (Điều 58)", "Đăng báo... (Điều 59)" không tích; cho bỏ tích / tích thêm
+// 10/12/2026 [ht2]: trường cố định đầu Khối 1 của mọi vụ việc có phục hồi danh dự (trước đây chỉ vụ việc bổ sung yêu cầu - phddBs)
+function ctvvHtIs(claim) { return !!claim; }
+// Giá trị: Chờ duyệt / Đã ban hành: theo lần trình; đã lưu tại Khối 1 (claim.phddHt); Bị trả lại: theo lần trình trước;
+// chưa lưu: theo Hình thức đề nghị đã nhập tại Tab 1 (phddFormsOf); không có: [pd1] tích "Trực tiếp xin lỗi... (Điều 58)"
 function ctvvHtVal(claim) {
     var m = claim.ctvvM26;
+    var pick = function (f) { return f && (f.apology || f.news) ? { apology: !!f.apology, news: !!f.news } : null; };
     if (m && m.forms && m.state !== 'Bị trả lại') return { apology: !!m.forms.apology, news: !!m.forms.news };
-    // Hồ sơ đã lưu Hình thức (trường bắt buộc nên có ít nhất 01 lựa chọn; vụ việc chỉ tiền ghi false/false = chưa lưu)
-    if (claim.phddFormApology === true || claim.phddFormNews === true) return { apology: claim.phddFormApology === true, news: claim.phddFormNews === true };
-    // Bị trả lại mà hồ sơ chưa ghi Hình thức: theo lần trình trước
-    if (m && m.forms) return { apology: !!m.forms.apology, news: !!m.forms.news };
-    return { apology: true, news: false };
+    return pick(claim.phddHt) || pick(m && m.forms)
+        || pick(typeof phddFormsOf === 'function' ? phddFormsOf(claim) : null)
+        || { apology: true, news: false };
 }
 function ctvvHtHtml(claim, editable) {
     var v = ctvvHtVal(claim);
@@ -895,9 +897,14 @@ function ctvvHtCommit(claim) {
         a.focus();
         return false;
     }
-    claim.phddFormApology = a.checked;
-    claim.phddFormNews = n.checked;
-    claim.phddForm = a.checked && n.checked ? 'Cả hai hình thức' : (a.checked ? 'Trực tiếp xin lỗi và cải chính công khai' : 'Đăng báo xin lỗi và cải chính công khai');
+    // [ht2] Lưu Hình thức của Thông báo riêng (claim.phddHt), không ghi đè Hình thức đề nghị đã nhập tại Tab 1;
+    // vụ việc bổ sung yêu cầu phục hồi danh dự (Tab 1 chưa có Hình thức): ghi cả vào hồ sơ như trước
+    claim.phddHt = { apology: a.checked, news: n.checked };
+    if (claim.phddBs) {
+        claim.phddFormApology = a.checked;
+        claim.phddFormNews = n.checked;
+        claim.phddForm = a.checked && n.checked ? 'Cả hai hình thức' : (a.checked ? 'Trực tiếp xin lỗi và cải chính công khai' : 'Đăng báo xin lỗi và cải chính công khai');
+    }
     return true;
 }
 // Mở từ khối Thông báo phục hồi danh dự (chế độ cập nhật) hoặc thao tác "Cập nhật" vụ việc Bị trả lại có Loại trình này
@@ -1154,7 +1161,7 @@ function ctvvmSubmitOnline() {
         state: 'Chờ duyệt', method: 'Ký số', docSrc: ctvvmDocSrc, formNo: CTVV_FORM,
         docNumber: signDoc.docNumber, docDate: signDoc.docDate, agency6: x.agency6, forms: x.forms, time: x.time, place: x.place, paper: x.paper, portal: x.portal, portalAgency: x.portalAgency,
         noiNhan: signDoc.noiNhan, draftFile: gen ? fileName : fileName, draftFileId: signDoc.docFileMeta ? signDoc.docFileMeta.keepId : '', bodyHtml: gen ? ctvvmOnlineFile.bodyHtml : '',
-        signFile: signDoc.file, attachments: signDoc.attachments || [], submittedAt: gqNow(), resultStatus: resultStatus
+        signFile: signDoc.file, attachments: signDoc.attachments || [], submittedAt: gqNow(), submittedBy: W ? W.getCurrentUserId() : '', resultStatus: resultStatus
     };
     claim.ctvvM26 = m26;
     gqSaveData(claim, { ctvvM26: m26 });
@@ -1189,7 +1196,7 @@ function ctvvmIssueOffline() {
     var claim = ctvvmClaim;
     if (!claim || !ctvvmOfflineFile) return;
     var keep = typeof tlktKeep === 'function' ? tlktKeep(ctvvmOfflineFile.raw) : '';
-    var m26 = { state: 'Đã ban hành', method: 'Ký ngoài', formNo: CTVV_FORM, forms: ctvvmForms(claim), signedFile: ctvvmOfflineFile.name, signedFileId: keep, signedSize: ctvvmOfflineFile.size, issuedAt: gqNow(), attachments: typeof tlktGet === 'function' ? tlktGet('ctvvm') : [] }; // Ký ngoài: Tài liệu ban hành kèm theo
+    var m26 = { state: 'Đã ban hành', method: 'Ký ngoài', formNo: CTVV_FORM, forms: ctvvmForms(claim), signedFile: ctvvmOfflineFile.name, signedFileId: keep, signedSize: ctvvmOfflineFile.size, issuedAt: gqNow(), issuedBy: gqW() ? gqW().getCurrentUserId() : '', attachments: typeof tlktGet === 'function' ? tlktGet('ctvvm') : [] }; // Ký ngoài: Tài liệu ban hành kèm theo
     try {
         var W = gqW(), rec = gqRecord(claim);
         if (W && rec) { W.addHistory(rec, 'Ban hành Thông báo tổ chức thực hiện phục hồi danh dự (Ký ngoài)', 'Văn bản đã ký: ' + ctvvmOfflineFile.name + '.'); W.upsertRecord(rec); }
@@ -1239,7 +1246,9 @@ function phddVictimDead(claim) {
                 if (a.done && r.status !== 'Chờ duyệt' && r.status !== 'Bị trả lại') {
                     var last = (a.steps || [])[a.steps.length - 1] || {};
                     var u = W && last.userId ? W.getUser(last.userId) : null;
-                    var nm = Object.assign({}, m, { state: 'Đã ban hành', signedFile: String(m.signFile || 'Van_ban.pdf').replace(/\.[^.]+$/, '') + '_da_ky.pdf', signedAt: last.at || gqNow(), issuedAt: last.at || gqNow(), signedBy: u ? u.name : '' });
+                    var nm = Object.assign({}, m, { state: 'Đã ban hành', signedFile: String(m.signFile || 'Van_ban.pdf').replace(/\.[^.]+$/, '') + '_da_ky.pdf', signedAt: last.at || gqNow(), issuedAt: last.at || gqNow(), signedBy: u ? u.name : '', submittedBy: m.submittedBy || a.submittedBy || '', submittedAt: m.submittedAt || a.submittedAt || '',
+                        // Tài liệu kèm theo của phiếu trình (Tài liệu ban hành kèm theo hiển thị cùng Thông báo đã ban hành)
+                        attachments: (m.attachments && m.attachments.length) ? m.attachments : ((a.signDoc && a.signDoc.attachments) || []) });
                     ctvvmApplyIssued(c, nm, u ? u.name : '', u ? u.title : '');
                     res = true;
                 } else if (r.status === 'Bị trả lại' && m.state !== 'Bị trả lại') {
@@ -1299,22 +1308,32 @@ function ctvvM26Decorate(claim) {
     // Bị trả lại (Loại trình Thông báo tổ chức thực hiện phục hồi danh dự): Cập nhật và trình ký lại
     var canResubmit = !!m && m.state === 'Bị trả lại' && atNotice && caseSt === 'Bị trả lại' && pdtbCanUpdate(claim);
     var btn = function (label) { return '<button type="button" class="btn btn-primary btn-sm" id="ctvvBtnTrinhM26" onclick="openCtvvmModal(\'' + claim.id + '\')" style="display:inline-flex; align-items:center; gap:6px;"><i class="fa-solid fa-file-signature"></i> ' + label + '</button>'; };
-    // [phddbs] Vụ việc bổ sung yêu cầu phục hồi danh dự: Hình thức phục hồi danh dự (Điều 56) đầu khối; cho sửa khi có nút trình ký / trình ký lại
-    var ht = ctvvHtIs(claim) ? ctvvHtHtml(claim, m ? canResubmit : canSubmit) : '';
+    // 10/12/2026 [ht2]: Hình thức phục hồi danh dự (Điều 56) đầu Khối 1 ở mọi vụ việc, mọi trạng thái;
+    // cho sửa khi có nút Trình ký (chưa trình ký) hoặc Cập nhật và trình ký lại (Bị trả lại); Chờ duyệt / Đã ban hành: chỉ xem
+    var ht = ctvvHtHtml(claim, m ? canResubmit : canSubmit);
     if (!m) {
         panel.innerHTML = ht + '<div class="ctvv-m26-empty"><span><i class="fa-solid fa-circle-info" style="color:#2563eb;"></i> Chưa trình ký Thông báo tổ chức thực hiện phục hồi danh dự (' + CTVV_FORM + ').</span>' + (canSubmit ? btn('Trình ký Thông báo tổ chức thực hiện phục hồi danh dự') : '') + '</div>';
         return;
     }
     var issued = m.state === 'Đã ban hành';
+    // Đã ký (Đã ban hành): Hình thức phục hồi danh dự (chỉ xem), Ngày phê duyệt, Thông báo phục hồi danh dự đã ký, Tài liệu ban hành kèm theo
+    if (issued) { panel.innerHTML = ht + ctvvM26IssuedHtml(claim, m); return; }
     var badge = issued ? '<span class="ctvv-m26-badge issued">Đã ban hành</span>' : (m.state === 'Bị trả lại' ? '<span class="ctvv-m26-badge rejected">Bị trả lại</span>' : '<span class="ctvv-m26-badge pending">Chờ duyệt</span>');
     var cell = function (l, v) { return '<div><b>' + l + '</b>' + ctvvE(v || '-') + '</div>'; };
+    var rejectHtml = m.state === 'Bị trả lại' ? '<div id="ctvvM26Reject" style="background:#fffbeb; border:1px solid #fde68a; border-radius:8px; padding:10px 12px; margin-bottom:10px; color:#92400e; font-size:13px; line-height:1.6;"><b>Lý do bị trả lại:</b> ' + ctvvE(m.rejectReason || '--') + '<div style="font-size:12px;">Người từ chối: ' + ctvvE(m.rejectBy || '--') + ' • Thời điểm: ' + ctvvE(m.rejectAt || '--') + '</div></div>' : '';
+    var resubmitHtml = canResubmit ? '<div style="display:flex; justify-content:flex-end; margin-top:10px;">' + btn('Cập nhật và trình ký lại') + '</div>' : '';
+    // Chờ duyệt / Bị trả lại: Hình thức phục hồi danh dự (Điều 56) và phần trình duyệt (Lý do bị trả lại; Cán bộ trình, Nội dung trình, Văn bản trình ký,
+    // Tài liệu, Bảng cấp trình ký); không hiển thị các trường khác của Thông báo.
+    // Không có dữ liệu trình (hồ sơ luồng khác trạng thái) thì giữ cách hiển thị cũ
+    var wf = typeof mh04PhddWf === 'function' ? mh04PhddWf(claim, { act: { view: function () { ctvvM26View(claim.id); }, dl: function () { ctvvM26Download(claim.id); } } }) : '';
+    if (wf) { panel.innerHTML = rejectHtml + ht + wf + resubmitHtml; return; }
     var signer = m.signedBy || (issued ? claim.phddStep1Signer : '');
     var signerTitle = m.signerTitle || (issued ? claim.phddStep1Position : '');
     var fileName = issued ? m.signedFile : m.draftFile;
     var fileSize = issued ? m.signedSize : '';
     var fileLabel = issued ? 'Văn bản đã ký' : 'Văn bản dự thảo';
     var nn = (Array.isArray(m.noiNhan) ? m.noiNhan : []).filter(Boolean);
-    var html = '<div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;"><b style="color:#64748b; font-weight:600; font-size:12px;">Trạng thái trình ký:</b> ' + badge + '</div>'
+    var html = ht + '<div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;"><b style="color:#64748b; font-weight:600; font-size:12px;">Trạng thái trình ký:</b> ' + badge + '</div>'
         + '<div class="ctvv-m26-grid">' + cell('Hình thức ký', m.method)
         + cell('Số, ký hiệu văn bản', m.docNumber || (issued ? claim.phddStep1No : ''))
         + cell('Ngày văn bản', m.docDate || (issued ? claim.phddStep1Date : ''))
@@ -1323,7 +1342,7 @@ function ctvvM26Decorate(claim) {
         + '</div>'
         + pdtbC7Html(m.forms || ctvvmForms(claim), m)
         + '<div class="ctvv-m26-grid" style="grid-template-columns:1fr;"><div><b>Nơi nhận</b>' + (nn.length ? nn.map(ctvvE).join('<br>') : '-') + '</div></div>'
-        + (m.state === 'Bị trả lại' ? '<div style="background:#fffbeb; border:1px solid #fde68a; border-radius:8px; padding:10px 12px; margin-bottom:10px; color:#92400e;"><b>Lý do bị trả lại:</b> ' + ctvvE(m.rejectReason || '--') + '<div style="font-size:12px;">Người từ chối: ' + ctvvE(m.rejectBy || '--') + ' • Thời điểm: ' + ctvvE(m.rejectAt || '--') + '</div></div>' : '')
+        + rejectHtml
         + '<div class="tlkt-sec-title"><i class="fa-solid fa-file-signature"></i> ' + fileLabel + '</div>'
         + '<div class="ctvv-m26-file">' + (fileName ? pdtbFileHtml({ file: fileName, size: fileSize }) : '<span style="color:#94a3b8;">--</span>')
         + (fileName ? '<span class="tlkt-acts">'
@@ -1333,8 +1352,30 @@ function ctvvM26Decorate(claim) {
         + (typeof tlktSplitRender === 'function'
             ? tlktSplitRender(m.attachments || [], { ownerUnit: ((typeof gqRecord === 'function' && gqRecord(claim)) || {}).rootUnitId || '' }, function (rows, title) { return ctvvDocsViewHtml(rows.map(function (d) { return { title: d.name, file: d.file ? d.file.name : '', size: d.file ? d.file.size : '', fileId: d.file ? d.file.id : '' }; }), { title: title }); })
             : ctvvDocsViewHtml((m.attachments || []).map(function (d) { return { title: d.name, file: d.file ? d.file.name : '', size: d.file ? d.file.size : '', fileId: d.file ? d.file.id : '' }; }), { title: 'Tài liệu đính kèm' }))
-        + (canResubmit ? '<div style="display:flex; justify-content:flex-end; margin-top:10px;">' + btn('Cập nhật và trình ký lại') + '</div>' : '');
-    panel.innerHTML = ht + html;
+        + resubmitHtml;
+    panel.innerHTML = html;
+}
+// 10/12/2026: Ngày phê duyệt của Thông báo đã ban hành (dd/mm/yyyy)
+// Ký số: ngày Lãnh đạo cấp cuối ký duyệt; Ký ngoài: ngày ban hành; dữ liệu đã lưu trước khi áp dụng trình ký: Ngày văn bản đã lưu
+function ctvvM26ApprovedDate(claim, m) {
+    var d = String(m.signedAt || m.issuedAt || m.docDate || claim.phddStep1Date || '').match(/\d{2}\/\d{2}\/\d{4}/);
+    return d ? d[0] : '';
+}
+// Khối Thông báo tổ chức phục hồi danh dự đã ký (Đã ban hành): Ngày phê duyệt, Thông báo phục hồi danh dự đã ký (Xem file / Tải file), Tài liệu ban hành kèm theo
+// 10/12/2026: không hiển thị Cán bộ trình, Ngày trình
+function ctvvM26IssuedHtml(claim, m) {
+    var cell = function (l, v) { return '<div><b>' + l + '</b>' + ctvvE(v || '-') + '</div>'; };
+    var atts = m.attachments || [];
+    if (typeof tlktSplit === 'function') atts = tlktSplit(atts, {}).issued;
+    else atts = atts.filter(function (d) { return d && d.scope !== 'internal'; });
+    return '<div class="ctvv-m26-grid">' + cell('Ngày phê duyệt', ctvvM26ApprovedDate(claim, m)) + '</div>'
+        + '<div class="tlkt-sec-title"><i class="fa-solid fa-file-signature"></i> Thông báo phục hồi danh dự đã ký</div>'
+        + '<div class="ctvv-m26-file">' + (m.signedFile ? pdtbFileHtml({ file: m.signedFile, size: m.signedSize }) + '<span class="tlkt-acts">'
+            + '<button type="button" data-admin-icon-normalized="1" class="tlkt-ib" title="Xem file" aria-label="Xem file" data-ctvv-act="m26view" data-ctvv-id="' + claim.id + '"><i class="fa-solid fa-eye"></i></button>'
+            + '<button type="button" data-admin-icon-normalized="1" class="tlkt-ib" title="Tải file" aria-label="Tải file" data-ctvv-act="m26dl" data-ctvv-id="' + claim.id + '"><i class="fa-solid fa-download"></i></button></span>'
+            : '<span style="color:#94a3b8;">--</span>') + '</div>'
+        // Bảng rỗng thì không hiển thị
+        + ctvvDocsViewHtml(atts.map(function (d) { return { title: d.name, file: d.file ? d.file.name : '', size: d.file ? d.file.size : '', fileId: d.file ? d.file.id : '' }; }), { title: 'Tài liệu ban hành kèm theo' });
 }
 // [pdtb] Nhánh Phục hồi danh dự đang ở bước Thông báo tổ chức phục hồi danh dự
 function pdtbAtNoticeStep(claim) {
@@ -1412,7 +1453,7 @@ function pdtbSeedM26() {
             W.setCurrentUser(rec.chuTri);
             var res = W.submitForApproval(c.code, CTVV_KIND, CTVV_CONTENT_DEFAULT, [], { assignee: assignees[0] || '', assignees: assignees, reason: CTVV_KIND, resultStatus: st, draftDoc: draftDoc, signDoc: signDoc });
             if (!res || !res.ok) return;
-            var m26 = { state: 'Chờ duyệt', method: 'Ký số', docSrc: 'gen', formNo: CTVV_FORM, docNumber: x.docNumber, docDate: x.docDate, agency6: x.agency6, forms: forms, time: x.time, place: x.place, paper: x.paper, portal: false, portalAgency: '', noiNhan: x.noiNhan, draftFile: base + '.doc', draftFileId: '', bodyHtml: body, signFile: base + '.pdf', attachments: [], submittedAt: res.record.approval.submittedAt, resultStatus: st };
+            var m26 = { state: 'Chờ duyệt', method: 'Ký số', docSrc: 'gen', formNo: CTVV_FORM, docNumber: x.docNumber, docDate: x.docDate, agency6: x.agency6, forms: forms, time: x.time, place: x.place, paper: x.paper, portal: false, portalAgency: '', noiNhan: x.noiNhan, draftFile: base + '.doc', draftFileId: '', bodyHtml: body, signFile: base + '.pdf', attachments: [], submittedAt: res.record.approval.submittedAt, submittedBy: rec.chuTri, resultStatus: st };
             c.status = 'Chờ duyệt';
             if (!Array.isArray(c.phddTimeline)) c.phddTimeline = [];
             c.phddTimeline.push({ title: 'Trình ký Thông báo tổ chức thực hiện phục hồi danh dự', date: gqToday(), desc: 'Trình Lãnh đạo ký duyệt ' + CTVV_FORM + ' (' + base + '.doc). Vụ việc chuyển sang trạng thái [Chờ duyệt].' });

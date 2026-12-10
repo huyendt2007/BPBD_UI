@@ -576,11 +576,8 @@ function kqbsLogsHtml(c) {
     kqbsCss();
     var list = kqbsEntries(c), n = list.length;
     var nhieuYc = kqbsLogs(c).length > 1 || ((typeof getClaimSupplementRequestInfo === 'function' ? (getClaimSupplementRequestInfo(c) || {}).rounds : null) || []).length > 1;
-    var closed = !!(c && kqbsLsClosed[c.id]);
-    var title = '<div class="kqbs-list-title kqbs-ls-head" role="button" tabindex="0" aria-expanded="' + (closed ? 'false' : 'true') + '" title="' + (closed ? 'Mở rộng' : 'Thu gọn') + '"'
-        + ' onclick="kqbsToggleLs(this, event)" onkeydown="kqbsToggleLs(this, event)"><i class="fa-solid fa-clock-rotate-left"></i> Lịch sử bổ sung'
-        + (n > 1 ? ' <span class="kqbs-count">' + n + '</span>' : '') + '<i class="fa-solid fa-chevron-down kqbs-chev" aria-hidden="true"></i></div>';
-    var wrap = function (body) { return '<div class="kqbs-ls' + (closed ? ' is-closed' : '') + '" data-claim="' + ycbsEsc(c && c.id) + '">' + title + '<div class="kqbs-ls-body">' + body + '</div></div>'; };
+    // 10/12/2026: bỏ dòng tiêu đề "Lịch sử bổ sung" (thu gọn / mở rộng): các lần bổ sung hiển thị ngay dưới tiêu đề khối Lịch sử Yêu cầu bổ sung hồ sơ bồi thường
+    var wrap = function (body) { return '<div class="kqbs-ls" data-claim="' + ycbsEsc(c && c.id) + '"><div class="kqbs-ls-body">' + body + '</div></div>'; };
     if (!n) return wrap('<div class="kqbs-empty">Chưa có lần bổ sung</div>');
     return wrap(list.slice().reverse().map(function (e, i) {
         var text = String(e.content || '').trim();
