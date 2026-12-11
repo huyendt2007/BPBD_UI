@@ -14,6 +14,7 @@
  *    Ngày phê duyệt, Văn bản Phê duyệt chủ động phục hồi danh dự đã ký, Tài liệu ban hành kèm theo; sau khi cử cán bộ: Cán bộ được cử phục hồi danh dự, Ý kiến chỉ đạo.
  * 10. Loại trình phát sinh tại Tab Phục hồi danh dự (Thông báo tổ chức thực hiện phục hồi danh dự): Thông tin trình phê duyệt và Lý do bị trả lại
  *    hiển thị trong Khối 1 Thông báo tổ chức phục hồi danh dự (Tab 3), không hiển thị đầu Tab 2; Xem chi tiết hồ sơ Chờ duyệt / Bị trả lại mở Tab 3.
+ * 11. Xem chi tiết hồ sơ Chờ duyệt mọi Loại trình khác: mở Tab 2 Chi tiết giải quyết bồi thường.
  * Màn Cập nhật giữ nguyên phần nhập liệu của từng khối. Đặt sau mọi script bọc showCaseDetail.
  */
 (function () {
@@ -684,12 +685,18 @@
     }
     // Màn Xem chi tiết hồ sơ Chờ duyệt / Bị trả lại Loại trình phát sinh tại Tab Phục hồi danh dự: mở Tab Phục hồi danh dự;
     // Bị trả lại: cuộn tới Lý do bị trả lại trong Khối 1 Thông báo tổ chức phục hồi danh dự
+    // Hồ sơ Chờ duyệt mọi Loại trình khác: mở Tab 2 Chi tiết giải quyết bồi thường (giữ đầu màn hình)
     function focusPhddWf(id) {
-        var sec = el('caseDetailSection'), t3 = el('detailTab3Btn');
-        if (!sec || sec.style.display !== 'block' || cur !== id || editMode() || !t3 || t3.style.display === 'none') return;
+        var sec = el('caseDetailSection'), t2 = el('detailTab2Btn'), t3 = el('detailTab3Btn');
+        if (!sec || sec.style.display !== 'block' || cur !== id || editMode()) return;
         var claim = ((typeof claimsList !== 'undefined' && claimsList) || []).find(function (c) { return c.id === id; });
         var r = claim ? rec(claim) : null;
-        if (!pendingRec(claim, r) || !phddTabKind(r.approval.kind)) return;
+        if (!pendingRec(claim, r)) return;
+        if (!phddTabKind(r.approval.kind)) {
+            if (r.status === 'Chờ duyệt' && t2 && t2.style.display !== 'none' && typeof switchDetailTab === 'function') { switchDetailTab('xu-ly'); window.scrollTo(0, 0); }
+            return;
+        }
+        if (!t3 || t3.style.display === 'none') return;
         if (typeof switchDetailTab === 'function') switchDetailTab('phuc-hoi');
         var t = r.status === 'Bị trả lại' ? el('ctvvM26Reject') : null;
         if (t && t.scrollIntoView) t.scrollIntoView({ block: 'center' });

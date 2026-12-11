@@ -24566,7 +24566,13 @@ Phục hồi danh dự: ${phddStatusLabel(claim.phddStatus)}`
             const sel = document.getElementById('searchApprovalKind');
             const W = gqW();
             // Giá trị lọc giữ khóa nội bộ; nhãn hiển thị theo tên Loại trình trong SRS (Thông báo thụ lý hồ sơ...)
-            if (sel && W && W.APPROVAL_KINDS) sel.innerHTML = '<option value="">Tất cả</option>' + W.APPROVAL_KINDS.YCBT.map(k => `<option value="${gqE(k)}">${gqE(W.kindDisplay ? W.kindDisplay(k, { module: 'YCBT' }) : k)}</option>`).join('');
+            if (sel && W && W.APPROVAL_KINDS) {
+                // Bổ sung Loại trình phát sinh tại Tab Phục hồi danh dự (Thông báo tổ chức thực hiện phục hồi danh dự), đặt sau Dừng giải quyết bồi thường
+                const kinds = W.APPROVAL_KINDS.YCBT.slice();
+                const ctvv = typeof CTVV_KIND !== 'undefined' ? CTVV_KIND : 'Thông báo tổ chức thực hiện phục hồi danh dự';
+                if (!kinds.includes(ctvv)) { const i = kinds.indexOf('Dừng giải quyết bồi thường'); kinds.splice(i >= 0 ? i + 1 : kinds.length, 0, ctvv); }
+                sel.innerHTML = '<option value="">Tất cả</option>' + kinds.map(k => `<option value="${gqE(k)}">${gqE(W.kindDisplay ? W.kindDisplay(k, { module: 'YCBT' }) : k)}</option>`).join('');
+            }
             const st = document.getElementById('searchStatus');
             if (st) st.addEventListener('change', syncApprovalKindFilter);
             syncApprovalKindFilter();
@@ -25143,7 +25149,7 @@ Phục hồi danh dự: ${phddStatusLabel(claim.phddStatus)}`
     <!-- [hst] Nhập hồ sơ tồn: form Nhập liệu hồ sơ vụ việc chế độ hồ sơ tồn, nhãn Hồ sơ tồn ở lưới / chi tiết, dữ liệu mẫu BT-2025-901..904 (đặt sau gql, cdpd) -->
     <script src="quan_ly_boi_thuong_hst.js?v=20261209hst4"></script>
     <!-- [mh04] Xem chi tiết (MH04) và Cập nhật kết quả xử lý (MH03) hồ sơ yêu cầu bồi thường: Tab luôn hiển thị, 04 khối đầu Tab 2, Lịch sử Yêu cầu bổ sung trước Tiếp nhận và Thụ lý hồ sơ, đánh số liên tục, dữ liệu giả lập tài liệu kèm theo; đặt sau mọi script bọc showCaseDetail -->
-    <script src="quan_ly_boi_thuong_mh04.js?v=20261211mh17"></script>
+    <script src="quan_ly_boi_thuong_mh04.js?v=20261211mh18"></script>
     <script src="btnn_gia_lap_bar.js?v=20261026gl"></script>
     <script src="../../Common/grid_align.js?v=20261030s2"></script>
     <script src="btnn_tieu_de_man.js?v=20261103td2"></script>
