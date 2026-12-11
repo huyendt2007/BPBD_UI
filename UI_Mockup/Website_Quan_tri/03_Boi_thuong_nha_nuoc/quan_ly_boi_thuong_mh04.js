@@ -7,7 +7,7 @@
  * 5. Bảng cấp trình ký: thời điểm là lúc Lãnh đạo tại cấp đó ký duyệt / từ chối; cấp đang chờ: "Chờ phê duyệt"; cấp chưa tới: "-".
  * 6. Dữ liệu giả lập: tài liệu ban hành kèm theo ở các khối, tài liệu không ban hành kèm theo của phiếu trình Chờ duyệt / Bị trả lại;
  *    vụ việc đã từng Yêu cầu bổ sung rồi được thụ lý: BT-2026-503 (Xác minh thiệt hại), BT-2026-061 (Chỉ yêu cầu phục hồi danh dự).
- * 7. Hồ sơ Chờ duyệt: nhãn Loại trình (dòng chữ nhỏ) dưới badge "Chờ duyệt" ở góc phải tiêu đề màn.
+ * 7. Hồ sơ Chờ duyệt, Bị trả lại: nhãn Loại trình (dòng chữ nhỏ) dưới badge "Chờ duyệt" / "Bị trả lại" ở góc phải tiêu đề màn.
  * 8. Khối Thông tin xử lý và trình duyệt: nhãn "Cán bộ trình" (giá trị [Họ và tên] - [Ngày trình]); cột Cấp của Bảng cấp trình ký căn giữa.
  * 9. Hồ sơ cán bộ chủ động phục hồi danh dự: không có khối Tiếp nhận và Thụ lý hồ sơ (không thụ lý, không Thông báo thụ lý, không QĐ cử người giải quyết bồi thường);
  *    thay bằng khối "Phê duyệt chủ động phục hồi danh dự" từ khi Lãnh đạo phê duyệt (Cử người phục hồi danh dự trở đi):
@@ -62,7 +62,7 @@
             '.mh04-tn-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 28px; font-size: 13px; }',
             '.mh04-tn-grid .ktlv-l { display: block; color: #64748b; font-weight: 600; font-size: 12px; margin-bottom: 3px; }',
             '.mh04-tn-grid .ktlv-full { grid-column: 1 / -1; }',
-            // Nhãn Loại trình dưới badge Chờ duyệt (góc phải tiêu đề màn Xem chi tiết)
+            // Nhãn Loại trình dưới badge Chờ duyệt / Bị trả lại (góc phải tiêu đề màn Xem chi tiết)
             '.mh04-st-wrap { display: inline-flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; }',
             '.mh04-st-sub { font-size: 11.5px; font-weight: 600; color: #64748b; line-height: 1.3; text-align: right; max-width: 460px; }'
         ].join('\n');
@@ -425,14 +425,15 @@
         document.querySelectorAll('[data-mh04-hidden="1"]').forEach(function (x) { x.style.display = ''; x.removeAttribute('data-mh04-hidden'); });
     }
 
-    // Nhãn Loại trình (dòng chữ nhỏ) dưới badge "Chờ duyệt" ở góc phải tiêu đề màn: giống dòng chữ nhỏ ở cột Trạng thái của lưới (không kèm cấp duyệt)
+    // Nhãn Loại trình (dòng chữ nhỏ) dưới badge "Chờ duyệt" / "Bị trả lại" ở góc phải tiêu đề màn: giống dòng chữ nhỏ ở cột Trạng thái của lưới (không kèm cấp duyệt)
     function statusSub(claim) {
         var b = el('caseDetailStatusBadge');
         if (!b) return;
         var old = el('mh04StSub');
         if (old) old.remove();
         var r = rec(claim), w = W();
-        var lbl = r && r.status === 'Chờ duyệt' && r.approval && /Chờ duyệt/.test(b.textContent || '') && w && w.approvalLabel ? w.approvalLabel(r) : '';
+        var bt = b.textContent || '';
+        var lbl = r && r.approval && ((r.status === 'Chờ duyệt' && /Chờ duyệt/.test(bt)) || (r.status === 'Bị trả lại' && /Bị trả lại/.test(bt))) && w && w.approvalLabel ? w.approvalLabel(r) : '';
         var wrap = b.parentNode;
         if (!lbl) {
             // Không có nhãn: trả badge (và nhãn khác cùng chỗ) về vị trí gốc
