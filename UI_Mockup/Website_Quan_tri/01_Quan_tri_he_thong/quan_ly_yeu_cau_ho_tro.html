@@ -790,7 +790,7 @@
     <!-- MAIN DATA TABLE -->
     <div class="card-section">
         <div style="display: flex; justify-content: flex-end; margin-bottom: 15px;">
-            <button class="btn btn-outline-primary" onclick="exportExcel()"><i class="fa-solid fa-file-excel"></i> Kết xuất Excel</button>
+            <button class="btn btn-outline-primary" id="btn-export-excel" onclick="exportExcel()"><i class="fa-solid fa-file-excel"></i> Kết xuất Excel</button>
         </div>
         <div class="table-responsive">
             <table class="table">
@@ -943,7 +943,7 @@
                         <!-- Options populated dynamically -->
                     </div>
                 </div>
-                <div class="error-message" id="error-assign-select">Vui lòng chọn cán bộ chuyên trách.</div>
+                <div class="error-message" id="error-assign-select">Đây là trường bắt buộc</div>
             </div>
             <div class="form-group">
                 <label class="form-label" for="assign-notes-text">Nội dung chỉ đạo / Giao việc</label>
@@ -972,7 +972,7 @@
             <div class="form-group">
                 <label class="form-label" for="reply-content-text">Nội dung câu trả lời / Hướng dẫn xử lý <span class="required-mark">*</span></label>
                 <textarea class="form-control" id="reply-content-text" rows="6" maxlength="2000" placeholder="Viết chi tiết câu trả lời hoặc các bước hướng dẫn giải quyết lỗi kỹ thuật..."></textarea>
-                <div class="error-message" id="error-reply-content">Vui lòng nhập nội dung phản hồi.</div>
+                <div class="error-message" id="error-reply-content">Đây là trường bắt buộc</div>
             </div>
             <div class="form-group">
                 <!-- 26/11/2026: bảng «Tài liệu đính kèm» chuẩn (bpbd_tai_lieu_dinh_kem.js, bố trí giống BTNN): STT | Tên tài liệu, văn bản | File đính kèm | Thao tác (Xem file, Xóa), nút Thêm tài liệu, mặc định 01 dòng trống;
@@ -999,7 +999,7 @@
             <div class="form-group">
                 <label class="form-label" for="clarify-content-text">Nội dung yêu cầu làm rõ <span class="required-mark">*</span></label>
                 <textarea class="form-control" id="clarify-content-text" rows="5" placeholder="Ví dụ: Vui lòng bổ sung tệp đính kèm bản quét màu chất lượng cao của Giấy chứng nhận quyền sở hữu phương tiện để đối chiếu lại..."></textarea>
-                <div class="error-message" id="error-clarify-content">Vui lòng nhập nội dung đề nghị làm rõ.</div>
+                <div class="error-message" id="error-clarify-content">Đây là trường bắt buộc</div>
             </div>
             <div class="form-group">
                 <!-- 26/11/2026: bảng «Tài liệu đính kèm» chuẩn (bpbd_tai_lieu_dinh_kem.js, bố trí giống BTNN): STT | Tên tài liệu, văn bản | File đính kèm | Thao tác (Xem file, Xóa), nút Thêm tài liệu, mặc định 01 dòng trống;
@@ -1103,7 +1103,7 @@
             <div class="form-group">
                 <label class="form-label" for="cancel-assign-reason">Lý do hủy phân công <span class="required-mark">*</span></label>
                 <textarea class="form-control" id="cancel-assign-reason" rows="4" placeholder="Nhập lý do hủy phân công (Ví dụ: Cán bộ chuyển công tác, phân công nhầm chuyên môn...)" required></textarea>
-                <div class="error-message" id="error-cancel-reason">Vui lòng nhập lý do hủy phân công.</div>
+                <div class="error-message" id="error-cancel-reason">Đây là trường bắt buộc</div>
             </div>
         </div>
         <div class="modal-footer">
@@ -1654,7 +1654,7 @@
 
     // Pagination status
     let currentPage = 1;
-    let pageSize = 5;
+    let pageSize = 20; // Mặc định 20 bản ghi/trang theo SRS
     let filteredTicketsList = [];
 
     function formatDateForFilter(date) {
@@ -1722,7 +1722,7 @@
     }
 
     function changePageSize(val) {
-        pageSize = parseInt(val) || 5;
+        pageSize = parseInt(val) || 20;
         currentPage = 1;
         renderTable(filteredTicketsList);
     }
@@ -1810,6 +1810,11 @@
 
     // Export Excel Simulation
     function exportExcel() {
+        // TH1: Danh sách kết quả rỗng -> [MSG-ERR-UC009-005], chặn kết xuất
+        if (!filteredTicketsList.length) {
+            showToast("Không có dữ liệu để export.", "error");
+            return;
+        }
         showToast("Đang kết xuất Excel danh sách yêu cầu...", "info");
         setTimeout(() => {
             showToast("Kết xuất Excel thành công!", "success");
@@ -1964,11 +1969,14 @@
 
         const totalCount = list.length;
         if (totalCount === 0) {
-            tbody.innerHTML = `<tr><td colspan="13" style="text-align: center; color: var(--text-muted); padding: 30px;">Không tìm thấy yêu cầu hỗ trợ nào phù hợp</td></tr>`;
+            // [MSG-INF-SYS-001]: 01 dòng căn giữa toàn chiều rộng bảng, in nghiêng; ẩn phân trang; khóa nút Kết xuất Excel
+            tbody.innerHTML = `<tr><td colspan="13" style="text-align: center; color: var(--text-muted); font-style: italic; padding: 30px;">Không tìm thấy dữ liệu phù hợp với điều kiện tìm kiếm.</td></tr>`;
             const pagBar = document.getElementById('paginationBar');
             if (pagBar) pagBar.innerHTML = '';
+            setExportState(false);
             return;
         }
+        setExportState(true);
 
         const startIndex = (currentPage - 1) * pageSize;
         const endIndex = Math.min(startIndex + pageSize, totalCount);
@@ -2111,6 +2119,16 @@
         }
 
         return "";
+    }
+
+    // Nút Kết xuất Excel: khóa mờ kèm tooltip khi danh sách không có dữ liệu
+    function setExportState(hasData) {
+        const btn = document.getElementById('btn-export-excel');
+        if (!btn) return;
+        btn.disabled = !hasData;
+        btn.title = hasData ? '' : 'Không có dữ liệu để kết xuất Excel';
+        btn.style.opacity = hasData ? '' : '0.5';
+        btn.style.cursor = hasData ? '' : 'not-allowed';
     }
 
     // Filter table automatically when KPI Card is clicked

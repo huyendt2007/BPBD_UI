@@ -4192,7 +4192,7 @@
                                 </div>
                                 <div class="form-group">
                                     <label class="form-label">Ngày sinh</label>
-                                    <input type="text" class="form-control" id="regPerDob" placeholder="dd/mm/yyyy"
+                                    <input type="text" class="form-control" id="regPerDob" data-khong-lich placeholder="dd/mm/yyyy"
                                         oninput="formatDatePickerInput(this)">
                                 </div>
                             </div>
@@ -4713,7 +4713,7 @@
                     </div>
                     <div class="form-group" id="disposalSearchRegNumGroup">
                         <label class="form-label">Số đăng ký lần đầu <span class="required-mark">*</span></label>
-                        <input type="text" class="form-control" id="disposalSearchRegNum" value="1505156435"
+                        <input type="text" class="form-control" id="disposalSearchRegNum" value="1505156447"
                             placeholder="Nhập số đăng ký lần đầu...">
                         <span class="error-message text-danger hidden" id="err-disposalSearchRegNum"
                             style="font-size: 12px; margin-top: 4px; display: block;"></span>
@@ -4721,7 +4721,7 @@
                     <div class="form-group" id="disposalSearchPinGroup">
                         <label class="form-label">Mã số PIN bảo mật <span class="required-mark">*</span></label>
                         <div class="pin-input-group" style="position: relative; display: flex; align-items: center;">
-                            <input type="password" class="form-control" id="disposalSearchPin" value="5635"
+                            <input type="password" class="form-control" id="disposalSearchPin" value="5647"
                                 placeholder="Nhập mã PIN bảo mật..." style="padding-right: 40px;">
                             <button type="button" class="btn-toggle-pin" onclick="toggleDisposalPinVisibility()" title="Hiển thị mã PIN" aria-label="Xem mã PIN"
                                 style="position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; color: #64748B; padding: 6px 8px; font-size: 14px; display: flex; align-items: center; justify-content: center; z-index: 3; border-radius: 4px;">
@@ -4750,8 +4750,8 @@
                         
                         <div class="cl-demo-chips-group">
                             <span class="cl-demo-group-label"><i class="fa-solid fa-circle-check" style="color: #059669;"></i> Hợp lệ:</span>
-                            <button type="button" class="cl-demo-chip cl-good" onclick="applyDisposalDemo('Thông báo lần đầu', 'registered', '1505156435', '5635')" title="Thông báo lần đầu từ hồ sơ BPBĐ đã đăng ký hợp lệ">
-                                <i class="fa-solid fa-check"></i> Lần đầu (đã ĐK BPBĐ): <code>1505156435</code> / <code>5635</code>
+                            <button type="button" class="cl-demo-chip cl-good" onclick="applyDisposalDemo('Thông báo lần đầu', 'registered', '1505156447', '5647')" title="Thông báo lần đầu từ hồ sơ BPBĐ đã đăng ký hợp lệ">
+                                <i class="fa-solid fa-check"></i> Lần đầu (đã ĐK BPBĐ): <code>1505156447</code> / <code>5647</code>
                             </button>
                             <button type="button" class="cl-demo-chip cl-good" onclick="applyDisposalDemo('Thông báo lần đầu', 'unregistered', '', '')" title="Thông báo lần đầu cho tài sản chưa đăng ký BPBĐ">
                                 <i class="fa-solid fa-file-circle-plus"></i> Lần đầu (chưa ĐK BPBĐ)
@@ -5504,10 +5504,6 @@
                             <button class="disposal-btn-sim active" id="btnDisposalTH1"
                                 onclick="triggerDisposalPaymentScenario('TH1')">TH1: Thành công khớp tiền (Mặc
                                 định)</button>
-                            <button class="disposal-btn-sim" id="btnDisposalTH2"
-                                onclick="triggerDisposalPaymentScenario('TH2')">TH2: Sai lệch thiếu (Nộp thiếu)</button>
-                            <button class="disposal-btn-sim" id="btnDisposalTH3"
-                                onclick="triggerDisposalPaymentScenario('TH3')">TH3: Sai lệch thừa (Nộp thừa)</button>
                             <button class="disposal-btn-sim" id="btnDisposalTH4"
                                 onclick="triggerDisposalPaymentScenario('TH4')">TH4: Hủy / Lỗi giao dịch</button>
                             <button class="disposal-btn-sim" id="btnDisposalTH5"
@@ -5515,8 +5511,6 @@
                             <button class="disposal-btn-sim" id="btnDisposalTH6"
                                 onclick="triggerDisposalPaymentScenario('TH6')">TH6: Mất webhook (Giao dịch
                                 treo)</button>
-                            <button class="disposal-btn-sim" id="btnDisposalTH7"
-                                onclick="triggerDisposalPaymentScenario('TH7')">TH7: Thanh toán nộp trùng lặp</button>
                         </div>
                     </div>
                 </div>
@@ -7539,6 +7533,7 @@
                 parent.appendChild(errLabel);
             }
             errLabel.innerText = message;
+            errLabel.classList.remove('hidden');
             errLabel.style.display = 'block';
         }
 
@@ -7997,7 +7992,7 @@
                 if (sideMenuNew) sideMenuNew.classList.add('active');
                 const iframe = document.querySelector('#screen-new-registration iframe');
                 if (iframe) {
-                    iframe.src = "dang_ky_bpbd_main.html";
+                    iframe.src = customUrl || "dang_ky_bpbd_main.html";
                 } else {
                     const step1 = document.getElementById('newRegStep1');
                     if (step1) step1.classList.remove('hidden');
@@ -10097,7 +10092,7 @@
             const btnReceipt = `<button type="button" class="btn btn-outline-primary" onclick="alert('Đang tải tệp PDF Biên lai thanh toán và Giấy tiếp nhận...')"><i class="fa fa-file-pdf"></i> Tải Biên lai & Giấy tiếp nhận</button>`;
 
             // Write to simulated database if success or under/over-payment
-            if (scen === 'TH1' || scen === 'TH3' || scen === 'TH7') {
+            if (scen === 'TH1') {
                 simulatedDatabase[mockRegNum] = {
                     regNum: mockRegNum,
                     pin: mockPin,
@@ -10116,24 +10111,6 @@
             switch (scen) {
                 case 'TH1':
                     message.innerText = 'Cảm ơn Quý khách đã sử dụng dịch vụ của Cục Đăng ký giao dịch bảo đảm và Bồi thường nhà nước. Trung tâm đăng ký thuộc Cục Đăng ký giao dịch bảo đảm sẽ kiểm duyệt và thông báo kết quả sớm nhất cho Quý khách hàng.';
-                    buttonsContainer.innerHTML = btnReceipt + '&nbsp;' + btnBackToHome;
-                    break;
-
-                case 'TH2': // Nộp thiếu
-                    iconContainer.style.backgroundColor = 'var(--warning-color)';
-                    icon.className = 'fa-solid fa-triangle-exclamation';
-                    card.style.borderTop = '4px solid var(--warning-color)';
-                    statusText.style.color = '#D97706';
-                    statusText.innerText = 'SAI LỆCH THANH TOÁN (NỘP THIẾU)';
-                    message.innerText = 'Cảm ơn Quý khách đã sử dụng dịch vụ của Cục Đăng ký giao dịch bảo đảm và Bồi thường nhà nước. Trung tâm đăng ký thuộc Cục Đăng ký giao dịch bảo đảm sẽ kiểm duyệt và thông báo kết quả sớm nhất cho Quý khách hàng ngay sau khi Quý khách hoàn tất thanh toán bổ sung số tiền lệ phí còn thiếu. (Cảnh báo: Số tiền đã nộp không khớp với lệ phí hồ sơ yêu cầu - Nộp thiếu. Vui lòng bấm nút [Thanh toán bổ sung] bên dưới để đóng nốt số tiền còn thiếu).';
-                    pinRow.classList.add('hidden');
-
-                    const btnSupplement = `<button type="button" class="btn btn-warning" onclick="alert('Đang kết nối cổng thanh toán để nộp bổ sung phần lệ phí còn thiếu...')"><i class="fa fa-credit-card"></i> Thanh toán bổ sung</button>`;
-                    buttonsContainer.innerHTML = btnSupplement + '&nbsp;' + btnBackToHome;
-                    break;
-
-                case 'TH3': // Nộp thừa
-                    message.innerText = 'Cảm ơn Quý khách đã sử dụng dịch vụ của Cục Đăng ký giao dịch bảo đảm và Bồi thường nhà nước. Trung tâm đăng ký thuộc Cục Đăng ký giao dịch bảo đảm sẽ kiểm duyệt và thông báo kết quả sớm nhất cho Quý khách hàng. Hệ thống ghi nhận Quý khách nộp thừa số tiền phí. Số tiền nộp thừa này sẽ được hoàn trả tự động vào tài khoản của Quý khách trong vòng 3-5 ngày làm việc.';
                     buttonsContainer.innerHTML = btnReceipt + '&nbsp;' + btnBackToHome;
                     break;
 
@@ -10163,18 +10140,19 @@
                     buttonsContainer.innerHTML = btnRetryExpired + '&nbsp;' + btnBackToHome;
                     break;
 
-                case 'TH6': // Mất Webhook
-                    message.innerText = 'Hệ thống đang kiểm tra và đối soát trạng thái giao dịch thanh toán từ Cổng thanh toán. Vui lòng không thực hiện lại giao dịch vào lúc này. Nếu giao dịch thành công, Biên nhận và mã PIN tra cứu sẽ được gửi về email của bạn.';
+                case 'TH6': // Mất Webhook: chưa nhận được kết quả từ Cổng thanh toán, chờ đối soát
+                    iconContainer.style.backgroundColor = 'var(--warning-color)';
+                    icon.className = 'fa-solid fa-triangle-exclamation';
+                    card.style.borderTop = '4px solid var(--warning-color)';
+                    statusText.style.color = '#D97706';
+                    statusText.innerText = 'ĐANG CHỜ XÁC NHẬN THANH TOÁN';
+                    message.innerText = 'Hệ thống chưa nhận được kết quả giao dịch từ Cổng thanh toán. Quý khách không thanh toán lại để tránh nộp trùng. Hồ sơ giữ trạng thái "Chờ thanh toán" và sẽ được cập nhật tự động khi hệ thống đối soát với Cổng thanh toán (chậm nhất sau lần đối soát lúc 23:00). Kết quả sẽ được gửi qua email của Quý khách.';
                     pinRow.classList.add('hidden');
 
                     const btnCheckTxn = `<button type="button" class="btn btn-primary" onclick="alert('Đang gửi yêu cầu đối chiếu trạng thái giao dịch trực tiếp từ Cổng thanh toán...')"><i class="fa fa-sync"></i> Kiểm tra giao dịch</button>`;
                     buttonsContainer.innerHTML = btnCheckTxn + '&nbsp;' + btnBackToHome;
                     break;
 
-                case 'TH7': // Nộp trùng
-                    message.innerText = 'Cảm ơn Quý khách đã sử dụng dịch vụ của Cục Đăng ký giao dịch bảo đảm và Bồi thường nhà nước. Trung tâm đăng ký thuộc Cục Đăng ký giao dịch bảo đảm sẽ kiểm duyệt và thông báo kết quả sớm nhất cho Quý khách hàng. Hệ thống ghi nhận Quý khách nộp trùng giao dịch thanh toán. Số tiền nộp trùng này sẽ được hoàn trả tự động vào tài khoản gốc của Quý khách trong vòng 3-5 ngày làm việc.';
-                    buttonsContainer.innerHTML = btnReceipt + '&nbsp;' + btnBackToHome;
-                    break;
             }
         }
 
@@ -11010,7 +10988,7 @@
             if (hint) {
                 hint.innerHTML = firstNotice && source === 'unregistered'
                     ? 'Nhập thông báo xử lý tài sản bảo đảm lần đầu cho tài sản chưa đăng ký BPBĐ. Khối Người yêu cầu đăng ký chỉ gồm <strong>Bên nhận bảo đảm</strong> hoặc <strong>Chi nhánh của pháp nhân, người đại diện</strong>.'
-                    : 'Nhập Số đăng ký lần đầu và mã PIN để tra cứu hồ sơ/thông báo đang có hiệu lực. Gợi ý test: <strong>1505156435</strong> / PIN <strong>5635</strong> hoặc <strong>1505156438</strong> / PIN <strong>5638</strong>.';
+                    : 'Nhập Số đăng ký lần đầu và mã PIN để tra cứu hồ sơ/thông báo đang có hiệu lực. Gợi ý test: <strong>1505156447</strong> / PIN <strong>5647</strong> hoặc <strong>1505156438</strong> / PIN <strong>5638</strong>.';
             }
 
             clearError('disposalSearchRegNum');
@@ -12389,15 +12367,15 @@
             let hasError = false;
 
             if (requiresLookup && !reg) {
-                highlightError('disposalSearchRegNum', 'Trường này bắt buộc nhập');
+                highlightError('disposalSearchRegNum', 'Đây là trường bắt buộc');
                 hasError = true;
             }
             if (requiresLookup && !pin) {
-                highlightError('disposalSearchPin', 'Trường này bắt buộc nhập');
+                highlightError('disposalSearchPin', 'Đây là trường bắt buộc');
                 hasError = true;
             }
             if (!type) {
-                highlightError('disposalSearchType', 'Trường này bắt buộc nhập');
+                highlightError('disposalSearchType', 'Đây là trường bắt buộc');
                 hasError = true;
             }
 
@@ -12414,26 +12392,35 @@
             }
 
             // TH2: Check if record exists and PIN matches
-            const record = simulatedDatabase[reg];
+            const record = simulatedDatabase[reg] || ensureRegisteredDisposalRecord(reg);
             const directNotice = simulatedNoticesDatabase[reg];
             const linkedNotice = simulatedNoticesDatabase[reg + '-TBXL'];
             const noticeByInput = directNotice || linkedNotice;
-            const pinMatchesRecord = record && record.pin === pin;
-            const pinMatchesNotice = noticeByInput && (!noticeByInput.pin || noticeByInput.pin === pin);
-            if (!pinMatchesRecord && !pinMatchesNotice) {
+            // Tra theo Số đăng ký lần đầu: so PIN của hồ sơ BPBĐ gốc.
+            // Tra theo Số thông báo xử lý: so PIN độc lập của thông báo; thông báo gắn hồ sơ gốc dùng PIN của hồ sơ gốc.
+            let pinValid = false;
+            if (record) {
+                pinValid = record.pin === pin;
+            } else if (directNotice) {
+                const ownerRecord = directNotice.regNum ? simulatedDatabase[directNotice.regNum] : null;
+                const expectedPin = directNotice.pin || (ownerRecord && ownerRecord.pin) || '';
+                pinValid = !expectedPin || expectedPin === pin;
+            }
+            if (!pinValid) {
+                // [MSG-ERR-DK-001]
                 showToast('Số đăng ký lần đầu hoặc Số PIN không chính xác. Vui lòng kiểm tra lại.', 'error');
                 return;
             }
 
             // TH3: Original record not complete (Status is not 'Hoàn thành' or 'Đang thế chấp')
             if (reg === '1505156436') {
-                showToast('Hồ sơ gốc chưa ở trạng thái Hoàn thành. Không thể thực hiện đăng ký thông báo xử lý tài sản.', 'error');
+                showToast('Hồ sơ gốc chưa ở trạng thái Hoàn thành. Không thể thực hiện thao tác.', 'error');
                 return;
             }
 
             // TH4: Suspended / Prevented by court / enforcement agency
             if (reg === '1505156437') {
-                showToast('Hồ sơ gốc đang bị tạm dừng/ngăn chặn giao dịch. Không thể thực hiện thông báo xử lý.', 'error');
+                showToast('Hồ sơ gốc đang bị tạm dừng/ngăn chặn giao dịch. Không thể thực hiện thao tác.', 'error');
                 return;
             }
 
@@ -12455,14 +12442,14 @@
                 openAssetDisposalInMode(reg, 'first');
             } else if (type === 'Thông báo thay đổi') {
                 if (!hasNotice) {
-                    showToast('Hồ sơ gốc chưa được đăng ký thông báo xử lý tài sản bảo đảm lần đầu. Không thể thực hiện đăng ký thay đổi.', 'error');
+                    showToast('Hồ sơ gốc chưa được đăng ký thông báo xử lý tài sản bảo đảm lần đầu. Không thể thực hiện thao tác.', 'error');
                     return;
                 }
                 openAssetDisposalInMode(activeNoticeNum, 'change');
                 document.getElementById('disposalCaseType').value = "Thay đổi thông báo xử lý tài sản bảo đảm";
             } else if (type === 'Xóa Thông báo') {
                 if (!hasNotice) {
-                    showToast('Hồ sơ gốc chưa được đăng ký thông báo xử lý tài sản bảo đảm lần đầu. Không thể thực hiện xóa thông báo.', 'error');
+                    showToast('Hồ sơ gốc chưa được đăng ký thông báo xử lý tài sản bảo đảm lần đầu. Không thể thực hiện thao tác.', 'error');
                     return;
                 }
                 openAssetDisposalInMode(activeNoticeNum, 'delete');
@@ -12483,7 +12470,7 @@
             const requestor = document.getElementById('disposalRequestor').value;
             if (!requestor) {
                 showToast('Vui lòng chọn Người yêu cầu đăng ký trước khi lưu nháp!', 'error');
-                highlightError('disposalRequestor', 'Trường này bắt buộc nhập');
+                highlightError('disposalRequestor', 'Đây là trường bắt buộc');
                 return;
             }
 
@@ -12491,7 +12478,7 @@
         }
 
         function getDisposalDateValidationMessage(date) {
-            if (!date) return 'Trường này bắt buộc nhập';
+            if (!date) return 'Đây là trường bắt buộc';
             const parts = date.split('/');
             if (parts.length !== 3) return 'Định dạng ngày không hợp lệ (dd/mm/yyyy)';
 
@@ -12503,7 +12490,7 @@
             today.setHours(0, 0, 0, 0);
 
             if (isNaN(inputDate.getTime()) || inputDate < today) {
-                return 'Thời gian xử lý phải lớn hơn hoặc bằng ngày hiện tại';
+                return 'Thời gian xử lý phải lớn hơn hoặc bằng ngày hiện tại.';
             }
             return '';
         }
@@ -12530,18 +12517,28 @@
             const selectedKinds = getSelectedDisposalProcessingKinds();
             const invalidLabels = [];
 
-            selectedKinds.forEach(kind => {
+            selectedKinds.forEach((kind, kindIndex) => {
                 const group = document.querySelector(`#disposalAssetsTableBody .disposal-asset-type-group[data-disposal-kind="${kind}"]`);
                 const label = group?.querySelector('.disposal-asset-type-title')?.innerText || getDisposalAssetTypeLabel(kind);
-                const values = getDisposalProcessingValues(kind, { processingMode: 'byType' });
-                const dateMessage = getDisposalDateValidationMessage(values.date.trim());
-                if (!values.reason.trim() || dateMessage || !values.location.trim()) {
-                    invalidLabels.push(label);
-                }
+                const block = findDisposalProcessingBlock(kind);
+                let kindInvalid = false;
+                ['reason', 'date', 'location'].forEach(field => {
+                    const input = block?.querySelector(`[data-processing-field="${field}"]`);
+                    if (!input) return;
+                    if (!input.id) input.id = `disposalProcessing_${kindIndex}_${field}`;
+                    const value = (input.value || '').trim();
+                    const message = field === 'date' ? getDisposalDateValidationMessage(value) : (value ? '' : 'Đây là trường bắt buộc');
+                    if (message) {
+                        highlightError(input.id, message);
+                        kindInvalid = true;
+                    } else {
+                        clearError(input.id);
+                    }
+                });
+                if (kindInvalid) invalidLabels.push(label);
             });
 
             if (invalidLabels.length) {
-                setDisposalAssetsError(`Vui lòng nhập đầy đủ Lý do xử lý, Thời gian xử lý, Địa điểm xử lý cho: ${invalidLabels.join('; ')}`);
                 return false;
             }
 
@@ -12560,7 +12557,7 @@
 
             // 1. Validate requestor
             if (!requestor) {
-                highlightError('disposalRequestor', 'Trường này bắt buộc nhập');
+                highlightError('disposalRequestor', 'Đây là trường bắt buộc');
                 hasError = true;
             }
 
@@ -12595,8 +12592,8 @@
                 const processingMode = getDisposalProcessingMode();
 
                 if (checkedAssets.length === 0) {
-                    showToast('Vui lòng tích chọn ít nhất một tài sản để thực hiện thông báo xử lý.', 'error');
-                    setDisposalAssetsError('Vui lòng tích chọn ít nhất một tài sản');
+                    showToast('Vui lòng chọn hoặc nhập ít nhất 01 tài sản bảo đảm để đưa vào thông báo xử lý tài sản.', 'error');
+                    setDisposalAssetsError('Vui lòng chọn hoặc nhập ít nhất 01 tài sản bảo đảm để đưa vào thông báo xử lý tài sản.');
                     hasError = true;
                 } else if (processingMode === 'common') {
                     const reason = document.getElementById('disposalReason').value.trim();
@@ -12605,7 +12602,7 @@
                     const dateMessage = getDisposalDateValidationMessage(date);
 
                     if (!reason) {
-                        highlightError('disposalReason', 'Trường này bắt buộc nhập');
+                        highlightError('disposalReason', 'Đây là trường bắt buộc');
                         hasError = true;
                     }
                     if (dateMessage) {
@@ -12613,7 +12610,7 @@
                         hasError = true;
                     }
                     if (!location) {
-                        highlightError('disposalLocation', 'Trường này bắt buộc nhập');
+                        highlightError('disposalLocation', 'Đây là trường bắt buộc');
                         hasError = true;
                     }
                 } else if (!validateDisposalProcessingByType()) {
@@ -12954,7 +12951,7 @@
             let regNum = '';
             let newPin = '';
 
-            const isSuccessScen = (scenario === 'TH1' || scenario === 'TH3' || scenario === 'TH7');
+            const isSuccessScen = (scenario === 'TH1');
 
             if (isSuccessScen) {
                 if (disposalMode === 'first') {
@@ -13170,32 +13167,6 @@
                     buttonsContainer.innerHTML = btnDownloadPdf + btnBackToHome;
                     break;
 
-                case 'TH2':
-                    icon.style.backgroundColor = '#fef3c7';
-                    icon.innerHTML = svgExclamation;
-                    card.style.borderTopColor = 'var(--warning-color)';
-                    statusText.style.color = '#b45309';
-                    statusText.innerText = 'SAI LỆCH THANH TOÁN (NỘP THIẾU)';
-                    message.innerText = `Cảm ơn Quý khách đã sử dụng dịch vụ. Hệ thống ghi nhận số tiền đã nộp không khớp với lệ phí hồ sơ yêu cầu - Nộp thiếu. Vui lòng thực hiện thanh toán bổ sung số tiền còn thiếu để hoàn tất hồ sơ: ${modeLabel}.`;
-
-                    detailsContainer.style.display = 'none';
-                    pinContainer.style.display = 'none';
-
-                    buttonsContainer.innerHTML = `
-                        <button type="button" class="btn btn-outline-primary" onclick="cancelDisposalPayment()">Hủy và Thử lại</button>
-                        <button type="button" class="btn btn-primary" onclick="showToast('Đang kết nối cổng thanh toán để nộp bổ sung...', 'info')">Thanh toán bổ sung</button>
-                    `;
-                    break;
-
-                case 'TH3':
-                    statusText.innerText = (disposalMode === 'first' ? 'ĐĂNG KÝ' : (disposalMode === 'change' ? 'THAY ĐỔI' : 'XÓA')) + ' THÔNG BÁO XỬ LÝ THÀNH CÔNG (NỘP THỪA)';
-                    message.innerText = `Cảm ơn Quý khách đã sử dụng dịch vụ. Hệ thống ghi nhận và tiếp nhận thành công yêu cầu của bạn. Phát hiện số tiền thanh toán bị thừa. Khoản tiền nộp thừa này sẽ được hoàn trả tự động vào tài khoản gốc trong vòng 3-5 ngày làm việc.`;
-
-                    renderDisposalSuccessIdentifiers();
-
-                    buttonsContainer.innerHTML = btnDownloadPdf + btnBackToHome;
-                    break;
-
                 case 'TH4':
                     icon.style.backgroundColor = '#fee2e2';
                     icon.innerHTML = svgCross;
@@ -13231,11 +13202,12 @@
                     break;
 
                 case 'TH6':
-                    statusText.innerText = 'GIAO DỊCH CHỜ ĐỐI SOÁT';
-                    statusText.style.color = 'var(--primary-color)';
-                    card.style.borderTopColor = 'var(--primary-color)';
-                    icon.style.backgroundColor = 'var(--primary-color)';
-                    message.innerText = `Hệ thống ghi nhận hồ sơ đang chờ xác nhận thanh toán tự động (mất kết nối Webhook). Vui lòng nhấn nút Kiểm tra giao dịch hoặc đợi hệ thống tự động đối soát lúc 23:00 hàng ngày.`;
+                    statusText.innerText = 'ĐANG CHỜ XÁC NHẬN THANH TOÁN';
+                    statusText.style.color = '#b45309';
+                    card.style.borderTopColor = 'var(--warning-color)';
+                    icon.style.backgroundColor = '#fef3c7';
+                    icon.innerHTML = svgExclamation;
+                    message.innerText = `Hệ thống chưa nhận được kết quả giao dịch từ Cổng thanh toán. Quý khách không thanh toán lại để tránh nộp trùng. Hồ sơ giữ trạng thái "Chờ thanh toán" và sẽ được cập nhật tự động khi hệ thống đối soát với Cổng thanh toán (chậm nhất sau lần đối soát lúc 23:00). Kết quả sẽ được gửi qua email của Quý khách.`;
 
                     detailsContainer.style.display = 'none';
                     pinContainer.style.display = 'none';
@@ -13245,14 +13217,6 @@
                         ` + btnBackToHome;
                     break;
 
-                case 'TH7':
-                    statusText.innerText = (disposalMode === 'first' ? 'ĐĂNG KÝ' : (disposalMode === 'change' ? 'THAY ĐỔI' : 'XÓA')) + ' THÔNG BÁO XỬ LÝ THÀNH CÔNG (NỘP TRÙNG)';
-                    message.innerText = `Cảm ơn Quý khách đã sử dụng dịch vụ. Hệ thống ghi nhận tiếp nhận thành công hồ sơ của bạn. Phát hiện thanh toán trùng lặp cho mã hồ sơ này. Giao dịch trùng lặp thứ hai sẽ được tự động hoàn tiền 100% trong vòng 3-5 ngày làm việc.`;
-
-                    renderDisposalSuccessIdentifiers();
-
-                    buttonsContainer.innerHTML = btnDownloadPdf + btnBackToHome;
-                    break;
             }
 
             document.getElementById('disposalPhasePayment').classList.add('hidden');
@@ -13264,8 +13228,8 @@
         function resetDisposalScreen() {
             document.getElementById('disposalPhaseSuccess').classList.add('hidden');
             document.getElementById('disposalPhaseSearch').classList.remove('hidden');
-            document.getElementById('disposalSearchRegNum').value = '1505156435';
-            document.getElementById('disposalSearchPin').value = '5635';
+            document.getElementById('disposalSearchRegNum').value = '1505156447';
+            document.getElementById('disposalSearchPin').value = '5647';
             document.getElementById('disposalSearchType').value = 'Thông báo lần đầu';
             const defaultSource = document.querySelector('input[name="disposalAssetSource"][value="registered"]');
             if (defaultSource) defaultSource.checked = true;
@@ -14021,7 +13985,7 @@
                         <div class="form-group">
                             <label class="form-label">Ngày sinh</label>
                             <div style="position:relative;">
-                                <input type="text" class="form-control" id="updDob" value="${orgDetails.dob || ''}" ${!canEditIdentity ? 'disabled' : ''} placeholder="dd/mm/yyyy">
+                                <input type="text" class="form-control" id="updDob" data-khong-lich value="${orgDetails.dob || ''}" ${!canEditIdentity ? 'disabled' : ''} placeholder="dd/mm/yyyy">
                                 <i class="fa fa-calendar" style="position:absolute; right:12px; top:12px; color:var(--text-muted); pointer-events:none;"></i>
                             </div>
                         </div>
@@ -15572,9 +15536,17 @@
             if (!sourceItem) return null;
 
             const assets = buildRegisteredAssetRows(sourceItem);
+            const guarantorName = sourceItem.guarantor || 'Người bảo đảm';
+            const isOrgGuarantor = /công ty|doanh nghiệp|ngân hàng|hợp tác xã/i.test(guarantorName);
             simulatedDatabase[regNum] = {
+                regNum: regNum,
                 pin: sourceItem.pin || '5635',
-                name: sourceItem.guarantor || 'Người bảo đảm',
+                registrationTime: sourceItem.date ? `${sourceItem.date}:00` : '05/06/2026 09:00:00',
+                name: guarantorName,
+                debtorName: guarantorName,
+                debtorType: isOrgGuarantor ? 'Tổ chức trong nước' : 'Cá nhân trong nước',
+                debtorDoc: isOrgGuarantor ? `0109${String(regNum).slice(-6)}` : `0010920${String(regNum).slice(-5)}`,
+                debtorAddress: 'Số 45 Phố Huế, Phường Hai Bà Trưng, Thành phố Hà Nội, Việt Nam',
                 securedName: sourceItem.securedParty || 'Ngân hàng TMCP FPT',
                 securedAddress: 'Số 17 Duy Tân, Phường Cầu Giấy, Thành phố Hà Nội, Việt Nam',
                 effectTime: sourceItem.date || '05/06/2026 09:00',
@@ -17106,10 +17078,9 @@
         }
 
         function renderRegisteredRequestRowActions(item, versionCount) {
-            const canUpdateItem = ['Lưu nháp', 'Bị từ chối', 'Chờ duyệt', 'Duyệt chờ ký', 'Chờ ký']
-                .some(status => isRegReqStatus(item, status));
-            const canDeleteItem = ['Lưu nháp', 'Bị từ chối']
-                .some(status => isRegReqStatus(item, status));
+            // Cập nhật, Xóa: chỉ hồ sơ Lưu nháp. Hồ sơ Bị từ chối đã lưu vết chính thức nên không được xóa.
+            const canUpdateItem = isRegReqStatus(item, 'Lưu nháp');
+            const canDeleteItem = isRegReqStatus(item, 'Lưu nháp');
             const iconBtnStyle = 'width:30px; height:30px; padding:0; font-size:12px; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;';
             const disabledStyle = `${iconBtnStyle} opacity:.35; filter:grayscale(1); cursor:not-allowed;`;
             const renderIconButton = ({ enabled, className, title, disabledTitle, icon, onClick }) => enabled
@@ -17127,7 +17098,7 @@
                 enabled: canUpdateItem,
                 className: 'btn btn-success',
                 title: 'Cập nhật hồ sơ',
-                disabledTitle: 'Chỉ cập nhật được hồ sơ ở trạng thái cho phép cập nhật',
+                disabledTitle: 'Chỉ cập nhật được hồ sơ ở trạng thái Lưu nháp',
                 icon: 'fa-solid fa-pen-to-square',
                 onClick: `updateRegisteredRequest('${item.regNum}', '${item.type}')`
             });
@@ -17135,7 +17106,7 @@
                 enabled: canDeleteItem,
                 className: 'btn btn-danger',
                 title: 'Xóa hồ sơ',
-                disabledTitle: 'Chỉ xóa được hồ sơ ở trạng thái Lưu nháp hoặc Bị từ chối',
+                disabledTitle: 'Chỉ xóa được hồ sơ ở trạng thái Lưu nháp',
                 icon: 'fa-solid fa-trash-can',
                 onClick: `deleteDraftRegisteredRequest('${item.regNum}')`
             });
@@ -17553,8 +17524,8 @@
 
         function deleteDraftRegisteredRequest(regNum) {
             const item = findRegisteredRequest(regNum);
-            if (!item || !(isRegReqStatus(item, 'Lưu nháp') || isRegReqStatus(item, 'Bị từ chối'))) {
-                showToast('Chỉ được xóa hồ sơ ở trạng thái Lưu nháp hoặc Bị từ chối.', 'error');
+            if (!item || !isRegReqStatus(item, 'Lưu nháp')) {
+                showToast('Chỉ được xóa hồ sơ ở trạng thái Lưu nháp.', 'error');
                 return;
             }
 
@@ -17577,9 +17548,9 @@
             }
 
             const item = findRegisteredRequest(regNum);
-            if (!item || !(isRegReqStatus(item, 'Lưu nháp') || isRegReqStatus(item, 'Bị từ chối'))) {
+            if (!item || !isRegReqStatus(item, 'Lưu nháp')) {
                 closeDeleteRegisteredRequestModal();
-                showToast('Chỉ được xóa hồ sơ ở trạng thái Lưu nháp hoặc Bị từ chối.', 'error');
+                showToast('Chỉ được xóa hồ sơ ở trạng thái Lưu nháp.', 'error');
                 return;
             }
 
@@ -17618,29 +17589,34 @@
 
         function updateRegisteredRequest(regNum, type) {
             const item = findRegisteredRequest(regNum);
-            const canUpdateItem = item && ['Lưu nháp', 'Bị từ chối', 'Chờ duyệt', 'Duyệt chờ ký', 'Chờ ký']
-                .some(status => isRegReqStatus(item, status));
+            const canUpdateItem = item && isRegReqStatus(item, 'Lưu nháp');
             if (!canUpdateItem) {
-                showToast('Chỉ được cập nhật hồ sơ ở trạng thái cho phép cập nhật.', 'error');
+                showToast('Chỉ được cập nhật hồ sơ ở trạng thái Lưu nháp.', 'error');
                 return;
             }
 
             currentUpdatingRegNum = regNum;
-            editingDraftRegisteredRequest = { regNum, type };
             showToast(`Đang tải dữ liệu hồ sơ ${regNum} để thực hiện Cập nhật...`, 'info');
 
             setTimeout(() => {
-                const pin = item ? item.pin : '5635';
+                // Màn nhập mở ở chế độ Cập nhật: ?mode=edit&id=<mã hồ sơ>&status=<trạng thái> (dang_ky_bpbd_cap_nhat.js)
+                const editQuery = `mode=edit&id=${encodeURIComponent(regNum)}&status=${encodeURIComponent(item.status || '')}&t=${Date.now()}`;
                 const typeNorm = normalizeRegReqText(type);
+                if (typeNorm.includes(normalizeRegReqText('thông báo'))) {
+                    // Phiếu Thông báo xử lý tài sản: mở màn nhập Thông báo xử lý theo loại phiếu
+                    rememberRegisteredActionReturn();
+                    const noticeMode = typeNorm.includes(normalizeRegReqText('xóa')) ? 'delete'
+                        : (typeNorm.includes(normalizeRegReqText('thay đổi')) ? 'change' : 'first');
+                    disposalAssetSource = 'registered';
+                    openAssetDisposalInMode(noticeMode === 'first' ? formatRegNumForDisplay(regNum) : regNum, noticeMode);
+                    return;
+                }
                 if (typeNorm.includes(normalizeRegReqText('thay đổi'))) {
-                    showScreen('change-registration', `tra_cuu_goc_thay_doi.html?regNum=${regNum}&pin=${pin}&bypass=true`);
-                    showToast('Đã điền sẵn dữ liệu. Bạn có thể chỉnh sửa và bấm nộp để lưu cập nhật.', 'success');
+                    showScreen('change-registration', `dang_ky_thay_doi_main.html?${editQuery}`);
                 } else if (typeNorm.includes(normalizeRegReqText('xóa'))) {
-                    showScreen('delete-registration', `tra_cuu_goc_xoa.html?regNum=${regNum}&pin=${pin}&bypass=true`);
-                    showToast('Đã điền sẵn dữ liệu. Bạn có thể chỉnh sửa và bấm nộp để lưu cập nhật.', 'success');
+                    showScreen('delete-registration', `xoa_dang_ky_main.html?${editQuery}`);
                 } else {
-                    showScreen('new-registration');
-                    showToast('Đã tải lại biểu mẫu Đăng ký mới với các thông tin đã khai báo trước đó.', 'success');
+                    showScreen('new-registration', `dang_ky_bpbd_main.html?${editQuery}`);
                 }
             }, 800);
         }
@@ -18304,6 +18280,7 @@
     </div>
     <script src="../Common/grid_align.js?v=20261030s2"></script>
     <script src="kh_bo_cuc_co_dinh.js?v=20261127kh3"></script>
+    <script src="../Common/o_ngay_chuan.js?v=20261210n4"></script>
 </body>
 
 </html>

@@ -633,7 +633,7 @@
                             <th style="width:190px;">Người yêu cầu</th>
                             <th style="width:140px;">Người nộp</th>
                             <th style="width:170px;">Loại đăng ký</th>
-                            <th style="width:140px; text-align:center;">Thời điểm tiếp nhận</th>
+                            <th id="thSortDate" style="width:140px; text-align:center; cursor:pointer; user-select:none;" onclick="toggleSortDate()" title="Sắp xếp theo Thời điểm tiếp nhận">Thời điểm tiếp nhận <span id="sortIconDate"><i class="fa-solid fa-sort" style="font-size:11px; margin-left:4px; color:#CBD5E1;"></i></span></th>
                             <th style="width:115px; text-align:right;">Phải thu</th>
                             <th style="width:105px; text-align:center;">Lệ phí</th>
                             <th style="width:130px; text-align:center;">Trạng thái</th>
@@ -1301,11 +1301,37 @@
         let documents = [], selectingDocId = '';
         let currentPage = 1;
         let pageSize = 10;
+        // Sắp xếp cột Thời điểm tiếp nhận: null = mặc định (giảm dần), 'asc' = tăng dần, 'desc' = giảm dần
+        let sortDateOrder = null;
         const allowedDocExts = ['pdf', 'doc', 'docx', 'zip', 'rar', 'xls', 'xlsx'];
 
         function el(id) { return document.getElementById(id); }
         function esc(v) { return String(v == null ? '' : v).split('&').join('&amp;').split('<').join('&lt;').split('>').join('&gt;').split('"').join('&quot;').split("'").join('&#39;'); }
         function jsArg(v) { return String(v == null ? '' : v).split('\\').join('\\\\').split("'").join("\\'"); }
+
+        function parseDateTime(str) {
+            if (!str) return 0;
+            const m = String(str).trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2}))?/);
+            if (!m) return 0;
+            return new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]), Number(m[4] || 0), Number(m[5] || 0)).getTime();
+        }
+
+        // Lần 1: tăng dần; lần 2: giảm dần; lần 3: về sắp xếp mặc định. Giữ bộ lọc, về Trang 1.
+        function toggleSortDate() {
+            sortDateOrder = sortDateOrder === null ? 'asc' : (sortDateOrder === 'asc' ? 'desc' : null);
+            currentPage = 1;
+            renderList();
+        }
+
+        function renderSortIconDate() {
+            const icon = el('sortIconDate');
+            if (!icon) return;
+            if (!sortDateOrder) {
+                icon.innerHTML = '<i class="fa-solid fa-sort" style="font-size:11px; margin-left:4px; color:#CBD5E1;"></i>';
+            } else {
+                icon.innerHTML = '<i class="fa-solid fa-sort-' + (sortDateOrder === 'asc' ? 'up' : 'down') + '" style="font-size:11px; margin-left:4px; color:var(--secondary-color);"></i>';
+            }
+        }
 
         function parseDate(str) {
             if (!str) return null;
@@ -1516,6 +1542,11 @@
                 if (fTo && itemDate && itemDate > fTo) return false;
                 return true;
             });
+
+            // Mặc định: Thời điểm tiếp nhận giảm dần (mới nhất lên đầu)
+            const sortDir = sortDateOrder === 'asc' ? 1 : -1;
+            filtered.sort(function (a, b) { return sortDir * (parseDateTime(a.date) - parseDateTime(b.date)); });
+            renderSortIconDate();
 
             const total = filtered.length;
             const totalPages = Math.max(1, Math.ceil(total / pageSize));

@@ -704,6 +704,10 @@
                         <span class="review-label">Thời điểm đăng ký lần đầu:</span>
                         <span class="review-val" id="lblRefRegDate">15/04/2026 09:30:15</span>
                     </div>
+                    <div class="review-item" id="lblRefEffectiveDateItem">
+                        <span class="review-label">Thời điểm có hiệu lực:</span>
+                        <span class="review-val" id="lblRefEffectiveDate"></span>
+                    </div>
                 </div>
                 
             </div>
@@ -922,7 +926,10 @@
 
             // Populate text elements
             document.getElementById('lblRefRegNum').textContent = regNum;
-            document.getElementById('lblRefRegDate').textContent = (regNum === '12345678') ? "15/04/2026 09:30:15" : "05/01/2026 08:00:00";
+            document.getElementById('lblRefRegDate').textContent = draft.refRegDate || ((regNum === '12345678') ? "15/04/2026 09:30:15" : "05/01/2026 08:00:00");
+            // Thời điểm có hiệu lực: hiển thị giá trị tại màn nhập liệu; hồ sơ gốc chưa có hiệu lực thì ẩn
+            document.getElementById('lblRefEffectiveDate').textContent = draft.effectiveDate || '';
+            document.getElementById('lblRefEffectiveDateItem').style.display = draft.effectiveDate ? '' : 'none';
             const lblDossierCodeEl = document.getElementById('lblDossierCode');
             if (lblDossierCodeEl) {
                 lblDossierCodeEl.textContent = draft.dossierCode;
@@ -1109,8 +1116,7 @@
                         <td style="text-align: center; font-weight: 500;">${index + 1}</td>
                         <td class="asset-text-cell" style="font-weight: 600;">${asset.name || '---'}</td>
                         <td class="asset-text-cell">${asset.brandColor || '---'}</td>
-                        <td class="asset-text-cell">${asset.frameNo || '---'}</td>
-                        <td class="asset-text-cell">${asset.noticeAgency || '---'}</td>
+                        <td class="asset-text-cell">${[asset.frameNo, asset.noticeAgency].filter(Boolean).join(', ') || '---'}</td>
                         <td class="asset-text-cell">${asset.engineNo || '---'}</td>
                     </tr>
                 `).join('');
@@ -1123,8 +1129,7 @@
                                     <th style="width: 56px; text-align: center;">STT</th>
                                     <th style="width: 170px;">TÊN PHƯƠNG TIỆN, NHÃN HIỆU</th>
                                     <th style="width: 200px;">TÊN/HỌ TÊN CHỦ PHƯƠNG TIỆN/CHỦ SỞ HỮU</th>
-                                    <th style="width: 130px;">SỐ ĐĂNG KÝ</th>
-                                    <th style="width: 170px;">CƠ QUAN CẤP GIẤY CHỨNG NHẬN</th>
+                                    <th style="width: 300px;">SỐ ĐĂNG KÝ, CƠ QUAN CẤP GIẤY CHỨNG NHẬN</th>
                                     <th style="width: 94px;">CẤP PHƯƠNG TIỆN</th>
                                 </tr>
                             </thead>

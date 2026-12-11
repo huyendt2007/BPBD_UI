@@ -1925,6 +1925,11 @@
                             <label class="form-label">Thời điểm đăng ký lần đầu <span>*</span></label>
                             <input type="text" id="refRegDate" class="form-control" readonly>
                         </div>
+                        <!-- Thời điểm có hiệu lực: chỉ đọc, chỉ hiển thị khi hồ sơ gốc đã có hiệu lực -->
+                        <div class="form-group" id="refEffectiveDateGroup">
+                            <label class="form-label">Thời điểm có hiệu lực</label>
+                            <input type="text" id="refEffectiveDate" class="form-control" readonly>
+                        </div>
                     </div>
                     <div style="margin-top: 10px; display: flex; gap: 20px;">
                         <a href="#" onclick="alert('Đang hiển thị hồ sơ gốc...'); return false;"
@@ -2570,8 +2575,7 @@
                                         <th style="width: 50px;">STT</th>
                                         <th style="width: 200px;">TÊN PHƯƠNG TIỆN, NHÃN HIỆU</th>
                                         <th style="width: 200px;">TÊN/HỌ TÊN CHỦ PHƯƠNG TIỆN/CHỦ SỞ HỮU</th>
-                                        <th style="width: 160px;">SỐ ĐĂNG KÝ</th>
-                                        <th style="width: 220px;">CƠ QUAN CẤP GIẤY CHỨNG NHẬN</th>
+                                        <th style="width: 320px;">SỐ ĐĂNG KÝ, CƠ QUAN CẤP GIẤY CHỨNG NHẬN</th>
                                         <th style="width: 150px;">CẤP PHƯƠNG TIỆN</th>
                                         <th style="width: 60px; text-align: center;">Xóa</th>
                                     </tr>
@@ -2724,11 +2728,11 @@
                 <!-- CARD 7: Tóm tắt thay đổi removed as requested -->
 
                 <!-- Page Navigation Buttons -->
-                <div class="footer-actions">
-                    <button type="button" class="btn btn-outline-primary" onclick="goBackToSearch()">QUAY
+                <div class="footer-actions" id="footerActionsThayDoi">
+                    <button type="button" class="btn btn-outline-primary" id="btnQuayLaiThayDoi" onclick="goBackToSearch()">QUAY
                         LẠI</button>
-                    <button type="button" class="btn btn-outline-primary" onclick="saveDraft()">LƯU NHÁP</button>
-                    <button type="button" class="btn btn-primary" onclick="proceedToReview()">TIẾP TỤC</button>
+                    <button type="button" class="btn btn-outline-primary" id="btnLuuNhapThayDoi" onclick="saveDraft()">LƯU NHÁP</button>
+                    <button type="button" class="btn btn-primary" id="btnTiepTucThayDoi" onclick="proceedToReview()">TIẾP TỤC</button>
                 </div>
             </div> <!-- Close form-content -->
         </div> <!-- Close main-layout -->
@@ -2934,9 +2938,12 @@
     <!-- Script connection -->
     <script src="../Common/countries.js"></script>
     <script src="../Common/dia_ban_vn.js"></script>
-    <script src="dang_ky_thay_doi.js?v=20261127bc4"></script>
+    <script src="dang_ky_bpbd_cap_nhat.js?v=20261210cn3"></script>
+    <script src="dang_ky_thay_doi.js?v=20261210fm1"></script>
     <script src="../Common/grid_align.js?v=20261030s2"></script>
     <script src="kh_bo_cuc_co_dinh.js?v=20261127kh3"></script>
+    <script src="../Common/o_ngay_chuan.js?v=20261210n4"></script>
+    <script src="../Common/ten_in_hoa.js?v=20261210h1"></script>
 </body>
 
 </html>

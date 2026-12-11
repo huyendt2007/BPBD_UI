@@ -1254,6 +1254,10 @@
                         <label class="form-label">Thời điểm đăng ký lần đầu</label>
                         <div class="form-control-view" id="fullRefRegDate">-</div>
                     </div>
+                    <div class="form-group" id="fullRefEffectiveDateGroup">
+                        <label class="form-label">Thời điểm có hiệu lực</label>
+                        <div class="form-control-view" id="fullRefEffectiveDate">-</div>
+                    </div>
                 </div>
                 <div style="margin-top: 15px; display: flex; gap: 25px; border-top: 1px dashed var(--border-color); padding-top: 15px;">
                     <div class="form-group" style="margin-bottom:0;">
@@ -1582,7 +1586,11 @@
         function renderView2FullTab(regNum) {
             // Refs
             document.getElementById('fullRefRegNum').textContent = regNum || '12345678';
-            document.getElementById('fullRefRegDate').textContent = '05/01/2026 08:00:00'; // fallback date
+            document.getElementById('fullRefRegDate').textContent = localStorage.getItem('thayDoiRefRegDate') || '05/01/2026 08:00:00';
+            // Thời điểm có hiệu lực: hiển thị giá trị tại màn nhập liệu; hồ sơ gốc chưa có hiệu lực thì ẩn
+            const effectiveDateText = localStorage.getItem('thayDoiEffectiveDate') || '';
+            document.getElementById('fullRefEffectiveDate').textContent = effectiveDateText || '-';
+            document.getElementById('fullRefEffectiveDateGroup').style.display = effectiveDateText ? '' : 'none';
 
             // Fill text fields
             fillAndHighlightField('orgName', 'fullReqOrgName');
@@ -1921,7 +1929,7 @@
                             <td style="text-align: center;">${index + 1}</td>
                             <td>${a.name || a.typeName || '---'}</td>
                             <td>${a.ownerName || '---'}</td>
-                            <td>${a.regNo || '---'}</td>
+                            <td>${[a.regNo, a.certAgency].filter(Boolean).join(', ') || '---'}</td>
                             <td>${a.level || '---'}</td>
                         </tr>
                     `).join('');

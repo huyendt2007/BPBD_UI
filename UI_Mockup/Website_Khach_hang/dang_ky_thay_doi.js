@@ -550,6 +550,32 @@ function initPage() {
         if (localStorage.getItem('baselineVersion') === '3') regDateText = "15/04/2026 09:30:15";
         document.getElementById('refRegDate').value = regDateText;
 
+        // Thời điểm có hiệu lực: ngày giờ hồ sơ gốc được ký duyệt/có hiệu lực (chỉ đọc); hồ sơ gốc chưa có hiệu lực thì ẩn trường
+        let effectiveDateText = "05/01/2026 14:20:00";
+        if (localStorage.getItem('baselineVersion') === '2') effectiveDateText = "10/02/2026 16:40:05";
+        if (localStorage.getItem('baselineVersion') === '3') effectiveDateText = "15/04/2026 15:45:30";
+        const refEffectiveDateInput = document.getElementById('refEffectiveDate');
+        if (refEffectiveDateInput) refEffectiveDateInput.value = effectiveDateText;
+        const refEffectiveDateGroup = document.getElementById('refEffectiveDateGroup');
+        if (refEffectiveDateGroup) refEffectiveDateGroup.style.display = effectiveDateText ? '' : 'none';
+        // Lưu riêng để màn Xem trước hiển thị đúng giá trị (không đưa vào dữ liệu so sánh thay đổi)
+        localStorage.setItem('thayDoiRefRegDate', regDateText);
+        localStorage.setItem('thayDoiEffectiveDate', effectiveDateText);
+
+        // Chế độ Cập nhật hồ sơ (?mode=edit&id=...&status=...): thanh nút cuối màn hình gồm HỦY, CẬP NHẬT
+        if (window.CapNhatHoSoKH && window.CapNhatHoSoKH.isEdit) {
+            window.CapNhatHoSoKH.init({
+                footer: document.getElementById('footerActionsThayDoi'),
+                an: [
+                    document.getElementById('btnQuayLaiThayDoi'),
+                    document.getElementById('btnLuuNhapThayDoi'),
+                    document.getElementById('btnTiepTucThayDoi')
+                ],
+                nhan: { huy: 'HỦY', capNhat: 'CẬP NHẬT' },
+                onCapNhat: () => proceedToReview()
+            });
+        }
+
         // Fill form elements from baselineData
         document.getElementById('reqRole').value = '';
         document.getElementById('transactionType').value = baselineData.transactionType || 'Biện pháp bảo đảm';
@@ -2297,19 +2323,19 @@ function renderTauCaGrid() {
 
         const origName = orig ? (orig.name || '') : '';
         const origOwnerName = orig ? (orig.ownerName || '') : '';
-        const origRegNo = orig ? (orig.regNo || '') : '';
-        const origCertAgency = orig ? (orig.certAgency || '') : '';
+        // Số đăng ký, Cơ quan cấp giấy chứng nhận hiển thị gộp trong 01 cột (thống nhất với Đăng ký mới, Xóa đăng ký)
+        const joinRegCert = (x) => [x.regNo, x.certAgency].map(v => String(v || '').trim()).filter(Boolean).join(', ');
+        const curRegCert = joinRegCert(a);
+        const origRegCert = orig ? joinRegCert(orig) : '';
         const origLevel = orig ? (orig.level || '') : '';
         const nameTdAttr = orig ? getCellHtml(a.name || '', origName) : '';
         const ownerTdAttr = orig ? getCellHtml(a.ownerName || '', origOwnerName) : '';
-        const regNoTdAttr = orig ? getCellHtml(a.regNo || '', origRegNo) : '';
-        const certAgencyTdAttr = orig ? getCellHtml(a.certAgency || '', origCertAgency) : '';
+        const regNoTdAttr = orig ? getCellHtml(curRegCert, origRegCert) : '';
         const levelTdAttr = orig ? getCellHtml(a.level || '', origLevel) : '';
 
         const nameHistory = orig ? getHistoryIcon(a.name || '', origName) : '';
         const ownerHistory = orig ? getHistoryIcon(a.ownerName || '', origOwnerName) : '';
-        const regNoHistory = orig ? getHistoryIcon(a.regNo || '', origRegNo) : '';
-        const certAgencyHistory = orig ? getHistoryIcon(a.certAgency || '', origCertAgency) : '';
+        const regNoHistory = orig ? getHistoryIcon(curRegCert, origRegCert) : '';
         const levelHistory = orig ? getHistoryIcon(a.level || '', origLevel) : '';
 
         const canEditRow = isEditable && a.status !== 'Rút bớt' && !a.lockState;
@@ -2334,12 +2360,8 @@ function renderTauCaGrid() {
                 ${ownerHistory}
             </td>
             <td ${regNoTdAttr}>
-                <input type="text" class="form-control inline-input" value="${a.regNo || ''}" ${readonlyAttr} onchange="updateInlineAsset(${index}, 'tauca', 'regNo', this.value)">
+                <input type="text" class="form-control inline-input" value="${curRegCert}" ${readonlyAttr} onchange="updateInlineAsset(${index}, 'tauca', 'regNoCert', this.value)">
                 ${regNoHistory}
-            </td>
-            <td ${certAgencyTdAttr}>
-                <input type="text" class="form-control inline-input" value="${a.certAgency || ''}" ${readonlyAttr} onchange="updateInlineAsset(${index}, 'tauca', 'certAgency', this.value)">
-                ${certAgencyHistory}
             </td>
             <td ${levelTdAttr}>
                 <input type="text" class="form-control inline-input" value="${a.level || ''}" ${readonlyAttr} onchange="updateInlineAsset(${index}, 'tauca', 'level', this.value)">
@@ -2513,6 +2535,12 @@ function updateInlineAsset(index, typeGrid, field, value) {
         if (!value) {
             item.noticeAgency = '';
         }
+    } else if (field === 'regNoCert') {
+        // Cột gộp "Số đăng ký, Cơ quan cấp giấy chứng nhận": giữ nguyên dữ liệu nếu nội dung không đổi
+        const cur = [item.regNo, item.certAgency].map(v => String(v || '').trim()).filter(Boolean).join(', ');
+        if (String(value || '').trim() === cur) return;
+        item.regNo = String(value || '').trim();
+        item.certAgency = '';
     } else {
         item[field] = value;
     }
@@ -2554,18 +2582,10 @@ function updateInlineAsset(index, typeGrid, field, value) {
 }
 
 function downloadTemplateFile(type) {
-    const txType = document.getElementById('transactionType').value;
-    let fileName = '';
-
-    if (type === 'sokhung') {
-        fileName = (txType === 'Hợp đồng') ? 'Mau_Import_SoKhung_HopDong.xlsx' : 'Mau_Import_SoKhung_BPBD.xlsx';
-    } else {
-        fileName = (txType === 'Hợp đồng') ? 'Mau_Import_PhuongTien_HopDong.xlsx' : 'Mau_Import_PhuongTien_BPBD.xlsx';
-    }
-
-    const blob = new Blob(["MOCK EXCEL CONTENT"], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(blob);
+    // File mẫu dùng chung cho Biện pháp bảo đảm và Hợp đồng (cột theo SRS mục Popup Import)
+    const fileName = type === 'sokhung' ? 'Mau_Import_SoKhung.xlsx' : 'Mau_Import_PhuongTien.xlsx';
+    const link = document.createElement('a');
+    link.href = '../../Bieu_mau/Bien_phap_bao_dam/' + fileName;
     link.download = fileName;
     document.body.appendChild(link);
     link.click();
@@ -3423,6 +3443,12 @@ function proceedToReview() {
     // Save everything in localStorage
     localStorage.setItem('dossierDraft', JSON.stringify(baselineData));
     localStorage.setItem('deltaChanges', JSON.stringify(deltas));
+
+    // Chế độ Cập nhật hồ sơ: dữ liệu hợp lệ thì lưu cập nhật, không sang màn Xem trước
+    if (window.CapNhatHoSoKH && window.CapNhatHoSoKH.isEdit) {
+        window.CapNhatHoSoKH.hoanTat();
+        return;
+    }
 
     // Redirect to review page
     window.location.href = 'dang_ky_thay_doi_review.html';

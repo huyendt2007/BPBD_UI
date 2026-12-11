@@ -860,6 +860,11 @@
                             <label class="form-label">Thời điểm đăng ký lần đầu <span class="required-mark">*</span></label>
                             <input type="text" id="refRegDate" class="form-control" value="" readonly>
                         </div>
+                        <!-- Thời điểm có hiệu lực: chỉ đọc, chỉ hiển thị khi hồ sơ gốc đã có hiệu lực -->
+                        <div class="form-group" id="refEffectiveDateGroup">
+                            <label class="form-label">Thời điểm có hiệu lực</label>
+                            <input type="text" id="refEffectiveDate" class="form-control" value="" readonly>
+                        </div>
                     </div>
                     <div class="form-group" style="margin-top: 10px;">
                         <label class="form-label">Xem hồ sơ gốc <span class="required-mark">*</span></label>
@@ -1060,11 +1065,11 @@
 
 
                 <!-- Form actions footer -->
-                <div class="action-footer">
+                <div class="action-footer" id="actionFooterXoa">
                     <button type="button" id="btnBack" class="btn btn-secondary">
                         <i class="fa-solid fa-chevron-left"></i> Quay lại
                     </button>
-                    <div>
+                    <div id="actionFooterRight">
                         <button type="button" id="btnDraft" class="btn btn-outline-primary" style="margin-right: 10px;">
                             <i class="fa-solid fa-floppy-disk"></i> Lưu nháp
                         </button>
@@ -1079,7 +1084,9 @@
 
     <!-- Script connection -->
     <script src="../Common/dia_ban_vn.js"></script>
-    <script src="xoa_dang_ky.js"></script>
+    <script src="dang_ky_bpbd_cap_nhat.js?v=20261210cn3"></script>
+    <script src="xoa_dang_ky.js?v=20261210cn1"></script>
     <script src="../Common/grid_align.js?v=20261030s2"></script>
+    <script src="../Common/o_ngay_chuan.js?v=20261210n4"></script>
 </body>
 </html>

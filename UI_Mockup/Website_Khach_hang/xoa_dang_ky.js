@@ -185,6 +185,8 @@ document.addEventListener('DOMContentLoaded', function () {
     // 2. DOM Elements
     const refRegNumInput = document.getElementById('refRegNum');
     const refRegDateInput = document.getElementById('refRegDate');
+    const refEffectiveDateInput = document.getElementById('refEffectiveDate');
+    const refEffectiveDateGroup = document.getElementById('refEffectiveDateGroup');
     const refContractNoInput = document.getElementById('refContractNo');
     const refContractDateInput = document.getElementById('refContractDate');
     const refLoanValueInput = document.getElementById('refLoanValue');
@@ -231,6 +233,12 @@ document.addEventListener('DOMContentLoaded', function () {
     // 4. Fill baseline data into form
     refRegNumInput.value = regNum;
     refRegDateInput.value = (regNum === '12345678') ? "15/04/2026 09:30:15" : "05/01/2026 08:00:00";
+    // Thời điểm có hiệu lực: ngày giờ hồ sơ gốc được ký duyệt/có hiệu lực (chỉ đọc); hồ sơ gốc chưa có hiệu lực thì ẩn trường
+    const effectiveDateText = baselineData.effectiveDate !== undefined
+        ? baselineData.effectiveDate
+        : ((regNum === '12345678') ? "15/04/2026 15:45:30" : "05/01/2026 14:20:00");
+    if (refEffectiveDateInput) refEffectiveDateInput.value = effectiveDateText || '';
+    if (refEffectiveDateGroup) refEffectiveDateGroup.style.display = effectiveDateText ? '' : 'none';
     refContractNoInput.value = baselineData.contractNo || 'HĐTC-2026-FPT';
     refContractDateInput.value = baselineData.contractDate || '04/01/2026';
     refLoanValueInput.value = baselineData.loanValue ? baselineData.loanValue + " VNĐ" : '2,500,000,000 VNĐ';
@@ -372,8 +380,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 <td style="text-align: center; font-weight: 500;">${index + 1}</td>
                 <td class="asset-text-cell" style="font-weight: 600;">${asset.name || '---'}${huyTag(asset)}</td>
                 <td class="asset-text-cell">${asset.brandColor || '---'}</td>
-                <td class="asset-text-cell">${asset.frameNo || '---'}</td>
-                <td class="asset-text-cell">${asset.noticeAgency || '---'}</td>
+                <td class="asset-text-cell">${[asset.frameNo, asset.noticeAgency].filter(Boolean).join(', ') || '---'}</td>
                 <td class="asset-text-cell">${asset.engineNo || '---'}</td>
             </tr>
         `).join('');
@@ -386,8 +393,7 @@ document.addEventListener('DOMContentLoaded', function () {
                             <th style="width: 56px; text-align: center;">STT</th>
                             <th style="width: 170px;">TÊN PHƯƠNG TIỆN, NHÃN HIỆU</th>
                             <th style="width: 200px;">TÊN/HỌ TÊN CHỦ PHƯƠNG TIỆN/CHỦ SỞ HỮU</th>
-                            <th style="width: 130px;">SỐ ĐĂNG KÝ</th>
-                            <th style="width: 170px;">CƠ QUAN CẤP GIẤY CHỨNG NHẬN</th>
+                            <th style="width: 300px;">SỐ ĐĂNG KÝ, CƠ QUAN CẤP GIẤY CHỨNG NHẬN</th>
                             <th style="width: 94px;">CẤP PHƯƠNG TIỆN</th>
                         </tr>
                     </thead>
@@ -624,14 +630,44 @@ document.addEventListener('DOMContentLoaded', function () {
         const requesterRole = requesterRoleSelect.value;
         if (!requesterRole) {
             showInputError(requesterRoleSelect, "Vui lòng chọn Người yêu cầu đăng ký trước khi lưu nháp");
-            alert("Vui lòng chọn Người yêu cầu đăng ký trước khi lưu nháp");
             return;
         }
 
-        // Lưu thông tin bản nháp
+        // Lưu thông tin bản nháp, thông báo [MSG-SUC-SYS-001] dạng Toast
         saveDossierData('Lưu nháp');
-        alert("Lưu nháp hồ sơ thành công!");
+        const msgLuuNhap = "Lưu nháp hồ sơ thành công";
+        let daHienToast = false;
+        try {
+            if (window.top !== window.self && typeof window.top.showToast === 'function') {
+                window.top.showToast(msgLuuNhap, 'success');
+                daHienToast = true;
+            }
+        } catch (e) { /* khác nguồn */ }
+        if (!daHienToast) alert(msgLuuNhap);
     });
+
+    // Chế độ Cập nhật hồ sơ (?mode=edit&id=...&status=...): thanh nút cuối màn hình gồm Hủy, Cập nhật
+    if (window.CapNhatHoSoKH && window.CapNhatHoSoKH.isEdit) {
+        window.CapNhatHoSoKH.init({
+            footer: document.getElementById('actionFooterXoa'),
+            noiDat: document.getElementById('actionFooterRight'),
+            an: [btnBack, btnDraft, btnSubmit],
+            nhan: { huy: 'Hủy', capNhat: 'Cập nhật' },
+            lopNut: { huy: 'btn btn-outline-primary', capNhat: 'btn btn-primary' },
+            onCapNhat: function () {
+                clearAllErrors();
+                if (!validateForm()) {
+                    errorSummary.style.display = 'block';
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                    return;
+                }
+                saveDossierData(window.CapNhatHoSoKH.trangThai === 'Bị từ chối' ? 'Chờ duyệt' : window.CapNhatHoSoKH.trangThai);
+                window.CapNhatHoSoKH.hoanTat();
+            }
+        });
+        const btnHuyCapNhat = document.getElementById('btnHuyCapNhat');
+        if (btnHuyCapNhat) btnHuyCapNhat.style.marginRight = '10px';
+    }
 
     // Action Tiếp tục
     btnSubmit.addEventListener('click', function () {
@@ -772,6 +808,8 @@ document.addEventListener('DOMContentLoaded', function () {
             securingParties: baselineData.securingParties || [],
             securedParties: baselineData.securedParties || [],
             assets: totalAssets,
+            refRegDate: refRegDateInput.value,
+            effectiveDate: refEffectiveDateInput ? refEffectiveDateInput.value : '',
             contractNo: refContractNoInput.value,
             contractDate: refContractDateInput.value,
             loanValue: refLoanValueInput.value,

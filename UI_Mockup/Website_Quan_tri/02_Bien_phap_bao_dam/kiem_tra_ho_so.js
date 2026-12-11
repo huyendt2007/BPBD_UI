@@ -2452,6 +2452,9 @@ function submitForSignatureSingle(id) {
 }
 
 function openRejectSingle(id) {
+    // Hồ sơ giấy Phiếu đăng ký: MH05 - Popup Từ chối hồ sơ (Lý do từ chối + File căn cứ, hỏi lại [MSG-CFM-DK-015])
+    const prof = findProfileForAction(id);
+    if (prof && ['chonhaplieu', 'bitralai'].includes(currentListTab)) { openPaperRejectPopup(prof); return; }
     singleRejectId = id;
     document.getElementById('rejectReason').value = '';
     document.getElementById('rejectReason').classList.remove('is-invalid');
@@ -5091,6 +5094,46 @@ function startCopyDigitize(id) {
 
 // Chức năng Từ chối - MH01: mở popup Từ chối hồ sơ (Lý do từ chối + File căn cứ)
 let copyRejectListId = null;
+let paperRejectKind = 'copy'; // 'copy' = Yêu cầu cung cấp bản sao, 'pdk' = Phiếu đăng ký
+
+function mountRejectFile() {
+    BPTL.mount('rejectListFile', 'copyRejectListFileHost', {
+            title: 'File căn cứ', exts: ['.pdf'], maxBytes: 20 * 1024 * 1024, maxRows: 1,
+            maxMsg: 'Chỉ được đính kèm 01 tệp File căn cứ.',
+            fmtMsg: 'Định dạng tệp tin không hợp lệ. Chỉ chấp nhận tệp tin định dạng .pdf.', // [MSG-ERR-FILE-001]
+            sizeMsg: 'Dung lượng tệp tin vượt quá 20MB. Vui lòng kiểm tra lại.' // [MSG-ERR-FILE-002]
+        });
+}
+
+function setRejectConfirm(kind) {
+    paperRejectKind = kind;
+    document.getElementById('copyRejectConfirmText').textContent = kind === 'pdk'
+        ? 'Bạn có chắc chắn muốn từ chối hồ sơ này không?' // [MSG-CFM-DK-015]
+        : 'Bạn có chắc chắn muốn từ chối yêu cầu cung cấp bản sao này không?'; // [MSG-CFM-BS-001]
+    document.getElementById('copyRejectConfirmYes').textContent = kind === 'pdk' ? 'Đồng ý' : 'Có';
+    document.getElementById('copyRejectConfirmNo').textContent = kind === 'pdk' ? 'Hủy' : 'Không';
+}
+
+function resetRejectReason() {
+    const reasonEl = document.getElementById('copyRejectListReason');
+    if (reasonEl) { reasonEl.value = ''; reasonEl.classList.remove('is-invalid'); }
+    const errEl = document.getElementById('copyRejectListReasonError');
+    if (errEl) errEl.classList.remove('active');
+}
+
+function openPaperRejectPopup(prof) {
+    // TH1 [BR-DK-026]: hồ sơ không còn đủ điều kiện xử lý -> [MSG-ERR-DK-005] dạng Toast, không mở popup
+    if (!['Chờ giải quyết', 'Bị trả lại'].includes(prof.status || 'Chờ giải quyết')) {
+        showListToast(COPY_MSG_ERR_DK_005, 'error');
+        return;
+    }
+    copyRejectListId = prof.id;
+    setRejectConfirm('pdk');
+    document.getElementById('copyRejectListTitle').innerText = 'Từ chối hồ sơ';
+    resetRejectReason();
+    mountRejectFile();
+    openModal('modalCopyRejectList');
+}
 
 function openCopyRejectModal(id) {
     const item = officerCopyRequests.find(x => x.id === id);
@@ -5108,6 +5151,7 @@ function openCopyRejectModal(id) {
         return;
     }
     copyRejectListId = id;
+    setRejectConfirm('copy');
     const title = document.getElementById('copyRejectListTitle');
     if (title) title.innerText = `Từ chối hồ sơ: ${item.id}`;
     const reasonEl = document.getElementById('copyRejectListReason');
@@ -5117,35 +5161,8 @@ function openCopyRejectModal(id) {
     }
     const errEl = document.getElementById('copyRejectListReasonError');
     if (errEl) errEl.classList.remove('active');
-    clearCopyRejectListFile();
+    mountRejectFile();
     openModal('modalCopyRejectList');
-}
-
-function handleCopyRejectListFile(input) {
-    const errEl = document.getElementById('copyRejectListFileError');
-    if (errEl) errEl.classList.remove('active');
-    if (!input || !input.files || !input.files[0]) return;
-    const file = input.files[0];
-    // TH3: File căn cứ không hợp lệ -> Inline dưới ô đính kèm theo [BR-FILE-010]
-    if (!file.name.toLowerCase().endsWith('.pdf') || file.size > 20 * 1024 * 1024) {
-        input.value = '';
-        document.getElementById('copyRejectListFileName').innerText = 'Chưa có tệp nào được chọn';
-        if (errEl) errEl.classList.add('active');
-        return;
-    }
-    document.getElementById('copyRejectListFileName').innerText = `${file.name} (${(file.size / 1048576).toFixed(1)} MB)`;
-    document.getElementById('copyRejectListFileClear').style.display = 'inline-block';
-}
-
-function clearCopyRejectListFile() {
-    const input = document.getElementById('copyRejectListFile');
-    if (input) input.value = '';
-    const nameEl = document.getElementById('copyRejectListFileName');
-    if (nameEl) nameEl.innerText = 'Chưa có tệp nào được chọn';
-    const clearBtn = document.getElementById('copyRejectListFileClear');
-    if (clearBtn) clearBtn.style.display = 'none';
-    const errEl = document.getElementById('copyRejectListFileError');
-    if (errEl) errEl.classList.remove('active');
 }
 
 function submitCopyRejectList() {
@@ -5158,8 +5175,8 @@ function submitCopyRejectList() {
         reasonEl.focus();
         return;
     }
-    if (document.getElementById('copyRejectListFileError')?.classList.contains('active')) return;
-    // Hiển thị thông báo xác nhận [MSG-CFM-BS-001]
+    if (!BPTL.validate('rejectListFile')) return;
+    // Hiển thị thông báo xác nhận [MSG-CFM-BS-001] (bản sao) / [MSG-CFM-DK-015] (Phiếu đăng ký)
     closeModal('modalCopyRejectList');
     openModal('modalCopyRejectConfirm');
 }
@@ -5171,9 +5188,25 @@ function cancelCopyRejectConfirm() {
 
 function executeCopyRejectList() {
     closeModal('modalCopyRejectConfirm');
+    const fileName = ((BPTL.get('rejectListFile')[0] || {}).file || {}).name || '';
+    if (paperRejectKind === 'pdk') {
+        const prof = findProfileForAction(copyRejectListId);
+        if (!prof) return;
+        // TH1 [BR-DK-026]: trạng thái đã đổi trong lúc nhập -> [MSG-ERR-DK-005]
+        if (!['Chờ giải quyết', 'Bị trả lại'].includes(prof.status || 'Chờ giải quyết')) { showListToast(COPY_MSG_ERR_DK_005, 'error'); return; }
+        Object.assign(prof, {
+            status: 'Bị từ chối', statusClass: 'badge-danger',
+            rejectReason: document.getElementById('copyRejectListReason').value.trim(), rejectFile: fileName,
+            rejectedBy: 'Nguyễn Văn Cán Bộ', rejectedAt: new Date().toLocaleString('vi-VN')
+        });
+        persistProfileForAction(prof);
+        copyRejectListId = null;
+        showListToast('Đã từ chối hồ sơ thành công', 'success'); // [MSG-SUC-DK-KT-003]
+        renderTable(true);
+        return;
+    }
     const item = officerCopyRequests.find(x => x.id === copyRejectListId);
     if (!item) return;
-    const fileName = document.getElementById('copyRejectListFile')?.files?.[0]?.name || '';
     item.status = 'Bị từ chối';
     item.rejectReason = document.getElementById('copyRejectListReason').value.trim();
     item.rejectFile = fileName;

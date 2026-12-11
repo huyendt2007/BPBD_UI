@@ -599,12 +599,9 @@
         <div style="font-size: 11px; color: #94a3b8; margin-bottom: 8px; padding: 10px 12px 0 12px;">Chọn kịch bản kết quả để mô phỏng phản hồi từ Cổng thanh toán:</div>
         <div class="simulator-body">
             <button class="btn-sim active" id="btnTH1" onclick="triggerScenario('TH1')">TH1: Giao dịch thành công (Mặc định)</button>
-            <button class="btn-sim" id="btnTH2" onclick="triggerScenario('TH2')">TH2: Sai lệch thiếu (Nộp thiếu)</button>
-            <button class="btn-sim" id="btnTH3" onclick="triggerScenario('TH3')">TH3: Sai lệch thừa (Nộp thừa)</button>
             <button class="btn-sim" id="btnTH4" onclick="triggerScenario('TH4')">TH4: Hủy / Lỗi giao dịch</button>
             <button class="btn-sim" id="btnTH5" onclick="triggerScenario('TH5')">TH5: Hết hạn phiên (15 phút)</button>
             <button class="btn-sim" id="btnTH6" onclick="triggerScenario('TH6')">TH6: Mất webhook (Giao dịch treo)</button>
-            <button class="btn-sim" id="btnTH7" onclick="triggerScenario('TH7')">TH7: Thanh toán nộp trùng lặp</button>
         </div>
     </div>
 
@@ -665,10 +662,17 @@
             }, 1500);
         }
 
+        function huyQuayLai() {
+            // HỦY GIAO DỊCH ở màn kết quả: thực hiện như nút HỦY VÀ QUAY LẠI của bước chọn phương thức
+            const b = [...document.querySelectorAll('button')].find(x => /HỦY VÀ QUAY LẠI/.test(x.textContent));
+            if (b) b.click();
+        }
+
         function cancelQR() {
             isSimulating = false;
             document.getElementById('step2_QRCode').style.display = 'none';
             document.getElementById('step1_Selection').style.display = 'block';
+            const kq = document.getElementById('step3_Result'); if (kq) kq.style.display = 'none';
             clearInterval(timerInterval);
         }
 
@@ -767,54 +771,38 @@
                     message.innerText = 'Cảm ơn Quý khách. Giao dịch thanh toán lệ phí cung cấp bản sao kèm thông báo thế chấp thành công. Bạn có thể nhấn nút [Tải bản sao & Thông báo] để tải về bản sao chứng nhận kèm thông báo thế chấp tương ứng.';
                     buttonsContainer.innerHTML = btnDownloadCopy + btnBackToHome;
                     break;
-                case 'TH2': // Nộp thiếu
-                    icon.style.backgroundColor = '#fef3c7';
-                    icon.innerHTML = svgs.exclamation;
-                    card.style.borderTopColor = 'var(--warning-color)';
-                    statusText.style.color = '#b45309';
-                    statusText.innerText = 'SAI LỆCH THANH TOÁN (NỘP THIẾU)';
-                    message.innerText = `Phát hiện giao dịch thanh toán bị thiếu tiền (Đã đóng nộp ít hơn ${totalAmount.toLocaleString('vi-VN')} VNĐ). Vui lòng nhấn nút [Thanh toán bổ sung] để đóng nốt số tiền còn thiếu trước khi tải tệp bản sao kèm thông báo.`;
-                    pinContainer.style.display = 'none';
-
-                    const btnPaySupplement = `<button type="button" class="btn btn-primary" onclick="alert('Đang kết nối để nộp bổ sung phần lệ phí thiếu...')"><i class="fa-solid fa-credit-card"></i> THANH TOÁN BỔ SUNG</button>`;
-                    buttonsContainer.innerHTML = `<button type="button" class="btn btn-secondary" onclick="cancelQR()">HỦY VÀ THỬ LẠI</button> ` + btnPaySupplement;
-                    break;
-                case 'TH3': // Nộp thừa
-                    message.innerText = 'Cảm ơn Quý khách. Giao dịch thanh toán thành công. Phát hiện số tiền đóng nộp bị thừa. Số tiền nộp thừa này sẽ được hoàn trả tự động vào tài khoản gốc của Quý khách trong vòng 3-5 ngày làm việc. Bạn có thể tải bản sao chứng nhận kèm thông báo ngay lập tức.';
-                    buttonsContainer.innerHTML = btnDownloadCopy + btnBackToHome;
-                    break;
                 case 'TH4': // Hủy / Lỗi
                     icon.style.backgroundColor = '#fee2e2';
                     icon.innerHTML = svgs.cross;
                     card.style.borderTopColor = 'var(--danger-color)';
                     statusText.style.color = 'var(--danger-color)';
-                    statusText.innerText = 'THANH TOÁN THẤT BẠI';
-                    message.innerText = 'Cổng thanh toán phản hồi: Giao dịch thanh toán lệ phí thất bại hoặc đã bị người dùng hủy bỏ.';
+                    statusText.innerText = 'GIAO DỊCH THẤT BẠI';
+                    message.innerText = 'Giao dịch thanh toán chưa thành công hoặc đã bị hủy từ phía người dùng/Ngân hàng phát hành. Vui lòng nhấn nút [Thanh toán lại] bên dưới để thực hiện lại giao dịch.';
                     pinContainer.style.display = 'none';
-                    buttonsContainer.innerHTML = `<button type="button" class="btn btn-primary" onclick="cancelQR()"><i class="fa-solid fa-rotate-right"></i> THỬ THANH TOÁN LẠI</button> ` + btnBackToHome;
+                    if (detailsContainer) detailsContainer.style.display = 'none';
+                    // Nút chuẩn màn kết quả không thành công: HỦY GIAO DỊCH (như HỦY VÀ QUAY LẠI) + THANH TOÁN LẠI (mở lại bước chọn phương thức)
+                    buttonsContainer.innerHTML = `<button type="button" class="btn btn-outline-primary" onclick="huyQuayLai()">HỦY GIAO DỊCH</button> <button type="button" class="btn btn-primary" onclick="cancelQR()">THANH TOÁN LẠI</button>`;
                     break;
                 case 'TH5': // Hết hạn
                     icon.style.backgroundColor = '#fee2e2';
                     icon.innerHTML = svgs.cross;
                     card.style.borderTopColor = 'var(--danger-color)';
                     statusText.style.color = 'var(--danger-color)';
-                    statusText.innerText = 'MÃ THANH TOÁN HẾT HẠN';
-                    message.innerText = 'Thời hạn 15 phút thanh toán mã QR của yêu cầu này đã kết thúc. Vui lòng quay lại màn hình khởi tạo để tạo lại yêu cầu mới.';
+                    statusText.innerText = 'PHIÊN GIAO DỊCH HẾT HẠN';
+                    message.innerText = 'Phiên thanh toán đã hết hạn sau 15 phút. Giao dịch thanh toán chưa thành công. Vui lòng nhấn nút [Thanh toán lại] bên dưới để thực hiện lại giao dịch.';
                     pinContainer.style.display = 'none';
-                    buttonsContainer.innerHTML = `<button type="button" class="btn btn-primary" onclick="window.location.href='lap_yeu_cau_cung_cap_ban_sao_kem_thong_bao_main.html'"><i class="fa-solid fa-rotate-right"></i> KHỞI TẠO LẠI YÊU CẦU</button> ` + btnBackToHome;
+                    if (detailsContainer) detailsContainer.style.display = 'none';
+                    // Nút chuẩn màn kết quả không thành công: HỦY GIAO DỊCH (như HỦY VÀ QUAY LẠI) + THANH TOÁN LẠI (mở lại bước chọn phương thức)
+                    buttonsContainer.innerHTML = `<button type="button" class="btn btn-outline-primary" onclick="huyQuayLai()">HỦY GIAO DỊCH</button> <button type="button" class="btn btn-primary" onclick="cancelQR()">THANH TOÁN LẠI</button>`;
                     break;
                 case 'TH6': // Mất webhook (Treo)
                     icon.style.backgroundColor = '#fef3c7';
                     icon.innerHTML = svgs.exclamation;
                     card.style.borderTopColor = 'var(--warning-color)';
                     statusText.style.color = '#b45309';
-                    statusText.innerText = 'GIAO DỊCH CHƯA ĐỐI SOÁT XÁC NHẬN';
-                    message.innerText = 'Hệ thống chưa nhận được tín hiệu phản hồi xác nhận từ Ngân hàng / Cổng thanh toán (mất kết nối kết nối tạm thời). Vui lòng không thanh toán lại. Yêu cầu của bạn đang ở trạng thái [Chờ thanh toán] và sẽ được đối soát tự động bởi hệ thống.';
+                    statusText.innerText = 'ĐANG CHỜ XÁC NHẬN THANH TOÁN';
+                    message.innerText = 'Hệ thống chưa nhận được kết quả giao dịch từ Cổng thanh toán. Quý khách không thanh toán lại để tránh nộp trùng. Yêu cầu giữ trạng thái "Chờ thanh toán" và sẽ được cập nhật tự động khi hệ thống đối soát với Cổng thanh toán (chậm nhất sau lần đối soát lúc 23:00). Kết quả sẽ được gửi qua email của Quý khách.';
                     buttonsContainer.innerHTML = btnBackToHome;
-                    break;
-                case 'TH7': // Nộp trùng lặp
-                    message.innerText = 'Cơ chế an toàn hệ thống ghi nhận: Phát hiện giao dịch thanh toán bị nộp tiền trùng lặp cho cùng một yêu cầu cấp bản sao kèm thông báo. Khoản nộp thừa trùng lặp này đã được đưa vào hàng đợi hoàn trả tự động của phòng kế toán. Yêu cầu chính thức của bạn vẫn được kích hoạt hoàn thành.';
-                    buttonsContainer.innerHTML = btnDownloadCopy + btnBackToHome;
                     break;
             }
             window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -857,6 +845,7 @@
             isSimulating = false;
             document.getElementById('step2_QRCode').style.display = 'none';
             document.getElementById('step1_Selection').style.display = 'block';
+            const kq = document.getElementById('step3_Result'); if (kq) kq.style.display = 'none';
             clearInterval(timerInterval);
         }
     </script>

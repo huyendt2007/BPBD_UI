@@ -1479,16 +1479,8 @@
                 <textarea class="form-control" id="copyRejectListReason" rows="4" maxlength="2000" placeholder="Nhập lý do từ chối..."></textarea>
                 <div class="error-message" id="copyRejectListReasonError">Đây là trường bắt buộc</div>
             </div>
-            <div class="form-group">
-                <label class="form-label">File căn cứ</label>
-                <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-                    <label class="btn btn-outline-secondary" for="copyRejectListFile" style="cursor:pointer;margin:0"><i class="fa-solid fa-paperclip"></i> Chọn tệp</label>
-                    <input type="file" id="copyRejectListFile" accept=".pdf" style="display:none" onchange="handleCopyRejectListFile(this)">
-                    <span id="copyRejectListFileName" style="color:var(--text-muted);font-size:13px">Chưa có tệp nào được chọn</span>
-                    <span id="copyRejectListFileClear" class="action-link" style="display:none;color:#DC2626;cursor:pointer;font-size:13px" onclick="clearCopyRejectListFile()">Xóa</span>
-                </div>
-                <div class="error-message" id="copyRejectListFileError">Tệp đính kèm phải có định dạng .pdf và dung lượng tối đa 20MB.</div>
-            </div>
+            <!-- File căn cứ: bảng Tài liệu đính kèm chuẩn (bpbd_tai_lieu_dinh_kem.js) -->
+            <div class="form-group" id="copyRejectListFileHost"></div>
             <div class="modal-footer">
                 <button class="btn btn-outline-secondary" onclick="closeModal('modalCopyRejectList')">Hủy</button>
                 <button class="btn btn-danger" onclick="submitCopyRejectList()">Xác nhận</button>
@@ -1503,10 +1495,10 @@
                 <span>Xác nhận từ chối</span>
                 <span style="cursor: pointer; font-size: 20px;" onclick="cancelCopyRejectConfirm()">&times;</span>
             </div>
-            <p style="margin:6px 0 4px">Bạn có chắc chắn muốn từ chối yêu cầu cung cấp bản sao này không?</p>
+            <p id="copyRejectConfirmText" style="margin:6px 0 4px">Bạn có chắc chắn muốn từ chối yêu cầu cung cấp bản sao này không?</p>
             <div class="modal-footer">
-                <button class="btn btn-outline-secondary" onclick="cancelCopyRejectConfirm()">Không</button>
-                <button class="btn btn-danger" onclick="executeCopyRejectList()">Có</button>
+                <button class="btn btn-outline-secondary" id="copyRejectConfirmNo" onclick="cancelCopyRejectConfirm()">Không</button>
+                <button class="btn btn-danger" id="copyRejectConfirmYes" onclick="executeCopyRejectList()">Có</button>
             </div>
         </div>
     </div>
@@ -1548,7 +1540,8 @@
     <script src="cctt_xu_ly_popups.js"></script>
     <script src="bpbd_yeu_cau_dich_vu_mock.js"></script>
     <script src="trung_lap_common.js"></script>
-    <script src="kiem_tra_ho_so.js?v=20261127bc1"></script>
+    <script src="bpbd_tai_lieu_dinh_kem.js?v=20261127tl2"></script>
+    <script src="kiem_tra_ho_so.js?v=20261209tc1"></script>
     <script src="bpbd_filter_toggle.js"></script>
     <script src="admin-ui-standardizer.js"></script>
     <script src="../../Common/grid_align.js?v=20261030s2"></script>

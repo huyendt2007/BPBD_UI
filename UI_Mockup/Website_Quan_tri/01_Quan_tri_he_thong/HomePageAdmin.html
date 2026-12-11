@@ -230,7 +230,8 @@
         }
 
         .menu-sub-group-container.expanded {
-            max-height: 800px;
+            /* Đủ cao cho nhóm nhiều mục (Báo cáo quản lý ~30 mục); 800px làm khung bị cuộn ngầm, che mục đang chọn */
+            max-height: 4000px;
         }
 
         /* Leaf navigation link */
@@ -967,27 +968,27 @@
                         title: "Báo cáo quản lý",
                         children: [
                             { title: "Thống kê số lượng hồ sơ đăng ký", url: "../02_Bien_phap_bao_dam/bao_cao_thong_ke_ho_so_dang_ky.html" },
-                            { title: "Thống kê yêu cầu cung cấp thông tin", url: "../temp_placeholder.html" },
-                            { title: "Báo cáo quy mô bên bảo đảm", url: "../temp_placeholder.html" },
-                            { title: "Báo cáo yêu cầu tạm dừng, dừng đăng ký", url: "../temp_placeholder.html" },
-                            { title: "Báo cáo giá trị nghĩa vụ được bảo đảm", url: "../temp_placeholder.html" },
-                            { title: "Báo cáo tổ chức, cá nhân không thường xuyên", url: "../temp_placeholder.html" },
-                            { title: "Báo cáo thu phí tổ chức, cá nhân không thường xuyên", url: "../temp_placeholder.html" },
+                            { title: "Thống kê yêu cầu cung cấp thông tin", url: "../02_Bien_phap_bao_dam/bao_cao_thong_ke_yeu_cau_cctt.html" },
+                            { title: "Báo cáo quy mô bên bảo đảm", url: "../02_Bien_phap_bao_dam/bao_cao_quy_mo_ben_bao_dam.html" },
+                            { title: "Báo cáo yêu cầu tạm dừng, dừng đăng ký", url: "../02_Bien_phap_bao_dam/bao_cao_tam_dung_dung_dang_ky.html" },
+                            { title: "Báo cáo giá trị nghĩa vụ được bảo đảm", url: "../02_Bien_phap_bao_dam/bao_cao_gia_tri_nghia_vu.html" },
+                            { title: "Báo cáo tổ chức, cá nhân không thường xuyên", url: "../02_Bien_phap_bao_dam/bao_cao_to_chuc_ca_nhan_khong_thuong_xuyen.html" },
+                            { title: "Báo cáo thu phí tổ chức, cá nhân không thường xuyên", url: "../02_Bien_phap_bao_dam/bao_cao_thu_phi_khong_thuong_xuyen.html" },
                             { title: "Báo cáo tình hình chỉnh lý thông tin", url: "../temp_placeholder.html" },
                             { title: "Báo cáo tình hình hủy thông tin", url: "../temp_placeholder.html" },
                             { title: "Báo cáo tình hình khôi phục đăng ký đã hủy", url: "../temp_placeholder.html" },
-                            { title: "Báo cáo cung cấp thông tin cho tổ chức", url: "../temp_placeholder.html" },
-                            { title: "Báo cáo cung cấp thông tin cho cá nhân", url: "../temp_placeholder.html" },
-                            { title: "Thống kê kết quả đăng ký BPBĐ, hợp đồng", url: "../temp_placeholder.html" },
-                            { title: "Thống kê kết quả đăng ký theo loại hình", url: "../temp_placeholder.html" },
-                            { title: "Báo cáo số lượng văn bản thông báo kê biên", url: "../temp_placeholder.html" },
-                            { title: "Báo cáo số lượng văn bản chứng nhận đã cấp", url: "../temp_placeholder.html" },
-                            { title: "Thống kê kết quả đăng ký theo loại tài sản", url: "../temp_placeholder.html" },
+                            { title: "Báo cáo cung cấp thông tin cho tổ chức", url: "../02_Bien_phap_bao_dam/bao_cao_cctt_to_chuc.html" },
+                            { title: "Báo cáo cung cấp thông tin cho cá nhân", url: "../02_Bien_phap_bao_dam/bao_cao_cctt_ca_nhan.html" },
+                            { title: "Thống kê kết quả đăng ký BPBĐ, hợp đồng", url: "../02_Bien_phap_bao_dam/bao_cao_ket_qua_dang_ky_bpbd_hop_dong.html" },
+                            { title: "Thống kê kết quả đăng ký theo loại hình", url: "../02_Bien_phap_bao_dam/bao_cao_ket_qua_theo_loai_hinh.html" },
+                            { title: "Báo cáo số lượng văn bản thông báo kê biên", url: "../02_Bien_phap_bao_dam/bao_cao_van_ban_ke_bien.html" },
+                            { title: "Báo cáo số lượng văn bản chứng nhận đã cấp", url: "../02_Bien_phap_bao_dam/bao_cao_van_ban_chung_nhan.html" },
+                            { title: "Thống kê kết quả đăng ký theo loại tài sản", url: "../02_Bien_phap_bao_dam/bao_cao_ket_qua_theo_loai_tai_san.html" },
                             { title: "Báo cáo thống kê hồ sơ bị ngăn chặn", url: "../temp_placeholder.html" },
                             { title: "Báo cáo thống kê hồ sơ nhận chuyển tiếp", url: "../temp_placeholder.html" },
                             { title: "Báo cáo thống kê hồ sơ chuyển tiếp", url: "../temp_placeholder.html" },
-                            { title: "Báo cáo thống kê danh sách hồ sơ chưa xóa", url: "../temp_placeholder.html" },
-                            { title: "Báo cáo thống kê danh sách hồ sơ đã xóa", url: "../temp_placeholder.html" },
+                            { title: "Báo cáo thống kê danh sách hồ sơ chưa xóa", url: "../02_Bien_phap_bao_dam/bao_cao_ho_so_chua_xoa.html" },
+                            { title: "Báo cáo thống kê danh sách hồ sơ đã xóa", url: "../02_Bien_phap_bao_dam/bao_cao_ho_so_da_xoa.html" },
                             { title: "Báo cáo xây dựng & thi hành pháp luật ĐKBPBĐ", url: "../temp_placeholder.html" },
                             { title: "Báo cáo công tác tham mưu xây dựng văn bản & KH", url: "../temp_placeholder.html" },
                             { title: "Báo cáo kiểm tra chuyên ngành & theo dõi thi hành", url: "../temp_placeholder.html" },

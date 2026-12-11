@@ -2435,25 +2435,8 @@
                     </div>
                 </div>
 
-                <!-- File căn cứ -->
-                <div class="field" style="margin:0">
-                    <label style="font-weight:700;color:#1e3a8a">File căn cứ</label>
-                    <div style="display:flex;align-items:center;gap:12px;margin-top:6px">
-                        <label class="btn" for="copyRejectFileInput" style="cursor:pointer;padding:7px 12px">
-                            <i class="fa-solid fa-paperclip"></i> Chọn tệp (.pdf)
-                        </label>
-                        <input type="file" id="copyRejectFileInput" accept=".pdf" style="display:none" onchange="handleCopyRejectFile(this)">
-                        <span id="copyRejectFileName" style="color:var(--muted);font-size:13px">Chưa có tệp nào được chọn</span>
-                        <span id="copyRejectFileActions" style="display:none;gap:8px">
-                            <button type="button" class="btn small" onclick="viewCopyRejectFile()"><i class="fa-solid fa-eye"></i> Xem file</button>
-                            <button type="button" class="btn small danger" onclick="removeCopyRejectFile()"><i class="fa-solid fa-trash-can"></i> Xóa</button>
-                        </span>
-                    </div>
-                    <div id="copyRejectFileError" class="field-error-msg" style="display:none">
-                        <i class="fa-solid fa-circle-exclamation"></i> <span>Tệp đính kèm phải có định dạng .pdf và dung lượng tối đa 20MB.</span>
-                    </div>
-                    <div class="hint" style="margin-top:6px;font-size:12px;color:var(--muted)">Chỉ chấp nhận 01 tệp định dạng .pdf, dung lượng tối đa 20MB.</div>
-                </div>
+                <!-- File căn cứ: bảng Tài liệu đính kèm chuẩn (bpbd_tai_lieu_dinh_kem.js) -->
+                <div id="copyRejectFileHost"></div>
             </div>
             <div class="modal-foot" style="padding:16px 24px 24px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:12px;flex-shrink:0;background:#fff">
                 <button type="button" class="btn" onclick="closeCopyModal('modalCopyReject')">Hủy</button>
@@ -2475,7 +2458,7 @@
             </div>
             <div class="modal-body" style="padding:24px;overflow-y:auto;flex:1">
                 <p style="margin:0;font-size:14px;line-height:1.5;color:#334155">
-                    Dữ liệu đang thao tác chưa được lưu. Bạn có chắc chắn muốn hủy bỏ?
+                    Dữ liệu đang nhập chưa được lưu. Bạn có chắc chắn muốn hủy bỏ?
                 </p>
             </div>
             <div class="modal-foot" style="padding:14px 24px 20px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:10px;flex-shrink:0;background:#fff">
@@ -2695,6 +2678,11 @@ const qs = new URLSearchParams(location.search);
             `;
         }
 
+        // Dữ liệu tiếp nhận lưu mã (truc_tiep/buu_chinh/dien_tu); màn hình hiển thị tên giá trị
+        function resultMethodLabel(v) {
+            const map = { truc_tiep: 'Trực tiếp tại bộ phận một cửa', buu_chinh: 'Qua dịch vụ bưu chính', dien_tu: 'Cách thức điện tử' };
+            return map[v] || v;
+        }
         function normalizeType(type) {
             if (!type || type === 'Đăng ký mới') return 'Đăng ký lần đầu';
             if (type === 'Thông báo xử lý tài sản') return 'Thông báo xử lý tài sản bảo đảm lần đầu';
@@ -3200,7 +3188,7 @@ const qs = new URLSearchParams(location.search);
             `;
 
             // Card 3: Khối Thông tin người nộp hồ sơ
-            const resultMethodText = p.resultMethod || 'Cách thức điện tử';
+            const resultMethodText = resultMethodLabel(p.resultMethod) || 'Cách thức điện tử';
             const blockNguoiNop = `
                 <div class="card" style="margin-bottom:16px">
                     <div class="card-h">
@@ -3350,7 +3338,7 @@ const qs = new URLSearchParams(location.search);
             // Địa chỉ liên hệ: ghép "Địa chỉ chi tiết, Phường/Xã, Tỉnh/Thành phố, Quốc gia" từ thông tin tiếp nhận
             const reqAddr = (p.requesterProvince ? fullAddress(p.requesterAddress, p.requesterWard, p.requesterProvince, p.requesterCountry || 'Việt Nam') : p.requesterAddress)
                 || 'Số 18 phố Lý Thường Kiệt, Phường Cửa Nam, TP Hà Nội, Việt Nam';
-            const resMethod = p.resultMethod || 'Cách thức điện tử';
+            const resMethod = resultMethodLabel(p.resultMethod) || 'Cách thức điện tử';
             const resPostal = p.resultAddress || 'Số 18 phố Lý Thường Kiệt, Phường Cửa Nam, TP Hà Nội, Việt Nam';
             const resEmail = p.resultEmail || p.email || 'duc@example.com';
 
@@ -3550,10 +3538,10 @@ const qs = new URLSearchParams(location.search);
                     <button type="button" class="btn" onclick="confirmCcttCancel()">
                         <i class="fa-solid fa-xmark"></i> Hủy
                     </button>
-                    <button type="button" class="btn" id="btnCcttApproveWaitSign" onclick="executeCcttApproveWaitSign()" style="display:none">
+                    <button type="button" class="btn" id="btnCcttApproveWaitSign" onclick="executeCcttApproveWaitSign()" style="display:none !important">
                         <i class="fa-solid fa-user-check"></i> Duyệt chờ ký
                     </button>
-                    <button type="button" class="btn primary" id="btnCcttSign" onclick="openCcttSignModal()" style="display:none">
+                    <button type="button" class="btn primary" id="btnCcttSign" onclick="openCcttSignModal()" style="display:none !important">
                         <i class="fa-solid fa-file-signature"></i> Trình ký
                     </button>
                 </div>
@@ -8924,6 +8912,7 @@ function renderBusinessForm() {
             if (regWrap) regWrap.style.display = crit === 'Số đăng ký' ? 'block' : 'none';
             if (frameWrap) frameWrap.style.display = crit === 'Số khung' ? 'block' : 'none';
             if (subjWrap) subjWrap.style.display = crit === 'Bên bảo đảm' ? 'block' : 'none';
+            if (crit === 'Bên bảo đảm') updateCcttSubjectType();
 
             resetCcttLookupState();
         }
@@ -8937,12 +8926,14 @@ function renderBusinessForm() {
             const org = document.getElementById('ccttOtherOrgWrapper');
             const stateless = document.getElementById('ccttStatelessWrapper');
 
-            if (citizen) citizen.style.display = st === 'Công dân Việt Nam' ? 'block' : 'none';
-            if (tax) tax.style.display = st === 'Tổ chức có đăng ký kinh doanh trong nước' ? 'block' : 'none';
-            if (foreigner) foreigner.style.display = st === 'Người nước ngoài' ? 'grid' : 'none';
-            if (investor) investor.style.display = st === 'Tổ chức nước ngoài' ? 'block' : 'none';
-            if (org) org.style.display = st === 'Tổ chức khác' ? 'block' : 'none';
-            if (stateless) stateless.style.display = st === 'Người không quốc tịch cư trú tại Việt Nam' ? 'grid' : 'none';
+            // Dùng 'important' vì CSS khung lọc (.admin-compact-filter .grid { display:grid !important }) đè lên display:none thường
+            const show = (el, on, disp) => { if (el) el.style.setProperty('display', on ? disp : 'none', 'important'); };
+            show(citizen, st === 'Công dân Việt Nam', 'block');
+            show(tax, st === 'Tổ chức có đăng ký kinh doanh trong nước', 'block');
+            show(foreigner, st === 'Người nước ngoài', 'grid');
+            show(investor, st === 'Tổ chức nước ngoài', 'block');
+            show(org, st === 'Tổ chức khác', 'block');
+            show(stateless, st === 'Người không quốc tịch cư trú tại Việt Nam', 'grid');
 
             resetCcttLookupState();
         }
@@ -8954,12 +8945,13 @@ function renderBusinessForm() {
             if (resSec) resSec.style.display = 'none';
 
             const btnApprove = document.getElementById('btnCcttApproveWaitSign');
+            // 'important' vì CSS khung (.admin-compact-filter .btn { display:inline-flex !important }) đè lên display:none thường
             if (btnApprove) {
-                btnApprove.style.display = 'none';
+                btnApprove.style.setProperty('display', 'none', 'important');
             }
             const btnSign = document.getElementById('btnCcttSign');
             if (btnSign) {
-                btnSign.style.display = 'none';
+                btnSign.style.setProperty('display', 'none', 'important');
             }
         }
 
@@ -9246,6 +9238,11 @@ function renderBusinessForm() {
         }
 
         function confirmCcttCancel() {
+            // TH1: chưa nhập hoặc chưa thay đổi dữ liệu -> đóng màn hình, không hỏi xác nhận
+            if (!paperFormDirty) {
+                executeCopyCancel();
+                return;
+            }
             openCopyModal('modalCopyConfirm');
         }
 
@@ -9447,7 +9444,7 @@ function renderBusinessForm() {
             localStorage.setItem('custom_mock_profiles', JSON.stringify(list));
 
             closeCcttModal('modalCcttSign');
-            notify('Trình yêu cầu cung cấp thông tin thành công. [MSG-SUC-CCTT-008]', 'success');
+            notify('Trình ký hồ sơ giấy yêu cầu cung cấp thông tin thành công. [MSG-SUC-CCTT-008]', 'success');
             setTimeout(() => {
                 goBack();
             }, 1000);
@@ -10475,11 +10472,12 @@ function openRegistrationSignModal() {
             goBack();
         }
         function openRejectModal() {
-            if (isInfoRequest() && p.status !== 'Chờ giải quyết') {
+            // TH1 [BR-DK-026]: hồ sơ không còn "Chờ giải quyết" -> [MSG-ERR-DK-005] dạng Toast, không mở popup
+            if (p.status && p.status !== 'Chờ giải quyết') {
                 notify('Hồ sơ đã được thay đổi trạng thái xử lý, không thể thực hiện thao tác lúc này. Vui lòng tải lại trang.', 'warn');
                 return;
             }
-            modalTitle.textContent = isInfoRequest() ? `Từ chối yêu cầu cung cấp thông tin: ${p.id}` : 'Từ chối xử lý hồ sơ';
+            modalTitle.textContent = isInfoRequest() ? `Từ chối yêu cầu cung cấp thông tin: ${p.id}` : 'Từ chối hồ sơ';
             const parts = [];
             if (isInfoRequest()) {
                 parts.push('<div class="grid two" style="margin-bottom:14px">');
@@ -10496,8 +10494,28 @@ function openRegistrationSignModal() {
                     <div class="error-text" style="display:none;color:#dc2626;font-size:12.5px;margin-top:4px"><i class="fa-solid fa-circle-exclamation"></i> Đây là trường bắt buộc</div>
                 </div>
             `);
-            parts.push('<div style="display:flex;justify-content:flex-end;gap:10px;margin-top:20px;border-top:1px solid var(--line);padding-top:16px"><button type="button" class="btn" onclick="closeModal()">Hủy</button> <button type="button" class="btn danger" onclick="rejectProfile()"><i class="fa-solid fa-ban"></i> Xác nhận từ chối</button></div>');
-            modalBody.innerHTML = parts.join('');
+            if (!isInfoRequest()) {
+                // File căn cứ: bảng Tài liệu đính kèm chuẩn (bpbd_tai_lieu_dinh_kem.js); không bắt buộc, 01 file .pdf, tối đa 20MB [BR-FILE-010]
+                parts.push('<div id="rejectFileHost" style="margin-top:16px"></div>');
+            }
+            parts.push('<div style="display:flex;justify-content:flex-end;gap:10px;margin-top:20px;border-top:1px solid var(--line);padding-top:16px"><button type="button" class="btn" onclick="closeModal()">Hủy</button> <button type="button" class="btn danger" onclick="rejectProfile()"><i class="fa-solid fa-ban"></i> ' + (isInfoRequest() ? 'Xác nhận từ chối' : 'Xác nhận') + '</button></div>');
+            modalBody.innerHTML = '<div id="rejectForm">' + parts.join('') + '</div>' + (isInfoRequest() ? '' : `
+                <div id="rejectConfirm" style="display:none">
+                    <p style="margin:0 0 4px;font-size:14px;line-height:1.5;color:#334155">Bạn có chắc chắn muốn từ chối hồ sơ này không?</p>
+                    <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:20px;border-top:1px solid var(--line);padding-top:16px">
+                        <button type="button" class="btn" onclick="cancelRejectConfirm()">Hủy</button>
+                        <button type="button" class="btn danger" onclick="executeReject()">Đồng ý</button>
+                    </div>
+                </div>`);
+            if (!isInfoRequest()) {
+                BPTL.mount('rejectFile', 'rejectFileHost', {
+                    title: 'File căn cứ', exts: ['.pdf'], maxBytes: 20 * 1024 * 1024, maxRows: 1,
+                    maxMsg: 'Chỉ được đính kèm 01 tệp File căn cứ.',
+                    fmtMsg: 'Định dạng tệp tin không hợp lệ. Chỉ chấp nhận tệp tin định dạng .pdf.', // [MSG-ERR-FILE-001]
+                    sizeMsg: 'Dung lượng tệp tin vượt quá 20MB. Vui lòng kiểm tra lại.', // [MSG-ERR-FILE-002]
+                    onView: r => viewFile(r.file.name)
+                });
+            }
             modal.classList.add('show');
         }
         function rejectProfile() {
@@ -10512,6 +10530,23 @@ function openRegistrationSignModal() {
                 }
                 return;
             }
+            if (!isInfoRequest()) {
+                if (!BPTL.validate('rejectFile')) return;
+                // [MSG-CFM-DK-015]: hỏi lại trước khi từ chối
+                document.getElementById('rejectForm').style.display = 'none';
+                document.getElementById('rejectConfirm').style.display = 'block';
+                modalTitle.textContent = 'Xác nhận từ chối';
+                return;
+            }
+            executeReject();
+        }
+        function cancelRejectConfirm() {
+            document.getElementById('rejectConfirm').style.display = 'none';
+            document.getElementById('rejectForm').style.display = 'block';
+            modalTitle.textContent = 'Từ chối hồ sơ';
+        }
+        function executeReject() {
+            const reason = document.getElementById('rejectReason').value.trim();
             const list = JSON.parse(localStorage.getItem('custom_mock_profiles') || '[]');
             const idx = list.findIndex(x => x.id === p.id);
             const next = {
@@ -10520,7 +10555,8 @@ function openRegistrationSignModal() {
                 statusClass: 'badge-danger',
                 rejectReason: reason,
                 rejectedAt: new Date().toLocaleString('vi-VN'),
-                rejectedBy: 'Nguyễn Văn Cán Bộ'
+                rejectedBy: 'Nguyễn Văn Cán Bộ',
+                rejectFile: isInfoRequest() ? '' : ((BPTL.get('rejectFile')[0] || {}).file || {}).name || ''
             };
             if (idx >= 0) list[idx] = next; else list.unshift(next);
             localStorage.setItem('custom_mock_profiles', JSON.stringify(list));
@@ -10529,13 +10565,17 @@ function openRegistrationSignModal() {
                 saveCcttRequestUpdate(next);
                 closeModal();
                 notify('Từ chối yêu cầu cung cấp thông tin thành công. [MSG-SUC-CCTT-004]', 'success');
-            } else {
-                closeModal();
-                notify('Đã từ chối xử lý hồ sơ.', 'success');
+                setTimeout(() => { goBack(); }, 1000);
+                return;
             }
-            setTimeout(() => {
-                goBack();
-            }, 1000);
+            // Phiếu đăng ký: [MSG-SUC-DK-KT-003]; ẩn nút nghiệp vụ, chỉ cho xem và đóng màn hình
+            Object.assign(p, next);
+            closeModal();
+            notify('Đã từ chối hồ sơ thành công', 'success');
+            document.querySelectorAll('#regReadonlyToolbar button').forEach(b => { if (!/Quay lại/.test(b.textContent)) b.style.display = 'none'; });
+            const bd = document.querySelector('#readonlyView .card-h .badge');
+            if (bd) { bd.textContent = 'Bị từ chối'; bd.className = 'badge b-red'; }
+            document.querySelectorAll('#readonlyInfoView *').forEach(el => { if (el.children.length === 0 && el.textContent.trim() === 'Trạng thái hồ sơ' && el.nextElementSibling) el.nextElementSibling.textContent = 'Bị từ chối'; });
         }
         function viewFile(name) {
             const tab = window.open('', '_blank');
@@ -10563,19 +10603,13 @@ function openRegistrationSignModal() {
         function downloadFile(name) { notify('Tải xuống file: <b>' + name + '</b>', 'success'); }
         function backToEdit() { switchView('edit'); }
 
+        // Nút "Hủy bỏ" (Phiếu đăng ký): chưa thay đổi dữ liệu thì đóng luôn; đã thay đổi thì hỏi [MSG-CFM-UCPS-001]
         function cancelEdit() {
-            modalTitle.textContent = 'Xác nhận hủy thao tác';
-            modalBody.innerHTML = `
-        <div style="padding:10px 0">
-            <p>Bạn có chắc chắn muốn hủy thao tác và quay về danh sách hồ sơ chờ nhập liệu không?</p>
-            <p style="color:var(--muted);font-size:13px;margin-top:6px">Mọi dữ liệu vừa nhập trên biểu mẫu sẽ không được lưu lại.</p>
-        </div>
-        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:20px;border-top:1px solid var(--line);padding-top:16px">
-            <button type="button" class="btn" onclick="closeModal()">Tiếp tục nhập</button>
-            <button type="button" class="btn danger" onclick="closeModal(); goBack();">Xác nhận rời khỏi</button>
-        </div>
-    `;
-            modal.classList.add('show');
+            if (!paperFormDirty) {
+                goBack();
+                return;
+            }
+            openCopyModal('modalCopyConfirm');
         }
         function goBack() {
             // Quay về Tab Hồ sơ chờ nhập liệu của menu con theo loại hồ sơ (Kiểm tra và xử lý hồ sơ).
@@ -10732,7 +10766,7 @@ function openRegistrationSignModal() {
             `;
 
             // Card 3: Khối Thông tin người nộp hồ sơ
-            const resultMethodText = p.resultMethod || (isPaperCopy ? 'Qua dịch vụ bưu chính' : 'Cách thức điện tử');
+            const resultMethodText = resultMethodLabel(p.resultMethod) || (isPaperCopy ? 'Qua dịch vụ bưu chính' : 'Cách thức điện tử');
             const blockNguoiNop = `
                 <div class="card" style="margin-bottom:16px">
                     <div class="card-h">
@@ -11041,6 +11075,11 @@ function openRegistrationSignModal() {
         // --------------------------------------------------------------------------
         let paperCopyInitialRegNo = '';
         let copyEditOpenedFromDetail = false;
+        // Đánh dấu Cán bộ đã nhập/thay đổi dữ liệu trên màn hình nhập liệu (dùng cho nút Hủy/Hủy bỏ)
+        let paperFormDirty = false;
+        ['input', 'change'].forEach(evt => document.addEventListener(evt, ev => {
+            if (ev.target && ev.target.closest && ev.target.closest('#editView')) paperFormDirty = true;
+        }, true));
         let paperCopyLookupDone = false;
         let paperCopyRecord = null;
 
@@ -11642,41 +11681,13 @@ function openRegistrationSignModal() {
             const errEl = document.getElementById('copyRejectReasonError');
             if (errEl) errEl.style.display = 'none';
 
-            removeCopyRejectFile();
+            BPTL.mount('copyRejectFile', 'copyRejectFileHost', {
+                title: 'File căn cứ', exts: ['.pdf'], maxBytes: 20 * 1024 * 1024, maxRows: 1,
+                maxMsg: 'Chỉ được đính kèm 01 tệp File căn cứ.',
+                fmtMsg: 'Định dạng tệp tin không hợp lệ. Chỉ chấp nhận tệp tin định dạng .pdf.', // [MSG-ERR-FILE-001]
+                sizeMsg: 'Dung lượng tệp tin vượt quá 20MB. Vui lòng kiểm tra lại.' // [MSG-ERR-FILE-002]
+            });
             openCopyModal('modalCopyReject');
-        }
-
-        function handleCopyRejectFile(input) {
-            const errEl = document.getElementById('copyRejectFileError');
-            if (errEl) errEl.style.display = 'none';
-            if (!input || !input.files || !input.files[0]) return;
-            const file = input.files[0];
-            // TH3: File căn cứ không hợp lệ -> Inline dưới ô đính kèm theo [BR-FILE-010]
-            if (!file.name.toLowerCase().endsWith('.pdf') || file.size > 20 * 1024 * 1024) {
-                input.value = '';
-                document.getElementById('copyRejectFileName').textContent = 'Chưa có tệp nào được chọn';
-                document.getElementById('copyRejectFileActions').style.display = 'none';
-                if (errEl) errEl.style.display = 'flex';
-                return;
-            }
-            document.getElementById('copyRejectFileName').textContent = file.name + ' (' + (file.size / 1048576).toFixed(1) + ' MB)';
-            document.getElementById('copyRejectFileActions').style.display = 'inline-flex';
-        }
-
-        function removeCopyRejectFile() {
-            const input = document.getElementById('copyRejectFileInput');
-            if (input) input.value = '';
-            const nameEl = document.getElementById('copyRejectFileName');
-            if (nameEl) nameEl.textContent = 'Chưa có tệp nào được chọn';
-            const acts = document.getElementById('copyRejectFileActions');
-            if (acts) acts.style.display = 'none';
-            const errEl = document.getElementById('copyRejectFileError');
-            if (errEl) errEl.style.display = 'none';
-        }
-
-        function viewCopyRejectFile() {
-            const name = document.getElementById('copyRejectFileInput')?.files?.[0]?.name || 'Can_cu_tu_choi.pdf';
-            viewFile(name);
         }
 
         function confirmCopyReject() {
@@ -11693,6 +11704,7 @@ function openRegistrationSignModal() {
                 if (errEl) errEl.style.display = 'flex';
                 return;
             }
+            if (!BPTL.validate('copyRejectFile')) return;
             if (copyRejectFromLookup) {
                 // TH4 tại màn Nhập liệu: "Xác nhận từ chối" thực hiện từ chối ngay
                 executeCopyReject();
@@ -11714,7 +11726,7 @@ function openRegistrationSignModal() {
             p.status = 'Bị từ chối';
             p.statusClass = 'badge-danger';
             p.rejectReason = document.getElementById('copyRejectReason').value.trim();
-            p.rejectFile = document.getElementById('copyRejectFileInput')?.files?.[0]?.name || '';
+            p.rejectFile = ((BPTL.get('copyRejectFile')[0] || {}).file || {}).name || '';
             p.rejectedBy = 'Nguyễn Văn Cán Bộ';
             p.rejectedAt = copyNowText();
             p.history = [...(p.history || []), { time: p.rejectedAt.slice(0, 16), status: 'Bị từ chối', note: p.rejectReason }];

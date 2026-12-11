@@ -1070,6 +1070,12 @@
         }
 
         /* REQ-UI-SUPPORT-LOGGED-IN-01: Logged-in User Layout Adjustments */
+        /* Chế độ đã đăng nhập: ẩn khung Khách vãng lai (Thông tin liên hệ dạng cột, Tra cứu nhanh, CTA);
+           Thông tin liên hệ chỉ hiển thị 1 lần tại Card .logged-contact-card phía trên Module Switcher */
+        body:not(.guest-mode) #guest-support-layout {
+            display: none !important;
+        }
+
         body:not(.guest-mode) .guest-create-card,
         body.logged-in-mode .guest-create-card {
             display: none !important;
@@ -1234,7 +1240,7 @@
                 <button type="button" class="modal-close-btn" onclick="closeGuestSupportModal()"><i class="fa fa-times"></i></button>
             </div>
             <div class="modal-body">
-                <form id="guest-support-form" onsubmit="event.preventDefault(); submitGuestSupportRequest();">
+                <form id="guest-support-form" novalidate onsubmit="event.preventDefault(); submitGuestSupportRequest();">
                     <div class="grid-2-cols" style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 10px;">
                         <div class="form-group" style="margin-bottom: 0;">
                             <label class="form-label" style="font-size: 12.5px; font-weight: 600; margin-bottom: 4px; display: block;">Người yêu cầu <span class="required-mark" style="color: var(--danger-color);">*</span></label>
@@ -1994,27 +2000,30 @@
             const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
             if (!requester) {
-                setGuestFieldError('guest-requester', 'Vui lòng nhập người yêu cầu.');
+                setGuestFieldError('guest-requester', 'Đây là trường bắt buộc');
                 valid = false;
             }
-            if (!email || !emailRegex.test(email)) {
-                setGuestFieldError('guest-email', 'Vui lòng nhập đúng định dạng email.');
+            if (!email) {
+                setGuestFieldError('guest-email', 'Đây là trường bắt buộc');
+                valid = false;
+            } else if (!emailRegex.test(email)) {
+                setGuestFieldError('guest-email', 'Địa chỉ email không đúng định dạng (ví dụ: abc@domain.com)');
                 valid = false;
             }
             if (!priority) {
-                setGuestFieldError('guest-priority', 'Vui lòng chọn mức độ ưu tiên.');
+                setGuestFieldError('guest-priority', 'Đây là trường bắt buộc');
                 valid = false;
             }
             if (!receivingAgency) {
-                setGuestFieldError('guest-receiving-agency', 'Vui lòng chọn cơ quan tiếp nhận.');
+                setGuestFieldError('guest-receiving-agency', 'Đây là trường bắt buộc');
                 valid = false;
             }
             if (!title) {
-                setGuestFieldError('guest-title', 'Vui lòng nhập tiêu đề yêu cầu.');
+                setGuestFieldError('guest-title', 'Đây là trường bắt buộc');
                 valid = false;
             }
             if (!content) {
-                setGuestFieldError('guest-content', 'Vui lòng nhập nội dung yêu cầu.');
+                setGuestFieldError('guest-content', 'Đây là trường bắt buộc');
                 valid = false;
             }
 
@@ -2285,6 +2294,7 @@
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
     <script src="../Common/grid_align.js?v=20261030s2"></script>
     <script src="kh_bo_cuc_co_dinh.js?v=20261127kh3"></script>
+    <script src="../Common/o_ngay_chuan.js?v=20261210n4"></script>
 </body>
 
 </html>

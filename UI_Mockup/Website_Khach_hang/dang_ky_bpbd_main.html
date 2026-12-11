@@ -68,7 +68,7 @@
             <span>Tài sản bảo đảm (Tên động)</span>
             <span>[Ghi chú hướng dẫn]</span>
 
-            <span>Tên <span>*</span> Trống</span>
+            <span>Tên tổ chức/cá nhân <span>*</span> Trống</span>
             <input type="text" required>
 
             <span>Địa chỉ chi tiết <span>*</span> Trống</span>
@@ -310,7 +310,7 @@
                                 <th>Loại chủ thể</th>
                                 <th>Số giấy tờ chứng minh tư cách pháp lý</th>
                                 <th>Ngày tháng năm sinh</th>
-                                <th>Tên</th>
+                                <th>Họ tên/Tên tổ chức</th>
                                 <th>Địa chỉ</th>
                                 <th style="width: 128px; text-align: center;">Thao tác</th>
                             </tr>
@@ -342,7 +342,7 @@
                 <div id="subFormBenNhanTheChap" class="sub-form subject-compact-form">
                     <div class="grid-2-cols subject-compact-grid">
                         <div class="form-group" style="grid-column: span 2;">
-                            <label class="form-label">Tên <span class="required-mark">*</span></label>
+                            <label class="form-label">Tên tổ chức/cá nhân <span class="required-mark">*</span></label>
                             <input type="text" class="form-control" id="ntc_ten">
                         </div>
                         <div class="form-group">
@@ -378,7 +378,7 @@
                     <table class="table">
                         <thead>
                             <tr>
-                                <th>Tên</th>
+                                <th>Tên tổ chức/cá nhân</th>
                                 <th>Địa chỉ</th>
                                 <th style="width: 128px; text-align: center;">Thao tác</th>
                             </tr>
@@ -747,9 +747,12 @@
             </section>
 
             <!-- FOOTER ACTIONS -->
-            <div class="footer-actions">
-                <button type="button" class="btn btn-outline-primary">LƯU NHÁP</button>
-                <button type="button" class="btn btn-primary" onclick="luuVaTiepTuc()">TIẾP TỤC</button>
+            <div class="footer-actions" id="footerActionsDangKy">
+                <div id="wrapLuuNhap" style="display: flex; flex-direction: column; align-items: flex-end;">
+                    <button type="button" class="btn btn-outline-primary" id="btnLuuNhap">LƯU NHÁP</button>
+                </div>
+                <button type="button" class="btn btn-primary" id="btnTiepTuc" onclick="luuVaTiepTuc()"
+                    style="align-self: flex-start;">TIẾP TỤC</button>
             </div>
         </form>
     </div>
@@ -958,9 +961,12 @@
 
     <script src="../Common/countries.js"></script>
     <script src="../Common/dia_ban_vn.js"></script>
-    <script src="dang_ky_bpbd.js?v=20261127bc4"></script>
+    <script src="dang_ky_bpbd_cap_nhat.js?v=20261210cn3"></script>
+    <script src="dang_ky_bpbd.js?v=20261210n2"></script>
     <script src="../Common/grid_align.js?v=20261030s2"></script>
     <script src="kh_bo_cuc_co_dinh.js?v=20261127kh3"></script>
+    <script src="../Common/o_ngay_chuan.js?v=20261210n4"></script>
+    <script src="../Common/ten_in_hoa.js?v=20261210h1"></script>
 </body>
 
 </html>

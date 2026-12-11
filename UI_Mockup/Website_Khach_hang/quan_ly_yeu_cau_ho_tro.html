@@ -141,6 +141,67 @@
             display: none;
         }
 
+        /* Thanh phân trang dùng chung các màn danh sách Website Khách hàng */
+        .pagination-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: var(--spacing-md);
+            flex-wrap: wrap;
+            gap: var(--spacing-md);
+            user-select: none;
+        }
+
+        .pagination-info {
+            font-size: 13px;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .pagination-controls {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .pagination-btn {
+            background-color: var(--bg-surface, #FFFFFF);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            min-width: 32px;
+            height: 32px;
+            padding: 0 8px;
+            border-radius: var(--border-radius-sm, 4px);
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .pagination-btn:hover:not(:disabled) {
+            background-color: #F1F5F9;
+            color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+
+        .pagination-btn.active {
+            background-color: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+            font-weight: 600;
+        }
+
+        .pagination-btn:disabled {
+            color: #CBD5E1;
+            cursor: not-allowed;
+            background-color: #F8FAFC;
+            border-color: #E2E8F0;
+        }
+
         /* Buttons */
         .btn {
             font-weight: 500;
@@ -694,6 +755,7 @@
                                 <i class="fa-regular fa-calendar"
                                     style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); color: var(--text-muted); pointer-events: none;"></i>
                             </div>
+                            <div class="error-message" id="error-filter-from-date">Từ ngày không được lớn hơn Đến ngày</div>
                         </div>
                         <div class="form-group" style="margin-bottom: 0;">
                             <label class="form-label" for="filter-to-date">Đến ngày</label>
@@ -753,6 +815,22 @@
                         </tbody>
                     </table>
                 </div>
+
+                <!-- Thanh phân trang -->
+                <div class="pagination-container" id="support-pagination">
+                    <div class="pagination-info">
+                        <span>Hiển thị</span>
+                        <select class="form-select" id="support-page-size" style="width: 80px; display: inline-block; padding: 4px 8px;" onchange="changeSupportPageSize()">
+                            <option value="10" selected>10</option>
+                            <option value="20">20</option>
+                            <option value="50">50</option>
+                            <option value="100">100</option>
+                        </select>
+                        <span>bản ghi/trang.</span>
+                        <span id="support-page-summary">Hiển thị 0-0 của 0 yêu cầu</span>
+                    </div>
+                    <div class="pagination-controls" id="support-pagination-controls"></div>
+                </div>
             </div>
         </div>
     </div>
@@ -768,12 +846,12 @@
                     <div class="form-group" style="margin-bottom: 0;">
                         <label class="form-label" for="create-user-name">Người yêu cầu <span class="required-mark">*</span></label>
                         <input type="text" class="form-control" id="create-user-name" placeholder="Họ và tên người yêu cầu...">
-                        <div class="error-message" id="error-create-user-name">Trường này bắt buộc nhập</div>
+                        <div class="error-message" id="error-create-user-name">Đây là trường bắt buộc</div>
                     </div>
                     <div class="form-group" style="margin-bottom: 0;">
                         <label class="form-label" for="create-user-email">Email <span class="required-mark">*</span></label>
                         <input type="text" class="form-control" id="create-user-email" placeholder="Email liên hệ...">
-                        <div class="error-message" id="error-create-user-email">Trường này bắt buộc nhập</div>
+                        <div class="error-message" id="error-create-user-email">Đây là trường bắt buộc</div>
                     </div>
                 </div>
 
@@ -796,7 +874,7 @@
                             <option value="Trung tâm đăng ký giao dịch, tài sản tại TP Hồ Chí Minh">Trung tâm đăng ký giao dịch, tài sản tại TP Hồ Chí Minh</option>
                             <option value="Trung tâm đăng ký giao dịch, tài sản tại TP Đà Nẵng">Trung tâm đăng ký giao dịch, tài sản tại TP Đà Nẵng</option>
                         </select>
-                        <div class="error-message" id="error-create-receiving-agency">Trường này bắt buộc chọn</div>
+                        <div class="error-message" id="error-create-receiving-agency">Đây là trường bắt buộc</div>
                     </div>
                 </div>
 
@@ -804,14 +882,14 @@
                     <label class="form-label" for="create-title">Tiêu đề <span class="required-mark">*</span></label>
                     <input type="text" class="form-control" id="create-title" maxlength="200"
                         placeholder="Nhập tiêu đề tóm tắt ngắn gọn nội dung cần hỗ trợ...">
-                    <div class="error-message" id="error-create-title">Trường này bắt buộc nhập</div>
+                    <div class="error-message" id="error-create-title">Đây là trường bắt buộc</div>
                 </div>
 
                 <div class="form-group">
                     <label class="form-label" for="create-content">Nội dung <span class="required-mark">*</span></label>
                     <textarea class="form-control" id="create-content" rows="6" maxlength="2000"
                         placeholder="Nhập chi tiết nội dung sự việc, câu hỏi hoặc vấn đề cần hỗ trợ giải đáp..."></textarea>
-                    <div class="error-message" id="error-create-content">Trường này bắt buộc nhập</div>
+                    <div class="error-message" id="error-create-content">Đây là trường bắt buộc</div>
                 </div>
 
                 <div class="form-group">
@@ -1019,14 +1097,14 @@
                     <label class="form-label" for="edit-title">Tiêu đề <span class="required-mark">*</span></label>
                     <input type="text" class="form-control" id="edit-title" maxlength="200"
                         placeholder="Nhập tiêu đề tóm tắt ngắn gọn nội dung cần hỗ trợ...">
-                    <div class="error-message" id="error-edit-title">Trường này bắt buộc nhập</div>
+                    <div class="error-message" id="error-edit-title">Đây là trường bắt buộc</div>
                 </div>
 
                 <div class="form-group">
                     <label class="form-label" for="edit-content">Nội dung <span class="required-mark">*</span></label>
                     <textarea class="form-control" id="edit-content" rows="6" maxlength="2000"
                         placeholder="Nhập chi tiết nội dung sự việc, câu hỏi hoặc vấn đề cần hỗ trợ giải đáp..."></textarea>
-                    <div class="error-message" id="error-edit-content">Trường này bắt buộc nhập</div>
+                    <div class="error-message" id="error-edit-content">Đây là trường bắt buộc</div>
                 </div>
 
                 <div class="form-group">
@@ -1808,17 +1886,74 @@
         }
 
         // Render Table Data based on filters
+        // Phân trang danh sách yêu cầu hỗ trợ
+        let supportPageSize = 10;
+        let supportCurrentPage = 1;
+        let supportFilteredList = [];
+
+        function changeSupportPageSize() {
+            supportPageSize = parseInt(document.getElementById('support-page-size').value, 10) || 10;
+            supportCurrentPage = 1;
+            renderTable(supportFilteredList);
+        }
+
+        function goToSupportPage(page) {
+            const totalPages = Math.max(1, Math.ceil(supportFilteredList.length / supportPageSize));
+            supportCurrentPage = Math.min(Math.max(1, page), totalPages);
+            renderTable(supportFilteredList);
+        }
+
+        function updateSupportPagination(totalItems) {
+            const container = document.getElementById('support-pagination-controls');
+            const summary = document.getElementById('support-page-summary');
+            if (!container || !summary) return;
+            if (totalItems === 0) {
+                summary.innerText = 'Hiển thị 0-0 của 0 yêu cầu';
+                container.innerHTML = `
+                    <button class="pagination-btn" disabled title="Trang đầu"><i class="fa-solid fa-angles-left"></i></button>
+                    <button class="pagination-btn" disabled title="Trang trước"><i class="fa-solid fa-angle-left"></i></button>
+                    <button class="pagination-btn" disabled title="Trang sau"><i class="fa-solid fa-angle-right"></i></button>
+                    <button class="pagination-btn" disabled title="Trang cuối"><i class="fa-solid fa-angles-right"></i></button>
+                `;
+                return;
+            }
+            const totalPages = Math.max(1, Math.ceil(totalItems / supportPageSize));
+            const startRecord = (supportCurrentPage - 1) * supportPageSize + 1;
+            const endRecord = Math.min(supportCurrentPage * supportPageSize, totalItems);
+            summary.innerText = `Hiển thị ${startRecord}-${endRecord} của ${totalItems} yêu cầu`;
+            let pagesHtml = '';
+            for (let i = 1; i <= totalPages; i++) {
+                pagesHtml += `<button class="pagination-btn ${i === supportCurrentPage ? 'active' : ''}" onclick="goToSupportPage(${i})">${i}</button>`;
+            }
+            container.innerHTML = `
+                <button class="pagination-btn" ${supportCurrentPage === 1 ? 'disabled' : ''} onclick="goToSupportPage(1)" title="Trang đầu"><i class="fa-solid fa-angles-left"></i></button>
+                <button class="pagination-btn" ${supportCurrentPage === 1 ? 'disabled' : ''} onclick="goToSupportPage(${supportCurrentPage - 1})" title="Trang trước"><i class="fa-solid fa-angle-left"></i></button>
+                ${pagesHtml}
+                <button class="pagination-btn" ${supportCurrentPage === totalPages ? 'disabled' : ''} onclick="goToSupportPage(${supportCurrentPage + 1})" title="Trang sau"><i class="fa-solid fa-angle-right"></i></button>
+                <button class="pagination-btn" ${supportCurrentPage === totalPages ? 'disabled' : ''} onclick="goToSupportPage(${totalPages})" title="Trang cuối"><i class="fa-solid fa-angles-right"></i></button>
+            `;
+        }
+
         function renderTable(dataList) {
             try {
                 const tbody = document.getElementById('table-body');
                 tbody.innerHTML = '';
+                supportFilteredList = dataList;
 
                 if (dataList.length === 0) {
-                    tbody.innerHTML = `<tr><td colspan="9" style="text-align: center; color: var(--text-muted); padding: 30px;">Không có dữ liệu phù hợp</td></tr>`;
+                    tbody.innerHTML = `<tr><td colspan="9" style="text-align: center; color: var(--text-muted); font-style: italic; padding: 30px;">Không tìm thấy dữ liệu phù hợp với điều kiện tìm kiếm.</td></tr>`;
+                    updateSupportPagination(0);
                     return;
                 }
 
-                dataList.forEach((ticket, idx) => {
+                const totalPages = Math.max(1, Math.ceil(dataList.length / supportPageSize));
+                if (supportCurrentPage > totalPages) supportCurrentPage = totalPages;
+                const pageStart = (supportCurrentPage - 1) * supportPageSize;
+                const pageList = dataList.slice(pageStart, pageStart + supportPageSize);
+                updateSupportPagination(dataList.length);
+
+                pageList.forEach((ticket, pageIdx) => {
+                    const idx = pageStart + pageIdx;
                     // Priority tag
                     let priorityBadge = '';
                     if (ticket.priority === 'Thấp') priorityBadge = '<span class="badge badge-low">Thấp</span>';
@@ -1923,6 +2058,27 @@
                 const priorityVal = document.getElementById('filter-priority').value;
                 const statusVal = document.getElementById('filter-status').value;
                 const keywordVal = document.getElementById('filter-keyword').value.trim().toLowerCase();
+
+                // [BR-VAL-007] Từ ngày phải nhỏ hơn hoặc bằng Đến ngày; vi phạm thì báo [MSG-ERR-VAL-007] và chặn tìm kiếm
+                const toDateKey = (val) => {
+                    const p = (val || '').trim().split('/');
+                    return p.length === 3 ? `${p[2]}-${p[1].padStart(2, '0')}-${p[0].padStart(2, '0')}` : '';
+                };
+                const fromInputEl = document.getElementById('filter-from-date');
+                const toInputEl = document.getElementById('filter-to-date');
+                const dateErrorEl = document.getElementById('error-filter-from-date');
+                const fromKey = toDateKey(fromDateVal);
+                const toKey = toDateKey(toDateVal);
+                if (fromKey && toKey && fromKey > toKey) {
+                    if (dateErrorEl) dateErrorEl.style.display = 'block';
+                    if (fromInputEl) fromInputEl.style.borderColor = 'var(--danger-color)';
+                    if (toInputEl) toInputEl.style.borderColor = 'var(--danger-color)';
+                    return;
+                }
+                if (dateErrorEl) dateErrorEl.style.display = 'none';
+                if (fromInputEl) fromInputEl.style.borderColor = '';
+                if (toInputEl) toInputEl.style.borderColor = '';
+                supportCurrentPage = 1;
 
                 let filtered = supportTickets.filter(ticket => ticket.category === categoryFilter);
 
@@ -2247,7 +2403,7 @@
                 // Validate Email
                 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
                 if (emailInput && !emailInput.value.trim()) {
-                    document.getElementById('error-create-user-email').innerText = 'Trường này bắt buộc nhập';
+                    document.getElementById('error-create-user-email').innerText = 'Đây là trường bắt buộc';
                     document.getElementById('error-create-user-email').style.display = 'block';
                     emailInput.style.borderColor = 'var(--danger-color)';
                     hasError = true;
@@ -2700,6 +2856,7 @@
     </script>
     <script src="../Common/grid_align.js?v=20261030s2"></script>
     <script src="kh_bo_cuc_co_dinh.js?v=20261127kh3"></script>
+    <script src="../Common/o_ngay_chuan.js?v=20261210n4"></script>
 </body>
 
 </html>

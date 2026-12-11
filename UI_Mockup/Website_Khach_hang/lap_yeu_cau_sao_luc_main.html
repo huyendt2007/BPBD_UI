@@ -624,7 +624,7 @@
             <i class="fa-solid fa-chevron-right"></i>
             <a href="#">Dịch vụ trực tuyến</a>
             <i class="fa-solid fa-chevron-right"></i>
-            <span>Yêu cầu cấp bản sao văn nhận chứng nhận</span>
+            <span>Yêu cầu cấp bản sao văn bản chứng nhận</span>
         </div>
 
         <!-- Progress steps flow -->
@@ -701,7 +701,7 @@
 
             <div class="form-group">
                 <label class="form-label" for="regNum">Số đăng ký hồ sơ gốc <span class="required-mark">*</span></label>
-                <input type="text" id="regNum" class="form-control" value="1505156435" placeholder="Nhập số đăng ký cần cấp bản sao..." style="background-color: white;">
+                <input type="text" id="regNum" class="form-control" placeholder="Nhập số đăng ký cần cấp bản sao..." style="background-color: white;">
             </div>
 
             <div class="form-group">
@@ -1217,19 +1217,19 @@
             // TH1: Check empty fields
             let hasEmpty = false;
             if (!regNum) {
-                showInputError(regNumInput, "Trường này bắt buộc nhập");
+                showInputError(regNumInput, "Đây là trường bắt buộc");
                 hasEmpty = true;
             }
             if (!copyType) {
-                showInputError(copyTypeInput, "Trường này bắt buộc chọn");
+                showInputError(copyTypeInput, "Đây là trường bắt buộc");
                 hasEmpty = true;
             }
             if (requiresQuantity && !copyQtyRaw) {
-                showInputError(copyQtyInput, "Trường này bắt buộc nhập");
+                showInputError(copyQtyInput, "Đây là trường bắt buộc");
                 hasEmpty = true;
             }
             if (!agency) {
-                showInputError(agencyInput, "Trường này bắt buộc chọn");
+                showInputError(agencyInput, "Đây là trường bắt buộc");
                 hasEmpty = true;
             }
 

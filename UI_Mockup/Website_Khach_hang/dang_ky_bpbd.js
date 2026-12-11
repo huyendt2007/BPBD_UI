@@ -736,7 +736,7 @@ const initApp = () => {
         } else if (type === 'ndt_nn') {
             html = `
                 <div class="form-group">
-                    <label class="form-label">Tên <span class="required-mark">*</span></label>
+                    <label class="form-label">Tên tổ chức <span class="required-mark">*</span></label>
                     <input type="text" class="form-control" id="tt_ten" required>
                 </div>
                 <div class="form-group">
@@ -747,7 +747,7 @@ const initApp = () => {
         } else if (type === 'tc_khac') {
             html = `
                 <div class="form-group">
-                    <label class="form-label">Tên <span class="required-mark">*</span></label>
+                    <label class="form-label">Tên tổ chức <span class="required-mark">*</span></label>
                     <input type="text" class="form-control" id="tt_ten" required>
                     <input type="hidden" id="tt_sogiayto" value="-">
                 </div>
@@ -1430,8 +1430,11 @@ const initApp = () => {
             ? 'Mau_Import_SoKhung.xlsx'
             : 'Mau_Import_PhuongTien.xlsx';
 
-        // Simulate download
-        showFieldNotice(btnEl, 'Đang tải xuống biểu mẫu: ' + filename);
+        // Tải file mẫu thật trong thư mục Bieu_mau/Bien_phap_bao_dam
+        const a = document.createElement('a');
+        a.href = '../../Bieu_mau/Bien_phap_bao_dam/' + filename;
+        a.download = filename;
+        document.body.appendChild(a); a.click(); a.remove();
     };
 
     btnDownloadTemplateInModal?.addEventListener('click', (e) => downloadTemplateFile(e.currentTarget));
@@ -2194,13 +2197,18 @@ const initApp = () => {
         };
 
         sessionStorage.setItem('reviewData', JSON.stringify(data));
+        // Chế độ Cập nhật hồ sơ (mở từ Danh sách yêu cầu đã đăng ký): dữ liệu hợp lệ thì lưu cập nhật, không sang màn Xem trước
+        if (window.CapNhatHoSoKH && window.CapNhatHoSoKH.isEdit) {
+            window.CapNhatHoSoKH.hoanTat();
+            return;
+        }
         window.location.href = isDisposalStandaloneMode
             ? 'dang_ky_bpbd_review.html?mode=disposalStandalone'
             : 'dang_ky_bpbd_review.html';
     };
 
-    // Connection checks for draft saving
-    document.querySelector('.footer-actions button:nth-child(1)')?.addEventListener('click', (e) => {
+    // LƯU NHÁP: gắn đúng nút ở thanh nút cuối màn hình (trước đây chọn nhầm nút HỦY ẩn của form Bên bảo đảm)
+    document.getElementById('btnLuuNhap')?.addEventListener('click', (e) => {
         const btn = e.currentTarget;
         // Simulate connections check
         if (navigator.onLine) {
@@ -2210,6 +2218,16 @@ const initApp = () => {
             showFieldError(btn, 'Lỗi kết nối máy chủ. Không thể lưu nháp vào lúc này. Vui lòng kiểm tra lại đường truyền mạng.');
         }
     });
+
+    // Chế độ Cập nhật hồ sơ (?mode=edit&id=...&status=...): thanh nút cuối màn hình gồm HỦY, CẬP NHẬT
+    if (window.CapNhatHoSoKH && window.CapNhatHoSoKH.isEdit) {
+        window.CapNhatHoSoKH.init({
+            footer: document.getElementById('footerActionsDangKy'),
+            an: [document.getElementById('wrapLuuNhap'), document.getElementById('btnTiepTuc')],
+            nhan: { huy: 'HỦY', capNhat: 'CẬP NHẬT' },
+            onCapNhat: () => window.luuVaTiepTuc()
+        });
+    }
 
     // Restore state from review data if back button clicked
     if (document.referrer && !document.referrer.includes('dang_ky_bpbd_review.html')) {
@@ -2250,7 +2268,7 @@ const initApp = () => {
                 if (reason) reason.value = data.uc131DisposalReason || '';
                 if (date && data.uc131DisposalDate) {
                     const parts = data.uc131DisposalDate.split('/');
-                    date.value = parts.length === 3 ? `${parts[2]}-${parts[1]}-${parts[0]}` : data.uc131DisposalDate;
+                    date.value = data.uc131DisposalDate; // ô ngày chuẩn dd/mm/yyyy
                 }
                 if (location) location.value = data.uc131DisposalLocation || '';
             }

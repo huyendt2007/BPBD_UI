@@ -683,7 +683,7 @@
 
             <div class="form-group">
                 <label class="form-label" for="regNum">Số đăng ký hồ sơ gốc <span class="required-mark">*</span></label>
-                <input type="text" id="regNum" class="form-control" value="1505156435" placeholder="Nhập số đăng ký để yêu cầu bản sao kèm thông báo..." style="background-color: white;">
+                <input type="text" id="regNum" class="form-control" placeholder="Nhập số đăng ký để yêu cầu bản sao kèm thông báo..." style="background-color: white;">
             </div>
 
             <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:20px; border-top:1px solid var(--border-color); padding-top:15px;">
@@ -1076,7 +1076,7 @@
 
             // TH1: Check empty fields
             if (!regNum) {
-                showInputError(regNumInput, "Trường này bắt buộc nhập");
+                showInputError(regNumInput, "Đây là trường bắt buộc");
                 return;
             }
 

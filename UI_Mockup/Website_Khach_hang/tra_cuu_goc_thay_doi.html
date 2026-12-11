@@ -813,8 +813,49 @@
             </div>
         </div>
 
+        <!-- Main Card Section -->
+        <div class="card-section" style="max-width: 500px; margin: 30px auto;">
+            <h2 class="section-title">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                Tra cứu Giao dịch & Xác thực hồ sơ gốc
+            </h2>
+            
+            <p class="hint-text">
+                Vui lòng nhập Số đăng ký lần đầu và Mã số PIN tương ứng của giao dịch gốc. Hệ thống sẽ đối chiếu với CSDL để kiểm tra tính hợp lệ. Nếu thông tin khớp, bạn sẽ được tự động chuyển sang bước Nhập thông tin thay đổi.
+            </p>
+
+            <!-- Error message container -->
+            <div id="errorMsg" class="msg-box msg-error">
+                <i class="fa-solid fa-circle-xmark"></i>
+                <span id="errorText">Thông tin đăng ký không hợp lệ. Vui lòng kiểm tra lại.</span>
+            </div>
+
+            <!-- Search inputs form -->
+            <div class="form-group" style="margin-bottom: 15px;">
+                <label class="form-label" for="regNum">Số đăng ký lần đầu <span style="color: var(--danger-color); font-weight: bold;">*</span></label>
+                <input type="text" id="regNum" class="form-control" placeholder="Nhập số đăng ký lần đầu..." style="padding-left: 12px; background-color: white;">
+            </div>
+            
+            <div class="form-group" style="margin-bottom: 15px;">
+                <label class="form-label" for="pinNum">Mã số PIN xác thực <span style="color: var(--danger-color); font-weight: bold;">*</span></label>
+                <div class="pin-input-group">
+                    <input type="password" id="pinNum" class="form-control" placeholder="Nhập mã PIN bảo mật..." style="padding-left: 12px; padding-right: 40px; background-color: white;">
+                    <button type="button" id="btnTogglePin" class="btn-toggle-pin" title="Hiển thị mã PIN" aria-label="Xem mã PIN">
+                        <i class="fa-solid fa-eye" id="iconTogglePin"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:20px; border-top:1px solid var(--border-color); padding-top:15px;">
+                <button class="btn btn-outline-primary" onclick="goHome()">Hủy</button>
+                <button id="btnSearch" class="btn btn-primary">
+                    Kiểm tra thông tin <i class="fa-solid fa-magnifying-glass"></i>
+                </button>
+            </div>
+        </div>
+
         <!-- Kịch bản kiểm thử mẫu (Demo Chips tương tác) -->
-        <div class="cl-demo-chips-box">
+        <div class="cl-demo-chips-box" style="margin-top: 24px;">
             <div class="cl-demo-chips-header">
                 <i class="fa-solid fa-wand-magic-sparkles"></i>
                 <span>Dữ liệu kiểm thử mẫu (Demo) - Nhấn chọn để tự động điền vào form:</span>
@@ -858,47 +899,6 @@
                 </button>
                 <button type="button" class="cl-demo-chip cl-bad" data-reg="12345678" data-pin="9999" title="[TH2] Sai mã PIN xác thực">
                     <i class="fa-solid fa-key"></i> Sai mã PIN: <code>12345678</code> / PIN: <code>9999</code>
-                </button>
-            </div>
-        </div>
-
-        <!-- Main Card Section -->
-        <div class="card-section" style="max-width: 500px; margin: 30px auto;">
-            <h2 class="section-title">
-                <i class="fa-solid fa-magnifying-glass"></i>
-                Tra cứu Giao dịch & Xác thực hồ sơ gốc
-            </h2>
-            
-            <p class="hint-text">
-                Vui lòng nhập Số đăng ký lần đầu và Mã số PIN tương ứng của giao dịch gốc. Hệ thống sẽ đối chiếu với CSDL để kiểm tra tính hợp lệ. Nếu thông tin khớp, bạn sẽ được tự động chuyển sang bước Nhập thông tin thay đổi.
-            </p>
-
-            <!-- Error message container -->
-            <div id="errorMsg" class="msg-box msg-error">
-                <i class="fa-solid fa-circle-xmark"></i>
-                <span id="errorText">Thông tin đăng ký không hợp lệ. Vui lòng kiểm tra lại.</span>
-            </div>
-
-            <!-- Search inputs form -->
-            <div class="form-group" style="margin-bottom: 15px;">
-                <label class="form-label" for="regNum">Số đăng ký lần đầu <span style="color: var(--danger-color); font-weight: bold;">*</span></label>
-                <input type="text" id="regNum" class="form-control" placeholder="Nhập số đăng ký lần đầu..." style="padding-left: 12px; background-color: white;">
-            </div>
-            
-            <div class="form-group" style="margin-bottom: 15px;">
-                <label class="form-label" for="pinNum">Mã số PIN xác thực <span style="color: var(--danger-color); font-weight: bold;">*</span></label>
-                <div class="pin-input-group">
-                    <input type="password" id="pinNum" class="form-control" placeholder="Nhập mã PIN bảo mật..." style="padding-left: 12px; padding-right: 40px; background-color: white;">
-                    <button type="button" id="btnTogglePin" class="btn-toggle-pin" title="Hiển thị mã PIN" aria-label="Xem mã PIN">
-                        <i class="fa-solid fa-eye" id="iconTogglePin"></i>
-                    </button>
-                </div>
-            </div>
-
-            <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:20px; border-top:1px solid var(--border-color); padding-top:15px;">
-                <button class="btn btn-outline-primary" onclick="goHome()">Hủy</button>
-                <button id="btnSearch" class="btn btn-primary">
-                    Kiểm tra thông tin <i class="fa-solid fa-magnifying-glass"></i>
                 </button>
             </div>
         </div>

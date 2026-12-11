@@ -1885,6 +1885,18 @@ document.addEventListener('DOMContentLoaded', function () {
 
     applyTimelineCreators();
 
+    // Website Khách hàng: phiên bản được mở từ Danh sách yêu cầu đã đăng ký lấy trạng thái theo hồ sơ trên danh sách
+    // (để nút Cập nhật/Thanh toán/Thao tác khác hiển thị đúng theo trạng thái hồ sơ).
+    (function syncFocusedVersionStatusFromList() {
+        const ctx = registeredDetailContext;
+        const focusId = String(urlParams.get('focusId') || '').toLowerCase().trim();
+        if (!ctx || !ctx.status || !focusId || String(ctx.regNum || '').toLowerCase().trim() !== focusId) return;
+        const focusedNode = mockTimelineData.find(node =>
+            String(node.regCode || '').toLowerCase().trim() === focusId ||
+            String(node.nodeId || '').toLowerCase().trim() === focusId);
+        if (focusedNode) focusedNode.statusText = ctx.status;
+    })();
+
     // Cập nhật giả lập các trường thông tin chung theo yêu cầu.
     // Loại hình giao dịch là thông tin gốc, không giả lập thay đổi qua các phiên bản đăng ký.
     const immutableRegistrationTransactionType = "Hợp đồng";
@@ -2250,11 +2262,12 @@ document.addEventListener('DOMContentLoaded', function () {
             
             if (resetPagination && focusId) {
                 let fid = focusId.toLowerCase().trim();
-                const matchedEl = Array.from(timelineContainer.querySelectorAll('.timeline-node')).find(el => {
-                    const code = el.getAttribute('data-reg-code').toLowerCase().trim();
-                    const nodeId = (el.getAttribute('data-node-id') || '').toLowerCase().trim();
-                    return code === fid || nodeId === fid || code.includes(fid) || fid.includes(code);
-                });
+                const timelineEls = Array.from(timelineContainer.querySelectorAll('.timeline-node'));
+                const getElCode = el => (el.getAttribute('data-reg-code') || '').toLowerCase().trim();
+                const getElNodeId = el => (el.getAttribute('data-node-id') || '').toLowerCase().trim();
+                // Ưu tiên phiên bản trùng khớp chính xác Số đăng ký/mã phiên bản, sau đó mới khớp gần đúng
+                const matchedEl = timelineEls.find(el => getElCode(el) === fid || getElNodeId(el) === fid)
+                    || timelineEls.find(el => getElCode(el).includes(fid) || fid.includes(getElCode(el)));
                 
                 if (matchedEl) {
                     matchedEl.click();
@@ -3341,11 +3354,8 @@ document.addEventListener('DOMContentLoaded', function () {
             const isCompleted = statusNorm === normalize('Hoàn thành');
             const isDraft = statusNorm === normalize('Lưu nháp');
             const isPendingPayment = statusNorm === normalize('Chờ thanh toán');
-            const canUpdate = isDraft ||
-                statusNorm === normalize('Bị từ chối') ||
-                statusNorm === normalize('Chờ duyệt') ||
-                statusNorm === normalize('Duyệt chờ ký') ||
-                statusNorm === normalize('Chờ ký');
+            // Cập nhật: chỉ phiên bản ở trạng thái Lưu nháp
+            const canUpdate = isDraft;
             const isInfoRequestType = [
                 'Yêu cầu cung cấp bản sao',
                 'Yêu cầu cung cấp bản sao kèm thông báo',
