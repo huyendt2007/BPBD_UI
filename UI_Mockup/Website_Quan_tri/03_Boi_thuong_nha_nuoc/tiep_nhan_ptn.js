@@ -261,6 +261,8 @@ const SIG = { w: 230, h: 90 };
 // [ptnxd] Loại hồ sơ Xác định cơ quan giải quyết bồi thường: Phiếu tiếp nhận không sinh theo Mẫu 02/BTNN; Lưu hồ sơ mở Popup Trình ký (đính tệp, Ký số / Ký ngoài) như phân hệ Xác định CQGQBT
 const XD_TYPE = W.REQUEST_TYPE_XD || 'Xác định cơ quan giải quyết bồi thường';
 function noTpl(c) { return !!c && (c.requestType || c.loaiYeuCau) === XD_TYPE; }
+// Nội dung trình mặc định khi trình Phiếu tiếp nhận (Loại hồ sơ Giải quyết yêu cầu bồi thường)
+const PTN_CONTENT_DEFAULT = 'Kính trình Lãnh đạo xem xét, ký duyệt Phiếu tiếp nhận hồ sơ yêu cầu bồi thường.';
 if (W.APPROVAL_KINDS && !W.APPROVAL_KINDS.TN) W.APPROVAL_KINDS.TN = [KIND];
 
 const esc = v => W.esc(v);
@@ -585,8 +587,9 @@ function ensureModal() {
                 <div id="ptnSgLevels" style="display:flex; flex-direction:column; gap:12px;"></div>
                 <div style="font-size:11.5px; color:#64748b;">Bấm <b>Đặt chữ ký</b> để sinh ô ký của cấp đó trên văn bản; kéo ô để đặt vị trí.</div>
                 <div class="ptn-qs-field" style="margin-bottom:0;">
-                    <label class="form-label" for="ptnSgContent">Nội dung trình</label>
-                    <textarea class="form-control" id="ptnSgContent" rows="4" maxlength="2000" placeholder="Nhập nội dung trình Lãnh đạo..."></textarea>
+                    <label class="form-label" for="ptnSgContent">Nội dung trình<span class="ptn-gqx-req">*</span></label>
+                    <textarea class="form-control" id="ptnSgContent" rows="4" maxlength="2000" placeholder="Nhập nội dung trình Lãnh đạo..." oninput="this.classList.remove('is-invalid'); var e=document.getElementById('ptnSgContentErr'); if(e) e.style.display='none';"></textarea>
+                    <div class="ptn-gqx-err" id="ptnSgContentErr">${MSG_REQ}</div>
                 </div>
             </div>
         </div>
@@ -638,7 +641,8 @@ function openFor(id, c, nw) {
     el('ptnSgSubNyc').innerText = c.nyc || '--';
     el('ptnSgSubMethod').innerText = c.nopKenh || RM.TRUC_TIEP;
     el('ptnSgMethodOn').checked = true;
-    el('ptnSgContent').value = '';
+    // Nội dung trình: trình lần đầu theo câu mặc định; Bị trả lại theo lần trình trước (điền lại bên dưới)
+    el('ptnSgContent').value = S.noTpl ? PTX_CONTENT_DEFAULT : PTN_CONTENT_DEFAULT;
     // Thông tin điền vào Mẫu 02/BTNN (Nơi nhận): mặc định / trình lại theo lần trình trước; Số, ký hiệu, Ngày văn bản nhập tại Bước 2 [tnht]
     const pm = (re && re.meta) || {};
     el('ptnSgNoiNhan').value = pm.noiNhan != null ? pm.noiNhan : noiNhanDefault(c);
@@ -881,6 +885,9 @@ function toggleNhay(on) {
 // Ký số: mỗi cấp chọn Lãnh đạo và đặt chữ ký (cấp 1 theo needPlace) -> Phiếu tiếp nhận "Chờ duyệt"
 function submit() {
     let ok = true; let first = null;
+    // Nội dung trình bắt buộc (báo lỗi cùng lúc với lỗi thiết lập các cấp trình ký)
+    const content = el('ptnSgContent').value.trim();
+    mark('ptnSgContent', !content);
     if (S.ui) {
         if (!S.ui.validate()) return;
         const col = S.ui.collect();
@@ -891,11 +898,11 @@ function submit() {
         const bad = !el('ptnSgLeader' + i).value; mark('ptnSgLeader' + i, bad); if (bad) { ok = false; first = first || el('ptnSgLeader' + i); }
         const pe = el('ptnSgPlace' + i + 'Err'); if (!S.placed[i] && needPlace(i)) { if (pe) pe.style.display = 'block'; ok = false; }
     });
+    if (!content) { ok = false; first = first || el('ptnSgContent'); }
     if (!ok) { if (first) first.focus(); return; }
     const c = S.claim;
     const prev = get(c.code);
     const f = S.docFile;
-    const content = el('ptnSgContent').value.trim();
     const path = S.levels.map(l => l.unitId);
     const keepId = f.generated ? '' : (f.keepId || (typeof global.tlktKeep === 'function' && f.raw ? global.tlktKeep(f.raw) : ''));
     const attachments = typeof global.tlktGet === 'function' ? global.tlktGet('ptnSg') : [];
@@ -1636,6 +1643,8 @@ const PTX_CSS = `#ptxModal { position: fixed; inset: 0; background-color: rgba(0
 #ptxLdOverlay .ld-muted { color: #64748b; font-size: 12.5px; }`;
 const PTX_DOC_TITLE = 'PHIẾU TIẾP NHẬN HỒ SƠ YÊU CẦU XÁC ĐỊNH CƠ QUAN GIẢI QUYẾT BỒI THƯỜNG';
 const PTX_OFF_MSG = 'Vui lòng tải lên tệp văn bản PDF đã ký và đóng dấu.';
+// Nội dung trình mặc định khi trình Kết quả xác định cơ quan giải quyết bồi thường từ Tiếp nhận
+const PTX_CONTENT_DEFAULT = 'Kính trình Lãnh đạo xem xét, phê duyệt.';
 const PTX_SIG = () => ({ room: { x: 60, y: 860, w: 220, h: 90 }, agency: { x: 480, y: 860, w: 245, h: 110 } });
 function isXs(p) { return !!p && !!p.xs; }
 let X = null;
@@ -1704,7 +1713,7 @@ function ptxEnsure() {
                     ${lvCard('agency', 'Agency', '#fecaca', '#b91c1c', '#b91c1c', sz('agency', [200, 85], [245, 110], [320, 130], 480, 860))}
                 </div>
                 <div style="font-size:11.5px; color:#64748b;">Bấm <strong>Đặt chữ ký</strong> để sinh ô ký của cấp đó trên văn bản; kéo ô để đặt vị trí, kéo góc dưới phải để đổi kích thước.</div>
-                <div class="form-group" style="margin-bottom:0;" id="ptxContentGroup"><span class="form-label">Nội dung trình</span><textarea class="form-control" id="ptxContent" rows="4" maxlength="2000" placeholder="Nhập nội dung trình Lãnh đạo..."></textarea></div>
+                <div class="form-group" style="margin-bottom:0;" id="ptxContentGroup"><span class="form-label">Nội dung trình<span class="required">*</span></span><textarea class="form-control" id="ptxContent" rows="4" maxlength="2000" placeholder="Nhập nội dung trình Lãnh đạo..." oninput="this.classList.remove('is-invalid'); var e=document.getElementById('ptxContentErr'); if(e) e.style.display='none';"></textarea><div class="error-message" id="ptxContentErr">${MSG_REQ}</div></div>
             </div>
         </div>
         <div class="xs-foot"><div style="display:flex; gap:10px; align-items:center;">
@@ -1811,7 +1820,7 @@ function ptxOpen(id, c, nw) {
     // Trình lại: tệp văn bản trình ký, Lãnh đạo từng cấp, ký nháy, vị trí ô ký, Nội dung trình, Tài liệu đính kèm của lần trình trước
     const f = re && re.docFile;
     if (f && f.name && !f.generated) Object.assign(X, { file: f.name, fileKeepId: f.keepId || '', fileObj: (f.keepId && global.tlktBlob && global.tlktBlob(f.keepId)) || null, fileSize: f.size || '', fileNote: f.note || '' });
-    el('ptxContent').value = re ? (re.content || '') : '';
+    el('ptxContent').value = (re && re.content) || PTX_CONTENT_DEFAULT;
     ptxClearValidation();
     ptxFillLeaders(re ? (re.assignees || (re.approval && re.approval.assignees)) : null);
     el('ptxEnableRoomSig').checked = X.enableRoomSig;
@@ -1891,7 +1900,7 @@ function ptxRenderFile() {
 }
 function ptxClearValidation() {
     document.querySelectorAll('#ptxModal .is-invalid').forEach(e => e.classList.remove('is-invalid'));
-    ['ptxFileError', 'ptxOfficerRoomError', 'ptxOfficerAgencyError', 'ptxPlaceRoomErr', 'ptxPlaceAgencyErr'].forEach(id => { const e = el(id); if (e) e.style.display = 'none'; });
+    ['ptxFileError', 'ptxOfficerRoomError', 'ptxOfficerAgencyError', 'ptxPlaceRoomErr', 'ptxPlaceAgencyErr', 'ptxContentErr'].forEach(id => { const e = el(id); if (e) e.style.display = 'none'; });
 }
 function ptxInvalid(e, first) { if (!e) return first; e.classList.add('is-invalid'); const g = e.closest('.form-group'); const er = g && g.querySelector('.error-message'); if (er) er.style.display = 'block'; return first || e; }
 // Kiểm tra dữ liệu (như xsCollect - Xác định CQGQBT, không có Lý do); skipLeaders: kiểm tra Bước 1 khi bấm Tiếp tục
@@ -1910,6 +1919,8 @@ function ptxCollect(skipLeaders) {
         return { method: 'Ký ngoài' };
     }
     const content = el('ptxContent').value.trim();
+    // Nội dung trình bắt buộc, kiểm khi Trình Lãnh đạo (Bước 2)
+    if (!skipLeaders && !content) first = ptxInvalid(el('ptxContent'), first);
     const roomEl = el('ptxOfficerRoomSelect');
     const roomOn = !skipLeaders && el('ptxOfficerRoomGroup').style.display !== 'none';
     const roomLeader = roomOn ? roomEl.value : '';
@@ -2072,7 +2083,7 @@ function ptxSubmit(confirmed) {
     // Lãnh đạo mọi cấp do cán bộ chọn tại thẻ cấp tương ứng
     const assignees = col ? col.assignees.slice() : path.map((u, i) => (i === path.length - 1 ? data.agencyLeader : (i === 0 ? data.roomLeader : (data.midLeaders || {})[i])) || '');
     if (!assignees[0]) { toast('Vui lòng chọn Lãnh đạo phê duyệt.', 'error'); return; }
-    const content = data.content || 'Kính trình Lãnh đạo xem xét, phê duyệt.';
+    const content = data.content || PTX_CONTENT_DEFAULT;
     const p = Object.assign(baseRecord(c, prev), flowData, {
         xs: true, noTpl: true, status: ST.REVIEW, method: 'Ký số', docSrc: 'upload',
         docFile: { name: st.file, generated: false, size: st.fileSize || '', note: st.fileNote || '', keepId }, docHtml: '', meta: null,

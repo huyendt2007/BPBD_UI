@@ -1072,8 +1072,9 @@ function qdtuEnsureSignModal() {
                 <div id="qdtuSgLevels" style="display:flex; flex-direction:column; gap:12px;"></div>
                 <div style="font-size:11.5px; color:#64748b;">Bấm <b>Đặt chữ ký</b> để sinh ô ký của cấp đó trên văn bản; kéo ô để đặt vị trí.</div>
                 <div class="qdtu-qs-field" style="margin-bottom:0;">
-                    <label class="form-label" for="qdtuSgContent">Nội dung trình</label>
-                    <textarea class="form-control" id="qdtuSgContent" rows="4" maxlength="2000" placeholder="Nhập nội dung trình Lãnh đạo..."></textarea>
+                    <label class="form-label" for="qdtuSgContent">Nội dung trình<span style="color:#dc2626;"> *</span></label>
+                    <textarea class="form-control" id="qdtuSgContent" rows="4" maxlength="2000" placeholder="Nhập nội dung trình Lãnh đạo..." oninput="qdtuMark('qdtuSgContent', false)"></textarea>
+                    <div class="qdtu-qs-err" id="qdtuSgContentErr">Đây là trường bắt buộc</div>
                 </div>
             </div>
         </div>
@@ -1117,7 +1118,8 @@ function qdtuOpenSign(form) {
     const leaders = [];
     levels.forEach(lv => lv.leaders.forEach(u => { if (!leaders.includes(u)) leaders.push(u); }));
     qdtuEl('qdtuSgOffSigner').innerHTML = '<option value="">-- Chọn Người ký --</option>' + leaders.map(u => `<option value="${qdtuEsc(u)}">${qdtuEsc(qdtuUserLabel(u))}</option>`).join('');
-    qdtuEl('qdtuSgContent').value = '';
+    // Nội dung trình: trình lần đầu theo câu mặc định; Bị trả lại theo lần trình trước (điền lại bên dưới)
+    qdtuEl('qdtuSgContent').value = QDTU_CONTENT_DEFAULT;
     ['qdtuSgOffNo', 'qdtuSgOffDate', 'qdtuSgOffSigner'].forEach(x => qdtuMark(x, false));
     document.querySelectorAll('#qdtuSignModal .qdtu-qs-err, #qdtuSignModal .qdtu-gqx-err').forEach(e => { e.style.display = 'none'; });
     if (window.flatpickr) {
@@ -1375,8 +1377,11 @@ function qdtuUpsertRecord(form, sign) {
     return item;
 }
 // Trình Lãnh đạo: mỗi cấp chọn Lãnh đạo và đặt chữ ký -> "Chờ duyệt", Loại trình "Quyết định tạm ứng kinh phí"
+const QDTU_CONTENT_DEFAULT = 'Kính trình Lãnh đạo xem xét, ký duyệt Quyết định tạm ứng kinh phí.';
 function qdtuSgSubmit() {
     let ok = true; let first = null;
+    // Nội dung trình bắt buộc (báo lỗi cùng lúc với lỗi thiết lập các cấp trình ký)
+    if (!qdtuEl('qdtuSgContent').value.trim()) { qdtuMark('qdtuSgContent', true); ok = false; first = qdtuEl('qdtuSgContent'); }
     const lv = window.BTNN_PCKD ? BTNN_PCKD.simpleCollect(qdtuSg) : null;
     if (lv === false) return;
     (lv ? [] : qdtuSg.levels).forEach((lv, i) => {

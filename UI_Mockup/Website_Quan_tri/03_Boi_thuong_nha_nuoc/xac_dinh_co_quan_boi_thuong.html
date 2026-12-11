@@ -1237,8 +1237,9 @@
                     </div>
                     <div style="font-size:11.5px; color:#64748b;">Bấm <strong>Đặt chữ ký</strong> để sinh ô ký của cấp đó trên văn bản; kéo ô để đặt vị trí, kéo góc dưới phải để đổi kích thước.</div>
                     <div class="form-group" style="margin-bottom:0;" id="xsContentGroup">
-                        <span class="form-label">Nội dung trình</span>
-                        <textarea class="form-control" id="xsContent" rows="4" placeholder="Nhập nội dung trình Lãnh đạo..."></textarea>
+                        <span class="form-label">Nội dung trình<span class="required">*</span></span>
+                        <textarea class="form-control" id="xsContent" rows="4" maxlength="2000" placeholder="Nhập nội dung trình Lãnh đạo..." oninput="this.classList.remove('is-invalid'); var e=this.parentNode.querySelector('.error-message'); if(e) e.style.display='none';"></textarea>
+                        <div class="error-message">Đây là trường bắt buộc</div>
                     </div>
                 </div>
             </div>
@@ -1279,7 +1280,7 @@
     <script src="btnn_tab_xu_ly.js?v=20261026tab2"></script>
     <script src="btnn_lanh_dao_actions.js?v=20261112vt2"></script>
     <script src="btnn_badge_cho_xu_ly.js?v=20261027menu"></script>
-    <script src="xac_dinh_co_quan_boi_thuong.js?v=20261203tn1"></script>
+    <script src="xac_dinh_co_quan_boi_thuong.js?v=20261211ndt3"></script>
     <script src="quan_ly_boi_thuong_ktlc.js?v=20261209kv1"></script>
     <script src="xac_dinh_co_quan_boi_thuong_hst.js?v=20261127nut1"></script>
     <script src="btnn_phan_cong_ky_duyet.js?v=20261203kn1"></script>

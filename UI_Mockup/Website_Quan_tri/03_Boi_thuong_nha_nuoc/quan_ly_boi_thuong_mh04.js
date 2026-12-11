@@ -63,6 +63,9 @@
             '.mh04-tn-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 28px; font-size: 13px; }',
             '.mh04-tn-grid .ktlv-l { display: block; color: #64748b; font-weight: 600; font-size: 12px; margin-bottom: 3px; }',
             '.mh04-tn-grid .ktlv-full { grid-column: 1 / -1; }',
+            // [ntl] Ngày thụ lý: nhãn và giá trị trên cùng 01 dòng ("Ngày thụ lý: dd/mm/yyyy")
+            '.mh04-tn-grid .mh04-inl > .ktlv-l { display: inline; font-size: 13px; margin: 0 6px 0 0; }',
+            '.mh04-tn-grid .mh04-inl > .ktlv-v { display: inline; }',
             // Nhãn Loại trình dưới badge Chờ duyệt / Bị trả lại (góc phải tiêu đề màn Xem chi tiết)
             '.mh04-st-wrap { display: inline-flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; }',
             '.mh04-st-sub { font-size: 11.5px; font-weight: 600; color: #64748b; line-height: 1.3; text-align: right; max-width: 460px; }'
@@ -296,8 +299,7 @@
     }
     // Ngày thụ lý: ngày ký Thông báo thụ lý hồ sơ (cả khi hồ sơ đang trình Quyết định cử người giải quyết bồi thường)
     function ngayThuLy(claim) {
-        var pending = typeof gqfxIsCngPending === 'function' && gqfxIsCngPending(claim);
-        if (!pending && typeof gqfxNgayThuLy === 'function') { var v = gqfxNgayThuLy(claim); if (v && v !== '-') return v; }
+        if (typeof gqfxNgayThuLy === 'function') { var v = gqfxNgayThuLy(claim); if (v && v !== '-') return v; }
         var tb = claim.thongBaoThuLy || {};
         var r = rec(claim);
         var h = (r && Array.isArray(r.history) ? r.history.slice().reverse() : []).find(function (x) {
@@ -316,7 +318,7 @@
         var tbAct = tb && tb.bodyHtml && typeof gqOpenThuLyNotice === 'function'
             ? { view: function () { gqOpenThuLyNotice(id); }, dl: function () { gqOpenThuLyNotice(id, true); } } : null;
         var h = '<div class="mh04-tn-grid">'
-            + field('Ngày thụ lý', ngayThuLy(claim))
+            + '<div class="ktlv-f ktlv-full mh04-inl"><span class="ktlv-l">Ngày thụ lý:</span><span class="ktlv-v">' + E(ngayThuLy(claim)) + '</span></div>'
             + fileField('Văn bản Thông báo thụ lý', tb ? tb.fileName : '', tbAct)
             + (tb ? issuedDocs('Tài liệu ban hành kèm theo', tb.attachments || []) : '');
         if (qdSigned(claim)) {
@@ -482,10 +484,11 @@
         // Lịch sử Yêu cầu bổ sung: vụ việc Yêu cầu bổ sung hoặc đã có lịch sử yêu cầu bổ sung
         var showBs = st(claim) === 'Yêu cầu bổ sung' || hasYcbsHistory(claim);
         show(bs, showBs);
-        // Hồ sơ Chờ duyệt Loại trình Yêu cầu bổ sung: thông tin đang trình ở Khối Thông tin xử lý và trình duyệt; khối chỉ còn Lịch sử bổ sung
+        // Hồ sơ Chờ duyệt Loại trình Yêu cầu bổ sung: thông tin đang trình ở Khối Thông tin xử lý và trình duyệt;
+        // [ycbs-cd2] khối gồm Thông tin yêu cầu bổ sung hồ sơ (lần đã gửi người yêu cầu bồi thường) và Danh sách các lần bổ sung
         if (showBs && typeof ycbsPendingRec === 'function' && ycbsPendingRec(claim) && typeof kqbsLogsHtml === 'function') {
             var read = el('bosungReadBlock');
-            if (read) read.innerHTML = kqbsLogsHtml(claim);
+            if (read) read.innerHTML = (typeof ycbsIssuedInfoHtml === 'function' ? ycbsIssuedInfoHtml(claim) : '') + kqbsLogsHtml(claim);
         }
         if (isCdpd(claim)) {
             // Hồ sơ cán bộ chủ động phục hồi danh dự: không có Tiếp nhận và Thụ lý hồ sơ; khối Phê duyệt chủ động phục hồi danh dự từ khi Lãnh đạo phê duyệt
@@ -517,13 +520,19 @@
     // Mã cơ quan tiếp nhận mới của hồ sơ mẫu chỉ có tên cơ quan (tên không khớp danh sách đơn vị)
     var MA_CQ_MAU = { 'BT-2026-409': 'THADS-HN', 'BT-2026-410': 'CA-VH' };
     // Vụ việc đã từng Yêu cầu bổ sung (01 lần yêu cầu bổ sung Ký số, 01 lần bổ sung), sau đó được thụ lý:
-    // BT-2026-503 đang Xác minh thiệt hại; BT-2026-061 Chỉ yêu cầu phục hồi danh dự, đang phục hồi danh dự
+    // BT-2026-503 đang Xác minh thiệt hại; BT-2026-061 Chỉ yêu cầu phục hồi danh dự, đang phục hồi danh dự;
+    // BT-2026-019 đang Chờ duyệt Loại trình Yêu cầu bổ sung lần 2 (lần 1 đã gửi, đã bổ sung) - cán bộ Nguyễn Văn Chuyên Viên
     var SEED_YCBS = {
         'BT-2026-503': {
             reason: 'Đề nghị bổ sung bản sao Quyết định đình chỉ điều tra có chứng thực và giấy tờ chứng minh thu nhập thực tế bị mất trong thời gian bị tạm giữ.',
             kq: 'Người yêu cầu bồi thường đã nộp bổ sung bản sao Quyết định đình chỉ điều tra có chứng thực và bảng lương 06 tháng trước thời điểm bị tạm giữ.',
             docs: [['Bản sao Quyết định đình chỉ điều tra có chứng thực', 'Ban_sao_QD_dinh_chi_dieu_tra_', '412 KB'],
                    ['Bảng lương 06 tháng có xác nhận của đơn vị', 'Bang_luong_06_thang_', '186 KB']]
+        },
+        'BT-2026-019': {
+            reason: 'Đề nghị bổ sung bản sao Quyết định hủy Quyết định xử phạt vi phạm hành chính có chứng thực và hóa đơn, chứng từ chứng minh thiệt hại tài sản.',
+            kq: 'Người yêu cầu bồi thường đã nộp bổ sung bản sao Quyết định hủy Quyết định xử phạt có chứng thực; chưa nộp hóa đơn, chứng từ chứng minh thiệt hại tài sản.',
+            docs: [['Bản sao Quyết định hủy Quyết định xử phạt có chứng thực', 'Ban_sao_QD_huy_QD_xu_phat_', '358 KB']]
         },
         'BT-2026-061': {
             reason: 'Đề nghị bổ sung bản sao Bản án tuyên không phạm tội có chứng thực và văn bản nêu rõ hình thức phục hồi danh dự đề nghị.',

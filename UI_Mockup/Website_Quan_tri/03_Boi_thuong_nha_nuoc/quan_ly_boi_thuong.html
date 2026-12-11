@@ -4303,10 +4303,11 @@
             return !!claim.qdCuNguoi || getClaimAppointedOfficers(claim).length > 0 || CLAIM_STATUSES_FROM_VERIFICATION.includes(st);
         }
         // Ngày thụ lý = ngày Ký Thông báo thụ lý hồ sơ (cấp cuối ký duyệt Loại trình Thông báo thụ lý hồ sơ, hoặc ngày ban hành Ký ngoài)
+        // [ntl] 11/12/2026: hồ sơ Chờ duyệt / Bị trả lại với Loại trình Cử người giải quyết bồi thường vẫn hiển thị Ngày thụ lý (đã qua bước thụ lý)
         function gqfxNgayThuLy(claim) {
-            if (gqfxIsCngPending(claim)) return '-';
             const tb = claim.thongBaoThuLy || null;
-            if (tb && tb.signingMethod === 'Ký ngoài' && tb.issuedAt) return gqfxDateOnly(tb.issuedAt) || '-';
+            // [ntl] Ký ngoài: Ngày thụ lý nhập tại popup Thông báo thụ lý khi ban hành (dữ liệu cũ chưa có: ngày ban hành)
+            if (tb && tb.signingMethod === 'Ký ngoài' && (gqfxDateOnly(tb.ngay) || tb.issuedAt)) return gqfxDateOnly(tb.ngay) || gqfxDateOnly(tb.issuedAt) || '-';
             const rec = typeof gqRecord === 'function' ? gqRecord(claim) : null;
             const hs = rec && Array.isArray(rec.history) ? rec.history.slice().reverse() : [];
             const h = hs.find(x => (x.action === 'Ký duyệt' || x.action === 'Phê duyệt') && x.kind === 'Tiếp nhận hồ sơ' && /cấp cuối/.test(x.note || ''));
@@ -4640,7 +4641,7 @@
             </div>`;
         }
 
-        // ---------- Văn bản làm căn cứ yêu cầu bồi thường (không bắt buộc) ----------
+        // ---------- Văn bản làm căn cứ yêu cầu bồi thường (bắt buộc tối thiểu 01 dòng có tệp, xem [vbccBB]) ----------
         let vanBanCanCuRows = [{ name: '', file: '' }];
 
         function normalizeVanBanCanCuList(list) {
@@ -19653,6 +19654,21 @@ Phục hồi danh dự: ${phddStatusLabel(claim.phddStatus)}`
 
                     <!-- Ký ngoài: tệp văn bản PDF đã ký -->
                     <div id="tndOfflineSection" style="display:none;">
+                        <!-- [ntl] 11/12/2026: Ngày thụ lý - ngày văn bản của Thông báo thụ lý đã ký (Ký ngoài); trình bày như Ngày quyết định (Ký ngoài) của Quyết định giải quyết bồi thường -->
+                        <!-- Nhãn và ô chọn ngày trên cùng 01 hàng, rộng bằng khối "Ký số trên hệ thống" (cùng lưới cột với khối Hình thức ký); câu báo lỗi dưới ô -->
+                        <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(340px, 1fr)); gap:10px; margin-bottom:14px;">
+                            <div class="gqx-field" style="display:flex; align-items:flex-start; gap:14px; margin:0;">
+                                <label class="form-label" for="tndOffNgayThuLy" style="margin:0; min-height:38px; display:flex; align-items:center; white-space:nowrap;">Ngày thụ lý<span class="gqx-req">*</span></label>
+                                <div style="flex:1; min-width:0;">
+                                    <div class="gqx-date">
+                                        <input type="text" id="tndOffNgayThuLy" class="form-control" placeholder="dd/mm/yyyy" autocomplete="off" oninput="tndClearErr('tndOffNgayThuLy')" onchange="tndClearErr('tndOffNgayThuLy')">
+                                        <i class="fa-regular fa-calendar-days" onclick="var i=document.getElementById('tndOffNgayThuLy'); if(i._flatpickr) i._flatpickr.open();" title="Chọn ngày"></i>
+                                    </div>
+                                    <div id="tndOffNgayThuLyErr" class="gqx-err" style="white-space:nowrap;">Đây là trường bắt buộc</div>
+                                </div>
+                            </div>
+                        </div>
+                        <label class="form-label" for="tndOfflineFileInput">Tệp văn bản PDF đã ký &amp; đóng dấu<span class="gqx-req">*</span></label>
                         <input type="file" id="tndOfflineFileInput" accept=".pdf" style="display:none;" onchange="tndOfflineUpload(this)">
                         <div id="tndOfflineDrop" class="ktlx-drop" tabindex="0" role="button" onclick="document.getElementById('tndOfflineFileInput').click()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault(); this.click();}" ondragover="ktlxDragOver(event)" ondragleave="ktlxDragLeave(event)" ondrop="tndxDropOffline(event)">
                             <i class="fa-solid fa-cloud-arrow-up ktlx-drop-ico"></i>
@@ -21169,6 +21185,7 @@ Phục hồi danh dự: ${phddStatusLabel(claim.phddStatus)}`
 
             tndOfflineRemove();
             const offErr = tndEl('tndOfflineFileErr'); if (offErr) offErr.style.display = 'none';
+            tndOffNgayInit();
             tndSetDocSrc('gen');
             const radioOnline = tndEl('tndSigningMethodOnline');
             if (radioOnline) radioOnline.checked = true;
@@ -21425,18 +21442,39 @@ Phục hồi danh dự: ${phddStatusLabel(claim.phddStatus)}`
             gqAfterSubmit(claim, 'Tiếp nhận hồ sơ');
             if (msg) showToast(msg, 'success');
         }
+        // [ntl] Ngày thụ lý (Ký ngoài): mặc định ngày hiện tại, DatePicker dd/mm/yyyy
+        function tndOffNgayInit() {
+            const el = tndEl('tndOffNgayThuLy'); if (!el) return;
+            const d = new Date(), p = n => String(n).padStart(2, '0');
+            el.value = p(d.getDate()) + '/' + p(d.getMonth() + 1) + '/' + d.getFullYear();
+            if (typeof flatpickr !== 'undefined') { if (!el._flatpickr) flatpickr(el, { dateFormat: 'd/m/Y', allowInput: true }); el._flatpickr.setDate(el.value, false, 'd/m/Y'); }
+            tndClearErr('tndOffNgayThuLy');
+        }
+        // Kiểm tra Ngày thụ lý: bỏ trống báo MSG-ERR-VAL-001, sai định dạng báo Ngày không hợp lệ (dd/mm/yyyy)
+        function tndOffNgayOk() {
+            const el = tndEl('tndOffNgayThuLy'); if (!el) return true;
+            const v = el.value.trim(), P = window.BTNN_PCKD;
+            if (!v) { tndSetErr('tndOffNgayThuLy', 'Đây là trường bắt buộc'); return false; }
+            const ok = /^\d{2}\/\d{2}\/\d{4}$/.test(v) && (!P || typeof P.ngayHopLe !== 'function' || P.ngayHopLe(v));
+            if (!ok) { tndSetErr('tndOffNgayThuLy', 'Ngày không hợp lệ (dd/mm/yyyy)'); return false; }
+            tndClearErr('tndOffNgayThuLy');
+            return true;
+        }
         // Ký ngoài: ban hành trực tiếp văn bản Thông báo thụ lý đã ký, không qua Lãnh đạo duyệt trên hệ thống
         function tndSubmitOffline() {
             const claim = tndClaim;
             if (!claim) return;
+            const ngayOk = tndOffNgayOk();
+            if (!ngayOk) { const ne = tndEl('tndOffNgayThuLy'); if (ne) ne.focus(); }
             if (!tndOfflineFile) {
                 const fErr = tndEl('tndOfflineFileErr');
                 fErr.textContent = TNDX_OFF_FILE_MSG;
                 fErr.style.display = 'block';
-                const drop = tndEl('tndOfflineDrop'); if (drop) { drop.classList.add('is-error'); drop.focus(); }
+                const drop = tndEl('tndOfflineDrop'); if (drop) { drop.classList.add('is-error'); if (ngayOk) drop.focus(); }
                 showToast(TNDX_OFF_FILE_MSG, 'warning');
                 return;
             }
+            if (!ngayOk) return;
             // Popup xác nhận: ban hành trực tiếp, bỏ qua bước duyệt của Lãnh đạo trên hệ thống
             const overlay = tndEl('customConfirmOverlay');
             const btnYes = tndEl('customConfirmBtnYes');
@@ -21457,13 +21495,14 @@ Phục hồi danh dự: ${phddStatusLabel(claim.phddStatus)}`
             const claim = tndClaim;
             if (!claim || !tndOfflineFile) return;
             const file = tndOfflineFile.name;
+            const ngayThuLy = ((tndEl('tndOffNgayThuLy') || {}).value || '').trim();
             // Ban hành Thông báo thụ lý (Ký ngoài): vụ việc chuyển "Cử người giải quyết bồi thường"
             claim.status = 'Cử người giải quyết bồi thường';
             claim.wfReturned = null;
             if (!Array.isArray(claim.timeline)) claim.timeline = [];
             claim.timeline.push({ title: 'Ban hành Thông báo thụ lý (Ký ngoài)', date: gqToday(), desc: `Ban hành văn bản Mẫu 04/BTNN - Thông báo thụ lý hồ sơ yêu cầu bồi thường đã ký ngoài hệ thống (${file}). Hồ sơ chuyển sang trạng thái [Cử người giải quyết bồi thường].`, status: 'completed' });
             try { gqEnsureRecord(claim); } catch (e) { /* mockup: bỏ qua lỗi luồng */ }
-            gqSaveData(claim, { thongBaoThuLy: { soKyHieu: '', ngay: '', noiNhan: [], fileName: file, formNo: GQ_FORM_04, signingMethod: 'Ký ngoài', signedFile: file, issuedAt: gqNow(), attachments: typeof tlktGet === 'function' ? tlktGet('tnd') : [] } });
+            gqSaveData(claim, { thongBaoThuLy: { soKyHieu: '', ngay: ngayThuLy, noiNhan: [], fileName: file, formNo: GQ_FORM_04, signingMethod: 'Ký ngoài', signedFile: file, issuedAt: gqNow(), attachments: typeof tlktGet === 'function' ? tlktGet('tnd') : [] } });
             const msg = tndAfterMsg;
             closeTndModal();
             saveClaimsToLocal();
@@ -22551,6 +22590,8 @@ Phục hồi danh dự: ${phddStatusLabel(claim.phddStatus)}`
             // Tài liệu ban hành kèm theo / không ban hành kèm theo (Ký số mặc định); Trình lại: nạp đúng 02 khối của lần trình trước
             const mraPrevSd = mraPrev && mraRec.approval.signDoc;
             if (typeof tlktMount === 'function') tlktMount('mra', 'mraTlkt', { required: false, rows: (mraPrevSd && mraPrevSd.attachments) || [] });
+            // Trình lại (Bị trả lại): Nội dung trình theo lần trình trước
+            if (mraPrev && mraContentEl) { const mraPrevCt = (mraPrevSd && mraPrevSd.submitContent) || mraRec.approval.content; if (mraPrevCt) mraContentEl.value = mraPrevCt; }
 
             // Reset step to 1
             goToMraStep1();
@@ -23484,9 +23525,11 @@ Phục hồi danh dự: ${phddStatusLabel(claim.phddStatus)}`
                     const rRes = document.getElementById('ktlReturnedReason');
                     const rOff = document.getElementById('ktlReturnedOfficer');
                     const rDate = document.getElementById('ktlReturnedDate');
-                    if (rRes) rRes.innerText = prev.rejectReason || prev.note || '--';
-                    if (rOff) rOff.innerText = prev.rejectOfficer || (W ? W.userName(prev.rejectBy) : '--');
-                    if (rDate) rDate.innerText = prev.rejectAt || '--';
+                    // Lần trả lại gần nhất: rec.returned (ghi khi Lãnh đạo Từ chối); dữ liệu cũ dùng trường reject* của phiếu trình
+                    const ret = rec.returned || {};
+                    if (rRes) rRes.innerText = ret.reason || prev.rejectReason || prev.note || '--';
+                    if (rOff) rOff.innerText = (ret.by && W ? W.userName(ret.by) : '') || prev.rejectOfficer || (W && prev.rejectBy ? W.userName(prev.rejectBy) : '--');
+                    if (rDate) rDate.innerText = ret.at || prev.rejectAt || '--';
                 } else {
                     alertEl.style.display = 'none';
                 }
@@ -25109,8 +25152,8 @@ Phục hồi danh dự: ${phddStatusLabel(claim.phddStatus)}`
     <script src="quan_ly_boi_thuong_ctvv.js?v=20261210ht2"></script>
     <!-- [ttgq] Popup Trình ký Quyết định tiếp tục giải quyết bồi thường (Mẫu số 23/BTNN) -->
     <script src="quan_ly_boi_thuong_ttgq.js?v=20261126hst"></script>
-    <!-- [ycbs] Tiếp nhận hồ sơ bổ sung: nhãn Hồ sơ gốc / Bổ sung, Đã cập nhật bổ sung (bọc hàm màn Nhập liệu hồ sơ vụ việc) -->
-    <script src="quan_ly_boi_thuong_ycbs.js?v=20261210kqbs15"></script>
+    <!-- [ycbs] Tiếp nhận hồ sơ bổ sung: tệp của Lịch sử bổ sung vào bảng Tài liệu đính kèm, nhãn Bổ sung (bọc hàm màn Nhập liệu hồ sơ vụ việc) -->
+    <script src="quan_ly_boi_thuong_ycbs.js?v=20261211tnbs4"></script>
     <!-- [phdx] Tab Phục hồi danh dự: bấm Step -> khối tương ứng; thu gọn / mở rộng khối; khối Hoãn phục hồi danh dự + Tiếp tục thực hiện -->
     <script src="quan_ly_boi_thuong_phdd.js?v=20261201tthai"></script>
     <script src="quan_ly_boi_thuong_phddxa.js?v=20261029tldk"></script>
@@ -25149,7 +25192,7 @@ Phục hồi danh dự: ${phddStatusLabel(claim.phddStatus)}`
     <!-- [hst] Nhập hồ sơ tồn: form Nhập liệu hồ sơ vụ việc chế độ hồ sơ tồn, nhãn Hồ sơ tồn ở lưới / chi tiết, dữ liệu mẫu BT-2025-901..904 (đặt sau gql, cdpd) -->
     <script src="quan_ly_boi_thuong_hst.js?v=20261209hst4"></script>
     <!-- [mh04] Xem chi tiết (MH04) và Cập nhật kết quả xử lý (MH03) hồ sơ yêu cầu bồi thường: Tab luôn hiển thị, 04 khối đầu Tab 2, Lịch sử Yêu cầu bổ sung trước Tiếp nhận và Thụ lý hồ sơ, đánh số liên tục, dữ liệu giả lập tài liệu kèm theo; đặt sau mọi script bọc showCaseDetail -->
-    <script src="quan_ly_boi_thuong_mh04.js?v=20261211mh18"></script>
+    <script src="quan_ly_boi_thuong_mh04.js?v=20261211mh21"></script>
     <script src="btnn_gia_lap_bar.js?v=20261026gl"></script>
     <script src="../../Common/grid_align.js?v=20261030s2"></script>
     <script src="btnn_tieu_de_man.js?v=20261103td2"></script>

@@ -1885,8 +1885,8 @@
                     <div id="hqdLevels" style="display:flex; flex-direction:column; gap:12px;"></div>
                     <div style="font-size:11.5px; color:#64748b;">Bấm <b>Đặt chữ ký</b> để sinh ô ký của cấp đó trên văn bản; kéo ô để đặt vị trí.</div>
                     <div class="gqx-field" style="margin-bottom:0;">
-                        <label class="form-label" for="hqdNote" style="font-weight:600; font-size:13px; color:#334155; margin-bottom:6px; display:block;">Nội dung trình</label>
-                        <textarea class="form-control" id="hqdNote" rows="4" maxlength="2000" style="font-size:13px; width:100%; box-sizing:border-box;" placeholder="Nhập nội dung trình Lãnh đạo"></textarea>
+                        <label class="form-label" for="hqdNote" style="font-weight:600; font-size:13px; color:#334155; margin-bottom:6px; display:block;">Nội dung trình <span style="color:#dc2626;">*</span></label>
+                        <textarea class="form-control" id="hqdNote" rows="4" maxlength="2000" style="font-size:13px; width:100%; box-sizing:border-box;" placeholder="Nhập nội dung trình Lãnh đạo" oninput="scbErr('hqdNote', false)"></textarea><div class="scb-err" id="hqdNoteErr">Đây là trường bắt buộc</div>
                     </div>
                 </div>
             </div>
@@ -2047,8 +2047,8 @@
                     <div id="scbLevels" style="display:flex; flex-direction:column; gap:12px;"></div>
                     <div style="font-size:11.5px; color:#64748b;">Bấm <b>Đặt chữ ký</b> để sinh ô ký của cấp đó trên văn bản; kéo ô để đặt vị trí.</div>
                     <div class="gqx-field" style="margin-bottom:0;">
-                        <label class="form-label" for="scbNote" style="font-weight:600; font-size:13px; color:#334155; margin-bottom:6px; display:block;">Nội dung trình</label>
-                        <textarea class="form-control" id="scbNote" rows="4" maxlength="2000" style="font-size:13px; width:100%; box-sizing:border-box;" placeholder="Nhập nội dung trình Lãnh đạo"></textarea>
+                        <label class="form-label" for="scbNote" style="font-weight:600; font-size:13px; color:#334155; margin-bottom:6px; display:block;">Nội dung trình <span style="color:#dc2626;">*</span></label>
+                        <textarea class="form-control" id="scbNote" rows="4" maxlength="2000" style="font-size:13px; width:100%; box-sizing:border-box;" placeholder="Nhập nội dung trình Lãnh đạo" oninput="scbErr('scbNote', false)"></textarea><div class="scb-err" id="scbNoteErr">Đây là trường bắt buộc</div>
                     </div>
                 </div>
             </div>
@@ -2299,8 +2299,8 @@
                     <div id="qsLevels" style="display:flex; flex-direction:column; gap:12px;"></div>
                     <div style="font-size:11.5px; color:#64748b;">Bấm <b>Đặt chữ ký</b> để sinh ô ký của cấp đó trên văn bản; kéo ô để đặt vị trí.</div>
                     <div class="qs-field" style="margin-bottom:0;">
-                        <label class="form-label" for="qsContent">Nội dung trình</label>
-                        <textarea class="form-control" id="qsContent" rows="4" maxlength="2000" placeholder="Nhập nội dung trình Lãnh đạo..."></textarea>
+                        <label class="form-label" for="qsContent">Nội dung trình<span style="color:#dc2626;"> *</span></label>
+                        <textarea class="form-control" id="qsContent" rows="4" maxlength="2000" placeholder="Nhập nội dung trình Lãnh đạo..." oninput="qsErr('qsContent', false)"></textarea><div class="qs-err" id="qsContentErr">Đây là trường bắt buộc</div>
                     </div>
                 </div>
             </div>
@@ -2332,6 +2332,17 @@
         const KIND_QD = 'Quyết định GQBT';
         const KIND_HUY = 'Hủy QĐ';
         const KIND_SC = 'Sửa chữa, bổ sung QĐ';
+        // Nội dung trình mặc định khi trình lần đầu (bắt buộc); Bị trả lại: theo lần trình trước
+        const QD_CONTENT_DEFAULT = {
+            [KIND_QD]: 'Kính trình Lãnh đạo xem xét, ký duyệt Quyết định giải quyết bồi thường.',
+            [KIND_HUY]: 'Kính trình Lãnh đạo xem xét, ký duyệt Quyết định hủy Quyết định giải quyết bồi thường.',
+            [KIND_SC]: 'Kính trình Lãnh đạo xem xét, ký duyệt Quyết định sửa chữa, bổ sung Quyết định giải quyết bồi thường.'
+        };
+        // Nội dung trình của lần trình bị trả lại (cùng Loại trình)
+        function qdContentPrev(claimCode, kind) {
+            const r = W.getRecord(claimCode);
+            return r && r.status === 'Bị trả lại' && r.approval && r.approval.kind === kind ? (r.approval.content || '') : '';
+        }
         // Trạng thái Quyết định: không còn "Chờ ban hành" (cấp cuối Ký duyệt -> Đã ban hành); Lãnh đạo từ chối -> "Bị trả lại"
         const ST = { CHO_DUYET: 'Chờ duyệt', TRA_LAI: 'Bị trả lại', DA_BH: 'Đã ban hành', DA_HUY: 'Hủy quyết định' };
         // [hqdhl] Quyết định hủy tự Có hiệu lực khi cấp cuối Ký duyệt (Ký số) / ban hành Ký ngoài; Quyết định hủy không có Cập nhật hiệu lực
@@ -4221,7 +4232,7 @@
             $('qsMethodOn').checked = true;
             $('qsCanCu').value = (Array.isArray(sd.canCu) && sd.canCu.length ? sd.canCu : QS_CAN_CU_DEFAULT).join('\n');
             $('qsNoiNhan').value = sd.noiNhan || QS_NOI_NHAN_DEFAULT;
-            $('qsContent').value = '';
+            $('qsContent').value = qdContentPrev(form.claimCode, KIND_QD) || QD_CONTENT_DEFAULT[KIND_QD];
             clearInvalid($('qdSignModal'));
             document.querySelectorAll('#qdSignModal .qs-err, #qdSignModal .gqx-err').forEach(e => { e.style.display = 'none'; });
             $('qsOffNo').value = '';
@@ -4392,6 +4403,8 @@
         // Trình Lãnh đạo: mỗi cấp chọn Lãnh đạo và đặt chữ ký
         function qsSubmit() {
             let ok = true;
+            // Nội dung trình bắt buộc (báo lỗi cùng lúc với lỗi thiết lập các cấp trình ký)
+            const ndBad = !$('qsContent').value.trim(); qsErr('qsContent', ndBad); if (ndBad) ok = false;
             const lv = qdLvCollect(qs);
             if (lv === false) return;
             (lv ? [] : qs.levels).forEach((lv, i) => {
@@ -4515,7 +4528,7 @@
                     window[p + 'RenderDoc']();
                 }
                 if (sd.sigCoords) { st.coords = JSON.parse(JSON.stringify(sd.sigCoords)); Object.keys(st.coords).forEach(k => { st.placed[k] = true; }); }
-                $(p + 'Note').value = prev.note || '';
+                if (prev.note) $(p + 'Note').value = prev.note;
             }
             if (typeof tlktMount === 'function') tlktMount(p, p + 'Tlkt', { required, rows: (sd && sd.attachments) || [] });
         }
@@ -4558,7 +4571,7 @@
             $('hqdEffDate').value = prev ? (prev.effectiveDate || '') : '';
             $('hqdConsequence').value = sd.consequence || '';
             $('hqdNoiNhan').value = sd.noiNhan || HQD_NOI_NHAN_DEFAULT;
-            $('hqdNote').value = '';
+            $('hqdNote').value = QD_CONTENT_DEFAULT[KIND_HUY];
             // Ký ngoài: Số / Ngày quyết định hủy, Người ký, Lý do hủy Quyết định (đồng nhất Ký ngoài MH02b)
             $('hqdOffNo').value = '';
             $('hqdOffDate').value = W.dateText();
@@ -4726,6 +4739,8 @@
         // Trình Lãnh đạo: mỗi cấp chọn Lãnh đạo và đặt chữ ký; kết quả khi cấp cuối phê duyệt: Quyết định Hủy quyết định
         function hqdSubmit() {
             let ok = true;
+            // Nội dung trình bắt buộc
+            const ndBad = !$('hqdNote').value.trim(); scbErr('hqdNote', ndBad); if (ndBad) ok = false;
             const lv = qdLvCollect(hqd);
             if (lv === false) return;
             (lv ? [] : hqd.levels).forEach((lv, i) => {
@@ -4869,7 +4884,7 @@
             $('scbContent').value = prev && prev.content ? prev.content : scbContentDefault(d);
             $('scbEffDate').value = prev && prev.effectiveDate ? prev.effectiveDate : (d.effectiveText || '60 ngày kể từ ngày người yêu cầu bồi thường nhận được quyết định'); // [scbhl]
             $('scbNoiNhan').value = sd.noiNhan || SCB_NOI_NHAN_DEFAULT;
-            $('scbNote').value = '';
+            $('scbNote').value = QD_CONTENT_DEFAULT[KIND_SC];
             clearInvalid($('scbModal'));
             document.querySelectorAll('#scbModal .gqx-err, #scbModal .scb-err').forEach(e => { e.style.display = 'none'; });
             $('scbMethodOn').checked = true;
@@ -5036,6 +5051,8 @@
         // Trình Lãnh đạo: mỗi cấp chọn Lãnh đạo và đặt chữ ký
         function scbSubmit() {
             let ok = true;
+            // Nội dung trình bắt buộc
+            const ndBad = !$('scbNote').value.trim(); scbErr('scbNote', ndBad); if (ndBad) ok = false;
             const lv = qdLvCollect(scb);
             if (lv === false) return;
             (lv ? [] : scb.levels).forEach((lv, i) => {

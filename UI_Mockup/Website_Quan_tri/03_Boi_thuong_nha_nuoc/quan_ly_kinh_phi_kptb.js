@@ -687,8 +687,9 @@ function kptbEnsureSignModal() {
                 <div id="kptbSgLevels" style="display:flex; flex-direction:column; gap:12px;"></div>
                 <div style="font-size:11.5px; color:#64748b;">Bấm <b>Đặt chữ ký</b> để sinh ô ký của cấp đó trên văn bản; kéo ô để đặt vị trí.</div>
                 <div class="kptb-qs-field" style="margin-bottom:0;">
-                    <label class="form-label" for="kptbSgContent">Nội dung trình</label>
-                    <textarea class="form-control" id="kptbSgContent" rows="4" maxlength="2000" placeholder="Nhập nội dung trình Lãnh đạo..."></textarea>
+                    <label class="form-label" for="kptbSgContent">Nội dung trình<span style="color:#dc2626;"> *</span></label>
+                    <textarea class="form-control" id="kptbSgContent" rows="4" maxlength="2000" placeholder="Nhập nội dung trình Lãnh đạo..." oninput="kptbMark('kptbSgContent', false)"></textarea>
+                    <div class="kptb-qs-err" id="kptbSgContentErr">Đây là trường bắt buộc</div>
                 </div>
             </div>
         </div>
@@ -728,7 +729,8 @@ function kptbOpenSign(id, draft) {
     kptbEl('kptbSgTime').value = prev.time || '';
     kptbEl('kptbSgPlace').value = prev.place || '';
     kptbEl('kptbSgCashGroup').style.display = kptbIsCash(item) && !draft ? '' : 'none';
-    kptbEl('kptbSgContent').value = '';
+    // Nội dung trình: trình lần đầu theo câu mặc định; Bị trả lại theo lần trình trước
+    kptbEl('kptbSgContent').value = (rej && item.kptbApproval && item.kptbApproval.content) || KPTB_CONTENT_DEFAULT;
     document.querySelectorAll('#kptbSignModal .kptb-qs-err, #kptbSignModal .kptb-gqx-err').forEach(e => { e.style.display = 'none'; });
     if (window.flatpickr) {
         if (!kptbEl('kptbSgTime')._flatpickr) flatpickr('#kptbSgTime', { enableTime: true, time_24hr: true, dateFormat: 'H:i d/m/Y', allowInput: true });
@@ -960,8 +962,11 @@ function kptbSgDrawBox(i) {
     b.innerHTML = `<b>${last ? 'KÝ SỐ &amp; CON DẤU' : 'KÝ NHÁY'}</b><br>Cấp ${i + 1}${who ? ' - ' + kpEsc(who) : ''}`;
 }
 // Trình Lãnh đạo: mỗi cấp chọn Lãnh đạo và đặt chữ ký -> "Chờ duyệt", Loại trình "Thông báo chi trả"
+const KPTB_CONTENT_DEFAULT = 'Kính trình Lãnh đạo xem xét, ký duyệt Thông báo chi trả tiền bồi thường.';
 function kptbSgSubmit() {
     let ok = true; let first = null;
+    // Nội dung trình bắt buộc (báo lỗi cùng lúc với lỗi thiết lập các cấp trình ký)
+    if (!kptbEl('kptbSgContent').value.trim()) { kptbMark('kptbSgContent', true); ok = false; first = kptbEl('kptbSgContent'); }
     const lv = window.BTNN_PCKD ? BTNN_PCKD.simpleCollect(kptbSg) : null;
     if (lv === false) return;
     (lv ? [] : kptbSg.levels).forEach((lv, i) => {
