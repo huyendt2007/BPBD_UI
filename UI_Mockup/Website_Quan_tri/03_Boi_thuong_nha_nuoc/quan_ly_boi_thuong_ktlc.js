@@ -26,9 +26,10 @@ var KTLC_CAP_MAU = {
 // Suy cấp khi đơn vị chưa có thuộc tính Cấp đơn vị: đơn vị gốc trung ương (Bộ, cơ quan ngang Bộ, TAND tối cao, VKSND tối cao)
 var KTLC_TW_IDS = ['BTP-01', 'VKSNDTC', 'TANDTC', 'VPCP', 'TTCP', 'BTC'];
 // Loại cơ quan [DM_57] cấp trung ương (khi đơn vị có thuộc tính loaiCoQuan)
-var KTLC_TW_LDV = ['LDV_01', 'LDV_02', 'LDV_14', 'LDV_15', 'LDV_16', 'LDV_22', 'LDV_25', 'LDV_26', 'LDV_27', 'LDV_28', 'LDV_32'];
+// 14/12/2026: bỏ LDV_16, LDV_28 (đã bỏ khỏi Danh mục Loại cơ quan)
+var KTLC_TW_LDV = ['LDV_01', 'LDV_02', 'LDV_14', 'LDV_15', 'LDV_22', 'LDV_25', 'LDV_26', 'LDV_27', 'LDV_32'];
 // Tên tương ứng (thuộc tính loaiCoQuan của BTNN_WF.ORG_UNITS lưu tên Loại cơ quan)
-var KTLC_TW_LDV_NAMES = ['Bộ', 'Cơ quan ngang Bộ', 'TAND Tối cao', 'Tòa Phúc thẩm TAND Tối cao', 'Cục / Vụ / Văn phòng thuộc TAND Tối cao', 'Tòa án quân sự Trung ương', 'VKSND Tối cao', 'Viện Công tố và Kiểm sát xét xử phúc thẩm', 'Cơ quan điều tra VKSND Tối cao', 'Vụ / Cục / Văn phòng / Thanh tra thuộc VKSND Tối cao', 'Viện kiểm sát quân sự Trung ương'];
+var KTLC_TW_LDV_NAMES = ['Bộ', 'Cơ quan ngang Bộ', 'TAND Tối cao', 'Tòa Phúc thẩm TAND Tối cao', 'Tòa án quân sự Trung ương', 'VKSND Tối cao', 'Viện Công tố và Kiểm sát xét xử phúc thẩm', 'Cơ quan điều tra VKSND Tối cao', 'Viện kiểm sát quân sự Trung ương'];
 
 function ktlcW() { return window.BTNN_WF || null; }
 function ktlcE(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }

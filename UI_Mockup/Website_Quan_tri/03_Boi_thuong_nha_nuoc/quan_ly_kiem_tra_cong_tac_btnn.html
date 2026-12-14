@@ -691,13 +691,15 @@
         // Cơ quan được kiểm tra (SRS 14/12/2026): Bộ Tư pháp thấy toàn bộ cây; Sở Tư pháp chỉ thấy đơn vị cùng Tỉnh/Thành phố, gồm cả UBND cấp tỉnh; đơn vị ngoài phạm vi không hiển thị; đơn vị gốc của người dùng bị khóa
         function allowTarget(id) {
             const s = CASE.scope();
-            if (W.getRootId(id) === myRoot()) return false;
+            // Bộ Tư pháp, Cục (gốc BTP-01): mọi đơn vị; Sở Tư pháp: đơn vị cùng tỉnh, kể cả Sở mình (không khóa đơn vị của người dùng)
             if (s.level === 'BTP') return true;
+            if (W.getRootId(id) === myRoot()) return true;
             return s.allowUnit(id);
         }
         // Đơn vị ngoài phạm vi (không gồm đơn vị gốc của người dùng, đơn vị này hiển thị nhưng khóa)
         const hiddenForTarget = () => W.ORG_UNITS.filter(u => !allowTarget(u.id) && W.getRootId(u.id) !== myRoot()).map(u => u.id);
-        const lockedForTarget = () => W.ORG_UNITS.filter(u => W.getRootId(u.id) === myRoot()).map(u => u.id);
+        // Không khóa đơn vị nào của người dùng (bỏ quy tắc «không chọn được chính mình», 14/12/2026)
+        const lockedForTarget = () => [];
         // Danh sách cơ quan được kiểm tra của cuộc kiểm tra (theo thứ tự chọn); bản ghi cũ chỉ có targetId
         const targetsOf = r => r.targetIds && r.targetIds.length ? r.targetIds : (r.targetId ? [r.targetId] : []);
         const targetNames = r => targetsOf(r).map(unitName).join('; ');
@@ -752,7 +754,8 @@
             const txt = (id, label, ph) => `<div class="form-group"><span class="form-label">${label}</span><input class="form-control" id="filter_${id}" placeholder="${ph}"></div>`;
             document.getElementById('filterGrid').innerHTML = [
                 txt('code', 'Mã cuộc kiểm tra', 'Nhập mã cuộc kiểm tra...'),
-                txt('agency', 'Cơ quan được kiểm tra', 'Nhập cơ quan được kiểm tra...'),
+                // Cơ quan được kiểm tra (SRS 14/12/2026): cây đơn vị chọn nhiều, cùng phạm vi cây với MH02; chưa tích đơn vị nào thì ghi "Tất cả"
+                `<div class="form-group"><span class="form-label">Cơ quan được kiểm tra</span><div id="filter_agency_tree"></div></div>`,
                 PV.filterHtml({ label: 'Đơn vị thực hiện', includeBtp: false }),
                 sel('form', 'Hình thức kiểm tra', KT_FORMS),
                 sel('status', 'Trạng thái', [ST.PLANNED, ST.DONE]),
@@ -760,7 +763,9 @@
                 `<div class="form-group"><span class="form-label">Đến ngày</span><input class="form-control" id="filter_to" placeholder="dd/mm/yyyy"></div>`
             ].join('');
             initDatePickers(document.getElementById('filterGrid'));
+            agencyFilterTree = W.mountUnitTree(document.getElementById('filter_agency_tree'), { multi: true, value: [], hiddenIds: hiddenForTarget(), disabledIds: lockedForTarget(), placeholder: 'Tất cả' });
         }
+        let agencyFilterTree = null;
         // Phạm vi dữ liệu Bộ Tư pháp - Sở Tư pháp: BTP/Cục xem cuộc kiểm tra của mọi Sở Tư pháp (chỉ xem); Sở Tư pháp thao tác trên cuộc kiểm tra của Sở mình
         const myList = () => records.filter(r => PV.canSee(r.senderId));
         const isOwn = r => PV.canEdit(r.senderId, true);
@@ -769,7 +774,8 @@
             const from = parseDate(document.getElementById('filter_from')?.value), to = parseDate(document.getElementById('filter_to')?.value);
             return myList().filter(r => {
                 if (v('code') && !r.code.toLowerCase().includes(v('code'))) return false;
-                if (v('agency') && !targetsOf(r).some(id => unitName(id).toLowerCase().includes(v('agency')))) return false;
+                const agencies = agencyFilterTree ? agencyFilterTree.getValues() : [];
+                if (agencies.length && !targetsOf(r).some(id => agencies.includes(id))) return false;
                 if (!PV.matchFilter(r.senderId, r.officer)) return false;
                 if (v('form') && r.form.toLowerCase() !== v('form')) return false;
                 if (v('status') && r.status.toLowerCase() !== v('status')) return false;

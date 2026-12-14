@@ -9,7 +9,9 @@
  * - Tạm ứng kinh phí đã chi (chỉ đọc, không có lựa chọn Thu hồi / Không thu hồi): liệt kê khoản tạm ứng đã chi (chuyển Chờ thu hồi khi ban hành)
  *   và khoản tạm ứng chưa chi (tự hủy khi ban hành); liên thông Kinh phí chỉ xét bản ghi Tạm ứng (quan_ly_kinh_phi_kpdc.js, nguồn dungGiaiQuyet).
  * - Chỉ dừng nhánh Giải quyết bồi thường thiệt hại; nhánh Phục hồi danh dự giữ nguyên (như Đình chỉ giải quyết).
- * - Khối xem chi tiết "Thông tin dừng giải quyết": mở rộng quan_ly_boi_thuong_hdcv.js (HDCV_TYPES.dgq, hdcvEntries, hdcvEntryHtml).
+ * - Khối xem chi tiết "Thông tin dừng giải quyết": mở rộng quan_ly_boi_thuong_hdcv.js (HDCV_TYPES.dgq, hdcvEntries, hdcvEntryHtml);
+ *   chỉ hiển thị khi vụ việc "Dừng giải quyết" (đã ban hành). Chờ duyệt / Bị trả lại Loại trình "Dừng giải quyết bồi thường": không hiển thị nhóm,
+ *   thông tin lần trình xem tại Khối Thông tin xử lý và trình duyệt (mh04.js), lý do tại Khối Lý do bị trả lại (14/12/2026).
  * - Dữ liệu mẫu: BT-2026-541 (Chờ duyệt), BT-2026-542 (Bị trả lại), BT-2026-543 (Dừng giải quyết - Ký số), BT-2026-544 (Dừng giải quyết - Ký ngoài);
  *   gộp theo Mã hồ sơ, theo phiên bản DGQ_SEED_VER.
  * Đặt sau quan_ly_boi_thuong_dcgq.js, quan_ly_boi_thuong_hdcv.js.
@@ -565,7 +567,8 @@ function dgqIssueOffline() {
         return e && e.t === 'dgq' ? dgqEntryHtml(e, withTitle) : origHtml.apply(this, arguments);
     };
 })();
-// Entry: đã ban hành (Dừng giải quyết) | Chờ duyệt / Bị trả lại (phiếu trình Loại trình "Dừng giải quyết")
+// Entry: chỉ khi vụ việc "Dừng giải quyết" (đã ban hành). Chờ duyệt / Bị trả lại Loại trình "Dừng giải quyết bồi thường": không có entry
+// (bộ lọc e.t !== 'dgq' ở hdcvEntries bỏ cả entry chưa ban hành do hdcv.js tự sinh theo Loại trình)
 function dgqEntry(claim) {
     var st = canonicalClaimStatus(claim.status);
     var rec = typeof gqRecord === 'function' ? gqRecord(claim) : null;
@@ -582,28 +585,15 @@ function dgqEntry(claim) {
             docs: hdcvRows(d.attachments || sd.attachments || [])
         };
     }
-    if (!a || !rec) return null;
-    var pend = st === 'Chờ duyệt' && rec.status === 'Chờ duyệt' && a.kind === DGQ_KIND;
-    var rej = st === 'Bị trả lại' && rec.returned && rec.returned.kind === DGQ_KIND && a.kind === DGQ_KIND;
-    if (!pend && !rej) return null;
-    var s = a.signDoc || {}, dd = a.draftDoc || {};
-    var draftName = (dd.source === 'uploaded' ? dd.uploadedName : dd.generatedName) || (s.docFileMeta && s.docFileMeta.name) || s.file || '';
-    return {
-        t: 'dgq', state: pend ? 'pending' : 'rejected', signMode: 'Ký số', docNo: s.docNumber || '', docDate: s.docDate || '',
-        canCu: s.canCuText || '', lyDo: s.lyDo || '', bienPhap: s.bienPhapText || '',
-        file: draftName ? { name: draftName, size: (s.docFileMeta && s.docFileMeta.size) || '', fileId: (s.docFileMeta && s.docFileMeta.keepId) || '', bodyHtml: dd.source === 'generated' ? (dd.bodyHtml || '') : '', draft: true } : null,
-        docs: hdcvRows(s.attachments || []),
-        rejectReason: rej ? rec.returned.reason || '' : ''
-    };
+    return null;
 }
 function dgqEntryHtml(e, withTitle) {
     if (/^\/?\s*TB-?\s*$/i.test(String(e.docNo || '').trim())) e.docNo = '';
     var h = '<div class="hdcv-entry" data-hdcv-type="dgq">';
-    var stTxt = e.state === 'pending' ? 'Chờ duyệt' : (e.state === 'rejected' ? 'Bị trả lại' : 'Đã ban hành');
-    if (withTitle || e.state !== 'issued') h += '<div class="hdcv-sub">Dừng giải quyết yêu cầu bồi thường<small>(' + hdcvE(stTxt) + ')</small></div>';
+    // Dòng tiêu đề phụ chỉ khi khối có nhiều loại (vd. Hoãn đã ban hành trước + Dừng giải quyết); không có dòng phụ Chờ duyệt / Bị trả lại
+    if (withTitle) h += '<div class="hdcv-sub">Dừng giải quyết yêu cầu bồi thường<small>(Đã ban hành)</small></div>';
     h += '<div class="hdcv-grid">' + hdcvField('Số văn bản', e.docNo) + hdcvField('Ngày văn bản', e.docDate) + hdcvField('Hình thức ký', e.signMode === 'Ký ngoài' ? 'Ký ngoài (Ban hành trực tiếp)' : (e.signMode ? 'Ký số trên hệ thống' : ''))
         + hdcvField('Căn cứ dừng giải quyết', e.canCu, true) + hdcvField('Lý do dừng giải quyết', e.lyDo, true) + hdcvField('Biện pháp xử lý hồ sơ', e.bienPhap, true);
-    if (e.state === 'rejected') h += hdcvField('Lý do bị trả lại', e.rejectReason, true);
     h += '<div class="hdcv-f hdcv-full"><span class="hdcv-l">File Thông báo dừng giải quyết</span>' + hdcvFileHtml(e.file) + '</div>';
     h += typeof tlktSplitRender === 'function'
         ? tlktSplitRender(e.docs, { ownerUnit: e.owner || '' }, function (rows, title) { return '<div class="hdcv-f hdcv-full"><span class="hdcv-l">' + hdcvE(title) + '</span>' + hdcvDocsHtml(rows) + '</div>'; })

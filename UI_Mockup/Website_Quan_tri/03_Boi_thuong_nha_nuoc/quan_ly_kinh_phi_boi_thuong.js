@@ -1759,6 +1759,7 @@ function filterTreasuryEligible() {
 }
 
 // ===================== [kpvv] Cột Mã vụ việc, Nơi thụ lý (lưới MH01) =====================
+// [ntl2] Nơi thụ lý không là cột riêng: badge dòng 2 trong ô Mã vụ việc (như lưới Tra cứu vụ việc); Excel vẫn xuất cột chữ Nơi thụ lý riêng, ngay trước Trạng thái
 // Nơi thụ lý theo Tra cứu vụ việc: bản ghi tạo từ vụ việc tại Tòa án (courtCaseId / origin) -> "Thụ lý tại Tòa án";
 // bản ghi từ hồ sơ Giải quyết YCBT (Quyết định GQBT, Quyết định tạm ứng) -> "Thụ lý tại CQGQBT".
 const KP_NTL_TOA_AN = 'Thụ lý tại Tòa án';
@@ -1812,6 +1813,10 @@ function kpVvOf(item, courtList) {
 function kpVvCellHtml(item, vv) {
     if (!vv) return '-';
     return `<a href="javascript:void(0)" onclick="event.stopPropagation(); kpOpenVuViec('${item.id}'); return false;" style="font-weight:700; color:var(--secondary-color); text-decoration:underline;">${kpEsc(vv)}</a>`;
+}
+// [ntl2] Ô Mã vụ việc: dòng 1 Mã vụ việc (link), dòng 2 badge Nơi thụ lý
+function kpVvNtlCellHtml(item, vv) {
+    return `<div class="kp-vv-line">${kpVvCellHtml(item, vv)}</div><div class="kp-ntl-line" style="margin-top:4px;">${kpNoiThuLyHtml(kpNoiThuLy(item))}</div>`;
 }
 // Click Mã vụ việc: Thụ lý tại Tòa án -> Xem chi tiết đúng vụ việc tại Tòa án (Theo dõi vụ việc tại Tòa án);
 // Thụ lý tại CQGQBT -> Chi tiết hồ sơ tại Giải quyết yêu cầu bồi thường (như Mã hồ sơ GQBT). Mở trong khung quản trị, menu trái chuyển theo.
@@ -2589,7 +2594,7 @@ function renderProposalsTable() {
     const endIdx = Math.min(startIdx + pageSize, total);
 
     if (total === 0) {
-        tbody.innerHTML = `<tr><td colspan="13" style="text-align:center; color:var(--text-muted); padding:30px;">Không tìm thấy đề xuất cấp phát nào phù hợp</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="12" style="text-align:center; color:var(--text-muted); padding:30px;">Không tìm thấy đề xuất cấp phát nào phù hợp</td></tr>`;
         document.getElementById('currentRange').innerText = "0-0";
         renderPaginationPages(1);
         return;
@@ -2668,14 +2673,13 @@ function renderProposalsTable() {
         tr.innerHTML = `
             <td style="text-align:center; vertical-align:middle;">${startIdx + idx + 1}</td>
             <td style="text-align:left; vertical-align:middle; font-weight:700; color:var(--primary-light);">${item.code}</td>
-            <td style="text-align:left; vertical-align:middle; white-space:nowrap;">${kpVvCellHtml(item, kpVvOf(item, courtList))}</td>
+            <td style="text-align:left; vertical-align:middle; white-space:nowrap;">${kpVvNtlCellHtml(item, kpVvOf(item, courtList))}</td>
             <td style="text-align:left; vertical-align:middle;">${kpHoSoGqbt(item) ? `<a href="quan_ly_boi_thuong.html?id=${encodeURIComponent(item.ycbtCode)}&from=kinh_phi&returnUrl=${encodeURIComponent('quan_ly_kinh_phi_boi_thuong.html?v=1&menu=' + kpMenu())}" onclick="event.stopPropagation(); openLinkedClaimDetail('${item.ycbtCode}', '${item.courtCaseId || ''}'); return false;" style="font-weight:700; color:var(--secondary-color); text-decoration:underline;">${item.ycbtCode}</a>` : '-'}</td>
             <td style="text-align:left; vertical-align:middle; font-weight:600;">${item.nycName}</td>
             <td style="text-align:right; font-weight:700; vertical-align:middle;">${amtVal.toLocaleString('vi-VN')}</td>
             <td style="text-align:left; vertical-align:middle;">${item.user || '-'}</td>
             <td style="text-align:center; vertical-align:middle;">${kpdtSubmitDate(item) || '-'}</td>
             <td class="kp-col-nguon" style="text-align:center; vertical-align:middle;">${kpNguonHoSoHtml(kpNguonHoSo(item, nguonMap))}</td>
-            <td style="text-align:center; vertical-align:middle;">${kpNoiThuLyHtml(kpNoiThuLy(item))}</td>
             <td class="kp-col-hn" style="text-align:center; vertical-align:middle;">${kpdtHanNhanSqHtml(item, treasuryInfo)}</td>
             <td style="text-align:center; vertical-align:middle;"><span class="badge ${badgeClass}">${displayStatus}</span></td>
             <td class="kp-act-td" style="text-align:center; vertical-align:middle;">
@@ -5198,10 +5202,14 @@ function exportExcelKinhPhi() {
     const table = document.getElementById('proposalsTable');
     const ths = Array.from(table.querySelectorAll('thead th'));
     const keep = ths.map((th, i) => (getComputedStyle(th).display !== 'none' && !/Thao tác/i.test(th.textContent) ? i : -1)).filter(i => i >= 0);
-    const cellText = c => (c.innerText || c.textContent || '').split('\n').map(s => s.trim()).filter(Boolean).join('; ');
+    // [ntl2] Ô Mã vụ việc chỉ lấy Mã vụ việc (bỏ badge Nơi thụ lý); Nơi thụ lý xuất thành cột chữ riêng, ngay trước Trạng thái (như Tra cứu vụ việc)
+    const cellText = c => { const s = c.querySelector('.kp-vv-line') || c; return (s.innerText || s.textContent || '').split('\n').map(x => x.trim()).filter(Boolean).join('; '); };
+    const keepSt = keep.findIndex(i => /^Trạng thái/.test(ths[i].textContent.trim()));
+    const ntlPos = keepSt < 0 ? keep.length : keepSt;
     const rows = Array.from(table.querySelectorAll('tbody tr')).filter(tr => tr.cells.length === ths.length)
-        .map(tr => keep.map(i => ({ v: cellText(tr.cells[i]), al: getComputedStyle(tr.cells[i]).textAlign })));
+        .map(tr => { const r = keep.map(i => ({ v: cellText(tr.cells[i]), al: getComputedStyle(tr.cells[i]).textAlign })); const n = tr.querySelector('.kp-ntl-line'); r.splice(ntlPos, 0, { v: n ? n.textContent.trim() : '', al: 'center' }); return r; });
     const headers = keep.map(i => ths[i].textContent.replace(/\s+/g, ' ').trim());
+    headers.splice(ntlPos, 0, 'Nơi thụ lý');
     pageSize = sz; currentPage = pg; renderProposalsTable();
     if (!rows.length) { showToast('Không có dữ liệu để kết xuất Excel.', 'error'); return; }
     const p2 = x => String(x).padStart(2, '0'), now = new Date();

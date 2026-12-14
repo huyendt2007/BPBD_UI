@@ -651,14 +651,10 @@
                 </h3>
                 <div class="detail-row">
                     <div class="detail-label">Đơn vị công tác</div>
-                    <div class="detail-value">Cục Đăng ký quốc gia giao dịch bảo đảm</div>
+                    <div class="detail-value" id="display-don-vi">Phòng Quản lý nghiệp vụ về đăng ký biện pháp bảo đảm - Cục Đăng ký giao dịch bảo đảm và Bồi thường nhà nước</div>
                 </div>
                 <div class="detail-row">
-                    <div class="detail-label">Phòng ban chuyên môn</div>
-                    <div class="detail-value">Phòng Phê duyệt & Đăng ký số</div>
-                </div>
-                <div class="detail-row">
-                    <div class="detail-label">Chức vụ bổ nhiệm</div>
+                    <div class="detail-label">Chức vụ</div>
                     <div class="detail-value">Cán bộ phê duyệt</div>
                 </div>
                 <div class="detail-row">
@@ -821,6 +817,8 @@
             roleName: "Cán bộ phê duyệt",
             email: "nguyenvancanbo@moj.gov.vn", // Email đồng thời là Tên đăng nhập
             phone: "0901234567",
+            // Đơn vị công tác: tên đơn vị, Loại cơ quan [DM_57], tên đơn vị cha trực tiếp trên cây Cơ cấu tổ chức
+            donVi: { ten: "Phòng Quản lý nghiệp vụ về đăng ký biện pháp bảo đảm", loai: "Phòng", cha: "Cục Đăng ký giao dịch bảo đảm và Bồi thường nhà nước" },
             position: "Cán bộ phê duyệt",
             userGroup: "Ban lãnh đạo / Đăng ký viên",
             sysRole: "Ký duyệt kết quả, Kết xuất báo cáo, Xem nhật ký đối soát",
@@ -846,6 +844,7 @@
             roleName: "Chuyên viên kiểm tra",
             email: "tranthichuyenvien@moj.gov.vn", // Email đồng thời là Tên đăng nhập
             phone: "0987654321",
+            donVi: { ten: "Trung tâm Đăng ký giao dịch, tài sản tại Thành phố Hà Nội", loai: "Trung tâm", cha: "Cục Đăng ký giao dịch bảo đảm và Bồi thường nhà nước" },
             position: "Chuyên viên kiểm tra",
             userGroup: "Cán bộ chuyên môn xét duyệt",
             sysRole: "Kiểm tra hồ sơ, Yêu cầu bổ sung, Từ chối hồ sơ",
@@ -865,6 +864,13 @@
     };
 
     let currentSimRole = 'lanh_dao';
+
+    // Đơn vị công tác: "[Tên đơn vị] - [Tên đơn vị cấp cha gần nhất]"; chỉ tên đơn vị khi Loại cơ quan là UBND cấp Phường/Xã hoặc đơn vị không có đơn vị cha
+    function tenDonViCongTac(dv) {
+        if (!dv) return '';
+        if (dv.loai === 'UBND cấp Phường/Xã' || !dv.cha) return dv.ten;
+        return dv.ten + ' - ' + dv.cha;
+    }
 
     document.addEventListener('DOMContentLoaded', () => {
         // Initialize default role
@@ -911,9 +917,10 @@
 
         // Update Job / Department details
         const jobRows = document.querySelectorAll('.grid-left .card-section')[1].querySelectorAll('.detail-row');
-        jobRows[2].querySelector('.detail-value').innerText = data.position;
-        jobRows[3].querySelector('.detail-value').innerText = data.userGroup;
-        jobRows[4].querySelector('.detail-value').innerText = data.sysRole;
+        document.getElementById('display-don-vi').innerText = tenDonViCongTac(data.donVi);
+        jobRows[1].querySelector('.detail-value').innerText = data.position;
+        jobRows[2].querySelector('.detail-value').innerText = data.userGroup;
+        jobRows[3].querySelector('.detail-value').innerText = data.sysRole;
 
         // Update Certificate UI Card
         const certContainer = document.getElementById('cert-container');

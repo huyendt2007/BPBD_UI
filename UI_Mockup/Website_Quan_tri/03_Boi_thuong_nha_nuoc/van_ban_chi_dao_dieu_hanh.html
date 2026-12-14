@@ -768,6 +768,12 @@
         }
             /* Chế độ xem chi tiết: chỉ hiển thị thông tin, ẩn vùng tải lên, thanh định dạng và dấu bắt buộc */
         .modal-content.view-mode .upload-area, .modal-content.view-mode .rich-text-toolbar, .modal-content.view-mode .form-label > span[style*="danger"] { display: none !important; }
+        /* 14/12/2026: Xem chi tiết - giá trị trường hiển thị rõ, không mờ, đồng nhất màn Phối hợp thực hiện công tác BTNN:
+           chữ #1e293b, nền #f8fafc, viền #cbd5e1; giữ mũi tên ô chọn và icon lịch */
+        .modal-content.view-mode .form-control:disabled, .modal-content.view-mode .form-select:disabled {
+            background-color: #f8fafc; color: #1e293b; -webkit-text-fill-color: #1e293b; border-color: #cbd5e1; opacity: 1 !important; cursor: default;
+        }
+        .modal-content.view-mode .form-control::placeholder { color: transparent; }
         /* 08/12/2026: khối Tài liệu đính kèm (Thêm mới, Sửa, Xem chi tiết) đồng nhất mẫu chung BTNN - màn Theo dõi, đôn đốc / Phối hợp thực hiện công tác BTNN:
            tiêu đề icon kẹp giấy, chữ đậm navy; bảng viền bo góc 4 cột (STT 60px | Tên tài liệu, văn bản | File đính kèm 260px | Thao tác 110px); tên tệp xanh lá đậm, icon PDF đỏ */
         #docTlktHost .form-section-title { font-size: 14px; font-weight: 600; color: var(--primary-color); border-bottom: 0; padding-bottom: 0; margin: 10px 0 12px 0; gap: 8px; }

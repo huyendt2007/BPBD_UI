@@ -729,10 +729,10 @@
 
         <!-- Bộ lọc tìm kiếm -->
         <div class="card-section" style="background-color: #FAFAFA; border: 1px solid var(--border-color); padding: 18px; margin-bottom: 20px;">
-            <!-- Hàng 1: Tên khách hàng, Email, Số điện thoại -->
+            <!-- Hàng 1: Họ và tên, Email, Số điện thoại -->
             <div class="grid-3-cols">
                 <div class="form-group">
-                    <label class="form-label" for="search-name">Tên khách hàng</label>
+                    <label class="form-label" for="search-name">Họ và tên</label>
                     <input type="text" class="form-control" id="search-name" placeholder="Nhập họ và tên...">
                 </div>
                 <div class="form-group">
@@ -812,7 +812,7 @@
                     <tr>
                         <th style="width: 50px; text-align: center;">STT</th>
                         <th class="sortable" style="width: 170px;" onclick="toggleSortName()">
-                            Tên khách hàng <span id="sort-name-icon"><i class="fa-solid fa-sort"></i></span>
+                            Họ và tên <span id="sort-name-icon"><i class="fa-solid fa-sort"></i></span>
                         </th>
                         <th style="width: 120px;">Số giấy tờ</th>
                         <th style="width: 180px;">Email</th>
@@ -863,10 +863,10 @@
                 <form id="staff-form" autocomplete="off" onsubmit="event.preventDefault();">
                     <input type="hidden" id="staff-id">
 
-                    <!-- Hàng 1: Tên khách hàng & Nguồn định danh -->
+                    <!-- Hàng 1: Họ và tên & Nguồn định danh -->
                     <div class="grid-2-cols">
                         <div class="form-group">
-                            <label class="form-label" for="staff-name">Tên khách hàng <span class="required-mark">*</span></label>
+                            <label class="form-label" for="staff-name">Họ và tên <span class="required-mark">*</span></label>
                             <input type="text" class="form-control" id="staff-name" placeholder="Nhập họ và tên nhân viên..." oninput="handleUppercaseName(this)">
                             <div class="invalid-feedback" id="error-name">Đây là trường bắt buộc</div>
                         </div>
@@ -1045,7 +1045,7 @@
                 <div class="detail-card">
                     <div class="grid-2-cols">
                         <div class="detail-item">
-                            <span class="detail-label">Họ và tên khách hàng</span>
+                            <span class="detail-label">Họ và tên</span>
                             <span class="detail-value" id="view-name" style="font-weight: 700; color: var(--primary-color); font-size: 15px;">-</span>
                         </div>
                         <div class="detail-item">
@@ -1702,7 +1702,7 @@
                 if (!firstInvalidElem) firstInvalidElem = document.getElementById(elemId);
             }
 
-            // 1. Tên khách hàng (Required)
+            // 1. Họ và tên (Required)
             const name = document.getElementById('staff-name').value.trim();
             if (!name) markInvalid('staff-name', 'error-name', 'Đây là trường bắt buộc');
 

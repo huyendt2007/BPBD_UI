@@ -158,7 +158,7 @@
     function badgeClassOf(status) {
         if (status === 'Hoàn thành') return 'badge-success';
         if (status === 'Bị từ chối' || status === 'Bị trả lại') return 'badge-danger';
-        if (status === 'Chờ ký' || status === 'Chờ duyệt') return 'badge-warning';
+        if (status === 'Chờ ký' || status === 'Chờ duyệt' || status === 'Chờ ban hành') return 'badge-warning';
         return 'badge-info';
     }
     // Icon thao tác trên dòng: thao tác không áp dụng cho hồ sơ hiển thị dạng mờ (Disabled), không ẩn
@@ -280,9 +280,11 @@
             else { signState.certStatus = 'Chứng thư số hợp lệ'; signState.certIdx = 0; }
             const holder = document.getElementById('ldSignSection'); if (holder) holder.innerHTML = renderSignSection();
         },
+        // Xem file: trang xem tệp tại tab mới, có nút In (dùng chung bpbd_trinh_ky_cap.js)
         viewFile(name) {
+            if (window.BpbdKy && window.BpbdKy.xemTep) { window.BpbdKy.xemTep({ tenTep: name, tieuDeVanBan: /ThongBaoTuChoi/i.test(name) ? 'Thông báo về việc từ chối đăng ký biện pháp bảo đảm' : '' }); return; }
             const w = window.open('', '_blank');
-            if (w) { w.document.write(`<title>${esc(name)}</title><div style="font-family:Times New Roman;padding:40px"><h3>${esc(name)}</h3><p>Nội dung file PDF (mô phỏng).</p></div>`); w.document.close(); }
+            if (w) { w.document.write(`<title>${esc(name)}</title><div style="font-family:Times New Roman;padding:40px"><h3>${esc(name)}</h3><p>Nội dung file PDF (mô phỏng).</p><button onclick="window.print()">In</button></div>`); w.document.close(); }
         }
     };
 
@@ -579,12 +581,13 @@
     function isMine(kind, id) { return !KY() || KY().laNguoiKyHienHanh(kind + ':' + id); }
     const capOf = (kind, id) => (KY() ? KY().capHienHanh(kind + ':' + id) : { laCuoi: true, kySo: true });
     const signer = () => (KY() ? KY().nguoiDung() : LEADER_NAME);
-    // Kết quả khi người ký ở cấp cuối Ký duyệt Phiếu đăng ký (Văn bản chứng nhận: Hoàn thành; Thông báo từ chối: Bị từ chối)
+    // Kết quả khi người ký ở cấp cuối Ký duyệt Phiếu đăng ký (15/12/2026): cả Văn bản chứng nhận và Thông báo từ chối đều chuyển
+    // "Chờ ban hành" để Văn thư đóng dấu, ban hành; trạng thái Hoàn thành / Bị từ chối đặt khi Văn thư ban hành (Ban hành văn bản)
     function pdkFinal(r, method) {
         const isReject = pdkFileKind(r) === 'Thông báo từ chối';
         savePdk(r.id, isReject
-            ? { status: 'Bị từ chối', statusClass: 'badge-danger', rejectedAt: r.rejectedAt || nowText(), rejectLeader: signer(), signedAt: nowText(), signMethod: method }
-            : { status: 'Hoàn thành', statusClass: 'badge-success', signedBy: signer(), signedAt: nowText(), signMethod: method });
+            ? { status: 'Chờ ban hành', statusClass: 'badge-warning', rejectedAt: r.rejectedAt || nowText(), rejectLeader: signer(), signedBy: signer(), signedAt: nowText(), signMethod: method }
+            : { status: 'Chờ ban hành', statusClass: 'badge-warning', signedBy: signer(), signedAt: nowText(), signMethod: method });
     }
     // Người ký Từ chối: hồ sơ Bị trả lại về Cán bộ trình (mọi Nguồn tiếp nhận)
     function returnPatch(cur, info) {
@@ -702,7 +705,7 @@
         return true;
     }
 
-    // MH04 - Popup Từ chối Phiếu đăng ký
+    // MH04 - Popup Từ chối Phiếu đăng ký (bản cũ, không còn dùng: LeaderUI.pdkReject chuyển sang pdkTuChoi, hồ sơ Bị trả lại)
     function pdkReject(ids) {
         if (!ids.length) { toast(MSG.DK_008, 'error'); return; }
         if (!pdkValid(ids)) { toast(MSG.DK_005, 'error'); return; }
@@ -946,7 +949,8 @@
             onXemFile: () => LeaderSign.viewFile(ccttPdf(r)),
             conHopLe: () => { const c = ccttById(id); return !!c && c.status === 'Chờ ký'; },
             onLoi: () => renderTable(true),
-            onKyDuyet: kq => { if (kq.laCuoi) Object.assign(ccttById(id), { status: 'Hoàn thành', signedBy: signer(), signedAt: nowText(), signMethod: kq.hinhThucKySo }); afterKyDuyet(kq, MSG.CCTT_SUC_007); },
+            // Cấp cuối ký số: Chờ ban hành (Văn thư ban hành rồi mới Hoàn thành)
+            onKyDuyet: kq => { if (kq.laCuoi) Object.assign(ccttById(id), { status: 'Chờ ban hành', statusClass: 'badge-warning', signedBy: signer(), signedAt: nowText(), signMethod: kq.hinhThucKySo }); afterKyDuyet(kq, MSG.CCTT_SUC_007); },
             onTuChoi: info => { const c = ccttById(id); Object.assign(c, returnPatch(c, info)); afterTuChoi(); }
         });
     }
@@ -969,7 +973,7 @@
         signPopup('Ký duyệt yêu cầu cung cấp thông tin', info, recs, {
             errCert: MSG.CCTT_010, errStatus: MSG.CCTT_013, errSign: MSG.CCTT_011, cfm: MSG.DK_CFM_017, suc: MSG.DK_SUC_009, wrn: MSG.CCTT_WRN_002,
             byId: ccttById, kind: 'cctt',
-            apply: r => { Object.assign(r, { status: 'Hoàn thành', signedBy: signer(), signedAt: nowText(), signMethod: signState.method }); }
+            apply: r => { Object.assign(r, { status: 'Chờ ban hành', statusClass: 'badge-warning', signedBy: signer(), signedAt: nowText(), signMethod: signState.method }); }
         });
     }
 
@@ -1018,7 +1022,7 @@
         };
     }
 
-    // MH04 - Popup Từ chối yêu cầu cung cấp thông tin
+    // MH04 - Popup Từ chối yêu cầu cung cấp thông tin (bản cũ, không còn dùng: LeaderUI.ccttReject chuyển sang ccttScreen 'tuchoi', hồ sơ Bị trả lại)
     function ccttReject(id) {
         const r = ccttById(id);
         if (!r || r.status !== 'Chờ ký') { toast(MSG.CCTT_013, 'error'); return; }
@@ -1145,7 +1149,8 @@
             onLoi: () => renderTable(true),
             onKyDuyet: kq => {
                 const c = copyById(id);
-                if (kq.laCuoi) Object.assign(c, paper ? { status: 'Đã duyệt - chờ trả kết quả', approvedBy: signer(), approvedAt: nowText() } : { status: 'Hoàn thành', signedBy: signer(), signedAt: nowText(), signMethod: kq.hinhThucKySo });
+                // Cấp cuối: bản sao giấy Đã duyệt - chờ trả kết quả; bản sao điện tử Chờ ban hành
+                if (kq.laCuoi) Object.assign(c, paper ? { status: 'Đã duyệt - chờ trả kết quả', approvedBy: signer(), approvedAt: nowText() } : { status: 'Chờ ban hành', statusClass: 'badge-warning', signedBy: signer(), signedAt: nowText(), signMethod: kq.hinhThucKySo });
                 afterKyDuyet(kq, paper ? MSG.BS_SUC_001 : MSG.BS_SUC_003);
             },
             onTuChoi: info => { const c = copyById(id); Object.assign(c, returnPatch(c, info)); afterTuChoi(); }
@@ -1170,7 +1175,7 @@
         signPopup('Ký duyệt yêu cầu cung cấp bản sao', info, recs, {
             errCert: MSG.BS_006, errStatus: MSG.BS_002, errSign: MSG.BS_007, cfm: MSG.DK_CFM_017, suc: MSG.DK_SUC_009, wrn: MSG.BS_WRN_001,
             byId: copyById, kind: 'bs',
-            apply: r => { Object.assign(r, { status: 'Hoàn thành', signedBy: signer(), signedAt: nowText(), signMethod: signState.method }); }
+            apply: r => { Object.assign(r, { status: 'Chờ ban hành', statusClass: 'badge-warning', signedBy: signer(), signedAt: nowText(), signMethod: signState.method }); }
         });
     }
     // Ký duyệt bản sao giấy: xác nhận đồng ý cấp bản sao giấy, không ký số
@@ -1185,6 +1190,7 @@
             renderTable(true);
         });
     }
+    // Bản cũ, không còn dùng: LeaderUI.copyReject chuyển sang copyScreen 'tuchoi', hồ sơ Bị trả lại
     function copyReject(id) {
         const r = copyById(id);
         if (!r || r.status !== 'Chờ ký') { toast(MSG.BS_002, 'error'); return; }

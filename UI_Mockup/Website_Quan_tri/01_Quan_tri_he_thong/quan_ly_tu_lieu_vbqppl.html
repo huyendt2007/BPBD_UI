@@ -767,10 +767,12 @@
             color: #F59E0B;
         }
             /* Chế độ xem chi tiết: chỉ hiển thị thông tin, ẩn vùng tải lên, thanh định dạng và dấu bắt buộc */
+        /* 14/12/2026 - menu BTNN: giá trị trường hiển thị rõ, không mờ, đồng nhất màn Phối hợp thực hiện công tác BTNN và Văn bản chỉ đạo, điều hành:
+           chữ #1e293b, nền #f8fafc, viền #cbd5e1; giữ mũi tên ô chọn và icon lịch */
         body.vb-btnn .modal-content.view-mode .form-control:disabled, body.vb-btnn .modal-content.view-mode .form-select:disabled {
-            border-color: transparent; background: #f8fafc; color: #1e293b; cursor: default; -webkit-appearance: none; appearance: none; background-image: none; opacity: 1;
+            border-color: #cbd5e1; background-color: #f8fafc; color: #1e293b; -webkit-text-fill-color: #1e293b; cursor: default; opacity: 1 !important;
         }
-        body.vb-btnn .modal-content.view-mode .flatpickr-wrap i, body.vb-btnn .modal-content.view-mode .form-control:disabled + i { display: none; }
+        body.vb-btnn .modal-content.view-mode .form-control::placeholder { color: transparent; }
         .modal-content.view-mode .upload-area, .modal-content.view-mode .rich-text-toolbar, .modal-content.view-mode .form-label > span[style*="danger"] { display: none !important; }
         /* 08/12/2026 - menu BTNN (?system=btnn): khối Tài liệu đính kèm (Thêm mới, Sửa, Xem chi tiết) đồng nhất mẫu chung BTNN - màn Theo dõi, đôn đốc / Phối hợp thực hiện công tác BTNN:
            tiêu đề icon kẹp giấy, chữ đậm navy; bảng viền bo góc 4 cột (STT 60px | Tên tài liệu, văn bản | File đính kèm 260px | Thao tác 110px); tên tệp xanh lá đậm, icon PDF đỏ.

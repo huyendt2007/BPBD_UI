@@ -51,6 +51,8 @@
         SUC_CLDK_003: ma => `Đã từ chối phê duyệt đề nghị ${ma}.`,
         SUC_CLDK_004: ma => `Trình ký hồ sơ thành công. Mã đề nghị: ${ma}`,
         SUC_CLDK_005: ma => `Ký số và phát hành thành công hồ sơ ${ma}.`,
+        // Cấp cuối ký số xong hồ sơ chuyển Chờ ban hành (Văn thư ban hành) nên thông báo không nói đã phát hành (15/12/2026)
+        SUC_CLDK_005_KY: ma => `Ký số thành công hồ sơ ${ma}. Hồ sơ đã chuyển Văn thư ban hành.`,
         SUC_CLDK_006: ma => `Đã trả lại hồ sơ ${ma} cho Người thực hiện.`,
         ERR_DK_005: 'Hồ sơ đã được thay đổi trạng thái xử lý, không thể thực hiện thao tác lúc này. Vui lòng tải lại trang.',
         ERR_DK_010: 'Không tìm thấy file PDF chờ ký hợp lệ.',
@@ -559,7 +561,7 @@
     function statusClass(st) {
         return {
             'Chờ duyệt đề nghị': 'cl-st-choduyet', 'Bị từ chối đề nghị': 'cl-st-tuchoi', 'Chờ thực hiện': 'cl-st-chothuchien',
-            'Chờ ký số': 'cl-st-choky', 'Bị trả lại': 'cl-st-bitralai', 'Hoàn thành': 'cl-st-hoanthanh'
+            'Chờ ký số': 'cl-st-choky', 'Bị trả lại': 'cl-st-bitralai', 'Hoàn thành': 'cl-st-hoanthanh', 'Chờ ban hành': 'cl-st-choduyet'
         }[st] || 'cl-st-neutral';
     }
     function badge(text, cls) { return `<span class="cl-badge ${cls}">${esc(text)}</span>`; }
@@ -1160,12 +1162,13 @@
             onKyDuyet: kq => {
                 const cur = getProposal(p.id);
                 if (kq.laCuoi) {
-                    cur.trangThai = 'Hoàn thành';
+                    // Người ký cấp cuối ký số: Chờ ban hành; Văn thư ban hành rồi mới Hoàn thành (15/12/2026)
+                    cur.trangThai = 'Chờ ban hành';
                     cur.kySo = { nguoi: K.nguoiDung(), thoiDiem: fmtDateTime(new Date()), hinhThuc: kq.hinhThucKySo };
                     if (cur.loai === 'HUY' && !cur.soDKHuyMoi) cur.soDKHuyMoi = 'H' + String(new Date().getFullYear()).slice(2) + String(Date.now()).slice(-6);
                 }
                 updateProposal(cur);
-                if (done) done(cur, kq.laCuoi ? MSG.SUC_CLDK_005(cur.maDeNghi) : `Ký duyệt hồ sơ thành công. Hồ sơ đã chuyển đến ${kq.nguoiTiep}.`); // [MSG-SUC-DK-KT-008]
+                if (done) done(cur, kq.laCuoi ? MSG.SUC_CLDK_005_KY(cur.maDeNghi) : `Ký duyệt hồ sơ thành công. Hồ sơ đã chuyển đến ${kq.nguoiTiep}.`); // [MSG-SUC-DK-KT-008]
             },
             onTuChoi: info => {
                 const cur = getProposal(p.id);
@@ -1270,12 +1273,12 @@
             setTimeout(() => {
                 lock(false);
                 if (code === '000000') { toast(MSG.ERR_DK_013, 'error'); return; }
-                cur.trangThai = 'Hoàn thành';
+                cur.trangThai = 'Chờ ban hành';   // bản cũ (không còn dùng); giữ cùng kết quả với openKyDuyet
                 cur.kySo = { nguoi: lanhDao, thoiDiem: fmtDateTime(new Date()), hinhThuc: hinhThuc(), chungThu: sel.options[sel.selectedIndex].text };
                 if (cur.loai === 'HUY' && !cur.soDKHuyMoi) cur.soDKHuyMoi = 'H' + String(new Date().getFullYear()).slice(2) + String(Date.now()).slice(-6);
                 updateProposal(cur);
                 closeModal('clMH10');
-                if (done) done(cur, MSG.SUC_CLDK_005(cur.maDeNghi));
+                if (done) done(cur, MSG.SUC_CLDK_005_KY(cur.maDeNghi));
             }, 1400);
         };
         openModal('clMH10');

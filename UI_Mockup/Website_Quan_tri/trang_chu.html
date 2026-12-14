@@ -296,16 +296,18 @@ body { font-family: var(--font-family); font-size: 14px; color: var(--text-main)
     if (soHdNap === undefined) { soHdNap = null; napNgam(m.url, () => P.soBdg('hoiDap'), 0, k => { soHdNap = k; veCho(); }); }
     return soHdNap;
   }
-  const theBadge = (m, n) => ({ key: m.key, n, lb: m.title, url: TAB_CHO.test(m.url) ? themTs(m.url, 'tab=pending') : '', tip: 'Mở menu «' + m.title + '» tại tab «Chờ xử lý»' });
+  const theBadge = (m, n, tab) => ({ key: m.key, n, lb: m.title, url: TAB_CHO.test(m.url) ? themTs(m.url, 'tab=pending') : '', tip: 'Mở menu «' + m.title + '» tại tab «' + (tab || 'Chờ xử lý') + '»' });
   // Danh sách thẻ của từng dải (BA chốt 02/12/2026). Thẻ chỉ hiện khi người dùng được phân quyền mục menu của thẻ, hiện cả khi số bằng 0;
   // dải chỉ có thẻ số 0 vẫn hiện (tổng dải 0). Mockup: được phân quyền = mục menu có trên Left Menu của khung (khung không lọc menu theo người dùng giả lập).
   // - BPBĐ (và phân hệ khác nếu có): mục menu có badge trong dữ liệu menu (kể cả badge 0) và thẻ theo bộ lọc «Quản lý yêu cầu hỗ trợ», theo thứ tự Left Menu.
   // - BTNN: đúng 10 mục menu THE_BTNN, theo thứ tự Left Menu; mục khác (kể cả có badge) không có thẻ. Không có quyền menu «Báo cáo công tác BTNN»
-  //   mà có quyền «Tổng hợp báo cáo Công tác BTNN» thì thẻ thứ 9 là thẻ của menu Tổng hợp (như khối Báo cáo của Bàn làm việc Lãnh đạo cũ).
+  //   14/12/2026 (SRS quy tắc 4, 9): thẻ «Tổng hợp báo cáo Công tác BTNN» hiện độc lập theo quyền menu, đứng ngay sau thẻ «Báo cáo công tác BTNN»
+  //   (có cả hai quyền thì dải có 11 thẻ); số = số báo cáo tại tab con «Chờ xử lý» của tab «Xử lý báo cáo», không cộng số kỳ chưa lập báo cáo tổng hợp.
+  //   Bấm thẻ mở trang Tổng hợp như bấm menu: tab chính mặc định «Xử lý báo cáo», tab con mặc định «Chờ xử lý».
   // - QTHT: 02 thẻ theo bộ lọc LOC_QTHT.
   const BC_TT = 'Báo cáo công tác BTNN', TH_BC = 'Tổng hợp báo cáo Công tác BTNN';
   const THE_BTNN = ['Ban hành văn bản', 'Tiếp nhận hồ sơ', 'Xác định cơ quan giải quyết bồi thường', 'Giải quyết yêu cầu bồi thường',
-    'Quyết định giải quyết bồi thường', 'Tạm ứng kinh phí', 'Chi trả tiền bồi thường', 'Xem xét trách nhiệm hoàn trả', BC_TT, HOI_DAP];
+    'Quyết định giải quyết bồi thường', 'Tạm ứng kinh phí', 'Chi trả tiền bồi thường', 'Xem xét trách nhiệm hoàn trả', BC_TT, TH_BC, HOI_DAP];
   const coBadgeMenu = m => m.leaf ? !!(m.leaf.badgeKey || m.leaf.badge != null) : m.coBadge !== false;
   function dsCho() {
     const bands = [];
@@ -313,10 +315,10 @@ body { font-family: var(--font-family); font-size: 14px; color: var(--text-main)
       const items = DS.filter(m => m.phanHe === ph);
       const tiles = [];
       if (ph === BTNN) {
-        const coBc = items.some(x => x.title === BC_TT);
         items.forEach(m => {
-          if (!(THE_BTNN.includes(m.title) || (m.title === TH_BC && !coBc))) return;
-          tiles.push(theBadge(m, m.title === HOI_DAP ? soHoiDap(m) : (m.badge || 0)));
+          if (!THE_BTNN.includes(m.title)) return;
+          if (m.title === TH_BC) tiles.push(theBadge(m, soXuLyBc(m), 'Xử lý báo cáo» - «Chờ xử lý'));
+          else tiles.push(theBadge(m, m.title === HOI_DAP ? soHoiDap(m) : (m.badge || 0)));
         });
       } else if (ph === QTHT) {
         LOC_QTHT.forEach(q => {
@@ -332,6 +334,19 @@ body { font-family: var(--font-family); font-size: 14px; color: var(--text-main)
       if (tiles.length) bands.push({ ph, tiles });
     });
     return bands;
+  }
+  // Số thẻ «Tổng hợp báo cáo Công tác BTNN» (SRS quy tắc 9) = số báo cáo tại tab con «Chờ xử lý» của tab «Xử lý báo cáo» của người dùng giả lập.
+  // Trang Tổng hợp (bctt_bo_xu_ly.js) lưu số này vào localStorage «bctt_bo_xl_cho» kèm ngữ cảnh người dùng; chưa có số đúng ngữ cảnh thì nạp ngầm
+  // trang Tổng hợp và đọc Badge cạnh tên tab «Xử lý báo cáo» (#boDemXl); mở riêng Trang chủ thì số mẫu 0
+  let soXlNap;
+  const docXlCho = () => { try { return localStorage.getItem('bctt_bo_xl_cho') || ''; } catch (e) { return ''; } };
+  function soXuLyBc(m) {
+    try {
+      const B = window.parent !== window ? window.parent.BDG : null, it = JSON.parse(docXlCho() || 'null');
+      if (B && it && it.ctx === B.ctxOf('bctt_bo')) return Math.max(0, Number(it.count) || 0);
+    } catch (e) { /* bỏ qua */ }
+    if (soXlNap === undefined) { soXlNap = null; napNgam(m.url, d => soTrong(d.getElementById('boDemXl').textContent), 0, k => { soXlNap = k; veCho(); }); }
+    return soXlNap;
   }
   // 01 thẻ: vạch màu và ô icon bên trái; bên phải icon là tên thẻ (dòng trên) và số (dòng dưới)
   function veThe(t, mau, icon) {
@@ -365,7 +380,7 @@ body { font-family: var(--font-family); font-size: 14px; color: var(--text-main)
     // 02/12/2026 (BA): bỏ dòng chú thích ở chân khối (cách đếm số vẫn theo quy tắc chung của SRS, chỉ không hiện chữ trên màn hình)
     veCho.ky = chuKy(dangDo);
   }
-  const chuKy = dangDo => [DS.map(m => m.badge).join(','), JSON.stringify(soQt), P && P.soBdg ? P.soBdg('hoiDap') : '', soHdNap, dangDo].join('|');
+  const chuKy = dangDo => [DS.map(m => m.badge).join(','), JSON.stringify(soQt), P && P.soBdg ? P.soBdg('hoiDap') : '', soHdNap, docXlCho(), soXlNap, dangDo].join('|');
   veCho();
   // Badge menu của khung tính dần (khung nạp ngầm từng phân hệ): theo dõi để cập nhật số trên thẻ
   const dongBo = () => { DS = docMenu(); if (chuKy(dangDoKhung()) !== veCho.ky) veCho(); };

@@ -45,6 +45,9 @@
         const x = window.BCTT_PC ? window.BCTT_PC.demCho() : 0, cx = $('boDemXl');
         if (cx) { cx.textContent = x; cx.style.display = x ? '' : 'none'; }
         if (window.BDG) try { window.BDG.report('bctt_bo', t + x); } catch (e) { /* bỏ qua */ }
+        // 14/12/2026 (SRS Trang chủ quy tắc 9): lưu riêng số báo cáo tại tab con Chờ xử lý của tab Xử lý báo cáo, theo ngữ cảnh người dùng giả lập,
+        // để thẻ «Tổng hợp báo cáo Công tác BTNN» trên Trang chủ hiển thị số này (không cộng số kỳ chưa lập báo cáo tổng hợp)
+        try { localStorage.setItem('bctt_bo_xl_cho', JSON.stringify({ ctx: window.BDG ? window.BDG.ctxOf('bctt_bo') : '', count: x, at: Date.now() })); } catch (e) { /* bỏ qua */ }
     }
     window.BCTT_SAU_VE = capNhatDem;
     function veChinh() {

@@ -708,7 +708,8 @@ function kptbEnsureSignModal() {
 function kptbCanSubmit(item) { return kptbIs(item) && [KPTB_ST.WAIT, KPTB_ST.SUPP, KPTB_ST.REJECT].includes(item.status); }
 // Bản ghi đang trình: bản nháp từ màn hình Tạo thông báo chi trả (kpcd) hoặc bản ghi trong danh sách
 function kptbSgItem() { return kptbSg ? (kptbSg.draft || kptbFind(kptbSg.id)) : null; }
-// draft: bản ghi nháp từ màn hình Tạo thông báo chi trả (Thời gian/Địa điểm, Tài liệu đính kèm nhập tại màn hình tạo)
+// draft: bản ghi nháp từ màn hình Tạo thông báo chi trả (Thời gian/Địa điểm nhập tại màn hình tạo)
+// [tbct] 02 khối Tài liệu ban hành kèm theo / không ban hành kèm theo luôn nhập tại Bước 1 của popup, kể cả khi mở từ màn hình tạo (như Trình ký QĐ tạm ứng)
 function kptbOpenSign(id, draft) {
     const item = draft || kptbFind(id);
     if (!kptbCanSubmit(item)) return;
@@ -764,9 +765,9 @@ function kptbSgSetMethod(m) {
     // Stepper 2 bước chỉ hiển thị khi Ký số; Ký ngoài thu gọn (ẩn hẳn)
     const bar = kptbEl('kptbSgStepper');
     bar.style.display = 'flex'; bar.classList.toggle('is-collapsed', !on); bar.setAttribute('aria-hidden', on ? 'false' : 'true');
-    // Ký số: 02 khối Tài liệu ban hành / không ban hành kèm theo; Ký ngoài: chỉ khối ban hành kèm theo; tạo từ màn Tạo thông báo chi trả: tài liệu đã nhập tại màn tạo
-    if (typeof tlktMode === 'function') tlktMode('kptbSg', kptbSg.draft ? 'hidden' : (on ? 'online' : 'offline'));
-    else if (typeof tlktShow === 'function') tlktShow('kptbSg', on && !kptbSg.draft);
+    // Ký số: 02 khối Tài liệu ban hành / không ban hành kèm theo; Ký ngoài: chỉ khối ban hành kèm theo (mở từ màn Tạo thông báo chi trả cũng vậy)
+    if (typeof tlktMode === 'function') tlktMode('kptbSg', on ? 'online' : 'offline');
+    else if (typeof tlktShow === 'function') tlktShow('kptbSg', on);
     kptbSgApplyMeta();
     kptbSgGoStep(1);
 }
@@ -977,7 +978,8 @@ function kptbSgSubmit() {
     if (!kptbCanSubmit(kptbSgItem())) { kptbCloseSign(); return; }
     const data = kptbSgData();
     const fromForm = !!kptbSg.draft;
-    const attachments = fromForm ? (kptbSg.draft.kpcdForm.attachments || []) : (typeof tlktGet === 'function' ? tlktGet('kptbSg') : []);
+    // [tbct] Tài liệu của lần trình: 02 khối nhập tại Bước 1 của popup (mở từ màn Tạo thông báo chi trả cũng vậy)
+    const attachments = typeof tlktGet === 'function' ? tlktGet('kptbSg') : [];
     const item = kpcdTbCommit(kptbSgItem());
     const me = kptbMe();
     const f = kptbSg.docFile;
@@ -1007,14 +1009,16 @@ function kptbSgIssueOffline(confirmed) {
         const dz = kptbEl('kptbSgOffBox').querySelector('.kptb-drop'); if (dz) { dz.classList.add('is-error'); dz.focus(); }
         return;
     }
+    // [tbct] Dòng Tài liệu ban hành kèm theo đã nhập tên nhưng chưa tải tệp: báo lỗi, không ban hành (trước đây kiểm tại màn Tạo thông báo chi trả)
+    if (confirmed !== true && typeof tlktValidate === 'function' && !tlktValidate('kptbSg')) return;
     if (confirmed !== true) {
         kptbConfirmIssue(`Văn bản ký ngoài sẽ được ban hành trực tiếp, bỏ qua bước duyệt của Lãnh đạo trên hệ thống. Bản ghi sẽ chuyển sang trạng thái "${KPTB_ST.PAY}". Bạn có chắc chắn muốn ban hành văn bản?`, () => kptbSgIssueOffline(true));
         return;
     }
     if (!kptbCanSubmit(kptbSgItem())) { kptbCloseSign(); return; }
     const fromForm = !!kptbSg.draft;
-    // Ký ngoài: chỉ Tài liệu ban hành kèm theo (tài liệu không ban hành kèm theo nhập tại màn tạo không lưu khi ban hành ngay)
-    const offAtt = fromForm ? (typeof tlktIssuedOnly === 'function' ? tlktIssuedOnly(kptbSg.draft.kpcdForm.attachments || []) : []) : (typeof tlktGet === 'function' ? tlktGet('kptbSg') : []);
+    // Ký ngoài: chỉ Tài liệu ban hành kèm theo nhập tại popup (chế độ Ký ngoài chỉ có khối này)
+    const offAtt = typeof tlktGet === 'function' ? tlktGet('kptbSg') : [];
     const item = kpcdTbCommit(kptbSgItem());
     const me = kptbMe();
     item.kptbNotice = { signMethod: 'Ký ngoài', signedFile: kptbSg.offFile.name, issuedAt: kptbNow(), issuedBy: me, attachments: offAtt };

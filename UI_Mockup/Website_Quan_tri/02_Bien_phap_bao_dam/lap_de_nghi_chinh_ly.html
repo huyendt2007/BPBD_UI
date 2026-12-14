@@ -139,7 +139,7 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
-<script src="chinh_ly_common.js"></script>
+<script src="chinh_ly_common.js?v=20261215kd"></script>
 <script src="bpbd_tai_lieu_dinh_kem.js?v=20261127tl2"></script>
 <script src="trung_lap_common.js"></script>
 <script>
@@ -427,7 +427,7 @@
             parts.push(card('Lý do bị trả lại', 'fa-rotate-left', items, { danger: true, id: 'cardTraLai', collapsed: p.trangThai !== 'Bị trả lại' }));
         }
         // Khối Thông tin phê duyệt và phân công
-        if (p.pheDuyet && ['Chờ thực hiện', 'Chờ ký số', 'Bị trả lại', 'Hoàn thành'].includes(p.trangThai)) {
+        if (p.pheDuyet && ['Chờ thực hiện', 'Chờ ký số', 'Bị trả lại', 'Chờ ban hành', 'Hoàn thành'].includes(p.trangThai)) {
             const d = p.pheDuyet;
             parts.push(card('Thông tin phê duyệt và phân công', 'fa-user-check', `<div class="cl-info-grid cl-cols-4">
                 ${C.infoItem('Người phê duyệt', d.nguoi)}${C.infoItem('Thời điểm phê duyệt', d.thoiDiem)}

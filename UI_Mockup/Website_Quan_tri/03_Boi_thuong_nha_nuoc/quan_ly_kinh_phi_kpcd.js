@@ -3,8 +3,9 @@
  * - Nút "Tạo thông báo chi trả" (MH01) -> màn hình tạo (bố cục như Tạo Quyết định tạm ứng).
  * - Khối Tìm kiếm / Tìm kiếm nâng cao Quyết định giải quyết bồi thường: chỉ QĐ "Đã ban hành" VÀ hồ sơ GQBT "Chờ chi trả".
  *   Nguồn QĐ: kho 'btnn_qd_gqbt_v2' của màn hình Quyết định giải quyết bồi thường (+ dữ liệu mẫu KPCD_SEED_DECS khi kho chưa có).
- * - Chọn QĐ -> hiển thị các khối: Thông tin người yêu cầu, Phương thức chi trả (theo QĐ), Tài liệu đính kèm.
+ * - Chọn QĐ -> hiển thị các khối: Thông tin người yêu cầu, Phương thức chi trả (theo QĐ).
  * - Tiếp tục -> Popup Trình ký thông báo chi trả (kptbOpenSign với bản ghi nháp) -> Trình: "Chờ duyệt", Loại trình "Thông báo chi trả".
+ *   [tbct] Tài liệu ban hành kèm theo / Tài liệu không ban hành kèm theo nhập tại Bước 1 của popup Trình ký (như Trình ký QĐ tạm ứng), không nhập tại màn tạo.
  * - Chặn trùng: QĐ đã có Thông báo chi trả Chờ duyệt / Chờ chi trả / Hoàn thành / Trả lại ngân sách nhà nước (MSG-ERR-BTNN-KP-013).
  *   QĐ đã có bản ghi "Chờ thông báo chi trả" / "Đề nghị cấp bổ sung kinh phí" / "Bị trả lại": dùng lại chính bản ghi đó (không tạo trùng).
  * Id/hàm prefix kpcd. Mockup tĩnh: chỉ kiểm tra trống trường bắt buộc.
@@ -139,10 +140,6 @@ function kpcdTbEnsurePage() {
                     </div>
                 </div>
             </div>
-            <div class="qdtu-card">
-                <div class="qdtu-card-head"><i class="fa-solid fa-paperclip"></i> Tài liệu đính kèm</div>
-                <div class="qdtu-card-body"><div id="kpcdTbTlkt"></div></div>
-            </div>
         </div>
     </div>
     <div class="inline-form-footer" style="display:flex; justify-content:flex-end; gap:8px;">
@@ -171,8 +168,6 @@ function kpcdTbOpenPage() {
     const dl = kpcdEl('kpcdTbDecDatalist');
     dl.innerHTML = kpcdEligibleDecs().map(d => `<option value="${kpcdEsc(d.claimCode)}">Số QĐ ${kpcdEsc(d.decNo || '-')} - ${kpcdEsc(kpcdNycName(d))}</option>`).join('');
     if (window.flatpickr && !kpcdEl('kpcdTbTime')._flatpickr) flatpickr('#kpcdTbTime', { enableTime: true, time_24hr: true, dateFormat: 'H:i d/m/Y', allowInput: true });
-    // 02 khối Tài liệu ban hành kèm theo / Tài liệu không ban hành kèm theo (Ký ngoài tại popup Trình ký: chỉ lưu khối ban hành kèm theo)
-    if (typeof tlktMount === 'function') tlktMount('kpcdTb', 'kpcdTbTlkt', { required: false, rows: [], secClass: '', titleClass: 'tlkt-sec-title' });
     kpcdTbShowPage(true);
 }
 function kpcdTbClosePage() { kpcdTbShowPage(false); renderProposalsTable(); }
@@ -240,10 +235,9 @@ function kpcdTbBuildDraft(d, form) {
 }
 function kpcdTbFormData() {
     const v = id => (kpcdEl(id) ? kpcdEl(id).value.trim() : '');
-    return { nycName: v('kpcdTbNycName'), nycAddress: v('kpcdTbNycAddress'), payAgency: v('kpcdTbPayAgency'), time: v('kpcdTbTime'), place: v('kpcdTbPlace'),
-        attachments: typeof tlktGet === 'function' ? tlktGet('kpcdTb') : [] };
+    return { nycName: v('kpcdTbNycName'), nycAddress: v('kpcdTbNycAddress'), payAgency: v('kpcdTbPayAgency'), time: v('kpcdTbTime'), place: v('kpcdTbPlace') };
 }
-// Tiếp tục: kiểm tra trống trường bắt buộc, Tài liệu đính kèm, chặn trùng -> mở Popup Trình ký thông báo chi trả
+// Tiếp tục: kiểm tra trống trường bắt buộc, chặn trùng -> mở Popup Trình ký thông báo chi trả (02 khối tài liệu kèm theo nhập tại popup)
 function kpcdTbContinue() {
     if (!kpcdTbState.decId) { kpcdEl('kpcdTbDecInputErr').innerText = 'Đây là trường bắt buộc'; qdtuMark('kpcdTbDecInput', true); kpcdEl('kpcdTbDecInput').focus(); return; }
     const d = kpcdAllDecs().find(x => x.id === kpcdTbState.decId); if (!d) return;
@@ -252,7 +246,6 @@ function kpcdTbContinue() {
     const bad = req.filter(id => !String(kpcdEl(id).value || '').trim());
     req.forEach(id => qdtuMark(id, bad.includes(id)));
     if (bad.length) { kpcdEl(bad[0]).focus(); kpcdEl(bad[0]).scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
-    if (typeof tlktValidate === 'function' && !tlktValidate('kpcdTb')) return;
     // Chặn trùng: QĐ đã có Thông báo chi trả Chờ duyệt / đã ban hành (Chờ chi trả, Hoàn thành, Trả lại ngân sách nhà nước) - MSG-ERR-BTNN-KP-013
     const dup = kpcdTbOf(d, KPCD_TB_DUP_ST);
     if (dup) { showToast(`Quyết định giải quyết bồi thường số ${d.decNo || '-'} đã có Thông báo chi trả ${dup.code} ở trạng thái ${kpNormStatus(dup.status)}. Không thể tạo Thông báo chi trả mới.`, 'error'); return; }

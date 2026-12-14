@@ -5,6 +5,10 @@
  * - Tạm ứng kinh phí: các khối như màn Tạo QĐ tạm ứng (MH20, chỉ xem) + nhãn Trạng thái + khối Quyết định tạm ứng kinh phí bồi thường + Lịch sử xử lý.
  * - Chi trả tiền bồi thường: Thông tin chung, Thông báo chi trả tiền bồi thường, Theo dõi hạn nhận kinh phí/Trả lại ngân sách nhà nước,
  *   Thông tin chi trả, Thông tin Trả lại ngân sách nhà nước, Lịch sử xử lý.
+ * - [tbct] Chi trả tiền bồi thường "Chờ duyệt" / "Bị trả lại": như Xem chi tiết hồ sơ Giải quyết YCBT (quan_ly_boi_thuong_mh04.js):
+ *   huy hiệu trạng thái góc phải tiêu đề (không kèm chữ "Trạng thái"), dòng dưới là Loại trình; Khối Lý do bị trả lại nền vàng 02 dòng;
+ *   Khối Thông tin xử lý và trình duyệt (lần trình gần nhất, Bảng cấp trình ký); thông tin nhập tại màn Tạo thông báo chi trả gom vào
+ *   khối thu gọn "Thông tin tạo thông báo chi trả"; không hiển thị Khối Thông báo chi trả tiền bồi thường, Khối Thông tin chi trả.
  * - Không có khối Lịch sử trình ký. Lịch sử xử lý dạng mở rộng/thu gọn (mặc định thu gọn).
  * - Tệp văn bản: Chờ duyệt / Bị trả lại -> PDF dự thảo đã trình; đã ký duyệt / ban hành ngoài -> PDF đã ký số / PDF ký ngoài.
  * - Thao tác trên thanh nút theo trạng thái như popup chi tiết trước đây.
@@ -40,6 +44,23 @@ const KPDT_CSS = [
     '#kpdtPanel .kpdt-hist-row { display:grid; grid-template-columns:140px 180px 1fr; gap:10px; font-size:12.5px; padding:7px 0; border-bottom:1px dashed #e2e8f0; }',
     '#kpdtPanel .kpdt-hist-row:last-child { border-bottom:0; }',
     '#kpdtPanel .kpdt-foot { display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap; }',
+    // [tbct] Chờ duyệt / Bị trả lại (Chi trả tiền bồi thường): huy hiệu góc phải tiêu đề, Loại trình căn phải ngay dưới (như .mh04-st-wrap / .mh04-st-sub)
+    '#kpdtPanel .kpdt-hs-gq .kpdt-st { align-items:flex-end; gap:4px; }',
+    '#kpdtPanel .kpdt-hs-gq .kpdt-st .wf-sub { margin-top:0; font-size:11.5px; font-weight:600; color:#64748b; line-height:1.3; text-align:right; max-width:460px; }',
+    // Khối Lý do bị trả lại gọn 02 dòng (như Giải quyết YCBT)
+    '#kpdtPanel .kpdt-rej.kpdt-rej-gq { padding:10px 12px; color:#92400e; line-height:1.6; border-left:1px solid #fde68a; }',
+    '#kpdtPanel .kpdt-rej-gq .kpdt-rej-l2 { font-size:12px; }',
+    // Tiêu đề nhóm trong khối (Thông tin trình phê duyệt - [Loại trình]; các nhóm của khối Thông tin tạo thông báo chi trả)
+    '#kpdtPanel .kpdt-sub { font-weight:700; color:#1e3a8a; font-size:13px; }',
+    '#kpdtPanel .kpdt-sub.kpdt-sep { border-top:1px dashed #e2e8f0; padding-top:12px; }',
+    '#kpdtPanel .kpdt-dec-chip { display:inline-block; margin-top:6px; font-size:12.5px; padding:6px 12px; border-radius:6px; font-weight:600; }',
+    // Bảng cấp trình ký (như .mh04-cap)
+    '#kpdtPanel .kpdt-cap { width:100%; border-collapse:collapse; font-size:12.5px; background:#fff; margin-top:4px; }',
+    '#kpdtPanel .kpdt-cap th, #kpdtPanel .kpdt-cap td { border:1px solid #e2e8f0; padding:6px 10px; text-align:left; vertical-align:top; }',
+    '#kpdtPanel .kpdt-cap th { background:#f8fafc; color:#334155; font-weight:600; }',
+    '#kpdtPanel .kpdt-cap td.c, #kpdtPanel .kpdt-cap th.c { text-align:center !important; }',
+    '#kpdtPanel .kpdt-cap td.admin-actions-cell, #kpdtPanel .kpdt-cap th.admin-actions-cell { text-align:left !important; }',
+    '#kpdtPanel .kpdt-cap .kq2 { color:#475569; margin-top:2px; white-space:pre-line; }',
     // Bảng Tài liệu đính kèm (chế độ xem): cùng chuẩn bảng dùng chung btnn_tai_lieu_kem_theo.js
     '.kpdt-docs-title { font-weight:700; color:#0f172a; font-size:13px; margin:4px 0 8px; display:flex; align-items:center; gap:6px; }',
     '.kpdt-docs-wrap { border:1px solid #e2e8f0; border-radius:8px; overflow-x:auto; background:#fff; }',
@@ -55,6 +76,7 @@ const KPDT_CSS = [
 
 let kpdtCurId = null;
 let kpdtHistOpen = false;
+let kpdtTbFormOpen = false; // [tbct] Khối Thông tin tạo thông báo chi trả: mặc định thu gọn
 function kpdtEl(id) { return document.getElementById(id); }
 function kpdtEsc(v) { return kpEsc(v); }
 function kpdtFmt(n) { return (Number(n) || 0).toLocaleString('vi-VN'); }
@@ -108,7 +130,7 @@ function kpdtOpen(key, opts) {
     // Bản ghi thuộc menu con còn lại của menu Kinh phí: chuyển menu con theo loại bản ghi
     if (typeof kpSyncMenuTo === 'function') kpSyncMenuTo(item);
     kpdtEnsurePanel();
-    if (kpdtCurId !== item.id) kpdtHistOpen = false;
+    if (kpdtCurId !== item.id) { kpdtHistOpen = false; kpdtTbFormOpen = false; }
     kpdtCurId = item.id;
     kpdtRender(item);
     kpdtShow(true);
@@ -347,10 +369,12 @@ function kpdtPayBody(item) {
     const n = item.kptbNotice || null;
     const info = getTreasuryInfo(item);
     const st = kpNormStatus(item.status);
+    // [tbct] Chờ duyệt / Bị trả lại: bố cục như Xem chi tiết hồ sơ Giải quyết YCBT; trạng thái chỉ ở huy hiệu góc phải tiêu đề
+    const pend = kpdtTbPending(item);
     kpdtCurFile = kpdtPayFile(item);
     const general = `<div class="kpdt-grid c3">${kpdtFld('Mã kinh phí', kpdtEsc(item.code))}${kpdtFld('Mã hồ sơ GQBT', (typeof kpHoSoGqbt === 'function' && !kpHoSoGqbt(item)) ? '-' : kpdtClaimLink(item.ycbtCode, item.courtCaseId))}
         ${kpdtFld('Mã vụ việc', kpdtEsc(kpdtVv(item.ycbtCode)))}${kpdtFld('Tên cá nhân/Tổ chức yêu cầu', kpdtEsc(item.nycName))}${kpdtFld('Số tiền chi trả', kpdtFmt(item.amount) + ' đồng')}
-        ${kpdtFld('Ngày tạo', kpdtEsc(item.date))}${kpdtFld('Cán bộ xử lý', kpdtEsc(item.user))}${kpdtFld('Trạng thái', kpdtStatusHtml(item))}</div>`;
+        ${kpdtFld('Ngày tạo', kpdtEsc(item.date))}${kpdtFld('Cán bộ xử lý', kpdtEsc(item.user))}${pend ? '' : kpdtFld('Trạng thái', kpdtStatusHtml(item))}</div>`;
     const notice = `<div class="kpdt-grid">${kpdtFld('Hình thức ký', n ? (n.signMethod === 'Ký ngoài' ? 'Ký ngoài' : 'Ký số trên hệ thống') : '')}<div></div>
         <div class="kpdt-fld kpdt-full"><span class="form-label">Tệp văn bản</span>${kpdtFileHtml(kpdtCurFile)}</div>
         <div class="kpdt-full">${kpdtDocsHtml((n && n.attachments) || [])}</div></div>`;
@@ -374,6 +398,15 @@ function kpdtPayBody(item) {
         ${kpdtFld('Số tiền trả lại ngân sách nhà nước (VNĐ)', item.treasuryAmount != null ? kpdtFmt(item.treasuryAmount) : '')}${item.type === 'Chi trả tiền bồi thường' ? kpdtFld('Số tiền đã chi thực tế (VNĐ)', kpdtFmt(Math.max(0, (Number(item.amount) || 0) - (Number(item.treasuryAmount) || 0)))) : ''}${kpdtFld('Căn cứ / lý do trả lại ngân sách nhà nước', kpdtEsc(item.treasuryReason))}
         <div class="kpdt-full">${kpdtDocsHtml(item.treasuryFile || [])}</div></div>`;
     const sup = item.kptbSupp ? `<div class="kpdt-grid">${kpdtFld('Ngày đề nghị', kpdtEsc(item.kptbSupp.at))}${kpdtFld('Cán bộ đề nghị', kpdtEsc(kpdtUserName(item.kptbSupp.by)))}${kpdtFld('Văn bản đề nghị', kpdtEsc(item.kptbSupp.file))}${kpdtFld('Nội dung đề nghị', kpdtEsc(item.kptbSupp.content), true)}</div>` : '';
+    if (pend) {
+        // [tbct] Thứ tự như Tab 2 của Xem chi tiết hồ sơ Giải quyết YCBT: Lý do bị trả lại, Thông tin xử lý và trình duyệt, khối đã nhập (thu gọn), Lịch sử xử lý
+        return kpdtRejGqHtml(item)
+            + kpdtCard('fa-circle-info', 'Thông tin chung', general)
+            + (sup ? kpdtCard('fa-file-invoice-dollar', 'Đề nghị cấp bổ sung kinh phí', sup) : '')
+            + kpdtWfHtml(item)
+            + kpdtTbFormHtml(item)
+            + kpdtHistHtml(item);
+    }
     return kpdtRejHtml(item)
         + kpdtCard('fa-circle-info', 'Thông tin chung', general)
         + (sup ? kpdtCard('fa-file-invoice-dollar', 'Đề nghị cấp bổ sung kinh phí', sup) : '')
@@ -382,6 +415,97 @@ function kpdtPayBody(item) {
         + kpdtCard('fa-receipt', 'Thông tin chi trả', payCard)
         + (isSq ? kpdtCard('fa-building-columns', 'Thông tin Trả lại ngân sách nhà nước', sq) : '')
         + kpdtHistHtml(item);
+}
+
+// ---------------- [tbct] Chi trả tiền bồi thường Chờ duyệt / Bị trả lại (như Xem chi tiết hồ sơ Giải quyết YCBT) ----------------
+function kpdtTbPending(item) {
+    return !!item && !kpIsAdv(item) && typeof kptbIs === 'function' && kptbIs(item) && ['Chờ duyệt', 'Bị trả lại'].includes(kpNormStatus(item.status));
+}
+function kpdtDateOnly(s) { const m = /(\d{2}\/\d{2}\/\d{4})/.exec(String(s || '')); return m ? m[1] : String(s || ''); }
+// Khối Lý do bị trả lại: nền vàng, gọn 02 dòng, không có dòng tiêu đề riêng; theo lần từ chối gần nhất
+function kpdtRejGqHtml(item) {
+    if (kpNormStatus(item.status) !== 'Bị trả lại') return '';
+    const r = item.kptbReturned;
+    const by = r ? kpdtUserName(r.by) : (item.approvedLeader || '');
+    const at = r ? r.at : (item.approvedDate || '');
+    const reason = r ? r.reason : (item.leaderOpinion || '');
+    return `<div class="kpdt-rej kpdt-rej-gq" id="kpdtRejBox"><div class="kpdt-rej-l1"><b>Lý do bị trả lại:</b> ${kpdtEsc(reason || '-')}</div><div class="kpdt-rej-l2">Người từ chối: ${kpdtEsc(by || '-')} • Thời điểm: ${kpdtEsc(at || '-')}</div></div>`;
+}
+// Bảng cấp trình ký: Cấp | Đơn vị ký duyệt | Lãnh đạo ký duyệt ([Họ và tên] - [Chức vụ]) | Kết quả thực hiện
+function kpdtCapHtml(item) {
+    const a = item.kptbApproval || {};
+    const path = Array.isArray(a.path) ? a.path : [];
+    if (!path.length) return '';
+    const W = window.BTNN_WF;
+    const steps = Array.isArray(a.steps) ? a.steps : [];
+    const st = kpNormStatus(item.status);
+    const ret = st === 'Bị trả lại' ? item.kptbReturned : null;
+    const lv = Number(a.level) || 0;
+    const rows = path.map((u, i) => {
+        const s = steps[i];
+        const uid = (a.assignees || [])[i] || (s && s.userId) || (ret && i === lv ? ret.by : '') || '';
+        const usr = uid && W && W.getUser ? W.getUser(uid) : null;
+        const name = usr ? usr.name : kpdtUserName(uid);
+        const leader = name ? name + (usr && usr.title ? ' - ' + usr.title : '') : '-';
+        let kq = '-';
+        if (s) kq = `<div>${kpdtEsc((s.at ? s.at + ' - ' : '') + 'Phê duyệt')}</div>${s.note ? `<div class="kq2">${kpdtEsc(s.note)}</div>` : ''}`;
+        else if (ret && i === lv) kq = `<div>${kpdtEsc((ret.at ? ret.at + ' - ' : '') + 'Từ chối')}</div>${ret.reason ? `<div class="kq2">${kpdtEsc(ret.reason)}</div>` : ''}`;
+        else if (st === 'Chờ duyệt' && i === lv) kq = '<div>Chờ phê duyệt</div>';
+        const unit = typeof kptbUnitName === 'function' ? (kptbUnitName(u) || u) : u;
+        return `<tr><td class="c">${i + 1}</td><td>${kpdtEsc(unit)}</td><td>${kpdtEsc(leader)}</td><td>${kq}</td></tr>`;
+    }).join('');
+    return `<div class="kpdt-fld kpdt-full"><span class="form-label">Bảng cấp trình ký</span><table class="kpdt-cap ga-skip" id="kpdtCapTbl"><thead><tr><th class="c" style="width:50px;">Cấp</th><th>Đơn vị ký duyệt</th><th>Lãnh đạo ký duyệt</th><th style="width:34%;">Kết quả thực hiện</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+// Khối Thông tin xử lý và trình duyệt: lần trình gần nhất
+function kpdtWfHtml(item) {
+    const a = item.kptbApproval;
+    if (!a) return '';
+    const n = item.kptbNotice || {};
+    const by = kpdtUserName(a.submittedBy);
+    const docs = (Array.isArray(a.attachments) && a.attachments.length ? a.attachments : n.attachments) || [];
+    const rows = typeof kpProposalDocsNorm === 'function' ? kpProposalDocsNorm(docs) : kpdtDocsNorm(docs);
+    // Tài liệu ban hành kèm theo / Tài liệu không ban hành kèm theo: bảng không có dòng thì ẩn
+    const docsHtml = typeof tlktViewHtml === 'function' ? tlktViewHtml(rows, { boxClass: 'tlkt-view', titleClass: 'tlkt-sec-title' }) : kpdtDocsHtml(docs);
+    const body = `<div class="kpdt-grid">
+        <div class="kpdt-full kpdt-sub">Thông tin trình phê duyệt - ${kpdtEsc(kpdtKind(item))}</div>
+        ${kpdtFld('Cán bộ trình', kpdtEsc((by || '-') + ' - ' + (kpdtDateOnly(a.submittedAt) || '-')))}
+        ${kpdtFld('Nội dung trình', kpdtEsc(a.content || ''), true)}
+        <div class="kpdt-fld kpdt-full"><span class="form-label">Văn bản trình ký</span>${kpdtFileHtml(kpdtCurFile)}</div>
+        ${docsHtml ? `<div class="kpdt-full">${docsHtml}</div>` : ''}
+        ${kpdtCapHtml(item)}</div>`;
+    return kpdtCard('fa-sitemap', 'Thông tin xử lý và trình duyệt', body, 'kpdtWfCard');
+}
+function kpdtToggleTbForm() {
+    kpdtTbFormOpen = !kpdtTbFormOpen;
+    const c = kpdtEl('kpdtTbFormCard'); if (c) c.classList.toggle('collapsed', !kpdtTbFormOpen);
+}
+// Khối Thông tin tạo thông báo chi trả (mặc định thu gọn): đúng các thông tin của màn Tạo thông báo chi trả (MH24), chỉ đọc
+function kpdtTbFormHtml(item) {
+    const dec = item.kptbDec || {}; const po = dec.payout || {}; const r = dec.recipient || {};
+    const fs = item.kpcdFormSaved || {};
+    const n = item.kptbNotice || {};
+    const claimCode = dec.claimCode || item.ycbtCode || '';
+    const vv = kpdtVv(claimCode);
+    const nycName = fs.nycName || dec.nycName || item.nycName || '';
+    const cash = typeof kptbIsCash === 'function' ? kptbIsCash(item) : /tiền mặt/i.test(po.method || '');
+    const chip = `Số QĐ ${dec.decNo || '-'} ngày ${dec.issueDate || '-'} - Mã hồ sơ ${claimCode || '-'}${vv ? ' - Mã vụ việc ' + vv : ''} - ${nycName || '-'}`;
+    const decHtml = `<div class="kpdt-fld kpdt-full"><span class="form-label">Mã hồ sơ giải quyết bồi thường / Số quyết định</span><div class="kpdt-ro">${claimCode ? kpdtClaimLink(claimCode, item.courtCaseId) : '-'}</div>
+            <span class="badge badge-pending kpdt-dec-chip">${kpdtEsc(chip)}</span></div>
+        ${kpdtFld('Cơ quan giải quyết bồi thường', kpdtEsc(dec.unitName || item.agency || ''))}`;
+    const nycHtml = kpdtFld('Họ và tên', kpdtEsc(nycName)) + kpdtFld('Địa chỉ chi tiết', kpdtEsc(fs.nycAddress || dec.nycAddress || ''), true);
+    const payHtml = kpdtFld('Phương thức nhận tiền', cash ? 'Nhận tiền mặt' : 'Nhận qua chuyển khoản')
+        + kpdtFld('Cơ quan chi trả tiền bồi thường', kpdtEsc(fs.payAgency || n.payAgency || dec.payAgency || dec.unitName || ''))
+        + (cash
+            ? kpdtFld('Cơ quan / Địa chỉ chi trả tiền mặt', kpdtEsc(po.cashPlace || '')) + kpdtFld('Số biên lai / Ghi chú chi trả', kpdtEsc(po.cashNote || ''))
+              + kpdtFld('Thời gian nhận tiền', kpdtEsc(fs.time || n.time || dec.cashTime || '')) + kpdtFld('Địa điểm nhận tiền', kpdtEsc(fs.place || n.place || dec.cashPlaceNotice || ''))
+            : kpdtFld('Chủ tài khoản', kpdtEsc(po.accHolder || r.name || '')) + kpdtFld('Số tài khoản ngân hàng', kpdtEsc(po.account || r.account || ''))
+              + kpdtFld('Tên ngân hàng', kpdtEsc(po.bank || r.bank || '')) + kpdtFld('Chi nhánh ngân hàng', kpdtEsc(po.branch || r.branch || '')));
+    const body = `<div class="kpdt-grid">
+        <div class="kpdt-full kpdt-sub">Quyết định giải quyết bồi thường</div>${decHtml}
+        <div class="kpdt-full kpdt-sub kpdt-sep">Thông tin người yêu cầu</div>${nycHtml}
+        <div class="kpdt-full kpdt-sub kpdt-sep">Phương thức chi trả tiền bồi thường</div>${payHtml}</div>`;
+    return `<div class="kpdt-card${kpdtTbFormOpen ? '' : ' collapsed'}" id="kpdtTbFormCard"><div class="kpdt-card-head kpdt-toggle" onclick="kpdtToggleTbForm()"><i class="fa-solid fa-file-invoice-dollar"></i> Thông tin tạo thông báo chi trả<i class="fa-solid fa-chevron-down kpdt-chev"></i></div>
+        <div class="kpdt-card-body">${body}</div></div>`;
 }
 
 // Bảng Lịch sử chi trả: Lần, Ngày chi, Số tiền, Chứng từ, Người cập nhật; dòng Tổng đã chi / Còn phải chi
@@ -423,7 +547,11 @@ function kpdtButtons(item) {
 function kpdtRender(item) {
     const adv = kpIsAdv(item);
     kpdtEl('kpdtTitle').innerHTML = `<i class="fa-solid fa-circle-info"></i> ${adv ? 'CHI TIẾT TẠM ỨNG KINH PHÍ' : 'CHI TIẾT CHI TRẢ TIỀN BỒI THƯỜNG'}: ${kpdtEsc(item.code)}`;
-    kpdtEl('kpdtHeadStatus').innerHTML = `<span style="font-size:12.5px; color:#64748b; margin-right:6px;">Trạng thái</span>${kpdtStatusHtml(item)}`;
+    // [tbct] Chi trả tiền bồi thường Chờ duyệt / Bị trả lại: huy hiệu không kèm chữ "Trạng thái", Loại trình căn phải ngay dưới (như Giải quyết YCBT)
+    const gq = kpdtTbPending(item);
+    const hs = kpdtEl('kpdtHeadStatus');
+    hs.classList.toggle('kpdt-hs-gq', gq);
+    hs.innerHTML = gq ? kpdtStatusHtml(item) : `<span style="font-size:12.5px; color:#64748b; margin-right:6px;">Trạng thái</span>${kpdtStatusHtml(item)}`;
     kpdtEl('kpdtBody').innerHTML = adv ? kpdtAdvBody(item) : kpdtPayBody(item);
     kpdtEl('kpdtFoot').innerHTML = kpdtButtons(item);
 }
