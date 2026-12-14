@@ -2143,7 +2143,9 @@
                 // 07/12/2026 (SRS Tổng hợp MH03, quy tắc 13): số đơn vị cần tổng hợp; thiết lập hoặc xem bằng nút trên thanh thao tác (lần 2, nhanhl2 yêu cầu)
                 + '<div><label>Đơn vị cần tổng hợp</label><strong>' + (r.dsDv || dsDvTatCa()).length + ' đơn vị</strong></div>'
                 : '<div><label>Ngày gửi gần nhất</label><strong>' + (r.sentAt || '--') + '</strong></div>'
-                + '<div><label>Ngày ban hành</label><strong>' + (r.issued ? r.issued.at + ' - ' + esc(r.issued.signer) : '--') + '</strong></div>')
+                + '<div><label>Ngày ban hành</label><strong>' + (r.issued ? r.issued.at + ' - ' + esc(r.issued.signer) : '--') + '</strong></div>'
+                // 14/12/2026 (nhanhl2): trang mở từ tab Xử lý báo cáo có thêm trường «Trạng thái xử lý», đặt bên phải «Ngày ban hành»
+                + (typeof detailOpt.truong === 'function' ? detailOpt.truong(r) : ''))
             + '</div>'
             + khoiNguoiDuyetHtml(r)
             // 04/11/2026 (nhanhl2): báo cáo tổng hợp của Bộ không hiển thị thanh Nguồn số liệu và thông báo Sở bị trả lại / gửi lại;

@@ -1963,7 +1963,8 @@
         // [vt2] Cấp cuối, phiếu trình tích "Đóng dấu cơ quan" (Ký số trên hệ thống): ký số văn bản chưa có số, ngày, dấu; văn bản chuyển Văn thư
         // của Đơn vị ban hành. Hồ sơ giữ Chờ duyệt (dòng phụ "[Loại trình] - Chờ Văn thư ban hành"), chưa ban hành nên chưa chuyển trạng thái
         // theo Loại trình, chưa thực hiện xử lý khi ban hành (chuyển CQGQBT, tạo hồ sơ, cử người...). Văn thư đóng dấu, ban hành tại Ban hành văn bản.
-        if (lvCfg && isDongDauVanThu(a)) {
+        // [vt3] a.vanThuXuLy: Văn thư đang đóng dấu, ban hành (vanThuIssue) - thực hiện xử lý khi ban hành như cấp cuối Ký duyệt
+        if (lvCfg && isDongDauVanThu(a) && !a.vanThuXuLy) {
             const at = nowText();
             const sd = a.signDoc, bh = sd.banHanh || {};
             const vt = bh.vanThu || (global.BTNN_PCKD && global.BTNN_PCKD.vanThuText ? global.BTNN_PCKD.vanThuText(bh.donViBanHanh) : '');
@@ -2231,6 +2232,72 @@
         addHistory(rec, 'Từ chối phê duyệt', `Trả lại cán bộ chủ trì. Lý do: ${reason}`, null, { kind: a.kind });
         upsertRecord(rec);
         return { ok: true, record: rec };
+    }
+    // ---------------- [vt3] Bước Văn thư ban hành (trang Ban hành văn bản) ----------------
+    // vanThuName: họ tên Văn thư (người dùng của trang Ban hành văn bản, không thuộc tài khoản giả lập của kho luồng)
+    const MSG_VT_DA_XU_LY = 'Văn bản đã được xử lý. Vui lòng kiểm tra lại.';
+    // Văn thư trả lại: hồ sơ chuyển Bị trả lại, trả về cán bộ trình; kết quả Ký duyệt của lượt trình không còn hiệu lực, cán bộ trình lại từ Cấp 1
+    function vanThuReturn(code, reason, vanThuName) {
+        const rec = getRecord(code);
+        const vt = choVanThuOf(rec);
+        if (!vt) return { ok: false, message: MSG_VT_DA_XU_LY };
+        if (!reason) return { ok: false, message: 'Vui lòng nhập lý do trả lại.' };
+        const a = rec.approval, at = nowText(), ten = vanThuName || 'Văn thư';
+        const unitId = vt.donViBanHanh || a.path[a.level];
+        rec.returnHistory = returnHistoryOf(rec, true);
+        // by: họ tên Văn thư (userName() trả lại chính chuỗi này); vanThu: true để màn hình nhận biết Văn thư trả lại
+        rec.returned = { reason, by: ten, unitId, at, kind: a.kind, prevStatus: a.prevStatus || '', vanThu: true, donViBanHanhTen: vt.donViBanHanhTen || unitName(unitId) };
+        rec.returnHistory.push({ kind: a.kind, reason, by: ten, unitId, at, vanThu: true, attachments: (a.signDoc && Array.isArray(a.signDoc.attachments)) ? a.signDoc.attachments : [] });
+        a.vanThuXuLy = { kq: 'tra_lai', at, by: ten, reason, donViBanHanh: vt.donViBanHanh || '', donViBanHanhTen: vt.donViBanHanhTen || '' };
+        delete a.choVanThu;
+        a.pending = null;
+        rec.status = STATUS.BI_TU_CHOI;
+        (rec.history = rec.history || []).push({ at, userId: '', userName: ten, action: 'Văn thư trả lại', note: `Văn thư trả lại - trả lại cán bộ trình. Lý do: ${reason}`, kind: a.kind });
+        upsertRecord(rec);
+        return { ok: true, record: rec };
+    }
+    // Văn thư đóng dấu, ban hành: lưu Số, ký hiệu, Địa danh, Ngày văn bản, Con dấu; hồ sơ chuyển trạng thái và thực hiện xử lý khi ban hành
+    // của Loại trình như khi cấp cuối Ký duyệt (approve), giữ nguyên kết quả Ký duyệt của Lãnh đạo cấp cuối
+    // info: { soKyHieu, diaDanh, ngayVanBan, conDau, vanThu }
+    function vanThuIssue(code, info) {
+        info = info || {};
+        const rec = getRecord(code);
+        const vt = choVanThuOf(rec);
+        if (!vt) return { ok: false, message: MSG_VT_DA_XU_LY };
+        const a = rec.approval, at = nowText(), ten = info.vanThu || 'Văn thư';
+        const leaderStep = a.steps.pop();
+        const nHist = (rec.history || []).length;
+        a.vanThuXuLy = { kq: 'ban_hanh', at, by: ten, soKyHieu: info.soKyHieu || '', diaDanh: info.diaDanh || '', ngayVanBan: info.ngayVanBan || '', conDau: info.conDau || '', donViBanHanh: vt.donViBanHanh || '', donViBanHanhTen: vt.donViBanHanhTen || '' };
+        delete a.choVanThu;
+        upsertRecord(rec);
+        const prevUser = getCurrentUserId();
+        let res;
+        try { setCurrentUser(vt.by); res = approve(code, (leaderStep && leaderStep.note) || ''); } finally { setCurrentUser(prevUser); }
+        const r2 = getRecord(code);
+        if (!res || !res.ok) {
+            // Không thực hiện được xử lý khi ban hành: trả về trạng thái chờ Văn thư như trước
+            const b = r2.approval;
+            if (leaderStep) b.steps.push(leaderStep);
+            delete b.vanThuXuLy;
+            b.choVanThu = vt;
+            upsertRecord(r2);
+            return { ok: false, message: (res && res.message) || MSG_VT_DA_XU_LY };
+        }
+        const b = r2.approval;
+        // Kết quả Ký duyệt cấp cuối giữ đúng thời điểm Lãnh đạo ký
+        if (leaderStep && b.steps.length) b.steps[b.steps.length - 1] = leaderStep;
+        const sd = b.signDoc || {};
+        if (leaderStep) { sd.signedBy = leaderStep.userId; sd.signedAt = leaderStep.at; }
+        sd.issuedFile = String(sd.file || `Van_ban_${r2.code}.pdf`).replace(/\.[^.]+$/, '') + '_da_dong_dau.pdf';
+        if (sd.banHanh) Object.assign(sd.banHanh, { soKyHieu: info.soKyHieu || '', diaDanh: info.diaDanh || '', ngayVanBan: info.ngayVanBan || '' });
+        // Lịch sử: dòng "Ký duyệt cấp cuối" do approve() ghi thay bằng dòng ban hành của Văn thư
+        const h = r2.history || [];
+        let idx = -1;
+        for (let i = h.length - 1; i >= nHist; i--) { if (h[i].userId === vt.by && /^(Ký duyệt|Phê duyệt)$/.test(h[i].action || '')) { idx = i; break; } }
+        const ban = { at, userId: '', userName: ten, action: `Ban hành ${kindDisplay(b.kind, r2)} (Văn thư đóng dấu)`, note: `${info.soKyHieu ? 'Số, ký hiệu văn bản: ' + info.soKyHieu + '. ' : ''}Hồ sơ chuyển [${r2.status}].`, kind: b.kind };
+        if (idx >= 0) h[idx] = ban; else h.push(ban);
+        upsertRecord(r2);
+        return { ok: true, record: r2 };
     }
 
     // ---------------- Chuyển CQGQBT: sinh hồ sơ Giải quyết YCBT tại cơ quan giải quyết ----------------
@@ -4163,7 +4230,7 @@
         DEFAULT_PERSONAL_DOC_TYPES, getPersonalDocTypes, normalizePersonalDocType, fillPersonalDocTypeSelect,
         loadRecords, saveRecords, getRecord, upsertRecord, removeRecord, addHistory, nextCode, createPendingRecord,
         latestRoute, canEditAtReception, canAssign, markViewed, assignToUnit, assignToOfficers, assignHoSoCode, isLeaderUser,
-        getRecallInfo, recall, computeApprovalPath, submitForApproval, canApprove, isLastApprovalLevel, nextLevelLeaders, xdPresetNextAssignee, firstLevelLeaders, approvalKindOf, approvalLabel, choVanThuOf, isDongDauVanThu, kindDisplay, approvalPathText, approvalPathLineHtml, KIND_KQXD, approve, approveVerb, isXdRec, gqConfiguredRoots, xdTargetUnitId, xdTargetConfigured, xdTargetNotConfiguredMsg, renderSignDocHtml, rejectApproval, performTransfer,
+        getRecallInfo, recall, computeApprovalPath, submitForApproval, canApprove, isLastApprovalLevel, nextLevelLeaders, xdPresetNextAssignee, firstLevelLeaders, approvalKindOf, approvalLabel, choVanThuOf, isDongDauVanThu, vanThuReturn, vanThuIssue, kindDisplay, approvalPathText, approvalPathLineHtml, KIND_KQXD, approve, approveVerb, isXdRec, gqConfiguredRoots, xdTargetUnitId, xdTargetConfigured, xdTargetNotConfiguredMsg, renderSignDocHtml, rejectApproval, performTransfer,
         transferToAgency, issueXdOffline, returnHistoryOf, supplementHistoryOf, renderXdReturnHistoryHtml, renderXdSupplementHistoryHtml, getLeaderTasks, thuLyUnitOf, thuLyLeaders, canThuLy, canCuNguoi, applyCuNguoi, KIND_CU_NGUOI, thuLyOfficerOptions, acceptCase, rejectCase,
         KIND_CDPD, STATUS_CU_NGUOI_PHDD, phddFlowNode, phddLeaders, canAssignPhdd, startPhddAssign, assignPhddToUnit, assignPhddToOfficer, PHDD_ASSIGN,
         KTL_TRANSFER_MODES, KTL_TRANSFER_LABELS, stpOfUnit, ktlTransferTarget, mountKtlTransfer, ktlTransferSentence,

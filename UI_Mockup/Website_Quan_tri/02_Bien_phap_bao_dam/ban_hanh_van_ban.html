@@ -675,6 +675,9 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
 
 </style>
     <style>
+        /* Bảng không có dữ liệu ([MSG-INF-SYS-001]): 01 dòng căn giữa, in nghiêng, không icon */
+        #bangCho .empty-row td, #bangDa .empty-row td { font-style: italic; }
+        #bangCho .empty-row i, #bangDa .empty-row i { display: none; }
         /* Bộ lọc theo tab: trường chỉ của tab Chờ xử lý / Đã xử lý (MH01) */
         body[data-tab="cho"] [data-chi-tab="da"], body[data-tab="da"] [data-chi-tab="cho"] { display: none !important; }
         /* Cột chọn dòng (tab Chờ xử lý): hẹp, căn giữa ô đánh dấu */
@@ -1597,6 +1600,8 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
         return { ten, lop: MAU_TT[ten] || 'badge-info', phu: '' };
     }
     const MSG_DA_XL = 'Văn bản đã được xử lý. Vui lòng kiểm tra lại.';
+    const MSG_MAT_QUYEN = 'Bạn không còn là người xử lý ban hành của văn bản này. Vui lòng liên hệ Quản trị hệ thống.';
+    const loiXuLy = r => (r && !trongPhamVi(r) ? MSG_MAT_QUYEN : MSG_DA_XL);
 
     // ---------------- Phạm vi dữ liệu và 02 tab ----------------
     let maToi = VAI_TRO[0].ma, tab = 'cho', loc = {};
@@ -1651,6 +1656,8 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
     const sapDa = (a, b) => thoiDiemSo(b.thoiDiemXuLy) - thoiDiemSo(a.thoiDiemXuLy);         // Thời điểm xử lý giảm dần
 
     // ---------------- MH01 - Lưới ----------------
+    // Bộ mẫu ẩn thanh phân trang khi không có bản ghi; SRS yêu cầu hiển thị "Hiển thị 0-0 trong tổng số 0 bản ghi"
+    const hienThanhRong = (sel, phan) => { if (phan.length) return; const t = document.querySelector(sel).closest('.table-container').nextElementSibling; if (t) t.classList.remove('hidden'); };
     const chuaCo = '<span class="text-muted" style="font-style:italic">Chưa có</span>';
     const cotTen = r => `<span class="cell-strong">${esc(r.tenVanBan)}</span><span class="cell-sub">${esc(r.ma)}</span>`;
     const cotKy = r => `${esc(r.nguoiKy)}<span class="cell-sub">${esc(r.chucVuKy)}</span>`;
@@ -1658,7 +1665,7 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
     const badge = r => { const t = trangThaiHs(r); return `<span class="badge ${t.lop}">${esc(t.ten)}</span>${t.phu ? `<span class="badge-sub">${esc(t.phu)}</span>` : ''}`; };
     let trangCho = [];   // các dòng đang hiển thị ở trang hiện tại của tab Chờ xử lý (ô Chọn tất cả)
     const luoiCho = UI.luoi({
-        bang: '#bangCho', duLieu: [], kichThuoc: 20, rong: 'Không có văn bản chờ ban hành',
+        bang: '#bangCho', duLieu: [], kichThuoc: 20, rong: 'Không tìm thấy dữ liệu phù hợp với điều kiện tìm kiếm.',
         cot: [
             { hien: r => `<input type="checkbox" class="chon-dong" data-id="${esc(r.id)}" aria-label="Chọn văn bản ${esc(r.ma)}"${chon.has(r.id) ? ' checked' : ''}>` },
             { hien: (r, stt) => stt },
@@ -1674,10 +1681,10 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
         thaoTac: r => UI.nutThaoTac('dong-dau-ban-hanh', { title: 'Đóng dấu, ban hành', data: { act: 'bh', id: r.id } })
             + UI.nutThaoTac('tra-lai', { title: 'Trả lại', data: { act: 'tl', id: r.id } }),
         khiBamDong: r => moMan(r.id, 'ban_hanh'),
-        sauKhiVe: phan => { trangCho = phan; ganNut(); ganChon(); }
+        sauKhiVe: phan => { trangCho = phan; ganNut(); ganChon(); hienThanhRong('#bangCho', phan); }
     });
     const luoiDa = UI.luoi({
-        bang: '#bangDa', duLieu: [], kichThuoc: 20, rong: 'Không có văn bản đã xử lý',
+        bang: '#bangDa', duLieu: [], kichThuoc: 20, rong: 'Không tìm thấy dữ liệu phù hợp với điều kiện tìm kiếm.',
         cot: [
             { hien: (r, stt) => stt },
             { hien: cotTen },
@@ -1690,7 +1697,7 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
         ],
         thaoTac: r => UI.nutThaoTac('tai-ve', { title: 'Tải văn bản', tat: r.trangThai !== 'ban_hanh', lyDo: 'Văn bản bị trả lại, chưa ban hành', data: { act: 'tai', id: r.id } }),
         khiBamDong: r => moMan(r.id, 'xem'),
-        sauKhiVe: ganNut
+        sauKhiVe: phan => { ganNut(); hienThanhRong('#bangDa', phan); }
     });
     // admin-ui-standardizer.js chặn lan sự kiện trong cột Thao tác: gắn sự kiện trực tiếp lên từng nút
     function ganNut() {
@@ -1744,12 +1751,15 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
         if (!UI.kiemTra('#vungLoc')) return;
         const cap = tab === 'cho' ? ['locKyTu', 'locKyDen'] : ['locXlTu', 'locXlDen'];
         const tu = ngaySo($(cap[0]).value), den = ngaySo($(cap[1]).value);
-        if (tu && den && tu > den) { UI.baoLoi($(cap[0]), 'Từ ngày không được lớn hơn Đến ngày'); $(cap[0]).focus(); return; }
+        if (tu && den && tu > den) { UI.baoLoi($(cap[1]), 'Từ ngày không được lớn hơn Đến ngày'); $(cap[1]).focus(); return; }
         docLoc(); ve();
     }
     $('btnTim').addEventListener('click', timKiem);
+    // Ô "đến ngày" của bộ lọc mặc định là ngày hiện tại; ô "từ ngày" để trống
+    function datNgayMacDinh() { ['locKyDen', 'locXlDen'].forEach(id => { const el = $(id); if (el._flatpickr) el._flatpickr.setDate(homNay(), false, 'd/m/Y'); else el.value = homNay(); }); }
     $('btnXoaLoc').addEventListener('click', () => {
         ['locMa', 'locSo', 'locKyTu', 'locKyDen', 'locXlTu', 'locXlDen'].forEach(id => { const el = $(id); if (el._flatpickr) el._flatpickr.clear(); el.value = ''; UI.xoaLoi(el); });
+        datNgayMacDinh();
         ['locLoaiHs', 'locTenVb', 'locDonVi', 'locDvbh', 'locTrangThai'].forEach(id => { $(id).value = ''; });
         docLoc(); ve();
     });
@@ -1883,11 +1893,11 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
     function lichSuHtml(r) {
         const muc = [];
         const dong = (ten, tg, viec, note, lop) => `<div class="timeline-item${lop ? ' ' + lop : ''}"><span class="timeline-avatar">${esc(vietTat(ten))}</span><div><div class="timeline-head"><span class="timeline-name">${esc(ten)}</span>${tg ? `<span class="timeline-time">${esc(tg)}</span>` : ''}</div>${viec}${note ? `<div class="timeline-note"><i>${esc(note)}</i></div>` : ''}</div></div>`;
-        // Sự kiện đang chờ (trên cùng): "Chờ Văn thư ban hành - [Văn thư của các con dấu Hoạt động thuộc Đơn vị ban hành]"
-        if (r.trangThai === 'cho') muc.push(dong('Văn thư', '', `<span class="tl-cho">Chờ Văn thư ban hành - ${esc(vanThuDonVi(r.donViBanHanh))}</span>`, '', 'cho'));
+        // Sự kiện đang chờ (trên cùng): người thực hiện "Văn thư", dòng dưới là Đơn vị ban hành; "Chờ Văn thư ban hành - [Người xử lý ban hành]" (quy tắc 8 SRS Ký duyệt hồ sơ)
+        if (r.trangThai === 'cho') muc.push(dong('Văn thư', '', `<div class="text-muted" style="font-size:12px">${esc(tenDonVi(r.donViBanHanh))}</div><span class="tl-cho">Chờ Văn thư ban hành - ${esc(vanThuDonVi(r.donViBanHanh))}</span>`, '', 'cho'));
         if (r.trangThai === 'ban_hanh') muc.push(dong(r.nguoiXuLy, r.thoiDiemXuLy, 'Đóng dấu, ban hành', r.soChinhThuc, ''));
-        if (r.trangThai === 'tra_lai') muc.push(dong(r.nguoiXuLy, r.thoiDiemXuLy, '<span class="tl-tu-choi">Văn thư trả lại - trả lại người trình</span>', r.lyDoTraLai, ''));
-        muc.push(dong(r.nguoiKy, r.thoiDiemKy, 'Ký duyệt và chuyển Văn thư ban hành', '', ''));
+        if (r.trangThai === 'tra_lai') muc.push(dong(r.nguoiXuLy, r.thoiDiemXuLy, '<span class="tl-tu-choi">Văn thư trả lại - trả lại cán bộ trình</span>', r.lyDoTraLai, ''));
+        muc.push(dong(r.nguoiKy, r.thoiDiemKy, 'Ký duyệt', '', ''));
         if (r.capTrungGian) muc.push(dong(r.capTrungGian[0], r.thoiDiemCap1, `Ký duyệt và chuyển xử lý đến ${esc(r.nguoiKy)}`, '', ''));
         muc.push(dong(r.canBoTrinh, r.thoiDiemTrinh, `Trình ký đến ${esc(r.capTrungGian ? r.capTrungGian[0] : r.nguoiKy)}`, r.noiDungTrinh, ''));
         return muc.join('');
@@ -1901,7 +1911,7 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
     function moMan(id, cheDo) {
         const r = DS.find(x => x.id === id);
         // Kiểm tra đồng thời: văn bản đã được người khác xử lý hoặc không thuộc phạm vi
-        if (!r || !trongPhamVi(r) || (cheDo !== 'xem' && r.trangThai !== 'cho')) { UI.toast(MSG_DA_XL, 'error'); ve(); return; }
+        if (!r || !trongPhamVi(r) || (cheDo !== 'xem' && r.trangThai !== 'cho')) { UI.toast(loiXuLy(r), 'error'); ve(); return; }
         const L = LOAI[r.loai];
         dang = { id, cheDo };
         viTriDau = null;
@@ -1960,7 +1970,7 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
 
     $('bhNutBanHanh').addEventListener('click', () => {
         const r = DS.find(x => x.id === dang.id);
-        if (!r || r.trangThai !== 'cho' || !trongPhamVi(r)) { UI.dong('bhMan'); UI.toast(MSG_DA_XL, 'error'); ve(); return; }
+        if (!r || r.trangThai !== 'cho' || !trongPhamVi(r)) { UI.dong('bhMan'); UI.toast(r && r.trangThai !== 'cho' ? MSG_DA_XL : loiXuLy(r), 'error'); ve(); return; }
         if (!UI.kiemTra('#bhNhapBanHanh')) return;   // bỏ trống Số văn bản (văn bản có ô Số) hoặc Con dấu
         // Số văn bản đã dùng cho văn bản khác cùng Đơn vị ban hành, cùng năm ban hành ([MSG-ERR-DK-BH-009])
         if (LOAI[r.loai].coSo) {
@@ -1986,7 +1996,7 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
     });
     $('bhNutTraLai').addEventListener('click', () => {
         const r = DS.find(x => x.id === dang.id);
-        if (!r || r.trangThai !== 'cho' || !trongPhamVi(r)) { UI.dong('bhMan'); UI.toast(MSG_DA_XL, 'error'); ve(); return; }
+        if (!r || r.trangThai !== 'cho' || !trongPhamVi(r)) { UI.dong('bhMan'); UI.toast(r && r.trangThai !== 'cho' ? MSG_DA_XL : loiXuLy(r), 'error'); ve(); return; }
         if (!UI.kiemTra('#bhVungLyDo')) return;
         Object.assign(r, { trangThai: 'tra_lai', lyDoTraLai: $('bhLyDo').value.trim(), nguoiXuLy: toi().hoTen, thoiDiemXuLy: bayGio() });
         luu();
@@ -2006,7 +2016,7 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
         const ds = DS.filter(r => chon.has(r.id) && r.trangThai === 'cho' && trongPhamVi(r)).sort(sapCho);
         if (!ds.length) { UI.toast('Vui lòng chọn ít nhất một hồ sơ để thực hiện thao tác.', 'error'); return; }
         const canSo = ds.filter(r => LOAI[r.loai].coSo);
-        if (canSo.length) { UI.toast(`Văn bản phải nhập số văn bản cần đóng dấu, ban hành từng văn bản: ${canSo.map(r => `${r.tenVanBan} (${r.ma})`).join('; ')}.`, 'error'); return; }
+        if (canSo.length) { UI.toast(`Văn bản phải nhập số văn bản cần đóng dấu, ban hành từng văn bản: ${canSo.map(r => r.ma).join(', ')}.`, 'error'); return; }
         if (new Set(ds.map(r => r.donViBanHanh)).size > 1) { UI.toast('Chỉ đóng dấu, ban hành cùng lúc các văn bản cùng Đơn vị ban hành.', 'error'); return; }
         dsNhieu = ds;
         const dvbh = ds[0].donViBanHanh, dau = dauCuaToi(dvbh);
@@ -2059,6 +2069,7 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
     const vtDau = TS.get('vt');
     if (vtDau && VAI_TRO.some(v => v.ma === vtDau)) { try { sessionStorage.setItem('ui-gia-lap:' + location.pathname, vtDau); } catch (e) { /* bỏ qua */ } }
     if (TS.get('chup')) document.head.insertAdjacentHTML('beforeend', '<style>.ui-gia-lap{display:none!important}</style>');   // ảnh SRS không có thanh giả lập
+    datNgayMacDinh();
     UI.giaLap(VAI_TRO.map(v => ({ ma: v.ma, ten: v.ten })), ma => {
         maToi = ma; chon.clear();
         napLoc(); docLoc(); ve();

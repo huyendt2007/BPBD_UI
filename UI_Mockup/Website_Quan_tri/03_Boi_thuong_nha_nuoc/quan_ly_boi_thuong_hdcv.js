@@ -1,11 +1,13 @@
 /*
  * Màn Xem chi tiết vụ việc - tab "Chi tiết giải quyết bồi thường": khối xem Hoãn / Tạm đình chỉ / Đình chỉ giải quyết bồi thường (prefix hdcv)
  * - 01 hàm render chung theo loại (hdcvEntryHtml); tiêu đề khối theo loại: "Hoãn giải quyết bồi thường" / "Tạm đình chỉ giải quyết bồi thường" / "Đình chỉ giải quyết bồi thường".
- * - Trường chung: Số quyết định, Ngày quyết định ("-" khi Chờ duyệt / Bị trả lại hoặc không có), File Quyết định (dự thảo hoặc bản đã ký ban hành: Xem file | Tải file),
+ * - Chỉ hiển thị quyết định ĐÃ BAN HÀNH. Chờ duyệt / Bị trả lại với Loại trình Hoãn / Tạm đình chỉ / Đình chỉ: không có nhóm của lần trình
+ *   (thông tin lần trình xem tại Khối Thông tin xử lý và trình duyệt - mh04.js, lý do tại Khối Lý do bị trả lại) (14/12/2026).
+ * - Trường chung: Số quyết định, Ngày quyết định ("-" khi không có), File Quyết định (bản đã ký, ban hành: Xem file | Tải file),
  *   Tài liệu đính kèm (bảng chuẩn chế độ xem ctvvDocsViewHtml: STT | Tên văn bản, căn cứ | Tải file | Thao tác). Bỏ "Ghi chú", bỏ "Tài liệu liên quan".
  * - Hoãn: Thời hạn hoãn, Lý do hoãn giải quyết. Đình chỉ: Căn cứ đình chỉ, Diễn giải. Tạm đình chỉ: Lý do tạm đình chỉ.
  * - Đã Tiếp tục giải quyết sau Hoãn / Tạm đình chỉ: khối vẫn hiển thị (thu gọn), kèm Quyết định tiếp tục giải quyết bồi thường.
- * - Dữ liệu: specialStatusLogs (đã ban hành), dinhChi / hoanGiaiQuyet / tamDinhChi, phiếu trình (BTNN_WF: approval.signDoc / draftDoc) khi Chờ duyệt / Bị trả lại.
+ * - Dữ liệu: specialStatusLogs (đã ban hành), dinhChi / hoanGiaiQuyet / tamDinhChi (đã ban hành); phiếu trình (approval.signDoc) chỉ để bổ sung khi Đình chỉ đã Ký duyệt cấp cuối.
  * - Dữ liệu mẫu: vụ việc Chờ duyệt / Bị trả lại tạo qua API phiếu trình (W.submitForApproval / W.rejectApproval) để Lãnh đạo thấy tại màn Ký duyệt.
  * Đặt sau quan_ly_boi_thuong_ctvv.js / _hgq.js / _dcgq.js / _ttgq.js (bọc renderSpecialStatusBlock, showCaseDetail, hgqOnApplied, seedNycOrgSampleClaims).
  */
@@ -60,7 +62,7 @@ function hdcvCss() {
 }
 
 // ---------- Dữ liệu các lần Hoãn / Tạm đình chỉ / Đình chỉ của vụ việc ----------
-// entry: { t: hgq|hgqt|dc, state: issued|pending|rejected, docNo, docDate, fromDate, toDate, reason, canCu, dienGiai, file: { name, size, fileId, bodyHtml, draft }, docs: [], resume }
+// entry (chỉ quyết định đã ban hành): { t: hgq|hgqt|dc, state: issued, docNo, docDate, fromDate, toDate, reason, canCu, dienGiai, file: { name, size, fileId, bodyHtml }, docs: [], resume }
 function hdcvEntries(claim) {
     var out = [];
     if (!claim) return out;
@@ -110,26 +112,8 @@ function hdcvEntries(claim) {
             if (att && att.length) e2.docs = hdcvRows(att);
         }
     }
-    // Chờ duyệt / Bị trả lại: phiếu trình Hoãn / Tạm đình chỉ / Đình chỉ (bản dự thảo)
-    if (a && rec) {
-        var pend = st === 'Chờ duyệt' && rec.status === 'Chờ duyệt' ? a.kind : '';
-        var rej = st === 'Bị trả lại' && rec.returned ? rec.returned.kind : '';
-        var tk = hdcvTypeOfKind(pend || rej);
-        if (tk && a.kind === (pend || rej)) {
-            var s = a.signDoc || {}, dd = a.draftDoc || {};
-            var draftName = dd.source === 'uploaded' ? dd.uploadedName : dd.generatedName;
-            if (!draftName && s.docFileMeta) draftName = s.docFileMeta.name;
-            if (!draftName) draftName = s.file || '';
-            out.push({
-                t: tk, state: pend ? 'pending' : 'rejected', signMode: 'Ký số',
-                docNo: '', docDate: '', fromDate: hdcvV(s.fromDate), toDate: hdcvV(s.toDate),
-                reason: s.reason || '', canCu: s.reasonText || '', dienGiai: s.detail || '', thuHoi: s.thuHoi || '', thuHoiReason: s.thuHoiReason || '',
-                file: draftName ? { name: draftName, size: (s.docFileMeta && s.docFileMeta.size) || '', fileId: (s.docFileMeta && s.docFileMeta.keepId) || '', bodyHtml: dd.source === 'generated' ? (dd.bodyHtml || '') : '', draft: true } : null,
-                docs: hdcvRows(s.attachments || []),
-                rejectReason: rej && rec.returned ? rec.returned.reason || '' : ''
-            });
-        }
-    }
+    // Chờ duyệt / Bị trả lại với Loại trình Hoãn / Tạm đình chỉ / Đình chỉ: không sinh nhóm của lần trình (không bản dự thảo, không dòng phụ);
+    // thông tin lần trình xem tại Khối Thông tin xử lý và trình duyệt (mh04.js), lý do tại Khối Lý do bị trả lại (14/12/2026)
     // Đơn vị trình (đơn vị gốc của hồ sơ): xác định quyền xem Tài liệu không ban hành kèm theo với dữ liệu cũ chưa lưu đơn vị
     out.forEach(function (e) { e.owner = (rec && rec.rootUnitId) || ''; });
     return out;
@@ -149,7 +133,7 @@ function hdcvFileHtml(f) {
     var sz = typeof ctvvFmtSize === 'function' ? ctvvFmtSize(f.size) : (f.size || '');
     return '<div class="hdcv-file" title="' + hdcvE(f.name) + '"><i class="' + ico + '"></i><span class="hdcv-fn">' + hdcvE(f.name) + '</span>'
         + (sz ? '<small>(' + hdcvE(sz) + ')</small>' : '')
-        + '<small>' + (f.draft ? 'Bản dự thảo' : 'Bản đã ký, ban hành') + '</small>'
+        + '<small>Bản đã ký, ban hành</small>'
         + '<span class="tlkt-acts">'
         + '<button type="button" data-admin-icon-normalized="1" class="tlkt-ib" title="Xem file" aria-label="Xem file" data-hdcv-act="view" data-hdcv-id="' + id + '"><i class="fa-solid fa-eye"></i></button>'
         + '<button type="button" data-admin-icon-normalized="1" class="tlkt-ib" title="Tải file" aria-label="Tải file" data-hdcv-act="dl" data-hdcv-id="' + id + '"><i class="fa-solid fa-download"></i></button>'
@@ -167,11 +151,11 @@ function hdcvRange(e) {
 // 01 hàm render dùng chung cho 03 loại
 function hdcvEntryHtml(e, withTitle) {
     var T = HDCV_TYPES[e.t];
-    var draft = e.state !== 'issued';
-    var no = draft ? '' : e.docNo, dt = draft ? '' : e.docDate;
+    var no = e.docNo, dt = e.docDate;
     var h = '<div class="hdcv-entry" data-hdcv-type="' + e.t + '">';
+    // Dòng tiêu đề phụ chỉ khi khối có nhiều lần / nhiều loại; chỉ có quyết định đã ban hành (không có dòng phụ Chờ duyệt / Bị trả lại)
     if (withTitle) {
-        var stTxt = e.state === 'pending' ? 'Chờ duyệt' : (e.state === 'rejected' ? 'Bị trả lại' : (e.resume ? 'Đã tiếp tục giải quyết' : 'Đã ban hành'));
+        var stTxt = e.resume ? 'Đã tiếp tục giải quyết' : 'Đã ban hành';
         h += '<div class="hdcv-sub">' + hdcvE(T.label) + '<small>(' + stTxt + ')</small></div>';
     }
     h += '<div class="hdcv-grid">' + hdcvField('Số quyết định', no) + hdcvField('Ngày quyết định', dt);
@@ -219,11 +203,10 @@ function hdcvRender(claim) {
     if (head) head.textContent = '8. ' + hdcvBlockLabel(list);
     return true;
 }
-// Khối mở sẵn khi vụ việc đang Hoãn / Tạm đình chỉ / Đình chỉ hoặc Chờ duyệt / Bị trả lại phiếu trình tương ứng
+// Khối mở sẵn khi vụ việc đang Hoãn / Tạm đình chỉ / Đình chỉ (và Dừng giải quyết - HDCV_TYPES.dgq); còn lại thu gọn
 function hdcvShouldOpen(claim) {
     var st = typeof canonicalClaimStatus === 'function' ? canonicalClaimStatus(claim.status) : claim.status;
-    if (hdcvTypeOfStatus(st)) return true;
-    return hdcvEntries(claim).some(function (e) { return e.state !== 'issued'; });
+    return !!hdcvTypeOfStatus(st);
 }
 (function () {
     var orig = window.renderSpecialStatusBlock;

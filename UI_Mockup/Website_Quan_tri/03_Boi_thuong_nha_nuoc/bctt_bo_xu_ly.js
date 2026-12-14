@@ -151,7 +151,11 @@
         };
         veDv(y, p);
         $('boThNam').onchange = $('boThKy').onchange = () => veDv(+$('boThNam').value, $('boThKy').value);
-        if (UI.lich) ['boThTu', 'boThDen'].forEach(id => UI.lich($(id)));
+    // 14/12/2026 (lỗi U10 phiếu rà soát): giữ chữ người dùng gõ khi ngày không có thật (31/02/2026), vì lịch tự đổi thành ngày khác; nút Tìm kiếm báo `Ngày không hợp lệ (dd/mm/yyyy)`
+    // Giá trị ô ngày khi bấm Tìm kiếm: chữ người dùng gõ nếu không phải ngày có thật (lịch chưa kịp trả lại chữ gõ)
+    const giaTriNgay = el => { const t = el._tho; if (t != null && t.trim() && !UI.ngayHopLe(t.trim())) { el.value = t; return t.trim(); } return el.value.trim(); };
+    const giuChuNgay = el => { if (!el) return; el.addEventListener('input', e => { if (e.isTrusted) el._tho = el.value; }); el.addEventListener('blur', () => setTimeout(() => { const t = el._tho; el._tho = null; if (t != null && t.trim() && !UI.ngayHopLe(t.trim())) el.value = t; }, 0)); };
+        if (UI.lich) ['boThTu', 'boThDen'].forEach(id => { UI.lich($(id)); giuChuNgay($(id)); });
         // 06/11/2026 (SRS MH07): khối Bộ lọc tìm kiếm thu gọn / mở rộng được (Accordion, mặc định mở); khối dựng sau khi trang tải nên phải gắn lại
         if (window.BpbdFilterToggle) window.BpbdFilterToggle.autoAttach();
         UI.luoi({
@@ -171,7 +175,7 @@
         });
         const baoLoiNgay = (id, msg) => { const el = $(id), er = $(id + 'Err'); el.classList.toggle('is-invalid', !!msg); er.textContent = msg || ''; er.style.display = msg ? 'block' : ''; };
         $('boThTim').onclick = () => {
-            const vTu = $('boThTu').value.trim(), vDen = $('boThDen').value.trim(), dTu = ngayHop(vTu), dDen = ngayHop(vDen);
+            const vTu = giaTriNgay($('boThTu')), vDen = giaTriNgay($('boThDen')), dTu = ngayHop(vTu), dDen = ngayHop(vDen);
             const lTu = vTu && !dTu ? 'Ngày không hợp lệ (dd/mm/yyyy)' : '', lDen = vDen && !dDen ? 'Ngày không hợp lệ (dd/mm/yyyy)' : (dTu && dDen && dTu > dDen ? 'Từ ngày không được lớn hơn Đến ngày' : '');   // [MSG-ERR-VAL-007]
             baoLoiNgay('boThTu', lTu); baoLoiNgay('boThDen', lDen);
             if (lTu) { $('boThTu').focus(); return; } if (lDen) { $('boThDen').focus(); return; }

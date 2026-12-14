@@ -1410,6 +1410,7 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
 <script src="btnn_grid_toolbar.js"></script>
 <script src="../../Common/grid_align.js"></script>
 <script src="btnn_badge_cho_xu_ly.js?v=20261112dd4"></script>
+<script src="btnn_luong_xu_ly.js?v=20261214vt3"></script>
 <script>
     // ---------------- Dữ liệu mẫu (giả) ----------------
     // [dd4] 12/11/2026: Đơn vị ban hành do cán bộ trình chọn ở Bước 2 popup trình (khối Thông tin ban hành văn bản).
@@ -1597,6 +1598,127 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
         return { ten: r.trangThaiSau, lop: MAU_TT[r.trangThaiSau] || 'badge-info', phu: '' };
     }
     const MSG_022 = 'Văn bản đã được xử lý. Vui lòng kiểm tra lại.';   // [MSG-ERR-BTNN-LXL-022] (người dùng chốt 12/11/2026)
+
+    // ---------------- [vt3] 14/12/2026: Văn bản của hồ sơ thật (liên thông giả lập) ----------------
+    // Hồ sơ Giải quyết YCBT, Xác định CQGQBT (kho BTNN_WF) và Thông báo chi trả (proposalsList của Kinh phí) có phiếu trình tích Đóng dấu cơ quan,
+    // Lãnh đạo cấp cuối đã Ký duyệt: 01 dòng chờ Văn thư ban hành. Đóng dấu, ban hành hoặc Trả lại tại trang này cập nhật hồ sơ gốc
+    // (BTNN_WF.vanThuIssue / vanThuReturn; Thông báo chi trả: ghi proposalsList). Dòng đã xử lý lưu trong DS như văn bản mẫu.
+    const WF = window.BTNN_WF || null;
+    const KHOA_KP = 'proposalsList';
+    const PHAN_HE_WF = { YCBT: 'Giải quyết yêu cầu bồi thường', XD: 'Xác định cơ quan giải quyết bồi thường' };
+    // "HH:mm dd/mm/yyyy" (kho luồng, Kinh phí) -> "dd/mm/yyyy HH:mm" (trang này)
+    const doiTg = s => { const m = /^(\d{2}:\d{2}) (\d{2}\/\d{2}\/\d{4})$/.exec(String(s || '').trim()); return m ? `${m[2]} ${m[1]}` : String(s || ''); };
+    const tgKho = () => { if (WF && WF.nowText) return WF.nowText(); const t = bayGio(); return t.slice(11) + ' ' + t.slice(0, 10); };
+    const maTg = s => String(s || '').replace(/\D/g, '');
+    // Tên văn bản theo Bảng ánh xạ Loại trình - Tên văn bản (SRS Ban hành văn bản); khóa "[Phân hệ]|[Loại trình]" khi Loại trình trùng tên giữa các phân hệ
+    const TEN_VB = {
+        'Phiếu tiếp nhận': 'Giấy tiếp nhận yêu cầu bồi thường', 'Kết quả xác định CQGQBT': 'Văn bản kết quả xác định cơ quan giải quyết bồi thường',
+        'Kết quả xác định': 'Văn bản kết quả xác định cơ quan giải quyết bồi thường',
+        'Xác định cơ quan giải quyết bồi thường|Yêu cầu bổ sung': 'Văn bản yêu cầu bổ sung hồ sơ', 'Xác định cơ quan giải quyết bồi thường|Không thụ lý': 'Văn bản không thụ lý hồ sơ',
+        'Thông báo thụ lý hồ sơ': 'Thông báo về việc thụ lý hồ sơ yêu cầu bồi thường', 'Thông báo Yêu cầu bổ sung': 'Thông báo về việc bổ sung hồ sơ yêu cầu bồi thường',
+        'Thông báo Không thụ lý': 'Thông báo về việc không thụ lý hồ sơ yêu cầu bồi thường', 'Chuyển CQGQBT': 'Văn bản chuyển cơ quan giải quyết bồi thường',
+        'Cử người giải quyết bồi thường': 'Quyết định cử người giải quyết bồi thường', 'Hoãn giải quyết bồi thường': 'Quyết định hoãn giải quyết bồi thường',
+        'Tạm đình chỉ giải quyết bồi thường': 'Quyết định tạm đình chỉ giải quyết yêu cầu bồi thường', 'Tiếp tục giải quyết bồi thường': 'Quyết định tiếp tục giải quyết bồi thường',
+        'Đình chỉ giải quyết bồi thường': 'Quyết định đình chỉ giải quyết yêu cầu bồi thường', 'Dừng giải quyết bồi thường': 'Thông báo về việc dừng giải quyết yêu cầu bồi thường',
+        'Thông báo tổ chức thực hiện phục hồi danh dự': 'Thông báo về việc tổ chức thực hiện phục hồi danh dự', 'Chủ động phục hồi danh dự': 'Văn bản chủ động phục hồi danh dự',
+        'Thông báo chi trả': 'Thông báo về việc chi trả tiền bồi thường'
+    };
+    const tenVbTheoLoai = (loai, phanHe) => TEN_VB[`${phanHe}|${loai}`] || TEN_VB[loai] || (MAU.find(x => x[1] === loai) || [])[2] || `Văn bản ${loai || ''}`.trim();
+    const tenNguoi = id => (WF && id ? WF.userName(id) : String(id || ''));
+    const chucVuNguoi = id => { const u = WF && id ? WF.getUser(id) : null; return u ? (u.title || '') : ''; };
+    const donViNguoi = id => { const u = WF && id ? WF.getUser(id) : null; return u ? WF.unitName(u.unitId) : ''; };
+    const viTriTu = bh => { const v = (bh && bh.viTri) || {}; const c = x => (x ? Object.assign({}, x) : null); return { so: c(v.so), ngay: c(v.ngay), dau: c(v.dau), ky: Object.assign({}, KY_MAC_DINH) }; };
+    function docKp() { try { const l = JSON.parse(localStorage.getItem(KHOA_KP) || 'null'); return Array.isArray(l) ? l : []; } catch (e) { return []; } }
+    function ghiKp(l) { try { localStorage.setItem(KHOA_KP, JSON.stringify(l)); return true; } catch (e) { return false; } }
+    // Phần chung của 01 dòng liên thông: người ký cấp cuối, cán bộ trình, các cấp trung gian (theo phiếu trình a)
+    function dongChung(a, vt, bh) {
+        const steps = a.steps || [];
+        return {
+            donViBanHanh: vt.donViBanHanh || '', soKyHieu: bh.soKyHieu || '', diaDanh: bh.diaDanh || '', ngayVanBan: bh.ngayVanBan || '', viTri: viTriTu(bh),
+            nguoiKy: tenNguoi(vt.by), chucVuKy: chucVuNguoi(vt.by), thoiDiemKy: doiTg(vt.at),
+            donViTrinh: donViNguoi(a.submittedBy), canBoTrinh: tenNguoi(a.submittedBy), thoiDiemTrinh: doiTg(a.submittedAt),
+            capTrungGianDs: steps.slice(0, -1).map(x => [tenNguoi(x.userId), doiTg(x.at)]),
+            noiDungTrinh: a.content || 'Kính trình Lãnh đạo xem xét, ký duyệt.', taiLieu: [], trangThai: 'cho'
+        };
+    }
+    function dongWf(rec) {
+        const a = rec.approval, vt = a.choVanThu, bh = (a.signDoc && a.signDoc.banHanh) || {};
+        const loai = WF.kindDisplay(a.kind, rec) || a.kind;
+        return Object.assign(dongChung(a, vt, bh), {
+            id: `WF-${rec.code}-${maTg(vt.at)}`, lienKet: { loai: 'wf', ma: rec.code, at: vt.at },
+            phanHe: PHAN_HE_WF[rec.module] || PHAN_HE_WF.YCBT, loaiTrinh: loai, tenVanBan: tenVbTheoLoai(loai, PHAN_HE_WF[rec.module] || PHAN_HE_WF.YCBT),
+            trangThaiSau: a.resultStatus || (WF.SUBMIT_KINDS || {})[a.kind] || '', maVuViec: rec.maVuViec || '', maHoSo: rec.code, nguoiYc: rec.nycName || ''
+        });
+    }
+    function dongKp(it) {
+        const a = it.kptbApproval, vt = a.choVanThu, n = it.kptbNotice || {}, bh = Object.assign({ soKyHieu: n.docNo || '', ngayVanBan: n.docDate || '' }, n.banHanh || {});
+        let vv = '';
+        try { vv = WF && WF.vuViecOf ? (WF.vuViecOf(it.ycbtCode, { create: false }) || '') : ''; } catch (e) { vv = ''; }
+        return Object.assign(dongChung(a, vt, bh), {
+            id: `KP-${it.id}-${maTg(vt.at)}`, lienKet: { loai: 'kp', ma: it.id, at: vt.at },
+            phanHe: 'Tạm ứng kinh phí bồi thường/Chi trả tiền bồi thường', loaiTrinh: 'Thông báo chi trả', tenVanBan: tenVbTheoLoai('Thông báo chi trả'),
+            trangThaiSau: 'Chờ chi trả', maVuViec: vv || it.maVuViec || '', maHoSo: it.ycbtCode || it.code || it.id, nguoiYc: it.nycName || ''
+        });
+    }
+    // Dòng chờ dựng lại mỗi lần tải theo hồ sơ gốc; dòng đã xử lý giữ nguyên
+    function dongBoHoSo() {
+        DS = DS.filter(r => !(r.lienKet && r.trangThai === 'cho'));
+        const them = [];
+        if (WF) { try { WF.loadRecords().forEach(rec => { if (WF.choVanThuOf(rec) && WF.isDongDauVanThu(rec.approval)) them.push(dongWf(rec)); }); } catch (e) { /* bỏ qua */ } }
+        docKp().forEach(it => { const a = it && it.kptbApproval, n = (it && it.kptbNotice) || {}; if (it && it.status === 'Chờ duyệt' && a && a.choVanThu && n.dongDau) them.push(dongKp(it)); });
+        them.forEach(r => { if (!DS.some(x => x.id === r.id)) DS.push(r); });
+    }
+    dongBoHoSo();
+    // Thông báo chi trả còn chờ Văn thư ban hành (kiểm tra đồng thời trước khi ghi)
+    function kpCho(ds, r) {
+        const it = ds.find(x => x.id === r.lienKet.ma), a = it && it.kptbApproval;
+        return it && it.status === 'Chờ duyệt' && a && a.choVanThu && a.choVanThu.at === r.lienKet.at ? it : null;
+    }
+    // Trả lại: hồ sơ chuyển Bị trả lại, trả cán bộ trình
+    function traLaiNguon(r, lyDo) {
+        const ten = toi().hoTen;
+        if (r.lienKet.loai === 'wf') return WF ? WF.vanThuReturn(r.lienKet.ma, lyDo, ten) : { ok: false, message: MSG_022 };
+        const ds = docKp(), it = kpCho(ds, r);
+        if (!it) return { ok: false, message: MSG_022 };
+        const a = it.kptbApproval, at = tgKho();
+        a.pending = false;
+        a.vanThuXuLy = { kq: 'tra_lai', at, by: ten, reason: lyDo, donViBanHanh: a.choVanThu.donViBanHanh || '', donViBanHanhTen: a.choVanThu.donViBanHanhTen || '' };
+        delete a.choVanThu;
+        it.status = 'Bị trả lại';
+        it.kptbReturned = { by: ten, at, reason: lyDo, vanThu: true };
+        it.leaderOpinion = lyDo;
+        (it.rejectHistory = Array.isArray(it.rejectHistory) ? it.rejectHistory : []).unshift({ date: at, leader: ten, opinion: lyDo, vanThu: true });
+        (it.kptbHistory = Array.isArray(it.kptbHistory) ? it.kptbHistory : []).push({ at, userId: '', userName: ten, action: 'Văn thư trả lại', note: `Văn thư trả lại - trả lại cán bộ trình. Lý do: ${lyDo}` });
+        return ghiKp(ds) ? { ok: true } : { ok: false, message: 'Không lưu được dữ liệu. Vui lòng thử lại.' };
+    }
+    // Đóng dấu, ban hành: lưu Số, ký hiệu, Ngày văn bản về hồ sơ; hồ sơ chuyển trạng thái khi ban hành của Loại trình
+    function banHanhNguon(r, tt) {
+        const ten = toi().hoTen;
+        if (r.lienKet.loai === 'wf') {
+            if (!WF) return { ok: false, message: MSG_022 };
+            const kq = WF.vanThuIssue(r.lienKet.ma, Object.assign({ vanThu: ten }, tt));
+            return kq.ok ? { ok: true, trangThai: kq.record.status } : kq;
+        }
+        const ds = docKp(), it = kpCho(ds, r);
+        if (!it) return { ok: false, message: MSG_022 };
+        const a = it.kptbApproval, at = tgKho(), lead = a.choVanThu.by, leadAt = a.choVanThu.at;
+        a.pending = false;
+        a.vanThuXuLy = Object.assign({ kq: 'ban_hanh', at, by: ten, donViBanHanh: a.choVanThu.donViBanHanh || '', donViBanHanhTen: a.choVanThu.donViBanHanhTen || '' }, tt);
+        delete a.choVanThu;
+        it.status = 'Chờ chi trả';
+        const n = it.kptbNotice = it.kptbNotice || {};
+        n.digitalSign = { by: lead, at: leadAt, cert: `Chứng thư số ${tenNguoi(lead)} - Ban Cơ yếu Chính phủ (giả lập)` };
+        n.signedFile = `Mau_32_BTNN_Thong_bao_chi_tra_${it.ycbtCode}_ky_so.pdf`;
+        n.issuedFile = `Mau_32_BTNN_Thong_bao_chi_tra_${it.ycbtCode}_da_dong_dau.pdf`;
+        if (tt.soKyHieu) n.docNo = tt.soKyHieu;
+        if (tt.ngayVanBan) n.docDate = tt.ngayVanBan;
+        if (n.banHanh) Object.assign(n.banHanh, { soKyHieu: tt.soKyHieu || '', diaDanh: tt.diaDanh || '', ngayVanBan: tt.ngayVanBan || '' });
+        it.approvedDate = leadAt; it.approvedLeader = tenNguoi(lead); it.approvedLeaderId = lead;
+        (it.kptbHistory = Array.isArray(it.kptbHistory) ? it.kptbHistory : []).push({ at, userId: '', userName: ten, action: 'Ban hành Thông báo chi trả (Văn thư đóng dấu)', note: `${tt.soKyHieu ? 'Số, ký hiệu văn bản: ' + tt.soKyHieu + '. ' : ''}Bản ghi chuyển [Chờ chi trả].` });
+        return ghiKp(ds) ? { ok: true, trangThai: 'Chờ chi trả' } : { ok: false, message: 'Không lưu được dữ liệu. Vui lòng thử lại.' };
+    }
+    // Hồ sơ gốc đã được xử lý ở nơi khác (Cán bộ thu hồi, người khác xử lý trước): đóng màn hình, tải lại danh sách
+    function loiNguon(kq) { UI.dong('bhMan'); UI.toast((kq && kq.message) || MSG_022, 'error'); dongBoHoSo(); luu(); napLoc(); ve(); }
 
     // ---------------- Phạm vi dữ liệu và 02 tab ----------------
     let maToi = VAI_TRO[0].ma, tab = 'cho', loc = {};
@@ -2050,6 +2172,12 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
                 return;
             }
             const soBh = $('bhSo').value.trim(), ngayBh = $('bhNgay').value.trim();
+            // [vt3] Văn bản của hồ sơ thật: ghi về hồ sơ gốc trước
+            if (r.lienKet) {
+                const kq = banHanhNguon(r, { soKyHieu: soBh, diaDanh: $('bhDiaDanh').value.trim(), ngayVanBan: ngayBh, conDau: dau.ten });
+                if (!kq.ok) { loiNguon(kq); return; }
+                if (kq.trangThai) r.trangThaiSau = kq.trangThai;
+            }
             // Ô trống thì không chèn vào văn bản: chỉ lưu vị trí ô có giá trị
             Object.assign(r, {
                 trangThai: 'ban_hanh', soChinhThuc: soBh, diaDanhChinhThuc: $('bhDiaDanh').value.trim(), ngayChinhThuc: ngayBh,
@@ -2067,6 +2195,8 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
         const r = DS.find(x => x.id === dang.id);
         if (!r || r.trangThai !== 'cho' || !trongPhamVi(r)) { UI.dong('bhMan'); UI.toast(MSG_022, 'error'); ve(); return; }
         if (!UI.kiemTra('#bhVungLyDo')) return;
+        // [vt3] Văn bản của hồ sơ thật: hồ sơ gốc chuyển Bị trả lại
+        if (r.lienKet) { const kq = traLaiNguon(r, $('bhLyDo').value.trim()); if (!kq.ok) { loiNguon(kq); return; } }
         Object.assign(r, { trangThai: 'tra_lai', lyDoTraLai: $('bhLyDo').value.trim(), nguoiXuLy: toi().hoTen, thoiDiemXuLy: bayGio() });
         luu();
         UI.dong('bhMan');

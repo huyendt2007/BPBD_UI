@@ -199,9 +199,29 @@
                 kq = '<div>Chờ phê duyệt</div>';
             }
             return '<tr><td class="c">' + (i + 1) + '</td><td>' + E(w.unitName ? w.unitName(u) : u) + '</td><td>' + E(leader) + '</td><td>' + kq + '</td></tr>';
-        }).join('');
+        }).join('') + vanThuRowHtml(r);
         return '<div class="ktlv-f ktlv-full"><span class="ktlv-l">Bảng cấp trình ký</span>'
-            + '<table class="mh04-cap ga-skip"><thead><tr><th class="c" style="width:50px;">Cấp</th><th>Đơn vị ký duyệt</th><th>Lãnh đạo ký duyệt</th><th style="width:34%;">Kết quả thực hiện</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+            + '<table class="mh04-cap ga-skip"><thead><tr><th class="c" style="width:64px;">Cấp</th><th>Đơn vị ký duyệt</th><th>Lãnh đạo ký duyệt</th><th style="width:34%;">Kết quả thực hiện</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+    }
+    // Phiếu trình tích "Đóng dấu cơ quan" (Ký số trên hệ thống): dòng cuối "Văn thư" của Bảng cấp trình ký - bước Văn thư ban hành sau Lãnh đạo cấp cuối
+    // Đơn vị ký duyệt: Đơn vị ban hành; Lãnh đạo ký duyệt: người xử lý ban hành theo cấu hình con dấu ([Văn thư]);
+    // Kết quả thực hiện: "-" (chưa tới bước) / "Chờ Văn thư ban hành" / "[thời điểm] - Trả lại" + Lý do trả lại (Văn thư trả lại: returned.vanThu) (14/12/2026)
+    function vanThuRowHtml(r) {
+        var w = W() || {};
+        var a = r.approval || {};
+        if (!(w.isDongDauVanThu ? w.isDongDauVanThu(a) : (a.tuThietLap && a.signDoc && a.signDoc.dongDau && a.signDoc.method !== 'Ký ngoài'))) return '';
+        var vt = (w.choVanThuOf ? w.choVanThuOf(r) : null) || a.choVanThu || null;
+        var bh = (a.signDoc && a.signDoc.banHanh) || {};
+        var dv = (vt && vt.donViBanHanh) || bh.donViBanHanh || '';
+        var dvTen = (vt && vt.donViBanHanhTen) || bh.donViBanHanhTen || (dv && w.unitName ? w.unitName(dv) : '');
+        var pc = window.BTNN_PCKD;
+        var ret = r.status === 'Bị trả lại' && r.returned && r.returned.vanThu ? r.returned : null;
+        // Văn thư đã trả lại: họ và tên Văn thư trả lại; còn chờ: Văn thư xử lý của con dấu (Đơn vị văn thư hoặc họ tên tài khoản văn thư)
+        var nguoi = (ret && ret.by) || (vt && vt.vanThu) || bh.vanThu || (dv && pc && pc.vanThuText ? pc.vanThuText(dv) : '');
+        var kq = '-';
+        if (ret) kq = '<div>' + E((ret.at ? ret.at + ' - ' : '') + 'Trả lại') + '</div>' + (ret.reason ? '<div class="kq2">' + E(ret.reason) + '</div>' : '');
+        else if (vt && r.status === 'Chờ duyệt') kq = '<div>Chờ Văn thư ban hành</div>';
+        return '<tr class="mh04-cap-vt"><td class="c" style="white-space:nowrap;">Văn thư</td><td>' + E(dvTen || '-') + '</td><td>' + E(nguoi || '-') + '</td><td>' + kq + '</td></tr>';
     }
     function submitDocs(r) {
         var a = r.approval || {};
@@ -692,6 +712,17 @@
         var claim = ((typeof claimsList !== 'undefined' && claimsList) || []).find(function (c) { return c.id === id; });
         if (claim) apply(claim);
     }
+    // Hồ sơ Chờ duyệt / Bị trả lại (Loại trình hiển thị tại Tab 2): Khối Thông tin xử lý và trình duyệt mở sẵn ở đầu Tab 2,
+    // các khối theo bước giải quyết thu gọn; Loại trình Yêu cầu bổ sung giữ Khối Lịch sử Yêu cầu bổ sung hồ sơ bồi thường mở sẵn (14/12/2026)
+    var STEP_ACC = ['thuly', 'bosung', 'xacminh', 'thuongluong', 'quyetdinh', 'thucthi', 'kinhphi', 'trangthai'];
+    function collapseStepsForWf(claim) {
+        if (typeof forceCloseAccordion !== 'function') return;
+        var keepBs = typeof ycbsPendingRec === 'function' && !!ycbsPendingRec(claim);
+        STEP_ACC.forEach(function (id) {
+            if (id === 'bosung' && keepBs) return;
+            if (el('accHead_' + id)) forceCloseAccordion(id);
+        });
+    }
     // Màn Xem chi tiết hồ sơ Chờ duyệt / Bị trả lại Loại trình phát sinh tại Tab Phục hồi danh dự: mở Tab Phục hồi danh dự;
     // Bị trả lại: cuộn tới Lý do bị trả lại trong Khối 1 Thông báo tổ chức phục hồi danh dự
     // Hồ sơ Chờ duyệt mọi Loại trình khác: mở Tab 2 Chi tiết giải quyết bồi thường (giữ đầu màn hình)
@@ -702,6 +733,7 @@
         var r = claim ? rec(claim) : null;
         if (!pendingRec(claim, r)) return;
         if (!phddTabKind(r.approval.kind)) {
+            collapseStepsForWf(claim);
             if (r.status === 'Chờ duyệt' && t2 && t2.style.display !== 'none' && typeof switchDetailTab === 'function') { switchDetailTab('xu-ly'); window.scrollTo(0, 0); }
             return;
         }

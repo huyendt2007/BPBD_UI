@@ -46,9 +46,10 @@
     const coQuyenKy = ten => NGUOI_KY.some(l => l.ten === ten);
     // Đơn vị ban hành (14/12/2026): cây đơn vị giả lập Trung tâm thuộc Cục; con dấu theo Cấu hình thông tin về con dấu (Quản trị hệ thống)
     const DON_VI_BH = [
-        { ten: TT, capTren: CUC, dau: [{ ten: 'Con dấu Trung tâm Đăng ký giao dịch, tài sản tại TP. Hà Nội', kichThuoc: 150, trangThai: 'Hoạt động' }] },
-        { ten: CUC, capTren: '', dau: [{ ten: 'Con dấu tròn chính Cục Đăng ký giao dịch bảo đảm và Bồi thường nhà nước', kichThuoc: 150, trangThai: 'Hoạt động' }] }
+        { ten: TT, capTren: CUC, dau: [{ ten: 'Con dấu Trung tâm Đăng ký giao dịch, tài sản tại TP. Hà Nội', kichThuoc: 150, trangThai: 'Hoạt động', vanThu: 'Bộ phận Văn thư - Trung tâm Đăng ký giao dịch, tài sản tại TP. Hà Nội' }, { ten: 'Con dấu thứ hai Trung tâm Đăng ký giao dịch, tài sản tại TP. Hà Nội', kichThuoc: 130, trangThai: 'Hoạt động', vanThu: 'Nguyễn Thị Thu Hà, Lê Văn Tùng (Bộ phận Văn thư - Trung tâm Đăng ký giao dịch, tài sản tại TP. Hà Nội)' }] },
+        { ten: CUC, capTren: '', dau: [{ ten: 'Con dấu tròn chính Cục Đăng ký giao dịch bảo đảm và Bồi thường nhà nước', kichThuoc: 150, trangThai: 'Hoạt động', vanThu: 'Văn phòng Cục' }] }
     ];
+    const nguoiBanHanh = ten => { const d = DON_VI_BH.find(x => x.ten === ten); return d ? d.dau.filter(s => s.trangThai === 'Hoạt động' && s.vanThu).map(s => s.vanThu).join('; ') : ''; };
     const D_DAU = 150, A4_W = 794;   // kích thước mặc định của cấu hình con dấu; bề rộng trang A4 thật (px) để quy đổi sang trang 620 px
     // Giả lập "chưa có con dấu Hoạt động": ?giaLapConDau=khong (nhớ trong sessionStorage của thẻ); ?giaLapConDau=co để bỏ giả lập
     const GL_DAU = 'bpbd_gia_lap_con_dau';
@@ -657,7 +658,7 @@
             return `<li><div class="bk-av ${k === 0 ? 'cho' : 'chua'}">${esc(viTat(l.leader))}</div><div style="flex:1"><div><b>${esc(l.leader)}</b></div>${ld ? `<div class="bk-sub">${esc(ld.chucVu)} - ${esc(ld.donVi)}</div>` : ''}${k === 0 ? '<div style="margin-top:2px;color:#b45309">Chờ ký duyệt</div>' : ''}</div></li>`;
         }).reverse() : [];
         // Người ký cấp cuối đã Ký duyệt văn bản điện tử: sự kiện chờ Văn thư của Đơn vị ban hành đóng dấu, ban hành
-        if (r.trangThai === 'choBanHanh') cho.push(`<li><div class="bk-av cho">VT</div><div style="flex:1"><div><b>Văn thư</b></div><div class="bk-sub">${esc(donViBanHanhCua(r) || '-')}</div><div style="margin-top:2px;color:#b45309">Chờ Văn thư ban hành</div></div></li>`);
+        if (r.trangThai === 'choBanHanh') cho.push(`<li><div class="bk-av cho">VT</div><div style="flex:1"><div><b>Văn thư</b></div><div class="bk-sub">${esc(donViBanHanhCua(r) || '-')}</div><div style="margin-top:2px;color:#b45309">Chờ Văn thư ban hành${nguoiBanHanh(donViBanHanhCua(r)) ? ' - ' + esc(nguoiBanHanh(donViBanHanhCua(r))) : ''}</div></div></li>`);
         return `<ul class="bk-hist">${cho.join('')}${items.join('')}</ul>`;
     }
 

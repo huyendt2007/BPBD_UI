@@ -453,8 +453,27 @@ function kpdtCapHtml(item) {
         else if (st === 'Chờ duyệt' && i === lv) kq = '<div>Chờ phê duyệt</div>';
         const unit = typeof kptbUnitName === 'function' ? (kptbUnitName(u) || u) : u;
         return `<tr><td class="c">${i + 1}</td><td>${kpdtEsc(unit)}</td><td>${kpdtEsc(leader)}</td><td>${kq}</td></tr>`;
-    }).join('');
-    return `<div class="kpdt-fld kpdt-full"><span class="form-label">Bảng cấp trình ký</span><table class="kpdt-cap ga-skip" id="kpdtCapTbl"><thead><tr><th class="c" style="width:50px;">Cấp</th><th>Đơn vị ký duyệt</th><th>Lãnh đạo ký duyệt</th><th style="width:34%;">Kết quả thực hiện</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+    }).join('') + kpdtVanThuRowHtml(item, a, st);
+    return `<div class="kpdt-fld kpdt-full"><span class="form-label">Bảng cấp trình ký</span><table class="kpdt-cap ga-skip" id="kpdtCapTbl"><thead><tr><th class="c" style="width:64px;">Cấp</th><th>Đơn vị ký duyệt</th><th>Lãnh đạo ký duyệt</th><th style="width:34%;">Kết quả thực hiện</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+// Phiếu trình tích "Đóng dấu cơ quan" (Ký số trên hệ thống): dòng cuối "Văn thư" - bước Văn thư ban hành sau Lãnh đạo cấp cuối, như Bảng cấp trình ký
+// của Giải quyết YCBT. Đơn vị ký duyệt: Đơn vị ban hành; Lãnh đạo ký duyệt: người xử lý ban hành theo cấu hình con dấu;
+// Kết quả thực hiện: "-" / "Chờ Văn thư ban hành" / "[thời điểm] - Trả lại" + Lý do trả lại (Văn thư trả lại: kptbReturned.vanThu) (14/12/2026)
+function kpdtVanThuRowHtml(item, a, st) {
+    const n = item.kptbNotice || {};
+    if (!(n.tuThietLap && n.dongDau && n.signMethod !== 'Ký ngoài')) return '';
+    const vt = st === 'Chờ duyệt' && a.choVanThu ? a.choVanThu : null;
+    const bh = n.banHanh || {};
+    const dv = (vt && vt.donViBanHanh) || bh.donViBanHanh || '';
+    const W = window.BTNN_WF;
+    const dvTen = (vt && vt.donViBanHanhTen) || bh.donViBanHanhTen || (dv && W && W.unitName ? W.unitName(dv) : '');
+    const ret = st === 'Bị trả lại' && item.kptbReturned && item.kptbReturned.vanThu ? item.kptbReturned : null;
+    // Văn thư đã trả lại: họ và tên Văn thư trả lại; còn chờ: Văn thư xử lý của con dấu
+    const nguoi = (ret && ret.by) || (vt && vt.vanThu) || bh.vanThu || (dv && window.BTNN_PCKD ? BTNN_PCKD.vanThuText(dv) : '');
+    let kq = '-';
+    if (ret) kq = `<div>${kpdtEsc((ret.at ? ret.at + ' - ' : '') + 'Trả lại')}</div>${ret.reason ? `<div class="kq2">${kpdtEsc(ret.reason)}</div>` : ''}`;
+    else if (vt) kq = '<div>Chờ Văn thư ban hành</div>';
+    return `<tr class="kpdt-cap-vt"><td class="c" style="white-space:nowrap;">Văn thư</td><td>${kpdtEsc(dvTen || '-')}</td><td>${kpdtEsc(nguoi || '-')}</td><td>${kq}</td></tr>`;
 }
 // Khối Thông tin xử lý và trình duyệt: lần trình gần nhất
 function kpdtWfHtml(item) {
