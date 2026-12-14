@@ -566,6 +566,8 @@
         .member-table .is-invalid { border-color: #ef4444 !important; background: #fef2f2 !important; }    
         /* Ô nhập nhiều dòng dùng cùng phông chữ trang */
         textarea.form-control { font-family: inherit; }
+            /* Ô danh sách cơ quan trên lưới: 01 dòng, độ rộng cố định, cắt bằng dấu ba chấm (SRS 14/12/2026) */
+        .cell-1dong { display: block; width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     </style>
 </head>
 
@@ -664,7 +666,7 @@
 
     <div class="toast" id="toast"><i class="fa-solid fa-circle-check"></i><span id="toastText">Thành công</span></div>
 
-    <script src="btnn_luong_xu_ly.js?v=20261209pb1"></script>
+    <script src="btnn_luong_xu_ly.js?v=20261214dash"></script>
     <script src="btnn_tim_kiem_vu_viec.js?v=20261201tthai"></script>
     <script src="btnn_pham_vi_don_vi.js?v=20261109stp1"></script>
     <script src="btnn_popup_xoa.js?v=20261106ro1"></script>
@@ -686,13 +688,19 @@
         const myRoot = () => W.getRootId(myUser().unitId);
         const TW_IDS = ['TANDTC', 'VKSNDTC', 'VPCP', 'TTCP', 'BTC'];
         function isTopLevel(id) { if (TW_IDS.includes(id)) return true; const u = W.getUnit(id); return !!u && !u.parentId && /^UBND (tỉnh|Thành phố)/.test(u.name); }
-        // Cơ quan được kiểm tra: đơn vị cấp dưới thuộc phạm vi quản lý (Bộ Tư pháp: toàn quốc; Sở Tư pháp: cơ quan trên địa bàn tỉnh, không gồm UBND cấp tỉnh)
+        // Cơ quan được kiểm tra (SRS 14/12/2026): Bộ Tư pháp thấy toàn bộ cây; Sở Tư pháp chỉ thấy đơn vị cùng Tỉnh/Thành phố, gồm cả UBND cấp tỉnh; đơn vị ngoài phạm vi không hiển thị; đơn vị gốc của người dùng bị khóa
         function allowTarget(id) {
             const s = CASE.scope();
             if (W.getRootId(id) === myRoot()) return false;
             if (s.level === 'BTP') return true;
-            return s.allowUnit(id) && !isTopLevel(id);
+            return s.allowUnit(id);
         }
+        // Đơn vị ngoài phạm vi (không gồm đơn vị gốc của người dùng, đơn vị này hiển thị nhưng khóa)
+        const hiddenForTarget = () => W.ORG_UNITS.filter(u => !allowTarget(u.id) && W.getRootId(u.id) !== myRoot()).map(u => u.id);
+        const lockedForTarget = () => W.ORG_UNITS.filter(u => W.getRootId(u.id) === myRoot()).map(u => u.id);
+        // Danh sách cơ quan được kiểm tra của cuộc kiểm tra (theo thứ tự chọn); bản ghi cũ chỉ có targetId
+        const targetsOf = r => r.targetIds && r.targetIds.length ? r.targetIds : (r.targetId ? [r.targetId] : []);
+        const targetNames = r => targetsOf(r).map(unitName).join('; ');
         const disabledFor = test => W.ORG_UNITS.filter(u => !test(u.id)).map(u => u.id);
 
         // ===== Dữ liệu =====
@@ -717,7 +725,7 @@
             const s = 'Đỗ Văn Chung';
             const plan = (o) => Object.assign({ planDocs: [{ name: 'Kế hoạch kiểm tra', file: 'ke_hoach_kiem_tra.pdf' }], resultDocs: [] }, o);
             return [
-                plan({ code: 'KT-BTNN-2026-001', senderId: 'STP-HN', officer: 'Ngô Thị Lan', createdAt: '20/03/2026', form: KT_FORMS[0], basis: KT_BASIS[2], targetId: 'UBND-HK', content: 'Kiểm tra việc giải quyết yêu cầu bồi thường và quản lý nhà nước về công tác bồi thường nhà nước tại UBND phường Hoàn Kiếm.', periodFrom: '01/01/2025', periodTo: '31/12/2025', planFrom: '12/08/2026', planTo: '14/08/2026', planPlace: 'Trụ sở UBND phường Hoàn Kiếm', members: [mem('Vũ Thị Thanh', 'Trưởng phòng', 'STP-HN-HCTP', ROLES[0]), mem('Ngô Thị Lan', 'Chuyên viên', 'STP-HN-HCTP', ROLES[1]), mem('Tạ Quang Vinh', 'Công chức tư pháp', 'UBND-HK', ROLES[1])], status: ST.DONE, result: { from: '12/08/2026', to: '15/08/2026', place: 'Trụ sở UBND phường Hoàn Kiếm', content: 'Đã kiểm tra 05 vụ việc; 01 vụ việc quá thời hạn giải quyết. Đoàn kiểm tra đã ban hành kết luận kiểm tra.' }, resultDocs: [{ name: 'Biên bản kiểm tra', file: 'bien_ban_kiem_tra.pdf' }, { name: 'Kết luận kiểm tra', file: 'ket_luan_kiem_tra.pdf' }], history: [hist('20/03/2026 09:00', 'Ngô Thị Lan', 'Lập kế hoạch kiểm tra'), hist('16/08/2026 15:00', 'Ngô Thị Lan', 'Cập nhật kết quả kiểm tra')] }),
+                plan({ code: 'KT-BTNN-2026-001', senderId: 'STP-HN', officer: 'Ngô Thị Lan', createdAt: '20/03/2026', form: KT_FORMS[0], basis: KT_BASIS[2], targetId: 'UBND-HK', targetIds: ['UBND-HK', 'UBND-CG', 'UBND-BD'], content: 'Kiểm tra việc giải quyết yêu cầu bồi thường và quản lý nhà nước về công tác bồi thường nhà nước tại UBND phường Hoàn Kiếm.', periodFrom: '01/01/2025', periodTo: '31/12/2025', planFrom: '12/08/2026', planTo: '14/08/2026', planPlace: 'Trụ sở UBND phường Hoàn Kiếm', members: [mem('Vũ Thị Thanh', 'Trưởng phòng', 'STP-HN-HCTP', ROLES[0]), mem('Ngô Thị Lan', 'Chuyên viên', 'STP-HN-HCTP', ROLES[1]), mem('Tạ Quang Vinh', 'Công chức tư pháp', 'UBND-HK', ROLES[1])], status: ST.DONE, result: { from: '12/08/2026', to: '15/08/2026', place: 'Trụ sở UBND phường Hoàn Kiếm', content: 'Đã kiểm tra 05 vụ việc; 01 vụ việc quá thời hạn giải quyết. Đoàn kiểm tra đã ban hành kết luận kiểm tra.' }, resultDocs: [{ name: 'Biên bản kiểm tra', file: 'bien_ban_kiem_tra.pdf' }, { name: 'Kết luận kiểm tra', file: 'ket_luan_kiem_tra.pdf' }], history: [hist('20/03/2026 09:00', 'Ngô Thị Lan', 'Lập kế hoạch kiểm tra'), hist('16/08/2026 15:00', 'Ngô Thị Lan', 'Cập nhật kết quả kiểm tra')] }),
                 plan({ code: 'KT-BTNN-2026-002', senderId: 'STP-HCM', officer: 'Châu Ngọc Ánh', createdAt: '05/10/2026', form: KT_FORMS[1], basis: KT_BASIS[0], targetId: 'CCTHADS-BT', content: 'Kiểm tra đột xuất việc giải quyết yêu cầu bồi thường có thời hạn kéo dài.', periodFrom: '01/01/2026', periodTo: '30/09/2026', planFrom: '20/10/2026', planTo: '21/10/2026', planPlace: 'Trụ sở Chi cục Thi hành án dân sự quận Bình Tân', members: [mem('Lý Thanh Sơn', 'Giám đốc Sở', 'STP-HCM', ROLES[0]), mem('Châu Ngọc Ánh', 'Chuyên viên', 'STP-HCM-HCTP', ROLES[1])], status: ST.PLANNED, history: [hist('05/10/2026 10:00', 'Châu Ngọc Ánh', 'Lập kế hoạch kiểm tra')] }),
                 plan({ code: 'KT-BTNN-2026-003', senderId: 'STP-HP', officer: 'Quách Minh Tuấn', createdAt: '25/03/2026', form: KT_FORMS[0], basis: KT_BASIS[1], targetId: 'THADS-HP', content: 'Kiểm tra tổ chức thi hành pháp luật về trách nhiệm bồi thường của Nhà nước tại Cục Thi hành án dân sự Thành phố Hải Phòng.', periodFrom: '01/01/2025', periodTo: '31/12/2025', planFrom: '10/11/2026', planTo: '12/11/2026', planPlace: 'Trụ sở Cục Thi hành án dân sự Thành phố Hải Phòng', members: [mem('Bạch Văn Hải', 'Giám đốc Sở', 'STP-HP', ROLES[0]), mem('Quách Minh Tuấn', 'Chuyên viên', 'STP-HP-HCTP', ROLES[1])], status: ST.PLANNED, history: [hist('25/03/2026 08:30', 'Quách Minh Tuấn', 'Lập kế hoạch kiểm tra')] }),
                 plan({ code: 'KT-BTNN-2026-004', senderId: 'STP-HN', officer: s, createdAt: '15/03/2026', form: KT_FORMS[0], basis: KT_BASIS[2], targetId: 'UBND-CG', content: 'Kiểm tra việc giải quyết yêu cầu bồi thường và xác định trách nhiệm hoàn trả tại UBND phường Cầu Giấy.', periodFrom: '01/01/2025', periodTo: '31/12/2025', planFrom: '15/09/2026', planTo: '16/09/2026', planPlace: 'Trụ sở UBND phường Cầu Giấy', members: [mem('Phạm Quang Huy', 'Giám đốc Sở', 'STP-HN', ROLES[0]), mem('Đỗ Văn Chung', 'Chuyên viên', 'STP-HN-HCTP', ROLES[1])], status: ST.DONE, result: { from: '15/09/2026', to: '16/09/2026', place: 'Trụ sở UBND phường Cầu Giấy', content: 'Đơn vị thực hiện đúng trình tự, thủ tục giải quyết yêu cầu bồi thường.' }, resultDocs: [{ name: 'Kết luận kiểm tra', file: 'ket_luan_kt_cau_giay.pdf' }], history: [hist('15/03/2026 09:00', s, 'Lập kế hoạch kiểm tra'), hist('18/09/2026 10:00', s, 'Cập nhật kết quả kiểm tra')] }),
@@ -761,7 +769,7 @@
             const from = parseDate(document.getElementById('filter_from')?.value), to = parseDate(document.getElementById('filter_to')?.value);
             return myList().filter(r => {
                 if (v('code') && !r.code.toLowerCase().includes(v('code'))) return false;
-                if (v('agency') && !unitName(r.targetId).toLowerCase().includes(v('agency'))) return false;
+                if (v('agency') && !targetsOf(r).some(id => unitName(id).toLowerCase().includes(v('agency')))) return false;
                 if (!PV.matchFilter(r.senderId, r.officer)) return false;
                 if (v('form') && r.form.toLowerCase() !== v('form')) return false;
                 if (v('status') && r.status.toLowerCase() !== v('status')) return false;
@@ -780,7 +788,7 @@
         function renderTable() {
             const cols = [
                 ['Mã cuộc kiểm tra', r => `<span class="code-cell">${esc(r.code)}</span>`],
-                ['Cơ quan được kiểm tra', r => esc(unitName(r.targetId))],
+                ['Cơ quan được kiểm tra', r => `<span class="cell-1dong" title="${esc(targetsOf(r).map(unitName).join('\n'))}">${esc(targetNames(r))}</span>`],
                 ['Hình thức kiểm tra', r => esc(r.form)],
                 ['Thời gian kiểm tra theo kế hoạch', r => `${esc(r.planFrom)} - ${esc(r.planTo)}`],
                 ['Thời gian kiểm tra thực tế', r => r.result ? `${esc(r.result.from)} - ${esc(r.result.to)}` : '-'],
@@ -842,6 +850,16 @@
             });
         }
 
+        // Thẻ đơn vị đã chọn của Cơ quan được kiểm tra, theo thứ tự chọn, nút x để bỏ chọn
+        function renderTargetChips() {
+            const box = document.getElementById('chips_target');
+            if (!box || !targetTree) return;
+            // SRS 14/12/2026: các đơn vị đã chọn hiển thị ngay trong ô (cố định 01 dòng, cắt bằng "..."), không còn thẻ bên dưới ô
+            box.innerHTML = ''; box.style.display = 'none'; return;
+            box.innerHTML = targetTree.getValues().map(id => `<span class="unit-chip">${esc(unitName(id))}<button type="button" title="Bỏ chọn đơn vị" data-rm="${esc(id)}"><i class="fa-solid fa-xmark"></i></button></span>`).join('');
+            box.querySelectorAll('[data-rm]').forEach(b => b.addEventListener('click', () => targetTree.removeValue(b.getAttribute('data-rm'))));
+        }
+
         // ===== Biểu mẫu: khối Kế hoạch kiểm tra / khối Kết quả kiểm tra =====
         let formMode = 'new', formRec = null, targetTree = null, memberTrees = [];
         const fg = (id, label, req, inner, span) => `<div class="form-group" id="fg_${id}"${span ? ` style="grid-column: span ${span};"` : ''}><span class="form-label">${label}${req ? '<span class="required">*</span>' : ''}</span>${inner}</div>`;
@@ -855,7 +873,7 @@
             document.getElementById('planFields').innerHTML = [
                 fg('form', 'Hình thức kiểm tra', true, selectCtl('form', KT_FORMS, r.form || KT_FORMS[0])),
                 fg('basis', 'Căn cứ kiểm tra', true, areaCtl('basis', r.basis, 'Nhập căn cứ kiểm tra...', 2000), 2),
-                fg('target', 'Cơ quan được kiểm tra', true, '<div id="utree_target"></div>'),
+                fg('target', 'Cơ quan được kiểm tra', true, '<div id="utree_target"></div><div class="unit-chips" id="chips_target"></div>'),
                 fg('planFrom', 'Thời gian kiểm tra dự kiến từ ngày', true, dateCtl('planFrom', r.planFrom)),
                 fg('planTo', 'Thời gian kiểm tra dự kiến đến ngày', true, dateCtl('planTo', r.planTo)),
                 fg('planPlace', 'Địa điểm kiểm tra dự kiến', true, textCtl('planPlace', r.planPlace, 'Nhập địa điểm kiểm tra dự kiến...'), 3),
@@ -863,7 +881,8 @@
                 fg('periodFrom', 'Phạm vi kiểm tra - Thời kỳ từ ngày', true, dateCtl('periodFrom', r.periodFrom)),
                 fg('periodTo', 'Phạm vi kiểm tra - Thời kỳ đến ngày', true, dateCtl('periodTo', r.periodTo))
             ].join('');
-            targetTree = W.mountUnitTree(document.getElementById('utree_target'), { value: r.targetId || '', disabledIds: disabledFor(allowTarget), disabledTitle: 'Đơn vị ngoài phạm vi quản lý', placeholder: '-- Chọn đơn vị trên cây cơ cấu tổ chức --', onChange: () => clearErr(document.getElementById('fg_target')) });
+            targetTree = W.mountUnitTree(document.getElementById('utree_target'), { multi: true, value: targetsOf(r), hiddenIds: hiddenForTarget(), disabledIds: lockedForTarget(), disabledTitle: 'Đơn vị của người dùng, không tự kiểm tra', placeholder: '-- Chọn đơn vị trên cây cơ cấu tổ chức --', onChange: () => { clearErr(document.getElementById('fg_target')); renderTargetChips(); } });
+            renderTargetChips();
             renderMembers(r.members && r.members.length ? r.members : [mem('', '', '', '')]);
             renderDocs('plan', r.planDocs && r.planDocs.length ? r.planDocs : [{ name: '', file: '' }]);
             if (!planEditable()) lockArea('planBlock');
@@ -999,7 +1018,7 @@
             document.querySelectorAll('#planBlock .form-group').forEach(clearErr);
             const errs = [];
             ['form', 'basis', 'planFrom', 'planTo', 'planPlace', 'content', 'periodFrom', 'periodTo'].forEach(id => { if (!v(id)) { const g = markErr(id); if (g) errs.push(g); } });
-            if (!targetTree.getValue()) { const g = markErr('target'); if (g) errs.push(g); }
+            if (!targetTree.getValues().length) { const g = markErr('target'); if (g) errs.push(g); }
             checkRange('planFrom', 'planTo', errs); checkRange('periodFrom', 'periodTo', errs);
             // Thành phần tham gia kiểm tra: đủ thông tin từng dòng (khoản 1 Điều 20); Vai trò nhập text
             const members = readMembers();
@@ -1010,7 +1029,7 @@
             memErr.style.display = msg ? 'block' : 'none'; memErr.innerText = msg;
             if (errs.length || msg) { (errs[0] || memErr).scrollIntoView({ block: 'center' }); return; }
             const r = formRec;
-            Object.assign(r, { form: v('form'), basis: v('basis'), targetId: targetTree.getValue(), planFrom: v('planFrom'), planTo: v('planTo'), planPlace: v('planPlace'), content: v('content'), periodFrom: v('periodFrom'), periodTo: v('periodTo'), members, planDocs: docs.plan });
+            Object.assign(r, { form: v('form'), basis: v('basis'), targetIds: targetTree.getValues(), targetId: targetTree.getValues()[0] || '', planFrom: v('planFrom'), planTo: v('planTo'), planPlace: v('planPlace'), content: v('content'), periodFrom: v('periodFrom'), periodTo: v('periodTo'), members, planDocs: docs.plan });
             if (!r.code) { r.code = nextCode(); r.createdAt = today(); r.status = ST.PLANNED; r.resultDocs = []; r.history = [hist(nowText(), myUser().name, 'Lập kế hoạch kiểm tra', 'Đã lập kế hoạch kiểm tra.')]; records.unshift(r); }
             else { r.history = [...(r.history || []), hist(nowText(), myUser().name, 'Sửa kế hoạch kiểm tra', 'Đã cập nhật thông tin kế hoạch kiểm tra.')]; records[records.findIndex(x => x.code === r.code)] = r; }
             save(); closeForm(); renderTable(); showToast('Lưu kế hoạch kiểm tra thành công. [MSG-SUC-SYS-003]');

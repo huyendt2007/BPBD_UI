@@ -572,6 +572,23 @@
         }
         .form-group:has(> input.is-invalid) .wf-utree-display { border-color: #ef4444 !important; background-color: #fef2f2 !important; }
         .view-mode .wf-utree-display { pointer-events: none; background: #f8fafc; }
+        /* Combobox chọn nhiều Cơ quan phối hợp: thẻ có nút x trong ô, danh sách có ô tích */
+        .ms-box { position: relative; }
+        .ms-display { display: flex; align-items: center; gap: 6px; height: 38px; flex-wrap: nowrap; cursor: pointer; padding-right: 52px; position: relative; }
+        .ms-clear { position: absolute; right: 28px; border: none; background: transparent; color: #64748b; cursor: pointer; padding: 0 2px; }
+        .view-mode .ms-clear { display: none !important; }
+        .cell-1dong { display: block; width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .ms-chev { position: absolute; right: 10px; color: #64748b; font-size: 12px; }
+        .ms-tags { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .ms-ph { color: #94a3b8; }
+        .ms-tag { display: inline-flex; align-items: center; gap: 6px; padding: 2px 6px 2px 10px; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 999px; font-size: 12px; color: #1e3a8a; }
+        .ms-tag button { border: none; background: transparent; color: #64748b; cursor: pointer; padding: 0 2px; }
+        .ms-panel { position: absolute; z-index: 50; left: 0; right: 0; top: 100%; margin-top: 4px; background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; box-shadow: 0 8px 20px rgba(15,23,42,.12); padding: 4px; }
+        .ms-opt { padding: 8px 10px; border-radius: 6px; cursor: pointer; font-size: 13px; color: #1e293b; }
+        .ms-opt:hover { background: #eff6ff; }
+        .ms-opt i { color: #1e3a8a; margin-right: 6px; }
+        .view-mode .ms-display { pointer-events: none; background: #f8fafc; }
+        .view-mode .ms-tag button, .view-mode .ms-chev { display: none !important; }
         /* Xem chi tiết: ô nhập bị khóa nền xám nhạt như ô chỉ đọc */
         .view-mode .form-control:disabled { background-color: #f8fafc !important; color: #1e293b; cursor: default; opacity: 1; }
         .view-mode .wf-utree-clear, .view-mode .wf-utree-display .fa-chevron-down { display: none !important; }
@@ -893,7 +910,7 @@
 
     <div class="toast" id="toast"><i class="fa-solid fa-circle-check"></i><span id="toastText">Thành công</span></div>
 
-    <script src="btnn_luong_xu_ly.js?v=20261209pb1"></script>
+    <script src="btnn_luong_xu_ly.js?v=20261214dash"></script>
     <script src="btnn_pham_vi_don_vi.js?v=20261116dv1"></script>
     <script src="btnn_popup_xoa.js?v=20261106ro1"></script>
     <script>
@@ -1252,7 +1269,8 @@
                 simple: true,
                 filters: [
                     ['q_title', 'Tên hoạt động phối hợp', 'Nhập tên hoạt động phối hợp...', 0],
-                    ['q_agency', 'Cơ quan phối hợp', 'Nhập cơ quan phối hợp...', 1],
+                    // Cơ quan phối hợp (SRS 14/12/2026): Combobox Tất cả / 02 cơ quan; khớp khi bản ghi có cơ quan đã chọn
+                    ['agency', 'Cơ quan phối hợp', ['Tất cả', 'Tòa án nhân dân tối cao', 'Viện kiểm sát nhân dân tối cao']],
                     ['method', 'Hình thức phối hợp', ['Tất cả', 'Văn bản trao đổi', 'Họp liên ngành', 'Hội nghị/hội thảo', 'Khác']],
                     ['fromDate', 'Từ ngày thực hiện', 'date'],
                     ['toDate', 'Đến ngày thực hiện', 'date']
@@ -1260,8 +1278,8 @@
                 columns: ['Tên hoạt động phối hợp', 'Cơ quan phối hợp', 'Hình thức phối hợp', 'Ngày thực hiện', 'Thao tác'],
                 fields: [
                     ['title', 'Tên hoạt động phối hợp', 'text', true],
-                    // Cơ quan phối hợp: chọn đơn vị trên cây Cơ cấu tổ chức (component dùng chung BTNN_WF.mountUnitTree, như Cơ quan quản lý CSDL nguồn)
-                    ['agency', 'Cơ quan phối hợp', 'unitTree', true],
+                    // Cơ quan phối hợp (SRS 14/12/2026, yêu cầu TKCS 468, 469): chọn nhiều, chỉ 02 cơ quan Tòa án nhân dân tối cao, Viện kiểm sát nhân dân tối cao
+                    ['agency', 'Cơ quan phối hợp', 'agencyMulti', true, { options: ['Tòa án nhân dân tối cao', 'Viện kiểm sát nhân dân tối cao'] }],
                     ['method', 'Hình thức phối hợp', ['Văn bản trao đổi', 'Họp liên ngành', 'Hội nghị/hội thảo', 'Khác'], true],
                     // Chỉ hiển thị và bắt buộc khi Hình thức phối hợp = Khác (như Hợp tác quốc tế, Hỗ trợ người bị thiệt hại)
                     ['methodOther', 'Hình thức phối hợp khác', 'text', false],
@@ -1286,9 +1304,9 @@
                     ['Tọa đàm tháo gỡ vướng mắc trong hoàn trả kinh phí bồi thường', 'Tòa án nhân dân tối cao', 'Hội nghị/hội thảo', '15/05/2026'],
                     ['Họp liên ngành giải quyết vụ việc bồi thường oan sai phức tạp', 'Viện kiểm sát nhân dân tối cao', 'Họp liên ngành', '20/04/2026'],
                     ['Trao đổi thông tin về các bản án đã có hiệu lực pháp luật', 'Tòa án nhân dân tối cao', 'Văn bản trao đổi', '08/04/2026'],
-                    ['Hội nghị sơ kết quy chế phối hợp giữa BTP - TANDTC - VKSNDTC', 'Tòa án nhân dân tối cao', 'Hội nghị/hội thảo', '15/03/2026'],
+                    ['Hội nghị sơ kết quy chế phối hợp giữa BTP - TANDTC - VKSNDTC', 'Tòa án nhân dân tối cao; Viện kiểm sát nhân dân tối cao', 'Hội nghị/hội thảo', '15/03/2026'],
                     ['Họp rà soát các vụ việc quá hạn giải quyết bồi thường', 'Viện kiểm sát nhân dân tối cao', 'Họp liên ngành', '26/02/2026'],
-                    ['Văn bản phối hợp kiểm tra công tác BTNN tại địa phương', 'Tòa án nhân dân tối cao', 'Văn bản trao đổi', '14/01/2026'],
+                    ['Văn bản phối hợp kiểm tra công tác BTNN tại địa phương', 'Viện kiểm sát nhân dân tối cao; Tòa án nhân dân tối cao', 'Văn bản trao đổi', '14/01/2026'],
                     ['Tọa đàm nâng cao chất lượng thương lượng bồi thường', 'Viện kiểm sát nhân dân tối cao', 'Hội nghị/hội thảo', '05/01/2026']
                 ]
             },
@@ -1650,6 +1668,10 @@
             }
             if (type === 'wardPick') {
                 return `<div class="form-group"><span class="form-label">${label}${req}</span><input class="form-control" id="field_${id}" list="dl_${id}" autocomplete="off" placeholder="Vui lòng chọn Tỉnh/Thành phố trước" disabled><datalist id="dl_${id}"></datalist></div>`;
+            }
+            // Combobox chọn nhiều trong danh sách cơ quan cố định; field_<id> lưu tên các cơ quan theo thứ tự chọn, ngăn cách bởi "; "
+            if (type === 'agencyMulti') {
+                return `<div class="form-group"><span class="form-label">${label}${req}</span><input type="hidden" id="field_${id}"><div class="ms-box" id="msBox_${id}"></div></div>`;
             }
             // Chọn 01 đơn vị trên cây Cơ cấu tổ chức; field_<id> lưu Tên đơn vị
             if (type === 'unitTree') {
@@ -2090,7 +2112,7 @@
                 if (textFilters.some(f => !normalizeSearchText(row[f.col]).includes(f.value))) return false;
                 if (statusFilter && row[row.length - 1] !== statusFilter) return false;
                 // Combobox lọc khác Trạng thái: so với cột lưới tương ứng (rowFieldMap)
-                if (config.filters.some(f => Array.isArray(f[2]) && f[0] !== 'status' && (config.rowFieldMap || []).includes(f[0]) && (document.getElementById(`filter_${f[0]}`)?.value || '') && row[config.rowFieldMap.indexOf(f[0])] !== document.getElementById(`filter_${f[0]}`).value)) return false;
+                if (config.filters.some(f => Array.isArray(f[2]) && f[0] !== 'status' && (config.rowFieldMap || []).includes(f[0]) && (document.getElementById(`filter_${f[0]}`)?.value || '') && !cellMatches(f[0], row[config.rowFieldMap.indexOf(f[0])], document.getElementById(`filter_${f[0]}`).value))) return false;
                 if (!matchDateFilter(row)) return false;
                 return true;
             });
@@ -2148,6 +2170,9 @@
                             }
                             const alignCenter = (cellIndex === 0 || cellIndex === 1 || cellIndex === 5);
                             const unitCell = cellIndex === insAfter() ? extraCells(row).map(v => `<td>${v}</td>`).join('') : '';
+                            // Cột chọn nhiều (Cơ quan phối hợp): 01 dòng, độ rộng cố định, cắt bằng dấu ba chấm; tooltip mỗi cơ quan một dòng
+                            const multiCol = (config.fields || []).some(f => f[2] === 'agencyMulti' && f[0] === (config.rowFieldMap || [])[cellIndex]);
+                            if (multiCol) return `<td title="${String(cell).split('; ').join('\n').replace(/"/g, '&quot;')}"><span class="cell-1dong">${value}</span></td>${unitCell}`;
                             return `<td style="${alignCenter ? 'text-align:center;' : ''}" title="${String(cell).replace(/"/g, '&quot;')}">${value}</td>${unitCell}`;
                         }).join('')}
                         <td style="text-align:center;">${actionButtons(row, realIndex)}</td>
@@ -2453,7 +2478,42 @@
             if (box && box.__utree) box.__utree.setValue(unitIdByName(name));
             if (name) clearFieldError(hidden);
         }
+        // Combobox chọn nhiều (agencyMulti): thẻ tên cơ quan có nút x trong ô, danh sách có ô tích, giữ thứ tự chọn
+        function mountAgencyMulti() {
+            config.fields.filter(f => f[2] === 'agencyMulti').forEach(([id, , , , opt = {}]) => {
+                const box = document.getElementById(`msBox_${id}`);
+                const hidden = document.getElementById(`field_${id}`);
+                if (!box || !hidden) return;
+                const options = opt.options || [];
+                const get = () => (hidden.value ? hidden.value.split('; ').filter(Boolean) : []);
+                const set = list => { hidden.value = list.join('; '); if (list.length) clearFieldError(hidden); paint(); hidden.dispatchEvent(new Event('change')); };
+                box.innerHTML = '<div class="form-control ms-display" tabindex="0" role="combobox" aria-expanded="false"><span class="ms-tags"></span><button type="button" class="ms-clear" title="Xóa toàn bộ cơ quan đã chọn"><i class="fa-solid fa-xmark"></i></button><i class="fa-solid fa-chevron-down ms-chev"></i></div><div class="ms-panel" style="display:none;"></div>';
+                const display = box.querySelector('.ms-display'), tags = box.querySelector('.ms-tags'), panel = box.querySelector('.ms-panel'), clr = box.querySelector('.ms-clear');
+                clr.addEventListener('click', e => { e.stopPropagation(); set([]); });
+                function paint() {
+                    const vals = get();
+                    // SRS 14/12/2026: ô cố định 01 dòng, tên các cơ quan cách nhau bằng "; ", không đủ chỗ thì cắt bằng "..."; tooltip mỗi cơ quan một dòng
+                    display.title = vals.join('\n');
+                    clr.style.display = vals.length && !document.getElementById('detailPanel')?.classList.contains('view-mode') ? '' : 'none';
+                    // Như ô chọn nhiều của Dashboard BTNN: 01 cơ quan ghi tên; đủ mọi cơ quan ghi "Tất cả"; còn lại "Đã chọn [n] cơ quan"
+                    const label = vals.length === 1 ? vals[0] : (vals.length >= options.length ? 'Tất cả' : `Đã chọn ${String(vals.length).padStart(2, '0')} cơ quan`);
+                    tags.innerHTML = vals.length ? label.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c])) : '<span class="ms-ph">-- Chọn cơ quan phối hợp --</span>';
+                    if (document.getElementById('detailPanel')?.classList.contains('view-mode')) { panel.innerHTML = ''; return; }
+                    panel.innerHTML = options.map(o => `<div class="ms-opt" data-v="${o}"><i class="${vals.includes(o) ? 'fa-solid fa-square-check' : 'fa-regular fa-square'}"></i> ${o}</div>`).join('');
+                }
+                display.addEventListener('click', e => {
+                    const rm = e.target.closest('[data-rm]');
+                    if (rm) { e.stopPropagation(); set(get().filter(v => v !== rm.getAttribute('data-rm'))); return; }
+                    const open = panel.style.display === 'none';
+                    panel.style.display = open ? '' : 'none'; display.setAttribute('aria-expanded', String(open));
+                });
+                panel.addEventListener('click', e => { const o = e.target.closest('.ms-opt'); if (!o) return; const v = o.getAttribute('data-v'), vals = get(); set(vals.includes(v) ? vals.filter(x => x !== v) : vals.concat(v)); });
+                document.addEventListener('mousedown', e => { if (!box.contains(e.target)) { panel.style.display = 'none'; display.setAttribute('aria-expanded', 'false'); } });
+                paint();
+            });
+        }
         function mountUnitTrees() {
+            mountAgencyMulti();
             if (!window.BTNN_WF) return;
             config.fields.filter(([, , type]) => type === 'unitTree').forEach(([id]) => {
                 const box = document.getElementById(`utreeBox_${id}`);
@@ -2536,6 +2596,10 @@
 
         // ===== Ánh xạ lưới <-> form, kiểm tra trùng, lưu bản ghi (dùng chung các module có rowFieldMap) =====
         const normText = s => String(s || '').trim().replace(/\s+/g, ' ').toLowerCase();
+        // Trường chọn nhiều (agencyMulti): so khớp theo từng cơ quan; trùng khi tập cơ quan giống hệt nhau, không xét thứ tự chọn
+        const isMultiField = id => (config.fields || []).some(f => f[0] === id && f[2] === 'agencyMulti');
+        function cellMatches(id, cell, value) { return isMultiField(id) ? String(cell || '').split('; ').includes(value) : cell === value; }
+        function dupKey(id, v) { return isMultiField(id) ? String(v || '').split('; ').map(normText).filter(Boolean).sort().join('|') : normText(v); }
         function formVal(id) { return (document.getElementById(`field_${id}`)?.value || '').trim(); }
         function rowValue(r, id) {
             const map = config.rowFieldMap || [];
@@ -2578,7 +2642,7 @@
             // Module cho phép để trống trường khóa (duplicateSkipEmpty): còn trường khóa trống thì không kiểm tra trùng
             if (config.duplicateSkipEmpty && config.duplicateKey.some(id => !normText(formVal(id)))) return false;
             const others = rows.filter((r, i) => i !== selectedRowIndex);
-            const dup = others.some(r => config.duplicateKey.every(id => normText(rowValue(r, id)) === normText(formVal(id))));
+            const dup = others.some(r => config.duplicateKey.every(id => dupKey(id, rowValue(r, id)) === dupKey(id, formVal(id))));
             if (!dup) return false;
             config.duplicateKey.forEach((id, k) => {
                 const el = document.getElementById(`field_${id}`);

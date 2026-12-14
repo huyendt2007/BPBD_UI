@@ -2910,9 +2910,13 @@
     function mountUnitTree(container, options) {
         if (!container) return null;
         ensureUnitTreeCss();
-        const o = Object.assign({ inputId: '', value: '', disabledIds: [], disabledTitle: 'Đơn vị hiện tại của vụ việc, không được chọn', placeholder: '-- Chọn đơn vị --' }, options || {});
+        // multi: chọn nhiều đơn vị bằng ô tích (giữ thứ tự chọn), panel không đóng khi tích; onChange nhận mảng mã đơn vị.
+        // hiddenIds: đơn vị không hiển thị trên cây; đơn vị ẩn mà còn đơn vị con hiển thị thì vẫn hiện (khóa) để giữ nhánh.
+        const o = Object.assign({ inputId: '', value: '', disabledIds: [], hiddenIds: [], multi: false, disabledTitle: 'Đơn vị hiện tại của vụ việc, không được chọn', placeholder: '-- Chọn đơn vị --' }, options || {});
         let value = '';
+        let values = [];
         let disabled = new Set(o.disabledIds || []);
+        let hiddenSet = new Set(o.hiddenIds || []);
         const expanded = new Set();
         let query = '';
         container.classList.add('wf-utree');
@@ -2932,23 +2936,46 @@
         const list = container.querySelector('.wf-utree-list');
         const icon = depth => depth === 0 ? 'fa-sitemap' : (depth === 1 ? 'fa-building' : 'fa-folder-tree');
         function paintDisplay() {
+            if (o.multi) {
+                hidden.value = values.join(',');
+                // Như ô chọn nhiều của Dashboard BTNN: 01 giá trị ghi tên; từ 02 giá trị ghi "Đã chọn [n] đơn vị"; đủ mọi đơn vị chọn được ghi "Tất cả"; tooltip liệt kê, mỗi đơn vị một dòng
+                const names = values.map(id => (getUnit(id) || {}).name || id);
+                const selectable = ORG_UNITS.filter(u => !disabled.has(u.id) && !hiddenSet.has(u.id)).length;
+                const label = values.length === 1 ? names[0] : (values.length >= selectable ? 'Tất cả' : `Đã chọn ${String(values.length).padStart(2, '0')} ${o.unitLabel || 'đơn vị'}`);
+                text.innerHTML = values.length ? esc(label) : `<span class="wf-utree-ph">${esc(o.placeholder)}</span>`;
+                display.title = names.join('\n');
+                clearBtn.style.display = values.length ? '' : 'none';
+                return;
+            }
             hidden.value = value;
             text.innerHTML = value ? esc(unitTreeLabel(value)) : `<span class="wf-utree-ph">${esc(o.placeholder)}</span>`;
             clearBtn.style.display = value ? '' : 'none';
         }
+        const visMemo = new Map();
+        function isVisible(id) {
+            if (!hiddenSet.size) return true;
+            if (visMemo.has(id)) return visMemo.get(id);
+            const v = !hiddenSet.has(id) || getChildren(id).some(c => isVisible(c.id));
+            visMemo.set(id, v);
+            return v;
+        }
         function renderList() {
+            visMemo.clear();
             const found = searchUnits(query);
             const rows = [];
             (function walk(units, depth) {
                 units.forEach(u => {
                     if (found && !found.show.has(u.id)) return;
-                    const kids = getChildren(u.id).filter(c => !found || found.show.has(c.id));
+                    if (!isVisible(u.id)) return;
+                    const kids = getChildren(u.id).filter(c => (!found || found.show.has(c.id)) && isVisible(c.id));
                     const isOpen = found ? kids.length > 0 : expanded.has(u.id);
-                    const isDis = disabled.has(u.id);
-                    const cls = 'wf-utree-node' + (u.id === value ? ' selected' : '') + (isDis ? ' disabled' : '');
+                    const isDis = disabled.has(u.id) || hiddenSet.has(u.id);
+                    const isSel = o.multi ? values.includes(u.id) : u.id === value;
+                    const cls = 'wf-utree-node' + (isSel ? ' selected' : '') + (isDis ? ' disabled' : '');
+                    const cb = o.multi ? `<i class="${isSel ? 'fa-solid fa-square-check' : 'fa-regular fa-square'} wf-utree-cb" style="margin-right:6px;color:${isDis ? '#cbd5e1' : '#1e3a8a'};"></i>` : '';
                     rows.push(`<div class="${cls}" data-id="${esc(u.id)}" style="padding-left:${6 + depth * 18}px;"${isDis ? ` title="${esc(o.disabledTitle)}"` : ''}>` +
                         `<span class="wf-utree-tg" data-toggle="${kids.length ? esc(u.id) : ''}">${kids.length ? `<i class="fa-solid fa-chevron-${isOpen ? 'down' : 'right'}"></i>` : ''}</span>` +
-                        `<i class="fa-solid ${icon(depth)} wf-utree-ic"></i><span>${esc(u.name)}</span><span class="wf-utree-code">${esc(u.id)}</span></div>`);
+                        cb + `<i class="fa-solid ${icon(depth)} wf-utree-ic"></i><span>${esc(u.name)}</span><span class="wf-utree-code">${esc(u.id)}</span></div>`);
                     if (kids.length && isOpen) walk(kids, depth + 1);
                 });
             })(getRootUnits(), 0);
@@ -2968,7 +2995,19 @@
         }
         display.addEventListener('click', e => { if (e.target.closest('.wf-utree-clear')) return; if (panel.style.display === 'none') open(); else close(); });
         display.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
-        clearBtn.addEventListener('click', e => { e.stopPropagation(); setValue(''); });
+        function setValues(ids, silent) {
+            values = [];
+            (ids || []).forEach(id => { if (id && getUnit(id) && !disabled.has(id) && !hiddenSet.has(id) && !values.includes(id)) values.push(id); });
+            values.forEach(v => getAncestors(v).slice(1).forEach(a => expanded.add(a)));
+            paintDisplay();
+            if (values.length) container.classList.remove('is-invalid');
+            if (panel.style.display !== 'none') renderList();
+            if (!silent) {
+                hidden.dispatchEvent(new Event('change', { bubbles: true }));
+                if (typeof o.onChange === 'function') o.onChange(values.slice());
+            }
+        }
+        clearBtn.addEventListener('click', e => { e.stopPropagation(); if (o.multi) setValues([]); else setValue(''); });
         search.addEventListener('input', () => { query = search.value; renderList(); });
         search.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
         list.addEventListener('click', e => {
@@ -2981,15 +3020,24 @@
             }
             const node = e.target.closest('.wf-utree-node');
             if (!node || node.classList.contains('disabled')) return;
+            if (o.multi) {
+                const id = node.getAttribute('data-id');
+                setValues(values.includes(id) ? values.filter(v => v !== id) : values.concat(id));
+                return;
+            }
             setValue(node.getAttribute('data-id'));
             close();
         });
         document.addEventListener('mousedown', e => { if (!container.contains(e.target)) close(); });
-        setValue(o.value, true);
+        if (o.multi) setValues(Array.isArray(o.value) ? o.value : (o.value ? [o.value] : []), true); else setValue(o.value, true);
         const ctl = {
-            getValue: () => value,
-            setValue: id => setValue(id, true),
-            setDisabled: ids => { disabled = new Set(ids || []); if (disabled.has(value)) setValue('', true); renderList(); },
+            getValue: () => (o.multi ? values.slice() : value),
+            getValues: () => values.slice(),
+            setValue: id => (o.multi ? setValues(Array.isArray(id) ? id : (id ? [id] : []), true) : setValue(id, true)),
+            setValues: ids => setValues(ids, true),
+            removeValue: id => setValues(values.filter(v => v !== id)),
+            setHidden: ids => { hiddenSet = new Set(ids || []); renderList(); },
+            setDisabled: ids => { disabled = new Set(ids || []); if (o.multi) setValues(values, true); else if (disabled.has(value)) setValue('', true); renderList(); },
             setInvalid: on => container.classList.toggle('is-invalid', !!on),
             focus: () => display.focus(),
             open, close
