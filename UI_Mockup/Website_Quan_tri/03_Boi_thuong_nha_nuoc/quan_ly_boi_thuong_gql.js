@@ -7,8 +7,11 @@
  * - Popup Giải quyết lại: Căn cứ (Số, Ngày QĐ hủy, Lý do hủy - chỉ đọc), Bước giải quyết lại (bắt buộc), Lý do giải quyết lại (bắt buộc, 2000 ký tự);
  *   Lưu -> popup xác nhận -> vụ việc chuyển ngay trạng thái của bước (không trình Lãnh đạo); Lịch sử xử lý "Giải quyết lại"; không gửi Dịch vụ công (bước 20 sau mã kết thúc 10).
  * - Dữ liệu lần trước giữ nguyên, chỉ đọc: QĐ đã hủy (qdHuyList), kết quả thương lượng cũ (tlRounds - "Lịch sử các lần thương lượng"),
- *   QĐ cử người cũ (cngOld); các lần xác minh theo cơ chế nhiều lần sẵn có.
- * - Dữ liệu mẫu: BT-2026-561 (Chờ chi trả, QĐ hủy, KP-2026-561 đã chi một phần), BT-2026-562 (đã Giải quyết lại về Thương lượng, lần thương lượng cũ chỉ đọc).
+ *   QĐ cử người cũ (cngOld); các lần xác minh, các lần thương lượng theo cơ chế lưu nhiều lần.
+ * - Thương lượng nhiều lần (15/12/2026): mỗi lần Lưu kết quả thương lượng / Hoàn thành thương lượng là 01 lần của Lịch sử các lần thương lượng
+ *   (gqlTlHistoryHtml - hiển thị như Lịch sử các lần xác minh).
+ * - Dữ liệu mẫu: BT-2026-561 (Chờ chi trả, QĐ hủy, KP-2026-561 đã chi một phần), BT-2026-562 (đã Giải quyết lại về Thương lượng, lần thương lượng cũ chỉ đọc),
+ *   BT-2026-565 (Thương lượng, đã lưu 02 lần), BT-2026-566 (Chờ ban hành QĐ, Hoàn thành thương lượng ở lần 2).
  * Đặt sau các script của trang (gqldActionDefs, renderAccordions, tlReadHtml, tlRenderEditBlock, gqApprovalSubLabel, saveClaimsToLocal).
  */
 var GQL_STEPS = ['Cử người giải quyết bồi thường', 'Xác minh thiệt hại', 'Thương lượng', 'Chờ ban hành QĐ'];
@@ -22,7 +25,7 @@ var GQL_MAX = 2000;
 var GQL_SUB = 'QĐ đã bị hủy';
 var GQL_ACTION = 'Giải quyết lại';
 var GQL_DVC_STEP = 'GIAI_QUYET_LAI'; // [dvc11] không gửi Dịch vụ công (btnn_dvc_sync.js NEVER_STEPS chặn tập trung)
-var GQL_SEED_VER = '20261106gql7';
+var GQL_SEED_VER = '20261215tlnl2';
 var GQL_SEED_KEY = 'btnn_gql_seed_v';
 var gqlClaim = null;
 
@@ -382,44 +385,64 @@ function gqlCss() {
     document.head.appendChild(st);
 }
 function gqlToggleItem(el) { var it = el && el.closest('.gql-item'); if (it) it.classList.toggle('open'); }
-// Lịch sử các lần thương lượng (lần cũ trước khi Giải quyết lại), lần mới nhất trên cùng
-function gqlTlHistoryHtml(claim) {
+// ---------- Lịch sử các lần thương lượng (Thương lượng nhiều lần, như Lịch sử các lần xác minh) ----------
+// Mỗi lần Lưu kết quả thương lượng / Hoàn thành thương lượng là 01 lần: lần trước ở claim.tlRounds (gồm lần trước khi Giải quyết lại),
+// lần hiện hành ở claim.negotiation. Các lần đã ghi không bị ghi đè, không bị xóa.
+function gqlTlAll(claim) {
     var rounds = Array.isArray(claim && claim.tlRounds) ? claim.tlRounds : [];
-    if (!rounds.length || typeof window.gqlOrigTlRead !== 'function') return '';
-    gqlCss();
-    var items = rounds.slice().reverse().map(function (r) {
-        var body = '';
-        try { body = window.gqlOrigTlRead(Object.assign({}, claim, { negotiation: r })).replace(/ id="/g, ' data-gql-id="'); } catch (e) { body = ''; }
-        var head = 'Lần ' + r.lan + ' - ' + (r.savedAt || '--') + (r.savedBy ? ' - ' + r.savedBy : '') + ' - ' + (r.decision || '');
-        return '<div class="gql-item"><div class="gql-item-h" onclick="gqlToggleItem(this)"><span>' + gqlE(head) + '</span><i class="fa-solid fa-chevron-down"></i></div><div class="gql-item-b">' + body + '</div></div>';
+    var all = rounds.map(function (r, i) { return { r: r, lan: r.lan || (i + 1), cur: false }; });
+    if (claim && claim.negotiation) all.push({ r: claim.negotiation, lan: claim.negotiation.lan || (rounds.length + 1), cur: true });
+    return all;
+}
+// Lần có Hoàn thành thương lượng; dữ liệu cũ: lần trước khi Giải quyết lại là lần đã hoàn thành, lần hiện hành theo trạng thái vụ việc
+function gqlTlDone(claim, x) {
+    if (x.r.completed !== undefined) return !!x.r.completed;
+    return x.cur ? gqlSt(claim) !== 'Thương lượng' : true;
+}
+// Chỉ hiển thị khi có từ 02 lần lưu trở lên, hoặc vụ việc đã Giải quyết lại có kết quả thương lượng lần trước mà chưa lưu lần mới.
+// Accordion theo lần, lần mới nhất ở trên, mặc định thu gọn tất cả; nội dung mỗi lần như Khối Kết quả thương lượng chỉ xem.
+function gqlTlHistoryHtml(claim, pfx) {
+    if (typeof window.gqlOrigTlRead !== 'function') return '';
+    var all = gqlTlAll(claim);
+    var prev = Array.isArray(claim && claim.tlRounds) ? claim.tlRounds.length : 0;
+    if (!(all.length >= 2 || (prev >= 1 && !(claim && claim.negotiation)))) return '';
+    pfx = pfx || 'tlRound';
+    var tm = function (s) { return typeof vxmTime === 'function' ? vxmTime(s) : (s || ''); };
+    var blocks = all.slice().reverse().map(function (x) {
+        var id = pfx + '_' + x.lan, body = '';
+        try { body = window.gqlOrigTlRead(Object.assign({}, claim, { negotiation: x.r, tlRounds: [] })).replace(/ id="/g, ' data-gql-id="'); } catch (e) { body = ''; }
+        var done = gqlTlDone(claim, x);
+        return '<div class="vxm-round tl-round" data-lan="' + x.lan + '" style="border:1px solid #e2e8f0; border-radius:6px; margin-bottom:8px; background:#fff; overflow:hidden;">'
+            + '<div class="vxm-round-head" id="' + id + '_head" onclick="vxmToggle(\'' + id + '\')" style="display:flex; justify-content:space-between; align-items:center; gap:10px; padding:9px 12px; background:#f8fafc; cursor:pointer; font-size:12.5px;">'
+            + '<span style="display:flex; align-items:center; gap:8px; min-width:0;"><i class="fa-solid fa-chevron-down" id="' + id + '_icon" style="color:#64748b;"></i>'
+            + '<span><strong>Lần ' + x.lan + '</strong> - ' + gqlE(tm(x.r.savedAt) || '--') + ' - ' + gqlE(x.r.savedBy || '--') + ' - ' + gqlE(x.r.decision || '--') + '</span></span>'
+            + (done ? '<span class="badge badge-success" style="white-space:nowrap;">Hoàn thành thương lượng</span>' : '')
+            + '</div>'
+            + '<div class="vxm-round-body" id="' + id + '" style="display:none; padding:4px 12px 12px; border-top:1px solid #e2e8f0;">' + body + '</div>'
+            + '</div>';
     }).join('');
-    return '<div class="gql-box" id="gqlTlHistory"><div class="gql-box-h"><i class="fa-solid fa-clock-rotate-left"></i> Lịch sử các lần thương lượng (chỉ đọc)</div>' + items + '</div>';
+    var title = typeof vxmTitle === 'function' ? vxmTitle('fa-clock-rotate-left', 'Lịch sử các lần thương lượng') : '<b>Lịch sử các lần thương lượng</b>';
+    return title + '<div id="' + pfx + 'HistoryList" class="vxm-history-list tl-history-list">' + blocks + '</div>';
 }
 (function () {
     var o = window.tlReadHtml;
     if (typeof o !== 'function') return;
     window.gqlOrigTlRead = o;
+    // Chế độ chỉ xem (MH03, MH04): Lịch sử các lần thương lượng đặt cuối Khối Kết quả thương lượng chỉ xem
     window.tlReadHtml = function (claim) {
         var h = o.apply(this, arguments);
-        try {
-            var rounds = Array.isArray(claim && claim.tlRounds) ? claim.tlRounds : [];
-            if (rounds.length && claim.negotiation) h = '<div style="font-size:12.5px; font-weight:700; color:#1e3a8a; margin-bottom:6px;">Lần ' + (rounds.length + 1) + ' (hiện hành)</div>' + h;
-            h += gqlTlHistoryHtml(claim);
-        } catch (e) { /* mockup */ }
+        try { h += gqlTlHistoryHtml(claim, 'tlRound'); } catch (e) { /* mockup */ }
         return h;
     };
+    // Chế độ sửa: Lịch sử các lần thương lượng đặt phía trên form nhập (form điền sẵn kết quả thương lượng hiện hành)
     var oe = window.tlRenderEditBlock;
     if (typeof oe === 'function') window.tlRenderEditBlock = function (claim) {
         var r = oe.apply(this, arguments);
         try {
             var box = gqlEl('tlEditContainer'), old = gqlEl('gqlTlHistEdit');
             if (old) old.remove();
-            var hist = gqlTlHistoryHtml(claim);
-            if (box && hist) {
-                var rounds = claim.tlRounds || [];
-                box.insertAdjacentHTML('beforebegin', '<div id="gqlTlHistEdit" style="margin-bottom:14px;">' + hist.replace('id="gqlTlHistory"', 'id="gqlTlHistoryEdit"')
-                    + '<div style="margin-top:10px; font-size:12.5px; font-weight:700; color:#1e3a8a;">Lần ' + (rounds.length + 1) + ': nhập kết quả thương lượng mới</div></div>');
-            }
+            var hist = gqlTlHistoryHtml(claim, 'tlRoundEdit');
+            if (box && hist) box.insertAdjacentHTML('beforebegin', '<div id="gqlTlHistEdit" style="margin-bottom:14px;">' + hist + '</div>');
         } catch (e) { /* mockup */ }
         return r;
     };
@@ -575,6 +598,24 @@ var GQL_SEEDS = [
         id: 'GQL_S3', code: 'BT-2026-563', nyc: 'Kiều Văn Nghĩa', cardNo: '001077003563', status: 'Chờ ban hành QĐ', plain: true, decStatus: 'Bị trả lại',
         th: [{ type: 1, calc: 'Tài sản bị xâm phạm', val: 173000000, xmVal: 160000000, xmNote: 'Theo biên bản định giá' }], xm: 160000000,
         neg: [{ key: 'TS', label: 'Tài sản bị xâm phạm', proposed: 173000000, verified: 160000000, agreed: 155000000, status: 'Thành công', reason: '' }], negDate: '01/09/2026'
+    },
+    // Thương lượng nhiều lần: Thương lượng, đã Lưu kết quả thương lượng 02 lần (lần 1 không thành công, lần 2 thành công một phần), chưa Hoàn thành thương lượng
+    {
+        id: 'GQL_S5', code: 'BT-2026-565', nyc: 'Lương Thị Hạnh', cardNo: '001189005565', status: 'Thương lượng', plain: true,
+        th: [{ type: 1, calc: 'Tài sản bị kê biên hư hỏng', val: 120000000, xmVal: 100000000, xmNote: 'Theo biên bản định giá' }, { type: 2, calc: 'Thu nhập thực tế bị mất 04 tháng', val: 60000000, xmVal: 48000000, xmNote: 'Theo bảng lương' }], xm: 148000000,
+        neg: [{ key: 'TS', label: 'Tài sản bị xâm phạm', proposed: 120000000, verified: 100000000, agreed: 105000000, status: 'Thành công', reason: '' },
+            { key: 'TN', label: 'Thu nhập thực tế bị mất/giảm sút', proposed: 60000000, verified: 48000000, agreed: 0, status: 'Không thành công', reason: 'Người yêu cầu đề nghị thêm thời gian để bổ sung bảng lương, hẹn thương lượng tiếp' }], negDate: '05/09/2026',
+        tl: { done: false, rounds: [{ date: '22/08/2026', neg: [
+            { key: 'TS', label: 'Tài sản bị xâm phạm', proposed: 120000000, verified: 100000000, agreed: 0, status: 'Không thành công', reason: 'Người yêu cầu chưa đồng ý mức bồi thường theo kết quả định giá' },
+            { key: 'TN', label: 'Thu nhập thực tế bị mất/giảm sút', proposed: 60000000, verified: 48000000, agreed: 0, status: 'Không thành công', reason: 'Chưa thống nhất số tháng bị mất thu nhập' }] }] }
+    },
+    // Thương lượng nhiều lần: Chờ ban hành QĐ, Hoàn thành thương lượng ở lần 2 (lần 1 không thành công)
+    {
+        id: 'GQL_S6', code: 'BT-2026-566', nyc: 'Hà Văn Tuấn', cardNo: '001085005566', status: 'Chờ ban hành QĐ', plain: true, decStatus: '',
+        th: [{ type: 1, calc: 'Phương tiện bị tạm giữ hư hỏng', val: 90000000, xmVal: 80000000, xmNote: 'Theo biên bản giám định' }], xm: 80000000,
+        neg: [{ key: 'TS', label: 'Tài sản bị xâm phạm', proposed: 90000000, verified: 80000000, agreed: 85000000, status: 'Thành công', reason: '' }], negDate: '10/09/2026',
+        tl: { done: true, rounds: [{ date: '27/08/2026', neg: [
+            { key: 'TS', label: 'Tài sản bị xâm phạm', proposed: 90000000, verified: 80000000, agreed: 0, status: 'Không thành công', reason: 'Người yêu cầu đề nghị bồi thường theo giá trị phương tiện mới' }] }] }
     }
 ];
 // Lãnh đạo ký Quyết định GQBT / Quyết định hủy của dữ liệu mẫu: Giám đốc Sở Tư pháp Thành phố Hà Nội (BTNN_WF gdso_hn), cùng phân hệ Quyết định GQBT
@@ -630,6 +671,33 @@ function gqlSeed() {
             ['decNo', 'decDate', 'decPublishDate', 'decAmount', 'decSigner', 'decEffectiveDate', 'decPosition', 'decContent', 'cancelDecNo', 'cancelDecDate', 'cancelSigner', 'cancelReason'].forEach(function (k) { delete c[k]; });
             c.decStatus = s.decStatus || '';
             c.timeline = c.timeline.slice(0, 4);
+        }
+        if (s.tl) {
+            // Thương lượng nhiều lần: các lần trước ở tlRounds (Lưu kết quả thương lượng), lần hiện hành ở negotiation
+            var pay = { method: 'Nhận qua chuyển khoản', receiverName: s.nyc, receiverIdNo: s.cardNo, receiverAddress: 'Số 12 phố Trần Hưng Đạo, Phường Cửa Nam, Thành phố Hà Nội',
+                bankUser: s.nyc.toUpperCase(), bankAccount: '0011' + s.cardNo.slice(-8), bankName: 'Ngân hàng TMCP Ngoại thương Việt Nam', bankBranch: 'Chi nhánh Hà Nội' };
+            c.tlRounds = s.tl.rounds.map(function (r, i) {
+                var n = gqlNeg(r.neg, r.date, 'Trụ sở Sở Tư pháp Hà Nội', 'Đỗ Văn Chung', r.date + ' 09:30');
+                n.bienBan = { name: 'Bien_ban_thuong_luong_lan_' + (i + 1) + '_' + s.code + '.pdf', size: '412 KB' };
+                n.payment = JSON.parse(JSON.stringify(pay));
+                return Object.assign(n, { lan: i + 1, completed: false });
+            });
+            c.negotiation.payment = JSON.parse(JSON.stringify(pay));
+            c.negotiation.lan = c.tlRounds.length + 1;
+            c.negotiation.completed = !!s.tl.done;
+            c.negotiation.savedBy = 'Đỗ Văn Chung';
+            if (s.tl.done) c.negotiation.bienBan = { name: 'Bien_ban_thuong_luong_lan_' + c.negotiation.lan + '_' + s.code + '.pdf', size: '436 KB' };
+            var tlDesc = function (n) {
+                var ok = n.items.filter(function (x) { return x.status === 'Thành công'; }).length, ko = n.items.length - ok;
+                return 'Đồng ý thương lượng ngày ' + n.date + ' tại ' + n.place + ': ' + ok + ' mục thành công, ' + ko + ' mục không thành công, 0 mục không tiếp tục thương lượng.';
+            };
+            c.timeline = c.timeline.slice(0, 3);
+            c.tlRounds.forEach(function (n) { c.timeline.push({ title: 'Lưu kết quả thương lượng', date: n.date, desc: 'Lưu kết quả thương lượng lần ' + n.lan + '. ' + tlDesc(n) + ' Hồ sơ giữ trạng thái [Thương lượng].', status: 'completed' }); });
+            var cn = c.negotiation;
+            c.timeline.push(s.tl.done
+                ? { title: 'Thương lượng bồi thường', date: cn.date, desc: 'Hoàn thành thương lượng (lần ' + cn.lan + '). ' + tlDesc(cn) + ' Hồ sơ chuyển sang [Chờ ban hành QĐ].', status: 'completed' }
+                : { title: 'Lưu kết quả thương lượng', date: cn.date, desc: 'Lưu kết quả thương lượng lần ' + cn.lan + '. ' + tlDesc(cn) + ' Hồ sơ giữ trạng thái [Thương lượng].', status: 'completed' });
+            c.status = s.status;
         }
         if (s.redo) {
             var info = gqlCancelInfo(c);

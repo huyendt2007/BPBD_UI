@@ -1024,8 +1024,11 @@
         tlAdded = added; tlOff = offKeys;
         // [tltt] Khối Thông tin thỏa thuận khác: lỗi thì không lưu (xử lý gốc vẫn hiển thị lỗi các trường khác)
         tlAgreeBlock = !!(chk && chk.value === 'DONG_Y' && tlAgreeValidate());
-        // [dvc1] Biên bản kết quả thương lượng việc giải quyết bồi thường: bắt buộc khi Đồng ý thương lượng; lỗi hiển thị tại trường
-        tlBbBad = !!(chk && chk.value === 'DONG_Y' && el('ctvvDocs_tl_docs') && typeof ctvvDocsValidate === 'function' && !ctvvDocsValidate('tl_docs', false, true));
+        // [dvc1] Biên bản kết quả thương lượng việc giải quyết bồi thường: bắt buộc khi Đồng ý thương lượng và Hoàn thành thương lượng
+        // (Lưu kết quả thương lượng từng lần không bắt buộc); lỗi hiển thị tại trường
+        tlBbBad = !!(window.__tlComplete && chk && chk.value === 'DONG_Y' && el('ctvvDocs_tl_docs') && typeof ctvvDocsValidate === 'function' && !ctvvDocsValidate('tl_docs', false, true));
+        // Báo cho tlSubmit gốc: có lỗi ở khối của lớp này thì không hỏi xác nhận Hoàn thành thương lượng, không lưu
+        if (tlAgreeBlock || tlBbBad) window.__tlExtBad = true;
         try {
             res = origTLS.apply(this, arguments);
         } finally {
@@ -1041,6 +1044,11 @@
         return res;
     };
     var tlOff = [];
+    // Hiển thị lại sau khi lưu: Lưu kết quả thương lượng (hồ sơ còn Thương lượng) giữ form cập nhật; Hoàn thành thương lượng về chế độ xem
+    function tlReShow(claim) {
+        if (typeof window.tlAfterSaveShow === 'function') window.tlAfterSaveShow(claim);
+        else showCaseDetail(claim.id, false);
+    }
     // Lưu kết quả thương lượng: gắn cờ Bổ sung cho từng thiệt hại ('xm' kế thừa từ Xác minh, 'tl' bổ sung tại Thương lượng); áp dụng ô Yêu cầu phục hồi danh dự
     var origTlSave = window.tlSave;
     if (typeof origTlSave === 'function') window.tlSave = function (claim, neg) {
@@ -1079,11 +1087,11 @@
         var agr = tlAgreeText(neg);
         if (agr.length && claim.negotiation === neg && Array.isArray(claim.timeline) && claim.timeline.length) {
             var lt = claim.timeline[claim.timeline.length - 1];
-            if (lt && lt.title === 'Thương lượng bồi thường') { lt.desc += ' ' + agr.join('. ') + '.'; try { persistXmTlData(claim); saveClaimsToLocal(); if (!change) showCaseDetail(claim.id, false); } catch (e) { /* mockup */ } }
+            if (lt && (lt.title === 'Thương lượng bồi thường' || lt.title === 'Lưu kết quả thương lượng')) { lt.desc += ' ' + agr.join('. ') + '.'; try { persistXmTlData(claim); saveClaimsToLocal(); if (!change) tlReShow(claim); } catch (e) { /* mockup */ } }
         }
         if (change) {
             phddPersist(claim, change);
-            try { showCaseDetail(claim.id, false); } catch (e) { /* mockup */ }
+            try { tlReShow(claim); } catch (e) { /* mockup */ }
         }
         return r;
     };

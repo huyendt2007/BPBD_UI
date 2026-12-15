@@ -24,7 +24,7 @@ var QDHL_SEED_KEY = 'btnn_qdhl_seed_v2';
 var QDHL_MODEL_KEY = 'btnn_qdhl_model_v2';
 var QDHL_QUEUE_KEY = 'btnn_kptb_qd_issued_v1';
 var QDHL_PAY_TYPE = 'Chi trả tiền bồi thường';
-var QDHL_SEED_IDS = ['QD-HL1', 'QD-HL2', 'QD-HL3', 'QD-HL4', 'QD-HL5'];
+var QDHL_SEED_IDS = ['QD-HL1', 'QD-HL2', 'QD-HL3', 'QD-HL4', 'QD-HL5', 'QD-HL6', 'QD-HL7', 'QD-HL8', 'QD-HL9', 'QD-HL10', 'QD-HL11'];
 var qdhlCtx = null;
 var qdhlOrigNotify = null;
 
@@ -55,12 +55,19 @@ function qdhlPaid(d) {
     if (d && Array.isArray(np) && np.some(function (x) { return x && x.decId === d.id && x.done; })) return true;
     return !!(d && d.qdhlPaidSeed);
 }
+// [qdhl2] Hiệu lực của Quyết định: 60_NGAY (Cán bộ xử lý Cập nhật hiệu lực QĐ) / THOA_THUAN (hệ thống tự chuyển Có hiệu lực vào Ngày có hiệu lực)
+function qdhlMode(d) { return typeof qdHlModeOf === 'function' ? qdHlModeOf(d) : (d && d.hlMode === 'THOA_THUAN' ? 'THOA_THUAN' : '60_NGAY'); }
+function qdhlIsTT(d) { return qdhlMode(d) === 'THOA_THUAN'; }
 function qdhlCan(d) {
     if (!d || qdRole() === 'lanh-dao' || d.status !== ST.DA_BH) return false;
     var s = qdhlState(d);
     if (s === QDHL_OFF) return false;
+    // Theo thỏa thuận: vẫn được cập nhật tay sang Không có hiệu lực; Có hiệu lực chỉ do hệ thống tự cập nhật (qdhlTTChan)
     return !qdhlPaid(d);
 }
+// [qdhl3] Theo thỏa thuận, Đã ban hành (không phải Quyết định sửa chữa, bổ sung chờ cập nhật hiệu lực): không cập nhật tay Có hiệu lực
+function qdhlTTChan(d) { return !!d && qdhlIsTT(d) && qdhlState(d) === ST.DA_BH && !(typeof schlPending === 'function' && schlPending(d)); }
+function qdhlTTMsg(d) { return 'Quyết định có hiệu lực theo thỏa thuận được hệ thống tự cập nhật Có hiệu lực vào ngày ' + ((d && d.hlDate) || '-') + '.'; }
 function qdhlOffReason(d) {
     var s = qdhlState(d);
     if (s === QDHL_OFF) return 'Quyết định Không có hiệu lực, không cho phép cập nhật lại trạng thái';
@@ -81,6 +88,116 @@ function qdhlSyncMap() {
     if (ch) qdhlWrite(QDHL_MAP_KEY, map);
 }
 
+// ---------------- [qdhl2] Ngày người yêu cầu nhận QĐ (lựa chọn 60 ngày kể từ ngày người yêu cầu bồi thường nhận được quyết định) ----------------
+var QDHL_SO_NGAY = 60;
+// Hồ sơ có kết quả gửi về Cổng Dịch vụ công: Nguồn hồ sơ Dịch vụ công (gồm hồ sơ chuyển cơ quan kế thừa Mã hồ sơ DVC)
+function qdhlIsDvc(d) {
+    if (!d) return false;
+    if (d.nguonHoSo) return /dịch vụ công/i.test(d.nguonHoSo);
+    var c = typeof claimByCode === 'function' ? claimByCode(d.claimCode) : null;
+    return !!(c && window.BTNN_DVC && typeof BTNN_DVC.isDvc === 'function' && BTNN_DVC.isDvc(c));
+}
+// Ngày gửi thành công Quyết định đã ký ban hành về Cổng Dịch vụ công (bản tin QUYET_DINH_GIAI_QUYET): dd/mm/yyyy; chưa gửi thành công: ''
+function qdhlDvcSentDate(d) {
+    if (!d) return '';
+    if (d.dvcSentAt) return String(d.dvcSentAt).slice(0, 10);
+    var a = qdhlRead('btnn_dvc_sync_log', []), b = qdhlRead('btnn_dvc_sync_log_new', []);
+    var logs = (Array.isArray(a) ? a : []).concat(Array.isArray(b) ? b : []);
+    var hit = logs.filter(function (x) { return x && x.stepCode === 'QUYET_DINH_GIAI_QUYET' && x.dossierCode === d.claimCode && x.result === 'SUCCESS'; })[0];
+    return hit ? String(hit.sentAt || hit.eventTime || '').slice(0, 10) : '';
+}
+// Trường Ngày người yêu cầu nhận QĐ: lựa chọn 60 ngày kể từ ngày người yêu cầu bồi thường nhận được quyết định, Trạng thái hiện tại Đã ban hành (không phải Quyết định sửa chữa, bổ sung chờ cập nhật hiệu lực), chọn Có hiệu lực
+function qdhlNeedNhan(d, to) {
+    return !!d && to === QDHL_ON && !qdhlIsTT(d) && qdhlState(d) === ST.DA_BH && !(typeof schlPending === 'function' && schlPending(d));
+}
+function qdhlNhanFill(d) {
+    var el = document.getElementById('qdhlNhan'), hint = document.getElementById('qdhlNhanHint');
+    if (!el) return;
+    var dvc = qdhlIsDvc(d), fp = el._flatpickr;
+    if (typeof markInvalid === 'function') markInvalid(el, false);
+    el.readOnly = dvc;
+    el.style.background = dvc ? '#f8fafc' : '';
+    if (fp) fp.set('clickOpens', !dvc);
+    var v = dvc ? qdhlDvcSentDate(d) : '';
+    el.value = v;
+    if (fp) { if (v) fp.setDate(v, false, 'd/m/Y'); else fp.clear(); }
+    el.placeholder = dvc ? '' : 'dd/mm/yyyy';
+    if (hint) hint.innerHTML = dvc
+        ? (v ? 'Ngày gửi thành công Quyết định đã ký ban hành về Cổng Dịch vụ công.' : '<span style="color:#b45309;">Quyết định chưa được gửi thành công về Cổng Dịch vụ công.</span>')
+        : 'Không nhỏ hơn Ngày quyết định (' + esc(d.issueDate || '-') + ') và không lớn hơn ngày hiện tại.';
+}
+function qdhlToggleNhan() {
+    var d = qdhlCtx && getDec(qdhlCtx.id);
+    var row = document.getElementById('qdhlNhanRow');
+    if (!row) return;
+    var on = qdhlNeedNhan(d, qdhlSel());
+    row.style.display = on ? '' : 'none';
+    if (!on && typeof markInvalid === 'function') markInvalid(document.getElementById('qdhlNhan'), false);
+}
+// Kiểm tra Ngày người yêu cầu nhận QĐ khi Lưu: trả về { ok, nhan }
+function qdhlCheckNhan(d) {
+    var el = document.getElementById('qdhlNhan');
+    var bad = function (msg) { markInvalid(el, true, msg); return { ok: false, nhan: '' }; };
+    var nhan, dt;
+    if (qdhlIsDvc(d)) {
+        nhan = qdhlDvcSentDate(d);
+        if (!nhan) return bad('Quyết định chưa được gửi thành công về Cổng Dịch vụ công nên chưa có Ngày người yêu cầu nhận QĐ. Không cho phép cập nhật Có hiệu lực.');
+        dt = qdHlParse(nhan);
+    } else {
+        nhan = String(el.value || '').trim();
+        if (!nhan) return bad();
+        dt = qdHlParse(nhan);
+        if (!dt) return bad('Ngày không hợp lệ (dd/mm/yyyy)');
+        var issue = qdHlParse(d.issueDate);
+        if (issue && dt < issue) return bad('Ngày người yêu cầu nhận QĐ không được nhỏ hơn Ngày quyết định (' + d.issueDate + ').');
+        if (dt > qdHlToday()) return bad('Ngày người yêu cầu nhận QĐ không được lớn hơn ngày hiện tại.');
+    }
+    // Đếm ngày lịch: chỉ cho lưu khi ngày hiện tại >= Ngày người yêu cầu nhận QĐ + 60 ngày
+    var du = qdHlAddDays(dt, QDHL_SO_NGAY);
+    if (qdHlToday() < du) return bad('Chưa đủ ' + QDHL_SO_NGAY + ' ngày kể từ Ngày người yêu cầu nhận QĐ (' + nhan + '). Quyết định được cập nhật Có hiệu lực từ ngày ' + qdHlFmt(du) + '.');
+    markInvalid(el, false);
+    return { ok: true, nhan: nhan };
+}
+
+// ---------------- [qdhl2] Theo thỏa thuận: hệ thống tự chuyển Có hiệu lực vào Ngày có hiệu lực ----------------
+function qdhlAutoDue(d) {
+    if (!d || d.status !== ST.DA_BH || d.hieuLuc || d.scPending || !qdhlIsTT(d)) return false;
+    var dt = qdHlParse(d.hlDate);
+    return !!dt && dt <= qdHlToday();
+}
+function qdhlAutoOne(d) {
+    var dt = qdHlParse(d.hlDate), issue = qdHlParse(d.issueDate);
+    // Thời điểm: đầu Ngày có hiệu lực; Ngày có hiệu lực không sau Ngày quyết định (đã qua lúc ban hành): ngay khi ban hành
+    var at = issue && dt > issue ? '00:00 ' + d.hlDate : W.nowText();
+    var log = function (action, note) { (d.history = d.history || []).push({ at: at, userId: '', userName: 'Hệ thống', action: action, note: note }); };
+    d.hieuLuc = QDHL_ON;
+    delete d.qdhlPending;
+    (d.hieuLucHistory = d.hieuLucHistory || []).push({ at: at, userId: '', userName: 'Hệ thống', from: ST.DA_BH, to: QDHL_ON, reason: '', docs: [], auto: true });
+    log('Cập nhật hiệu lực QĐ', 'Hệ thống tự cập nhật Quyết định từ [' + ST.DA_BH + '] sang [' + QDHL_ON + '] theo Ngày có hiệu lực ' + d.hlDate + ' (Theo thỏa thuận).');
+    if (typeof qdhlOrigNotify === 'function' && !qdhlPayRec(d) && !qdhlQueued(d)) {
+        qdhlOrigNotify(d);
+        log('Tạo bản ghi Chi trả tiền bồi thường', 'Bản ghi Chi trả tiền bồi thường trạng thái [Chờ thông báo chi trả].');
+    }
+    d.updatedAt = new Date().toISOString();
+}
+function qdhlAutoRun() {
+    var n = 0;
+    (decisions || []).forEach(function (d) { if (qdhlAutoDue(d)) { qdhlAutoOne(d); n++; } });
+    if (n) { saveDecisions(); qdhlSyncMap(); }
+    return n;
+}
+// Sau khi ban hành (đồng bộ từ hồ sơ luồng / Ký ngoài): chạy sau khi ghi xong Lịch sử xử lý của bước ban hành
+function qdhlAutoLater() {
+    setTimeout(function () {
+        try {
+            if (!qdhlAutoRun()) return;
+            var panel = document.getElementById('qdDetailPanel'), list = document.getElementById('contentListDecisions');
+            if (panel && panel.style.display === 'flex' && typeof detailId !== 'undefined' && detailId) openDetail(detailId);
+            else if (list && list.style.display !== 'none') renderDecTable();
+        } catch (e) { console.error(e); }
+    }, 0);
+}
+
 function qdhlCss() {
     if (document.getElementById('qdhlCss')) return;
     var st = document.createElement('style');
@@ -94,6 +211,7 @@ function qdhlCss() {
         '#qdhlModal .qdhl-radios.is-invalid { outline: 1px solid #DC2626; outline-offset: 4px; border-radius: 4px; }',
         '#qdhlModal #qdhlReason { font-family: inherit; resize: vertical; }',
         '#qdhlModal .qdhl-count { font-size: 12px; color: var(--text-muted); text-align: right; margin-top: 2px; }',
+        '#qdhlModal .qdhl-hint { font-size: 12px; color: var(--text-muted); margin-top: 4px; }',
         '.qdhl-badge-bh { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }',
         '.qdhl-badge-on { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }',
         '.qdhl-badge-off { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; }',
@@ -123,7 +241,10 @@ function qdhlEnsureModal() {
         + '<div class="qdhl-radios" id="qdhlRadios" tabindex="-1">'
         + '<label id="qdhlOptOn"><input type="radio" name="qdhlVal" value="' + QDHL_ON + '" onchange="qdhlOnChange()"> ' + QDHL_ON + '</label>'
         + '<label id="qdhlOptOff"><input type="radio" name="qdhlVal" value="' + QDHL_OFF + '" onchange="qdhlOnChange()"> ' + QDHL_OFF + '</label>'
-        + '</div><div class="field-error" id="qdhlValErr"></div></div>'
+        + '</div><div class="qdhl-hint" id="qdhlTTHint" style="display:none;"></div><div class="field-error" id="qdhlValErr"></div></div>'
+        + '<div class="qdhl-row form-group" id="qdhlNhanRow" style="display:none;"><span class="form-label">Ngày người yêu cầu nhận QĐ<span class="required">*</span></span>'
+        + '<input type="text" class="form-control" id="qdhlNhan" maxlength="10" placeholder="dd/mm/yyyy" autocomplete="off" style="max-width:240px;">'
+        + '<div class="qdhl-hint" id="qdhlNhanHint"></div></div>'
         + '<div class="qdhl-row form-group" id="qdhlReasonRow" style="display:none;"><span class="form-label">Lý do cập nhật trạng thái<span class="required">*</span></span>'
         + '<textarea class="form-control" id="qdhlReason" rows="3" maxlength="1000" placeholder="Nhập lý do cập nhật trạng thái" oninput="qdhlCount()"></textarea>'
         + '<div class="qdhl-count" id="qdhlCount">0/1000</div></div>'
@@ -132,6 +253,7 @@ function qdhlEnsureModal() {
         + '<div class="qd-modal-foot"><button type="button" class="btn btn-secondary" onclick="qdhlClose()">Hủy bỏ</button><button type="button" class="btn btn-primary" id="qdhlSave" onclick="qdhlSubmit()"><i class="fa-solid fa-floppy-disk"></i> Lưu</button></div>'
         + '</div>';
     document.body.appendChild(m);
+    if (window.flatpickr) flatpickr('#qdhlNhan', { dateFormat: 'd/m/Y', allowInput: true });
 }
 function qdhlSel() { var r = document.querySelector('input[name="qdhlVal"]:checked'); return r ? r.value : ''; }
 function qdhlCount() { var t = document.getElementById('qdhlReason'); var c = document.getElementById('qdhlCount'); if (t && c) c.innerText = t.value.length + '/1000'; }
@@ -156,6 +278,7 @@ function qdhlToggleReason() {
 function qdhlOnChange() {
     qdhlSetValErr(false);
     qdhlToggleReason();
+    qdhlToggleNhan();
     qdhlMountDocs(typeof tlktGet === 'function' ? tlktGet('qdhl') : []);
 }
 function qdhlOpen(id) {
@@ -170,8 +293,16 @@ function qdhlOpen(id) {
         + '<br>Mã hồ sơ GQBT: <b>' + esc(d.claimCode) + '</b> • Người yêu cầu: ' + esc(d.nycName || '');
     document.getElementById('qdhlCur').innerHTML = qdhlBadge(cur);
     // Đã ban hành: mặc định chọn Có hiệu lực; Có hiệu lực: chỉ còn (và mặc định chọn) Không có hiệu lực
-    document.getElementById('qdhlOptOn').style.display = cur === QDHL_ON ? 'none' : '';
-    var def = cur === QDHL_ON ? QDHL_OFF : QDHL_ON;
+    // [qdhl3] Theo thỏa thuận, Đã ban hành: Có hiệu lực hiển thị khóa mờ, mặc định Không có hiệu lực, dòng ghi chú ngày hệ thống tự cập nhật
+    var ttChan = qdhlTTChan(d), optOn = document.getElementById('qdhlOptOn'), inOn = optOn.querySelector('input'), ttHint = document.getElementById('qdhlTTHint');
+    optOn.style.display = cur === QDHL_ON ? 'none' : '';
+    inOn.disabled = ttChan;
+    optOn.style.opacity = ttChan ? '0.5' : '';
+    optOn.style.cursor = ttChan ? 'not-allowed' : '';
+    optOn.title = ttChan ? qdhlTTMsg(d) : '';
+    ttHint.innerHTML = ttChan ? '<i class="fa-solid fa-circle-info"></i> ' + esc(qdhlTTMsg(d)) : '';
+    ttHint.style.display = ttChan ? '' : 'none';
+    var def = cur === QDHL_ON || ttChan ? QDHL_OFF : QDHL_ON;
     Array.prototype.forEach.call(document.querySelectorAll('input[name="qdhlVal"]'), function (r) { r.checked = r.value === def; });
     var t = document.getElementById('qdhlReason');
     t.value = '';
@@ -179,6 +310,8 @@ function qdhlOpen(id) {
     qdhlCount();
     qdhlSetValErr(false);
     qdhlToggleReason();
+    qdhlNhanFill(d);
+    qdhlToggleNhan();
     qdhlMountDocs([]);
     openModal('qdhlModal');
 }
@@ -192,29 +325,38 @@ function qdhlSubmit() {
     var first = null;
     if (!to) { qdhlSetValErr(true, 'Đây là trường bắt buộc'); first = document.getElementById('qdhlRadios'); }
     else if (to === cur) { qdhlSetValErr(true, 'Trạng thái cập nhật phải khác Trạng thái hiện tại.'); first = document.getElementById('qdhlRadios'); }
+    else if (to === QDHL_ON && qdhlTTChan(d)) { qdhlSetValErr(true, qdhlTTMsg(d) + ' Không cho phép cập nhật Có hiệu lực.'); first = document.getElementById('qdhlRadios'); }
     else qdhlSetValErr(false);
     // Lý do cập nhật trạng thái: bắt buộc khi chọn Không có hiệu lực
     var t = document.getElementById('qdhlReason');
     var reason = to === QDHL_OFF ? String(t.value || '').trim() : '';
     if (to === QDHL_OFF) { markInvalid(t, !reason); if (!reason) first = first || t; }
+    // [qdhl2] Ngày người yêu cầu nhận QĐ: bắt buộc khi lựa chọn 60 ngày kể từ ngày người yêu cầu bồi thường nhận được quyết định chọn Có hiệu lực; chỉ lưu khi đủ 60 ngày
+    var nhan = '';
+    if (!first && qdhlNeedNhan(d, to)) {
+        var ck = qdhlCheckNhan(d);
+        if (!ck.ok) first = document.getElementById('qdhlNhan');
+        nhan = ck.nhan;
+    }
     // Tài liệu đính kèm: bắt buộc tối thiểu 01 dòng khi chọn Không có hiệu lực
     var docsOk = typeof tlktValidate === 'function' ? tlktValidate('qdhl') : true;
     if (first) { try { first.focus(); } catch (e) { /* bỏ qua */ } return; }
     if (!docsOk) return;
     var docs = typeof tlktGet === 'function' ? tlktGet('qdhl') : [];
     var msg = 'Cập nhật Quyết định số ' + (d.decNo || '-') + ' từ [' + cur + '] sang [' + to + ']?';
-    if (to === QDHL_ON) msg += ' Hệ thống tạo bản ghi Chi trả tiền bồi thường trạng thái Chờ thông báo chi trả.';
-    else msg += ' Sau khi cập nhật, không cho phép cập nhật lại trạng thái Quyết định.' + (qdhlPayRec(d) || qdhlQueued(d) ? ' Khoản chi trả tiền bồi thường của Quyết định không được Trình thông báo chi trả / Cập nhật chi trả.' : '');
-    showConfirmModal(msg, function () { qdhlSave(d.id, cur, to, reason, docs); }, 'Xác nhận cập nhật hiệu lực', 'Đồng ý', false);
+    if (to === QDHL_ON) msg += (nhan ? ' Ngày người yêu cầu nhận QĐ: ' + nhan + '.' : '') + ' Hệ thống tạo bản ghi Chi trả tiền bồi thường trạng thái Chờ thông báo chi trả.';
+    else msg += ' Sau khi cập nhật, không cho phép cập nhật lại trạng thái Quyết định.' + (qdhlTTChan(d) ? ' Hệ thống không tự cập nhật Có hiệu lực vào Ngày có hiệu lực ' + (d.hlDate || '-') + '.' : '') + (qdhlPayRec(d) || qdhlQueued(d) ? ' Khoản chi trả tiền bồi thường của Quyết định không được Trình thông báo chi trả / Cập nhật chi trả.' : '');
+    showConfirmModal(msg, function () { qdhlSave(d.id, cur, to, reason, docs, nhan); }, 'Xác nhận cập nhật hiệu lực', 'Đồng ý', false);
 }
-function qdhlSave(id, from, to, reason, docs) {
+function qdhlSave(id, from, to, reason, docs, nhan) {
     var d = getDec(id); if (!d) return;
     var me = W.getCurrentUserId(), at = W.nowText();
     d.hieuLuc = to;
     delete d.qdhlPending;
-    (d.hieuLucHistory = d.hieuLucHistory || []).push({ at: at, userId: me, userName: W.userName(me), from: from, to: to, reason: reason || '', docs: docs || [] });
+    if (to === QDHL_ON && nhan) d.nhanQdDate = nhan;
+    (d.hieuLucHistory = d.hieuLucHistory || []).push({ at: at, userId: me, userName: W.userName(me), from: from, to: to, reason: reason || '', docs: docs || [], nhanQd: to === QDHL_ON ? (nhan || '') : '' });
     var names = (docs || []).map(function (x) { return (x.file && x.file.name) || x.name; }).filter(Boolean);
-    addDecHistory(d, 'Cập nhật hiệu lực QĐ', 'Quyết định chuyển từ [' + from + '] sang [' + to + '].' + (reason ? ' Lý do cập nhật trạng thái: ' + reason : '') + (names.length ? ' Tài liệu đính kèm: ' + names.join(', ') + '.' : ''));
+    addDecHistory(d, 'Cập nhật hiệu lực QĐ', 'Quyết định chuyển từ [' + from + '] sang [' + to + '].' + (to === QDHL_ON && nhan ? ' Ngày người yêu cầu nhận QĐ: ' + nhan + '.' : '') + (reason ? ' Lý do cập nhật trạng thái: ' + reason : '') + (names.length ? ' Tài liệu đính kèm: ' + names.join(', ') + '.' : ''));
     // Có hiệu lực: tạo 01 bản ghi Chi trả tiền bồi thường "Chờ thông báo chi trả" (chống trùng theo Quyết định)
     var created = false;
     if (to === QDHL_ON && typeof qdhlOrigNotify === 'function' && !qdhlPayRec(d) && !qdhlQueued(d)) {
@@ -248,10 +390,10 @@ function qdhlHistHtml(d) {
             var n = (x.file && x.file.name) || x.name;
             return '<div class="qdhl-doc"><i class="fa-solid fa-paperclip" style="color:#64748b;"></i><a onclick="qdhlDoc(\'' + d.id + '\',' + i + ',' + j + ')" title="Xem file">' + esc(x.name || n) + '</a></div>';
         }).join('') || '-';
-        return '<tr><td>' + (i + 1) + '</td><td>' + esc(h.at) + '</td><td>' + esc(h.userName || W.userName(h.userId)) + '</td><td>' + qdhlBadge(h.from) + '</td><td>' + qdhlBadge(h.to) + '</td><td>' + (h.reason ? esc(h.reason) : '-') + '</td><td>' + docs + '</td></tr>';
+        return '<tr><td>' + (i + 1) + '</td><td>' + esc(h.at) + '</td><td>' + esc(h.userName || W.userName(h.userId)) + '</td><td>' + qdhlBadge(h.from) + '</td><td>' + qdhlBadge(h.to) + '</td><td>' + esc(h.nhanQd || '-') + '</td><td>' + (h.reason ? esc(h.reason) : '-') + '</td><td>' + docs + '</td></tr>';
     }).join('');
     return '<div class="dtl-card" id="qdhlHistCard"><div class="dtl-card-head"><i class="fa-solid fa-clock-rotate-left"></i> Lịch sử cập nhật hiệu lực</div><div class="dtl-card-body">'
-        + '<div class="table-container"><table class="custom-table qdhl-hist" style="min-width:760px;"><thead><tr><th style="width:48px;">STT</th><th style="width:130px;">Thời điểm</th><th style="width:170px;">Người cập nhật</th><th style="width:130px;">Trạng thái trước</th><th style="width:130px;">Trạng thái sau</th><th>Lý do cập nhật trạng thái</th><th style="width:220px;">Tài liệu đính kèm</th></tr></thead><tbody>' + rows + '</tbody></table></div>'
+        + '<div class="table-container"><table class="custom-table qdhl-hist" style="min-width:900px;"><thead><tr><th style="width:48px;">STT</th><th style="width:130px;">Thời điểm</th><th style="width:160px;">Người cập nhật</th><th style="width:130px;">Trạng thái trước</th><th style="width:130px;">Trạng thái sau</th><th style="width:130px;">Ngày người yêu cầu nhận QĐ</th><th>Lý do cập nhật trạng thái</th><th style="width:200px;">Tài liệu đính kèm</th></tr></thead><tbody>' + rows + '</tbody></table></div>'
         + '</div></div>';
 }
 function qdhlDecorateDetail(id) {
@@ -345,7 +487,44 @@ function qdhlSeedDefs() {
                 qdhlLog('08:00 10/10/2026', 'cv_hn1', BH, QDHL_ON),
                 { at: '08:00 10/10/2026', userId: 'cv_hn1', userName: W.userName('cv_hn1'), action: 'Tạo bản ghi Chi trả tiền bồi thường', note: 'Bản ghi Chi trả tiền bồi thường trạng thái [Chờ thông báo chi trả].' }
             ], createdBy: 'cv_hn1', updatedAt: '2026-10-10T08:00:00.000Z' })
-
+    ].concat(qdhlSeedDefs2());
+}
+// [qdhl2] Dữ liệu mẫu Hiệu lực của Quyết định (ngày tính theo ngày hiện tại khi tạo dữ liệu mẫu)
+function qdhlSeedDefs2() {
+    var BH = ST.DA_BH;
+    var rel = function (n) { return qdHlFmt(qdHlAddDays(qdHlToday(), n)); };
+    var mk = function (o) {
+        var issue = o.issueDate;
+        return seedDec(Object.assign({ unitId: 'BTP-01', leaderId: 'tpbt', approvedBy: 'cuctruong', approvedAt: '09:00 ' + issue, status: BH, signedFile: 'QD_GQBT_' + o.claimCode + '_ky_so.pdf', signMethod: 'Ký số', lastKind: 'Quyết định GQBT', qdhlPending: true,
+            history: [{ at: '09:00 ' + issue, userId: 'cuctruong', userName: W.userName('cuctruong'), action: 'Phê duyệt cấp cuối', note: 'Quyết định GQBT. Quyết định chuyển [Đã ban hành]. Số ' + o.decNo + ' ngày ' + issue + '.' }],
+            createdBy: 'canbonv', updatedAt: new Date().toISOString(), _sdUser: true }, o)); // _sdUser: ngày đã tính theo ngày hiện tại, không dời ngày mẫu (btnn_luong_xu_ly.js shiftSeedDates)
+    };
+    var tt = function (n) { return { hlMode: 'THOA_THUAN', hlText: 'kể từ ngày ' + rel(n), hlDate: rel(n), effectiveText: 'kể từ ngày ' + rel(n) }; };
+    return [
+        // 60 ngày - Nguồn hồ sơ Dịch vụ công, đã gửi thành công Quyết định về DVC, đủ 60 ngày: lưu Có hiệu lực được (Ngày người yêu cầu nhận QĐ tự lấy, chỉ đọc)
+        mk({ id: 'QD-HL6', claimCode: 'BT-2026-701', nycName: 'Hoàng Văn Thắng', nycAddress: 'Số 9 phố Hàng Gà, Phường Hoàn Kiếm, Thành phố Hà Nội', decNo: '101/QĐ-BTP', issueDate: rel(-75),
+            nguonHoSo: 'Dịch vụ công', dvcSentAt: rel(-74) + ' 09:05:12',
+            items: seedItems([['Tài sản bị xâm phạm', 90000000, 85000000, 85000000]]), recipient: { name: 'Hoàng Văn Thắng', idNo: '001086003311', account: '0011002233445', bank: 'Vietcombank', branch: 'Chi nhánh Hoàn Kiếm' } }),
+        // 60 ngày - Nguồn hồ sơ Dịch vụ công, đã gửi thành công, chưa đủ 60 ngày: chặn lưu, báo ngày đủ 60 ngày
+        mk({ id: 'QD-HL7', claimCode: 'BT-2026-702', nycName: 'Đặng Thị Mai', nycAddress: 'Số 31 phố Thái Hà, Phường Đống Đa, Thành phố Hà Nội', decNo: '102/QĐ-BTP', issueDate: rel(-25),
+            nguonHoSo: 'Dịch vụ công', dvcSentAt: rel(-22) + ' 14:20:40',
+            items: seedItems([['Thu nhập thực tế bị mất/giảm sút', 60000000, 54000000, 54000000]]), recipient: { name: 'Đặng Thị Mai', idNo: '001190004422', account: '1903344556677', bank: 'Techcombank', branch: 'Chi nhánh Đống Đa' } }),
+        // 60 ngày - Nguồn hồ sơ Dịch vụ công, chưa gửi thành công Quyết định về DVC: chặn lưu Có hiệu lực
+        mk({ id: 'QD-HL8', claimCode: 'BT-2026-703', nycName: 'Bùi Quang Huy', nycAddress: 'Số 4 phố Trần Hưng Đạo, Phường Cửa Nam, Thành phố Hà Nội', decNo: '103/QĐ-BTP', issueDate: rel(-5),
+            nguonHoSo: 'Dịch vụ công',
+            items: seedItems([['Thiệt hại về tinh thần', 40000000, 36000000, 36000000]]), recipient: { name: 'Bùi Quang Huy', idNo: '001091005533', account: '0451000667788', bank: 'Vietinbank', branch: 'Chi nhánh Hoàn Kiếm' } }),
+        // 60 ngày - Nguồn hồ sơ khác (Trực tiếp): cán bộ nhập Ngày người yêu cầu nhận QĐ (không nhỏ hơn Ngày quyết định, không lớn hơn ngày hiện tại)
+        mk({ id: 'QD-HL9', claimCode: 'BT-2026-704', nycName: 'Ngô Thị Thanh', nycAddress: 'Số 15 phố Nguyễn Du, Phường Hai Bà Trưng, Thành phố Hà Nội', decNo: '104/QĐ-BTP', issueDate: rel(-80),
+            nguonHoSo: 'Trực tiếp',
+            items: seedItems([['Tài sản bị xâm phạm', 120000000, 110000000, 110000000]]), recipient: { name: 'Ngô Thị Thanh', idNo: '001189006644', account: '0021004455667', bank: 'BIDV', branch: 'Chi nhánh Hai Bà Trưng' } }),
+        // Theo thỏa thuận - chưa tới Ngày có hiệu lực: Đã ban hành, Cập nhật hiệu lực QĐ chỉ cho chọn Không có hiệu lực
+        mk(Object.assign({ id: 'QD-HL10', claimCode: 'BT-2026-705', nycName: 'Lý Văn Toàn', nycAddress: 'Số 22 phố Hàng Bột, Phường Văn Miếu - Quốc Tử Giám, Thành phố Hà Nội', decNo: '105/QĐ-BTP', issueDate: rel(-3),
+            nguonHoSo: 'Trực tiếp',
+            items: seedItems([['Tài sản bị xâm phạm', 70000000, 65000000, 62000000]]), recipient: { name: 'Lý Văn Toàn', idNo: '001087007755', account: '0011007788990', bank: 'Vietcombank', branch: 'Chi nhánh Đống Đa' } }, tt(10))),
+        // Theo thỏa thuận - Ngày có hiệu lực đã qua: khi tải trang hệ thống tự chuyển Có hiệu lực (Người cập nhật: Hệ thống), tạo bản ghi Chi trả tiền bồi thường
+        mk(Object.assign({ id: 'QD-HL11', claimCode: 'BT-2026-706', nycName: 'Trịnh Thị Hạnh', nycAddress: 'Số 6 phố Phan Đình Phùng, Phường Ba Đình, Thành phố Hà Nội', decNo: '106/QĐ-BTP', issueDate: rel(-30),
+            nguonHoSo: 'Dịch vụ công', dvcSentAt: rel(-29) + ' 10:12:03',
+            items: seedItems([['Thu nhập thực tế bị mất/giảm sút', 50000000, 48000000, 45000000]]), recipient: { name: 'Trịnh Thị Hạnh', idNo: '001192008866', account: '1903399887766', bank: 'Techcombank', branch: 'Chi nhánh Ba Đình' } }, tt(-20)))
     ];
 }
 // Bổ sung bản ghi mẫu còn thiếu (theo Mã Quyết định), không xóa dữ liệu khác; bộ mẫu cũ (v1) QD-HL1..4 được thay theo bộ mẫu mới
@@ -414,8 +593,16 @@ function qdhlMigrate() {
                 d.qdhlPending = true;
                 // Lưu ngay khi Quyết định thuộc danh sách đang dùng (Ký ngoài lưu trước khi gọi hàm này)
                 if (Array.isArray(decisions) && decisions.indexOf(d) >= 0) { try { saveDecisions(); qdhlSyncMap(); } catch (e) { /* bỏ qua */ } }
+                // [qdhl2] Theo thỏa thuận: Ngày có hiệu lực đã tới (hoặc đã qua) lúc ban hành -> hệ thống chuyển Có hiệu lực ngay
+                if (qdhlIsTT(d)) qdhlAutoLater();
             }
         };
+    }
+    // [qdhl2] Theo thỏa thuận: mỗi lần tải danh sách, Quyết định Đã ban hành tới Ngày có hiệu lực được hệ thống tự chuyển Có hiệu lực
+    // (mô phỏng tác vụ chạy đầu ngày của hệ thống)
+    if (typeof showList === 'function') {
+        var origShow = showList;
+        showList = function () { try { qdhlAutoRun(); } catch (e) { console.error(e); } return origShow.apply(this, arguments); };
     }
     // Trạng thái: Quyết định đã ban hành hiển thị Đã ban hành / Có hiệu lực / Không có hiệu lực
     var origStatus = statusCell;

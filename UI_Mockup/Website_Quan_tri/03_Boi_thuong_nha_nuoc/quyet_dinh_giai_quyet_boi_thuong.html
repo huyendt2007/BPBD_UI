@@ -1645,15 +1645,29 @@
                 </div>
             </div>
 
-            <!-- (6) Thời điểm có hiệu lực -->
+            <!-- (6) Hiệu lực của Quyết định: [qdhl2] 02 lựa chọn - 60 ngày kể từ ngày người yêu cầu bồi thường nhận được quyết định / Theo thỏa thuận (Nội dung thỏa thuận + Ngày có hiệu lực) -->
             <div class="dtl-card" id="qdEffectiveCard">
                 <div class="dtl-card-head"><i class="fa-solid fa-calendar-check"></i> Hiệu lực của Quyết định</div>
                 <div class="dtl-card-body">
-                    <div class="form-group" style="margin-bottom:0;">
-                        <span class="form-label">Thời điểm có hiệu lực<span class="required">*</span></span>
-                        <input type="text" class="form-control" id="qdEffective" maxlength="255" placeholder="Tự điền khi chọn vụ việc" readonly style="background:#f8fafc;">
-                        <div id="qdEffectiveHint" style="font-size:12px; color:var(--text-muted); margin-top:4px;">Tự điền khi chọn vụ việc: theo Thỏa thuận hiệu lực sớm hơn của Quyết định giải quyết bồi thường tại Kết quả thương lượng (nếu có); không có: 60 ngày kể từ ngày người yêu cầu bồi thường nhận được quyết định.</div>
+                    <div class="form-group" id="qdHlModeGroup" style="margin-bottom:0;">
+                        <span class="form-label">Hiệu lực của Quyết định<span class="required">*</span></span>
+                        <div id="qdHlRadios" tabindex="-1" style="display:flex; gap:28px; flex-wrap:wrap; margin-top:4px; border-radius:4px;">
+                            <label style="display:inline-flex; align-items:center; gap:8px; cursor:pointer; font-size:13.5px;"><input type="radio" name="qdHlMode" value="60_NGAY" onchange="onQdHlModeChange()" style="width:16px; height:16px;"> 60 ngày kể từ ngày người yêu cầu bồi thường nhận được quyết định</label>
+                            <label style="display:inline-flex; align-items:center; gap:8px; cursor:pointer; font-size:13.5px;"><input type="radio" name="qdHlMode" value="THOA_THUAN" onchange="onQdHlModeChange()" style="width:16px; height:16px;"> Theo thỏa thuận</label>
+                        </div>
+                        <div class="field-error" id="qdHlModeErr">Đây là trường bắt buộc</div>
                     </div>
+                    <div id="qdHlAgreeBox" class="grid-2-cols" style="display:none; margin-top:14px;">
+                        <div class="form-group" style="margin-bottom:0;">
+                            <span class="form-label">Nội dung thỏa thuận<span class="required">*</span></span>
+                            <textarea class="form-control" id="qdHlText" rows="2" maxlength="500" placeholder="Nhập nội dung thỏa thuận về hiệu lực của Quyết định" style="font-family:inherit; resize:vertical;"></textarea>
+                        </div>
+                        <div class="form-group" style="margin-bottom:0;">
+                            <span class="form-label">Ngày có hiệu lực<span class="required">*</span></span>
+                            <input type="text" class="form-control" id="qdHlDate" maxlength="10" placeholder="dd/mm/yyyy" autocomplete="off">
+                        </div>
+                    </div>
+                    <input type="hidden" id="qdEffective">
                 </div>
             </div>
 
@@ -2684,7 +2698,7 @@
         function seedDec(o) {
             const total = o.items.reduce((s, it) => s + num(it.amount), 0);
             return Object.assign({
-                decisionType: 'Quyết định giải quyết bồi thường', total, advance: 0, net: total, adjustReason: '', effectiveText: 'Kể từ ngày ký',
+                decisionType: 'Quyết định giải quyết bồi thường', total, advance: 0, net: total, adjustReason: '', effectiveText: '60 ngày kể từ ngày người yêu cầu bồi thường nhận được quyết định', hlMode: '60_NGAY', hlText: '', hlDate: '',
                 sourceType: 'verification', sourceLabel: 'Kết quả xác minh thiệt hại', amendments: [], request: null, cancel: null, returned: null,
                 draftDoc: { source: 'generated', generatedName: `Du_thao_QD_GQBT_${o.claimCode}.doc` }, wfKind: '', createdBy: 'canbonv'
             }, o, { total: o.total || total, net: (o.total || total) - num(o.advance) }, o.cancel ? { cancel: Object.assign({ hieuLuc: QDH_HL_ON, hieuLucAt: o.cancel.at || '' }, o.cancel) } : {});
@@ -2748,7 +2762,7 @@
                 history: [{ at, userId: 'ksv_vkshp1', userName: W.userName('ksv_vkshp1'), action: 'Trình ký đến ' + W.userName('vt_vkshp'), note: 'Quyết định GQBT. Trình ' + W.userName('vt_vkshp') + ' - ' + W.unitName('VKS-HP') + '.' }]
             });
         }
-        const QD_SEED_VER = '20261104gql4';
+        const QD_SEED_VER = '20261215hl3'; // [qdhl2] Hiệu lực của Quyết định 02 lựa chọn: dữ liệu mẫu mới
         const QD_SEED_VER_KEY = 'btnn_qd_gqbt_seed_ver';
         function loadDecisions() {
             try {
@@ -3451,6 +3465,7 @@
                     ${dtlItem('Hình thức ký', signedSign)}
                     ${dtlItem('Tổng số tiền bồi thường (VNĐ)', `<strong style="color:var(--primary-light);">${fmt(d.total)}</strong>`)}
                     ${dtlItem('Lãnh đạo ký duyệt', esc((d.approvedBy || d.leaderId) ? W.userLabel(d.approvedBy || d.leaderId) : '-'))}
+                    ${qdHlDetailItems(d)}
                 </div></div></div>
                 <div class="dtl-card"><div class="dtl-card-head"><i class="fa-solid fa-file-signature"></i> ${issued ? 'Văn bản Quyết định đã ký ban hành' : 'Văn bản dự thảo trình Lãnh đạo'}</div><div class="dtl-card-body" id="ctqdDocBody">${docBlock}</div></div>
                 ${ctqdAmendHtml(d)}
@@ -3605,7 +3620,7 @@
                 $('qdPayoutCashPlace').value = po.cashPlace || '';
                 $('qdPayoutCashNote').value = po.cashNote || '';
 
-                $('qdEffective').value = d.effectiveText || '';
+                qdHlFill(d, false);
                 document.querySelectorAll('input[name="qdSignMethod"]').forEach(r => { r.checked = r.value === (d.signMethod || 'Ký số'); });
                 $('qdAdjustReason').value = d.adjustReason || '';
                 if (d.draftDoc) {
@@ -3631,7 +3646,7 @@
                 ['qdNycName', 'qdNycAddress', 'qdRecName', 'qdRecIdNo', 'qdPayoutAccHolder', 'qdRecAccount', 'qdRecBank', 'qdRecBranch', 'qdPayoutCashPlace', 'qdPayoutCashNote', 'qdAdjustReason'].forEach(f => { if ($(f)) $(f).value = ''; });
                 $('qdPayoutMethod').value = 'Nhận qua chuyển khoản';
                 onPayoutMethodChange('Nhận qua chuyển khoản');
-                $('qdEffective').value = 'Kể từ ngày ký';
+                qdHlFill(null, false);
                 form.proposal = null;
                 // Văn bản dự thảo mặc định theo Mẫu 18/BTNN do hệ thống tự sinh; Hình thức ký mặc định Ký số trên hệ thống
                 const gen = document.querySelector('input[name="qdDraftSrc"][value="generated"]'); if (gen) gen.checked = true;
@@ -3676,10 +3691,80 @@
         }
         // Chọn vụ việc và nạp dữ liệu
         const QD_EFFECTIVE_DEFAULT = '60 ngày kể từ ngày người yêu cầu bồi thường nhận được quyết định';
-        function qdEffectiveDefault(c) {
+        // [qdhl2] Hiệu lực của Quyết định: 02 lựa chọn. 60_NGAY: 60 ngày kể từ ngày người yêu cầu bồi thường nhận được quyết định (Cán bộ xử lý Cập nhật hiệu lực QĐ, nhập Ngày người yêu cầu nhận QĐ);
+        // THOA_THUAN: Theo thỏa thuận (Nội dung thỏa thuận + Ngày có hiệu lực; hệ thống tự chuyển Có hiệu lực vào Ngày có hiệu lực - quyet_dinh_gqbt_hlqd.js)
+        const QD_HL_60 = '60_NGAY', QD_HL_TT = 'THOA_THUAN';
+        const QD_HL_LABEL = { '60_NGAY': QD_EFFECTIVE_DEFAULT, 'THOA_THUAN': 'Theo thỏa thuận' };
+        function qdHlModeOf(d) { return d && d.hlMode === QD_HL_TT ? QD_HL_TT : QD_HL_60; }
+        // Ngày dd/mm/yyyy -> Date (00:00); sai định dạng / không có thật -> null
+        function qdHlParse(s) {
+            const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(String(s || '').trim());
+            if (!m) return null;
+            const dt = new Date(+m[3], +m[2] - 1, +m[1]);
+            return dt.getFullYear() === +m[3] && dt.getMonth() === +m[2] - 1 && dt.getDate() === +m[1] ? dt : null;
+        }
+        function qdHlToday() { const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); }
+        function qdHlFmt(dt) { const p = x => String(x).padStart(2, '0'); return dt ? `${p(dt.getDate())}/${p(dt.getMonth() + 1)}/${dt.getFullYear()}` : ''; }
+        function qdHlAddDays(dt, n) { return dt ? new Date(dt.getFullYear(), dt.getMonth(), dt.getDate() + n) : null; }
+        // Mặc định khi chọn vụ việc: Đồng ý thương lượng có tích Thỏa thuận hiệu lực sớm hơn -> Theo thỏa thuận (điền sẵn Nội dung thỏa thuận); còn lại -> 60 ngày
+        function qdHlDefault(c) {
             const neg = c && c.negotiation;
             const ef = neg && negParticipation(neg) === 'DONG_Y' ? neg.earlyEffect : null;
-            return ef && ef.on && String(ef.text || '').trim() ? String(ef.text).trim() : QD_EFFECTIVE_DEFAULT;
+            return ef && ef.on && String(ef.text || '').trim() ? { mode: QD_HL_TT, text: String(ef.text).trim(), date: '' } : { mode: QD_HL_60, text: '', date: '' };
+        }
+        function qdEffectiveDefault(c) { const h = qdHlDefault(c); return h.mode === QD_HL_TT ? h.text : QD_EFFECTIVE_DEFAULT; }
+        function qdHlModeVal() { const r = document.querySelector('input[name="qdHlMode"]:checked'); return r ? r.value : ''; }
+        function qdHlSet(h, readOnly) {
+            h = h || { mode: QD_HL_60 };
+            document.querySelectorAll('input[name="qdHlMode"]').forEach(r => { r.checked = r.value === h.mode; r.disabled = !!readOnly; });
+            $('qdHlText').value = h.text || '';
+            $('qdHlDate').value = h.date || '';
+            ['qdHlText', 'qdHlDate'].forEach(id => { $(id).readOnly = !!readOnly; $(id).style.background = readOnly ? '#f8fafc' : ''; markInvalid($(id), false); });
+            const fp = $('qdHlDate')._flatpickr;
+            if (fp) { fp.set('clickOpens', !readOnly); if (h.date) fp.setDate(h.date, false, 'd/m/Y'); else fp.clear(); }
+            onQdHlModeChange();
+        }
+        // d: Quyết định đang cập nhật / sửa chữa, bổ sung (chỉ đọc); null: Tạo mới (chọn vụ việc thì điền theo mặc định)
+        function qdHlFill(d, readOnly) {
+            qdHlSet(d ? { mode: qdHlModeOf(d), text: d.hlText || '', date: d.hlDate || '' } : { mode: QD_HL_60 }, readOnly);
+        }
+        function onQdHlModeChange() {
+            const m = qdHlModeVal();
+            $('qdHlAgreeBox').style.display = m === QD_HL_TT ? 'grid' : 'none';
+            $('qdHlModeErr').style.display = 'none';
+            if (m !== QD_HL_TT) { markInvalid($('qdHlText'), false); markInvalid($('qdHlDate'), false); }
+            $('qdEffective').value = qdHlEffectiveText();
+        }
+        // Nội dung điền vào Điều 5 của Mẫu 18/BTNN: 60 ngày -> câu cố định; Theo thỏa thuận -> Nội dung thỏa thuận
+        function qdHlEffectiveText() { return qdHlModeVal() === QD_HL_TT ? $('qdHlText').value.trim() : QD_EFFECTIVE_DEFAULT; }
+        function qdHlData() {
+            const m = qdHlModeVal() || QD_HL_60, tt = m === QD_HL_TT;
+            return { hlMode: m, hlText: tt ? $('qdHlText').value.trim() : '', hlDate: tt ? $('qdHlDate').value.trim() : '', effectiveText: qdHlEffectiveText() };
+        }
+        // Kiểm tra khi Tiếp tục / Xem dự thảo: bắt buộc chọn; Theo thỏa thuận -> Nội dung thỏa thuận, Ngày có hiệu lực bắt buộc, Ngày đúng dd/mm/yyyy và không nhỏ hơn ngày hiện tại
+        // Sửa chữa, bổ sung QĐ: khối chỉ đọc theo Quyết định gốc, không kiểm tra
+        function qdHlValidate() {
+            if (form && form.amendId) return true;
+            let ok = true;
+            const m = qdHlModeVal();
+            if (!m) { $('qdHlModeErr').style.display = 'block'; ok = false; }
+            if (m === QD_HL_TT) {
+                if (!requireField('qdHlText')) ok = false;
+                const el = $('qdHlDate'), v = el.value.trim(), dt = qdHlParse(v);
+                if (!v) { markInvalid(el, true); ok = false; }
+                else if (!dt) { markInvalid(el, true, 'Ngày không hợp lệ (dd/mm/yyyy)'); ok = false; }
+                else if (dt < qdHlToday()) { markInvalid(el, true, 'Ngày có hiệu lực không được nhỏ hơn ngày hiện tại.'); ok = false; }
+                else markInvalid(el, false);
+            }
+            return ok;
+        }
+        // Khối Thông tin chung (MH03): Hiệu lực của Quyết định
+        function qdHlDetailItems(d) {
+            const m = qdHlModeOf(d);
+            let h = dtlItem('Hiệu lực của Quyết định', esc(QD_HL_LABEL[m]));
+            if (m === QD_HL_TT) h += dtlItem('Nội dung thỏa thuận', esc(d.hlText || '-')) + dtlItem('Ngày có hiệu lực', esc(d.hlDate || '-'));
+            else if (d.status === ST.DA_BH || d.nhanQdDate) h += dtlItem('Ngày người yêu cầu nhận QĐ', esc(d.nhanQdDate || '-'));
+            return h;
         }
         function selectClaim(code) {
             const c = claimByCode(code);
@@ -3691,8 +3776,8 @@
             $('selectedClaimText').innerHTML = `<i class="fa-solid fa-check"></i> Đã chọn: <b>${esc(code)}</b>${qdVvCode(code) ? ` (Mã vụ việc ${esc(qdVvCode(code))})` : ''} - ${esc(claimName(c))}`;
             $('selectedClaimBadge').style.display = 'inline-flex';
             onClaimChange(code);
-            // [tltt] Thời điểm có hiệu lực: theo Thỏa thuận hiệu lực sớm hơn tại Kết quả thương lượng (nếu có tích); không tích: 60 ngày kể từ ngày nhận quyết định
-            $('qdEffective').value = qdEffectiveDefault(c);
+            // [qdhl2] Hiệu lực của Quyết định: có tích Thỏa thuận hiệu lực sớm hơn tại Kết quả thương lượng -> Theo thỏa thuận (điền sẵn nội dung); không tích -> 60 ngày kể từ ngày người yêu cầu bồi thường nhận được quyết định
+            qdHlSet(qdHlDefault(c), false);
             toggleDecisionCards(true);
         }
         // Đổi vụ việc (reset về trạng thái ban đầu)
@@ -3942,7 +4027,7 @@
                     cashPlace: $('qdPayoutCashPlace').value.trim(),
                     cashNote: $('qdPayoutCashNote').value.trim()
                 },
-                effectiveText: $('qdEffective').value.trim(),
+                ...qdHlData(),
                 signMethod: (document.querySelector('input[name="qdSignMethod"]:checked') || {}).value || 'Ký số',
                 draftDoc: src === 'generated' ? { source: 'generated', generatedName: qdBaseName(form.claimCode) + '.doc' } : (src === 'uploaded' ? { source: 'uploaded', uploadedName: form.uploadedName, generatedName: qdBaseName(form.claimCode) + '.doc' } : null),
                 note: $('qdNote').value.trim()
@@ -3971,7 +4056,7 @@
             } else {
                 if (!requireField('qdPayoutCashPlace')) ok = false;
             }
-            if (!requireField('qdEffective')) ok = false;
+            if (!qdHlValidate()) ok = false;
             if (!ok) focusFirstInvalid(panel);
             return ok;
         }
@@ -3994,7 +4079,7 @@
             } else {
                 if (!requireField('qdPayoutCashPlace')) ok = false;
             }
-            if (!requireField('qdEffective')) ok = false;
+            if (!qdHlValidate()) ok = false;
             if (form.claimCode && !form.items.length) { showToast('Vụ việc chưa có dữ liệu đề xuất bồi thường.', 'error'); ok = false; }
             form.items.forEach((it, i) => { const el = $('qdAmt_' + i); if (el && !String(el.value).trim()) { markInvalid(el, true); ok = false; } });
             if (isAdjusted() && !requireField('qdAdjustReason')) ok = false;
@@ -5547,6 +5632,7 @@
             if (window.flatpickr) {
                 flatpickr('#searchDecFromDate', { dateFormat: 'd/m/Y', allowInput: true });
                 flatpickr('#searchDecToDate', { dateFormat: 'd/m/Y', allowInput: true });
+                flatpickr('#qdHlDate', { dateFormat: 'd/m/Y', allowInput: true });
             }
             W.mountUserSwitcher({ onChange: () => { qdldClose(); qdldSyncRole(); applyQdRoleUi(); if ($('contentListDecisions').style.display !== 'none') renderDecTable(); else if (detailId && $('qdDetailPanel').style.display === 'flex') openDetail(detailId); } });
             // Mở theo tham số (Trang chủ gửi ?tab=pending): ?role=lanh-dao&tab=pending|done
@@ -5596,9 +5682,9 @@
     </script>
     <script src="quyet_dinh_gqbt_ctqd.js?v=20261201nk1"></script>
     <!-- [hlqd] Cập nhật hiệu lực QĐ: Đã ban hành -> Có hiệu lực (tạo bản ghi Chi trả tiền bồi thường) / Không có hiệu lực -->
-    <script src="quyet_dinh_gqbt_hlqd.js?v=20261109ld1"></script>
+    <script src="quyet_dinh_gqbt_hlqd.js?v=20261215hl5"></script>
     <!-- [scbf] Sửa chữa, bổ sung QĐ theo Form (điền sẵn nội dung QĐ, tự sinh Nội dung sửa chữa, bổ sung); liên thông kinh phí khi QĐ sửa chữa, bổ sung ban hành (Hủy QĐ không liên thông Kinh phí) -->
-    <script src="quyet_dinh_gqbt_scbs.js?v=20261109ro1"></script>
+    <script src="quyet_dinh_gqbt_scbs.js?v=20261215hl2"></script>
     <script src="quyet_dinh_gqbt_schl.js?v=20261105kp2"></script>
     <!-- Dữ liệu mẫu bổ sung đủ các trường hợp Quyết định (Ký ngoài, tạm ứng, người được ủy quyền, sửa chữa bổ sung có/không/chờ hiệu lực, Hủy QĐ Ký ngoài, Bị trả lại cấp cuối) -->
     <script src="quyet_dinh_gqbt_th.js?v=20261109th2"></script>

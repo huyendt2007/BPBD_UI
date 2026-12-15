@@ -12889,7 +12889,8 @@ Phục hồi danh dự: ${phddStatusLabel(claim.phddStatus)}`
                 case 'dang thuong luong':
                     if (isDetailEditMode) {
                         buttonsHtml = `
-                            <button class="btn btn-success" id="tlSaveBtn" onclick="tlSubmit()"><i class="fa-solid fa-circle-check"></i> Lưu kết quả thương lượng</button>
+                            <button class="btn btn-outline-primary" id="tlSaveBtn" onclick="tlSubmitRound(false)"><i class="fa-regular fa-floppy-disk"></i> Lưu kết quả thương lượng</button>
+                            <button class="btn btn-success" id="tlCompleteBtn" onclick="tlSubmitRound(true)"><i class="fa-solid fa-circle-check"></i> Hoàn thành thương lượng</button>
                             ${cancelActionBtnHtml}
                         `;
                         showCloseButton = false;
@@ -16583,6 +16584,7 @@ Phục hồi danh dự: ${phddStatusLabel(claim.phddStatus)}`
             };
             if (claim.xmTotalAmount !== undefined) patch.xmTotalAmount = claim.xmTotalAmount;
             if (claim.negotiation) patch.negotiation = claim.negotiation;
+            if (Array.isArray(claim.tlRounds)) patch.tlRounds = claim.tlRounds;
             const W = typeof gqW === 'function' ? gqW() : null;
             if (!W) return;
             try {
@@ -16830,10 +16832,29 @@ Phục hồi danh dự: ${phddStatusLabel(claim.phddStatus)}`
             // Xóa thẳng, không hỏi xác nhận
             doRemove();
         }
-        // Lưu kết quả thương lượng
+        // Thương lượng nhiều lần (như Xác minh thiệt hại):
+        // - Lưu kết quả thương lượng: lưu 01 lần thương lượng, hồ sơ giữ trạng thái [Thương lượng], form vẫn mở để cập nhật lần sau.
+        // - Hoàn thành thương lượng: lưu lần cuối (kết quả thương lượng hiện hành dùng cho Quyết định GQBT), chuyển hồ sơ sang [Chờ ban hành QĐ].
+        // - Mỗi lần lưu là 01 lần trong Lịch sử các lần thương lượng: lần trước ở claim.tlRounds, lần hiện hành ở claim.negotiation.
+        // Cờ dùng chung với các lớp bọc tlSubmit / tlSave (ctvv, lth, tptl): __tlComplete (đang Hoàn thành), __tlConfirmed (đã xác nhận popup),
+        // __tlExtBad (lớp bọc phát hiện trường lỗi của khối do lớp đó dựng).
+        function tlSubmitRound(complete) {
+            window.__tlComplete = !!complete;
+            window.__tlConfirmed = false;
+            window.__tlExtBad = false;
+            return window.tlSubmit();
+        }
+        // Sau khi lưu: còn [Thương lượng] thì giữ form cập nhật; đã Hoàn thành thì về chế độ xem
+        function tlAfterSaveShow(claim) {
+            if (!claim) return;
+            if (claim.status === 'Thương lượng') showCaseDetail(claim.id, true, 'thuongluong');
+            else { isDetailEditMode = false; showCaseDetail(claim.id, false); }
+        }
+        // Lưu kết quả thương lượng / Hoàn thành thương lượng
         function tlSubmit() {
             const claim = claimsList.find(c => c.id === selectedClaimId);
             if (!claim) return;
+            const complete = !!window.__tlComplete;
             const checked = document.querySelector('input[name="tlDecision"]:checked');
             const code = checked ? checked.value : '';
             if (!tlPartInfo(code)) {
@@ -16842,24 +16863,26 @@ Phục hồi danh dự: ${phddStatusLabel(claim.phddStatus)}`
                 showToast('Vui lòng chọn Tình trạng tham gia thương lượng.', 'error');
                 return;
             }
-            // TH 1-3: không tổ chức thương lượng - bắt buộc Tài liệu đính kèm minh chứng (mọi dòng phải có tệp, tối thiểu 01 dòng)
+            // TH 1-3: không tổ chức thương lượng - Tài liệu đính kèm minh chứng bắt buộc khi Hoàn thành thương lượng (mọi dòng phải có tệp, tối thiểu 01 dòng)
             if (TL_NO_NEGOTIATION_CODES.includes(code)) {
                 const info = tlPartInfo(code);
                 const reason = ((document.getElementById('tlNoNegReason') || {}).value || '').trim();
                 tlSyncDocs('ev');
                 let first = null;
-                tlState.ev.forEach((d, i) => { const btn = document.getElementById('tlEvBtn_' + i); fieldErr(btn, !d.file); if (!d.file && !first) first = btn; });
+                tlState.ev.forEach((d, i) => { const btn = document.getElementById('tlEvBtn_' + i); const bad = complete && !d.file; fieldErr(btn, bad); if (bad && !first) first = btn; });
                 const withFile = tlState.ev.filter(d => d.file);
                 const errEl = document.getElementById('tlEvDocsErr');
-                if (errEl) errEl.style.display = withFile.length ? 'none' : 'block';
-                if (!withFile.length || first) {
+                if (errEl) errEl.style.display = complete && !withFile.length ? 'block' : 'none';
+                if (complete && (!withFile.length || first)) {
                     showToast('Vui lòng tải lên Tài liệu đính kèm.', 'error');
                     if (first && first.focus) first.focus();
                     return;
                 }
-                showConfirmModal(`Xác nhận Tình trạng tham gia thương lượng: ${info.label}? Hồ sơ sẽ chuyển sang trạng thái [Chờ ban hành QĐ]; Mức bồi thường tại Quyết định giải quyết bồi thường lấy theo Kết quả xác minh thiệt hại.`,
-                    () => tlSave(claim, { participation: code, decision: info.label, reason, docs: withFile.map(d => ({ name: d.name || d.file, file: d.file })) }),
-                    { title: 'Xác nhận kết quả thương lượng', btnYesText: 'Xác nhận', btnNoText: 'Hủy', btnYesClass: 'btn-success' });
+                const payload = { participation: code, decision: info.label, reason, docs: withFile.map(d => ({ name: d.name || d.file, file: d.file })) };
+                if (!complete) { tlSave(claim, payload); return; }
+                showConfirmModal(`Xác nhận hoàn thành thương lượng với Tình trạng tham gia thương lượng: ${info.label}? Hồ sơ sẽ chuyển sang trạng thái [Chờ ban hành QĐ]; Mức bồi thường tại Quyết định giải quyết bồi thường lấy theo Kết quả xác minh thiệt hại.`,
+                    () => tlSave(claim, payload),
+                    { title: 'Xác nhận hoàn thành thương lượng', btnYesText: 'Xác nhận', btnNoText: 'Hủy', btnYesClass: 'btn-success' });
                 return;
             }
             // Đồng ý thương lượng: kiểm tra trường bắt buộc
@@ -16892,9 +16915,18 @@ Phục hồi danh dự: ${phddStatusLabel(claim.phddStatus)}`
             // [dvc1] Tài liệu đính kèm không bắt buộc (Biên bản kết quả thương lượng là trường tệp riêng); dòng đã nhập tên phải có tệp
             tlState.docs.forEach((d, i) => check(document.getElementById('tlDocBtn_' + i), !!d.name && !d.file));
             if (docsErr) docsErr.style.display = 'none';
+            // Lỗi tại khối do lớp bọc dựng (Thành phần tham gia, Thông tin thỏa thuận khác, Biên bản khi Hoàn thành thương lượng)
+            if (window.__tlExtBad) ok = false;
             if (!ok) {
                 showToast('Vui lòng nhập đầy đủ các trường bắt buộc của kết quả thương lượng.', 'error');
                 if (first && first.focus) first.focus();
+                return;
+            }
+            // Hoàn thành thương lượng: dữ liệu hợp lệ thì hỏi xác nhận; Xác nhận thì chạy lại toàn bộ chuỗi lưu (các lớp bọc thu lại dữ liệu của form)
+            if (complete && !window.__tlConfirmed) {
+                showConfirmModal('Xác nhận hoàn thành thương lượng? Hồ sơ sẽ chuyển sang trạng thái [Chờ ban hành QĐ]; kết quả thương lượng lần này là kết quả thương lượng hiện hành dùng cho Quyết định giải quyết bồi thường.',
+                    () => { window.__tlConfirmed = true; window.__tlExtBad = false; try { window.tlSubmit(); } finally { window.__tlConfirmed = false; } },
+                    { title: 'Xác nhận hoàn thành thương lượng', btnYesText: 'Xác nhận', btnNoText: 'Hủy', btnYesClass: 'btn-success' });
                 return;
             }
             tlSave(claim, {
@@ -16912,29 +16944,45 @@ Phục hồi danh dự: ${phddStatusLabel(claim.phddStatus)}`
             });
         }
         function tlSave(claim, neg) {
+            const complete = !!window.__tlComplete;
             const now = new Date();
             neg.savedAt = now.toLocaleDateString('vi-VN') + ' ' + now.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
             neg.savedBy = getCurrentSimulatedOfficer();
             if (!Array.isArray(claim.verifiedItems) || !claim.verifiedItems.length) claim.verifiedItems = buildVerifiedItems(claim);
+            // Lưu nhiều lần: kết quả hiện hành trước đó chuyển vào Lịch sử các lần thương lượng (không ghi đè, không xóa)
+            if (!Array.isArray(claim.tlRounds)) claim.tlRounds = [];
+            if (claim.negotiation) {
+                const prev = claim.negotiation;
+                if (prev.lan === undefined) prev.lan = claim.tlRounds.length + 1;
+                if (prev.completed === undefined) prev.completed = false;
+                claim.tlRounds.push(prev);
+            }
+            neg.lan = claim.tlRounds.length + 1;
+            neg.completed = complete;
             claim.negotiation = neg;
-            claim.status = 'Chờ ban hành QĐ';
+            if (complete) claim.status = 'Chờ ban hành QĐ';
             if (!Array.isArray(claim.timeline)) claim.timeline = [];
             const okCount = (neg.items || []).filter(x => x.status === 'Thành công').length;
             const failCount = (neg.items || []).filter(x => x.status === 'Không thành công').length;
             const stopCount = (neg.items || []).filter(x => x.status === 'Không tiếp tục thương lượng').length;
-            claim.timeline.push({
+            const result = neg.participation !== 'DONG_Y'
+                ? `${neg.decision}.`
+                : `Đồng ý thương lượng ngày ${neg.date} tại ${neg.place}: ${okCount} mục thành công, ${failCount} mục không thành công, ${stopCount} mục không tiếp tục thương lượng.`;
+            claim.timeline.push(complete ? {
                 title: 'Thương lượng bồi thường',
                 date: now.toLocaleDateString('vi-VN'),
-                desc: neg.participation !== 'DONG_Y'
-                    ? `${neg.decision}. Hồ sơ chuyển sang [Chờ ban hành QĐ] (đề xuất bồi thường theo Kết quả xác minh thiệt hại).`
-                    : `Đồng ý thương lượng ngày ${neg.date} tại ${neg.place}: ${okCount} mục thành công, ${failCount} mục không thành công, ${stopCount} mục không tiếp tục thương lượng. Hồ sơ chuyển sang [Chờ ban hành QĐ].`,
+                desc: `Hoàn thành thương lượng (lần ${neg.lan}). ${result} Hồ sơ chuyển sang [Chờ ban hành QĐ]${neg.participation !== 'DONG_Y' ? ' (đề xuất bồi thường theo Kết quả xác minh thiệt hại)' : ''}.`,
+                status: 'completed'
+            } : {
+                title: 'Lưu kết quả thương lượng',
+                date: now.toLocaleDateString('vi-VN'),
+                desc: `Lưu kết quả thương lượng lần ${neg.lan}. ${result} Hồ sơ giữ trạng thái [Thương lượng].`,
                 status: 'completed'
             });
             persistXmTlData(claim);
             saveClaimsToLocal();
-            isDetailEditMode = false;
-            showToast(`Đã lưu kết quả thương lượng (${neg.decision}). Hồ sơ chuyển sang [Chờ ban hành QĐ]!`, 'success');
-            showCaseDetail(claim.id, false);
+            showToast(complete ? `Hoàn thành thương lượng (${neg.decision}). Hồ sơ chuyển sang [Chờ ban hành QĐ]!` : `Đã lưu kết quả thương lượng lần ${neg.lan}. Hồ sơ giữ trạng thái [Thương lượng].`, 'success');
+            tlAfterSaveShow(claim);
         }
         // Khối chỉ đọc kết quả thương lượng
         function tlReadHtml(claim) {
@@ -21697,8 +21745,7 @@ Phục hồi danh dự: ${phddStatusLabel(claim.phddStatus)}`
             cngRows[i].userId = a.id;
             if (a.title) cngRows[i].position = a.title;
             const inp = cngEl('cngOfficer' + i); if (inp) inp.value = a.name;
-            const pos = cngEl('cngPosition' + i); const W = gqW();
-            if (pos && W && cngClaim) pos.innerHTML = W.chucVuOptionsHtml(cngLoginUnitName(cngClaim), cngRows[i].position || '');
+            const pos = cngEl('cngPosition' + i); if (pos) pos.value = cngRows[i].position || ''; // ô Chức vụ (Combobox cho nhập tự do): điền chức vụ theo tài khoản
             cngClearErr('cngOfficer' + i);
             if (cngRows[i].position) cngClearErr('cngPosition' + i);
             cngCbxSyncTag(i);
@@ -21722,19 +21769,124 @@ Phục hồi danh dự: ${phddStatusLabel(claim.phddStatus)}`
             }
         }
         function cngCbxBlur(i) { setTimeout(() => { if (cngCbx.row === i && document.activeElement !== cngEl('cngOfficer' + i)) cngCbxClose(); }, 120); }
-        // Bảng cán bộ giải quyết: Họ và tên cán bộ (Combobox tìm kiếm, cho nhập tự do) | Chức vụ (Combobox DM_58 theo Loại cơ quan của Đơn vị) | Đơn vị (Text Label: cơ quan, đơn vị của người đăng nhập)
+        // ---------- Combobox Chức vụ (tìm kiếm, cho nhập tự do) - dùng chung: popup Cử người giải quyết bồi thường và Nhập hồ sơ tồn (quan_ly_boi_thuong_hst.js) ----------
+        // Danh sách: Danh mục Chức vụ [DM_58] theo Loại cơ quan [DM_57] của Đơn vị (BTNN_WF.chucVuOfUnit); tìm theo tên chức vụ, không phân biệt hoa thường, có dấu / không dấu.
+        // Giá trị không khớp chức vụ nào: lựa chọn "Dùng chức vụ đã nhập" (hoặc rời ô: giữ giá trị đã nhập); giá trị nhập tự do chỉ lưu cho hồ sơ, không thêm vào Danh mục Chức vụ.
+        // Mỗi ô đăng ký gqCvReg[id] = { unit: Đơn vị (mã hoặc tên, hoặc hàm trả về) để lấy danh sách, set: hàm ghi giá trị vào dữ liệu của bảng }.
+        var gqCvReg = {};
+        var gqCv = { id: '', items: [], active: -1 };
+        function gqCvFold(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().replace(/\s+/g, ' ').trim(); }
+        function gqCvHtml(id, value, extraAttrs) {
+            const k = gqE(id);
+            return `<div class="cng-cbx"><input type="text" id="${k}" class="form-control" maxlength="255" autocomplete="off" role="combobox" aria-autocomplete="list" placeholder="Chọn hoặc nhập chức vụ" value="${gqE(value || '')}"${extraAttrs || ''} oninput="gqCvInput('${k}', this.value)" onfocus="gqCvOpen('${k}')" onclick="gqCvOpen('${k}')" onblur="gqCvBlur('${k}')" onkeydown="gqCvKey(event, '${k}')"><i class="fa-solid fa-chevron-down cng-cbx-caret" onmousedown="event.preventDefault(); const x = document.getElementById('${k}'); if (x && !x.disabled) { x.focus(); gqCvOpen('${k}'); }"></i></div>`;
+        }
+        function gqCvMenu() {
+            let m = document.getElementById('gqCvMenu');
+            if (!m) {
+                m = document.createElement('div');
+                m.id = 'gqCvMenu';
+                m.className = 'cng-cbx-menu';
+                m.setAttribute('role', 'listbox');
+                m.addEventListener('mousedown', e => e.preventDefault());
+                document.body.appendChild(m);
+                // Đóng danh sách khi cuộn trang hoặc khung chứa ô; bỏ qua cuộn trong danh sách và cuộn ngang của chính ô khi gõ chức vụ dài
+                window.addEventListener('scroll', e => {
+                    const t = e.target;
+                    const inp = gqCv.id ? document.getElementById(gqCv.id) : null;
+                    if (!inp || t === m || t === inp) return;
+                    if (t === document || t === document.documentElement || t === document.body || (t && t.contains && t.contains(inp))) gqCvClose();
+                }, true);
+                window.addEventListener('resize', () => gqCvClose());
+            }
+            return m;
+        }
+        function gqCvClose() { const m = document.getElementById('gqCvMenu'); if (m) m.style.display = 'none'; gqCv.id = ''; gqCv.items = []; gqCv.active = -1; }
+        function gqCvList(id) {
+            const W = gqW();
+            const reg = gqCvReg[id] || {};
+            const ref = typeof reg.unit === 'function' ? reg.unit() : reg.unit;
+            if (!W || typeof W.chucVuOfUnit !== 'function' || !String(ref || '').trim()) return [];
+            const seen = {};
+            return (W.chucVuOfUnit(ref) || []).map(c => String((c && c.name) || '').trim()).filter(n => n && !seen[n] && (seen[n] = true));
+        }
+        function gqCvOpen(id) {
+            const inp = document.getElementById(id);
+            if (!inp || inp.disabled || inp.readOnly) return;
+            const typed = (inp.value || '').trim();
+            const q = gqCvFold(typed);
+            const all = gqCvList(id);
+            const exact = q ? all.find(n => gqCvFold(n) === q) : undefined;
+            // Giá trị trùng 01 chức vụ: hiện cả danh sách, đánh dấu chức vụ đó; còn lại: lọc theo từng từ đã gõ
+            const items = !q || exact ? all : all.filter(n => { const h = gqCvFold(n); return q.split(' ').every(t => h.includes(t)); });
+            gqCv.id = id;
+            gqCv.items = items;
+            gqCv.active = items.length ? Math.max(0, exact ? items.indexOf(exact) : 0) : -1;
+            const m = gqCvMenu();
+            const opts = items.map((n, k) => `<div class="cng-cbx-opt${k === gqCv.active ? ' active' : ''}${n === exact ? ' selected' : ''}" role="option" data-k="${k}" onclick="gqCvPick(${k})"><div class="cng-cbx-name" style="font-weight:500;">${gqE(n)}</div></div>`).join('');
+            const empty = !items.length ? `<div class="cng-cbx-empty"><i class="fa-solid fa-circle-info"></i> ${all.length ? 'Không tìm thấy chức vụ trong danh mục.' : 'Chưa có danh sách chức vụ của đơn vị.'}</div>` : '';
+            const free = typed && !exact ? `<div class="cng-cbx-free" onclick="gqCvKeepFree()"><i class="fa-solid fa-keyboard"></i> Dùng chức vụ đã nhập: <b>${gqE(typed)}</b></div>` : '';
+            m.innerHTML = opts + empty + free;
+            const r = inp.getBoundingClientRect();
+            const below = window.innerHeight - r.bottom;
+            m.style.display = 'block';
+            m.style.left = r.left + 'px';
+            m.style.width = Math.max(r.width, 260) + 'px';
+            if (below < 260 && r.top > below) { m.style.top = ''; m.style.bottom = (window.innerHeight - r.top + 2) + 'px'; }
+            else { m.style.bottom = ''; m.style.top = (r.bottom + 2) + 'px'; }
+        }
+        function gqCvSet(id, v) { const reg = gqCvReg[id]; if (reg && typeof reg.set === 'function') reg.set(v); }
+        // Gõ vào ô: giá trị đã nhập được ghi ngay (nhập tự do), danh sách lọc theo giá trị gõ
+        function gqCvInput(id, v) { gqCvSet(id, v); gqCvOpen(id); }
+        function gqCvPick(k) {
+            const id = gqCv.id;
+            const n = gqCv.items[k];
+            if (!id || n == null) return;
+            const inp = document.getElementById(id); if (inp) inp.value = n;
+            gqCvSet(id, n);
+            gqCvClose();
+        }
+        function gqCvKeepFree() {
+            const id = gqCv.id;
+            const inp = id ? document.getElementById(id) : null;
+            if (inp) { const v = (inp.value || '').trim(); inp.value = v; gqCvSet(id, v); }
+            gqCvClose();
+        }
+        function gqCvKey(e, id) {
+            const m = document.getElementById('gqCvMenu');
+            const open = gqCv.id === id && !!m && m.style.display === 'block';
+            if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                e.preventDefault();
+                if (!open) { gqCvOpen(id); return; }
+                const n = gqCv.items.length;
+                if (!n) return;
+                gqCv.active = (gqCv.active + (e.key === 'ArrowDown' ? 1 : n - 1)) % n;
+                document.querySelectorAll('#gqCvMenu .cng-cbx-opt').forEach((el, k) => { el.classList.toggle('active', k === gqCv.active); if (k === gqCv.active) el.scrollIntoView({ block: 'nearest' }); });
+            } else if (e.key === 'Enter') {
+                if (open && gqCv.active >= 0) { e.preventDefault(); gqCvPick(gqCv.active); }
+                else if (open) { e.preventDefault(); gqCvKeepFree(); }
+            } else if (e.key === 'Escape' && open) {
+                e.preventDefault(); e.stopPropagation(); gqCvClose();
+            } else if (e.key === 'Tab' && open) {
+                gqCvClose();
+            }
+        }
+        function gqCvBlur(id) { setTimeout(() => { if (gqCv.id === id && document.activeElement !== document.getElementById(id)) gqCvClose(); }, 120); }
+        // Bảng cán bộ giải quyết: Họ và tên cán bộ (Combobox tìm kiếm, cho nhập tự do) | Chức vụ (Combobox tìm kiếm cho nhập tự do; danh sách DM_58 theo Loại cơ quan của Đơn vị) | Đơn vị (Text Label: cơ quan, đơn vị của người đăng nhập)
         function cngRenderOfficers() {
             const W = gqW();
             const body = cngEl('cngOfficerRows');
             if (!body || !W || !cngClaim) return;
             cngCbxClose();
+            gqCvClose();
             if (!cngRows.length) cngRows = [{ name: '', position: '', userId: '' }];
             const unit = cngLoginUnitName(cngClaim);
+            Object.keys(gqCvReg).forEach(k => { if (/^cngPosition\d+$/.test(k)) delete gqCvReg[k]; });
             body.innerHTML = cngRows.map((r, i) => {
+                gqCvReg['cngPosition' + i] = { unit, set: v => { if (cngRows[i]) cngRows[i].position = v; cngClearErr('cngPosition' + i); } };
                 return `<tr>
                     <td style="padding:6px 8px; text-align:center; vertical-align:top; padding-top:14px;">${i + 1}</td>
                     <td style="padding:6px 8px; vertical-align:top;"><div class="cng-cbx"><input type="text" id="cngOfficer${i}" class="form-control" maxlength="100" autocomplete="off" role="combobox" aria-autocomplete="list" placeholder="Chọn hoặc nhập họ và tên cán bộ" value="${gqE(r.name || '')}" oninput="cngCbxInput(${i}, this.value)" onfocus="cngCbxOpen(${i})" onclick="cngCbxOpen(${i})" onblur="cngCbxBlur(${i})" onkeydown="cngCbxKey(event, ${i})"><i class="fa-solid fa-chevron-down cng-cbx-caret" onmousedown="event.preventDefault(); const x = document.getElementById('cngOfficer${i}'); x.focus(); cngCbxOpen(${i});"></i></div><div id="cngOfficer${i}Tag" class="cng-tag-wrap">${cngCbxTagHtml(r)}</div><div id="cngOfficer${i}Err" class="gqx-err">Đây là trường bắt buộc</div></td>
-                    <td style="padding:6px 8px; vertical-align:top;"><select id="cngPosition${i}" class="form-control" onchange="cngRows[${i}].position = this.value; cngClearErr('cngPosition${i}')">${W.chucVuOptionsHtml(unit, r.position || '')}</select><div id="cngPosition${i}Err" class="gqx-err">Đây là trường bắt buộc</div></td>
+                    <td style="padding:6px 8px; vertical-align:top;">${gqCvHtml('cngPosition' + i, r.position || '')}<div id="cngPosition${i}Err" class="gqx-err">Đây là trường bắt buộc</div></td>
                     <td style="padding:6px 8px; vertical-align:top; padding-top:14px;"><span class="gqnl-unit-label" style="color:#334155;">${gqE(unit) || '--'}</span></td>
                     <td style="width:72px; padding:6px 4px; vertical-align:top; text-align:center;">${cngRows.length > 1 ? `<button type="button" class="btn btn-secondary btn-sm gqx-danger" title="Xóa cán bộ" onclick="cngRemoveOfficerRow(${i})"><i class="fa-solid fa-trash"></i></button>` : ''}</td>
                 </tr>`;
@@ -21838,6 +21990,7 @@ Phục hồi danh dự: ${phddStatusLabel(claim.phddStatus)}`
             if (modal) { modal.style.display = 'none'; modal.classList.remove('active'); modal.classList.remove('visible'); }
             ktlxCancelConvert('cng');
             cngCbxClose();
+            gqCvClose();
             cngClaim = null;
         }
         // Chọn cán bộ giải quyết: Chức vụ điền theo chức vụ của tài khoản cán bộ (cho phép sửa)
@@ -24888,7 +25041,7 @@ Phục hồi danh dự: ${phddStatusLabel(claim.phddStatus)}`
                 // Cập nhật tiến trình phục hồi danh dự (vụ việc Yêu cầu cả hai, nhánh Giải quyết YCBT chưa Hoàn thành): thanh thao tác chỉ còn Hủy bỏ
                 if (activeDetailActionType === 'phdd') return cancelBtnHtml;
                 if (st === 'Xác minh thiệt hại') return `<button class="btn btn-outline-primary" onclick="saveXacMinhRound(false)"><i class="fa-regular fa-floppy-disk"></i> Lưu kết quả xác minh</button><button class="btn btn-success" onclick="submitXacMinhUpdate()"><i class="fa-solid fa-circle-check"></i> Hoàn thành xác minh</button>${cancelBtnHtml}`;
-                if (st === 'Thương lượng') return `<button class="btn btn-success" id="tlSaveBtn" onclick="tlSubmit()"><i class="fa-solid fa-circle-check"></i> Lưu kết quả thương lượng</button>${cancelBtnHtml}`;
+                if (st === 'Thương lượng') return `<button class="btn btn-outline-primary" id="tlSaveBtn" onclick="tlSubmitRound(false)"><i class="fa-regular fa-floppy-disk"></i> Lưu kết quả thương lượng</button><button class="btn btn-success" id="tlCompleteBtn" onclick="tlSubmitRound(true)"><i class="fa-solid fa-circle-check"></i> Hoàn thành thương lượng</button>${cancelBtnHtml}`;
                 // Chờ chi trả: không hoàn thành chi trả tại Giải quyết YCBT; vụ việc tự Hoàn thành khi bản ghi Chi trả tiền bồi thường Hoàn thành / Trả lại ngân sách nhà nước (phân hệ Kinh phí)
                 return cancelBtnHtml;
             }
@@ -25149,7 +25302,7 @@ Phục hồi danh dự: ${phddStatusLabel(claim.phddStatus)}`
     <script src="bpbd_filter_toggle.js?v=20261012"></script>
     <script src="filter_toggle_auto.js?v=20261012"></script>
     <!-- [ctvv] Chi tiết vụ việc: khối các bước đã qua, tên 03 tab, Trình ký Mẫu 26/BTNN, bảng Tài liệu đính kèm đồng nhất (đặt sau các script chính để bọc hàm) -->
-    <script src="quan_ly_boi_thuong_ctvv.js?v=20261210ht2"></script>
+    <script src="quan_ly_boi_thuong_ctvv.js?v=20261215tlnl2"></script>
     <!-- [ttgq] Popup Trình ký Quyết định tiếp tục giải quyết bồi thường (Mẫu số 23/BTNN) -->
     <script src="quan_ly_boi_thuong_ttgq.js?v=20261126hst"></script>
     <!-- [ycbs] Tiếp nhận hồ sơ bổ sung: tệp của Lịch sử bổ sung vào bảng Tài liệu đính kèm, nhãn Bổ sung (bọc hàm màn Nhập liệu hồ sơ vụ việc) -->
@@ -25167,11 +25320,11 @@ Phục hồi danh dự: ${phddStatusLabel(claim.phddStatus)}`
     <!-- [tcvv] Xem chi tiết mở từ Tra cứu vụ việc (?readonly=1&returnUrl=tra_cuu...): tab mặc định, bỏ giới hạn cán bộ được cử; tcvvPreview=1: hồ sơ giả lập riêng của Tra cứu, không lưu vào claimsList -->
     <script src="tra_cuu_seed_tcvv.js?v=20261030s2"></script>
     <!-- [lth][th2c] Thiệt hại 02 cấp (nhóm / mục chi tiết DM_27) tại Nhập liệu hồ sơ, Xác minh thiệt hại, Thương lượng, Xem chi tiết; tích bổ sung mục / Yêu cầu phục hồi danh dự; popup xác nhận Hoàn thành xác minh -->
-    <script src="quan_ly_boi_thuong_lth.js?v=20261203xm1"></script>
+    <script src="quan_ly_boi_thuong_lth.js?v=20261215tlnl1"></script>
     <!-- [ktlc] Không thụ lý KTL_01: Chuyển hồ sơ cho theo cấp đơn vị / số lần chuyển, tự tạo hồ sơ Xác định CQGQBT -->
     <script src="quan_ly_boi_thuong_ktlc.js?v=20261214lcq1"></script>
     <!-- [tptl] Thành phần tham gia thương lượng: 1. Cơ quan, tổ chức (thành phần bắt buộc theo Cấp đơn vị / Lĩnh vực, Không tham gia + Lý do; thành phần khác), 2. Người yêu cầu bồi thường / người đại diện / người bảo vệ quyền lợi ích hợp pháp (đặt sau lth, ktlc) -->
-    <script src="quan_ly_boi_thuong_tptl.js?v=20261209kv1"></script>
+    <script src="quan_ly_boi_thuong_tptl.js?v=20261215tlnl1"></script>
     <!-- [nbth] Người bị thiệt hại Cá nhân/Tổ chức, địa bàn tổ chức bị thiệt hại đã chấm dứt tồn tại; bắt buộc khi trình Thông báo thụ lý (đặt trước cdpd) -->
     <script src="quan_ly_boi_thuong_nbth.js?v=20261109sd1"></script>
     <!-- [kttr] Trước Popup Trình duyệt Thông báo thụ lý: Danh sách vụ việc của Người bị thiệt hại (chỉ khi có hồ sơ trùng; đặt sau nbth, trước cdpd) -->
@@ -25188,9 +25341,9 @@ Phục hồi danh dự: ${phddStatusLabel(claim.phddStatus)}`
     <!-- [mh05] Xem chi tiết hồ sơ: khối Lý do bị trả lại / Không thụ lý / Chuyển CQGQBT / Thông tin xử lý và trình duyệt tại Tab 2; hồ sơ Bị trả lại mở Tab 2 + cuộn tới khối; dải thông báo không được xem (đặt sau mọi script bọc showCaseDetail) -->
     <script src="quan_ly_boi_thuong_mh05.js?v=20261030m3"></script>
     <!-- [gql] Hủy QĐ -> Đình chỉ hoặc Giải quyết lại: thao tác Giải quyết lại (Thao tác khác MH01 / thanh thao tác MH04), dòng phụ "QĐ đã bị hủy", lần thương lượng, khối Quyết định đã bị hủy; dữ liệu mẫu BT-2026-561, BT-2026-562 -->
-    <script src="quan_ly_boi_thuong_gql.js?v=20261106gql16"></script>
+    <script src="quan_ly_boi_thuong_gql.js?v=20261215tlnl2"></script>
     <!-- [hst] Nhập hồ sơ tồn: form Nhập liệu hồ sơ vụ việc chế độ hồ sơ tồn, nhãn Hồ sơ tồn ở lưới / chi tiết, dữ liệu mẫu BT-2025-901..904 (đặt sau gql, cdpd) -->
-    <script src="quan_ly_boi_thuong_hst.js?v=20261209hst4"></script>
+    <script src="quan_ly_boi_thuong_hst.js?v=20261215cv1"></script>
     <!-- [mh04] Xem chi tiết (MH04) và Cập nhật kết quả xử lý (MH03) hồ sơ yêu cầu bồi thường: Tab luôn hiển thị, 04 khối đầu Tab 2, Lịch sử Yêu cầu bổ sung trước Tiếp nhận và Thụ lý hồ sơ, đánh số liên tục, dữ liệu giả lập tài liệu kèm theo; đặt sau mọi script bọc showCaseDetail -->
     <script src="quan_ly_boi_thuong_mh04.js?v=20261214mh25"></script>
     <script src="btnn_gia_lap_bar.js?v=20261026gl"></script>

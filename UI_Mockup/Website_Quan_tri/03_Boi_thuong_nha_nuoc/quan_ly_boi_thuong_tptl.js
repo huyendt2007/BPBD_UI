@@ -528,6 +528,8 @@
         var chk = document.querySelector('input[name="tlDecision"]:checked');
         var agree = !!(chk && chk.value === 'DONG_Y' && el('tptlAgWrap'));
         blockBad = agree ? !validate() : false;
+        // Báo cho tlSubmit gốc: khối Thành phần tham gia có lỗi thì không hỏi xác nhận Hoàn thành thương lượng, không lưu
+        if (blockBad) window.__tlExtBad = true;
         if (agree && typeof ptState !== 'undefined') ptState.tl = []; // bảng cũ a) đã thay bằng khối 1
         var res;
         try { res = origTLS.apply(this, arguments); } finally { blockBad = false; }
@@ -550,9 +552,10 @@
         var txt = historyText(neg);
         if (txt && claim && claim.negotiation === neg && Array.isArray(claim.timeline) && claim.timeline.length) {
             var lt = claim.timeline[claim.timeline.length - 1];
-            if (lt && lt.title === 'Thương lượng bồi thường' && lt.desc.indexOf('Thành phần tham gia thương lượng:') < 0) {
+            if (lt && (lt.title === 'Thương lượng bồi thường' || lt.title === 'Lưu kết quả thương lượng') && lt.desc.indexOf('Thành phần tham gia thương lượng:') < 0) {
                 lt.desc += ' ' + txt;
-                try { persistXmTlData(claim); saveClaimsToLocal(); showCaseDetail(claim.id, false); } catch (e) { /* mockup */ }
+                // Lưu kết quả thương lượng (hồ sơ còn Thương lượng): giữ form cập nhật; Hoàn thành thương lượng: về chế độ xem
+                try { persistXmTlData(claim); saveClaimsToLocal(); if (typeof window.tlAfterSaveShow === 'function') window.tlAfterSaveShow(claim); else showCaseDetail(claim.id, false); } catch (e) { /* mockup */ }
             }
         }
         return r;

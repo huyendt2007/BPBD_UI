@@ -206,7 +206,8 @@ function ctvvDownloadDoc(r) {
 }
 function ctvvDocsView(key, i) { var s = CTVV_DOCS[key]; if (s && s.rows[i]) ctvvOpenDoc(s.rows[i]); }
 // Kiểm tra: dòng có dữ liệu phải đủ Tên văn bản, căn cứ + tệp; bảng bắt buộc phải có tối thiểu 01 dòng đủ. Lỗi: tô viền đỏ, thông báo dưới ô, focus ô lỗi đầu tiên.
-function ctvvDocsValidate(key, required, fixedReq) {
+// fileOnly: chỉ kiểm dòng đã có tệp (dòng chỉ có Tên tài liệu, chưa tải tệp không báo lỗi) - dùng khi Lưu kết quả thương lượng từng lần
+function ctvvDocsValidate(key, required, fixedReq, fileOnly) {
     var s = CTVV_DOCS[key]; if (!s) return true;
     if (!ctvvEl(s.hostId) || !ctvvEl('ctvvDocs_' + key)) return true;
     ctvvDocsSync(key);
@@ -225,7 +226,7 @@ function ctvvDocsValidate(key, required, fixedReq) {
             if (!first && bf) first = fb;
             return;
         }
-        var need = !!(r.title || r.file) || (req && !anyData && i === firstFree);
+        var need = fileOnly ? !!r.file : (!!(r.title || r.file) || (req && !anyData && i === firstFree));
         var badName = need && !r.title, badFile = need && !r.file;
         var n = ctvvEl(s.idp + 'Name_' + i), b = ctvvEl(s.idp + 'Btn_' + i);
         if (n) n.classList.toggle('is-invalid', badName);
@@ -326,7 +327,10 @@ window.tlRenderDocs = function (k) {
         var code = checked ? checked.value : '';
         var k = code === 'DONG_Y' ? 'docs' : (code && TL_NO_NEGOTIATION_CODES.includes(code) ? 'ev' : '');
         // [dvc1] Đồng ý thương lượng: Tài liệu đính kèm không bắt buộc (Biên bản kết quả thương lượng là trường tệp riêng)
-        if (k && !ctvvDocsValidate('tl_' + k, k === 'ev')) { showToast('Vui lòng nhập đầy đủ các trường bắt buộc.', 'error'); return; }
+        // Thương lượng nhiều lần: Tài liệu đính kèm minh chứng (03 tình trạng không thương lượng) chỉ bắt buộc khi Hoàn thành thương lượng;
+        // Lưu kết quả thương lượng: dòng chưa tải tệp không bắt buộc (không lưu dòng đó), dòng đã tải tệp vẫn phải có Tên tài liệu
+        var tlDone = !!window.__tlComplete;
+        if (k && !ctvvDocsValidate('tl_' + k, k === 'ev' && tlDone, undefined, k === 'ev' && !tlDone)) { showToast('Vui lòng nhập đầy đủ các trường bắt buộc.', 'error'); return; }
         return orig.apply(this, arguments);
     };
     var origSave = window.tlSave;

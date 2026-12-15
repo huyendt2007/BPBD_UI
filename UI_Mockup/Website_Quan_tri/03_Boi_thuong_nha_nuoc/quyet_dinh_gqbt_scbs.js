@@ -140,7 +140,8 @@ function scbfFill(src, d) {
     set('qdPayoutMethod', pm); onPayoutMethodChange(pm);
     set('qdPayoutAccHolder', po.accHolder || r.name); set('qdRecAccount', po.account || r.account); set('qdRecBank', po.bank || r.bank); set('qdRecBranch', po.branch || r.branch);
     set('qdPayoutCashPlace', po.cashPlace); set('qdPayoutCashNote', po.cashNote);
-    set('qdEffective', d.effectiveText || '');
+    // [qdhl2] Hiệu lực của Quyết định: theo Quyết định gốc, chỉ đọc (lựa chọn, Nội dung thỏa thuận, Ngày có hiệu lực)
+    if (typeof qdHlFill === 'function') qdHlFill(d, true); else set('qdEffective', d.effectiveText || '');
     set('qdAdjustReason', src.adjustReason);
     renderItems();
 }
