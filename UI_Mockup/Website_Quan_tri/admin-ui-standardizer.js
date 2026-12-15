@@ -269,6 +269,8 @@
     }
 
     function markGuestCustomer(cell) {
+        // 15/12/2026: o da co nhan Vang lai thi khong ghi lai innerHTML (ghi lai tao thay doi DOM, MutationObserver chay lai run(), vong lap khong dung)
+        if (cell.children.length === 1 && cell.firstElementChild.classList.contains('badge-guest')) return;
         const text = normalizeText(cell.textContent);
         const key = normalizeKey(text);
         if (!text || /^-|n\/a|null$/i.test(text) || /vang lai|vanglai|kh-vanglai/i.test(key)) {

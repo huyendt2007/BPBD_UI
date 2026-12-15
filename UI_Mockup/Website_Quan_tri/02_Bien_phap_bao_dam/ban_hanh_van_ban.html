@@ -8,9 +8,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.css">
-    <link rel="stylesheet" href="../../Common/style_iframe.css">
-    <style data-ui-chuan="8dc1f168">
-/* Bộ thành phần chuẩn 8dc1f168, nhúng từ btp_bpbd_ui/kg/ui-mau/ui-chuan.css. Không sửa tay khối này. */
+    <style data-ui-chuan="344f91a6">
+/* Bộ thành phần chuẩn 344f91a6, nhúng từ btp_bpbd_ui/kg/ui-mau/ui-chuan.css. Không sửa tay khối này. */
 /*
  * ui-chuan.css — Bộ thành phần giao diện chuẩn của Website Quản trị (BTNN, BPBĐ, Quản trị hệ thống).
  * Nguồn: Common/css.md + đo kiểu hiển thị thực tế của 77 trang mockup (kg/tools/ui_trich_xuat.py, 03/11/2026).
@@ -741,6 +740,9 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
         .bh-nhieu-dv { margin-bottom: 12px; font-size: 13.5px; }
         .bh-ghi-chu { display: flex; gap: 8px; margin-top: 12px; font-size: 12.5px; color: var(--text-muted); }
         .bh-ghi-chu i { color: #2563EB; margin-top: 2px; }
+/* Thanh người dùng giả lập nằm gọn trong khối tiêu đề: bpbd_dong_bo_giao_dien.js đặt khối tiêu đề
+   cách đỉnh 20px (lề body), cao 49px, lề phải 18px, nên căn giữa theo chiều dọc của khối */
+body .ui-gia-lap { top: 30px; right: 38px; }
     </style>
 </head>
 <body data-tab="cho">
@@ -967,8 +969,8 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
 
 <script src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/l10n/vn.js"></script>
-<script data-ui-chuan="8dc1f168">
-/* Bộ thành phần chuẩn 8dc1f168, nhúng từ btp_bpbd_ui/kg/ui-mau/ui-chuan.js. Không sửa tay khối này. */
+<script data-ui-chuan="344f91a6">
+/* Bộ thành phần chuẩn 344f91a6, nhúng từ btp_bpbd_ui/kg/ui-mau/ui-chuan.js. Không sửa tay khối này. */
 /*
  * ui-chuan.js — Hành vi dùng chung cho trang mockup do skill /tao-ui sinh ra (Website Quản trị).
  * Đi kèm ui-chuan.css. Bản gốc trong KG (kg/ui-mau/); skill /tao-ui nhúng nguyên nội dung vào khối <script data-ui-chuan> của từng trang.
@@ -1110,9 +1112,9 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
       thanh.innerHTML = `<div class="pagination-left">Số dòng hiển thị: <select class="page-size-select">${[10, 20, 50, 100].map(n => `<option${n === st.kich ? ' selected' : ''}>${n}</option>`).join('')}</select>
         <span>Hiển thị <b>${tu}-${den}</b> trong tổng số <b>${tong}</b> bản ghi</span></div>
         <div class="pagination-pages"><button class="page-btn" data-p="1" ${st.trang === 1 ? 'disabled' : ''} title="Trang đầu">|&lt;&lt;</button><button class="page-btn" data-p="${st.trang - 1}" ${st.trang === 1 ? 'disabled' : ''} title="Trang trước">&lt;</button>
-        ${so.map(p => `<button class="page-btn${p === st.trang ? ' active' : ''}" data-p="${p}">${p}</button>`).join('')}
+        ${so.map(p => `<button class="page-btn${p === st.trang ? ' active' : ''}" data-p="${p}"${tong ? '' : ' disabled'}>${p}</button>`).join('')}
         <button class="page-btn" data-p="${st.trang + 1}" ${st.trang === soTrang ? 'disabled' : ''} title="Trang sau">&gt;</button><button class="page-btn" data-p="${soTrang}" ${st.trang === soTrang ? 'disabled' : ''} title="Trang cuối">&gt;&gt;|</button></div>`;
-      thanh.classList.toggle('hidden', !tong);   // ẩn thanh phân trang khi không có bản ghi
+      thanh.classList.remove('hidden');   // không có bản ghi: vẫn hiện «Hiển thị 0-0 trong tổng số 0 bản ghi», các nút khóa mờ (quy chuẩn 7 README SRS, mục 5.7 Danh mục và Phụ lục; nhanhl2 đồng ý 15/12/2026)
       $('.page-size-select', thanh).onchange = e => { st.kich = +e.target.value; st.trang = 1; ve(); };
       $$('[data-p]', thanh).forEach(b => b.onclick = () => { st.trang = +b.dataset.p; ve(); });
       if (tc.sauKhiVe) tc.sauKhiVe(phan);
@@ -1362,7 +1364,7 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
     {"ma": "mo-khoa", "ten": "Mở khóa", "goi": ["mo khoa"], "icon": "fa-lock-open", "lop": "edit", "nhom": "cot"},
     {"ma": "dat-lai-mat-khau", "ten": "Đặt lại mật khẩu", "goi": ["dat lai mat khau"], "icon": "fa-key", "lop": "submit", "nhom": "cot"},
     {"ma": "dong-tai-khoan", "ten": "Đóng tài khoản", "goi": ["dong tai khoan", "dong vinh vien"], "icon": "fa-user-slash", "lop": "delete", "nhom": "cot"},
-    {"ma": "ghi-nhan-tu-vong", "ten": "Ghi nhận người thi hành công vụ đã chết", "goi": ["ghi nhan nguoi thi hanh cong vu da chet", "ghi nhan da chet"], "icon": "fa-heart-crack", "lop": "reject", "nhom": "cot"},
+    {"ma": "ghi-nhan-tu-vong", "ten": "Ghi nhận người thi hành công vụ đã chết", "goi": ["ghi nhan nguoi thi hanh cong vu da chet", "ghi nhan da chet"], "icon": "fa-user-xmark", "lop": "reject", "nhom": "cot"},
     {"ma": "thao-tac-khac", "ten": "Thao tác khác (mở menu)", "goi": ["thao tac khac"], "icon": "fa-ellipsis", "lop": "", "nhom": "cot"},
     {"ma": "xem-cap-duoi", "ten": "Xem danh sách đơn vị con", "goi": ["xem danh sach don vi con", "xem don vi con"], "icon": "fa-chevron-right", "lop": "", "nhom": "cot"},
     {"ma": "them-moi", "ten": "Thêm mới, Tạo, Lập, Tiếp nhận mới", "goi": ["them", "tao", "lap", "tiep nhan moi"], "icon": "fa-plus", "lop": "", "nhom": "nut"},
@@ -1384,6 +1386,8 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
     {"ma": "tham-muu-ket-qua", "ten": "Tham mưu kết quả", "goi": ["tham muu ket qua"], "icon": "fa-scale-balanced", "lop": "edit", "nhom": "rieng"},
     {"ma": "in-tem", "ten": "In Tem hồ sơ", "goi": ["in tem"], "icon": "fa-tag", "lop": "view", "nhom": "rieng"},
     {"ma": "danh-dau-da-ra-soat", "ten": "Đánh dấu đã rà soát", "goi": ["danh dau da ra soat"], "icon": "fa-check-double", "lop": "sign", "nhom": "rieng"},
+    {"ma": "danh-dau-chua-ra-soat", "ten": "Đánh dấu chưa rà soát", "goi": ["danh dau chua ra soat"], "icon": "fa-eraser", "lop": "edit", "nhom": "rieng"},
+    {"ma": "xac-nhan-dat", "ten": "Xác nhận Đạt (kết luận rà soát)", "goi": ["xac nhan dat"], "icon": "fa-thumbs-up", "lop": "edit", "nhom": "rieng"},
     {"ma": "lap-de-nghi-huy", "ten": "Lập đề nghị Hủy đăng ký", "goi": ["lap de nghi huy"], "icon": "fa-file-circle-xmark", "lop": "reject", "nhom": "rieng"},
     {"ma": "bien-tap-bo-cuc", "ten": "Biên tập bố cục", "goi": ["bien tap bo cuc"], "icon": "fa-table-cells-large", "lop": "edit", "nhom": "rieng"},
     {"ma": "chay-ngay", "ten": "Chạy ngay (tiến trình nền)", "goi": ["chay ngay"], "icon": "fa-bolt", "lop": "submit", "nhom": "rieng"},
@@ -1455,11 +1459,14 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
 })();
 
 </script>
+<script src="canh_bao_dang_ky.js?v=20261215c2c"></script>
 <script src="admin-ui-standardizer.js"></script>
 <script src="bpbd_filter_toggle.js"></script>
 <script src="filter_toggle_auto.js"></script>
 <script src="../../Common/iframe_helper.js"></script>
-<script src="../../Common/grid_align.js"></script>
+<script src="../../Common/grid_align.js?v=20261030s2"></script>
+<script src="bpbd_dong_bo_giao_dien.js?v=20261126kt"></script>
+<script src="bpbd_bo_cuc_co_dinh.js?v=20261127bc5"></script>
 <script>
     // ---------------- Dữ liệu mẫu (giả) ----------------
     // Đơn vị ban hành do cán bộ trình chọn ở Bước 2 popup trình (khối ĐƠN VỊ BAN HÀNH, bpbd_trinh_ky_cap.js); văn bản Biện pháp bảo đảm luôn qua Văn thư đóng dấu, ban hành.
@@ -1968,6 +1975,14 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
     // Đặt lại vị trí: chỉ đưa ô Dấu về vị trí mặc định; không đổi giá trị đã nhập
     $('bhDatLai').addEventListener('click', () => { viTriDau = null; veLai(); });
 
+    // Kiểm chỉ tiêu Chặn duyệt khi Đóng dấu, ban hành Văn bản chứng nhận (quy tắc 5, [BR-DK-042]); văn bản khác không kiểm.
+    // Dữ liệu mẫu: 02 Văn bản chứng nhận gắn với hồ sơ mẫu vi phạm chỉ tiêu chặn trong canh_bao_dang_ky.js
+    const HS_CANH_BAO = { 'HN-0': 'GDBD-2026-000818', 'HN-7': 'GDBD-2026-000851' };
+    function loiChanBh(r) {
+        if (!window.CanhBaoDK || r.loai !== 'vbcn') return '';
+        const khoa = HS_CANH_BAO[r.id] || r.ma;
+        return CanhBaoDK.loiChan({ so: khoa, loai: 'Đăng ký lần đầu' }, 'Đóng dấu, ban hành').replace(khoa, r.ma);
+    }
     $('bhNutBanHanh').addEventListener('click', () => {
         const r = DS.find(x => x.id === dang.id);
         if (!r || r.trangThai !== 'cho' || !trongPhamVi(r)) { UI.dong('bhMan'); UI.toast(r && r.trangThai !== 'cho' ? MSG_DA_XL : loiXuLy(r), 'error'); ve(); return; }
@@ -1979,6 +1994,9 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
                 UI.baoLoi($('bhSo'), `Số văn bản đã được sử dụng cho văn bản khác của Đơn vị ban hành trong năm ${nam}. Vui lòng nhập số văn bản khác.`); $('bhSo').focus(); return;
             }
         }
+        // TH10 - Hồ sơ vi phạm chỉ tiêu chặn duyệt: không ban hành, giữ màn hình ([MSG-ERR-DK-030])
+        const loiCb = loiChanBh(r);
+        if (loiCb) { UI.toast(loiCb, 'error'); return; }
         $('bhCho').classList.add('active');
         setTimeout(() => {
             $('bhCho').classList.remove('active');
@@ -2050,8 +2068,11 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
     }
     $('pnNutBanHanh').addEventListener('click', () => {
         if (!UI.kiemTra('#pnVungDau')) return;
-        const dau = SEALS.find(s => s.ma === $('pnDau').value), ds = dsNhieu.filter(r => r.trangThai === 'cho');
+        const dau = SEALS.find(s => s.ma === $('pnDau').value), dsCho = dsNhieu.filter(r => r.trangThai === 'cho');
+        // Văn bản chứng nhận vi phạm chỉ tiêu Chặn duyệt: bỏ qua như văn bản lỗi, báo trong [MSG-ERR-DK-BH-008] (quy tắc 5)
+        const biChan = dsCho.filter(r => loiChanBh(r)), ds = dsCho.filter(r => !biChan.includes(r));
         UI.dong('popNhieu');
+        if (!ds.length) { UI.toast(`${biChan.length} văn bản chưa đóng dấu, ban hành được: ${biChan.map(r => r.ma).join(', ')}. Vui lòng thực hiện lại từng văn bản.`, 'error'); return; }
         choXuLy(ds.length, () => {
             const tg = bayGio();
             // Ô Dấu tại vị trí người trình đã đặt (chưa đặt: trùm 1/3 chữ ký cấp cuối); Ngày văn bản = ngày ban hành
@@ -2059,6 +2080,7 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
             luu();
             ds.forEach(r => chon.delete(r.id));
             UI.toast(`Đã đóng dấu, ban hành ${ds.length} văn bản.`);
+            if (biChan.length) setTimeout(() => UI.toast(`${biChan.length} văn bản chưa đóng dấu, ban hành được: ${biChan.map(r => r.ma).join(', ')}. Vui lòng thực hiện lại từng văn bản.`, 'error'), 400);   // [MSG-ERR-DK-BH-008]
             napLoc(); ve();
         });
     });

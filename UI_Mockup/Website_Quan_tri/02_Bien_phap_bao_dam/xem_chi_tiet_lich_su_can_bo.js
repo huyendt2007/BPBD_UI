@@ -1234,6 +1234,19 @@ document.addEventListener('DOMContentLoaded', function () {
         } catch (e) { /* bỏ qua */ }
     }
     const listProfile = ['kiem_tra', 'ky_duyet'].includes(urlParams.get('from')) ? matchedProfile : null;
+    // Quy tắc 1 của SRS: chỉ Kiểm tra và xử lý hồ sơ, Ký duyệt hồ sơ có nút xử lý; nơi mở khác (Tra cứu hồ sơ, Lọc phiếu trùng lặp,
+    // chính màn hình này, không rõ nơi mở) ở chế độ chỉ xem nhưng vẫn hiển thị khối Hồ sơ trùng lặp, Kết quả kiểm tra cảnh báo
+    const coXuLy = !!listProfile;
+    // Trang mẫu (không tham số): hồ sơ được mở là phiên bản đang xử lý của giao dịch mẫu 1505156435; chỉ dùng cho khối theo hồ sơ được mở
+    const laTrangMau = !matchedProfile && !urlParams.get('id') && !urlParams.get('regNum') && (!regNumParam || regNumParam.includes('1505156435'));
+    const hoSoXem = matchedProfile || (laTrangMau ? { id: '1505156435-TĐ2', registrationNo: '1505156435-TĐ2', status: 'Chờ duyệt', type: 'Đăng ký thay đổi', customerId: 'KH-FPTBANK-01', channel: 'Trực tuyến' } : null);
+    // Quyền chức năng Lọc phiếu trùng lặp (mục 7.5 phân quyền): mở hồ sơ ngoài phạm vi dữ liệu, Xem so sánh. Giả lập: ?quyenLocTrung=0 là không có quyền
+    const coQuyenLocTrung = urlParams.get('quyenLocTrung') !== '0';
+    (function datDuongDan() {
+        const a = document.getElementById('bcNoiMo'); if (!a) return;
+        const noi = { kiem_tra: ['Kiểm tra và xử lý hồ sơ', 'kiem_tra_ho_so.html'], ky_duyet: ['Ký duyệt hồ sơ', 'ky_duyet_ho_so.html'], loc_trung: ['Lọc phiếu trùng lặp', 'loc_phieu_trung_lap.html'] }[urlParams.get('from')] || ['Tra cứu hồ sơ', 'tra_cuu_thong_tin.html'];
+        a.textContent = noi[0]; a.href = noi[1];
+    })();
 
     function saveListProfile(patch) {
         if (!listProfile) return;
@@ -1274,23 +1287,23 @@ document.addEventListener('DOMContentLoaded', function () {
     // Khối Thông tin hồ sơ: bổ sung Mã khách hàng, Nguồn tiếp nhận (dành cho Cán bộ) ở cuối khối
     // Khối Tài liệu đính kèm: chỉ hiển thị khi Nguồn tiếp nhận là "Dịch vụ công" hoặc "Trực tiếp", không hiển thị khi "Trực tuyến"
     function renderListProfileExtraBlocks() {
-        if (!listProfile) return;
+        if (!hoSoXem) return;
         const grid = document.getElementById('originalReferenceGrid');
         if (grid && !document.getElementById('officerCustomerIdField')) {
             grid.insertAdjacentHTML('beforeend', `
                 <div class="info-field" id="officerCustomerIdField">
                     <span class="field-label"><label>Mã khách hàng</label></span>
-                    <span class="field-value">${listProfile.customerId || '-'}</span>
+                    <span class="field-value">${hoSoXem.customerId || '-'}</span>
                 </div>
                 <div class="info-field" id="officerSourceField">
                     <span class="field-label"><label>Nguồn tiếp nhận</label></span>
-                    <span class="field-value">${getListSourceLabel(listProfile.channel)}</span>
+                    <span class="field-value">${getListSourceLabel(hoSoXem.channel)}</span>
                 </div>`);
         }
         const anchor = document.querySelector('.panel-actions-card');
         if (!anchor || document.getElementById('sectionOfficerAttachments')) return;
-        if (getListSourceLabel(listProfile.channel) === 'Trực tuyến') return;
-        const docs = listProfile.attachments || [
+        if (getListSourceLabel(hoSoXem.channel) === 'Trực tuyến') return;
+        const docs = hoSoXem.attachments || [
             { name: 'Phiếu yêu cầu đăng ký (bản ký số).pdf' },
             { name: 'Hợp đồng bảo đảm.pdf' },
             { name: 'Giấy tờ chứng minh tư cách pháp lý.pdf' }
@@ -1307,48 +1320,73 @@ document.addEventListener('DOMContentLoaded', function () {
     }
     renderListProfileExtraBlocks();
 
+    // Phạm vi dữ liệu giả lập: Cơ quan tiếp nhận của hồ sơ được mở (lấy từ nhóm trùng lặp nếu có)
+    function donViHoSo() {
+        if (!hoSoXem || !window.TRUNGLAP) return '';
+        const soMo = hoSoXem.registrationNo || hoSoXem.id;
+        const ban = (TRUNGLAP.groupsOf(soMo)[0] || { members: [] }).members.find(m => m.so === soMo);
+        return ban ? ban.coQuan : '';
+    }
     // Khối Hồ sơ trùng lặp: đặt ngay dưới Khối Thông tin hồ sơ; chỉ hiển thị khi phiếu thuộc ít nhất 01 nhóm trùng lặp [BR-DK-037]
     function renderDuplicateBlock() {
-        if (!listProfile || !window.TRUNGLAP) return;
+        if (!hoSoXem || !window.TRUNGLAP) return;
         const ref = document.getElementById('sectionOriginalReference');
         if (!ref) return;
         let host = document.getElementById('sectionDuplicate');
         if (!host) { host = document.createElement('div'); host.id = 'sectionDuplicate'; ref.insertAdjacentElement('afterend', host); }
-        TRUNGLAP.renderBlock(host, listProfile.registrationNo || listProfile.id);
+        const soMo = hoSoXem.registrationNo || hoSoXem.id;
+        const donVi = donViHoSo();
+        TRUNGLAP.renderBlock(host, soMo, {
+            chiXem: !coXuLy || !coQuyenLocTrung,                          // chế độ chỉ xem hoặc không có quyền Lọc phiếu trùng lặp: ẩn Đánh dấu đã rà soát
+            anSoSanh: !coQuyenLocTrung,                                  // không có quyền Lọc phiếu trùng lặp: ẩn Xem so sánh
+            moDuoc: m => coQuyenLocTrung || !donVi || m.coQuan === donVi  // phiếu ngoài phạm vi dữ liệu: Số đăng ký dạng chữ
+        });
     }
     renderDuplicateBlock();
+
+    // Khối IX. Kết quả kiểm tra cảnh báo (UCPS005): dưới khối Hồ sơ trùng lặp, hoặc dưới khối Thông tin hồ sơ; chỉ khi hồ sơ chưa có kết quả [BR-DK-042]
+    function renderWarningBlock() {
+        if (!hoSoXem || !window.CanhBaoDK) return;
+        if (!['Chờ duyệt', 'Duyệt chờ ký', 'Bị trả lại', 'Chờ ký', 'Chờ ban hành'].includes(hoSoXem.status)) return;
+        const ref = document.getElementById('sectionDuplicate') || document.getElementById('sectionOriginalReference');
+        if (!ref) return;
+        let host = document.getElementById('sectionCanhBaoHost');
+        if (!host) { host = document.createElement('div'); host.id = 'sectionCanhBaoHost'; ref.insertAdjacentElement('afterend', host); }
+        CanhBaoDK.veKhoi(host, { so: hoSoXem.registrationNo || hoSoXem.id, loai: hoSoXem.type, khongQuyenLocTrung: !coQuyenLocTrung, donVi: donViHoSo() });
+    }
+    renderWarningBlock();
 
     // Khối IV. Thông tin trả lại / Khối V. Thông tin từ chối (SRS Xử lý Phiếu đăng ký - MH02, giống khối II, III tại Kiểm tra và xử lý hồ sơ - MH04)
     function renderListProfileStatusBlocks() {
         // Hồ sơ đã từng bị trả lại và được trình ký lại: giữ lại vết lịch sử các lần trả lại (mặc định thu gọn)
-        const hasReturnTrace = listProfile && listProfile.status !== 'Bị từ chối' && Array.isArray(listProfile.returnHistory) && listProfile.returnHistory.length;
-        if (!listProfile || (!['Bị trả lại', 'Bị từ chối'].includes(listProfile.status) && !hasReturnTrace)) return;
+        const hasReturnTrace = hoSoXem && hoSoXem.status !== 'Bị từ chối' && Array.isArray(hoSoXem.returnHistory) && hoSoXem.returnHistory.length;
+        if (!hoSoXem || (!['Bị trả lại', 'Bị từ chối'].includes(hoSoXem.status) && !hasReturnTrace)) return;
         const anchor = document.getElementById('sectionRejectionInfo') || document.getElementById('sectionSummaryOfChanges');
         if (!anchor || document.getElementById('sectionListStatusInfo')) return;
         const esc = v => String(v ?? '').replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
         const f = (l, v, red) => v ? `<div><div style="color:var(--text-muted);font-size:12px">${l}</div><b style="${red ? 'color:#B91C1C' : ''}">${v}</b></div>` : '';
         const box = 'background:#FFF5F5;border:1px solid #FEB2B2;border-left:5px solid var(--danger-color);border-radius:var(--border-radius-lg);padding:16px 20px;margin-bottom:20px';
         let html = '';
-        if (listProfile.status === 'Bị trả lại' || hasReturnTrace) {
+        if (hoSoXem.status === 'Bị trả lại' || hasReturnTrace) {
             const toTime = s => { const m = String(s || '').match(/(\d{2})\/(\d{2})\/(\d{4})\s*(\d{2})?:?(\d{2})?/); return m ? new Date(+m[3], +m[2] - 1, +m[1], +(m[4] || 0), +(m[5] || 0)).getTime() : 0; };
-            const list = (listProfile.returnHistory && listProfile.returnHistory.length ? listProfile.returnHistory : [{ reason: listProfile.returnReason, by: listProfile.returnedBy, at: listProfile.returnedAt }])
+            const list = (hoSoXem.returnHistory && hoSoXem.returnHistory.length ? hoSoXem.returnHistory : [{ reason: hoSoXem.returnReason, by: hoSoXem.returnedBy, at: hoSoXem.returnedAt }])
                 .map(r => ({ reason: r.reason || 'Lãnh đạo yêu cầu rà soát, cập nhật lại hồ sơ.', by: r.by || 'Nguyễn Văn Lãnh Đạo', at: r.at || '-', resubmittedAt: r.resubmittedAt || '' }))
                 .sort((a, b) => toTime(b.at) - toTime(a.at));
             // Mặc định mở rộng khi hồ sơ đang Bị trả lại; mặc định thu gọn khi hồ sơ đã được trình ký lại
-            html = `<details class="detail-section" id="sectionListStatusInfo" ${listProfile.status === 'Bị trả lại' ? 'open' : ''} style="${box}">
+            html = `<details class="detail-section" id="sectionListStatusInfo" ${hoSoXem.status === 'Bị trả lại' ? 'open' : ''} style="${box}">
                 <summary style="cursor:pointer;font-weight:700;color:var(--danger-dark);list-style:none"><i class="fa-solid fa-rotate-left"></i> Lý do bị trả lại (${list.length} lần)</summary>
                 ${list.map((r, i) => `<div style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:10px 20px;font-size:13.5px;padding-top:12px;${i ? 'border-top:1px dashed #FEB2B2;margin-top:12px' : ''}">
                     ${f('Lý do trả lại', esc(r.reason), true)}${f('Người trả lại', esc(r.by))}${f('Thời điểm trả lại', esc(r.at))}${f('Thời điểm trình ký lại', esc(r.resubmittedAt))}</div>`).join('')}
             </details>`;
         } else {
-            const doc = listProfile.rejectDraftFile ? `<a href="javascript:void(0)" onclick="window.open('about:blank','_blank')" style="color:#2563eb;font-weight:600;text-decoration:none"><i class="fa-solid fa-file-pdf"></i> Xem file</a>` : '';
+            const doc = hoSoXem.rejectDraftFile ? `<a href="javascript:void(0)" onclick="window.open('about:blank','_blank')" style="color:#2563eb;font-weight:600;text-decoration:none"><i class="fa-solid fa-file-pdf"></i> Xem file</a>` : '';
             html = `<section class="detail-section" id="sectionListStatusInfo" style="${box}">
                 <h3 class="detail-section-title" style="color:var(--danger-dark);border-bottom-color:#FEB2B2"><i class="fa-solid fa-ban"></i> Thông tin từ chối</h3>
                 <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 20px;font-size:13.5px">
-                    ${f('Lý do từ chối', esc(listProfile.rejectReason || 'Không đủ điều kiện giải quyết theo quy định.'), true)}
-                    ${f('Người từ chối', esc(listProfile.rejectedBy || 'Nguyễn Văn Cán Bộ'))}
-                    ${f('Thời điểm từ chối', esc(listProfile.rejectedAt || '-'))}
-                    ${f('Lãnh đạo ký văn bản từ chối', esc(listProfile.rejectLeader || ''))}
+                    ${f('Lý do từ chối', esc(hoSoXem.rejectReason || 'Không đủ điều kiện giải quyết theo quy định.'), true)}
+                    ${f('Người từ chối', esc(hoSoXem.rejectedBy || 'Nguyễn Văn Cán Bộ'))}
+                    ${f('Thời điểm từ chối', esc(hoSoXem.rejectedAt || '-'))}
+                    ${f('Lãnh đạo ký văn bản từ chối', esc(hoSoXem.rejectLeader || ''))}
                     ${f('Văn bản từ chối đã ký', doc)}
                 </div>
             </section>
@@ -1527,6 +1565,8 @@ document.addEventListener('DOMContentLoaded', function () {
             h35_v3.title = "Thông báo xử lý tài sản bảo đảm (Hoàn thành)";
             h35_v3.date = "05/06/2026 15:30:00";
             h35_v3.regCode = "1505156435-TBXL";
+            h35_v3.data.hasDeRegistration = false;   // Thông báo xử lý không có khối Thông tin xóa đăng ký
+            h35_v2.date = "05/06/2026 11:00:00";      // dòng thời gian theo Thời điểm đăng ký giảm dần, Đăng ký thay đổi sau Đăng ký lần đầu
             
             mockTimelineData.push(h35_v4);
             mockTimelineData.push(h35_v3);
@@ -1936,7 +1976,29 @@ document.addEventListener('DOMContentLoaded', function () {
         const seed = Number.isFinite(Number(node.version)) ? Number(node.version) : index;
         node.creator = node.creator || node.data?.creator || mockCreatorPool[Math.abs(seed) % mockCreatorPool.length];
         if (node.data) node.data.creator = node.creator;
+        // Thời điểm hiển thị dạng dd/mm/yyyy HH:mm (bỏ giây)
+        const boGiay = v => String(v || '').replace(/(\d{2}:\d{2}):\d{2}\b/, '$1');
+        node.date = boGiay(node.date);
+        if (node.data && node.data.firstRegDate) node.data.firstRegDate = boGiay(node.data.firstRegDate);
     });
+
+    // Dữ liệu mẫu (lỗi 51 phiếu rà soát 15/12/2026): thay đổi tài sản (Cây hằng năm sửa thông tin, Kho hàng bổ sung mới) chỉ thuộc
+    // lần Đăng ký thay đổi sớm nhất; các lần thay đổi sau giữ nguyên tài sản; Đăng ký lần đầu mang giá trị trước khi thay đổi
+    (function chinhTaiSanMau() {
+        const tg = s => { const m = /(\d{2})\/(\d{2})\/(\d{4})\s+(\d{2}):(\d{2})/.exec(s || ''); return m ? +(m[3] + m[2] + m[1] + m[4] + m[5]) : 0; };
+        const coTs = n => n && n.data && Array.isArray(n.data.assets);
+        const dk = mockTimelineData.filter(n => coTs(n) && getCleanRegistrationCase(n) === 'Đăng ký thay đổi' && n.statusText !== 'Bị từ chối');
+        const dau = dk.slice().sort((a, b) => tg(a.date) - tg(b.date))[0];
+        dk.forEach(n => {
+            if (n === dau) return;
+            n.data.assets.forEach(a => { if (a.status === 'Sửa thông tin' || a.status === 'Bổ sung mới') a.status = 'Đang bảo đảm'; delete a.prevName; delete a.prevBrandColor; });
+        });
+        mockTimelineData.filter(n => coTs(n) && !n.isProfileInitial && getCleanRegistrationCase(n) === 'Đăng ký lần đầu').forEach(n => {
+            const cay = n.data.assets.find(a => /Cây mía đường niên vụ 2026/.test(a.name || ''));
+            if (cay) { cay.name = 'Cây mía đường niên vụ 2025 - 2026'; cay.brandColor = 'Diện tích 4 ha tại xã Tân Châu, tỉnh Tây Ninh'; cay.status = 'Đang bảo đảm'; }
+            n.data.assets = n.data.assets.filter(a => a.warehouseNo !== 'KHO-DV-03');
+        });
+    })();
 
     // Trường hợp đăng ký của phiên bản (dùng cho bộ lọc "Trường hợp đăng ký" tại Sidebar)
     function getCleanRegistrationCase(node) {
@@ -2186,8 +2248,8 @@ document.addEventListener('DOMContentLoaded', function () {
         currentSelectedVersion = versionNode;
         
         // Update title/status headers
-        currentVersionTitle.textContent = `${versionNode.title} - Trạng thái: ${versionNode.statusText}`;
-        currentVersionSubtitle.textContent = `Số đăng ký: ${versionNode.regCode} | Thời điểm thực hiện: ${versionNode.date}`;
+        currentVersionTitle.textContent = `${getCleanRegistrationCase(versionNode)} - Trạng thái: ${versionNode.statusText}`;
+        currentVersionSubtitle.textContent = `Số đăng ký: ${versionNode.regCode} | Thời điểm đăng ký: ${versionNode.date}`;
 
         // "Chỉ hiển thị vùng dữ liệu có biến động" chỉ hiển thị với Đăng ký thay đổi / Thay đổi thông báo xử lý tài sản bảo đảm (giống Website Khách hàng)
         const allowDiff = canShowDiffToggle(versionNode);
@@ -2252,21 +2314,8 @@ document.addEventListener('DOMContentLoaded', function () {
             btnDownloadEditPdf.setAttribute('data-code', versionNode.regCode);
         }
 
-        // Find previous version for diffing
-        let previousVersion = null;
-        const currentVersionIdx = mockTimelineData.findIndex(v => v.version === versionNode.version);
-        if (currentVersionIdx !== -1) {
-            // Find the immediate previous version in history that is successful/complete (not rejected)
-            let idx = currentVersionIdx + 1;
-            while (idx < mockTimelineData.length) {
-                // We compare changes against the last complete baseline version
-                if (mockTimelineData[idx].statusText === 'Hoàn thành') {
-                    previousVersion = mockTimelineData[idx];
-                    break;
-                }
-                idx++;
-            }
-        }
+        // Phiên bản so sánh: phiên bản gần nhất đã có hiệu lực cùng nhánh (lỗi 26 của phiếu rà soát)
+        const previousVersion = phienBanTruoc(versionNode);
 
         // Render sections & calculate diffs
         calculateAndRenderDetails(versionNode, previousVersion);
@@ -2305,10 +2354,12 @@ document.addEventListener('DOMContentLoaded', function () {
             
             // Highlight modifications for Thay đổi (change) or Chỉnh lý (correction)
             if (prevData && prevVal !== undefined && prevVal !== null && prevVal !== currVal && (current.label.includes("Thay đổi") || current.label.includes("Chỉnh lý"))) {
-                isModified = true;
-                
-                // Add modification row to the summary table
+                const khongSo = ['Thông tin hồ sơ', 'Thông tin Người đăng ký'].includes(field.block);   // trường mô tả phiên bản, người đăng ký: không vào bảng tóm tắt (SRS khối V)
+                isModified = field.block !== 'Thông tin hồ sơ';   // người đăng ký vẫn đánh dấu biến động để công tắc ẩn, hiện khối VI
+
+                // Add modification row to the summary table (STT chỉ tăng khi có dòng)
                 const row = document.createElement('tr');
+                if (!khongSo) {
                 row.innerHTML = `
                     <td style="padding: 10px; border-bottom: 1px solid var(--border-color);">${summaryIdx++}</td>
                     <td style="padding: 10px; border-bottom: 1px solid var(--border-color); font-weight: 500; color: var(--primary-color);">${field.block}</td>
@@ -2318,6 +2369,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     <td style="padding: 10px; border-bottom: 1px solid var(--border-color); font-weight: 600;">${currVal || '(trống)'}</td>
                 `;
                 summaryTableBody.appendChild(row);
+                }
             }
 
             fieldEl.setAttribute('data-modified', isModified ? 'true' : 'false');
@@ -2376,22 +2428,22 @@ document.addEventListener('DOMContentLoaded', function () {
 
         // 2. Reference Info
         const referenceFields = [
-            { key: 'regCase', label: 'Trường hợp đăng ký', block: 'Thông tin hồ sơ', elementId: 'regCaseVal', fieldId: 'regCaseField' },
+            { label: 'Loại đăng ký', block: 'Thông tin hồ sơ', elementId: 'regCaseVal', fieldId: 'regCaseField', valueGetter: (node) => node ? getCleanRegistrationCase(node) : null },
             { 
-                label: 'Ngày đăng ký', 
+                label: 'Thời điểm đăng ký', 
                 block: 'Thông tin hồ sơ', 
                 elementId: 'regDateVal', 
                 fieldId: 'regDateField',
                 valueGetter: (node) => node ? node.date : null
             },
             { 
-                label: 'Số hồ sơ đăng ký', 
+                label: 'Số đăng ký', 
                 block: 'Thông tin hồ sơ', 
                 elementId: 'regNoVal', 
                 fieldId: 'regNoField', 
-                visibleCondition: (node) => node.version !== 1,
                 valueGetter: (node) => node ? node.regCode : null
             },
+            { label: 'Trạng thái hồ sơ', block: 'Thông tin hồ sơ', elementId: 'regStatusVal', fieldId: 'regStatusField', valueGetter: (node) => node ? node.statusText : null },
             { 
                 key: 'copyRegNo', 
                 label: 'Số đăng ký cần cấp bản sao', 
@@ -2413,8 +2465,8 @@ document.addEventListener('DOMContentLoaded', function () {
                 fieldId: 'copyCountField', 
                 visibleCondition: (node, val) => (node.title.includes("bản sao") || node.title.includes("Bản sao") || node.title.includes("cấp bản sao")) && !!val
             },
-            { key: 'firstRegNo', label: 'Số đăng ký lần đầu', block: 'Thông tin hồ sơ', elementId: 'firstRegNoVal', fieldId: 'firstRegNoField' },
-            { key: 'firstRegDate', label: 'Thời điểm đăng ký lần đầu', block: 'Thông tin hồ sơ', elementId: 'firstRegDateVal', fieldId: 'firstRegDateField' },
+            { key: 'firstRegNo', label: 'Số đăng ký lần đầu', block: 'Thông tin hồ sơ', elementId: 'firstRegNoVal', fieldId: 'firstRegNoField', visibleCondition: (node) => getCleanRegistrationCase(node) !== 'Đăng ký lần đầu' },
+            { key: 'firstRegDate', label: 'Thời điểm đăng ký lần đầu', block: 'Thông tin hồ sơ', elementId: 'firstRegDateVal', fieldId: 'firstRegDateField', visibleCondition: (node) => getCleanRegistrationCase(node) !== 'Đăng ký lần đầu' },
             { key: 'viewOriginalDoc', label: 'Xem hồ sơ gốc', block: 'Thông tin hồ sơ', elementId: 'viewOriginalDocVal', fieldId: 'viewOriginalDocField', isLink: true }
         ];
         referenceFields.forEach(field => renderFieldDiff(field, currData, prevData));
@@ -2943,15 +2995,13 @@ document.addEventListener('DOMContentLoaded', function () {
             assetsEmpty.style.display = assetHtml.length ? 'none' : 'block';
         }
 
-        // Hide change summary if version is Đăng ký lần đầu (Gốc)
-        if (current.version === 1) {
-            sectionSummaryOfChanges.style.display = 'none';
-        } else {
-            sectionSummaryOfChanges.style.display = 'block';
-        }
+        // Khối V hiển thị khi giao dịch có ít nhất 01 phiên bản so sánh được (Đăng ký thay đổi, Thay đổi thông báo xử lý tài sản bảo đảm)
+        sectionSummaryOfChanges.style.display = mockTimelineData.some(canShowDiffToggle) ? 'block' : 'none';   // kể cả phiên bản Bị từ chối
 
-        // If no changes found in change summary
-        if (summaryIdx === 1) {
+        // Phiên bản không thuộc 02 loại so sánh được: bảng không có dòng thay đổi [MSG-INF-DK-KT-003]
+        if (!canShowDiffToggle(current)) {
+            summaryTableBody.innerHTML = `<tr><td colspan="6" style="padding: 15px; text-align: center; color: var(--text-muted); font-style: italic;">Phiên bản này không có dữ liệu so sánh.</td></tr>`;
+        } else if (summaryIdx === 1) {   // [MSG-INF-DK-KT-001]
             summaryTableBody.innerHTML = `
                 <tr>
                     <td colspan="6" style="padding: 15px; text-align: center; color: var(--text-muted); font-style: italic;">
@@ -2966,7 +3016,96 @@ document.addEventListener('DOMContentLoaded', function () {
 
         // Render dynamic actions
         renderActionButtons();
+
+        // Khối V ở chế độ «Tất cả phiên bản»: dựng lại bảng tổng hợp (không phụ thuộc phiên bản đang chọn)
+        if (ttPhamVi === 'tat_ca' && !ttDangTongHop) veTatCaPhienBan();
+        else if (!ttDangTongHop) datCotPhienBan(false);
     }
+
+    // ===== Khối V - chế độ «Tất cả phiên bản» (SRS Xem chi tiết hồ sơ dành cho Cán bộ, khối V) =====
+    // Gộp mọi thay đổi của các phiên bản (trừ Đăng ký lần đầu và phiên bản bị từ chối), mỗi phiên bản so với phiên bản Hoàn thành liền trước,
+    // thêm cột Phiên bản; sắp xếp theo phiên bản từ cũ tới mới; phân trang 20 dòng.
+    var ttPhamVi = 'phien_ban', ttDangTongHop = false, ttDong = [], ttTrang = 1;   // var: calculateAndRenderDetails được gọi trước dòng này khi tải trang
+    let TT_KICH = 20;   // mặc định 20 dòng, chọn được 10, 20, 50, 100 (quy chuẩn 7)
+    // Phiên bản so sánh được: Đăng ký thay đổi, Thay đổi thông báo xử lý tài sản bảo đảm, không Bị từ chối
+    function laPhienBanSoSanh(v) { return !!v && canShowDiffToggle(v) && v.statusText !== 'Bị từ chối'; }
+    // Nhánh nghiệp vụ: đăng ký (Đăng ký lần đầu, Đăng ký thay đổi) hoặc thông báo xử lý (lần đầu, thay đổi)
+    function phienBanTruoc(v) {
+        const NHANH = { dk: ['Đăng ký lần đầu', 'Đăng ký thay đổi'], tb: ['Thông báo xử lý tài sản bảo đảm lần đầu', 'Thay đổi thông báo xử lý tài sản bảo đảm'] };
+        const i = mockTimelineData.findIndex(x => x.version === v.version);
+        const loai = getCleanRegistrationCase(v);
+        const goc = NHANH.tb.includes(loai) ? NHANH.tb : NHANH.dk.includes(loai) ? NHANH.dk : null;
+        for (let j = i + 1; j < mockTimelineData.length; j++) {
+            const x = mockTimelineData[j];
+            if (x.statusText !== 'Hoàn thành') continue;
+            if (!goc || goc.includes(getCleanRegistrationCase(x))) return x;
+        }
+        return null;
+    }
+    function tenPhienBan(v) { return `${getCleanRegistrationCase(v)} - ${v.regCode || ''}`; }
+    function datCotPhienBan(hien) {
+        document.querySelectorAll('.tt-cot-phien-ban').forEach(e => { e.style.display = hien ? '' : 'none'; });
+        const pt = document.getElementById('ttPhanTrang'); if (pt && !hien) pt.style.display = 'none';
+    }
+    function veTatCaPhienBan() {
+        const dangChon = currentSelectedVersion;
+        ttDangTongHop = true;
+        ttDong = [];
+        const ds = mockTimelineData.filter(laPhienBanSoSanh).slice().reverse();   // phiên bản Đăng ký thay đổi, Thay đổi thông báo xử lý, kể cả phiên bản đang xử lý
+        ds.forEach(v => {
+            calculateAndRenderDetails(v, phienBanTruoc(v));
+            [...summaryTableBody.rows].forEach(tr => { if (tr.cells.length >= 6) ttDong.push({ phienBan: tenPhienBan(v), o: [...tr.cells].slice(1).map(td => td.outerHTML) }); });
+        });
+        if (dangChon) calculateAndRenderDetails(dangChon, phienBanTruoc(dangChon));
+        ttDangTongHop = false;
+        if (sectionSummaryOfChanges) sectionSummaryOfChanges.style.display = mockTimelineData.some(canShowDiffToggle) ? 'block' : 'none';   // khối V theo giao dịch, không theo phiên bản đang chọn
+        datCotPhienBan(true);
+        ttTrang = 1; veTrangTongHop();
+    }
+    function veTrangTongHop() {
+        const tong = ttDong.length, soTrang = Math.max(1, Math.ceil(tong / TT_KICH));
+        ttTrang = Math.min(ttTrang, soTrang);
+        const dau = (ttTrang - 1) * TT_KICH, phan = ttDong.slice(dau, dau + TT_KICH);
+        const td = 'padding: 10px; border-bottom: 1px solid var(--border-color);';
+        summaryTableBody.innerHTML = phan.length
+            ? phan.map((d, i) => `<tr><td style="${td}">${dau + i + 1}</td><td style="${td} white-space: nowrap; font-weight: 600;">${d.phienBan}</td>${d.o.join('')}</tr>`).join('')
+            : `<tr><td colspan="7" style="padding: 15px; text-align: center; color: var(--text-muted); font-style: italic;">Không phát hiện biến động dữ liệu qua các phiên bản.</td></tr>`;   // [MSG-INF-DK-KT-002]
+        const pt = document.getElementById('ttPhanTrang');
+        const tu = tong ? dau + 1 : 0, den = Math.min(dau + TT_KICH, tong);
+        let so = ''; for (let p = 1; p <= soTrang; p++) so += `<button type="button" data-tt="${p}" class="${p === ttTrang ? 'active' : ''}"${tong ? '' : ' disabled'}>${p}</button>`;
+        const khoa = (dk) => (dk || !tong) ? ' disabled' : '';
+        pt.innerHTML = `<span class="tt-trai">Số dòng hiển thị: <select aria-label="Số dòng hiển thị">${[10, 20, 50, 100].map(n => `<option${n === TT_KICH ? ' selected' : ''}>${n}</option>`).join('')}</select> Hiển thị ${tu}-${den} trong tổng số ${tong} bản ghi</span>`
+            + `<span class="tt-nut"><button type="button" data-tt="1"${khoa(ttTrang === 1)} title="Trang đầu">|&lt;&lt;</button><button type="button" data-tt="${ttTrang - 1}"${khoa(ttTrang === 1)} title="Trang trước">&lt;</button>${so}<button type="button" data-tt="${ttTrang + 1}"${khoa(ttTrang === soTrang)} title="Trang sau">&gt;</button><button type="button" data-tt="${soTrang}"${khoa(ttTrang === soTrang)} title="Trang cuối">&gt;&gt;|</button></span>`;
+        pt.style.display = 'flex';
+        pt.querySelectorAll('[data-tt]').forEach(b => b.onclick = () => { ttTrang = +b.dataset.tt; veTrangTongHop(); });
+        pt.querySelector('select').onchange = e => { TT_KICH = +e.target.value; ttTrang = 1; veTrangTongHop(); };
+    }
+    document.querySelectorAll('[name="ttPhamVi"]').forEach(r => r.addEventListener('change', () => {
+        ttPhamVi = r.value;
+        if (ttPhamVi === 'tat_ca') veTatCaPhienBan();
+        else if (currentSelectedVersion) { datCotPhienBan(false); calculateAndRenderDetails(currentSelectedVersion, phienBanTruoc(currentSelectedVersion)); }
+    }));
+
+    // ===== Vùng tiêu đề - nút «Xem dự thảo» (SRS khối II) =====
+    // Hiển thị khi hồ sơ được mở đang Duyệt chờ ký hoặc Chờ ký; mở dự thảo văn bản đang chờ ký:
+    // Thông báo từ chối khi hồ sơ được trình ký từ chối, trường hợp khác là Văn bản chứng nhận (Mẫu số 05d).
+    (function ganXemDuThao() {
+        const nut = document.getElementById('btnXemDuThao');
+        if (!nut || !listProfile || !['Duyệt chờ ký', 'Chờ ký'].includes(listProfile.status)) return;
+        nut.style.display = 'inline-flex';
+        nut.addEventListener('click', () => {
+            const P = window.PdkPopups;
+            const baoLoi = () => { const m = 'Không sinh được file PDF dự thảo. Vui lòng thử lại sau.'; if (P && P.toast) P.toast(m, 'error'); else alert(m); };   // [MSG-ERR-DK-017]
+            try {
+                if (!P || !P.buildCertificateDraft) { baoLoi(); return; }
+                // Chờ ký: mở dự thảo đã khóa của lượt trình đang chờ (Thông báo từ chối hoặc Văn bản chứng nhận); Duyệt chờ ký: sinh dự thảo xem thử theo dữ liệu hiện hành
+                const tuChoi = listProfile.status === 'Chờ ký' && (listProfile.rejectDraftFile || listProfile.rejectReason);
+                const kq = tuChoi ? P.buildRejectDraft(listProfile, listProfile.rejectReason || '', listProfile.rejectGuide || '', listProfile.rejectLeader || null)
+                    : P.buildCertificateDraft(listProfile, null);
+                if (kq === false) baoLoi();
+            } catch (e) { console.error(e); baoLoi(); }
+        });
+    })();
 
     // Toggle showing only modified elements
     function applyDiffFilter() {
@@ -3013,7 +3152,7 @@ document.addEventListener('DOMContentLoaded', function () {
             } else {
                 // Restore visibility based on rules
                 const fId = field.id;
-                if (fId === 'regNoField' && currentSelectedVersion.version === 1) {
+                if ((fId === 'firstRegNoField' || fId === 'firstRegDateField') && getCleanRegistrationCase(currentSelectedVersion) === 'Đăng ký lần đầu') {
                     field.style.display = 'none';
                 } else if ((fId === 'copyRegNoField' || fId === 'copyCountField') && !currentSelectedVersion.title.includes("bản sao")) {
                     field.style.display = 'none';
@@ -3286,7 +3425,7 @@ document.addEventListener('DOMContentLoaded', function () {
             let buttonsHtml = '';
 
             // Mở từ Tra cứu hồ sơ: chế độ chỉ đọc, chỉ hiển thị nút Đóng (quay lại Tra cứu hồ sơ)
-            if (urlParams.get('from') === 'tra_cuu') {
+            if (!coXuLy) {
                 container.innerHTML = `<button class="btn-back" style="font-size:13px;" onclick="goBack()"><i class="fa-solid fa-xmark"></i> Đóng</button>`;
                 return;
             }
@@ -3324,9 +3463,6 @@ document.addEventListener('DOMContentLoaded', function () {
                     `;
                 } else {
                     buttonsHtml = `
-                        <span style="font-size: 13px; color: var(--text-muted); margin-right: auto; font-style: italic;">
-                            <i class="fa-solid fa-lock"></i> Hồ sơ ở trạng thái Chờ ký (Chỉ Lãnh đạo mới có quyền ký duyệt)
-                        </span>
                         <button class="btn-back" style="font-size:13px;" onclick="goBack()"><i class="fa-solid fa-xmark"></i> Đóng</button>
                     `;
                 }
@@ -3418,30 +3554,34 @@ document.addEventListener('DOMContentLoaded', function () {
             } else if (action === 'duyet') {
                 if (currentSelectedVersion) {
                     currentSelectedVersion.statusText = 'Duyệt chờ ký';
-                    currentVersionTitle.textContent = `${currentSelectedVersion.title} - Trạng thái: Duyệt chờ ký`;
+                    currentVersionTitle.textContent = `${getCleanRegistrationCase(currentSelectedVersion)} - Trạng thái: Duyệt chờ ký`;
                     renderActionButtons();
                     alert('Đã duyệt hồ sơ thành công! Trạng thái hồ sơ chuyển thành: Duyệt chờ ký.');
                 }
             } else if (action === 'trinhky') {
                 if (currentSelectedVersion) {
                     currentSelectedVersion.statusText = 'Chờ ký';
-                    currentVersionTitle.textContent = `${currentSelectedVersion.title} - Trạng thái: Chờ ký`;
+                    currentVersionTitle.textContent = `${getCleanRegistrationCase(currentSelectedVersion)} - Trạng thái: Chờ ký`;
                     renderActionButtons();
                     alert('Đã trình ký hồ sơ thành công! Trạng thái hồ sơ chuyển thành: Chờ ký.');
                 }
             } else if (action === 'huyduyet') {
                 if (currentSelectedVersion) {
                     currentSelectedVersion.statusText = 'Chờ duyệt';
-                    currentVersionTitle.textContent = `${currentSelectedVersion.title} - Trạng thái: Chờ duyệt`;
+                    currentVersionTitle.textContent = `${getCleanRegistrationCase(currentSelectedVersion)} - Trạng thái: Chờ duyệt`;
                     renderActionButtons();
                     alert('Đã hủy duyệt hồ sơ thành công! Trạng thái hồ sơ chuyển thành: Chờ duyệt.');
                 }
             }
         };
 
-        // Cảnh báo hồ sơ trùng lặp chưa rà soát khi Cán bộ Duyệt / Trình ký [BR-DK-029] - [MSG-CFM-DK-010]
+        // Kiểm chỉ tiêu cảnh báo khi Cán bộ Duyệt / Trình ký [BR-DK-042] (gồm hồ sơ trùng lặp chưa rà soát [BR-DK-029], chỉ tiêu CT04)
         const executeActionCore = window.executeAction;
         window.executeAction = function(action) {
+            if ((action === 'duyet' || action === 'trinhky') && listProfile && !isLeaderView && window.CanhBaoDK) {
+                CanhBaoDK.kiemTruocThaoTac([{ so: listProfile.registrationNo || listProfile.id, loai: listProfile.type }], action === 'duyet' ? 'Duyệt' : 'Trình ký', () => executeActionCore(action));
+                return;
+            }
             if ((action === 'duyet' || action === 'trinhky') && listProfile && !isLeaderView && window.TRUNGLAP) {
                 TRUNGLAP.confirmIfDup([listProfile.registrationNo || listProfile.id], () => executeActionCore(action));
                 return;
@@ -3462,7 +3602,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
             if (currentSelectedVersion) {
                 currentSelectedVersion.statusText = 'Hoàn thành';
-                currentVersionTitle.textContent = `${currentSelectedVersion.title} - Trạng thái: Hoàn thành`;
+                currentVersionTitle.textContent = `${getCleanRegistrationCase(currentSelectedVersion)} - Trạng thái: Hoàn thành`;
                 renderActionButtons();
                 alert('Ký số hồ sơ thành công! Trạng thái chuyển thành: Hoàn thành.');
             }
@@ -3482,7 +3622,7 @@ document.addEventListener('DOMContentLoaded', function () {
             if (currentSelectedVersion) {
                 const nextStatus = activeAction === 'tuchoi' ? 'Bị từ chối' : 'Bị trả lại';
                 currentSelectedVersion.statusText = nextStatus;
-                currentVersionTitle.textContent = `${currentSelectedVersion.title} - Trạng thái: ${nextStatus}`;
+                currentVersionTitle.textContent = `${getCleanRegistrationCase(currentSelectedVersion)} - Trạng thái: ${nextStatus}`;
                 
                 if (nextStatus === 'Bị từ chối') {
                     sectionRejectionInfo.style.display = 'block';
@@ -3526,3 +3666,109 @@ document.addEventListener('DOMContentLoaded', function () {
 function goHome() {
     window.location.href = 'kiem_tra_ho_so.html';
 }
+
+/* ------------------------------------------------------------------
+   Sao chép, Ẩn, Hiện khối thông tin
+   (SRS Xem chi tiết hồ sơ dành cho Cán bộ: quy tắc 3 mục c; chức năng 13, 14)
+   ------------------------------------------------------------------ */
+(function () {
+    const BO_QUA = ['sectionRejectionInfo', 'sectionSummaryOfChanges'];
+    const daAn = {};
+    if (!document.getElementById('kti-style')) {
+        const st = document.createElement('style');
+        st.id = 'kti-style';
+        st.textContent = '.khoi-da-an > :not(.detail-section-title){display:none !important}'
+            + '.kti-btn{background:#fff;border:1px solid var(--border-color,#cbd5e1);color:var(--primary-color,#1d4ed8);width:28px;height:28px;border-radius:6px;cursor:pointer;font-size:12px;display:inline-flex;align-items:center;justify-content:center}'
+            + '.kti-btn:hover{background:#eff6ff}';
+        document.head.appendChild(st);
+    }
+    function khoaKhoi(sec) {
+        return sec.id || (sec.querySelector('.detail-section-title')?.textContent || '').replace(/\s+/g, ' ').trim();
+    }
+    function thongBao(msg) {
+        let w = document.getElementById('kti-toast');
+        if (!w) {
+            w = document.createElement('div');
+            w.id = 'kti-toast';
+            w.style.cssText = 'position:fixed;top:20px;right:20px;z-index:4000';
+            document.body.appendChild(w);
+        }
+        const b = document.createElement('div');
+        b.style.cssText = 'background:#ECFDF5;border:1px solid #059669;border-left:4px solid #059669;padding:10px 14px;border-radius:6px;margin-bottom:8px;font-size:13px;box-shadow:0 6px 16px rgba(0,0,0,.12)';
+        b.innerHTML = '<i class="fa-solid fa-circle-check" style="color:#059669;margin-right:6px"></i>' + msg;
+        w.appendChild(b);
+        setTimeout(() => b.remove(), 3000);
+    }
+    function noiDungKhoi(sec) {
+        const gon = t => (t || '').replace(/\s+/g, ' ').trim();
+        const dong = [gon(sec.querySelector('.detail-section-title')?.textContent)];
+        sec.querySelectorAll('.info-field').forEach(f => {
+            if (f.offsetParent === null) return;
+            const n = f.querySelector('.field-label'), v = f.querySelector('.field-value');
+            if (n && v) dong.push(gon(n.textContent) + ': ' + gon(v.textContent));
+        });
+        sec.querySelectorAll('table').forEach(tb => {
+            if (tb.offsetParent === null) return;
+            tb.querySelectorAll('tr').forEach(tr => {
+                const o = [...tr.children].map(c => gon(c.textContent));
+                if (o.some(Boolean)) dong.push(o.join('\t'));
+            });
+        });
+        return dong.filter(Boolean).join('\n');
+    }
+    function chepVao(text) {
+        const duPhong = () => {
+            const ta = document.createElement('textarea');
+            ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+            document.body.appendChild(ta); ta.select();
+            try { document.execCommand('copy'); } catch (e) { /* bỏ qua */ }
+            ta.remove();
+        };
+        if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text).catch(duPhong);
+        duPhong();
+        return Promise.resolve();
+    }
+    function apDung(sec) {
+        const an = !!daAn[khoaKhoi(sec)];
+        sec.classList.toggle('khoi-da-an', an);
+        const b = sec.querySelector('[data-kti="toggle"]');
+        if (b) {
+            b.title = an ? 'Hiện' : 'Ẩn';
+            b.setAttribute('aria-label', b.title);
+            b.innerHTML = `<i class="fa-solid ${an ? 'fa-eye' : 'fa-eye-slash'}"></i>`;
+        }
+    }
+    function ganNut(sec) {
+        if (BO_QUA.includes(sec.id)) return;
+        const h = sec.querySelector(':scope > .detail-section-title');
+        if (!h || h.querySelector('.kti-box')) return;
+        h.style.display = 'flex';
+        h.style.alignItems = 'center';
+        h.style.gap = '6px';
+        const box = document.createElement('span');
+        box.className = 'kti-box';
+        box.style.cssText = 'margin-left:auto;display:inline-flex;gap:6px';
+        box.innerHTML = '<button type="button" class="kti-btn" data-kti="copy" title="Sao chép" aria-label="Sao chép"><i class="fa-regular fa-copy"></i></button>'
+            + '<button type="button" class="kti-btn" data-kti="toggle" title="Ẩn" aria-label="Ẩn"><i class="fa-solid fa-eye-slash"></i></button>';
+        h.appendChild(box);
+        box.addEventListener('click', e => {
+            const b = e.target.closest('[data-kti]');
+            if (!b) return;
+            e.stopPropagation();
+            if (b.dataset.kti === 'copy') {
+                chepVao(noiDungKhoi(sec)).then(() => thongBao('Đã sao chép nội dung vào bộ nhớ tạm.')); // [MSG-SUC-DK-KT-011]
+            } else {
+                daAn[khoaKhoi(sec)] = !daAn[khoaKhoi(sec)];
+                apDung(sec);
+            }
+        });
+        apDung(sec);
+    }
+    function quet() { document.querySelectorAll('.details-panel .detail-section').forEach(ganNut); }
+    document.addEventListener('DOMContentLoaded', () => {
+        quet();
+        const panel = document.querySelector('.details-panel');
+        if (panel) new MutationObserver(quet).observe(panel, { childList: true, subtree: true });
+    });
+    if (document.readyState !== 'loading') quet();
+})();

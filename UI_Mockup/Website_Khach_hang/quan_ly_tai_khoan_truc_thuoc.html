@@ -417,6 +417,13 @@
             border-color: #CBD5E1;
         }
 
+        /* SRS 14/12/2026 (câu A9): trạng thái Nháp của tài khoản phụ lưu nháp, chưa có hiệu lực */
+        .badge-draft {
+            background-color: #FFF7ED;
+            color: #9A3412;
+            border: 1px dashed #FDBA74;
+        }
+
         .badge-auth-vneid {
             background-color: #EFF6FF;
             color: #1D4ED8;
@@ -762,6 +769,7 @@
                         <option value="Đang hoạt động">Đang hoạt động</option>
                         <option value="Bị khóa">Bị khóa</option>
                         <option value="Bị đóng">Bị đóng</option>
+                        <option value="Nháp">Nháp</option>
                     </select>
                 </div>
             </div>
@@ -818,7 +826,7 @@
                         <th style="width: 180px;">Email</th>
                         <th style="width: 110px;">Số điện thoại</th>
                         <th style="width: 140px;">Đơn vị</th>
-                        <th style="width: 130px; text-align: center;">Nguồn định danh</th>
+                        <th style="width: 130px; text-align: center;">Nguồn xác thực</th>
                         <th style="width: 130px; text-align: center;">Trạng thái</th>
                         <th class="sortable" style="width: 140px;" onclick="toggleSortDate()">
                             Ngày tạo <span id="sort-date-icon"><i class="fa-solid fa-sort-down"></i></span>
@@ -863,7 +871,7 @@
                 <form id="staff-form" autocomplete="off" onsubmit="event.preventDefault();">
                     <input type="hidden" id="staff-id">
 
-                    <!-- Hàng 1: Họ và tên & Nguồn định danh -->
+                    <!-- Hàng 1: Họ và tên & Nguồn xác thực -->
                     <div class="grid-2-cols">
                         <div class="form-group">
                             <label class="form-label" for="staff-name">Họ và tên <span class="required-mark">*</span></label>
@@ -871,7 +879,7 @@
                             <div class="invalid-feedback" id="error-name">Đây là trường bắt buộc</div>
                         </div>
                         <div class="form-group">
-                            <label class="form-label" for="staff-source">Nguồn định danh <span class="required-mark">*</span></label>
+                            <label class="form-label" for="staff-source">Nguồn xác thực <span class="required-mark">*</span></label>
                             <select class="form-select" id="staff-source" onchange="handleAuthSourceChange()">
                                 <option value="Nội bộ" selected>Nội bộ</option>
                                 <option value="VNeID">VNeID</option>
@@ -1028,6 +1036,7 @@
             </div>
             <div class="modal-footer">
                 <button class="btn btn-secondary" onclick="closeModal('staff')">Hủy</button>
+                <button class="btn btn-outline-primary" id="btn-save-draft" onclick="saveDraft()" title="Lưu tạm, tài khoản chưa có hiệu lực và chưa gửi email cho nhân viên"><i class="fa-regular fa-floppy-disk"></i> Lưu nháp</button>
                 <button class="btn btn-primary" id="btn-save-staff" onclick="saveStaff()">Lưu</button>
             </div>
         </div>
@@ -1049,7 +1058,7 @@
                             <span class="detail-value" id="view-name" style="font-weight: 700; color: var(--primary-color); font-size: 15px;">-</span>
                         </div>
                         <div class="detail-item">
-                            <span class="detail-label">Nguồn định danh</span>
+                            <span class="detail-label">Nguồn xác thực</span>
                             <span class="detail-value" id="view-source">-</span>
                         </div>
                     </div>
@@ -1189,17 +1198,18 @@
         // Mock Database with rich realistic test records covering all 3 statuses and 3 auth sources
         let staffAccounts = [
             { id: 1, docType: 'Căn cước công dân', doc: '001092012345', name: 'NGUYỄN VĂN AN', department: 'Phòng Pháp chế', email: 'an.nguyen@fptbank.com.vn', phone: '0987654321', authSource: 'Nội bộ', nationality: 'Việt Nam', province: 'Hà Nội', ward: 'Phường Tràng Tiền (Hoàn Kiếm)', address: '123 Phố Huế, Hai Bà Trưng', status: 'Đang hoạt động', dateCreated: '02/09/2026 08:30', draftCount: 2, roles: ['Đăng ký Biện pháp bảo đảm', 'Đăng ký thay đổi', 'Quản lý yêu cầu đã đăng ký'] },
-            { id: 2, docType: 'Căn cước công dân', doc: '001092012346', name: 'TRẦN THỊ MAI', department: 'Phòng Quản trị Rủi ro', email: 'mai.tran@fptbank.com.vn', phone: '0987654322', authSource: 'VNeID', nationality: 'Việt Nam', province: 'TP. Hồ Chí Minh', ward: 'Phường Bến Nghé (Quận 1)', address: '456 Lê Lợi, Quận 1', status: 'Đang hoạt động', dateCreated: '03/09/2026 09:15', draftCount: 0, roles: ['Xóa đăng ký', 'Quản lý yêu cầu đã đăng ký', 'Hỗ trợ khách hàng'] },
-            { id: 3, docType: 'Căn cước công dân', doc: '001092012347', name: 'LÊ HOÀNG NAM', department: 'Phòng Kinh doanh 1', email: 'nam.le@fptbank.com.vn', phone: '0987654323', authSource: 'VNeID, Nội bộ', nationality: 'Việt Nam', province: 'Đà Nẵng', ward: 'Phường Hải Châu 1', address: '789 Nguyễn Văn Linh', status: 'Bị khóa', dateCreated: '04/09/2026 10:45', draftCount: 1, roles: ['Đăng ký Biện pháp bảo đảm', 'Yêu cầu cấp bản sao văn bản'] },
+            { id: 2, vneidDaDangNhap: true, docType: 'Căn cước công dân', doc: '001092012346', name: 'TRẦN THỊ MAI', department: 'Phòng Quản trị Rủi ro', email: 'mai.tran@fptbank.com.vn', phone: '0987654322', authSource: 'VNeID', nationality: 'Việt Nam', province: 'TP. Hồ Chí Minh', ward: 'Phường Bến Nghé (Quận 1)', address: '456 Lê Lợi, Quận 1', status: 'Đang hoạt động', dateCreated: '03/09/2026 09:15', draftCount: 0, roles: ['Xóa đăng ký', 'Quản lý yêu cầu đã đăng ký', 'Hỗ trợ khách hàng'] },
+            { id: 3, vneidDaDangNhap: true, docType: 'Căn cước công dân', doc: '001092012347', name: 'LÊ HOÀNG NAM', department: 'Phòng Kinh doanh 1', email: 'nam.le@fptbank.com.vn', phone: '0987654323', authSource: 'VNeID, Nội bộ', nationality: 'Việt Nam', province: 'Đà Nẵng', ward: 'Phường Hải Châu 1', address: '789 Nguyễn Văn Linh', status: 'Bị khóa', dateCreated: '04/09/2026 10:45', draftCount: 1, roles: ['Đăng ký Biện pháp bảo đảm', 'Yêu cầu cấp bản sao văn bản'] },
             { id: 4, docType: 'Hộ chiếu', doc: 'B9876543', name: 'MICHAEL CORLEONE', department: 'Trung tâm R&D', email: 'michael.c@fptbank.com.vn', phone: '0912345678', authSource: 'Nội bộ', nationality: 'Nước ngoài', province: 'California', ward: 'Silicon Valley', address: '100 Innovation Blvd', status: 'Đang hoạt động', dateCreated: '04/09/2026 14:20', draftCount: 0, roles: ['Quản lý yêu cầu hỗ trợ', 'Hỗ trợ khách hàng'] },
-            { id: 5, docType: 'Căn cước công dân', doc: '001092012349', name: 'PHẠM VĂN ĐỨC', department: 'Phòng Thẩm định', email: 'duc.pham@fptbank.com.vn', phone: '0987654325', authSource: 'VNeID', nationality: 'Việt Nam', province: 'Hải Phòng', ward: 'Phường Hoàng Văn Thụ', address: '12 Lạch Tray, Ngô Quyền', status: 'Bị đóng', dateCreated: '05/09/2026 08:00', draftCount: 0, roles: ['Đăng ký Biện pháp bảo đảm'] },
+            { id: 5, vneidDaDangNhap: true, docType: 'Căn cước công dân', doc: '001092012349', name: 'PHẠM VĂN ĐỨC', department: 'Phòng Thẩm định', email: 'duc.pham@fptbank.com.vn', phone: '0987654325', authSource: 'VNeID', nationality: 'Việt Nam', province: 'Hải Phòng', ward: 'Phường Hoàng Văn Thụ', address: '12 Lạch Tray, Ngô Quyền', status: 'Bị đóng', dateCreated: '05/09/2026 08:00', draftCount: 0, roles: ['Đăng ký Biện pháp bảo đảm'] },
             { id: 6, docType: 'Căn cước công dân', doc: '001092012350', name: 'HOÀNG THỊ THU HÀ', department: 'Phòng Tín dụng', email: 'ha.hoang@fptbank.com.vn', phone: '0987654326', authSource: 'Nội bộ', nationality: 'Việt Nam', province: 'Hà Nội', ward: 'Phường Dịch Vọng (Cầu Giấy)', address: '99 Cầu Giấy', status: 'Đang hoạt động', dateCreated: '05/09/2026 11:10', draftCount: 3, roles: ['Đăng ký Biện pháp bảo đảm', 'Đăng ký thay đổi', 'Xóa đăng ký'] },
-            { id: 7, docType: 'Căn cước công dân', doc: '001092012351', name: 'ĐỖ VĂN BÌNH', department: 'Phòng Kinh doanh 2', email: 'binh.do@fptbank.com.vn', phone: '0987654327', authSource: 'VNeID, Nội bộ', nationality: 'Việt Nam', province: 'Cần Thơ', ward: 'Phường An Cư', address: '88 Mậu Thân, Ninh Kiều', status: 'Đang hoạt động', dateCreated: '06/09/2026 15:30', draftCount: 0, roles: ['Yêu cầu cấp bản sao văn bản', 'Yêu cầu cấp bản sao kèm thông báo'] },
+            { id: 7, vneidDaDangNhap: true, docType: 'Căn cước công dân', doc: '001092012351', name: 'ĐỖ VĂN BÌNH', department: 'Phòng Kinh doanh 2', email: 'binh.do@fptbank.com.vn', phone: '0987654327', authSource: 'VNeID, Nội bộ', nationality: 'Việt Nam', province: 'Cần Thơ', ward: 'Phường An Cư', address: '88 Mậu Thân, Ninh Kiều', status: 'Đang hoạt động', dateCreated: '06/09/2026 15:30', draftCount: 0, roles: ['Yêu cầu cấp bản sao văn bản', 'Yêu cầu cấp bản sao kèm thông báo'] },
             { id: 8, docType: 'Căn cước công dân', doc: '001092012352', name: 'VŨ QUỐC HUY', department: 'Ban Giám đốc', email: 'huy.vu@fptbank.com.vn', phone: '0987654328', authSource: 'Nội bộ', nationality: 'Việt Nam', province: 'Hà Nội', ward: 'Phường Láng Hạ (Đống Đa)', address: '77 Láng Hạ', status: 'Bị khóa', dateCreated: '06/09/2026 16:45', draftCount: 0, roles: ['Quản lý yêu cầu đã đăng ký'] },
-            { id: 9, docType: 'Căn cước công dân', doc: '001092012353', name: 'DƯƠNG BẢO NGỌC', department: 'Phòng Quản lý Tài sản', email: 'ngoc.duong@fptbank.com.vn', phone: '0987654329', authSource: 'VNeID', nationality: 'Việt Nam', province: 'TP. Hồ Chí Minh', ward: 'Phường Tân Định (Quận 1)', address: '101 Hai Bà Trưng', status: 'Đang hoạt động', dateCreated: '07/09/2026 09:00', draftCount: 1, roles: ['Đăng ký thông báo xử lý tài sản', 'Quản lý yêu cầu đã đăng ký'] },
+            { id: 9, vneidDaDangNhap: true, docType: 'Căn cước công dân', doc: '001092012353', name: 'DƯƠNG BẢO NGỌC', department: 'Phòng Quản lý Tài sản', email: 'ngoc.duong@fptbank.com.vn', phone: '0987654329', authSource: 'VNeID', nationality: 'Việt Nam', province: 'TP. Hồ Chí Minh', ward: 'Phường Tân Định (Quận 1)', address: '101 Hai Bà Trưng', status: 'Đang hoạt động', dateCreated: '07/09/2026 09:00', draftCount: 1, roles: ['Đăng ký thông báo xử lý tài sản', 'Quản lý yêu cầu đã đăng ký'] },
             { id: 10, docType: 'Căn cước công dân', doc: '001092012354', name: 'BÙI ĐÌNH TRỌNG', department: 'Phòng Pháp chế', email: 'trong.bui@fptbank.com.vn', phone: '0987654330', authSource: 'Nội bộ', nationality: 'Việt Nam', province: 'Hà Nội', ward: 'Phường Kim Mã (Ba Đình)', address: '55 Kim Mã', status: 'Bị đóng', dateCreated: '07/09/2026 10:20', draftCount: 0, roles: ['Hỗ trợ khách hàng'] },
             { id: 11, docType: 'Căn cước công dân', doc: '001092012355', name: 'LÂM THỊ YẾN', department: 'Phòng Kế toán', email: 'yen.lam@fptbank.com.vn', phone: '0987654331', authSource: 'VNeID', nationality: 'Việt Nam', province: 'Đà Nẵng', ward: 'Phường Thạch Thang', address: '22 Quang Trung', status: 'Đang hoạt động', dateCreated: '07/09/2026 13:50', draftCount: 0, roles: ['Yêu cầu cấp bản sao văn bản'] },
-            { id: 12, docType: 'Căn cước công dân', doc: '001092012356', name: 'TRỊNH GIA BẢO', department: 'Phòng Tín dụng', email: 'bao.trinh@fptbank.com.vn', phone: '0987654332', authSource: 'VNeID, Nội bộ', nationality: 'Việt Nam', province: 'Hà Nội', ward: 'Phường Bách Khoa (Hai Bà Trưng)', address: '14 Tạ Quang Bửu', status: 'Đang hoạt động', dateCreated: '08/09/2026 08:10', draftCount: 2, roles: ['Đăng ký Biện pháp bảo đảm', 'Đăng ký thay đổi'] }
+            { id: 12, docType: 'Căn cước công dân', doc: '001092012356', name: 'TRỊNH GIA BẢO', department: 'Phòng Tín dụng', email: 'bao.trinh@fptbank.com.vn', phone: '0987654332', authSource: 'VNeID, Nội bộ', nationality: 'Việt Nam', province: 'Hà Nội', ward: 'Phường Bách Khoa (Hai Bà Trưng)', address: '14 Tạ Quang Bửu', status: 'Đang hoạt động', dateCreated: '08/09/2026 08:10', draftCount: 2, roles: ['Đăng ký Biện pháp bảo đảm', 'Đăng ký thay đổi'] },
+            { id: 13, docType: 'Căn cước công dân', doc: '', name: 'ĐINH THỊ MAI', department: 'Phòng Tín dụng', email: '', phone: '0987654333', authSource: 'Nội bộ', nationality: 'Việt Nam', province: '', ward: '', address: '', status: 'Nháp', dateCreated: '09/09/2026 09:15', draftCount: 0, roles: [] }
         ];
 
         // Global states
@@ -1402,6 +1412,8 @@
                     statusBadge = `<span class="badge badge-success"><i class="fa-solid fa-circle-check"></i> Đang hoạt động</span>`;
                 } else if (s.status === 'Bị khóa') {
                     statusBadge = `<span class="badge badge-danger"><i class="fa-solid fa-lock"></i> Bị khóa</span>`;
+                } else if (s.status === 'Nháp') {
+                    statusBadge = `<span class="badge badge-draft"><i class="fa-regular fa-file-lines"></i> Nháp</span>`;
                 } else {
                     statusBadge = `<span class="badge badge-closed"><i class="fa-solid fa-ban"></i> Bị đóng</span>`;
                 }
@@ -1430,6 +1442,11 @@
                     btnEdit = `<button class="icon-btn edit" onclick="event.stopPropagation(); openModal('edit', ${s.id})" title="Cập nhật tài khoản"><i class="fa-solid fa-pen-to-square"></i></button>`;
                     btnLock = `<button class="icon-btn unlock" onclick="event.stopPropagation(); openActionModal('UNLOCK', ${s.id})" title="Mở khóa tài khoản"><i class="fa-solid fa-lock-open"></i></button>`;
                     btnClose = `<button class="icon-btn close-acc" onclick="event.stopPropagation(); openActionModal('CLOSE', ${s.id})" title="Đóng tài khoản"><i class="fa-solid fa-ban"></i></button>`;
+                } else if (s.status === 'Nháp') {
+                    // SRS 14/12/2026 (câu A9): bản nháp chỉ Cập nhật hoặc Xóa bản nháp; chưa có hiệu lực nên không Khóa
+                    btnEdit = `<button class="icon-btn edit" onclick="event.stopPropagation(); openModal('edit', ${s.id})" title="Cập nhật bản nháp"><i class="fa-solid fa-pen-to-square"></i></button>`;
+                    btnLock = `<button class="icon-btn lock disabled" title="Bản nháp chưa có hiệu lực, không khóa được"><i class="fa-solid fa-lock"></i></button>`;
+                    btnClose = `<button class="icon-btn close-acc" onclick="event.stopPropagation(); openActionModal('DELETE_DRAFT', ${s.id})" title="Xóa bản nháp"><i class="fa-solid fa-trash"></i></button>`;
                 } else {
                     // Bị đóng: all actions are dimmed/disabled with tooltips (Never hide, keep alignment)
                     btnEdit = `<button class="icon-btn edit disabled" title="Tài khoản đã bị đóng không thể chỉnh sửa"><i class="fa-solid fa-pen-to-square"></i></button>`;
@@ -1440,7 +1457,7 @@
                 return `
                     <tr onclick="openViewDetailModal(${s.id})" title="Click để xem chi tiết tài khoản phụ">
                         <td style="text-align: center; color: var(--text-muted); font-weight: 500;">${startIndex + idx + 1}</td>
-                        <td><strong style="color: var(--primary-color);">${s.name}</strong></td>
+                        <td>${s.name ? `<strong style="color: var(--primary-color);">${s.name}</strong>` : `<em style="color: var(--text-muted);">(Chưa nhập họ và tên)</em>`}</td>
                         <td style="font-family: monospace; font-size: 13px;">${s.doc}</td>
                         <td>${s.email}</td>
                         <td>${s.phone}</td>
@@ -1533,12 +1550,18 @@
                 currentEditingId = null;
                 document.getElementById('modal-title').innerHTML = '<i class="fa-solid fa-user-plus"></i> Thêm mới tài khoản trực thuộc';
                 document.getElementById('staff-id').value = '';
+                nguonBanDau = null;
+                datLuaChonNguon(null);
                 document.getElementById('staff-source').value = 'Nội bộ';
                 document.getElementById('staff-source').disabled = false;
                 document.getElementById('staff-email').disabled = false;
+                document.getElementById('staff-name').disabled = false;
+                document.getElementById('staff-dob').disabled = false;
+                document.getElementById('staff-country').disabled = false;
                 document.getElementById('staff-doc-type').disabled = false;
                 document.getElementById('staff-doc-num').disabled = false;
                 document.getElementById('btn-save-staff').innerText = 'Lưu';
+                document.getElementById('btn-save-draft').style.display = '';
                 handleAuthSourceChange();
             } else if (mode === 'edit') {
                 currentEditingId = id;
@@ -1552,7 +1575,9 @@
                 document.getElementById('staff-email').value = staff.email;
                 document.getElementById('staff-doc-type').value = staff.docType;
                 document.getElementById('staff-doc-num').value = staff.doc;
-                document.getElementById('staff-doc-num').disabled = true; // Số giấy tờ khóa chỉ đọc khi Cập nhật
+                // SRS 14/12/2026: Họ và tên, Loại giấy tờ, Số giấy tờ, Ngày sinh, Quốc gia khóa chỉ đọc khi Cập nhật nếu nhân viên đã đăng nhập thành công bằng VNeID ít nhất 01 lần (dữ liệu đã được VNeID xác thực); chưa đăng nhập VNeID lần nào thì cho sửa
+                const khoaTheoVneid = String(staff.authSource || '').includes('VNeID') && !!staff.vneidDaDangNhap;
+                ['staff-name', 'staff-doc-type', 'staff-doc-num', 'staff-dob', 'staff-country'].forEach(i => { document.getElementById(i).disabled = khoaTheoVneid; });
                 document.getElementById('staff-phone').value = staff.phone;
                 document.getElementById('staff-department').value = staff.department || '';
                 document.getElementById('staff-dob').value = staff.dob || '';
@@ -1571,18 +1596,11 @@
 
                 document.getElementById('staff-address').value = staff.address || '';
 
-                // Handle Auth Source edit rule:
-                // Nếu đã chọn cả 2 -> Read-only. Nếu chỉ chọn 1 trong 2 -> Cho phép sửa/chọn thêm.
-                if (staff.authSource === 'VNeID, Nội bộ') {
-                    document.getElementById('staff-source').disabled = true;
-                    document.getElementById('staff-email').disabled = true;
-                } else if (staff.authSource === 'Nội bộ') {
-                    document.getElementById('staff-source').disabled = false;
-                    document.getElementById('staff-email').disabled = true; // Đã có nguồn nội bộ từ trước thì email chỉ đọc
-                } else { // VNeID
-                    document.getElementById('staff-source').disabled = false;
-                    document.getElementById('staff-email').disabled = false; // Cho phép nhập email nếu bổ sung nguồn Nội bộ
-                }
+                // SRS 14/12/2026: khi Cập nhật chỉ cho chọn thêm nguồn, không cho bỏ nguồn đang có.
+                // Email: tài khoản đang là VNeID thì cho sửa, đã có Nội bộ thì chỉ đọc (xử lý trong handleAuthSourceChange).
+                nguonBanDau = staff.authSource;
+                datLuaChonNguon(staff.authSource);
+                document.getElementById('staff-source').disabled = (staff.authSource === 'VNeID, Nội bộ');
 
                 // Check rights
                 const subCheckboxes = document.querySelectorAll('.right-item');
@@ -1591,6 +1609,17 @@
                 });
 
                 document.getElementById('btn-save-staff').innerText = 'Cập nhật';
+                document.getElementById('btn-save-draft').style.display = 'none';
+
+                // SRS 14/12/2026 (câu A9): bản nháp chưa có hiệu lực, mở như Thêm mới: mọi trường sửa được, có nút Lưu nháp, nút Lưu kích hoạt tài khoản
+                if (staff.status === 'Nháp') {
+                    nguonBanDau = null;
+                    datLuaChonNguon(null);
+                    ['staff-name', 'staff-doc-type', 'staff-doc-num', 'staff-dob', 'staff-country', 'staff-source', 'staff-email'].forEach(i => { document.getElementById(i).disabled = false; });
+                    document.getElementById('modal-title').innerHTML = '<i class="fa-solid fa-user-pen"></i> Cập nhật bản nháp tài khoản trực thuộc';
+                    document.getElementById('btn-save-staff').innerText = 'Lưu';
+                    document.getElementById('btn-save-draft').style.display = '';
+                }
                 handleAuthSourceChange();
             }
 
@@ -1603,12 +1632,29 @@
             input.value = input.value.toUpperCase();
         }
 
+        // Nguồn xác thực của tài khoản lúc mở popup Cập nhật (null khi Thêm mới hoặc bản nháp)
+        let nguonBanDau = null;
+
+        // SRS 14/12/2026: khi Cập nhật chỉ cho giữ nguyên hoặc chọn thêm nguồn, khóa các lựa chọn làm mất nguồn đang có
+        function datLuaChonNguon(nguon) {
+            const dangCo = nguon ? nguon.split(', ') : [];
+            document.querySelectorAll('#staff-source option').forEach(o => {
+                const coDu = dangCo.every(n => o.value.split(', ').includes(n));
+                o.disabled = !coDu;
+                o.title = coDu ? '' : 'Không bỏ được nguồn xác thực tài khoản đang có, chỉ được chọn thêm nguồn.';
+            });
+        }
+
         // Change auth source logic
         function handleAuthSourceChange() {
             const src = document.getElementById('staff-source').value;
             const emailMark = document.getElementById('email-required-mark');
-            
-            // Logic: Email chỉ bắt buộc khi Nguồn định danh có 'Nội bộ'
+            if (nguonBanDau) {
+                // Cập nhật: tài khoản đang là VNeID thì Email luôn cho sửa; đã có nguồn Nội bộ thì Email chỉ đọc
+                document.getElementById('staff-email').disabled = nguonBanDau.includes('Nội bộ');
+            }
+
+            // Logic: Email chỉ bắt buộc khi Nguồn xác thực có 'Nội bộ'
             if (src.includes('Nội bộ')) {
                 emailMark.style.display = 'inline';
             } else {
@@ -1706,7 +1752,7 @@
             const name = document.getElementById('staff-name').value.trim();
             if (!name) markInvalid('staff-name', 'error-name', 'Đây là trường bắt buộc');
 
-            // 2. Nguồn định danh (Required)
+            // 2. Nguồn xác thực (Required)
             const source = document.getElementById('staff-source').value;
             if (!source) markInvalid('staff-source', 'error-source', 'Đây là trường bắt buộc');
 
@@ -1789,9 +1835,20 @@
             const address = document.getElementById('staff-address').value.trim();
             const selectedRights = Array.from(document.querySelectorAll('.right-item:checked')).map(cb => cb.value);
 
-            if (currentEditingId !== null) {
+            const draftStaff = currentEditingId !== null ? staffAccounts.find(s => s.id === currentEditingId && s.status === 'Nháp') : null;
+            if (draftStaff) {
+                // SRS 14/12/2026 (câu A9): bấm Lưu ở bản nháp thì kích hoạt tài khoản như Thêm mới
+                Object.assign(draftStaff, { name, authSource: source, email, docType, doc: docNum, phone, department: dept, dob, nationality: country, province: prov, ward, address, roles: selectedRights, status: 'Đang hoạt động' });
+                if (source.includes('Nội bộ')) {
+                    showToast('[MSG-SUC-SYS-001] Khởi tạo tài khoản Nội bộ thành công! Mật khẩu ngẫu nhiên đã được gửi qua email (Mẫu 5).', 'success');
+                } else {
+                    showToast('[MSG-SUC-SYS-001] Khởi tạo tài khoản VNeID thành công!' + (email ? ' Email thông báo đã gửi tới nhân viên (Mẫu 4).' : ''), 'success');
+                }
+            } else if (currentEditingId !== null) {
                 // Cập nhật
                 const staff = staffAccounts.find(s => s.id === currentEditingId);
+                // SRS 14/12/2026: Cập nhật chỉ sinh mật khẩu và gửi Mẫu 5 khi vừa tích thêm nguồn Nội bộ; sửa thông tin khác không gửi email
+                const vuaThemNoiBo = staff && !String(staff.authSource).includes('Nội bộ') && source.includes('Nội bộ');
                 if (staff) {
                     staff.name = name;
                     staff.authSource = source;
@@ -1805,7 +1862,7 @@
                     staff.address = address;
                     staff.roles = selectedRights;
                 }
-                showToast('[MSG-SUC-SYS-001] Cập nhật thông tin tài khoản phụ thành công!', 'success');
+                showToast('[MSG-SUC-SYS-001] Cập nhật thông tin tài khoản phụ thành công!' + (vuaThemNoiBo ? ' Mật khẩu ngẫu nhiên đã được gửi qua email (Mẫu 5).' : ''), 'success');
             } else {
                 // Thêm mới
                 const now = new Date();
@@ -1850,6 +1907,41 @@
             applyFilters();
         }
 
+        // SRS 14/12/2026 (câu A9): Lưu nháp. Bắt buộc ít nhất 01 trong 3 trường nhận diện Họ và tên, Số giấy tờ, Email (đều có ô tìm kiếm trên MH01);
+        // các ô đã nhập vẫn kiểm tra định dạng; không kiểm tra trùng, không sinh mật khẩu, không gửi email.
+        function saveDraft() {
+            clearValidation();
+            const coNhanDien = ['staff-name', 'staff-doc-num', 'staff-email'].some(id => document.getElementById(id).value.trim());
+            if (!coNhanDien) { showToast('[MSG-ERR-UC004-001] Vui lòng nhập ít nhất một trong các thông tin Họ và tên, Số giấy tờ hoặc Email trước khi lưu nháp.', 'error'); return; }
+            let first = null;
+            const bad = (id, err, msg) => { triggerFieldError(id, err, msg); if (!first) first = document.getElementById(id); };
+            const name = document.getElementById('staff-name').value.trim().toUpperCase();
+            const email = document.getElementById('staff-email').value.trim();
+            if (email && !/^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(email)) bad('staff-email', 'error-email', '[BR-VAL-002] Địa chỉ Email không đúng định dạng');
+            const phone = document.getElementById('staff-phone').value.trim();
+            if (phone && !/^0[35789]\d{8}$/.test(phone)) bad('staff-phone', 'error-phone', '[BR-VAL-003] Số điện thoại phải gồm 10 chữ số (bắt đầu bằng 03, 05, 07, 08, 09)');
+            const dob = document.getElementById('staff-dob').value.trim();
+            if (dob) { const d = parseDate(dob); if (!d || isNaN(d.getTime()) || d >= new Date()) bad('staff-dob', 'error-dob', '[BR-VAL-008] Ngày sinh không hợp lệ hoặc phải nhỏ hơn ngày hiện tại'); }
+            if (first) { first.focus(); return; }
+
+            const val = id => { const e = document.getElementById(id); return e ? e.value.trim() : ''; };
+            const data = {
+                name, authSource: document.getElementById('staff-source').value, email, docType: val('staff-doc-type'), doc: val('staff-doc-num'),
+                phone, department: val('staff-department'), dob, nationality: val('staff-country'), province: val('staff-province'), ward: val('staff-ward'),
+                address: val('staff-address'), roles: Array.from(document.querySelectorAll('.right-item:checked')).map(cb => cb.value), status: 'Nháp'
+            };
+            const cur = currentEditingId !== null ? staffAccounts.find(s => s.id === currentEditingId) : null;
+            if (cur) {
+                Object.assign(cur, data);
+            } else {
+                const n = new Date(); const p2 = x => String(x).padStart(2, '0');
+                staffAccounts.unshift(Object.assign({ id: Date.now(), dateCreated: `${p2(n.getDate())}/${p2(n.getMonth() + 1)}/${n.getFullYear()} ${p2(n.getHours())}:${p2(n.getMinutes())}`, draftCount: 0 }, data));
+            }
+            showToast('[MSG-SUC-SYS-001] Đã lưu nháp tài khoản phụ. Tài khoản chưa có hiệu lực và chưa gửi email cho nhân viên.', 'success');
+            closeModal('staff');
+            applyFilters();
+        }
+
         // MH03: Xem chi tiết tài khoản phụ (Row-Click Event)
         function openViewDetailModal(id) {
             const staff = staffAccounts.find(s => s.id === id);
@@ -1878,6 +1970,7 @@
             let statusBadge = '';
             if (staff.status === 'Đang hoạt động') statusBadge = `<span class="badge badge-success">Đang hoạt động</span>`;
             else if (staff.status === 'Bị khóa') statusBadge = `<span class="badge badge-danger">Bị khóa</span>`;
+            else if (staff.status === 'Nháp') statusBadge = `<span class="badge badge-draft">Nháp</span>`;
             else statusBadge = `<span class="badge badge-closed">Bị đóng</span>`;
             document.getElementById('view-status').innerHTML = statusBadge;
 
@@ -1915,6 +2008,15 @@
                     </button>
                     <button class="btn btn-danger" onclick="closeModal('view'); openActionModal('CLOSE', ${staff.id})">
                         <i class="fa-solid fa-ban"></i> Đóng tài khoản
+                    </button>
+                `;
+            } else if (staff.status === 'Nháp') {
+                btns += `
+                    <button class="btn btn-primary" onclick="closeModal('view'); openModal('edit', ${staff.id})">
+                        <i class="fa-solid fa-pen-to-square"></i> Cập nhật
+                    </button>
+                    <button class="btn btn-danger" onclick="closeModal('view'); openActionModal('DELETE_DRAFT', ${staff.id})">
+                        <i class="fa-solid fa-trash"></i> Xóa bản nháp
                     </button>
                 `;
             }
@@ -1969,7 +2071,16 @@
                 reasonMark.style.display = 'inline';
                 submitBtn.className = 'btn btn-danger';
                 submitBtn.innerHTML = '<i class="fa-solid fa-ban"></i> Xác nhận Đóng tài khoản';
+            } else if (actionType === 'DELETE_DRAFT') {
+                // SRS 14/12/2026 (câu A9): xóa hẳn bản nháp, không cần lý do
+                titleElem.innerHTML = '<i class="fa-solid fa-trash" style="color: var(--danger-color);"></i> Xác nhận Xóa bản nháp';
+                draftAlert.style.display = 'none';
+                reasonMark.style.display = 'none';
+                submitBtn.className = 'btn btn-danger';
+                submitBtn.innerHTML = '<i class="fa-solid fa-trash"></i> Xác nhận Xóa';
             }
+            const reasonGroup = document.getElementById('confirm-reason-text').closest('.form-group');
+            if (reasonGroup) reasonGroup.style.display = actionType === 'DELETE_DRAFT' ? 'none' : '';
 
             document.getElementById('confirm-action-modal').classList.add('visible');
         }
@@ -1998,6 +2109,9 @@
                 staff.status = 'Bị đóng';
                 staff.draftCount = 0; // Transfer drafts to parent organization
                 showToast(`[MSG-SUC-SYS-001] Đã đóng tài khoản [${staff.name}] thành công! Toàn bộ hồ sơ nháp đã chuyển về Tổ chức chủ quản.`, 'success');
+            } else if (currentActionType === 'DELETE_DRAFT') {
+                staffAccounts.splice(staffAccounts.indexOf(staff), 1);
+                showToast(`[MSG-SUC-SYS-001] Đã xóa bản nháp tài khoản phụ [${staff.name}].`, 'success');
             }
 
             closeModal('confirm');

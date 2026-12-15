@@ -269,6 +269,9 @@
     }
 
     function markGuestCustomer(cell) {
+        // 15/12/2026: ô đã có nhãn «Vãng lai» thì không ghi lại. Ghi lại innerHTML tạo thay đổi DOM, MutationObserver bên dưới chạy lại run(),
+        // thành vòng lặp không dừng (khoảng 120 lần mỗi giây ở trang Đăng ký BPBĐ), làm trang chậm và tốn bộ nhớ.
+        if (cell.children.length === 1 && cell.firstElementChild.classList.contains('badge-guest')) return;
         const text = normalizeText(cell.textContent);
         const key = normalizeKey(text);
         if (!text || /^-|n\/a|null$/i.test(text) || /vang lai|vanglai|kh-vanglai/i.test(key)) {

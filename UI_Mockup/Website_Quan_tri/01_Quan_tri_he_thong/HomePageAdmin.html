@@ -910,7 +910,7 @@
 
     <!-- Luồng xử lý BTNN dùng chung: đếm hồ sơ tab Chờ xử lý cho badge menu Tiếp nhận hồ sơ -->
     <script src="../03_Boi_thuong_nha_nuoc/btnn_luong_xu_ly.js?v=20261209pb1"></script>
-    <script src="../03_Boi_thuong_nha_nuoc/btnn_badge_cho_xu_ly.js?v=20261112dd4"></script>
+    <script src="../03_Boi_thuong_nha_nuoc/btnn_badge_cho_xu_ly.js?v=20261215nhe"></script>
     <script>
         // Menu Data Model without numerical headers in titles
         const menuData = [
@@ -935,6 +935,13 @@
                     { title: "Ban hành văn bản", url: "../02_Bien_phap_bao_dam/ban_hanh_van_ban.html" },
                     { title: "Lọc phiếu trùng lặp", url: "../02_Bien_phap_bao_dam/loc_phieu_trung_lap.html" },
                     { title: "Tra cứu hồ sơ", url: "../02_Bien_phap_bao_dam/tra_cuu_thong_tin.html" },
+                    {
+                        title: "Quản lý cảnh báo đăng ký",
+                        children: [
+                            { title: "Văn bản yêu cầu tạm dừng, dừng, không thực hiện đăng ký", url: "../02_Bien_phap_bao_dam/quan_ly_canh_bao_dang_ky.html?menu=van-ban" },
+                            { title: "Chỉ tiêu cảnh báo", url: "../02_Bien_phap_bao_dam/quan_ly_canh_bao_dang_ky.html?menu=chi-tieu" }
+                        ]
+                    },
                     { title: "Quản lý cấp mã số sử dụng CSDL", url: "quan_ly_cap_ma_so_csdl.html" },
                     { title: "Nhận dữ liệu BPBĐ từ cơ quan đăng ký khác", url: "../02_Bien_phap_bao_dam/nhan_du_lieu_bpbd.html?loai=dat" },
                     {
@@ -1268,7 +1275,7 @@
         // Badge menu = badge tab Chờ xử lý của phân hệ, theo người dùng / vai trò giả lập hiện tại; bằng 0 thì ẩn.
         // Tiện ích dùng chung BDG (../03_Boi_thuong_nha_nuoc/btnn_badge_cho_xu_ly.js); số Tiếp nhận hồ sơ lấy từ trang phân hệ báo về (không dùng bản btnn_luong_xu_ly.js của thư mục này).
         let bdgMenu = null;
-        window.addEventListener('DOMContentLoaded', () => { setTimeout(() => { if (window.BDG) bdgMenu = BDG.mountMenu({ basePath: '../03_Boi_thuong_nha_nuoc/', mainFrameId: 'mainContentIframe', liveReception: false }); }, 0); });
+        window.addEventListener('DOMContentLoaded', () => { setTimeout(() => { if (window.BDG) bdgMenu = BDG.mountMenu({ basePath: '../03_Boi_thuong_nha_nuoc/', mainFrameId: 'mainContentIframe', liveReception: false, chiKhiMoBtnn: true }); }, 0); });
 
         // Page initialization
         window.addEventListener('DOMContentLoaded', () => {
@@ -1678,6 +1685,7 @@
             'tra_cuu_ho_so_boi_thuong.html': '../03_Boi_thuong_nha_nuoc/tra_cuu_ho_so_boi_thuong.html',
             'tra_cuu_srs.html': '../02_Bien_phap_bao_dam/tra_cuu_srs.html',
             'tra_cuu_thong_tin.html': '../02_Bien_phap_bao_dam/tra_cuu_thong_tin.html',
+            'quan_ly_canh_bao_dang_ky.html': '../02_Bien_phap_bao_dam/quan_ly_canh_bao_dang_ky.html',
             'viec_cho_lanh_dao_xu_ly.html': '../03_Boi_thuong_nha_nuoc/viec_cho_lanh_dao_xu_ly.html',
             'xac_dinh_co_quan_boi_thuong.html': '../03_Boi_thuong_nha_nuoc/xac_dinh_co_quan_boi_thuong.html',
             'xem_chi_tiet_lich_su_can_bo.html': '../02_Bien_phap_bao_dam/xem_chi_tiet_lich_su_can_bo.html',

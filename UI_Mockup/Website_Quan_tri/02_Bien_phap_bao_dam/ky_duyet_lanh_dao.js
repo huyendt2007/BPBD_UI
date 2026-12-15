@@ -626,11 +626,14 @@
             thongTin: [['Số đăng ký', `<b>${esc(pdkRegNo(p))}</b>`], ['Loại đăng ký', esc(typeLabel(p.type))], ['Người yêu cầu', esc(p.requestor || p.customer)], ['Nguồn tiếp nhận', pdkSource(p)]],
             onXemFile: () => LeaderSign.viewFile(pdkFileName(p)),
             conHopLe: () => { const c = pdkById(id); return !!c && c.status === 'Chờ ký'; },
+            kiemTruocKy: () => pdkLoiChan(pdkById(id)),   // [MSG-ERR-DK-030] (quy tắc 9 SRS Ký duyệt hồ sơ)
             onHuy: backToPdkDetail, onLoi: () => renderTable(true),
             onKyDuyet: kq => { if (kq.laCuoi) pdkFinal(pdkById(id), kq.hinhThucKySo); afterKyDuyet(kq, MSG.DK_SUC_005); },
             onTuChoi: info => { savePdk(id, returnPatch(pdkById(id), info)); afterTuChoi(); }
         });
     }
+    // Văn bản chứng nhận của Phiếu đăng ký vi phạm chỉ tiêu Chặn duyệt [BR-DK-042]; Thông báo từ chối không bị kiểm
+    const pdkLoiChan = p => (p && window.CanhBaoDK && pdkFileKind(p) !== 'Thông báo từ chối') ? CanhBaoDK.loiChan({ so: pdkRegNo(p), loai: p.type }, 'Ký duyệt') : '';
     const pdkKyDuyet = id => pdkScreen(id, 'duyet');
     const pdkTuChoi = id => pdkScreen(id, 'tuchoi');
 
@@ -674,18 +677,23 @@
                 return true;
             });
             if (!targets.length) return;
-            if (!needKySo) { confirmBox(MSG.DK_CFM_017, () => { targets.forEach(applyOne); finishPopup(MSG.DK_SUC_009); }); return; }
+            // Bỏ qua hồ sơ vi phạm chỉ tiêu Chặn duyệt, ký các hồ sơ còn lại, báo [MSG-WRN-DK-004] (quy tắc 9 SRS Ký duyệt hồ sơ)
+            const chan = targets.filter(r => pdkLoiChan(r));
+            const ky = targets.filter(r => !chan.includes(r));
+            if (!ky.length) { toast(chan.length === 1 ? pdkLoiChan(chan[0]) : `Đã ký duyệt 0/${targets.length} hồ sơ. Các hồ sơ vi phạm chỉ tiêu chặn duyệt chưa được ký: ${chan.map(pdkRegNo).join(', ')}.`, 'error'); return; }
+            const sucMsg = chan.length ? `Đã ký duyệt ${ky.length}/${targets.length} hồ sơ. Các hồ sơ vi phạm chỉ tiêu chặn duyệt chưa được ký: ${chan.map(pdkRegNo).join(', ')}.` : MSG.DK_SUC_009;
+            if (!needKySo) { confirmBox(MSG.DK_CFM_017, () => { ky.forEach(applyOne); finishPopup(sucMsg); }); return; }
             confirmBox(MSG.DK_CFM_017, () => askAuth(code => {
-                runSigning(targets, code, applyOne, results => {
+                runSigning(ky, code, applyOne, results => {
                     const failed = Object.keys(results).filter(k => results[k] === 'Ký lỗi');
                     if (single) {
                         if (failed.length) { toast(MSG.DK_013, 'error'); return; }
-                        finishPopup(MSG.DK_SUC_009);
+                        finishPopup(sucMsg);
                         return;
                     }
-                    if (!failed.length) { finishPopup(MSG.DK_SUC_009); return; }
+                    if (!failed.length) { finishPopup(sucMsg); return; }
                     pending = failed;
-                    toast(MSG.DK_WRN_003(targets.length - failed.length, targets.length), 'warning');
+                    toast(MSG.DK_WRN_003(ky.length - failed.length, ky.length), 'warning');
                 });
             }, () => { toast(MSG.DK_013, 'error'); }));
         };

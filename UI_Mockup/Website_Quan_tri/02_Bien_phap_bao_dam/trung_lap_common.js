@@ -431,7 +431,7 @@
     // Khối Hồ sơ trùng lặp (màn hình Xem chi tiết Phiếu đăng ký)
     function renderBlock(host, so, opts) {
         const o = opts || {};
-        const gs = groupsOf(so);
+        const gs = groupsOf(so).slice().sort((x, y) => (reviewOf(x) ? 1 : 0) - (reviewOf(y) ? 1 : 0));   // nhóm Chưa rà soát trước
         if (!host) return null;
         if (!gs.length) { host.innerHTML = ''; return null; }
         injectCss();
@@ -440,13 +440,13 @@
             <div class="tl-block-h" data-toggle><h3><i class="fa-solid fa-clone"></i> ${esc(o.title || 'Hồ sơ trùng lặp')} <span class="tl-badge tl-asset">${gs.length} nhóm</span></h3><i class="fa-solid fa-chevron-down tl-chev" style="color:#C2410C;transition:transform .2s"></i></div>
             <div class="tl-block-b">${gs.map(g => {
                 const rv = reviewOf(g);
-                const others = g.members.filter(m => m.so !== so);
+                const others = g.members.filter(m => m.so !== so).sort((x, y) => (parseDT(y.thoiDiem) || 0) - (parseDT(x.thoiDiem) || 0));   // Thời điểm đăng ký giảm dần
                 return `<div class="tl-grp"><div class="tl-grp-h"><div class="tl-meta">${mucBadge(g.mucTrung)}<span><b>Đặc điểm trùng:</b> ${esc(g.dacDiem)}</span>${revBadge(g)}</div>
-                    <div style="display:flex;gap:6px"><button type="button" class="tl-btn" data-compare="${esc(g.id)}"><i class="fa-solid fa-table-columns"></i> Xem so sánh</button>
-                    ${rv ? '' : `<button type="button" class="tl-btn tl-btn-warn" data-review="${esc(g.id)}"><i class="fa-solid fa-check-double"></i> Đánh dấu đã rà soát</button>`}</div></div>
+                    <div style="display:flex;gap:6px">${o.anSoSanh ? '' : `<button type="button" class="tl-btn" data-compare="${esc(g.id)}"><i class="fa-solid fa-table-columns"></i> Xem so sánh</button>`}
+                    ${rv || o.chiXem ? '' : `<button type="button" class="tl-btn tl-btn-warn" data-review="${esc(g.id)}"><i class="fa-solid fa-check-double"></i> Đánh dấu đã rà soát</button>`}</div></div>
                     <div class="tl-grp-b">${rv ? `<div class="tl-rev-info"><b>Người rà soát:</b> ${esc(rv.nguoi)} | <b>Thời điểm rà soát:</b> ${esc(rv.thoiDiem)} | <b>Kết quả:</b> ${esc(rv.ketQua || '')} | <b>Ghi chú:</b> ${esc(rv.ghiChu)}</div>` : ''}
                     <div class="tl-tbl-wrap"><table class="tl-tbl"><thead><tr><th style="width:44px">STT</th><th>Số đăng ký</th><th>Loại đăng ký</th><th>Thời điểm đăng ký</th><th>Bên bảo đảm</th><th>Bên nhận bảo đảm</th><th>Số hợp đồng</th><th>Cơ quan tiếp nhận</th><th>Trạng thái</th></tr></thead>
-                    <tbody>${others.map((m, i) => `<tr><td style="text-align:center">${i + 1}</td><td><a class="tl-link" href="xem_chi_tiet_lich_su_can_bo.html?id=${encodeURIComponent(m.so)}" target="_blank">${esc(m.so)}</a></td><td>${esc(m.loai)}</td><td>${esc(m.thoiDiem)}</td><td>${partyText(m.bbd)}</td><td>${partyText(m.bnbd)}</td><td>${esc(m.soHopDong)}</td><td>${esc(m.coQuan)}</td><td>${stBadge(m.trangThai)}</td></tr>`).join('')}</tbody></table></div></div></div>`;
+                    <tbody>${others.map((m, i) => `<tr><td style="text-align:center">${i + 1}</td><td>${!o.moDuoc || o.moDuoc(m) ? `<a class="tl-link" href="xem_chi_tiet_lich_su_can_bo.html?id=${encodeURIComponent(m.so)}&from=chi_tiet" target="_blank">${esc(m.so)}</a>` : esc(m.so)}</td><td>${esc(m.loai)}</td><td>${esc(m.thoiDiem)}</td><td>${partyText(m.bbd)}</td><td>${partyText(m.bnbd)}</td><td>${esc(m.soHopDong)}</td><td>${esc(m.coQuan)}</td><td>${stBadge(m.trangThai)}</td></tr>`).join('')}</tbody></table></div></div></div>`;
             }).join('')}</div></section>`;
         host.querySelector('[data-toggle]').onclick = () => host.querySelector('.tl-block').classList.toggle('tl-collapsed');
         host.querySelectorAll('[data-compare]').forEach(b => b.onclick = () => window.open('loc_phieu_trung_lap_chi_tiet.html?id=' + encodeURIComponent(b.dataset.compare) + '&tab=1', '_blank'));

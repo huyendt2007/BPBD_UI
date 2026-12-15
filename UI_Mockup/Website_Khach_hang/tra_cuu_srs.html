@@ -1028,9 +1028,23 @@
                 <option value="logged_pending_before_july">Đã đăng nhập - Mã thường xuyên đang chờ kích hoạt (Trước 1/7)</option>
                 <option value="logged_pending_after_july">Đã đăng nhập - Mã thường xuyên đang chờ kích hoạt (Sau 1/7)</option>
                 <option value="logged_active_code">Đã đăng nhập - Mã thường xuyên đang hoạt động (TX-839210)</option>
+                <option value="logged_expired_code">Đã đăng nhập - Mã thường xuyên đã hết hạn (TX-839210, hạn 31/12/2025)</option>
+                <option value="logged_locked_code">Đã đăng nhập - Mã thường xuyên đang bị khóa (TX-839210)</option>
+                <option value="logged_rejected">Đã đăng nhập - Yêu cầu cấp mã thường xuyên bị từ chối</option>
             </select>
         </div>
-        
+
+        <div class="simulator-field">
+            <label>Vai trò khách hàng (khi đã đăng nhập)</label>
+            <select class="simulator-select" id="sim-role" onchange="applySimulatedState()">
+                <option value="ca_nhan">Cá nhân - Nguyễn Văn An (CCCD 001234567890)</option>
+                <option value="to_chuc_chinh">Tổ chức - Tài khoản chính: Ngân hàng TMCP FPT (MST 0101234567)</option>
+                <option value="to_chuc_phu">Tổ chức - Tài khoản phụ: Trần Văn Nam thuộc Ngân hàng TMCP FPT</option>
+                <option value="co_quan">Cơ quan có thẩm quyền - Chi cục THADS quận Cầu Giấy (mã CQ-102938)</option>
+            </select>
+            <div id="sim-role-note" style="font-size: 11px; color: var(--text-muted); line-height: 1.4; margin-top: 6px;"></div>
+        </div>
+
         <div class="simulator-divider"></div>
         
         <div class="simulator-field">
@@ -1239,7 +1253,7 @@
                             <tr>
                                 <td style="vertical-align: middle;"><strong id="blocker-fee-num">RQ-20260529-001</strong></td>
                                 <td style="vertical-align: middle;" id="blocker-fee-date">29/05/2026</td>
-                                <td style="vertical-align: middle;"><strong>Đào Thị Huyền (VNeID)</strong></td>
+                                <td style="vertical-align: middle;"><strong id="blocker-fee-name">Đào Thị Huyền (VNeID)</strong></td>
                                 <td style="vertical-align: middle;"><strong id="blocker-fee-amount">300.000 VNĐ / năm</strong></td>
                                 <td style="vertical-align: middle;"><span class="status-tag status-processing">Chờ thanh toán</span></td>
                                 <td style="text-align: center; vertical-align: middle;">
@@ -1263,12 +1277,12 @@
                     </div>
                     <div class="instruction-step">
                         <div class="instruction-step-title">2. Chuyển khoản ngân hàng (Internet Banking / Smart Banking)</div>
-                        <div>Chuyển khoản qua số tài khoản chuyên thu của Cục Đăng ký quốc gia giao dịch bảo đảm tại ngân hàng VietinBank:</div>
+                        <div>Chuyển khoản qua số tài khoản chuyên thu của Cục Đăng ký giao dịch bảo đảm và Bồi thường nhà nước tại ngân hàng VietinBank:</div>
                         <div class="bank-details-card">
                             <table>
                                 <tr>
                                     <td>Tên tài khoản:</td>
-                                    <td>Cục Đăng ký quốc gia giao dịch bảo đảm</td>
+                                    <td>Cục Đăng ký giao dịch bảo đảm và Bồi thường nhà nước</td>
                                 </tr>
                                 <tr>
                                     <td>Số tài khoản:</td>
@@ -1287,8 +1301,11 @@
                     </div>
                     <div class="instruction-step">
                         <div class="instruction-step-title">3. Nộp tiền mặt</div>
-                        <div>Nộp trực tiếp tại Văn phòng Cục Đăng ký quốc gia giao dịch bảo đảm.</div>
+                        <div>Nộp trực tiếp tại Văn phòng Cục Đăng ký giao dịch bảo đảm và Bồi thường nhà nước.</div>
                     </div>
+                </div>
+                <div class="action-footer" style="margin-top: 20px;">
+                    <button class="btn btn-secondary" onclick="backFromBlocker()"><i class="fa-solid fa-arrow-left"></i> Quay lại</button>
                 </div>
             </div>
             <div id="content-reg" class="tab-pane">
@@ -1339,6 +1356,9 @@
                             <button type="button" class="cl-demo-chip cl-bad" onclick="fillRegDemo('TX-839210', '9999999999')" title="Không tìm thấy hồ sơ trong CSDL">
                                 <i class="fa-solid fa-circle-xmark"></i> Không tìm thấy: <code>9999999999</code>
                             </button>
+                            <button type="button" class="cl-demo-chip cl-bad" onclick="fillRegDemo('TX-839210', '1505156450')" title="Hồ sơ đã Xóa đăng ký hoàn thành: hết hiệu lực">
+                                <i class="fa-solid fa-ban"></i> Đã xóa đăng ký: <code>1505156450</code>
+                            </button>
                             <button type="button" class="cl-demo-chip cl-bad" onclick="fillRegDemo('SAI_MA_CSDL', '1505156435')" title="Mã sử dụng CSDL không hợp lệ">
                                 <i class="fa-solid fa-key"></i> Sai mã CSDL: <code>SAI_MA_CSDL</code>
                             </button>
@@ -1353,7 +1373,7 @@
                     <div id="reg-result-body"></div>
 
                     <div class="action-footer">
-                        <button class="btn btn-primary" onclick="exportPDF('reg')"><i class="fa-solid fa-file-pdf"></i> Xuất văn bản kết quả tra cứu điện tử</button>
+                        <button class="btn btn-secondary" onclick="closeSearchResult('reg')"><i class="fa-solid fa-xmark"></i> Đóng</button>
                     </div>
                 </div>
             </div>
@@ -1382,40 +1402,29 @@
                             </select>
                         </div>
                         
-                        <!-- Dynamic field: Họ và tên -->
-                        <div class="form-group form-group-full hidden" id="group-owner-name">
-                            <label class="form-label" for="owner-name">Họ và tên <span class="required-mark">*</span></label>
-                            <input type="text" id="owner-name" class="form-control" placeholder="Nhập họ và tên bên bảo đảm (Ví dụ: Nguyễn Văn Nam)...">
-                        </div>
-
-                        <!-- Dynamic field: Tên (Tổ chức khác) -->
+                        <!-- Mỗi Loại chủ thể chỉ có 01 tiêu chí tra cứu (Mẫu số 09d1, 10d1 NĐ 99/2022): số giấy tờ, riêng Tổ chức nước ngoài tra theo tên -->
+                        <!-- Dynamic field: Tên tổ chức (Tổ chức nước ngoài) -->
                         <div class="form-group form-group-full hidden" id="group-owner-org-name">
-                            <label class="form-label" for="owner-org-name">Tên <span class="required-mark">*</span></label>
-                            <input type="text" id="owner-org-name" class="form-control" placeholder="Nhập tên tổ chức...">
+                            <label class="form-label" for="owner-org-name">Tên tổ chức <span class="required-mark">*</span></label>
+                            <input type="text" id="owner-org-name" class="form-control" placeholder="Nhập tên đầy đủ của tổ chức nước ngoài (Ví dụ: Global Investment Group)...">
                         </div>
 
                         <!-- Dynamic field: Số CMND/Căn cước công dân/Chứng minh quân đội -->
                         <div class="form-group form-group-full hidden" id="group-owner-idcard">
                             <label class="form-label" for="owner-idcard">Số CMND/Căn cước công dân/Chứng minh quân đội <span class="required-mark">*</span></label>
-                            <input type="text" id="owner-idcard" class="form-control" placeholder="Nhập số định danh 12 chữ số (Ví dụ: 001092008421)...">
+                            <input type="text" id="owner-idcard" class="form-control" placeholder="Nhập số CMND 9 chữ số hoặc số CCCD 12 chữ số (Ví dụ: 001092008421)...">
                         </div>
 
-                        <!-- Dynamic field: Số thẻ cư trú -->
+                        <!-- Dynamic field: Số Thẻ thường trú (Người không quốc tịch) -->
                         <div class="form-group form-group-full hidden" id="group-owner-residence-card">
-                            <label class="form-label" for="owner-residence-card">Số thẻ cư trú <span class="required-mark">*</span></label>
-                            <input type="text" id="owner-residence-card" class="form-control" placeholder="Nhập số thẻ cư trú...">
+                            <label class="form-label" for="owner-residence-card">Số Thẻ thường trú <span class="required-mark">*</span></label>
+                            <input type="text" id="owner-residence-card" class="form-control" placeholder="Nhập số thẻ thường trú (Ví dụ: TR-998877)...">
                         </div>
 
-                        <!-- Dynamic field: Mã số thuế/Số đăng ký kinh doanh -->
+                        <!-- Dynamic field: Mã số thuế (Tổ chức có ĐKKD trong nước, Tổ chức khác) -->
                         <div class="form-group form-group-full hidden" id="group-owner-tax-reg-code">
-                            <label class="form-label" for="owner-tax-reg-code">Mã số thuế/Số đăng ký kinh doanh <span class="required-mark">*</span></label>
-                            <input type="text" id="owner-tax-reg-code" class="form-control" placeholder="Nhập mã số thuế hoặc số đăng ký kinh doanh (Ví dụ: 0102030405)...">
-                        </div>
-
-                        <!-- Dynamic field: Mã số thuế/Số giấy phép đầu tư -->
-                        <div class="form-group form-group-full hidden" id="group-owner-tax-invest-code">
-                            <label class="form-label" for="owner-tax-invest-code">Mã số thuế/Số giấy phép đầu tư <span class="required-mark">*</span></label>
-                            <input type="text" id="owner-tax-invest-code" class="form-control" placeholder="Nhập mã số thuế hoặc số giấy phép đầu tư...">
+                            <label class="form-label" for="owner-tax-reg-code">Mã số thuế <span class="required-mark">*</span></label>
+                            <input type="text" id="owner-tax-reg-code" class="form-control" placeholder="Nhập mã số thuế 10 hoặc 14 chữ số (Ví dụ: 0102030405)...">
                         </div>
 
                         <!-- Dynamic field: Số Hộ chiếu -->
@@ -1444,14 +1453,20 @@
                             <button type="button" class="cl-demo-chip cl-good" onclick="fillOwnerDemo('TX-839210', 'cong_dan_vn', '001092008421', '')" title="Công dân VN: CCCD 001092008421">
                                 <i class="fa-solid fa-user"></i> Công dân VN: CCCD <code>001092008421</code>
                             </button>
-                            <button type="button" class="cl-demo-chip cl-good" onclick="fillOwnerDemo('TX-839210', 'to_chuc_vn', '0102030405', '')" title="Tổ chức trong nước: MST 0102030405">
+                            <button type="button" class="cl-demo-chip cl-good" onclick="fillOwnerDemo('TX-839210', 'to_chuc_trong_nuoc', '0102030405')" title="Tổ chức trong nước: MST 0102030405">
                                 <i class="fa-solid fa-building"></i> Doanh nghiệp: MST <code>0102030405</code>
                             </button>
-                            <button type="button" class="cl-demo-chip cl-good" onclick="fillOwnerDemo('1L-002931', 'nguoi_nuoc_ngoai', 'A1234567', 'John Smith')" title="Người nước ngoài: John Smith - Hộ chiếu A1234567">
-                                <i class="fa-solid fa-passport"></i> Nước ngoài: <code>John Smith</code> (A1234567)
+                            <button type="button" class="cl-demo-chip cl-good" onclick="fillOwnerDemo('1L-002931', 'nguoi_nuoc_ngoai', 'A1234567')" title="Người nước ngoài: Hộ chiếu A1234567">
+                                <i class="fa-solid fa-passport"></i> Người nước ngoài: Hộ chiếu <code>A1234567</code>
                             </button>
-                            <button type="button" class="cl-demo-chip cl-good" onclick="fillOwnerDemo('TX-839210', 'to_chuc_khac', '', 'Hợp tác xã Nông nghiệp Quyết Thắng')" title="Tổ chức khác: HTX Nông nghiệp Quyết Thắng">
-                                <i class="fa-solid fa-users"></i> Tổ chức khác: <code>HTX Quyết Thắng</code>
+                            <button type="button" class="cl-demo-chip cl-good" onclick="fillOwnerDemo('TX-839210', 'nguoi_khong_quoc_tich', 'TR-998877')" title="Người không quốc tịch: Thẻ thường trú TR-998877">
+                                <i class="fa-solid fa-id-card"></i> Không quốc tịch: Thẻ thường trú <code>TR-998877</code>
+                            </button>
+                            <button type="button" class="cl-demo-chip cl-good" onclick="fillOwnerDemo('TX-839210', 'nha_dau_tu_nn', 'Global Investment Group')" title="Tổ chức nước ngoài: Global Investment Group">
+                                <i class="fa-solid fa-globe"></i> Tổ chức nước ngoài: <code>Global Investment Group</code>
+                            </button>
+                            <button type="button" class="cl-demo-chip cl-good" onclick="fillOwnerDemo('TX-839210', 'to_chuc_khac', '0109876543')" title="Tổ chức khác: HTX Nông nghiệp Quyết Thắng, MST 0109876543">
+                                <i class="fa-solid fa-users"></i> Tổ chức khác: MST <code>0109876543</code>
                             </button>
                         </div>
                     </div>
@@ -1464,7 +1479,7 @@
                     <div id="owner-result-body"></div>
 
                     <div class="action-footer">
-                        <button class="btn btn-primary" onclick="exportPDF('owner')"><i class="fa-solid fa-file-pdf"></i> Xuất văn bản kết quả tra cứu điện tử</button>
+                        <button class="btn btn-secondary" onclick="closeSearchResult('owner')"><i class="fa-solid fa-xmark"></i> Đóng</button>
                     </div>
                 </div>
             </div>
@@ -1526,7 +1541,7 @@
                     <div id="frame-result-body"></div>
 
                     <div class="action-footer">
-                        <button class="btn btn-primary" onclick="exportPDF('frame')"><i class="fa-solid fa-file-pdf"></i> Xuất văn bản kết quả tra cứu điện tử</button>
+                        <button class="btn btn-secondary" onclick="closeSearchResult('frame')"><i class="fa-solid fa-xmark"></i> Đóng</button>
                     </div>
                 </div>
             </div>
@@ -1565,11 +1580,14 @@
                             <button type="button" class="cl-demo-chip" onclick="fillTthcDemo('HSC-20260618-002')" title="Hồ sơ đang trong quá trình thụ lý">
                                 <i class="fa-solid fa-spinner"></i> Đang xử lý: <code>HSC-20260618-002</code>
                             </button>
-                            <button type="button" class="cl-demo-chip" onclick="fillTthcDemo('HSC-20260618-003')" title="Hồ sơ cần bổ sung tài liệu">
-                                <i class="fa-solid fa-file-circle-question"></i> Bổ sung: <code>HSC-20260618-003</code>
+                            <button type="button" class="cl-demo-chip" onclick="fillTthcDemo('HSC-20260618-003')" title="Hồ sơ chưa nộp lệ phí">
+                                <i class="fa-solid fa-hourglass-half"></i> Chờ thanh toán: <code>HSC-20260618-003</code>
                             </button>
                             <button type="button" class="cl-demo-chip cl-bad" onclick="fillTthcDemo('HSC-20260618-004')" title="Hồ sơ bị từ chối giải quyết">
                                 <i class="fa-solid fa-circle-xmark"></i> Từ chối: <code>HSC-20260618-004</code>
+                            </button>
+                            <button type="button" class="cl-demo-chip cl-good" onclick="fillTthcDemo('CCTT-20260618-000123')" title="Hồ sơ Yêu cầu cung cấp thông tin đã hoàn thành">
+                                <i class="fa-solid fa-circle-info"></i> Cung cấp thông tin: <code>CCTT-20260618-000123</code>
                             </button>
                         </div>
                     </div>
@@ -1580,8 +1598,8 @@
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
                         <h2 class="section-title" style="border-bottom: none; margin-bottom: 0; padding-bottom: 0;"><i class="fa-solid fa-list-check"></i> Kết quả tiến độ xử lý hồ sơ</h2>
                         <div style="display: flex; gap: 10px;">
-                            <button class="btn btn-secondary" onclick="exportTthc('excel')"><i class="fa-solid fa-file-excel" style="color: #10B981;"></i> Kết xuất Excel</button>
-                            <button class="btn btn-primary" onclick="exportTthc('pdf')"><i class="fa-solid fa-file-pdf"></i> Kết xuất PDF</button>
+                            <button class="btn btn-secondary" id="tthc-btn-excel" onclick="exportTthc('excel')"><i class="fa-solid fa-file-excel" style="color: #10B981;"></i> Kết xuất Excel</button>
+                            <button class="btn btn-primary" id="tthc-btn-pdf" onclick="exportTthc('pdf')"><i class="fa-solid fa-file-pdf"></i> Kết xuất PDF</button>
                         </div>
                     </div>
 
@@ -1589,12 +1607,13 @@
                         <table class="table" id="tthc-result-table">
                             <thead>
                                 <tr>
-                                    <th style="width: 170px;">Mã TTHC</th>
-                                    <th style="width: 150px;">Loại TTHC</th>
-                                    <th style="width: 170px;">Ngày tiếp nhận</th>
-                                    <th style="width: 120px;">Ngày hẹn trả</th>
-                                    <th style="width: 120px;">Trạng thái</th>
-                                    <th>Ý kiến phản hồi/Lý do</th>
+                                    <th style="width: 160px;">Mã hồ sơ TTHC</th>
+                                    <th style="width: 150px;">Loại thủ tục hành chính</th>
+                                    <th style="width: 160px;">Ngày tiếp nhận</th>
+                                    <th style="width: 120px;">Ngày hẹn trả kết quả</th>
+                                    <th style="width: 140px;">Kênh tiếp nhận</th>
+                                    <th style="width: 120px;">Trạng thái xử lý</th>
+                                    <th>Ý kiến phản hồi / Lý do</th>
                                     <th style="width: 250px;">Văn bản kết quả</th>
                                 </tr>
                             </thead>
@@ -1602,6 +1621,17 @@
                                 <!-- Load dynamically -->
                             </tbody>
                         </table>
+                    </div>
+                    <!-- Thanh phân trang (SRS: không có dữ liệu thì hiển thị 0-0 của 0 bản ghi, các nút điều hướng khóa mờ) -->
+                    <div id="tthc-pager" style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:13px;color:var(--text-muted)">
+                        <span id="tthc-pager-info">Hiển thị 0-0 của 0 bản ghi</span>
+                        <div style="display:flex;gap:4px">
+                            <button class="btn btn-secondary" disabled style="padding:4px 9px;opacity:.5;cursor:not-allowed">|&lt;&lt;</button>
+                            <button class="btn btn-secondary" disabled style="padding:4px 9px;opacity:.5;cursor:not-allowed">&lt;</button>
+                            <button class="btn btn-primary" disabled style="padding:4px 11px;cursor:default">1</button>
+                            <button class="btn btn-secondary" disabled style="padding:4px 9px;opacity:.5;cursor:not-allowed">&gt;</button>
+                            <button class="btn btn-secondary" disabled style="padding:4px 9px;opacity:.5;cursor:not-allowed">&gt;&gt;|</button>
+                        </div>
                     </div>
 
                     <!-- Action footer has been removed since Quay lai is removed -->
@@ -1629,7 +1659,7 @@
             chassis: 'TYT-VIOS-88992',
             children: [
                 { id: '1505156436', pin: '5636', regTime: '01/06/2026 15:30:45', regType: 'Đăng ký thay đổi', ownerName: 'Nguyễn Văn Nam', securedName: 'NGÂN HÀNG TMCP FPT (FPT BANK)', status: 'Hoàn thành', chassis: 'TYT-VIOS-88992' },
-                { id: '1505156437', pin: '5637', regTime: '10/06/2026 11:20:10', regType: 'Xóa đăng ký', ownerName: 'Nguyễn Văn Nam', securedName: 'NGÂN HÀNG TMCP FPT (FPT BANK)', status: 'Hoàn thành', chassis: 'TYT-VIOS-88992' }
+                { id: '1505156437', pin: '5637', regTime: '10/06/2026 11:20:10', regType: 'Xóa đăng ký', ownerName: 'Nguyễn Văn Nam', securedName: 'NGÂN HÀNG TMCP FPT (FPT BANK)', status: 'Đang xử lý', chassis: 'TYT-VIOS-88992' }
             ]
         },
         '1505156436': {
@@ -1644,7 +1674,36 @@
             chassis: 'TYT-VIOS-88992',
             children: [
                 { id: '1505156436', pin: '5636', regTime: '01/06/2026 15:30:45', regType: 'Đăng ký thay đổi', ownerName: 'Nguyễn Văn Nam', securedName: 'NGÂN HÀNG TMCP FPT (FPT BANK)', status: 'Hoàn thành', chassis: 'TYT-VIOS-88992' },
-                { id: '1505156437', pin: '5637', regTime: '10/06/2026 11:20:10', regType: 'Xóa đăng ký', ownerName: 'Nguyễn Văn Nam', securedName: 'NGÂN HÀNG TMCP FPT (FPT BANK)', status: 'Hoàn thành', chassis: 'TYT-VIOS-88992' }
+                { id: '1505156437', pin: '5637', regTime: '10/06/2026 11:20:10', regType: 'Xóa đăng ký', ownerName: 'Nguyễn Văn Nam', securedName: 'NGÂN HÀNG TMCP FPT (FPT BANK)', status: 'Đang xử lý', chassis: 'TYT-VIOS-88992' }
+            ]
+        },
+        // Chuỗi đã có Yêu cầu Xóa đăng ký được phê duyệt hoàn thành: hết hiệu lực, tra cứu hiển thị [MSG-WRN-CCTT-001]
+        '1505156450': {
+            id: '1505156450',
+            pin: '5650',
+            regTime: '02/03/2026 09:05:40',
+            regType: 'Đăng ký lần đầu',
+            ownerName: 'Trần Thị Hồng',
+            ownerDocId: '001095001234',
+            securedName: 'NGÂN HÀNG TMCP FPT (FPT BANK)',
+            status: 'Hoàn thành',
+            chassis: 'KIA-K3-55120',
+            children: [
+                { id: '1505156451', pin: '5651', regTime: '20/05/2026 16:12:05', regType: 'Xóa đăng ký', ownerName: 'Trần Thị Hồng', securedName: 'NGÂN HÀNG TMCP FPT (FPT BANK)', status: 'Hoàn thành', chassis: 'KIA-K3-55120' }
+            ]
+        },
+        '1505156451': {
+            id: '1505156450',
+            pin: '5650',
+            regTime: '02/03/2026 09:05:40',
+            regType: 'Đăng ký lần đầu',
+            ownerName: 'Trần Thị Hồng',
+            ownerDocId: '001095001234',
+            securedName: 'NGÂN HÀNG TMCP FPT (FPT BANK)',
+            status: 'Hoàn thành',
+            chassis: 'KIA-K3-55120',
+            children: [
+                { id: '1505156451', pin: '5651', regTime: '20/05/2026 16:12:05', regType: 'Xóa đăng ký', ownerName: 'Trần Thị Hồng', securedName: 'NGÂN HÀNG TMCP FPT (FPT BANK)', status: 'Hoàn thành', chassis: 'KIA-K3-55120' }
             ]
         },
         '1505156438': {
@@ -1697,13 +1756,26 @@
             chassis: 'BMW-X5-77889',
             children: []
         },
+        // Tổ chức nước ngoài khác nhưng trùng tên «Global Investment Group»: tra theo tên hiện cả hai
+        '1505156460': {
+            id: '1505156460',
+            pin: '5660',
+            regTime: '05/08/2026 10:30:00',
+            regType: 'Đăng ký lần đầu',
+            ownerName: 'Global  Investment Group',
+            ownerDocId: 'GIG-SG-2031',
+            securedName: 'NGÂN HÀNG TMCP FPT (FPT BANK)',
+            status: 'Hoàn thành',
+            chassis: 'VOLVO-XC60-31025',
+            children: []
+        },
         '1505156443': {
             id: '1505156443',
             pin: '5643',
             regTime: '18/06/2026 09:05:00',
             regType: 'Đăng ký lần đầu',
             ownerName: 'Hợp tác xã Nông nghiệp Quyết Thắng',
-            ownerDocId: 'HTX-556677',
+            ownerDocId: '0109876543',
             securedName: 'NGÂN HÀNG TMCP FPT (FPT BANK)',
             status: 'Hoàn thành',
             chassis: 'SUZ-CARRY-55667',
@@ -1717,7 +1789,7 @@
             type: 'Đăng ký mới',
             receiveTime: '18/06/2026 08:30:15',
             dueTime: '19/06/2026',
-            channel: 'Trực tuyến (Cổng DVC)',
+            channel: 'Dịch vụ công',
             status: 'Hoàn thành',
             statusClass: 'status-completed',
             feedback: 'Hồ sơ hợp lệ, đã phê duyệt cấp giấy chứng nhận.',
@@ -1728,7 +1800,7 @@
             type: 'Đăng ký thay đổi',
             receiveTime: '18/06/2026 10:15:00',
             dueTime: '20/06/2026',
-            channel: 'Qua bưu chính',
+            channel: 'Trực tuyến',
             status: 'Đang xử lý',
             statusClass: 'status-processing',
             feedback: 'Hồ sơ đã chuyển cho phòng nghiệp vụ chuyên môn xử lý.',
@@ -1736,21 +1808,33 @@
         },
         'HSC-20260618-003': {
             code: 'HSC-20260618-003',
-            type: 'Xóa đăng ký',
+            type: 'Đăng ký mới',
             receiveTime: '18/06/2026 11:20:45',
             dueTime: '19/06/2026',
-            channel: 'Trực tiếp tại quầy',
-            status: 'Chờ bổ sung hồ sơ',
-            statusClass: 'status-supplement',
-            feedback: 'Thiếu văn bản đồng ý xóa đăng ký có chữ ký xác nhận của Bên nhận bảo đảm. Vui lòng bổ sung.',
+            channel: 'Trực tuyến',
+            status: 'Chờ thanh toán',
+            statusClass: 'status-pending',
+            feedback: 'Hồ sơ chưa nộp lệ phí đăng ký. Vui lòng thanh toán để hồ sơ được chuyển xử lý.',
             resultDoc: ''
+        },
+        // Hồ sơ Yêu cầu cung cấp thông tin cũng tra được bằng mã hồ sơ thủ tục hành chính
+        'CCTT-20260618-000123': {
+            code: 'CCTT-20260618-000123',
+            type: 'Yêu cầu cung cấp thông tin',
+            receiveTime: '18/06/2026 14:05:30',
+            dueTime: '19/06/2026',
+            channel: 'Dịch vụ công',
+            status: 'Hoàn thành',
+            statusClass: 'status-completed',
+            feedback: 'Đã cung cấp thông tin theo yêu cầu.',
+            resultDoc: 'Van_ban_cung_cap_thong_tin_signed.pdf'
         },
         'HSC-20260618-004': {
             code: 'HSC-20260618-004',
             type: 'Đăng ký mới',
             receiveTime: '17/06/2026 15:40:00',
             dueTime: '18/06/2026',
-            channel: 'Trực tuyến (Cổng DVC)',
+            channel: 'Trực tiếp',
             status: 'Bị từ chối',
             statusClass: 'status-rejected',
             feedback: 'Tài sản bảo đảm đang bị tranh chấp hoặc kê biên theo Quyết định của Cơ quan Thi hành án dân sự tỉnh.',
@@ -1761,6 +1845,32 @@
     let isUserLoggedIn = false; // Default guest
     let userCsdlState = 'none'; // 'none' | 'pending_before_july' | 'pending_after_july' | 'active'
     let guestOneTimeCode = ''; // '' or '1L-002931'
+    let purchaseType = null; // 'onetime' | 'regular': loại mã đang mua
+    let loggedOneTimeCode = ''; // mã một lần người đã đăng nhập vừa mua
+
+    // Vai trò khách hàng giả lập. Mã thường xuyên gắn với tài khoản đăng nhập (SRS Tra cứu theo mã số CSDL, MH02 bước 1).
+    const SIM_ROLES = {
+        ca_nhan: {
+            ten: 'Nguyễn Văn An (VNeID)',
+            dangNhap: 'annguyen@gmail.com',
+            note: 'Cá nhân: hệ thống lấy họ tên, số CCCD, email, số điện thoại, địa chỉ từ tài khoản; Loại đối tượng là "Cá nhân".'
+        },
+        to_chuc_chinh: {
+            ten: 'Ngân hàng TMCP FPT',
+            dangNhap: 'lienhe@nganhangfpt.vn',
+            note: 'Tổ chức, tài khoản chính: hệ thống lấy tên tổ chức, mã số thuế, email tổ chức từ tài khoản; Loại đối tượng là "Tổ chức".'
+        },
+        co_quan: {
+            ten: 'Chi cục Thi hành án dân sự quận Cầu Giấy',
+            dangNhap: 'thads.caugiay@moj.gov.vn',
+            note: 'Cơ quan có thẩm quyền: được cấp mã cơ quan CQ- miễn phí, vô thời hạn, gắn với tài khoản (SRS Quản lý cấp mã số CSDL). Chọn trạng thái "Mã thường xuyên đang hoạt động" để xem mã CQ-102938 tự điền.'
+        },
+        to_chuc_phu: {
+            ten: 'Ngân hàng TMCP FPT (người thao tác: Trần Văn Nam)',
+            dangNhap: 'nam.tv@nganhangfpt.vn',
+            note: 'Tổ chức, tài khoản phụ: SRS chưa quy định tài khoản phụ có được xin mã và mã gắn với tài khoản chính hay tài khoản phụ (chờ BA lead xác nhận). Mockup tạm hiển thị theo tên tổ chức.'
+        }
+    };
     let isSearchBlocked = false;
     let activeTab = 'reg';
 
@@ -1801,6 +1911,8 @@
 
     function applySimulatedState() {
         const val = document.getElementById('sim-login-state').value;
+        purchaseType = null;
+        if (val !== 'logged_no_code') loggedOneTimeCode = '';
         
         // Return to search tabs by default when state changes
         document.getElementById('csdl-request-panel').classList.add('hidden');
@@ -1833,16 +1945,40 @@
             isUserLoggedIn = true;
             userCsdlState = 'active';
             guestOneTimeCode = '';
+        } else if (val === 'logged_expired_code') {
+            isUserLoggedIn = true;
+            userCsdlState = 'expired';
+            guestOneTimeCode = '';
+        } else if (val === 'logged_locked_code') {
+            isUserLoggedIn = true;
+            userCsdlState = 'locked';
+            guestOneTimeCode = '';
+        } else if (val === 'logged_rejected') {
+            isUserLoggedIn = true;
+            userCsdlState = 'rejected';
+            guestOneTimeCode = '';
         }
+
+        // Vai trò khách hàng giả lập (cá nhân, tổ chức tài khoản chính, tổ chức tài khoản phụ)
+        const role = SIM_ROLES[document.getElementById('sim-role').value] || SIM_ROLES.ca_nhan;
+        const roleNote = document.getElementById('sim-role-note');
+        if (roleNote) roleNote.innerText = isUserLoggedIn ? role.note : 'Khách vãng lai chưa đăng nhập: vai trò không áp dụng. Mã một lần không gắn tài khoản.';
+        const blockerName = document.getElementById('blocker-fee-name');
+        if (blockerName) blockerName.innerText = role.ten;
 
         // Apply input values to CSDL code fields based on state
         const inputs = document.querySelectorAll('.csdl-code-input');
+        const roleKey = document.getElementById('sim-role').value;
+        const linkedCode = roleKey === 'co_quan' ? 'CQ-102938' : 'TX-839210';
         inputs.forEach(input => {
+            // Mã đã liên kết tài khoản: tự điền và chỉ đọc (SRS MH01, ô Mã số sử dụng CSDL)
+            input.readOnly = false;
             if (isUserLoggedIn) {
-                if (userCsdlState === 'active') {
-                    input.value = 'TX-839210';
+                if (userCsdlState === 'active' || userCsdlState === 'expired' || userCsdlState === 'locked') {
+                    input.value = linkedCode;
+                    input.readOnly = true;
                 } else {
-                    input.value = '';
+                    input.value = loggedOneTimeCode || '';
                 }
             } else {
                 if (guestOneTimeCode) {
@@ -1862,7 +1998,7 @@
         if (activeTab === 'tthc') {
             shouldHideLinkBar = true;
         } else if (isUserLoggedIn) {
-            if (userCsdlState === 'active' || userCsdlState === 'pending_before_july' || userCsdlState === 'pending_after_july') {
+            if (userCsdlState === 'active' || userCsdlState === 'locked' || userCsdlState === 'pending_before_july' || userCsdlState === 'pending_after_july') {
                 shouldHideLinkBar = true;
             }
         } else {
@@ -1875,6 +2011,14 @@
             linkBar.classList.add('hidden');
         } else {
             linkBar.classList.remove('hidden');
+            const titleEl = document.getElementById('csdl-request-title');
+            if (titleEl) {
+                titleEl.innerText = isUserLoggedIn && userCsdlState === 'expired'
+                    ? 'Mã số sử dụng CSDL thường xuyên TX-839210 đã hết hạn ngày 31/12/2025.'
+                    : (isUserLoggedIn && userCsdlState === 'rejected'
+                        ? 'Yêu cầu cấp mã số RQ-20260529-001 đã bị từ chối. Lý do: Chưa nhận được khoản chuyển khoản tương ứng sau 30 ngày.'
+                        : 'Bạn chưa có mã số sử dụng cơ sở dữ liệu?');
+            }
             if (subtitleEl) subtitleEl.innerText = "Yêu cầu cấp mã số tra cứu phù hợp với nhu cầu của bạn:";
             if (actionLinks) {
                 actionLinks.innerHTML = `
@@ -1906,6 +2050,12 @@
         }
 
         switchTab(activeTab);
+    }
+
+    // MH03: nút Quay lại đưa người dùng về MH01 - Tra cứu thông tin của Tab đang mở
+    function backFromBlocker() {
+        document.getElementById('csdl-blocker-panel').classList.add('hidden');
+        document.getElementById(`${activeTab}-mh01-form`).classList.remove('hidden');
     }
 
     function switchTab(tabId) {
@@ -1966,6 +2116,7 @@
     function selectCodeType(type) {
         document.getElementById('csdl-choice-panel').classList.add('hidden');
         
+        purchaseType = type;
         if (type === 'onetime') {
             const reqPanel = document.getElementById('csdl-request-panel');
             reqPanel.classList.remove('hidden');
@@ -1979,7 +2130,7 @@
                 // Not logged in -> Show login panel
                 const loginPanel = document.getElementById('csdl-login-panel');
                 loginPanel.classList.remove('hidden');
-                document.getElementById('login-username').value = 'khachhang';
+                document.getElementById('login-username').value = (SIM_ROLES[document.getElementById('sim-role').value] || SIM_ROLES.ca_nhan).dangNhap;
                 document.getElementById('login-password').value = '123456';
             } else {
                 // Logged in -> Show regular request panel
@@ -2015,6 +2166,7 @@
         
         isUserLoggedIn = true;
         userCsdlState = 'none';
+        purchaseType = 'regular';
         document.getElementById('sim-login-state').value = 'logged_no_code';
         
         document.getElementById('csdl-login-panel').classList.add('hidden');
@@ -2053,7 +2205,7 @@
             document.getElementById('sim-login-state').value = 'guest_has_code';
             showSuccessPanel();
         } else if (val === 'logged_no_code') {
-            document.getElementById('sim-login-state').value = 'logged_active_code';
+            if (purchaseType !== 'onetime') document.getElementById('sim-login-state').value = 'logged_active_code';
             showSuccessPanel();
         } else {
             alert("Mã số CSDL hiện tại đã ở trạng thái Hoạt động hoặc không cần thanh toán. Hãy chọn trạng thái 'Đang xử lý/Chờ kích hoạt' để thử nghiệm.");
@@ -2070,7 +2222,7 @@
         successPanel.classList.remove('hidden');
 
         const val = document.getElementById('sim-login-state').value;
-        const isOneTime = (val === 'guest_has_code' || val === 'guest_no_code');
+        const isOneTime = purchaseType === 'onetime' || (purchaseType === null && (val === 'guest_has_code' || val === 'guest_no_code'));
 
         if (isOneTime) {
             document.getElementById('success-code-value').innerText = "1L-002931";
@@ -2083,7 +2235,7 @@
                     Hãy sao chép và ghi lại mã số này ngay lập tức. Để bảo mật thông tin, hệ thống <strong>KHÔNG</strong> gửi mã số này qua email. Mã số này chỉ có hiệu lực cho duy nhất 1 lần tra cứu thông tin thành công.
                 </div>
             `;
-            document.getElementById('sim-login-state').value = 'guest_has_code';
+            if (isUserLoggedIn) { loggedOneTimeCode = '1L-002931'; } else { document.getElementById('sim-login-state').value = 'guest_has_code'; }
         } else {
             document.getElementById('success-code-value').innerText = "TX-839210";
             document.getElementById('success-panel-message').innerText = "Yêu cầu cấp mã số sử dụng cơ sở dữ liệu thường xuyên đã được thanh toán và kích hoạt thành công. Dưới đây là mã số CSDL của bạn:";
@@ -2101,7 +2253,8 @@
 
     function useCodeImmediately() {
         const val = document.getElementById('sim-login-state').value;
-        const code = (val === 'guest_has_code' || val === 'guest_no_code') ? '1L-002931' : 'TX-839210';
+        const code = (purchaseType === 'onetime' || (purchaseType === null && (val === 'guest_has_code' || val === 'guest_no_code'))) ? '1L-002931' : 'TX-839210';
+        purchaseType = null;
         
         applySimulatedState();
         
@@ -2128,37 +2281,25 @@
 
     function toggleOwnerFields() {
         const type = document.getElementById('owner-subject-type').value;
-        const nameGroup = document.getElementById('group-owner-name');
         const orgNameGroup = document.getElementById('group-owner-org-name');
         const idcardGroup = document.getElementById('group-owner-idcard');
         const residenceGroup = document.getElementById('group-owner-residence-card');
         const taxRegGroup = document.getElementById('group-owner-tax-reg-code');
-        const taxInvestGroup = document.getElementById('group-owner-tax-invest-code');
         const passportGroup = document.getElementById('group-owner-passport');
 
         // Hide all dynamically rendered groups
-        nameGroup.classList.add('hidden');
-        orgNameGroup.classList.add('hidden');
-        idcardGroup.classList.add('hidden');
-        residenceGroup.classList.add('hidden');
-        taxRegGroup.classList.add('hidden');
-        taxInvestGroup.classList.add('hidden');
-        passportGroup.classList.add('hidden');
+        [orgNameGroup, idcardGroup, residenceGroup, taxRegGroup, passportGroup].forEach(g => g.classList.add('hidden'));
 
-        // Render based on owner type selection
+        // Mỗi Loại chủ thể chỉ có 01 tiêu chí tra cứu (Mẫu số 09d1, 10d1 NĐ 99/2022)
         if (type === 'cong_dan_vn') {
             idcardGroup.classList.remove('hidden');
         } else if (type === 'nguoi_nuoc_ngoai') {
-            nameGroup.classList.remove('hidden');
             passportGroup.classList.remove('hidden');
         } else if (type === 'nguoi_khong_quoc_tich') {
-            nameGroup.classList.remove('hidden');
             residenceGroup.classList.remove('hidden');
-        } else if (type === 'to_chuc_trong_nuoc') {
+        } else if (type === 'to_chuc_trong_nuoc' || type === 'to_chuc_khac') {
             taxRegGroup.classList.remove('hidden');
         } else if (type === 'nha_dau_tu_nn') {
-            taxInvestGroup.classList.remove('hidden');
-        } else if (type === 'to_chuc_khac') {
             orgNameGroup.classList.remove('hidden');
         }
     }
@@ -2176,12 +2317,10 @@
             document.getElementById('reg-num').value = '';
         } else if (tab === 'owner') {
             document.getElementById('owner-subject-type').value = 'cong_dan_vn';
-            document.getElementById('owner-name').value = '';
             document.getElementById('owner-org-name').value = '';
             document.getElementById('owner-idcard').value = '';
             document.getElementById('owner-residence-card').value = '';
             document.getElementById('owner-tax-reg-code').value = '';
-            document.getElementById('owner-tax-invest-code').value = '';
             document.getElementById('owner-passport').value = '';
             toggleOwnerFields();
         } else if (tab === 'frame') {
@@ -2315,16 +2454,21 @@
 
     // Chi tiết kết quả tra cứu: hiển thị giống Kết quả tra cứu khi xử lý Yêu cầu cung cấp thông tin tại Website Quản trị
     // (Thời điểm tra cứu, Tiêu chí tra cứu thực tế, Dữ liệu đầu vào tra cứu, Tổng số hồ sơ phù hợp, từng hồ sơ theo Cấu trúc chi tiết danh sách hồ sơ)
-    function renderCsdlLookupResult(tab, record, criteria, input) {
+    function renderCsdlLookupResult(tab, recordOrList, criteria, input) {
         const pad = n => String(n).padStart(2, '0');
         const d = new Date();
-        const at = `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+        const at = `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
         let records = [];
-        if (record) {
+        // Chuỗi hồ sơ đã có Yêu cầu Xóa đăng ký được phê duyệt hoàn thành thì không hiển thị (SRS TH7, TH8)
+        const dsChuoi = Array.isArray(recordOrList) ? recordOrList : (recordOrList ? [recordOrList] : []);
+        const daXoa = r => (r.children || []).some(c => /xóa đăng ký/i.test(c.regType || '') && c.status === 'Hoàn thành');
+        const conHieuLuc = dsChuoi.filter(r => !daXoa(r));
+        const hetHieuLuc = dsChuoi.length > 0 && conHieuLuc.length === 0;
+        for (const record of conHieuLuc) {
             // Dữ liệu chi tiết hồ sơ lấy theo mẫu kết quả tra cứu của Website Quản trị, gắn đúng Số đăng ký/chủ thể của hồ sơ tìm thấy
             const templates = CcttPopups.runLookup({ criteria: 'Số đăng ký', inputData: record.id }).records;
             const chain = [record, ...(record.children || [])];
-            records = chain.map((node, idx) => {
+            records = records.concat(chain.map((node, idx) => {
                 const isNotice = /thông báo/i.test(node.regType || '');
                 const tpl = JSON.parse(JSON.stringify(isNotice ? templates[2] : (idx === 0 ? templates[0] : templates[1])));
                 tpl.regNo = node.id;
@@ -2344,15 +2488,34 @@
                     }, ...tpl.assets];
                 }
                 return tpl;
-            });
+            }));
         }
         const container = document.getElementById(`${tab}-result-body`);
         container.innerHTML = CcttPopups.renderResult({ at, hasData: records.length > 0, records, criteria, input });
+        // Khối I. Tra cứu thông tin (SRS MH06): echo lại tiêu chí đã dùng và thời điểm tra cứu
+        const tieuChi = [];
+        if (tab === 'reg') tieuChi.push(['Số đăng ký', input]);
+        else if (tab === 'frame') tieuChi.push(['Số khung', input]);
+        else {
+            const sel = document.getElementById('owner-subject-type');
+            const o = document.getElementById(OWNER_FIELD_BY_TYPE[sel.value]);
+            const nhan = o ? (o.closest('.form-group')?.querySelector('label')?.innerText || '').replace('*', '').trim() : '';
+            tieuChi.push(['Loại chủ thể', sel.selectedOptions[0]?.text || ''], [nhan, o ? o.value.trim() : '']);
+        }
+        const dong = (k, v) => `<div><span style="color:#64748b">${k}:</span> <b>${String(v).replace(/</g, '&lt;')}</b></div>`;
+        if (container.firstElementChild) {
+            container.firstElementChild.outerHTML = `<div class="csdl-tra-cuu-info" style="margin-bottom:12px;padding:12px 14px;border:1px solid #e2e8f0;border-radius:8px;font-size:13.5px">
+                <div style="font-weight:700;text-transform:uppercase;color:#1e3a8a;margin-bottom:8px">TRA CỨU THÔNG TIN</div>
+                <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 18px">
+                    ${dong('Loại tra cứu', criteria)}${dong('Thời điểm tra cứu', at)}${tieuChi.map(([k, v]) => dong(k, v)).join('')}
+                </div></div>`;
+        }
+        if (!records.length && container.lastElementChild) {
+            // TH7: không có hồ sơ, hoặc chuỗi đã Xóa đăng ký hoàn thành: cùng cảnh báo [MSG-WRN-CCTT-001]
+            container.lastElementChild.outerHTML = '<div class="csdl-no-data" style="padding:14px 16px;border:1px solid #fcd34d;background:#fffbeb;border-radius:6px;text-align:center;color:#92400e"><i class="fa-solid fa-triangle-exclamation"></i> Kết quả thông tin bạn tra cứu: Chưa được đăng ký hoặc hiệu lực của đăng ký đối với thông tin không còn.</div>';
+        }
     }
 
-    function exportPDF(tab) {
-        alert('Đang kết xuất tệp văn bản báo cáo kết quả tra cứu điện tử (.pdf) chính thức...\nHệ thống tiến hành ký số tự động bằng chữ ký số của Cục Đăng ký.');
-    }
 
     // Helper to detect regular vs single-use code
     function isRegularCsdlCode(code) {
@@ -2360,23 +2523,18 @@
         return c.startsWith('TX') || c.startsWith('CQ');
     }
 
-    // Control layout display based on regular vs once-use code
+    // MH06 - Chi tiết kết quả tra cứu là màn riêng: ẩn form tra cứu, hiện kết quả; nút Đóng quay lại đúng Tab, giữ tiêu chí đã nhập
     function showSearchResult(tab, csdlCode) {
-        const isRegular = isRegularCsdlCode(csdlCode);
         const formEl = document.getElementById(`${tab}-mh01-form`);
         const resultEl = document.getElementById(`${tab}-mh02-result`);
-
-        formEl.classList.remove('hidden'); // Always keep search inputs visible
+        formEl.classList.add('hidden');
         resultEl.classList.remove('hidden');
+        resultEl.scrollIntoView({ block: 'start' });
+    }
 
-        const backBtn = resultEl.querySelector('.btn-secondary');
-        if (backBtn && backBtn.innerHTML.includes('Quay lại')) {
-            if (isRegular) {
-                backBtn.classList.add('hidden');
-            } else {
-                backBtn.classList.remove('hidden');
-            }
-        }
+    function closeSearchResult(tab) {
+        document.getElementById(`${tab}-mh02-result`).classList.add('hidden');
+        document.getElementById(`${tab}-mh01-form`).classList.remove('hidden');
     }
 
     // ==================== DEMO FILL HELPERS (CHỈ ĐIỀN FORM - KHÔNG TỰ SEARCH) ====================
@@ -2397,32 +2555,29 @@
         if (regInput) { regInput.value = reg; flashInput(regInput); }
     }
 
-    function fillOwnerDemo(csdl, subjectType, docNo, name) {
+    // Ô nhập tiêu chí duy nhất theo từng Loại chủ thể
+    const OWNER_FIELD_BY_TYPE = {
+        cong_dan_vn: 'owner-idcard',
+        nguoi_nuoc_ngoai: 'owner-passport',
+        nguoi_khong_quoc_tich: 'owner-residence-card',
+        to_chuc_trong_nuoc: 'owner-tax-reg-code',
+        to_chuc_khac: 'owner-tax-reg-code',
+        nha_dau_tu_nn: 'owner-org-name'
+    };
+
+    function fillOwnerDemo(csdl, subjectType, value) {
         clearInputErrors('owner');
         const csdlInput = document.getElementById('owner-csdl-code');
         const typeSelect = document.getElementById('owner-subject-type');
         const errorBox = document.getElementById('owner-error-box');
         if (errorBox) errorBox.style.display = 'none';
-        if (csdlInput) { csdlInput.value = csdl; flashInput(csdlInput); }
+        if (csdlInput && !csdlInput.readOnly) { csdlInput.value = csdl; flashInput(csdlInput); }
         if (typeSelect) {
             typeSelect.value = subjectType;
-            renderOwnerFields(subjectType);
+            toggleOwnerFields();
         }
-        if (subjectType === 'cong_dan_vn') {
-            const el = document.getElementById('owner-idcard');
-            if (el) { el.value = docNo; flashInput(el); }
-        } else if (subjectType === 'to_chuc_vn') {
-            const el = document.getElementById('owner-tax-reg-code');
-            if (el) { el.value = docNo; flashInput(el); }
-        } else if (subjectType === 'nguoi_nuoc_ngoai') {
-            const elPassport = document.getElementById('owner-passport');
-            const elName = document.getElementById('owner-fullname');
-            if (elPassport) { elPassport.value = docNo; flashInput(elPassport); }
-            if (elName) { elName.value = name; flashInput(elName); }
-        } else if (subjectType === 'to_chuc_khac') {
-            const el = document.getElementById('owner-org-name');
-            if (el) { el.value = name; flashInput(el); }
-        }
+        const el = document.getElementById(OWNER_FIELD_BY_TYPE[subjectType]);
+        if (el) { el.value = value; flashInput(el); }
     }
 
     function fillFrameDemo(csdl, frame) {
@@ -2459,11 +2614,11 @@
         // Validate mandatory
         let hasError = false;
         if (!csdlCode) {
-            showInputError(csdlInput, 'Trường này bắt buộc nhập');
+            showInputError(csdlInput, 'Đây là trường bắt buộc');
             hasError = true;
         }
         if (!regNum) {
-            showInputError(regInput, 'Trường này bắt buộc nhập');
+            showInputError(regInput, 'Đây là trường bắt buộc');
             hasError = true;
         }
         if (hasError) return;
@@ -2482,6 +2637,7 @@
         // Không có dữ liệu: hiển thị thông báo ngay tại khu vực Chi tiết kết quả tra cứu
         const record = mockRegistrations[regNum] || null;
         renderCsdlLookupResult('reg', record, 'Số đăng ký', regNum);
+        markOneTimeCodeUsed(csdlCode);
 
         showSearchResult('reg', csdlCode);
     }
@@ -2500,85 +2656,22 @@
         let hasError = false;
 
         if (!csdlCode) {
-            showInputError(csdlInput, 'Trường này bắt buộc nhập');
+            showInputError(csdlInput, 'Đây là trường bắt buộc');
             hasError = true;
         }
 
-        // Validate dynamically rendered fields
-        let queryDocId = '';
-        let queryName = '';
-        
-        if (type === 'cong_dan_vn') {
-            const cardEl = document.getElementById('owner-idcard');
-            const cardVal = cardEl.value.trim();
-            
-            if (!cardVal) {
-                showInputError(cardEl, 'Trường này bắt buộc nhập');
-                hasError = true;
-            } else if (!/^\d{12}$/.test(cardVal)) {
-                showInputError(cardEl, 'Số định danh không hợp lệ (Bắt buộc đủ 12 chữ số)');
-                hasError = true;
-            }
-            queryDocId = cardVal;
-        } else if (type === 'nguoi_nuoc_ngoai') {
-            const nameEl = document.getElementById('owner-name');
-            const nameVal = nameEl.value.trim();
-            const passportEl = document.getElementById('owner-passport');
-            const passportVal = passportEl.value.trim();
-            
-            if (!nameVal) {
-                showInputError(nameEl, 'Trường này bắt buộc nhập');
-                hasError = true;
-            }
-            if (!passportVal) {
-                showInputError(passportEl, 'Trường này bắt buộc nhập');
-                hasError = true;
-            }
-            queryName = nameVal;
-            queryDocId = passportVal;
-        } else if (type === 'nguoi_khong_quoc_tich') {
-            const nameEl = document.getElementById('owner-name');
-            const nameVal = nameEl.value.trim();
-            const residenceEl = document.getElementById('owner-residence-card');
-            const residenceVal = residenceEl.value.trim();
-            
-            if (!nameVal) {
-                showInputError(nameEl, 'Trường này bắt buộc nhập');
-                hasError = true;
-            }
-            if (!residenceVal) {
-                showInputError(residenceEl, 'Trường này bắt buộc nhập');
-                hasError = true;
-            }
-            queryName = nameVal;
-            queryDocId = residenceVal;
-        } else if (type === 'to_chuc_trong_nuoc') {
-            const taxRegEl = document.getElementById('owner-tax-reg-code');
-            const taxRegVal = taxRegEl.value.trim();
-            
-            if (!taxRegVal) {
-                showInputError(taxRegEl, 'Trường này bắt buộc nhập');
-                hasError = true;
-            }
-            queryDocId = taxRegVal;
-        } else if (type === 'nha_dau_tu_nn') {
-            const taxInvestEl = document.getElementById('owner-tax-invest-code');
-            const taxInvestVal = taxInvestEl.value.trim();
-            
-            if (!taxInvestVal) {
-                showInputError(taxInvestEl, 'Trường này bắt buộc nhập');
-                hasError = true;
-            }
-            queryDocId = taxInvestVal;
-        } else if (type === 'to_chuc_khac') {
-            const orgNameEl = document.getElementById('owner-org-name');
-            const orgNameVal = orgNameEl.value.trim();
-            
-            if (!orgNameVal) {
-                showInputError(orgNameEl, 'Trường này bắt buộc nhập');
-                hasError = true;
-            }
-            queryName = orgNameVal;
+        // Mỗi Loại chủ thể chỉ có 01 tiêu chí tra cứu (Mẫu số 09d1, 10d1 NĐ 99/2022)
+        const fieldEl = document.getElementById(OWNER_FIELD_BY_TYPE[type]);
+        const queryVal = fieldEl ? fieldEl.value.trim() : '';
+        if (!queryVal) {
+            showInputError(fieldEl, 'Đây là trường bắt buộc');
+            hasError = true;
+        } else if (type === 'cong_dan_vn' && !/^(\d{9}|\d{12})$/.test(queryVal)) {
+            showInputError(fieldEl, 'Số CMND/Căn cước công dân phải gồm 9 hoặc 12 chữ số'); // [MSG-ERR-VAL-015]
+            hasError = true;
+        } else if ((type === 'to_chuc_trong_nuoc' || type === 'to_chuc_khac') && !/^(\d{10}|\d{14}|\d{10}-\d{3})$/.test(queryVal)) {
+            showInputError(fieldEl, 'Mã số thuế/Mã số doanh nghiệp không hợp lệ (phải đúng 10 hoặc 14 chữ số)'); // [MSG-ERR-VAL-005]
+            hasError = true;
         }
 
         if (hasError) return;
@@ -2586,29 +2679,18 @@
         // Validate CSDL code
         if (!validateCsdlCode(csdlCode, errorBox, errorText)) return;
 
-        // Match against database records
-        let foundRecord = null;
-        Object.values(mockRegistrations).forEach(rec => {
-            if (type === 'cong_dan_vn' && rec.ownerDocId === queryDocId) {
-                foundRecord = rec;
-            } else if (type === 'nguoi_nuoc_ngoai' && rec.ownerDocId === queryDocId && rec.ownerName.toLowerCase().includes(queryName.toLowerCase())) {
-                foundRecord = rec;
-            } else if (type === 'nguoi_khong_quoc_tich' && rec.ownerDocId === queryDocId && rec.ownerName.toLowerCase().includes(queryName.toLowerCase())) {
-                foundRecord = rec;
-            } else if (type === 'to_chuc_trong_nuoc' && rec.ownerDocId === queryDocId) {
-                foundRecord = rec;
-            } else if (type === 'nha_dau_tu_nn' && rec.ownerDocId === queryDocId) {
-                foundRecord = rec;
-            } else if (type === 'to_chuc_khac' && rec.ownerName.toLowerCase().includes(queryName.toLowerCase())) {
-                foundRecord = rec;
-            } else if (type === 'to_chuc_nuoc_ngoai' && rec.ownerName.toLowerCase().includes(queryName.toLowerCase())) {
-                foundRecord = rec;
-            }
-        });
+        // Tra theo số giấy tờ; riêng Tổ chức nước ngoài tra theo tên, không phân biệt chữ hoa, chữ thường
+        // Tên tổ chức: bỏ khoảng trắng ở đầu, cuối và gộp khoảng trắng liền nhau; trùng tên thì lấy hồ sơ của tất cả các tổ chức
+        const chuanTen = s => String(s || '').trim().replace(/\s+/g, ' ').toLowerCase();
+        const daCo = new Set();
+        const foundRecord = Object.values(mockRegistrations).filter(rec => (type === 'nha_dau_tu_nn'
+            ? chuanTen(rec.ownerName) === chuanTen(queryVal)
+            : rec.ownerDocId === queryVal) && !daCo.has(rec.id) && daCo.add(rec.id));
 
         // Không có dữ liệu: hiển thị thông báo ngay tại khu vực Chi tiết kết quả tra cứu
         const ownerTypeLabel = document.getElementById('owner-subject-type').selectedOptions[0]?.text || '';
-        renderCsdlLookupResult('owner', foundRecord, 'Bên bảo đảm', [ownerTypeLabel, queryName, queryDocId].filter(Boolean).join(' - '));
+        renderCsdlLookupResult('owner', foundRecord, 'Bên bảo đảm', [ownerTypeLabel, queryVal].join(' - '));
+        markOneTimeCodeUsed(csdlCode);
 
         showSearchResult('owner', csdlCode);
     }
@@ -2628,11 +2710,11 @@
 
         let hasError = false;
         if (!csdlCode) {
-            showInputError(csdlInput, 'Trường này bắt buộc nhập');
+            showInputError(csdlInput, 'Đây là trường bắt buộc');
             hasError = true;
         }
         if (!chassis) {
-            showInputError(frameInput, 'Trường này bắt buộc nhập');
+            showInputError(frameInput, 'Đây là trường bắt buộc');
             hasError = true;
         }
         if (hasError) return;
@@ -2650,6 +2732,7 @@
 
         // Không có dữ liệu: hiển thị thông báo ngay tại khu vực Chi tiết kết quả tra cứu
         renderCsdlLookupResult('frame', foundRecord, 'Số khung', chassis);
+        markOneTimeCodeUsed(csdlCode);
 
         showSearchResult('frame', csdlCode);
     }
@@ -2665,19 +2748,20 @@
 
         const dossierCode = codeInput.value.trim();
         if (!dossierCode) {
-            showInputError(codeInput, 'Trường này bắt buộc nhập');
+            showInputError(codeInput, 'Đây là trường bắt buộc');
             return;
         }
 
         // Query database
-        const record = mockTthc[dossierCode];
+        // Không phân biệt chữ hoa, chữ thường; đã bỏ khoảng trắng ở đầu và cuối
+        const record = mockTthc[dossierCode.toUpperCase()];
         const tbody = document.getElementById('tthc-result-body');
         
         if (!record) {
             // Render error status on the grid directly as per SRS TH2
             tbody.innerHTML = `<tr>
-                <td colspan="7" style="text-align: center; color: var(--danger-color); font-weight: 500; padding: 20px;">
-                    Mã hồ sơ không tồn tại hoặc chưa được tiếp nhận xử lý.
+                <td colspan="8" style="text-align: center; color: var(--danger-color); font-weight: 500; padding: 20px;">
+                    Không tìm thấy dữ liệu phù hợp với điều kiện tìm kiếm.
                 </td>
             </tr>`;
         } else {
@@ -2687,6 +2771,7 @@
                 <td>${record.type}</td>
                 <td>${record.receiveTime}</td>
                 <td>${record.dueTime}</td>
+                <td>${record.channel}</td>
                 <td><span class="status-tag ${record.statusClass}">${record.status}</span></td>
                 <td>${record.feedback}</td>
                 <td>
@@ -2698,6 +2783,15 @@
                 </td>
             </tr>`;
         }
+
+        // Không có dữ liệu: nút Kết xuất Excel khóa mờ kèm tooltip; thanh phân trang 0-0 của 0 bản ghi
+        const coDuLieu = !!record;
+        const btnExcel = document.getElementById('tthc-btn-excel');
+        btnExcel.disabled = !coDuLieu;
+        btnExcel.style.opacity = coDuLieu ? '' : '.5';
+        btnExcel.style.cursor = coDuLieu ? '' : 'not-allowed';
+        btnExcel.title = coDuLieu ? '' : 'Không có dữ liệu để kết xuất Excel';
+        document.getElementById('tthc-pager-info').innerText = coDuLieu ? 'Hiển thị 1-1 của 1 bản ghi' : 'Hiển thị 0-0 của 0 bản ghi';
 
         document.getElementById('tthc-mh02-result').classList.remove('hidden');
     }
@@ -2711,11 +2805,28 @@
     }
 
     // ==================== SHARED UTILITIES ====================
+    // Mã một lần đã dùng trong phiên giả lập: tính cả khi tra hợp lệ mà không có hồ sơ (TH7, TH8);
+    // không tính khi bị chặn ở TH1 đến TH6 (vì hàm này chỉ được gọi sau khi đã qua mọi bước kiểm tra)
+    const usedOneTimeCodes = new Set();
+    function markOneTimeCodeUsed(code) {
+        if (/^1L-/i.test(code)) usedOneTimeCodes.add(code.trim().toUpperCase());
+    }
+
     function validateCsdlCode(code, errorBox, errorText) {
+        if (usedOneTimeCodes.has(String(code).trim().toUpperCase())) {
+            errorBox.style.display = 'flex';
+            errorText.innerText = 'Mã số sử dụng CSDL đang bị khóa, ngưng sử dụng hoặc đã hết lượt sử dụng.'; // [MSG-ERR-CSDL-003]
+            return false;
+        }
         // Mock Validation logic according to SRS TH2
+        // Trạng thái mã của tài khoản đang giả lập
+        if (isUserLoggedIn && code && ['TX-839210', 'CQ-102938'].includes(code.toUpperCase())) {
+            if (userCsdlState === 'locked') code = 'LOCK';
+            if (userCsdlState === 'expired') code = 'EXPIRED';
+        }
         if (code === 'LOCK') {
             errorBox.style.display = 'flex';
-            errorText.innerText = 'Mã số sử dụng CSDL đang bị khóa hoặc tạm ngừng hoạt động.';
+            errorText.innerText = 'Mã số sử dụng CSDL đang bị khóa, ngưng sử dụng hoặc đã hết lượt sử dụng.'; // [MSG-ERR-CSDL-003]
             return false;
         }
         if (code === 'EXPIRED') {
@@ -2725,15 +2836,15 @@
         }
         if (code === 'OUT_OF_TURN') {
             errorBox.style.display = 'flex';
-            errorText.innerText = 'Mã số sử dụng một lần đã hết lượt tra cứu. Vui lòng mua mã mới để sử dụng.';
+            errorText.innerText = 'Mã số sử dụng CSDL đang bị khóa, ngưng sử dụng hoặc đã hết lượt sử dụng.'; // [MSG-ERR-CSDL-003]
             return false;
         }
         
-        // Simple regex to validate formats TX-XXXXXX, CQ-XXXXXX, 1L-XXXXXX, OL-XXXXXX
-        const formatRegex = /^(TX|CQ|1L|OL|OL)-\d{6}$/i;
+        // Kiểm tra dạng mã CQ-XXXXXX, TX-XXXXXX, 1L-XXXXXX (SRS MH01, ô Mã số sử dụng CSDL)
+        const formatRegex = /^(TX|CQ|1L)-\d{6}$/i;
         if (!formatRegex.test(code) && code !== 'TX-839210') {
             errorBox.style.display = 'flex';
-            errorText.innerText = 'Mã số sử dụng CSDL không tồn tại trên hệ thống.';
+            errorText.innerText = 'Mã số sử dụng CSDL không tồn tại trên hệ thống. Vui lòng kiểm tra lại.'; // [MSG-ERR-CSDL-001]
             return false;
         }
 

@@ -125,6 +125,14 @@
         // Phân hệ đã nạp ngầm trong lần mở trang này, theo ngữ cảnh: trang nạp ngầm tự ghi dữ liệu mẫu làm đổi dấu vân tay dữ liệu,
         // nên chỉ dùng dấu vân tay thì vòng nạp ngầm lặp mãi gây giật (13/11/2026). Xóa khi đổi người dùng hoặc trang đang mở đổi số lượng.
         let daDo = {};
+        // 15/12/2026: trang chủ quản trị chung (HomePageAdmin, mở cả BPBĐ và Quản trị hệ thống) đặt opts.chiKhiMoBtnn:
+        // chỉ nạp ngầm trang BTNN sau khi người dùng mở 01 trang BTNN. Trước đây trang chủ nạp ngầm lần lượt các trang BTNN nặng
+        // ngay khi mở, làm trang BPBĐ chậm và tốn bộ nhớ. Badge vẫn hiện số đã lưu của lần tính trước.
+        let choNap = !opts.chiKhiMoBtnn;
+        function laTrangBtnn() {
+            const f = mainFrame();
+            return String((f && f.getAttribute('src')) || '').indexOf('03_Boi_thuong_nha_nuoc/') >= 0;
+        }
         // Chạy fn khi trình duyệt rảnh, sau ít nhất ms mili giây (trang đang xem được ưu tiên)
         function nghi(fn, ms) {
             setTimeout(() => { if (global.requestIdleCallback) global.requestIdleCallback(fn, { timeout: 3000 }); else fn(); }, ms || 0);
@@ -175,6 +183,7 @@
         function cacheValid(c, m, fp) { const it = c[m]; return !!it && it.ctx === ctxOf(m) && it.fp === fp; }
         // Tính lại các phân hệ chưa có số của ngữ cảnh hiện tại hoặc dữ liệu đã thay đổi (mỗi phân hệ tối đa 01 lần/lượt)
         function schedule(delay) {
+            if (!choNap) return;
             clearTimeout(timer);
             timer = setTimeout(() => nghi(runCycle), delay == null ? 800 : delay);
         }
@@ -228,6 +237,7 @@
                 return;
             }
             if (mf && event.source === mf.contentWindow) {
+                choNap = true;   // trang BTNN đang mở báo số lượng: từ đây được nạp ngầm các phân hệ BTNN khác
                 if (d.ctx === ctxOf(d.module)) setMenuBadge(d.module, d.count); else render();
                 // Trang đang mở thay đổi số lượng / ngữ cảnh: tính lại các phân hệ khác (dữ liệu dùng chung có thể đã đổi)
                 const key = d.ctx + '#' + d.count;
@@ -248,6 +258,7 @@
         let daHen = false;
         const batDau = () => { if (!daHen) { daHen = true; schedule(cho); } };
         if (khungChinh) { khungChinh.addEventListener('load', batDau, { once: true }); setTimeout(batDau, 6000); } else batDau();
+        if (khungChinh && !choNap) khungChinh.addEventListener('load', () => { if (!choNap && laTrangBtnn()) { choNap = true; schedule(cho); } });
         return { render, refresh: () => schedule(0), setMenuBadge };
     }
 

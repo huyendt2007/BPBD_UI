@@ -18,7 +18,6 @@
         { name: 'Nguyễn Văn Lãnh Đạo', title: 'PHÓ GIÁM ĐỐC' }
     ];
     const UNIT = { parent: 'CỤC ĐĂNG KÝ GIAO DỊCH BẢO ĐẢM VÀ BỒI THƯỜNG NHÀ NƯỚC', name: 'TRUNG TÂM ĐĂNG KÝ GIAO DỊCH, TÀI SẢN TẠI TP. HÀ NỘI', short: 'TTĐK1', place: 'Hà Nội' };
-    let rejectNoticeSeq = 15;
 
     const esc = v => String(v ?? '').replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
     const pad = n => String(n).padStart(2, '0');
@@ -138,24 +137,28 @@
     }
 
     // Mục 4.3.2.3.7.2 - Mapping dữ liệu Thông báo từ chối
-    function buildRejectDraft(r, reason, leader, noticeNo) {
+    function buildRejectDraft(r, reason, guide, leader) {
+        const unitName = 'Trung tâm Đăng ký giao dịch, tài sản tại TP. Hà Nội';
         const body = `
             ${headerBlock()}
             <table style="width:100%;margin-bottom:8px;font-size:14px"><tr>
-                <td style="width:45%;text-align:center">Số: ${noticeNo}/TBTC-${UNIT.short}</td>
+                <td style="width:45%;text-align:center">Số: ..................</td>
                 <td style="text-align:center;font-style:italic">${UNIT.place}, ngày ...... tháng ...... năm ......</td>
             </tr></table>
-            <h3 style="text-align:center;margin:18px 0 14px">THÔNG BÁO VỀ VIỆC TỪ CHỐI TIẾP NHẬN, TỪ CHỐI GIẢI QUYẾT HỒ SƠ ĐĂNG KÝ BIỆN PHÁP BẢO ĐẢM</h3>
+            <h3 style="text-align:center;margin:18px 0 14px">THÔNG BÁO<br>VỀ VIỆC TỪ CHỐI TIẾP NHẬN, TỪ CHỐI GIẢI QUYẾT HỒ SƠ ĐĂNG KÝ BIỆN PHÁP BẢO ĐẢM</h3>
             <p style="text-align:center">Kính gửi: <b>${esc(r.submitter || r.requester || r.grantor)}</b></p>
             <p>Địa chỉ: ${esc(r.submitterAddress || 'Số 8 Duy Tân, Phường Cầu Giấy, Thành phố Hà Nội, Việt Nam')}</p>
-            <p>Trung tâm Đăng ký giao dịch, tài sản tại TP. Hà Nội thông báo từ chối tiếp nhận, từ chối giải quyết hồ sơ đăng ký với các thông tin sau:</p>
-            <p>- Số đăng ký: <b>${esc(regNo(r))}</b></p>
-            <p>- Loại đăng ký: ${esc(r.type)}</p>
-            <p>- Thời điểm tiếp nhận: ${esc(r.receivedAt || '-')}</p>
+            <p>Ngày ${esc(r.receivedAt || '-')}, ${unitName} nhận được hồ sơ ${esc(r.type)}, số đăng ký <b>${esc(regNo(r))}</b>, với nội dung chính như sau:</p>
             <p>- Bên bảo đảm: ${esc(r.grantor || '-')}</p>
             <p>- Bên nhận bảo đảm: ${esc(r.securedParty || '-')}</p>
-            <p>- Lý do từ chối: <b>${esc(reason)}</b></p>
-            ${signerBlock(leader)}`;
+            <p>Sau khi kiểm tra, ${unitName} thông báo từ chối tiếp nhận, từ chối giải quyết hồ sơ nêu trên với lý do sau đây:</p>
+            <p><b>${esc(reason)}</b></p>
+            <p>Hướng dẫn hoàn thiện hồ sơ (nếu có): ${esc(guide || '')}</p>
+            <p>${unitName} thông báo để người yêu cầu đăng ký biết và thực hiện./.</p>
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-top:24px">
+                <div style="font-size:12.5px"><b><i>Nơi nhận:</i></b><br>- Như trên;<br>- Lưu: VT.</div>
+                ${signerBlock(leader).replace('margin-top:36px', 'margin-top:0')}
+            </div>`;
         return openDocTab(`ThongBaoTuChoi_${regNo(r)}.pdf`, body);
     }
 
@@ -236,23 +239,36 @@
                         <div class="pdk-info"><div><span>Số đăng ký</span><b>${esc(regNo(records[0]))}</b></div></div>`}
                     <div class="pdk-field">
                         <label>Lý do từ chối tiếp nhận <span class="req">*</span></label>
-                        <textarea class="pdk-textarea" id="pdk-rj-reason" rows="4" maxlength="1000" placeholder="Nhập lý do từ chối hồ sơ..."></textarea>
+                        <textarea class="pdk-textarea" id="pdk-rj-reason" rows="4" maxlength="1000" placeholder="Nhập căn cứ và lý do từ chối hồ sơ..."></textarea>
                         <div class="pdk-err" id="pdk-rj-reason-err">Đây là trường bắt buộc</div>
+                    </div>
+                    <div class="pdk-field">
+                        <label>Hướng dẫn hoàn thiện hồ sơ</label>
+                        <textarea class="pdk-textarea" id="pdk-rj-guide" rows="3" maxlength="2000" placeholder="Nhập hướng dẫn hoàn thiện hồ sơ (nếu có)..."></textarea>
                     </div>
                     ${multi ? '' : `<div style="margin:-4px 0 14px"><button class="pdk-btn" data-act="draft-single"><i class="fa-solid fa-file-pdf" style="color:#dc2626"></i> Xem dự thảo từ chối</button><span class="pdk-viewed" id="pdk-rj-viewed-0"></span></div>`}
                     ${stepNote()}
                 </div>
-                <div class="pdk-foot"><button class="pdk-btn" data-act="cancel">Hủy</button><button class="pdk-btn primary" data-act="confirm">Tiếp tục <i class="fa-solid fa-arrow-right"></i></button></div>
+                <div class="pdk-foot"><button class="pdk-btn" data-act="cancel">Hủy bỏ</button><button class="pdk-btn primary" data-act="confirm">Tiếp tục <i class="fa-solid fa-arrow-right"></i></button></div>
             </div>`;
         ov.classList.add('show');
         const reasonEl = document.getElementById('pdk-rj-reason');
+        const guideEl = document.getElementById('pdk-rj-guide');
+        // Từ chối 01 hồ sơ vi phạm chỉ tiêu Chặn duyệt: điền sẵn căn cứ và thông tin văn bản gây chặn (quy tắc 7 SRS Xử lý Phiếu đăng ký)
+        if (!multi && window.CanhBaoDK && records[0]) {
+            const r0 = records[0], ref = r0.ref || {};
+            const goiY = CanhBaoDK.lyDoTuChoi({ so: ref.registrationNo || r0.registrationNo || r0.id, loai: ref.type || r0.type });
+            if (goiY) reasonEl.value = goiY;
+        }
         const leaderEl = null;
-        // Nếu Cán bộ sửa Lý do từ chối, dự thảo đã xem không còn đúng -> yêu cầu xem lại
-        reasonEl.addEventListener('input', () => {
-            if (reasonEl.value.trim() !== lastReason) {
+        // Sửa Lý do từ chối tiếp nhận hoặc Hướng dẫn hoàn thiện hồ sơ sau khi đã xem dự thảo: bỏ dấu đã xem của mọi hồ sơ (TH3 của chức năng Tiếp tục)
+        const resetViewed = () => {
+            if (reasonEl.value.trim() + '\u0001' + guideEl.value.trim() !== lastReason) {
                 Object.keys(viewed).forEach(k => { delete viewed[k]; const v = document.getElementById('pdk-rj-viewed-' + k); if (v) v.textContent = ''; });
             }
-        });
+        };
+        reasonEl.addEventListener('input', resetViewed);
+        guideEl.addEventListener('input', resetViewed);
         const requireReason = () => {
             reasonEl.value = reasonEl.value.trim();
             const ok = !!reasonEl.value;
@@ -261,9 +277,10 @@
         };
         const draft = idx => {
             if (!requireReason()) return;
-            if (buildRejectDraft(records[idx], reasonEl.value, null, rejectNoticeSeq++)) {
+            guideEl.value = guideEl.value.trim();
+            if (buildRejectDraft(records[idx], reasonEl.value, guideEl.value, null)) {
                 viewed[idx] = true;
-                lastReason = reasonEl.value;
+                lastReason = reasonEl.value + '\u0001' + guideEl.value;
                 const v = document.getElementById('pdk-rj-viewed-' + idx);
                 if (v) v.innerHTML = '✔ Đã xem';
             }
@@ -283,12 +300,13 @@
                 }
                 // Bước 2 - Thiết lập các cấp trình ký Thông báo từ chối (dùng chung Ký duyệt hồ sơ)
                 const reason = reasonEl.value;
-                openLevels(records, 'Trình ký Thông báo từ chối Phiếu đăng ký', 'Thông báo từ chối', r => `ThongBaoTuChoi_${regNo(r)}.pdf`, 'Thông báo về việc từ chối đăng ký biện pháp bảo đảm', route => {
+                const guide = guideEl.value.trim();
+                openLevels(records, 'Trình ký Thông báo từ chối Phiếu đăng ký', 'Thông báo từ chối', r => `ThongBaoTuChoi_${regNo(r)}.pdf`, 'Thông báo về việc từ chối tiếp nhận, từ chối giải quyết hồ sơ đăng ký biện pháp bảo đảm', route => {
                     const leader = route.levels[route.levels.length - 1].leader;
                     const at = nowText();
                     records.forEach(r => Object.assign(r, {
                         status: 'Chờ ký', statusClass: 'badge-info', pendingAction: 'Từ chối',
-                        rejectReason: reason, rejectLeader: leader, rejectedBy: 'Nguyễn Văn Cán Bộ', rejectedAt: at,
+                        rejectReason: reason, rejectGuide: guide, rejectLeader: leader, rejectedBy: 'Nguyễn Văn Cán Bộ', rejectedAt: at,
                         rejectDraftFile: `ThongBaoTuChoi_${regNo(r)}.pdf`
                     }));
                     close();
@@ -332,7 +350,7 @@
                     ${stepNote()}
                     <div class="pdk-field" style="margin:0"><label>Thời điểm trình ký</label><span style="color:#64748b">Hệ thống ghi nhận khi Cán bộ trình Lãnh đạo thành công</span></div>
                 </div>
-                <div class="pdk-foot"><button class="pdk-btn" data-act="cancel">Hủy</button><button class="pdk-btn primary" data-act="confirm">Tiếp tục <i class="fa-solid fa-arrow-right"></i></button></div>
+                <div class="pdk-foot"><button class="pdk-btn" data-act="cancel">Hủy bỏ</button><button class="pdk-btn primary" data-act="confirm">Tiếp tục <i class="fa-solid fa-arrow-right"></i></button></div>
             </div>`;
         ov.classList.add('show');
         const draft = idx => {
@@ -386,5 +404,5 @@
         });
     }
 
-    window.PdkPopups = { openReject, openSign, toast, close, SIGN_LIMIT, ensureOverlay, esc, LEADERS, stepNote };
+    window.PdkPopups = { openReject, openSign, toast, close, SIGN_LIMIT, ensureOverlay, esc, LEADERS, stepNote, buildCertificateDraft, buildRejectDraft };
 })();

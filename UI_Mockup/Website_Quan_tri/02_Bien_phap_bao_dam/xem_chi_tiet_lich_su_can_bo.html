@@ -9,7 +9,7 @@
     <meta http-equiv="Expires" content="0">
     <meta name="description"
         content="Xem chi tiết lịch sử Hồ sơ - UCPS003. Cho phép xem dòng thời gian các phiên bản, tra cứu lịch sử thay đổi, chỉnh lý, hủy, xóa đăng ký giao dịch bảo đảm và hợp đồng.">
-    <title>Xem chi tiết Hồ sơ lịch sử</title>
+    <title>Xem chi tiết hồ sơ dành cho Cán bộ</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
@@ -1012,6 +1012,21 @@
         .details-panel { display: flex; flex-direction: column; min-height: calc(100vh - 140px); }
         .details-panel > .panel-actions-card { position: sticky; bottom: 0; z-index: 40; margin-top: auto !important; background-color: #fff !important; box-shadow: 0 -4px 12px rgba(15, 23, 42, .08) !important; }
     </style>
+    <style>
+        /* Khối V: lựa chọn phạm vi bảng tóm tắt và phân trang chế độ Tất cả phiên bản */
+        .tt-pham-vi { display: flex; gap: 18px; margin: -4px 0 10px; font-size: 13px; color: #334155; }
+        .tt-pham-vi label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+        .tt-phan-trang { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 13px; color: #475569; margin-top: 4px; }
+        .tt-phan-trang .tt-nut { display: flex; gap: 4px; }
+        .tt-phan-trang select { height: 30px; border: 1px solid #CBD5E1; border-radius: 6px; padding: 0 4px; margin: 0 6px; }
+        .tt-phan-trang .tt-trai { display: flex; align-items: center; gap: 4px; }
+        .tt-phan-trang button { min-width: 32px; height: 30px; border: 1px solid #CBD5E1; background: #fff; border-radius: 6px; cursor: pointer; font-size: 12px; }
+        .tt-phan-trang button.active { background: #1E3A8A; border-color: #1E3A8A; color: #fff; }
+        .tt-phan-trang button:disabled { color: #CBD5E1; background: #F8FAFC; cursor: not-allowed; }
+        /* Nút Xem dự thảo ở Vùng tiêu đề */
+        .btn-xem-du-thao { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px; border: 1px solid #1E3A8A; color: #1E3A8A; background: #fff; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; }
+        .btn-xem-du-thao i { color: #DC2626; }
+    </style>
 </head>
 
 <body>
@@ -1023,17 +1038,16 @@
         <div class="breadcrumb">
             <a href="#" onclick="goHome(); return false;"><i class="fa-solid fa-house"></i> Trang chủ</a>
             <i class="fa-solid fa-chevron-right"></i>
-            <a href="tra_cuu_thong_tin.html" onclick="window.location.href='tra_cuu_thong_tin.html'; return false;">Tra
-                cứu hồ sơ</a>
+            <a href="tra_cuu_thong_tin.html" id="bcNoiMo">Tra cứu hồ sơ</a>
             <i class="fa-solid fa-chevron-right"></i>
-            <span>Xem chi tiết lịch sử Hồ sơ</span>
+            <span>Xem chi tiết hồ sơ dành cho Cán bộ</span>
         </div>
 
         <!-- Page Header -->
         <div class="page-header">
             <h1 class="page-title">
                 <i class="fa-solid fa-clock-rotate-left" style="color: var(--primary-color);"></i>
-                Xem chi tiết lịch sử Hồ sơ
+                Xem chi tiết hồ sơ dành cho Cán bộ
             </h1>
         </div>
 
@@ -1107,7 +1121,7 @@
                     <button id="btnClearTimelineFilters" type="button"
                         style="background-color: white; border: 1px solid var(--border-color); color: var(--primary-color); padding: 8px 10px; border-radius: var(--border-radius-md); font-size: 12px; font-weight: 600; cursor: pointer; min-height: 34px;">
                         <i class="fa-solid fa-rotate-left" style="font-size: 11px; margin-right: 4px;"></i>
-                        Xóa lọc
+                        Xóa bộ lọc
                     </button>
                 </div>
 
@@ -1142,6 +1156,8 @@
 
                     <!-- Diff Filter Toggle Switch (giống Website Khách hàng) -->
                     <div style="display: flex; gap: 20px; align-items: center; flex-wrap: wrap;">
+                        <!-- Xem dự thảo: hồ sơ được mở đang Duyệt chờ ký hoặc Chờ ký (SRS khối II) -->
+                        <button type="button" class="btn-xem-du-thao" id="btnXemDuThao" style="display: none;"><i class="fa-solid fa-file-pdf"></i> Xem dự thảo</button>
                         <div class="diff-toggle-container" style="margin-bottom: 0;">
                             <span class="diff-toggle-label"><label>Chỉ hiển thị vùng dữ liệu có biến động</label></span>
                             <label class="switch">
@@ -1181,6 +1197,11 @@
                     <h3 class="detail-section-title">
                         <i class="fa-solid fa-list-check"></i> Bảng tóm tắt thay đổi (Hệ thống tự sinh)
                     </h3>
+                    <!-- Phạm vi bảng tóm tắt: phiên bản đang chọn (mặc định) hoặc tất cả phiên bản (SRS khối V) -->
+                    <div class="tt-pham-vi" role="radiogroup" aria-label="Phạm vi bảng tóm tắt thay đổi">
+                        <label><input type="radio" name="ttPhamVi" value="phien_ban" checked> Phiên bản đang chọn</label>
+                        <label><input type="radio" name="ttPhamVi" value="tat_ca"> Tất cả phiên bản</label>
+                    </div>
                     <div style="overflow-x: auto;">
                         <table
                             style="width: 100%; border-collapse: collapse; margin-bottom: 15px; text-align: left; font-size: 13px;"
@@ -1189,6 +1210,7 @@
                                 <tr
                                     style="background-color: var(--table-header-bg); border-bottom: 2px solid var(--border-color);">
                                     <th style="padding: 10px; font-weight: 600; color: var(--primary-color);">STT</th>
+                                    <th class="tt-cot-phien-ban" style="padding: 10px; font-weight: 600; color: var(--primary-color); display: none;">Tên phiên bản</th>
                                     <th style="padding: 10px; font-weight: 600; color: var(--primary-color);">Khối thông
                                         tin</th>
                                     <th style="padding: 10px; font-weight: 600; color: var(--primary-color);">Trường /
@@ -1206,6 +1228,7 @@
                             </tbody>
                         </table>
                     </div>
+                    <div class="tt-phan-trang" id="ttPhanTrang" style="display: none;"></div>
                 </section>
 
                 <!-- SECTION 1: THÔNG TIN NGƯỜI ĐĂNG KÝ -->
@@ -1239,16 +1262,20 @@
                     </h3>
                     <div class="info-grid-3" id="originalReferenceGrid">
                         <div class="info-field" id="regCaseField">
-                            <span class="field-label"><label>Trường hợp đăng ký</label></span>
+                            <span class="field-label"><label>Loại đăng ký</label></span>
                             <span class="field-value" id="regCaseVal">--</span>
                         </div>
                         <div class="info-field" id="regDateField">
-                            <span class="field-label"><label>Ngày đăng ký</label></span>
+                            <span class="field-label"><label>Thời điểm đăng ký</label></span>
                             <span class="field-value" id="regDateVal">--</span>
                         </div>
                         <div class="info-field" id="regNoField">
-                            <span class="field-label"><label>Số hồ sơ đăng ký</label></span>
+                            <span class="field-label"><label>Số đăng ký</label></span>
                             <span class="field-value" id="regNoVal">--</span>
+                        </div>
+                        <div class="info-field" id="regStatusField">
+                            <span class="field-label"><label>Trạng thái hồ sơ</label></span>
+                            <span class="field-value" id="regStatusVal">--</span>
                         </div>
                         <div class="info-field" id="copyRegNoField">
                             <span class="field-label"><label>Số đăng ký cần cấp bản sao</label></span>
@@ -1660,11 +1687,12 @@
 
 
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
-    <script src="bpbd_trinh_ky_cap.js?v=20261215kd2"></script>
-    <script src="pdk_xu_ly_popups.js"></script>
-    <script src="trung_lap_common.js"></script>
+    <script src="bpbd_trinh_ky_cap.js?v=20261215c2"></script>
+    <script src="pdk_xu_ly_popups.js?v=20261215q1"></script>
+    <script src="canh_bao_dang_ky.js?v=20261215q4"></script>
+    <script src="trung_lap_common.js?v=20261215q3"></script>
     <script src="bpbd_tai_lieu_dinh_kem.js?v=20261127tl2"></script>
-    <script src="xem_chi_tiet_lich_su_can_bo.js?v=20261126tl1"></script>
+    <script src="xem_chi_tiet_lich_su_can_bo.js?v=20261215q5"></script>
     <script src="admin-ui-standardizer.js"></script>
     <script src="../../Common/grid_align.js?v=20261030s2"></script>
     <script src="bpbd_dong_bo_giao_dien.js?v=20261113f"></script>

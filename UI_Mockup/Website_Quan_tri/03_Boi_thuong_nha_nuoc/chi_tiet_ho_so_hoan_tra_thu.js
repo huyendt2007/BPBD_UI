@@ -54,7 +54,7 @@
         if ((o.refund || 0) > 0) return 'Cán bộ đang có số tiền cần trả lại';
         return payTip(o);
     }
-    const DEATH_ICON = 'fa-solid fa-heart-crack', DEATH_TITLE = 'Ghi nhận người thi hành công vụ đã chết', DEATH_COLOR = '#475569';
+    const DEATH_ICON = 'fa-solid fa-user-xmark', DEATH_TITLE = 'Ghi nhận người thi hành công vụ đã chết', DEATH_COLOR = '#475569';
     function actions(o, idx) {
         const a = A(), s = a.scope(), B = window.htActBtn;
         const view = window.htViewOfficerBtn(idx, 'ht4OpenHistory');
@@ -172,7 +172,7 @@
             if (typeof window.htQdBlockHtml === 'function') el('ht4Form').insertAdjacentHTML('beforeend', window.htQdBlockHtml(idx));
         } else if (mode === 'death') {
             // MH13: Ghi nhận người thi hành công vụ đã chết (ghi nhận trực tiếp, không trình ký)
-            el('ht4Title').innerHTML = '<i class="fa-solid fa-heart-crack"></i> Ghi nhận người thi hành công vụ đã chết';
+            el('ht4Title').innerHTML = '<i class="fa-solid fa-user-xmark"></i> Ghi nhận người thi hành công vụ đã chết';
             el('ht4Form').innerHTML = '<div style="font-size:12.5px; color:var(--text-muted); margin:-4px 0 14px;">Sau khi lưu, cán bộ chuyển Chấm dứt hoàn trả. Số tiền đã nộp giữ nguyên, hệ thống ngừng thu phần còn lại.</div>'
                 + '<div class="grid-2-cols" style="gap:16px;">' + field('Ngày chết', 'ht4Ngay', 'dd/mm/yyyy', '') + '</div><div id="ht4Tlkt"></div>';
         } else if (mode === 'refund') {

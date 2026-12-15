@@ -18,7 +18,7 @@ let mockProfiles = [
         date: '28/06/2026 10:30',
         customer: 'Công ty Cổ phần Đầu tư Minh Tâm',
         mortgagee: 'Ngân hàng TMCP Đầu tư và Phát triển VN (BIDV)',
-        type: 'Đăng ký mới',
+        type: 'Đăng ký lần đầu',
         transactionType: 'Biện pháp bảo đảm',
         subtype: 'Thế chấp',
         status: 'Chờ duyệt',
@@ -155,7 +155,7 @@ let mockProfiles = [
         date: '30/06/2026 15:30',
         customer: 'Ngân hàng TMCP Đầu tư và Phát triển VN (BIDV)',
         mortgagee: 'Ngân hàng TMCP Đầu tư và Phát triển VN (BIDV)',
-        type: 'Thông báo xử lý tài sản',
+        type: 'Thông báo xử lý tài sản bảo đảm lần đầu',
         transactionType: 'Biện pháp bảo đảm',
         subtype: 'Thế chấp',
         status: 'Duyệt chờ ký',
@@ -167,7 +167,7 @@ let mockProfiles = [
         channel: 'Qua bưu chính',
         timeline: [
             { id: 'node-1', title: 'Đăng ký lần đầu', date: '10/01/2026 09:00', status: 'Hoàn thành', active: false },
-            { id: 'node-2', title: 'Thông báo xử lý tài sản', date: '30/06/2026 15:30', status: 'Duyệt chờ ký', active: true }
+            { id: 'node-2', title: 'Thông báo xử lý tài sản bảo đảm lần đầu', date: '30/06/2026 15:30', status: 'Duyệt chờ ký', active: true }
         ],
         internalLogs: [
             { time: '30/06/2026 15:32', user: 'Hệ thống', action: 'Đối soát tài sản', comment: 'Xác định yêu cầu xử lý 1/2 tài sản bảo đảm trong hồ sơ gốc.' }
@@ -190,7 +190,7 @@ let mockProfiles = [
         channel: 'Cách thức điện tử',
         timeline: [
             { id: 'node-1', title: 'Đăng ký lần đầu', date: '05/01/2026 10:00', status: 'Hoàn thành', active: false },
-            { id: 'node-2', title: 'Thông báo xử lý tài sản', date: '25/05/2026 15:00', status: 'Hoàn thành', active: false },
+            { id: 'node-2', title: 'Thông báo xử lý tài sản bảo đảm lần đầu', date: '25/05/2026 15:00', status: 'Hoàn thành', active: false },
             { id: 'node-3', title: 'Thay đổi thông báo xử lý', date: '30/06/2026 16:15', status: 'Duyệt chờ ký', active: true }
         ],
         internalLogs: [
@@ -214,7 +214,7 @@ let mockProfiles = [
         channel: 'Trực tiếp tại quầy',
         timeline: [
             { id: 'node-1', title: 'Đăng ký lần đầu', date: '01/01/2026 09:00', status: 'Hoàn thành', active: false },
-            { id: 'node-2', title: 'Thông báo xử lý tài sản', date: '12/04/2026 11:00', status: 'Hoàn thành', active: false },
+            { id: 'node-2', title: 'Thông báo xử lý tài sản bảo đảm lần đầu', date: '12/04/2026 11:00', status: 'Hoàn thành', active: false },
             { id: 'node-3', title: 'Xóa thông báo xử lý', date: '30/06/2026 17:00', status: 'Duyệt chờ ký', active: true }
         ],
         internalLogs: [
@@ -226,7 +226,7 @@ let mockProfiles = [
         date: '30/06/2026 17:15',
         customer: 'Công ty TNHH Thương mại Dịch vụ An Phát',
         mortgagee: 'Ngân hàng TMCP Công thương Việt Nam (VietinBank)',
-        type: 'Đăng ký mới',
+        type: 'Đăng ký lần đầu',
         transactionType: 'Biện pháp bảo đảm',
         subtype: 'Thế chấp',
         status: 'Bị từ chối',
@@ -352,7 +352,7 @@ let mockProfiles = [
         date: '29/06/2026 11:20',
         customer: 'Công ty Cổ phần Sông Đà',
         mortgagee: 'Ngân hàng TMCP Đầu tư và Phát triển VN (BIDV)',
-        type: 'Đăng ký mới',
+        type: 'Đăng ký lần đầu',
         transactionType: 'Biện pháp bảo đảm',
         subtype: 'Thế chấp',
         status: 'Hoàn thành',
@@ -379,7 +379,7 @@ let mockProfiles = [
         date: '25/06/2026 16:30',
         customer: 'Bà Phạm Thị Tuyết',
         mortgagee: 'Ngân hàng TMCP Quân đội (MB Bank)',
-        type: 'Đăng ký mới',
+        type: 'Đăng ký lần đầu',
         transactionType: 'Biện pháp bảo đảm',
         subtype: 'Thế chấp',
         status: 'Bị từ chối',
@@ -457,7 +457,7 @@ let mockProfiles = [
         date: '29/06/2026 15:30',
         customer: 'Công ty Cổ phần Vận tải Thủy',
         mortgagee: 'Ngân hàng TMCP Ngoại thương Việt Nam (Vietcombank)',
-        type: 'Đăng ký mới',
+        type: 'Đăng ký lần đầu',
         transactionType: 'Biện pháp bảo đảm',
         subtype: 'Thế chấp',
         status: 'Hoàn thành',
@@ -484,7 +484,7 @@ let mockProfiles = [
         date: '28/06/2026 09:15',
         customer: 'Ông Lâm Văn Hòa',
         mortgagee: 'Ngân hàng TMCP Công thương Việt Nam (VietinBank)',
-        type: 'Đăng ký mới',
+        type: 'Đăng ký lần đầu',
         transactionType: 'Biện pháp bảo đảm',
         subtype: 'Thế chấp',
         status: 'Hoàn thành',
@@ -511,7 +511,7 @@ let mockProfiles = [
         date: '27/06/2026 10:45',
         customer: 'Công ty TNHH Nhựa Tiền Phong',
         mortgagee: 'Ngân hàng TMCP Kỹ thương Việt Nam (Techcombank)',
-        type: 'Đăng ký mới',
+        type: 'Đăng ký lần đầu',
         transactionType: 'Biện pháp bảo đảm',
         subtype: 'Thế chấp',
         status: 'Hoàn thành',
@@ -538,7 +538,7 @@ let mockProfiles = [
         date: '26/06/2026 14:20',
         customer: 'Bà Đặng Thị Dung',
         mortgagee: 'Ngân hàng TMCP Ngoại thương Việt Nam (Vietcombank)',
-        type: 'Đăng ký mới',
+        type: 'Đăng ký lần đầu',
         transactionType: 'Biện pháp bảo đảm',
         subtype: 'Thế chấp',
         status: 'Hoàn thành',
@@ -565,7 +565,7 @@ let mockProfiles = [
         date: '24/06/2026 15:45',
         customer: 'Công ty TNHH Phát triển Đô thị',
         mortgagee: 'Ngân hàng TMCP Đầu tư và Phát triển VN (BIDV)',
-        type: 'Đăng ký mới',
+        type: 'Đăng ký lần đầu',
         transactionType: 'Biện pháp bảo đảm',
         subtype: 'Thế chấp',
         status: 'Bị từ chối',
@@ -592,7 +592,7 @@ let mockProfiles = [
         date: '23/06/2026 09:30',
         customer: 'Ông Hoàng Văn Khánh',
         mortgagee: 'Ngân hàng TMCP Công thương Việt Nam (VietinBank)',
-        type: 'Đăng ký mới',
+        type: 'Đăng ký lần đầu',
         transactionType: 'Biện pháp bảo đảm',
         subtype: 'Thế chấp',
         status: 'Bị từ chối',
@@ -619,7 +619,7 @@ let mockProfiles = [
         date: '29/06/2026 10:00',
         customer: 'Công ty Cổ phần Alpha',
         mortgagee: 'Ngân hàng TMCP Đầu tư và Phát triển VN (BIDV)',
-        type: 'Đăng ký mới',
+        type: 'Đăng ký lần đầu',
         transactionType: 'Biện pháp bảo đảm',
         subtype: 'Thế chấp',
         status: 'Chờ ký',
@@ -684,7 +684,7 @@ let mockProfiles = [
         date: '30/06/2026 10:30',
         customer: 'Công ty TNHH Hưng Thịnh',
         mortgagee: 'Ngân hàng TMCP Ngoại thương Việt Nam (Vietcombank)',
-        type: 'Đăng ký mới',
+        type: 'Đăng ký lần đầu',
         transactionType: 'Biện pháp bảo đảm',
         subtype: 'Thế chấp',
         status: 'Duyệt chờ ký',
@@ -727,7 +727,7 @@ let mockProfiles = [
         date: '28/06/2026 10:15',
         customer: 'Công ty TNHH Hoàng Phát',
         mortgagee: 'Ngân hàng TMCP Ngoại thương Việt Nam (Vietcombank)',
-        type: 'Đăng ký mới',
+        type: 'Đăng ký lần đầu',
         transactionType: 'Biện pháp bảo đảm',
         subtype: 'Thế chấp',
         status: 'Chờ ký',
@@ -841,7 +841,7 @@ let mockProfiles = [
         date: '30/06/2026 10:20',
         customer: 'Ông Lâm Thành Phát',
         mortgagee: 'Ngân hàng TMCP Sài Gòn Thương Tín (Sacombank)',
-        type: 'Đăng ký mới',
+        type: 'Đăng ký lần đầu',
         transactionType: 'Biện pháp bảo đảm',
         subtype: 'Thế chấp',
         status: 'Bị trả lại',
@@ -864,7 +864,7 @@ let mockProfiles = [
         date: '30/06/2026 11:45',
         customer: 'Bà Nguyễn Thị Mai',
         mortgagee: 'Ngân hàng TMCP Kỹ thương Việt Nam (Techcombank)',
-        type: 'Đăng ký mới',
+        type: 'Đăng ký lần đầu',
         transactionType: 'Biện pháp bảo đảm',
         subtype: 'Thế chấp',
         status: 'Bị trả lại',
@@ -894,7 +894,7 @@ let mockProfiles = [
         'Đăng ký lần đầu',
         'Đăng ký thay đổi',
         'Xóa đăng ký',
-        'Thông báo xử lý tài sản',
+        'Thông báo xử lý tài sản bảo đảm lần đầu',
         'Yêu cầu cung cấp thông tin',
         'Yêu cầu cung cấp bản sao',
         'Yêu cầu cung cấp bản sao kèm thông báo'
@@ -945,7 +945,7 @@ let mockProfiles = [
 
     // Hồ sơ trực tuyến (Phiếu đăng ký) phục vụ Tab Chờ duyệt / Duyệt chờ ký: chỉ gồm Loại đăng ký nhóm Phiếu đăng ký,
     // Nguồn tiếp nhận "Dịch vụ công" hoặc "Trực tuyến" và đủ 7 nhóm Loại tài sản [DM_07]
-    const REG_TYPES = ['Đăng ký mới', 'Đăng ký thay đổi', 'Xóa đăng ký', 'Thông báo xử lý tài sản', 'Thay đổi thông báo xử lý tài sản', 'Xóa thông báo xử lý tài sản'];
+    const REG_TYPES = ['Đăng ký lần đầu', 'Đăng ký thay đổi', 'Xóa đăng ký', 'Thông báo xử lý tài sản bảo đảm lần đầu', 'Thay đổi thông báo xử lý tài sản', 'Xóa thông báo xử lý tài sản'];
     const REG_ASSET_SAMPLES = [
         'Phương tiện giao thông cơ giới đường bộ CÓ số khung (ô tô, mô tô, xe gắn máy...)',
         'Tài sản bảo đảm là quyền tài sản hoặc một phần quyền tài sản',
@@ -1172,7 +1172,7 @@ function loadPaperDigitizeProfiles() {
                 date: '22/07/2026 08:40',
                 customer: 'Ngân hàng TMCP Công thương Việt Nam',
                 submitter: 'Phạm Thu Trang',
-                type: 'Thông báo xử lý tài sản',
+                type: 'Thông báo xử lý tài sản bảo đảm lần đầu',
                 transactionType: 'Biện pháp bảo đảm',
                 subtype: 'Thế chấp',
                 channel: 'Trực tiếp tại quầy',
@@ -1198,7 +1198,7 @@ function loadPaperDigitizeProfiles() {
                 date: '22/07/2026 09:30',
                 customer: 'Ngân hàng TMCP Kỹ thương Việt Nam',
                 submitter: 'Đỗ Hoàng Anh',
-                type: 'Thông báo xử lý tài sản',
+                type: 'Thông báo xử lý tài sản bảo đảm lần đầu',
                 transactionType: 'Biện pháp bảo đảm',
                 subtype: 'Thế chấp',
                 channel: 'Trực tiếp tại quầy',
@@ -1224,7 +1224,7 @@ function loadPaperDigitizeProfiles() {
                 date: '22/07/2026 10:45',
                 customer: 'Ngân hàng TMCP Quân đội',
                 submitter: 'Bùi Đức Long',
-                type: 'Thông báo xử lý tài sản',
+                type: 'Thông báo xử lý tài sản bảo đảm lần đầu',
                 transactionType: 'Biện pháp bảo đảm',
                 subtype: 'Thế chấp',
                 channel: 'Qua bưu chính',
@@ -1315,13 +1315,13 @@ function ensurePaperDigitizeSamples() {
             ['HS-2026-000131','PG-0131','Đăng ký thay đổi','Công ty Cổ phần Minh Khang','Lê Bảo Nam',60000,'Đã thu','Hợp đồng','Hợp đồng cho thuê tài chính'],
             ['HS-2026-000132','PG-0132','Đăng ký lần đầu','Ngân hàng TMCP Công thương Việt Nam','Phạm Thu Trang',80000,'Đã thu','Biện pháp bảo đảm','Thế chấp'],
             ['HS-2026-000133','PG-0133','Yêu cầu cung cấp bản sao','Ngân hàng TMCP Kỹ thương Việt Nam','Đỗ Hoàng Anh',50000,'Chưa thu','Biện pháp bảo đảm','Thế chấp'],
-            ['HS-2026-000134','PG-0134','Thông báo xử lý tài sản đảm bảo lần đầu','Ngân hàng TMCP Quân đội','Bùi Đức Long',30000,'Đã thu','Biện pháp bảo đảm','Thế chấp'],
+            ['HS-2026-000134','PG-0134','Thông báo xử lý tài sản bảo đảm lần đầu','Ngân hàng TMCP Quân đội','Bùi Đức Long',30000,'Đã thu','Biện pháp bảo đảm','Thế chấp'],
             ['HS-2026-000135','PG-0135','Thay đổi thông báo xử lý tài sản bảo đảm','Công ty Luật An Việt','Vũ Minh Châu',30000,'Chưa thu','Biện pháp bảo đảm','Thế chấp'],
             ['HS-2026-000136','PG-0136','Xóa đăng ký thông báo xử lý tài sản bảo đảm','Ngân hàng TMCP Tiên Phong','Hoàng Thu Trang',20000,'Đã thu','Biện pháp bảo đảm','Thế chấp'],
             ['HS-2026-000137','PG-0137','Yêu cầu cung cấp thông tin','Trường Đại học Kinh tế Quốc dân','Đặng Thu Hà',15000,'Đã thu','Biện pháp bảo đảm','Thế chấp'],
             ['HS-2026-000138','PG-0138','Đăng ký thay đổi','Công ty TNHH Thương mại Hoàng Gia','Trần Văn Hòa',60000,'Đã thu','Biện pháp bảo đảm','Thế chấp'],
             ['HS-2026-000139','PG-0139','Yêu cầu cung cấp bản sao','Bà Lê Thị Thanh Hương','Lê Thị Thanh Hương',25000,'Chưa thu','Biện pháp bảo đảm','Thế chấp'],
-            ['HS-2026-000140','PG-0140','Thông báo xử lý tài sản đảm bảo lần đầu','Ngân hàng TMCP Quân đội (MB)','Phạm Quang Huy',30000,'Đã thu','Biện pháp bảo đảm','Thế chấp']
+            ['HS-2026-000140','PG-0140','Thông báo xử lý tài sản bảo đảm lần đầu','Ngân hàng TMCP Quân đội (MB)','Phạm Quang Huy',30000,'Đã thu','Biện pháp bảo đảm','Thế chấp']
         ].map((r, idx) => ({
             id: r[0],
             paper: r[1],
@@ -1396,7 +1396,7 @@ const REG_TYPE_OPTIONS = [
     ['Đăng ký lần đầu', 'Đăng ký lần đầu'],
     ['Đăng ký thay đổi', 'Đăng ký thay đổi'],
     ['Xóa đăng ký', 'Xóa đăng ký'],
-    ['Thông báo xử lý tài sản đảm bảo lần đầu', 'Thông báo xử lý tài sản đảm bảo lần đầu'],
+    ['Thông báo xử lý tài sản bảo đảm lần đầu', 'Thông báo xử lý tài sản bảo đảm lần đầu'],
     ['Thay đổi thông báo xử lý tài sản bảo đảm', 'Thay đổi thông báo xử lý tài sản bảo đảm'],
     ['Xóa đăng ký thông báo xử lý tài sản bảo đảm', 'Xóa đăng ký thông báo xử lý tài sản bảo đảm']
 ];
@@ -1659,7 +1659,7 @@ function toPdkPopupRecord(p) {
         securedParty: p.mortgagee,
         receivedAt: p.date,
         submitter: p.requestor || p.customer,
-        pin: ['Đăng ký mới', 'Đăng ký lần đầu'].includes(p.type) ? p.pin : '',
+        pin: ['Đăng ký lần đầu', 'Đăng ký lần đầu'].includes(p.type) ? p.pin : '',
         source: getRegSourceLabel(p.channel),
         assetType: p.assetType
     };
@@ -1711,7 +1711,9 @@ function approveRegistrationProfiles(list) {
 function openRegistrationSignToolbar() {
     const list = getSelectedRegistrationProfiles();
     if (!list.length) { showListToast('Vui lòng chọn ít nhất một hồ sơ để thực hiện thao tác.', 'error'); return; } // [MSG-ERR-DK-008]
-    confirmDuplicate(list, () => PdkPopups.openSign(list.map(toPdkPopupRecord), { mode: 'multi', onDone: applyPdkPopupResult }));
+    // [MSG-WRN-DK-001] Kiểm giới hạn số hồ sơ mỗi lần trình trước cảnh báo trùng lặp (TH2 trước TH4)
+    if (list.length > PdkPopups.SIGN_LIMIT) { showListToast(`Chỉ được trình ký tối đa ${PdkPopups.SIGN_LIMIT} hồ sơ/lần. Vui lòng bỏ chọn bớt hồ sơ.`, 'warn'); return; }
+    confirmDuplicate(list, () => PdkPopups.openSign(list.map(toPdkPopupRecord), { mode: 'multi', onDone: applyPdkPopupResult }), 'Trình ký');
 }
 
 function openRegistrationRejectToolbar() {
@@ -1722,11 +1724,16 @@ function openRegistrationRejectToolbar() {
 
 function openRegistrationSignSingle(id) {
     const p = findProfileForAction(id);
-    if (p) confirmDuplicate([p], () => PdkPopups.openSign([toPdkPopupRecord(p)], { mode: 'single', onDone: applyPdkPopupResult }));
+    if (p) confirmDuplicate([p], () => PdkPopups.openSign([toPdkPopupRecord(p)], { mode: 'single', onDone: applyPdkPopupResult }), 'Trình ký');
 }
 
-// Cảnh báo hồ sơ trùng lặp chưa rà soát trước khi Duyệt / Trình ký [BR-DK-029] - [MSG-CFM-DK-010]
-function confirmDuplicate(list, onContinue) {
+// Kiểm chỉ tiêu cảnh báo trước khi Duyệt / Trình ký [BR-DK-042] (quy tắc 7 SRS Xử lý Phiếu đăng ký):
+// chỉ tiêu Chặn duyệt -> [MSG-ERR-DK-030]/[MSG-ERR-DK-031], không thực hiện; chỉ tiêu Chỉ cảnh báo (gồm hồ sơ trùng lặp chưa rà soát, CT04) -> [MSG-CFM-DK-019]
+function confirmDuplicate(list, onContinue, tenThaoTac) {
+    if (window.CanhBaoDK) {
+        CanhBaoDK.kiemTruocThaoTac(list.map(p => ({ so: p.registrationNo || p.id, loai: p.type })), tenThaoTac || 'Duyệt', onContinue, (m, t) => showListToast(m, t === 'error' ? 'error' : 'success'));
+        return;
+    }
     if (!window.TRUNGLAP) { onContinue(); return; }
     TRUNGLAP.confirmIfDup(list.map(p => p.registrationNo || p.id), onContinue);
 }
@@ -1972,7 +1979,7 @@ function executeRender() {
                 <th style="cursor: pointer; width: 220px;" onclick="toggleSort('customer')">Tên bên bảo đảm ${getSortIcon('customer')}</th>
                 <th style="cursor: pointer; width: 220px;" onclick="toggleSort('mortgagee')">Tên bên nhận bảo đảm ${getSortIcon('mortgagee')}</th>
                 <th style="width: 120px;">Loại đăng ký</th>
-                <th style="width: 110px;">Loại hình GD</th>
+                <th style="width: 110px;">Loại hình giao dịch</th>
                 <th style="width: 140px;">Loại biện pháp / Hợp đồng</th>
                 <th style="width: 250px;">Loại tài sản</th>
                 ${getRegDynamicColumns().map(c => `<th style="width: 160px; min-width: 140px; background:#EFF6FF; color:#1E40AF; font-weight:600;">${c.label}</th>`).join('')}
@@ -2065,7 +2072,7 @@ function executeRender() {
                     <td>${startIndex + index + 1}</td>
                     <td>${row.date}</td>
                     <td><span class="action-link" onclick="event.stopPropagation(); openDetail('${row.id}')">${row.id}</span>${window.TRUNGLAP ? TRUNGLAP.label(row.registrationNo || row.id) : ''}</td>
-                    <td><code>${['Đăng ký mới', 'Đăng ký lần đầu'].includes(row.type) ? (row.pin || '-') : '-'}</code></td>
+                    <td><code>${['Đăng ký lần đầu', 'Đăng ký lần đầu'].includes(row.type) ? (row.pin || '-') : '-'}</code></td>
                     <td><b>${row.customer}</b></td>
                     <td>${row.mortgagee}</td>
                     <td>${row.type}</td>
@@ -2223,7 +2230,7 @@ function renderFilterPanel() {
                         <option value="Đăng ký lần đầu">Đăng ký lần đầu</option>
                         <option value="Đăng ký thay đổi">Đăng ký thay đổi</option>
                         <option value="Xóa đăng ký">Xóa đăng ký</option>
-                        <option value="Thông báo xử lý tài sản đảm bảo lần đầu">Thông báo xử lý tài sản đảm bảo lần đầu</option>
+                        <option value="Thông báo xử lý tài sản bảo đảm lần đầu">Thông báo xử lý tài sản bảo đảm lần đầu</option>
                         <option value="Thay đổi thông báo xử lý tài sản bảo đảm">Thay đổi thông báo xử lý tài sản bảo đảm</option>
                         <option value="Xóa đăng ký thông báo xử lý tài sản bảo đảm">Xóa đăng ký thông báo xử lý tài sản bảo đảm</option>
                     </select>
@@ -3134,7 +3141,7 @@ function renderTabContentsOnly() {
 
     // TAB 4: Danh mục tài sản
     else if (activeDetailTab === 'danhmactaisan') {
-        const isDisposal = (currentProfile.type === 'Thông báo xử lý tài sản' && nodeTitle === 'Thông báo xử lý tài sản');
+        const isDisposal = (currentProfile.type === 'Thông báo xử lý tài sản bảo đảm lần đầu' && nodeTitle === 'Thông báo xử lý tài sản bảo đảm lần đầu');
         const isCancelDisposal = (currentProfile.type === 'Xóa thông báo xử lý tài sản' && nodeTitle === 'Xóa thông báo xử lý');
         const isModifiedAsset = (currentProfile.type === 'Đăng ký thay đổi' && nodeTitle === 'Đăng ký thay đổi');
 
@@ -3583,7 +3590,7 @@ function approveRows() {
     const list = selected.map(id => findProfileForAction(id)).filter(Boolean);
     confirmDuplicate(list, () => {
         approveRegistrationProfiles(list);
-        showListToast(`Phê duyệt hồ sơ thành công. Tổng số hồ sơ đã duyệt: ${list.length}.`, 'success');
+        showListToast(`Duyệt thành công ${list.length} hồ sơ.`, 'success'); // [MSG-SUC-DK-KT-010]
     });
 }
 

@@ -806,6 +806,8 @@
             }
             if (a === 'duyet') {
                 if (!laNguoiKyHienHanh(key) || (o.conHopLe && !o.conHopLe())) { toast(o.msgKhongHopLe || MSG.DK_005, 'error'); close(); if (o.onLoi) o.onLoi(); return; }
+                // Kiểm tra trước khi ký do Tab nghiệp vụ cung cấp (Phiếu đăng ký: chỉ tiêu Chặn duyệt [BR-DK-042]); lỗi thì không ký, giữ màn hình
+                if (o.kiemTruocKy) { const loi = o.kiemTruocKy(); if (loi) { toast(loi, 'error'); return; } }
                 const yKien = (ov.querySelector('#bkYKien') || {}).value || '';
                 const xong = () => { const kq = ghiKyDuyet(key, yKien.trim()); close(); if (o.onKyDuyet) o.onKyDuyet({ ...kq, hinhThucKySo: canKySo ? K.method : '' }); };
                 if (!canKySo) { xong(); return; }
