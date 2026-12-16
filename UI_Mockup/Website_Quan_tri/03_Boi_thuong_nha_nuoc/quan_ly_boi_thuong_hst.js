@@ -10,6 +10,7 @@
  *      (trừ Chứng từ chi trả của hồ sơ Chờ chi trả). Không nhập Thành phần tham gia.
  *    - Xác minh, Thương lượng nhập đủ (theo từng thiệt hại) khi trạng thái Thương lượng, Chờ ban hành QĐ, Hoãn, Tạm đình chỉ;
  *      Chờ chi trả, Hoàn thành, Đình chỉ, Dừng: chỉ thông tin chung và tài liệu.
+ *      [ctxm] Chi tiết quá trình xác minh: Cách thức xác minh là nhóm Checkbox (khoản 1 Điều 18 dự thảo Nghị định + «Khác»), xem ctHtml.
  *    - Lưu hồ sơ tồn: không trình, không ký duyệt; hồ sơ vào thẳng trạng thái đã chọn, bước tiếp theo xử lý như hồ sơ thường.
  * 2. Lưới: dòng phụ "Hồ sơ tồn" dưới Mã hồ sơ; ô lọc "Hồ sơ tồn" (sửa trực tiếp quan_ly_boi_thuong.html).
  * 3. Xem chi tiết: dải thông tin Hồ sơ tồn đầu tab Chi tiết giải quyết bồi thường (19/11 tối: bỏ nhãn trên tiêu đề khối).
@@ -127,6 +128,10 @@ var HST_VERSION = '20261119hst1';
             '.hst-radios{display:flex;flex-direction:column;gap:7px;font-size:13px}',
             '.hst-radios label,.hst-checks label{display:flex;gap:8px;align-items:flex-start;cursor:pointer}',
             '.hst-checks{display:flex;flex-wrap:wrap;gap:8px 24px;font-size:13px}',
+            // [ctxm] Cách thức xác minh: nhóm Checkbox mỗi lựa chọn 01 dòng, khung viền như ô nhập; thiếu thì viền đỏ
+            '.hst-ct-ds{display:flex;flex-direction:column;gap:6px;border:1px solid #e2e8f0;border-radius:6px;background:#fff;padding:8px 10px;font-size:13px}',
+            '.hst-ct-ds>label{display:flex;gap:8px;align-items:flex-start;cursor:pointer;line-height:1.45}.hst-ct-ds>label input{margin-top:3px;flex-shrink:0}',
+            '.hst-ct-v.is-invalid~.hst-ct-ds{border-color:#dc2626;background:#fef2f2}.hst-ct-khac textarea{font-family:inherit;font-size:13px}',
             '.hst-sub-g{font-size:13px;font-weight:600;color:#166534;margin:16px 0 8px}',
             // 08/12/2026: bảng Danh sách cán bộ giải quyết bồi thường (gqfx-bordered) theo CSS của popup Cử người giải quyết bồi thường, không nhận 03 luật dưới
             '.hst-wrap table:not(.gqfx-bordered){width:100%;border-collapse:collapse;font-size:13px}',
@@ -215,12 +220,70 @@ var HST_VERSION = '20261119hst1';
     // ------------------------------------------------------------------ Khối Xác minh, Thương lượng
     var gon = false; // hồ sơ Chờ chi trả / đã kết thúc: nhập gọn
     function grpRow(ten, dem, de, xm, mo, cot) { return '<tr class="grp"><td><i class="fa-solid fa-chevron-' + (mo ? 'down' : 'right') + '" style="font-size:10px;margin-right:6px"></i>' + ten + ' <span style="color:#64748b;font-weight:400">(' + dem + ')</span></td><td class="num">' + de + '</td><td class="num">' + xm + '</td>' + new Array(cot - 2).join('<td></td>') + '</tr>'; }
+    // [ctxm] Ô Cách thức xác minh: nhóm Checkbox theo danh sách dùng chung xmCtDs() của quan_ly_boi_thuong.html (08 cách thức khoản 1 Điều 18 dự thảo Nghị định + «Khác»),
+    // mỗi lựa chọn 01 dòng; tích «Khác» hiện ô «Nội dung cách thức khác» (bắt buộc khi hiện), bỏ tích thì ẩn và xóa nội dung.
+    // Ô ẩn .hst-ct-v (class form-control) đứng ở chỗ ô «Cách thức xác minh» cũ trong ảnh chụp theo thứ tự ô, giá trị JSON {m: [mã], k: nội dung Khác},
+    // rỗng khi chưa chọn (kiemKhoi báo bắt buộc). Ô tích và ô nội dung có data-hst-rieng (không vào ảnh chụp).
+    // Hồ sơ tồn lưu trước khi đổi (chữ tự do ở vị trí này): tích «Khác», nội dung cũ điền vào «Nội dung cách thức khác» (ctTra).
+    function ctHtml() {
+        var ds = typeof xmCtDs === 'function' ? xmCtDs() : [];
+        return '<div class="hst-ct"><label class="form-label">Cách thức xác minh' + R + '</label>'
+            + '<input type="hidden" class="form-control hst-ct-v" value="">'
+            + '<div class="hst-ct-ds" style="order:1">'
+            + ds.map(function (o) {
+                return '<label><input type="checkbox" data-hst-rieng="1" value="' + esc(o.code) + '"' + (o.khac ? ' data-khac="1"' : '') + ' onchange="HST.ctDoi(this)"> <span>' + esc(o.name) + '</span></label>'
+                    + (o.khac ? '<div class="hst-ct-khac" style="display:none;margin-left:22px"><label class="form-label">Nội dung cách thức khác' + R + '</label>'
+                        + '<textarea class="form-control" data-hst-rieng="1" rows="2" maxlength="2000" placeholder="Nhập cách thức xác minh khác..." oninput="HST.ctGhi(this)"></textarea></div>' : '');
+            }).join('')
+            + '</div></div>';
+    }
+    // Đồng bộ ô ẩn theo ô tích; đã chọn thì bỏ lỗi bắt buộc của nhóm
+    function ctDong(o) {
+        if (!o) return;
+        var v = o.querySelector('.hst-ct-v'), kh = o.querySelector('[data-khac]'), ta = o.querySelector('.hst-ct-khac textarea');
+        var m = Array.prototype.map.call(o.querySelectorAll('.hst-ct-ds input[type=checkbox]:checked'), function (x) { return x.value; });
+        v.value = m.length ? JSON.stringify({ m: m, k: kh && kh.checked && ta ? ta.value.trim() : '' }) : '';
+        if (m.length && v.classList.contains('is-invalid')) {
+            v.classList.remove('is-invalid');
+            var n = v.nextElementSibling;
+            if (n && n.classList.contains('hst-loi')) n.remove();
+        }
+    }
+    H.ctDoi = function (cb) {
+        var o = cb.closest('.hst-ct'); if (!o) return;
+        if (cb.hasAttribute('data-khac')) {
+            var w = o.querySelector('.hst-ct-khac'), ta = w && w.querySelector('textarea');
+            if (w) w.style.display = cb.checked ? '' : 'none';
+            if (ta && !cb.checked) {
+                ta.value = ''; ta.classList.remove('is-invalid');
+                var n = ta.nextElementSibling; if (n && n.classList.contains('hst-loi')) n.remove();
+            }
+            if (ta && cb.checked) ta.focus();
+        }
+        ctDong(o);
+    };
+    H.ctGhi = function (ta) { ctDong(ta.closest('.hst-ct')); };
+    // Sau khi trả ảnh chụp (Cập nhật hồ sơ tồn): dựng lại ô tích từ ô ẩn (JSON) hoặc dữ liệu cũ (chữ tự do -> «Khác»)
+    function ctTra() {
+        document.querySelectorAll('#hstSteps .hst-ct').forEach(function (o) {
+            var v = o.querySelector('.hst-ct-v'), s = String(v.value || '').trim(), d = null, kh = o.querySelector('[data-khac]');
+            if (!s) return;
+            try { d = s.charAt(0) === '{' ? JSON.parse(s) : null; } catch (e) { d = null; }
+            if (!d) d = { m: kh ? [kh.value] : [], k: s };
+            o.querySelectorAll('.hst-ct-ds input[type=checkbox]').forEach(function (x) { x.checked = (d.m || []).indexOf(x.value) >= 0; });
+            var w = o.querySelector('.hst-ct-khac'), ta = w && w.querySelector('textarea');
+            if (ta) ta.value = kh && kh.checked ? (d.k || '') : '';
+            if (w) w.style.display = kh && kh.checked ? '' : 'none';
+            ctDong(o);
+        });
+    }
     var NHOM = [['I. Thiệt hại do tài sản bị xâm phạm (Điều 23)', '0/8'], ['II. Thiệt hại do thu nhập thực tế bị mất hoặc bị giảm sút (Điều 24)', '1/4'], ['III. Thiệt hại về vật chất do người bị thiệt hại chết (Điều 25)', '0/5'], ['IV. Thiệt hại về vật chất do sức khỏe bị xâm phạm (Điều 26)', '0/5'], ['V. Thiệt hại về tinh thần (Điều 27)', '0/10'], ['VI. Các chi phí khác được bồi thường (Điều 28)', '0/4'], ['VII. Các thiệt hại khác', '0 dòng']];
     function xmKhoi() {
         var tl = '<div style="margin-top:12px">' + tlCoDinh(['Báo cáo xác minh thiệt hại']) + '</div>';
         if (gon) return '<div class="hst-note" style="margin:0 0 4px">Hồ sơ đã ban hành Quyết định giải quyết bồi thường hoặc đã kết thúc: không nhập chi tiết theo từng thiệt hại.</div>' + tl;
         var coPh = H.loai() !== 'money';
-        var ct = '<tr><td colspan="5" style="background:#fbfdff"><div class="hst-grid" style="padding:4px 0 4px 34px">' + fld('Ngày tiến hành', date(), true) + fld('Địa điểm', inp('Nhập địa điểm...'), true) + fld('Cách thức xác minh', inp('Nhập cách thức...'), true) + fld('Cách tính', inp('Nhập cách tính...'), true) + '</div></td></tr>';
+        // [ctxm] Bố cục như Khối Chi tiết quá trình xác minh của form Cập nhật kết quả xác minh: 02 cột, Cách thức xác minh là nhóm Checkbox
+        var ct = '<tr><td colspan="5" style="background:#fbfdff"><div class="hst-grid2" style="padding:4px 0 4px 34px;align-items:start">' + fld('Ngày tiến hành', date(), true) + fld('Địa điểm', inp('Nhập địa điểm...'), true) + ctHtml() + fld('Cách tính', inp('Nhập cách tính...'), true) + '</div></td></tr>';
         var it = function (ten, de, chon) {
             return '<tr><td style="padding-left:34px"><label style="display:flex;gap:8px"><input type="checkbox"' + (chon ? ' checked' : '') + '> ' + ten + '</label></td><td class="num">' + de + '</td>'
                 + '<td>' + (chon ? inp('', '150.000.000', ' style="text-align:right;min-width:130px"') : '') + '</td><td>' + (chon ? inp('Nhập nội dung diễn giải...', null, ' style="min-width:160px"') : '') + '</td>'
@@ -1121,6 +1184,7 @@ var HST_VERSION = '20261119hst1';
             cbVe();
         }
         traKhoi(snap);
+        ctTra(); // [ctxm] Cách thức xác minh: ô tích dựng lại từ ô ẩn (dữ liệu cũ chữ tự do -> «Khác»)
         // 01/12: «Ý kiến khác» và nội dung lưu riêng ở hst.yk
         var yk = c.hst.yk, rk = document.querySelectorAll('input[name="hstYk"]');
         if (yk && yk.i === YK_KHAC && rk[YK_KHAC] && !rk[YK_KHAC].disabled) {

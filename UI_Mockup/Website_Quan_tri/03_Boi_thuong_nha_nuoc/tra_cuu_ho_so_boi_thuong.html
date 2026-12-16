@@ -444,7 +444,7 @@
 
     <script src="btnn_luong_xu_ly.js?v=20261214vt3"></script>
     <!-- Nơi thụ lý + vụ việc tại Tòa án (Theo dõi vụ việc tại Tòa án) -->
-    <script src="btnn_noi_thu_ly.js?v=20261104ntl1"></script>
+    <script src="btnn_noi_thu_ly.js?v=20261216tcvvta"></script>
     <script src="../../Common/dia_ban_vn.js"></script>
 
     <script>
@@ -533,14 +533,15 @@
             if (window.BTNN_WF && BTNN_WF.mountUserSwitcher) BTNN_WF.mountUserSwitcher({ onChange: () => { const a = document.getElementById('tcvvAgency').value; tcvvBuildList(); document.getElementById('tcvvAgency').value = a; tcvvSearch(); } });
         });
 
-        // Danh sách tra cứu: hồ sơ Giải quyết YCBT của toàn hệ thống (từ Chờ tiếp nhận trở đi) + vụ việc tại Tòa án theo phạm vi xem của Theo dõi vụ việc tại Tòa án
+        // Danh sách tra cứu: hồ sơ Giải quyết YCBT của toàn hệ thống (từ Chờ tiếp nhận trở đi) + vụ việc tại Tòa án theo phạm vi xem của Theo dõi vụ việc tại Tòa án,
+        // cộng vụ việc tại Tòa án thuộc địa bàn quản lý của Sở Tư pháp (BTNN_NTL.canViewCourtTraCuu: Cơ quan bị khởi kiện cùng Tỉnh/Thành phố hoặc do Sở Tư pháp quản lý)
         function tcvvBuildList() {
             const gq = allClaims.map(tcvvBuildRow).filter(tcvvInScope);
             // [pc1] Hồ sơ Loại hồ sơ Giải quyết yêu cầu bồi thường đang Chờ phân công / Đang phân công: lấy từ kho luồng xử lý (chưa có ở claimsList)
             const daCo = new Set(gq.map(r => r.code));
             tcvvAssignRows().forEach(r => { if (!daCo.has(r.code)) gq.push(r); });
             let court = [];
-            try { court = window.BTNN_NTL ? BTNN_NTL.loadCourtCases().filter(BTNN_NTL.canViewCourt).map(tcvvBuildCourtRow) : []; } catch (e) { court = []; }
+            try { court = window.BTNN_NTL ? BTNN_NTL.loadCourtCases().filter(BTNN_NTL.canViewCourtTraCuu || BTNN_NTL.canViewCourt).map(tcvvBuildCourtRow) : []; } catch (e) { court = []; }
             tcvvList = gq.concat(court);
             tcvvPopulateAgencies();
         }
@@ -632,15 +633,18 @@
                 return /^BTP/.test(id) || (unit && /^Cục\b/i.test(unit.name) && /Bồi thường nhà nước/i.test(unit.name));
             });
         }
-        const TCVV_NO_DETAIL_MSG = 'Chỉ Cơ quan giải quyết, Sở Tư pháp quản lý Cơ quan giải quyết, Bộ Tư pháp và Cục Đăng ký giao dịch bảo đảm và Bồi thường nhà nước được xem chi tiết';
+        const TCVV_NO_DETAIL_MSG = 'Chỉ Cơ quan giải quyết, Sở Tư pháp cùng Tỉnh/Thành phố với Cơ quan giải quyết, Bộ Tư pháp và Cục Đăng ký giao dịch bảo đảm và Bồi thường nhà nước được xem chi tiết';
         // Quyền xem chi tiết (mở theo Mã hồ sơ GQBT), thỏa mãn 01 trong các điều kiện:
         // 1. Cơ quan giải quyết = đơn vị của người dùng; 2. đơn vị của người dùng là Sở Tư pháp quản lý Cơ quan giải quyết;
+        // 2a. đơn vị của người dùng là Sở Tư pháp có Tỉnh/Thành phố trùng Tỉnh/Thành phố của Cơ quan giải quyết (cột Tỉnh/Thành phố - BTNN_WF.agencyAddress),
+        //     không phân biệt Cấp đơn vị của Cơ quan giải quyết (kể cả cơ quan Trung ương đặt trụ sở trên địa bàn);
         // 3. người dùng thuộc Bộ Tư pháp / Cục Đăng ký giao dịch bảo đảm và Bồi thường nhà nước: mọi vụ việc
         function tcvvCanViewDetail(item) {
             const root = tcvvCurrentRootUnit();
             if (!item || !item.code || !root) return false;
             if (item.agencyUnitId && item.agencyUnitId === root) return true;
             if (tcvvIsStpUnit(root) && item.agencyStp === root) return true;
+            if (tcvvIsStpUnit(root) && item.agencyTinh && item.agencyTinh === tcvvAgencyAddr({ agencyUnitId: root, agency: '' }).tinh) return true;
             return tcvvIsBtpOrCuc();
         }
 
@@ -1144,10 +1148,11 @@
         }
 
         // Vụ việc tại Tòa án: mở MH03 Xem chi tiết vụ việc của Theo dõi vụ việc tại Tòa án trên tab mới, chế độ chỉ xem (readonly=1: không có Cập nhật / Xóa)
+        // from=tcvv: đánh dấu mở từ Tra cứu vụ việc -> Mã bản ghi kinh phí mở chi tiết kinh phí chế độ chỉ xem trên tab mới (tra_cuu_seed_tcvv.js mục 1b)
         function tcvvOpenCourtDetail(id) {
             const row = tcvvList.find(x => x.court && x.courtId === id);
             if (!row || !window.BTNN_NTL) return;
-            const targetUrl = BTNN_NTL.courtDetailUrl({ id });
+            const targetUrl = BTNN_NTL.courtDetailUrl({ id }) + '&from=tcvv';
             const win = window.open(targetUrl, '_blank');
             if (!win) window.location.href = targetUrl;
         }
@@ -1221,7 +1226,7 @@
                 .replace(/'/g, '&#039;');
         }
     </script>
-    <script src="tra_cuu_seed_tcvv.js?v=20261030s2"></script>
+    <script src="tra_cuu_seed_tcvv.js?v=20261216tcvvta2"></script>
     <script src="btnn_uxu_dong_bo.js?v=20261028tl1"></script>
     <script src="admin-ui-standardizer.js"></script>
     <script src="bpbd_filter_toggle.js"></script>

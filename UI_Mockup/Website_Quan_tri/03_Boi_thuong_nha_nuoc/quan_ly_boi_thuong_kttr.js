@@ -18,7 +18,7 @@
     'use strict';
     var R_NBTH = 'Người bị thiệt hại', T_TC = 'Tổ chức', YCBT = 'Giải quyết yêu cầu bồi thường';
     var NTL_TOA_AN = 'Thụ lý tại Tòa án', NTL_CQGQBT = 'Thụ lý tại CQGQBT';
-    var NO_DETAIL_MSG = 'Chỉ Cơ quan giải quyết, Sở Tư pháp quản lý Cơ quan giải quyết, Bộ Tư pháp và Cục Đăng ký giao dịch bảo đảm và Bồi thường nhà nước được xem chi tiết';
+    var NO_DETAIL_MSG = 'Chỉ Cơ quan giải quyết, Sở Tư pháp cùng Tỉnh/Thành phố với Cơ quan giải quyết, Bộ Tư pháp và Cục Đăng ký giao dịch bảo đảm và Bồi thường nhà nước được xem chi tiết';
     var TN_NO_DETAIL_MSG = 'Hồ sơ đang ở bước Tiếp nhận hồ sơ, chỉ xem trên danh sách';
     var TA_NO_DETAIL_MSG = 'Chỉ Cơ quan bị khởi kiện và Bộ Tư pháp được xem chi tiết vụ việc tại Tòa án';
     var FIELD = { 'hành chính': 'Quản lý hành chính', 'hình sự': 'Tố tụng hình sự', 'dân sự': 'Tố tụng dân sự', 'tố tụng hành chính': 'Tố tụng hành chính', 'thi hành án hình sự': 'Thi hành án hình sự', 'thi hành án dân sự': 'Thi hành án dân sự' };
@@ -182,6 +182,8 @@
         var root = rootUnit(); if (!root) return false;
         if (row.agencyUnitId && row.agencyUnitId === root) return true;
         if (isStp(root) && row.agencyStp === root) return true;
+        // Sở Tư pháp cùng Tỉnh/Thành phố với Cơ quan giải quyết (như tcvvCanViewDetail của Tra cứu vụ việc)
+        if (isStp(root) && row.tinh && row.tinh === (addrOf(root).tinh || '')) return true;
         return isBtpOrCuc();
     }
     function noDetailMsg(row) { return row && row.src === 'tn' ? TN_NO_DETAIL_MSG : row && row.src === 'ta' ? TA_NO_DETAIL_MSG : NO_DETAIL_MSG; }

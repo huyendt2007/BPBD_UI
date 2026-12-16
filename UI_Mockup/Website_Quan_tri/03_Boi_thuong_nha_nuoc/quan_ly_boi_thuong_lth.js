@@ -18,6 +18,8 @@
  *   -> Đồng ý: Loại yêu cầu tự chuyển "Yêu cầu cả hai", requestType = 'both', phddBs = true, phddBsStep = 'xm' | 'tl',
  *   mở nhánh Phục hồi danh dự (syncClaimTracks), ghi lịch sử xử lý; Hủy bỏ: không lưu, giữ dữ liệu đang nhập. Không có thao tác bỏ bổ sung sau khi lưu.
  * - Hoàn thành xác minh: popup xác nhận [MSG-CFM-BTNN-GQBT-001] trước khi hoàn thành.
+ * - [ctxm] Khối Chi tiết quá trình xác minh: ô Cách thức xác minh là nhóm Checkbox (08 cách thức khoản 1 Điều 18 dự thảo Nghị định + «Khác» kèm ô nội dung),
+ *   dựng và kiểm tra bằng xmCtHtml / xmCtKiem của quan_ly_boi_thuong.html; id khung nhóm vẫn là editXmMethodText_<dòng> để đổi id khi lưu như các ô khác.
  * - Quy đổi dữ liệu cũ (06 loại phẳng) sang mã mục chi tiết khi tải trang / mở hồ sơ: BTNN_TH.normClaim.
  */
 (function () {
@@ -236,7 +238,8 @@
         return '<tr id="xmDetailRow_' + k + '" class="xm-detail-row" style="display: none;"><td colspan="5" style="background-color: #f8fafc; padding: 15px; border-top: none;">'
             + '<div style="font-weight: 600; color: var(--primary-color); font-size: 13px; margin-bottom: 12px; display: flex; align-items: center; gap: 6px;"><i class="fa-solid fa-file-lines"></i> Chi tiết quá trình xác minh - ' + esc(TH.name(c)) + '</div>'
             + '<div class="grid-2" style="gap: 12px; margin-bottom: 10px;">' + fg('Ngày tiến hành', 'editXmDate_' + k, on ? d.xmDate : '', '', true) + fg('Địa điểm', 'editXmPlace_' + k, on ? d.xmPlace : '', 'Nhập địa điểm...') + '</div>'
-            + '<div class="grid-2" style="gap: 12px; margin-bottom: 0;">' + fg('Cách thức xác minh', 'editXmMethodText_' + k, on ? d.xmMethodText : '', 'Nhập cách thức...') + fg('Cách tính', 'editXmCalculation_' + k, on ? d.xmCalculation : '', 'Nhập cách tính...') + '</div>'
+            // [ctxm] Cách thức xác minh: nhóm Checkbox theo khoản 1 Điều 18 dự thảo Nghị định + «Khác» (xmCtHtml của quan_ly_boi_thuong.html)
+            + '<div class="grid-2" style="gap: 12px; margin-bottom: 0; align-items: start;">' + xmCtHtml('editXmMethodText_' + k, on ? d : null) + fg('Cách tính', 'editXmCalculation_' + k, on ? d.xmCalculation : '', 'Nhập cách tính...') + '</div>'
             + '</td></tr>';
     }
     function renderXm(claim) {
@@ -285,7 +288,7 @@
         if (det) det.style.display = on ? 'table-row' : 'none';
         if (icon) { icon.classList.toggle('fa-chevron-up', !!on); icon.classList.toggle('fa-chevron-down', !on); }
         if (on) { var v = el('editXmVal_T' + c); if (v) v.focus(); }
-        else XM_DET.forEach(function (p) { xmDetMark(el(p + 'T' + c), ''); }); // dòng bỏ tích: không kiểm tra, bỏ lỗi cũ
+        else XM_DET.forEach(function (p) { if (p === 'editXmMethodText_') xmCtKiem(el(p + 'T' + c), false); else xmDetMark(el(p + 'T' + c), ''); }); // dòng bỏ tích: không kiểm tra, bỏ lỗi cũ
     };
     // Thêm dòng thiệt hại khác tại Xác minh: mở Khối Chi tiết quá trình xác minh của dòng
     window.lthXmKhac = function (c, act) {
@@ -402,6 +405,12 @@
             XM_DET.forEach(function (p) {
                 var e = el(p + 'T' + c);
                 if (!e) return;
+                // [ctxm] Cách thức xác minh: chọn tối thiểu 01 cách thức; tích «Khác» thì bắt buộc Nội dung cách thức khác
+                if (p === 'editXmMethodText_') {
+                    var bad = xmCtKiem(e, on);
+                    if (bad && !first) { first = bad; firstCode = c; }
+                    return;
+                }
                 var v = e.value.trim(), msg = '';
                 if (on && !v) msg = XM_MSG_REQ;
                 else if (on && p === 'editXmDate_') { var d = ttParse(v); msg = !d ? XM_MSG_FMT : (d > now ? XM_MSG_FUTURE : ''); }

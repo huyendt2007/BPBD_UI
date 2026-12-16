@@ -94,6 +94,26 @@
         var root = w.getRootId ? w.getRootId(u.unitId) : u.unitId;
         return root === 'BTP-01' || rec.rootUnitId === root;
     }
+    // Phạm vi xem vụ việc tại Tòa án CHỈ trong ngữ cảnh Tra cứu vụ việc (danh sách Tra cứu, MH03 mở từ Tra cứu ?from=tcvv, chi tiết kinh phí from=tcvv):
+    // phạm vi của Theo dõi vụ việc tại Tòa án (canViewCourt) cộng Sở Tư pháp chứa đơn vị công tác của người dùng khi
+    // (a) Tỉnh/Thành phố của Cơ quan bị khởi kiện (địa chỉ trên cây cơ cấu tổ chức - BTNN_WF.agencyAddress) trùng Tỉnh/Thành phố của Sở Tư pháp, mọi Cấp đơn vị (kể cả Trung ương); hoặc
+    // (b) Cơ quan bị khởi kiện do Sở Tư pháp quản lý (BTNN_WF.stpOfUnit).
+    // Menu Theo dõi vụ việc tại Tòa án (danh sách, nhập liệu) và popup kiểm tra hồ sơ cùng số giấy tờ vẫn dùng canViewCourt.
+    function canViewCourtTraCuu(rec) {
+        if (canViewCourt(rec)) return true;
+        var w = W(); if (!w || !rec || !rec.rootUnitId) return false;
+        var u = w.getCurrentUser ? w.getCurrentUser() : null; if (!u) return false;
+        var chain = (w.getAncestors && w.getAncestors(u.unitId)) || [u.unitId];
+        var stp = '';
+        for (var i = 0; i < chain.length; i++) { if (w.isStpUnit && w.isStpUnit(chain[i])) { stp = chain[i]; break; } }
+        if (!stp) return false;
+        var ag = (w.getRootId && w.getRootId(rec.rootUnitId)) || rec.rootUnitId;
+        if (w.stpOfUnit && w.stpOfUnit(ag) === stp) return true;
+        if (!w.agencyAddress) return false;
+        var a = '', s = '';
+        try { a = (w.agencyAddress(rec.rootUnitId) || {}).tinh || ''; s = (w.agencyAddress(stp) || {}).tinh || ''; } catch (e) { a = ''; }
+        return !!a && a === s;
+    }
     // Cơ quan giải quyết (theo cột của Theo dõi vụ việc tại Tòa án): có vụ việc liên kết -> cơ quan của vụ việc liên kết; không có -> Cơ quan bị khởi kiện
     function courtAgency(rec) {
         var w = W();
@@ -122,6 +142,6 @@
         TOA_AN: TOA_AN, CQGQBT: CQGQBT, VALUES: [TOA_AN, CQGQBT], COURT_STATUSES: COURT_STATUSES, COURT_KEY: COURT_KEY,
         of: of, assign: assign, badge: badge, css: css,
         demoCourtCase: demoCourtCase, migrateCourtCases: migrateCourtCases, loadCourtCases: loadCourtCases,
-        canViewCourt: canViewCourt, courtAgency: courtAgency, courtClaimLike: courtClaimLike, courtDetailUrl: courtDetailUrl
+        canViewCourt: canViewCourt, canViewCourtTraCuu: canViewCourtTraCuu, courtAgency: courtAgency, courtClaimLike: courtClaimLike, courtDetailUrl: courtDetailUrl
     };
 })(window);

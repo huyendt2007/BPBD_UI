@@ -222,7 +222,7 @@
         'Hoãn giải quyết', 'Tạm đình chỉ', 'Đình chỉ giải quyết', 'Dừng giải quyết', 'Đã chuyển CQGQBT', 'Đang phục hồi danh dự', 'Hoãn phục hồi danh dự', 'Từ chối phục hồi danh dự', 'Hoàn thành'];
     // Trạng thái hồ sơ đã kết thúc (cùng CLAIM_DONE_TAB_STATES của Giải quyết YCBT)
     const SYS_ENDED = ['Hoàn thành', 'Từ chối phục hồi danh dự', 'Đình chỉ giải quyết', 'Dừng giải quyết', 'Đã chuyển CQGQBT', 'Không thụ lý'];
-    const NO_DETAIL_MSG = 'Chỉ Cơ quan giải quyết, Sở Tư pháp quản lý Cơ quan giải quyết, Bộ Tư pháp và Cục Đăng ký giao dịch bảo đảm và Bồi thường nhà nước được xem chi tiết';
+    const NO_DETAIL_MSG = 'Chỉ Cơ quan giải quyết, Sở Tư pháp cùng Tỉnh/Thành phố với Cơ quan giải quyết, Bộ Tư pháp và Cục Đăng ký giao dịch bảo đảm và Bồi thường nhà nước được xem chi tiết';
     const SYS_LEGACY = {
         'cho nhap lieu': 'Chờ tiếp nhận', 'cho phe duyet': 'Chờ duyệt', 'bi tra lai': 'Bị trả lại',
         'cho thu ly': 'Cử người giải quyết bồi thường', 'cho kiem tra': 'Cử người giải quyết bồi thường',
@@ -291,12 +291,14 @@
         return chain.some(id => { const unit = w.getUnit(id); return /^BTP/.test(id) || (unit && /^Cục\b/i.test(unit.name) && /Bồi thường nhà nước/i.test(unit.name)); });
     }
     // Quyền Xem chi tiết hồ sơ GQBT, thỏa 01 điều kiện: (1) Cơ quan giải quyết = đơn vị đang đăng nhập;
-    // (2) đơn vị đang đăng nhập là Sở Tư pháp quản lý Cơ quan giải quyết; (3) Bộ Tư pháp / Cục ĐKGDBĐ và BTNN: mọi vụ việc
+    // (2) đơn vị đang đăng nhập là Sở Tư pháp quản lý Cơ quan giải quyết, hoặc Sở Tư pháp cùng Tỉnh/Thành phố với Cơ quan giải quyết
+    //     (cùng tcvvCanViewDetail: không phân biệt Cấp đơn vị, kể cả cơ quan Trung ương); (3) Bộ Tư pháp / Cục ĐKGDBĐ và BTNN: mọi vụ việc
     function canViewDetail(r) {
         const root = sysCurrentRoot();
         if (!r || !r.hoSoCode || !root) return false;
         if (r.agencyUnitId && r.agencyUnitId === root) return true;
         if (isStpUnitId(root) && r.agencyStp === root) return true;
+        if (isStpUnitId(root) && r.agencyTinh && r.agencyTinh === sysAgencyAddr(root).tinh) return true;
         return sysIsBtpOrCuc();
     }
     // Nguồn dữ liệu: claimsList (truyền vào hoặc đọc localStorage) + dữ liệu bổ sung của Tra cứu vụ việc; trùng Mã hồ sơ: giữ bản ghi đầu

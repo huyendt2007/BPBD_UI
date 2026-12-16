@@ -126,7 +126,7 @@ function sxmBs(b, xmDate) {
     var it = { type: b[0], code: b[0], group: window.BTNN_TH ? BTNN_TH.groupOf(b[0]) : '', calc: '', val: 0, bs: true, bsStep: 'xm', bsXm: b[1] };
     if (xmDate) {
         Object.assign(it, { xmVal: b[1], xmNote: b[2] || '', xmDate: xmDate, xmPlace: 'Trụ sở cơ quan giải quyết bồi thường', xmMembers: 'Tổ xác minh thiệt hại',
-            xmMethodText: 'Làm việc trực tiếp với người yêu cầu bồi thường, đối chiếu chứng từ phát sinh', xmCalculation: 'Theo chứng từ thực tế' });
+            xmMethods: ['CTXM_02', 'CTXM_03'], xmCalculation: 'Theo chứng từ thực tế' }); // [ctxm] Cách thức xác minh
     }
     return it;
 }
@@ -136,15 +136,17 @@ function sxmXmDraft(c, dk) {
     var members = 'Nguyễn Văn Chuyên Viên - Chuyên viên - ' + c.agency + '; ' + c.nyc + ' - Người yêu cầu bồi thường';
     var done = 0;
     // Lần 1 đã lưu (chưa bấm Hoàn thành xác minh): mục thu nhập mới tạm tính, chờ chứng từ bổ sung
-    var notes = { 1: ['Đối chiếu hóa đơn, chứng từ; khấu hao theo thời gian sử dụng', 'Giá trị còn lại theo hóa đơn mua sắm', 0.9],
-        2: ['Tạm tính theo mức lương tối thiểu vùng; chờ bảng lương, xác nhận thu nhập', 'Thu nhập bình quân tháng x số tháng bị tạm giam', 0.75],
-        5: ['Tạm tính theo mức lương cơ sở x số ngày bị tạm giam', 'Theo Điều 27 Luật TNBTCNN', 1], 6: ['Theo chứng từ chi phí đi lại, thuê luật sư', 'Theo chứng từ thực tế', 1] };
+    // [ctxm] Phần tử thứ 4: Cách thức xác minh (mã CTXM_*, khoản 1 Điều 18 dự thảo Nghị định); phần tử thứ 5: nội dung «Khác»
+    var notes = { 1: ['Đối chiếu hóa đơn, chứng từ; khấu hao theo thời gian sử dụng', 'Giá trị còn lại theo hóa đơn mua sắm', 0.9, ['CTXM_05', 'CTXM_07', 'CTXM_08']],
+        2: ['Tạm tính theo mức lương tối thiểu vùng; chờ bảng lương, xác nhận thu nhập', 'Thu nhập bình quân tháng x số tháng bị tạm giam', 0.75, ['CTXM_02', 'CTXM_KHAC'], 'Đề nghị cơ quan bảo hiểm xã hội xác nhận mức đóng bảo hiểm xã hội của người bị thiệt hại'],
+        5: ['Tạm tính theo mức lương cơ sở x số ngày bị tạm giam', 'Theo Điều 27 Luật TNBTCNN', 1, ['CTXM_01']], 6: ['Theo chứng từ chi phí đi lại, thuê luật sư', 'Theo chứng từ thực tế', 1, ['CTXM_02', 'CTXM_03']] };
     c.thietHaiList.forEach(function (it) {
-        var n = notes[window.BTNN_TH && BTNN_TH.group(it.type) ? BTNN_TH.group(it.type).no : it.type] || ['Đối chiếu chứng từ', 'Theo chứng từ thực tế', 1];
+        var n = notes[window.BTNN_TH && BTNN_TH.group(it.type) ? BTNN_TH.group(it.type).no : it.type] || ['Đối chiếu chứng từ', 'Theo chứng từ thực tế', 1, ['CTXM_02']];
         it.xmVal = it.bs ? (Number(it.bsXm) || 0) : Math.round(it.val * n[2]);
         it.xmNote = it.bs ? 'Bổ sung khi xác minh: chi phí khám, điều trị có hóa đơn, chứng từ' : n[0];
         it.xmDate = d; it.xmPlace = 'Trụ sở ' + c.agency; it.xmMembers = members;
-        it.xmMethodText = 'Đối chiếu hóa đơn, chứng từ và làm việc trực tiếp với người yêu cầu bồi thường';
+        it.xmMethods = it.bs ? ['CTXM_02', 'CTXM_03'] : n[3].slice();
+        it.xmMethodOther = !it.bs && n[4] ? n[4] : '';
         it.xmCalculation = n[1];
         done += it.xmVal;
     });
@@ -156,7 +158,7 @@ function sxmXmDraft(c, dk) {
     c.xmHistory = [{
         lan: 1, at: d + ' 16:30', by: SDX_CB,
         items: c.thietHaiList.map(function (it) {
-            return { type: it.type, name: it.name || sdxThName(it.type), bs: !!it.bs, reqVal: Number(it.val) || 0, xmVal: it.xmVal !== undefined ? it.xmVal : 0, xmNote: it.xmNote || '', xmDate: it.xmDate || '', xmPlace: it.xmPlace || '', xmMembers: it.xmMembers || '', xmMethodText: it.xmMethodText || '', xmCalculation: it.xmCalculation || '' };
+            return { type: it.type, name: it.name || sdxThName(it.type), bs: !!it.bs, reqVal: Number(it.val) || 0, xmVal: it.xmVal !== undefined ? it.xmVal : 0, xmNote: it.xmNote || '', xmDate: it.xmDate || '', xmPlace: it.xmPlace || '', xmMembers: it.xmMembers || '', xmMethods: (it.xmMethods || []).slice(), xmMethodOther: it.xmMethodOther || '', xmCalculation: it.xmCalculation || '' };
         }),
         participants: parts, total: done,
         timeExtension: 'Từ ngày ' + sxmRaw(20), xmExtend: { on: true, from: sxmRaw(20), to: '' }, // [xmbc] kéo dài: Từ ngày ở quá khứ, không có Đến ngày

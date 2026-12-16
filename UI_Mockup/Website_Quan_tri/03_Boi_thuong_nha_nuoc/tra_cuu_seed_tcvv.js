@@ -221,6 +221,85 @@
         return;
     }
 
+    // ===== 1b. Theo dõi vụ việc tại Tòa án, MH03 Xem chi tiết mở từ Tra cứu (?readonly=1&from=tcvv): Xem chi tiết kinh phí (SRS Tra cứu vụ việc #tcvv-xem-kinh-phi) =====
+    //     - Bản ghi kinh phí của vụ việc tại Tòa án: bản ghi trong kho Kinh phí ('proposalsList') gắn với vụ việc (fundingMatches của trang: courtCaseId);
+    //       không dùng Mã kinh phí lưu trên vụ việc khi kho không có bản ghi.
+    //     - Có bản ghi: dòng "Chi trả tiền bồi thường: [Mã] - Trạng thái: [Trạng thái]", Mã là HyperLink mở chi tiết bản ghi trên tab mới, chế độ chỉ xem (from=tcvv).
+    //     - Không có bản ghi: không hiển thị dòng (không có thao tác, không mở menu Kinh phí).
+    //     - Kho Kinh phí chưa khởi tạo: nạp ngầm trang Kinh phí (như mục 2c) rồi vẽ lại.
+    //     - Mở từ menu Theo dõi vụ việc tại Tòa án (không có from=tcvv): không thay đổi.
+    (function () {
+        if (typeof window.openCaseForm !== 'function' || typeof window.fundingMatches !== 'function') return;
+        const qc = new URLSearchParams(window.location.search);
+        if (qc.get('readonly') !== '1' || qc.get('from') !== 'tcvv') return;
+        const KP_PAGE = 'quan_ly_kinh_phi_boi_thuong.html', CHI_TRA = 'Chi trả tiền bồi thường';
+        let lastId = null, seeding = false;
+        const store = () => { try { const v = JSON.parse(localStorage.getItem('proposalsList') || 'null'); return Array.isArray(v) ? v : null; } catch (e) { return null; } };
+        const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        // eslint-disable-next-line no-undef
+        const recOf = id => { try { return (typeof cases !== 'undefined' && Array.isArray(cases)) ? (cases.find(c => c && c.id === id && !c.deleted) || null) : null; } catch (e) { return null; } };
+        function apply(id) {
+            if (!id) return;
+            lastId = id;
+            const box = document.getElementById('fundingInfoBox');
+            const rec = recOf(id);
+            if (!box || !rec) return;
+            const list = store();
+            if (!list) seed();
+            const real = (list || []).filter(p => { try { return !!p && window.fundingMatches(p, rec); } catch (e) { return false; } });
+            if (!real.length) { box.style.display = 'none'; box.innerHTML = ''; return; }
+            box.style.display = 'block';
+            box.innerHTML = real.map(p => {
+                const adv = /tạm ứng/i.test(p.type || '');
+                const label = adv ? 'Tạm ứng kinh phí' : (p.type === CHI_TRA ? CHI_TRA : 'Đề nghị cấp kinh phí bồi thường');
+                const code = p.code || p.id;
+                const url = KP_PAGE + '?menu=' + (adv ? 'tam-ung' : 'chi-tra') + '&view=detail&id=' + encodeURIComponent(code) + '&from=tcvv&newtab=1';
+                return `<div><i class="fa-solid fa-sack-dollar" style="color:#7c3aed;"></i> ${label}: <a href="javascript:void(0)" class="tcvv-kp-view" data-url="${esc(url)}" title="Xem chi tiết bản ghi kinh phí (chế độ chỉ xem)">${esc(code)}</a> - Trạng thái: <strong>${esc(p.status || '')}</strong></div>`;
+            }).join('');
+            box.querySelectorAll('.tcvv-kp-view').forEach(a => a.addEventListener('click', e => {
+                e.preventDefault();
+                const w = window.open(a.dataset.url, '_blank');
+                if (!w) window.location.href = a.dataset.url;
+            }));
+        }
+        function seed() {
+            if (seeding || !document.body) return;
+            seeding = true;
+            const f = document.createElement('iframe');
+            f.setAttribute('aria-hidden', 'true');
+            f.tabIndex = -1;
+            f.style.cssText = 'position:absolute; left:-10000px; top:0; width:1200px; height:800px; border:0; visibility:hidden;';
+            f.onload = () => { setTimeout(() => { try { if (lastId) apply(lastId); } catch (e) { } try { f.remove(); } catch (e) { } }, 300); };
+            f.src = KP_PAGE + '?tcvvSeed=1';
+            document.body.appendChild(f);
+        }
+        // Quyền xem MH03 mở từ Tra cứu: phạm vi xem vụ việc tại Tòa án của Tra cứu (BTNN_NTL.canViewCourtTraCuu); không đủ quyền (mở bằng đường dẫn): không mở chi tiết, hiển thị thông báo
+        const MSG_TA = 'Chỉ Cơ quan bị khởi kiện của vụ việc tại Tòa án, Sở Tư pháp cùng Tỉnh/Thành phố với Cơ quan bị khởi kiện, Bộ Tư pháp và Cục Đăng ký giao dịch bảo đảm và Bồi thường nhà nước được xem chi tiết';
+        function showBlocked() {
+            if (document.getElementById('tdtaTcvvBlocked')) return;
+            const lv = document.getElementById('listView');
+            if (lv) Array.from(lv.children).forEach(c => { if (!c.classList.contains('page-heading')) c.style.display = 'none'; });
+            const fv = document.getElementById('formView');
+            if (fv) fv.style.display = 'none';
+            const box = document.createElement('div');
+            box.id = 'tdtaTcvvBlocked';
+            box.style.cssText = 'margin:16px 0; padding:18px 20px; background:#fef2f2; border:1px solid #fecaca; border-left:4px solid #dc2626; border-radius:8px; color:#991b1b; font-size:14px; display:flex; gap:10px; align-items:flex-start;';
+            box.innerHTML = `<i class="fa-solid fa-lock" style="margin-top:3px;"></i><div style="flex:1;"><div style="font-weight:700; margin-bottom:4px;">Không thể xem chi tiết vụ việc tại Tòa án</div><div>${esc(MSG_TA)}.</div><div style="margin-top:10px;"><button type="button" class="btn btn-secondary btn-sm" id="tdtaTcvvClose"><i class="fa-solid fa-xmark"></i> Đóng</button></div></div>`;
+            const head = lv ? lv.querySelector('.page-heading') : null;
+            if (head && head.parentNode) head.parentNode.insertBefore(box, head.nextSibling); else (lv || document.body).appendChild(box);
+            const btn = document.getElementById('tdtaTcvvClose');
+            if (btn) btn.onclick = () => { try { window.close(); } catch (e) { } };
+        }
+        const origOpen = window.openCaseForm;
+        window.openCaseForm = function (id) {
+            const rec = recOf(id);
+            if (rec && window.BTNN_NTL && typeof BTNN_NTL.canViewCourtTraCuu === 'function' && !BTNN_NTL.canViewCourtTraCuu(rec)) { showBlocked(); return; }
+            const r = origOpen.apply(this, arguments);
+            try { apply(id); } catch (e) { }
+            return r;
+        };
+    })();
+
     // ===== 2. Trang Giải quyết YCBT, chỉ khi Xem chi tiết mở từ Tra cứu: ?readonly=1&returnUrl=tra_cuu_ho_so_boi_thuong.html... =====
     if (typeof window.findClaimByAnyCode !== 'function') return;
     const q = new URLSearchParams(window.location.search);
@@ -239,7 +318,69 @@
         };
     }
 
-    // 2c. Hồ sơ giả lập riêng của Tra cứu (?tcvvPreview=1): chỉ nạp vào bộ nhớ để Xem chi tiết; không lưu vào claimsList / kho dữ liệu khác, không hiển thị ở lưới.
+    // 2c. Xem chi tiết kinh phí (chế độ chỉ xem - SRS Tra cứu vụ việc #tcvv-xem-kinh-phi):
+    //     - Bản ghi kinh phí của vụ việc: bản ghi Tạm ứng kinh phí bồi thường/Chi trả tiền bồi thường trong kho Kinh phí ('proposalsList') có Mã hồ sơ GQBT là hồ sơ đang xem;
+    //       không dùng bản ghi suy ra từ dữ liệu mẫu của hồ sơ (getClaimFundRequests).
+    //     - Có từ 01 bản ghi: khối "Chi trả tiền bồi thường theo Quyết định giải quyết bồi thường" hiển thị (kể cả trước Chờ chi trả), cột Xem chi tiết
+    //       mở màn chi tiết bản ghi kinh phí trên tab mới, chế độ chỉ xem (from=tcvv: phân hệ Kinh phí kiểm tra lại quyền xem chi tiết như Tra cứu).
+    //     - Không có bản ghi: không có thao tác xem chi tiết kinh phí (khối, nếu hiển thị theo trạng thái, chỉ có dòng "Chưa có bản ghi ...").
+    //     - Kho Kinh phí chưa khởi tạo (trình duyệt chưa mở phân hệ Kinh phí): nạp ngầm trang Kinh phí để khởi tạo dữ liệu mẫu (như btnn_badge_cho_xu_ly.js), rồi vẽ lại khối.
+    (function () {
+        if (typeof window.renderAccordions !== 'function' || typeof window.gqKpdtFundRows !== 'function' || typeof window.gqKpdtThucThiHtml !== 'function') return;
+        const KP_PAGE = 'quan_ly_kinh_phi_boi_thuong.html';
+        let lastClaim = null, seeding = false;
+        const store = () => { try { const v = JSON.parse(localStorage.getItem('proposalsList') || 'null'); return Array.isArray(v) ? v : null; } catch (e) { return null; } };
+        const realOf = claim => { const l = store(); return l && claim ? l.filter(p => p && p.ycbtCode === claim.code) : []; };
+        // Chỉ bản ghi thật của kho Kinh phí: không có thì danh sách rỗng (không lấy bản ghi suy ra từ hồ sơ)
+        const origRows = window.gqKpdtFundRows;
+        window.gqKpdtFundRows = function (claim) { return realOf(claim).length ? origRows.apply(this, arguments) : []; };
+        function renumber() {
+            let n = 1;
+            document.querySelectorAll('#detailSubTabKqXl > .accordion-item').forEach(it => {
+                if (it.style.display === 'none') return;
+                const sp = it.querySelector('.accordion-header > span');
+                if (sp) sp.textContent = (n++) + '. ' + sp.textContent.replace(/^\s*\d+\.\s*/, '');
+            });
+        }
+        function apply(claim) {
+            if (!claim) return;
+            lastClaim = claim;
+            if (!store()) seed();
+            const acc = document.getElementById('accItem_thucthi');
+            const box = document.getElementById('thucthiReadBlock');
+            if (!acc || !box) return;
+            if (realOf(claim).length) {
+                acc.style.display = 'block';
+                box.innerHTML = window.gqKpdtThucThiHtml(claim);
+            }
+            // Xem chi tiết: tab mới, chế độ chỉ xem của phân hệ Kinh phí (Đóng = đóng tab)
+            box.querySelectorAll('.kpdt-gq-view').forEach(a => {
+                if (!/[?&]from=tcvv\b/.test(a.dataset.url || '')) a.dataset.url = (a.dataset.url || '') + '&from=tcvv&newtab=1';
+                a.title = 'Xem chi tiết bản ghi kinh phí (chế độ chỉ xem)';
+            });
+            renumber();
+        }
+        function seed() {
+            if (seeding || !document.body) return;
+            seeding = true;
+            const f = document.createElement('iframe');
+            f.setAttribute('aria-hidden', 'true');
+            f.tabIndex = -1;
+            f.style.cssText = 'position:absolute; left:-10000px; top:0; width:1200px; height:800px; border:0; visibility:hidden;';
+            const done = () => { setTimeout(() => { try { if (lastClaim) apply(lastClaim); } catch (e) { } try { f.remove(); } catch (e) { } }, 300); };
+            f.onload = done;
+            f.src = KP_PAGE + '?tcvvSeed=1';
+            document.body.appendChild(f);
+        }
+        const origRA = window.renderAccordions;
+        window.renderAccordions = function (claim) {
+            const r = origRA.apply(this, arguments);
+            try { apply(claim); } catch (e) { }
+            return r;
+        };
+    })();
+
+    // 2d. Hồ sơ giả lập riêng của Tra cứu (?tcvvPreview=1): chỉ nạp vào bộ nhớ để Xem chi tiết; không lưu vào claimsList / kho dữ liệu khác, không hiển thị ở lưới.
     if (q.get('tcvvPreview') !== '1') return;
     const code = String(q.get('id') || q.get('viewCode') || '').trim();
     const claim = extraClaims().find(c => c.code === code);

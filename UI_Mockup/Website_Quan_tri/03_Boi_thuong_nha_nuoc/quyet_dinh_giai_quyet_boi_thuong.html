@@ -1645,14 +1645,14 @@
                 </div>
             </div>
 
-            <!-- (6) Hiệu lực của Quyết định: [qdhl2] 02 lựa chọn - 60 ngày kể từ ngày người yêu cầu bồi thường nhận được quyết định / Theo thỏa thuận (Nội dung thỏa thuận + Ngày có hiệu lực) -->
+            <!-- (6) Hiệu lực của Quyết định: [qdhl2] 02 lựa chọn - sau 60 ngày kể từ ngày người yêu cầu bồi thường nhận được quyết định giải quyết bồi thường / Theo thỏa thuận (Nội dung thỏa thuận + Ngày có hiệu lực) -->
             <div class="dtl-card" id="qdEffectiveCard">
                 <div class="dtl-card-head"><i class="fa-solid fa-calendar-check"></i> Hiệu lực của Quyết định</div>
                 <div class="dtl-card-body">
                     <div class="form-group" id="qdHlModeGroup" style="margin-bottom:0;">
                         <span class="form-label">Hiệu lực của Quyết định<span class="required">*</span></span>
                         <div id="qdHlRadios" tabindex="-1" style="display:flex; gap:28px; flex-wrap:wrap; margin-top:4px; border-radius:4px;">
-                            <label style="display:inline-flex; align-items:center; gap:8px; cursor:pointer; font-size:13.5px;"><input type="radio" name="qdHlMode" value="60_NGAY" onchange="onQdHlModeChange()" style="width:16px; height:16px;"> 60 ngày kể từ ngày người yêu cầu bồi thường nhận được quyết định</label>
+                            <label style="display:inline-flex; align-items:center; gap:8px; cursor:pointer; font-size:13.5px;"><input type="radio" name="qdHlMode" value="60_NGAY" onchange="onQdHlModeChange()" style="width:16px; height:16px;"> Sau 60 ngày kể từ ngày người yêu cầu bồi thường nhận được quyết định giải quyết bồi thường</label>
                             <label style="display:inline-flex; align-items:center; gap:8px; cursor:pointer; font-size:13.5px;"><input type="radio" name="qdHlMode" value="THOA_THUAN" onchange="onQdHlModeChange()" style="width:16px; height:16px;"> Theo thỏa thuận</label>
                         </div>
                         <div class="field-error" id="qdHlModeErr">Đây là trường bắt buộc</div>
@@ -2698,7 +2698,7 @@
         function seedDec(o) {
             const total = o.items.reduce((s, it) => s + num(it.amount), 0);
             return Object.assign({
-                decisionType: 'Quyết định giải quyết bồi thường', total, advance: 0, net: total, adjustReason: '', effectiveText: '60 ngày kể từ ngày người yêu cầu bồi thường nhận được quyết định', hlMode: '60_NGAY', hlText: '', hlDate: '',
+                decisionType: 'Quyết định giải quyết bồi thường', total, advance: 0, net: total, adjustReason: '', effectiveText: 'sau 60 ngày kể từ ngày người yêu cầu bồi thường nhận được quyết định giải quyết bồi thường', hlMode: '60_NGAY', hlText: '', hlDate: '',
                 sourceType: 'verification', sourceLabel: 'Kết quả xác minh thiệt hại', amendments: [], request: null, cancel: null, returned: null,
                 draftDoc: { source: 'generated', generatedName: `Du_thao_QD_GQBT_${o.claimCode}.doc` }, wfKind: '', createdBy: 'canbonv'
             }, o, { total: o.total || total, net: (o.total || total) - num(o.advance) }, o.cancel ? { cancel: Object.assign({ hieuLuc: QDH_HL_ON, hieuLucAt: o.cancel.at || '' }, o.cancel) } : {});
@@ -2762,7 +2762,7 @@
                 history: [{ at, userId: 'ksv_vkshp1', userName: W.userName('ksv_vkshp1'), action: 'Trình ký đến ' + W.userName('vt_vkshp'), note: 'Quyết định GQBT. Trình ' + W.userName('vt_vkshp') + ' - ' + W.unitName('VKS-HP') + '.' }]
             });
         }
-        const QD_SEED_VER = '20261215hl3'; // [qdhl2] Hiệu lực của Quyết định 02 lựa chọn: dữ liệu mẫu mới
+        const QD_SEED_VER = '20261216tt5'; // [qdhl2] Hiệu lực của Quyết định 02 lựa chọn; [hl60] nhãn «Sau 60 ngày … quyết định giải quyết bồi thường»; [tt5] Điều 5 Theo thỏa thuận «kể từ ngày … theo thỏa thuận»: dữ liệu mẫu mới
         const QD_SEED_VER_KEY = 'btnn_qd_gqbt_seed_ver';
         function loadDecisions() {
             try {
@@ -3056,7 +3056,7 @@
             }).sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
         }
         // Cột Thao tác: thao tác ở vị trí cố định trên mọi dòng theo vai trò; thao tác không được phép hiển thị khóa mờ, không cho thao tác.
-        // - Cán bộ xử lý: Sửa | Xóa | Sửa chữa, bổ sung QĐ | Hủy QĐ (tab Đã xử lý: không hiển thị Sửa | Xóa; Không có hiệu lực: không hiển thị thao tác - quyet_dinh_gqbt_hlqd.js)
+        // - Cán bộ xử lý: Sửa | Sửa chữa, bổ sung QĐ | Hủy QĐ (tab Đã xử lý: không hiển thị Sửa; Không có hiệu lực: không hiển thị thao tác - quyet_dinh_gqbt_hlqd.js); Xóa chỉ tại MH03
         // - Lãnh đạo: Ký duyệt | Từ chối chỉ hiển thị trên bản ghi Chờ duyệt mà Lãnh đạo được giao ở cấp phê duyệt hiện hành; bản ghi khác không hiển thị nút (qdldCanAct)
         // - Cán bộ xử lý tuyệt đối không có Ký duyệt | Từ chối
         // Xem chi tiết: click dòng dữ liệu.
@@ -3072,16 +3072,13 @@
             const out = [];
             const returnedQd = d.status === ST.TRA_LAI && d.wfKind === KIND_QD;
             const returnedReq = d.status === ST.TRA_LAI && d.wfKind && d.wfKind !== KIND_QD;
-            // Tab Đã xử lý: không hiển thị Sửa | Xóa
+            // Tab Đã xử lý: không hiển thị Sửa
             if (qdTab !== 'done') {
             // Sửa: Quyết định / yêu cầu Hủy, Sửa chữa bị trả lại
             if (returnedQd) out.push(on('edit', 'fa-pen-to-square', 'Sửa', `openForm('${d.id}')`));
             else if (returnedReq) out.push(on('edit', 'fa-pen-to-square', 'Sửa', `openRequest('${d.id}','${d.wfKind === KIND_HUY ? 'cancel' : 'amend'}')`));
             else out.push(off('edit', 'fa-pen-to-square', 'Sửa'));
-            // Xóa: dự thảo Quyết định bị trả lại (xóa) / yêu cầu Hủy, Sửa chữa bị trả lại (rút yêu cầu)
-            if (returnedQd) out.push(on('delete', 'fa-trash', 'Xóa', `confirmDelete('${d.id}')`));
-            else if (returnedReq) out.push(on('delete', 'fa-trash', 'Xóa (rút yêu cầu)', `confirmWithdraw('${d.id}')`));
-            else out.push(off('delete', 'fa-trash', 'Xóa'));
+            // [xoa-mh03] Xóa / Xóa (rút yêu cầu) không đặt trên lưới: chỉ có tại MH03 - Chi tiết Quyết định (openDetail)
             }
             if (d.status === ST.DA_BH) {
                 out.push(on('edit', 'fa-file-pen', 'Sửa chữa, bổ sung QĐ', `openRequest('${d.id}','amend')`), on('reject', 'fa-file-circle-xmark', 'Hủy QĐ', `openRequest('${d.id}','cancel')`));
@@ -3690,11 +3687,11 @@
             }
         }
         // Chọn vụ việc và nạp dữ liệu
-        const QD_EFFECTIVE_DEFAULT = '60 ngày kể từ ngày người yêu cầu bồi thường nhận được quyết định';
-        // [qdhl2] Hiệu lực của Quyết định: 02 lựa chọn. 60_NGAY: 60 ngày kể từ ngày người yêu cầu bồi thường nhận được quyết định (Cán bộ xử lý Cập nhật hiệu lực QĐ, nhập Ngày người yêu cầu nhận QĐ);
+        const QD_EFFECTIVE_DEFAULT = 'sau 60 ngày kể từ ngày người yêu cầu bồi thường nhận được quyết định giải quyết bồi thường';
+        // [qdhl2] Hiệu lực của Quyết định: 02 lựa chọn. 60_NGAY: sau 60 ngày kể từ ngày người yêu cầu bồi thường nhận được quyết định giải quyết bồi thường (Cán bộ xử lý Cập nhật hiệu lực QĐ, nhập Ngày người yêu cầu nhận được Quyết định giải quyết bồi thường);
         // THOA_THUAN: Theo thỏa thuận (Nội dung thỏa thuận + Ngày có hiệu lực; hệ thống tự chuyển Có hiệu lực vào Ngày có hiệu lực - quyet_dinh_gqbt_hlqd.js)
         const QD_HL_60 = '60_NGAY', QD_HL_TT = 'THOA_THUAN';
-        const QD_HL_LABEL = { '60_NGAY': QD_EFFECTIVE_DEFAULT, 'THOA_THUAN': 'Theo thỏa thuận' };
+        const QD_HL_LABEL = { '60_NGAY': 'Sau 60 ngày kể từ ngày người yêu cầu bồi thường nhận được quyết định giải quyết bồi thường', 'THOA_THUAN': 'Theo thỏa thuận' };
         function qdHlModeOf(d) { return d && d.hlMode === QD_HL_TT ? QD_HL_TT : QD_HL_60; }
         // Ngày dd/mm/yyyy -> Date (00:00); sai định dạng / không có thật -> null
         function qdHlParse(s) {
@@ -3712,7 +3709,9 @@
             const ef = neg && negParticipation(neg) === 'DONG_Y' ? neg.earlyEffect : null;
             return ef && ef.on && String(ef.text || '').trim() ? { mode: QD_HL_TT, text: String(ef.text).trim(), date: '' } : { mode: QD_HL_60, text: '', date: '' };
         }
-        function qdEffectiveDefault(c) { const h = qdHlDefault(c); return h.mode === QD_HL_TT ? h.text : QD_EFFECTIVE_DEFAULT; }
+        // [tt5] Theo thỏa thuận: Điều 5 Mẫu 18/BTNN (và mặc định Hiệu lực của Quyết định sửa chữa, bổ sung) điền «kể từ ngày [Ngày có hiệu lực] theo thỏa thuận»; không điền Nội dung thỏa thuận
+        function qdHlTTText(date) { return 'kể từ ngày ' + (String(date || '').trim() || '...') + ' theo thỏa thuận'; }
+        function qdEffectiveDefault(c) { const h = qdHlDefault(c); return h.mode === QD_HL_TT ? qdHlTTText(h.date) : QD_EFFECTIVE_DEFAULT; }
         function qdHlModeVal() { const r = document.querySelector('input[name="qdHlMode"]:checked'); return r ? r.value : ''; }
         function qdHlSet(h, readOnly) {
             h = h || { mode: QD_HL_60 };
@@ -3735,8 +3734,8 @@
             if (m !== QD_HL_TT) { markInvalid($('qdHlText'), false); markInvalid($('qdHlDate'), false); }
             $('qdEffective').value = qdHlEffectiveText();
         }
-        // Nội dung điền vào Điều 5 của Mẫu 18/BTNN: 60 ngày -> câu cố định; Theo thỏa thuận -> Nội dung thỏa thuận
-        function qdHlEffectiveText() { return qdHlModeVal() === QD_HL_TT ? $('qdHlText').value.trim() : QD_EFFECTIVE_DEFAULT; }
+        // Nội dung điền vào Điều 5 của Mẫu 18/BTNN: 60 ngày -> câu cố định; Theo thỏa thuận -> «kể từ ngày [Ngày có hiệu lực] theo thỏa thuận» [tt5]
+        function qdHlEffectiveText() { return qdHlModeVal() === QD_HL_TT ? qdHlTTText($('qdHlDate').value) : QD_EFFECTIVE_DEFAULT; }
         function qdHlData() {
             const m = qdHlModeVal() || QD_HL_60, tt = m === QD_HL_TT;
             return { hlMode: m, hlText: tt ? $('qdHlText').value.trim() : '', hlDate: tt ? $('qdHlDate').value.trim() : '', effectiveText: qdHlEffectiveText() };
@@ -3763,7 +3762,7 @@
             const m = qdHlModeOf(d);
             let h = dtlItem('Hiệu lực của Quyết định', esc(QD_HL_LABEL[m]));
             if (m === QD_HL_TT) h += dtlItem('Nội dung thỏa thuận', esc(d.hlText || '-')) + dtlItem('Ngày có hiệu lực', esc(d.hlDate || '-'));
-            else if (d.status === ST.DA_BH || d.nhanQdDate) h += dtlItem('Ngày người yêu cầu nhận QĐ', esc(d.nhanQdDate || '-'));
+            else if (d.status === ST.DA_BH || d.nhanQdDate) h += dtlItem('Ngày người yêu cầu nhận được Quyết định giải quyết bồi thường', esc(d.nhanQdDate || '-'));
             return h;
         }
         function selectClaim(code) {
@@ -3776,7 +3775,7 @@
             $('selectedClaimText').innerHTML = `<i class="fa-solid fa-check"></i> Đã chọn: <b>${esc(code)}</b>${qdVvCode(code) ? ` (Mã vụ việc ${esc(qdVvCode(code))})` : ''} - ${esc(claimName(c))}`;
             $('selectedClaimBadge').style.display = 'inline-flex';
             onClaimChange(code);
-            // [qdhl2] Hiệu lực của Quyết định: có tích Thỏa thuận hiệu lực sớm hơn tại Kết quả thương lượng -> Theo thỏa thuận (điền sẵn nội dung); không tích -> 60 ngày kể từ ngày người yêu cầu bồi thường nhận được quyết định
+            // [qdhl2] Hiệu lực của Quyết định: có tích Thỏa thuận hiệu lực sớm hơn tại Kết quả thương lượng -> Theo thỏa thuận (điền sẵn nội dung); không tích -> sau 60 ngày kể từ ngày người yêu cầu bồi thường nhận được quyết định giải quyết bồi thường
             qdHlSet(qdHlDefault(c), false);
             toggleDecisionCards(true);
         }
@@ -4967,7 +4966,7 @@
             info.innerHTML = `<div><i class="fa-solid fa-file-lines"></i> Quyết định được sửa chữa, bổ sung: số <b>${esc(d.decNo || '-')}</b> ngày <b>${esc(d.issueDate || '-')}</b> - ${esc(issuerLabel(d))}</div>`
                 + (resubmit && d.returned ? `<div style="margin-top:4px;"><i class="fa-solid fa-circle-exclamation"></i> Bị trả lại bởi${esc(W.userName(d.returned.by))} (${esc(d.returned.at)}): ${esc(d.returned.reason)}</div>` : '');
             $('scbContent').value = prev && prev.content ? prev.content : scbContentDefault(d);
-            $('scbEffDate').value = prev && prev.effectiveDate ? prev.effectiveDate : (d.effectiveText || '60 ngày kể từ ngày người yêu cầu bồi thường nhận được quyết định'); // [scbhl]
+            $('scbEffDate').value = prev && prev.effectiveDate ? prev.effectiveDate : (qdHlModeOf(d) === QD_HL_TT ? qdHlTTText(d.hlDate) : (d.effectiveText || 'sau 60 ngày kể từ ngày người yêu cầu bồi thường nhận được quyết định giải quyết bồi thường')); // [scbhl] [tt5] gốc Theo thỏa thuận: «kể từ ngày [Ngày có hiệu lực của Quyết định gốc] theo thỏa thuận»
             $('scbNoiNhan').value = sd.noiNhan || SCB_NOI_NHAN_DEFAULT;
             $('scbNote').value = QD_CONTENT_DEFAULT[KIND_SC];
             clearInvalid($('scbModal'));
@@ -5682,7 +5681,7 @@
     </script>
     <script src="quyet_dinh_gqbt_ctqd.js?v=20261201nk1"></script>
     <!-- [hlqd] Cập nhật hiệu lực QĐ: Đã ban hành -> Có hiệu lực (tạo bản ghi Chi trả tiền bồi thường) / Không có hiệu lực -->
-    <script src="quyet_dinh_gqbt_hlqd.js?v=20261215hl5"></script>
+    <script src="quyet_dinh_gqbt_hlqd.js?v=20261216tt5"></script>
     <!-- [scbf] Sửa chữa, bổ sung QĐ theo Form (điền sẵn nội dung QĐ, tự sinh Nội dung sửa chữa, bổ sung); liên thông kinh phí khi QĐ sửa chữa, bổ sung ban hành (Hủy QĐ không liên thông Kinh phí) -->
     <script src="quyet_dinh_gqbt_scbs.js?v=20261215hl2"></script>
     <script src="quyet_dinh_gqbt_schl.js?v=20261105kp2"></script>

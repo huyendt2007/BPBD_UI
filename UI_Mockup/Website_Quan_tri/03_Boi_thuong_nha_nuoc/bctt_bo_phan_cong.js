@@ -161,24 +161,27 @@
     // 14/12/2026 (SRS Tổng hợp quy tắc 11, ý «Dấu rà soát của cán bộ chủ trì»): dấu gắn với lượt chuyển chuyên viên, mặc định «Chưa rà soát»; lượt bị thu hồi thì dấu mất theo
     // 15/12/2026: kết luận Đạt hoặc trình văn bản thì dấu là Đã rà soát; đơn vị gửi lần mới thì dấu về Chưa rà soát (c.rsLan)
     const coDau = r => ['da', 'cd', 'tl', 'dat'].indexOf(trangThai(r)) >= 0;
-    const daRaSoat = r => { const c = cuoi(r), t = trangThai(r); if (t === 'cd' || t === 'tl' || t === 'dat') return true; return t === 'da' && !!(c && c.raSoat && (c.rsLan == null || c.rsLan === lanGui(r))); };
+    // 16/12/2026 (nhanhl2): bỏ dấu tự theo dõi; «Đánh dấu đã rà soát» mở popup Kết quả rà soát, nên dấu Đã rà soát chỉ có khi đã kết luận (Đạt, trình hoặc ban hành văn bản)
+    const daRaSoat = r => { const t = trangThai(r); return t === 'cd' || t === 'tl' || t === 'dat'; };
     const TEN_RS = { chua: 'Chưa rà soát', da: 'Đã rà soát' };
     // 15/12/2026 (nhanhl2): báo cáo Đạt cũng đổi dấu được; Đánh dấu chưa rà soát trên báo cáo Đạt là hủy kết luận Đạt, báo cáo về Đã phân công
-    const duocRaSoat = (r, u) => { const t = trangThai(r); return (t === 'da' || t === 'dat') && cuoi(r).chuTri === u.id; };
-    const lyDoKhongRaSoat = (r, u) => { const t = trangThai(r); if (t === 'cho' || t === 'dang') return 'Báo cáo chưa giao cho cán bộ chủ trì'; if (t !== 'da' && t !== 'dat') return 'Báo cáo đã có kết luận rà soát'; return cuoi(r).chuTri !== u.id ? 'Chỉ cán bộ chủ trì được đánh dấu rà soát' : ''; };
+    // 16/12/2026: nút Đánh dấu chưa rà soát chỉ còn để hủy kết luận Đạt
+    const duocHuyDat = (r, u) => trangThai(r) === 'dat' && cuoi(r).chuTri === u.id;
     // 15/12/2026 (SRS quy tắc 15): cán bộ chủ trì kết luận khi báo cáo Đã phân công hoặc Bị trả lại, và đơn vị không đang trình phê duyệt lại
     const lyDoKhongKetLuan = (r, u) => { const t = trangThai(r); if (t === 'cho' || t === 'dang') return 'Báo cáo chưa giao cho cán bộ chủ trì'; if (t === 'cd') return 'Văn bản yêu cầu hiệu chỉnh đang trình ký'; if (t === 'dat' || t === 'ychc') return 'Báo cáo đã có kết luận rà soát';
-        if (cuoi(r).chuTri !== u.id) return 'Chỉ cán bộ chủ trì được kết luận rà soát'; if (dangTrinhLai(r)) return 'Đơn vị đang trình phê duyệt lại báo cáo'; return ''; };
+        if (cuoi(r).chuTri !== u.id) return 'Chỉ cán bộ chủ trì được đánh dấu rà soát'; if (dangTrinhLai(r)) return 'Đơn vị đang trình phê duyệt lại báo cáo'; return ''; };
     const duocKetLuan = (r, u) => !lyDoKhongKetLuan(r, u);
-    const nutKetLuan = (r, u) => { const ly = lyDoKhongKetLuan(r, u);
-        return UI.nutThaoTac('xac-nhan-dat', { title: 'Xác nhận Đạt',   // 15/12/2026: icon riêng, xanh lá, khác nút Đánh dấu đã rà soát
-             tat: !!ly, lyDo: ly, data: { dat: 1, id: r.id } })
-            + UI.nutThaoTac('yeu-cau-bo-sung', { title: trangThai(r) === 'tl' && !ly ? 'Yêu cầu hiệu chỉnh - Trình lại văn bản bị trả lại' : 'Yêu cầu hiệu chỉnh', tat: !!ly, lyDo: ly, data: { yc: 1, id: r.id } }); };
+    // 16/12/2026 (nhanhl2): kết luận Đạt nhiều báo cáo cùng lúc chỉ cho báo cáo Đã phân công (Chưa rà soát) mà người dùng là cán bộ chủ trì
+    const duocDatNhieu = (r, u) => trangThai(r) === 'da' && duocKetLuan(r, u);
     // Lãnh đạo ở cấp đang chờ ký văn bản yêu cầu hiệu chỉnh
     const ldChoKy = (r, u) => { const c = cuoi(r); return trangThai(r) === 'cd' && !!c.vb.cap[c.vb.cur] && c.vb.cap[c.vb.cur].ld === u.id; };
     const daKyVb = (r, u) => { const c = cuoi(r); return !!(c && (c.vbKy || []).indexOf(u.id) >= 0); };
-    const nutRaSoat = (r, u) => { const ly = lyDoKhongRaSoat(r, u), da = daRaSoat(r);
-        return UI.nutThaoTac(da ? 'danh-dau-chua-ra-soat' : 'danh-dau-da-ra-soat', { title: da ? 'Đánh dấu chưa rà soát' : 'Đánh dấu đã rà soát', tat: !!ly, lyDo: ly, data: { rs: 1, id: r.id } }); };
+    // 16/12/2026 (nhanhl2, SRS MH08 chức năng 12): 01 nút rà soát thay 03 nút. Báo cáo Đạt: Đánh dấu chưa rà soát (hủy Đạt).
+    // Báo cáo khác: Đánh dấu đã rà soát, mở popup Kết quả rà soát; dùng được khi cán bộ chủ trì kết luận được (Đã phân công, Bị trả lại)
+    const nutRaSoat = (r, u) => {
+        if (trangThai(r) === 'dat') { const ok = duocHuyDat(r, u); return UI.nutThaoTac('danh-dau-chua-ra-soat', { title: 'Đánh dấu chưa rà soát', tat: !ok, lyDo: 'Chỉ cán bộ chủ trì được đánh dấu rà soát', data: { rs: 1, id: r.id } }); }
+        const ly = lyDoKhongKetLuan(r, u);
+        return UI.nutThaoTac('danh-dau-da-ra-soat', { title: trangThai(r) === 'tl' && !ly ? 'Đánh dấu đã rà soát - Kết luận lại báo cáo có văn bản bị trả lại' : 'Đánh dấu đã rà soát', tat: !!ly, lyDo: ly, data: { rs: 1, id: r.id } }); };
     // Số liệu mới nhất của báo cáo chưa được đưa vào báo cáo tổng hợp (chưa tổng hợp, hoặc đơn vị đổi số liệu sau lần tổng hợp gần nhất)
     const chuaDua = r => { const th = tongHop(r); return !th || th.cu; };
     const chuTri = r => { const c = cuoi(r); return c && c.ht === 'ccv' ? c.chuTri : ''; };
@@ -336,7 +339,18 @@
         seed(); seedYc();   // dữ liệu chung nạp sau khi tệp này chạy, nên dữ liệu mẫu phân công tạo ở lần vẽ đầu
         const u = toi(), tatCa = dsBaoCao(), nCho = tatCa.filter(r => choToi(r, u)).length;
         const nam = [...new Set(tatCa.map(r => r.year).concat(+NAM_HT))].sort((a, b) => b - a);
-        const coThanh = !!u.pc && st.con === 'cho';
+        // 16/12/2026: tính danh sách trước để biết có hiện Thanh chọn báo cáo (Phân công hoặc Đánh dấu đã rà soát Đạt) không
+        const loc = r => (st.con === 'cho' ? choToi(r, u) : daXuLy(r, u))
+            && (!st.loc.nam || String(r.year) === st.loc.nam) && (!st.loc.ky || r.period === st.loc.ky)
+            && (!st.loc.dp || st.loc.dp === 'Tất cả' || window.BCTT_TV.khop(st.loc.dp, nutDv(r), r.status === ST.BH ? r.dvBc : '')) && (!st.loc.tt || trangThai(r) === st.loc.tt)
+            && (() => { const tu = ngayHop(st.loc.tu), den = ngayHop(st.loc.den); if (!tu && !den) return true; const g = tg(ngayGui(r)); if (!g) return false; if (den) den.setHours(23, 59, 59); return (!tu || g >= tu.getTime()) && (!den || g <= den.getTime()); })();
+        // Sắp xếp theo Ngày gửi BTP giảm dần, báo cáo mới gửi ở trên (SRS MH08)
+        const dl = tatCa.filter(loc).sort((a, b) => tg(ngayGui(b)) - tg(ngayGui(a)));
+        const coDat = st.con === 'cho' && dl.some(r => duocDatNhieu(r, u));
+        // 16/12/2026 (nhanhl2): tab con Đã xử lý có Thanh chọn báo cáo để Đánh dấu chưa rà soát nhiều báo cáo Đạt
+        const coHuy = st.con === 'da' && dl.some(r => duocHuyDat(r, u));
+        const coThanh = (st.con === 'cho' && (!!u.pc || coDat)) || coHuy;
+        const chonDong = r => st.con === 'cho' ? (duocGiao(r, u) || duocDatNhieu(r, u)) : duocHuyDat(r, u);
         panel.innerHTML = `
         <div class="tab-bar tab-con" id="pcTabCon" role="tablist">
             <button type="button" class="tab-btn${st.con === 'cho' ? ' active' : ''}" data-con="cho"><i class="fa-solid fa-inbox"></i> Chờ xử lý <span class="tab-count" id="pcDemCho"${nCho ? '' : ' style="display:none"'}>${nCho}</span></button>
@@ -358,7 +372,7 @@
             </div>
         </div>
         <div class="card-section">
-            ${coThanh ? `<div class="pc-thanh-chon"><span id="pcDaChon">Chưa chọn báo cáo nào</span><button type="button" class="btn btn-primary btn-sm" id="pcPcNhieu" disabled title="Chọn ít nhất 01 báo cáo để phân công"><i class="fa-solid fa-diagram-project"></i> Phân công</button></div>` : ''}
+            ${coThanh ? `<div class="pc-thanh-chon"><span id="pcDaChon">Chưa chọn báo cáo nào</span><span class="pc-thanh-nut">${u.pc && st.con === 'cho' ? '<button type="button" class="btn btn-primary btn-sm" id="pcPcNhieu" disabled title="Chọn ít nhất 01 báo cáo để phân công"><i class="fa-solid fa-diagram-project"></i> Phân công</button>' : ''}${coDat ? '<button type="button" class="btn btn-success btn-sm" id="pcDatNhieu" disabled title="Chọn ít nhất 01 báo cáo Đã phân công mà bạn chủ trì để kết luận Đạt"><i class="fa-solid fa-thumbs-up"></i> Đánh dấu đã rà soát Đạt</button>' : ''}${coHuy ? '<button type="button" class="btn btn-outline-primary btn-sm" id="pcHuyNhieu" disabled title="Chọn ít nhất 01 báo cáo Đạt mà bạn chủ trì để đánh dấu chưa rà soát"><i class="fa-solid fa-eraser"></i> Đánh dấu chưa rà soát</button>' : ''}</span></div>` : ''}
             <div class="table-container"><table class="custom-table" id="pcBang"><thead><tr>
                 ${coThanh ? '<th class="pc-cot-chon"><input type="checkbox" id="pcChonHet" aria-label="Chọn mọi báo cáo trên trang"></th>' : ''}
                 <th>STT</th><th>Năm báo cáo</th><th>Loại kỳ báo cáo</th><th>Đơn vị báo cáo</th><th>Lần gửi</th><th>Ngày gửi BTP</th><th>Cán bộ chủ trì</th><th>Trạng thái xử lý</th><th>Thao tác</th>
@@ -374,14 +388,8 @@
         // 07/12/2026 lần 6 (nhanhl2: giống hệt ô lọc dạng cây của MH07; SRS MH08): gốc cây là mọi đơn vị gửi báo cáo có ít nhất 01 báo cáo tại tab, cùng đơn vị trực thuộc; không khóa theo kỳ
         const gocDv = [...new Set(tatCa.map(nutDv).filter(Boolean))];
         window.BCTT_TV.ve($('pcLocDpO'), { id: 'pcLocDp', nhan: 'Đơn vị báo cáo', goc: gocDv, chonId: st.loc.dp || '', tatTitle: 'Đơn vị chưa có báo cáo tại tab Xử lý báo cáo' });
-        const loc = r => (st.con === 'cho' ? choToi(r, u) : daXuLy(r, u))
-            && (!st.loc.nam || String(r.year) === st.loc.nam) && (!st.loc.ky || r.period === st.loc.ky)
-            && (!st.loc.dp || st.loc.dp === 'Tất cả' || window.BCTT_TV.khop(st.loc.dp, nutDv(r), r.status === ST.BH ? r.dvBc : '')) && (!st.loc.tt || trangThai(r) === st.loc.tt)
-            && (() => { const tu = ngayHop(st.loc.tu), den = ngayHop(st.loc.den); if (!tu && !den) return true; const g = tg(ngayGui(r)); if (!g) return false; if (den) den.setHours(23, 59, 59); return (!tu || g >= tu.getTime()) && (!den || g <= den.getTime()); })();
-        // Sắp xếp theo Ngày gửi BTP giảm dần, báo cáo mới gửi ở trên (SRS MH08)
-        const dl = tatCa.filter(loc).sort((a, b) => tg(ngayGui(b)) - tg(ngayGui(a)));
         const cot = [];
-        if (coThanh) cot.push({ hien: r => duocGiao(r, u) ? `<input type="checkbox" class="pc-chon" data-id="${esc(r.id)}"${st.chon.has(r.id) ? ' checked' : ''} aria-label="Chọn báo cáo ${esc(diaPhuong(r))}">` : '' });
+        if (coThanh) cot.push({ hien: r => chonDong(r) ? `<input type="checkbox" class="pc-chon" data-id="${esc(r.id)}"${st.chon.has(r.id) ? ' checked' : ''} aria-label="Chọn báo cáo ${esc(diaPhuong(r))}">` : '' });
         cot.push({ hien: (r, i) => i }, { hien: r => r.year }, { hien: r => `<span class="nowrap">${esc(B.PERIODS[r.period].label)}</span>` },
             { hien: r => `<span class="pc-dv"><span class="cell-strong">${esc(diaPhuong(r))}</span>${r.dvBc && r.dvBc !== diaPhuong(r) ? `<span class="badge-sub">Cơ quan ký ban hành: ${esc(r.dvBc)}</span>` : ''}</span>` },
             { hien: r => `<div class="text-right">${lanGui(r)}</div>` },
@@ -394,8 +402,9 @@
                 // Không có nút Xem chi tiết: quy ước chung của nhóm là Click dòng để xem chi tiết (admin-ui-standardizer.js tự bỏ nút này)
                 // 08/12/2026: tab con Chờ xử lý có nút Phân công, tab con Đã xử lý có nút Thu hồi (SRS MH08)
                 // 15/12/2026 (SRS MH08): thêm nút Xác nhận Đạt, Yêu cầu hiệu chỉnh ở cả 02 tab con
-                // 15/12/2026 (nhanhl2): Lãnh đạo ở cấp đang chờ ký văn bản yêu cầu hiệu chỉnh có nút Từ chối, Ký duyệt ngay trên danh sách, thay nút rà soát và kết luận
-                const sau = ldChoKy(r, u) ? UI.nutThaoTac('tu-choi', { title: 'Từ chối', data: { tc: 1, id: r.id } }) + UI.nutThaoTac('ky-duyet', { title: 'Ký duyệt', data: { kd: 1, id: r.id } }) : nutRaSoat(r, u) + nutKetLuan(r, u);
+                // 15/12/2026 (nhanhl2): Lãnh đạo ở cấp đang chờ ký văn bản yêu cầu hiệu chỉnh có nút Từ chối, Ký duyệt ngay trên danh sách, thay nút rà soát
+                // 16/12/2026 (nhanhl2): bỏ nút Xác nhận Đạt, Yêu cầu hiệu chỉnh; nút Đánh dấu đã rà soát mở popup chọn kết quả
+                const sau = ldChoKy(r, u) ? UI.nutThaoTac('tu-choi', { title: 'Từ chối', data: { tc: 1, id: r.id } }) + UI.nutThaoTac('ky-duyet', { title: 'Ký duyệt', data: { kd: 1, id: r.id } }) : nutRaSoat(r, u);
                 if (st.con === 'da') { const ly = lyDoKhongThuHoi(r, u); return UI.nutThaoTac('thu-hoi', { title: 'Thu hồi', tat: !!ly, lyDo: ly, data: { th: 1, id: r.id } }) + sau; }
                 return UI.nutThaoTac('phan-cong', { title: 'Phân công', tat: !duocGiao(r, u), lyDo: 'Bạn không được phân công báo cáo này', data: { pc: 'pc', id: r.id } }) + sau;
             },
@@ -406,11 +415,7 @@
                     e.stopPropagation(); if (b.disabled) return;
                     moPopup([b.dataset.id]);
                 }));
-                const ganRs = b => b.addEventListener('click', e => { e.stopPropagation(); if (b.disabled) return; doiRaSoat(b.dataset.id, false, b); });
-                document.querySelectorAll('#pcBang [data-rs]').forEach(ganRs);
-                st.ganRs = ganRs;
-                document.querySelectorAll('#pcBang [data-dat]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); if (b.disabled) return; xacNhanDat(b.dataset.id, false); }));
-                document.querySelectorAll('#pcBang [data-yc]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); if (b.disabled) return; moYeuCau(b.dataset.id, false); }));
+                document.querySelectorAll('#pcBang [data-rs]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); if (b.disabled) return; doiRaSoat(b.dataset.id, false); }));
                 document.querySelectorAll('#pcBang [data-kd]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); if (b.disabled) return; moKyDuyet(b.dataset.id, 'kd', true); }));
                 document.querySelectorAll('#pcBang [data-tc]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); if (b.disabled) return; moKyDuyet(b.dataset.id, 'tc', true); }));
                 document.querySelectorAll('#pcBang [data-th]').forEach(b => b.addEventListener('click', e => {
@@ -444,13 +449,19 @@
             st.loc = { nam: $('pcLocNam').value, ky: $('pcLocKy').value, dp: $('pcLocDp').dataset.id || '', tt: $('pcLocTt').value, tu: vTu, den: vDen }; st.chon.clear(); ve();
         };
         $('pcXoaLoc').onclick = () => { st.loc = locMacDinh(); st.chon.clear(); ve(); };
-        if ($('pcPcNhieu')) $('pcPcNhieu').onclick = () => moPopup([...st.chon]);
+        if ($('pcPcNhieu')) $('pcPcNhieu').onclick = () => moPopup(chonDuoc(duocGiao));
+        if ($('pcDatNhieu')) $('pcDatNhieu').onclick = () => datNhieu(chonDuoc(duocDatNhieu));
+        if ($('pcHuyNhieu')) $('pcHuyNhieu').onclick = () => huyDat(chonDuoc(duocHuyDat), false, true);
         if (window.BCTT_BO && window.BCTT_BO.capNhatDem) window.BCTT_BO.capNhatDem();
     }
+    // Báo cáo đang chọn mà thỏa điều kiện của thao tác (Phân công hoặc Đạt nhiều báo cáo)
+    const chonDuoc = dk => { const u = toi(); return [...st.chon].filter(id => { const r = B.getR(id); return r && dk(r, u); }); };
     function capNhatChon() {
-        const n = st.chon.size, t = $('pcDaChon'), b = $('pcPcNhieu');
+        const n = st.chon.size, t = $('pcDaChon'), b = $('pcPcNhieu'), d = $('pcDatNhieu');
         if (t) t.textContent = n ? 'Đã chọn ' + n + ' báo cáo' : 'Chưa chọn báo cáo nào';
-        if (b) { b.disabled = !n; b.title = n ? 'Phân công ' + n + ' báo cáo đã chọn' : 'Chọn ít nhất 01 báo cáo để phân công'; }
+        if (b) { const k = chonDuoc(duocGiao).length; b.disabled = !k; b.title = k ? 'Phân công ' + k + ' báo cáo đã chọn' : 'Chọn ít nhất 01 báo cáo để phân công'; }
+        if (d) { const k = chonDuoc(duocDatNhieu).length; d.disabled = !k; d.title = k ? 'Kết luận Đạt ' + k + ' báo cáo đã chọn' : 'Chọn ít nhất 01 báo cáo Đã phân công mà bạn chủ trì để kết luận Đạt'; }
+        const h = $('pcHuyNhieu'); if (h) { const k = chonDuoc(duocHuyDat).length; h.disabled = !k; h.title = k ? 'Đánh dấu chưa rà soát ' + k + ' báo cáo đã chọn' : 'Chọn ít nhất 01 báo cáo Đạt mà bạn chủ trì để đánh dấu chưa rà soát'; }
     }
 
     // Người dùng là bên nhận của lượt chuyển gần nhất mở báo cáo lần đầu: ghi thời điểm xem
@@ -477,14 +488,13 @@
             them: khoiPhanCong, truong: truongTrangThai,
             // 08/12/2026 (SRS MH08 chức năng 8): mở từ tab con Chờ xử lý thì có nút Phân công, mở từ tab con Đã xử lý thì có nút Thu hồi
             nut: rr => { const u = toi();
-                // 15/12/2026 (SRS MH08 chức năng 8): cán bộ chủ trì có Xác nhận Đạt, Yêu cầu hiệu chỉnh; Lãnh đạo ở cấp đang chờ ký có Từ chối, Ký duyệt
-                const ct = cuoi(rr), laCt = !!ct && ct.ht === 'ccv' && ct.chuTri === u.id && (trangThai(rr) === 'da' || trangThai(rr) === 'tl');
-                const kl = laCt ? `<button class="btn btn-success pc-nut-dat" id="pcNutDat"${duocKetLuan(rr, u) ? '' : ' disabled title="' + esc(lyDoKhongKetLuan(rr, u)) + '"'}><i class="fa-solid fa-thumbs-up"></i> Xác nhận Đạt</button><button class="btn btn-warning" id="pcNutYc"${duocKetLuan(rr, u) ? '' : ' disabled title="' + esc(lyDoKhongKetLuan(rr, u)) + '"'}><i class="fa-solid fa-file-circle-question"></i> Yêu cầu hiệu chỉnh</button>` : '';
+                // 16/12/2026 (nhanhl2, SRS MH08 chức năng 8): cán bộ chủ trì có 01 nút rà soát (Đánh dấu đã rà soát mở popup Kết quả rà soát, hoặc Đánh dấu chưa rà soát khi Đạt);
+                // Lãnh đạo ở cấp đang chờ ký có Từ chối, Ký duyệt
                 const ky = ldChoKy(rr, u) ? '<button class="btn btn-danger" id="pcNutTc"><i class="fa-solid fa-ban"></i> Từ chối</button><button class="btn btn-primary" id="pcNutKd"><i class="fa-solid fa-file-signature"></i> Ký duyệt</button>' : '';
-                if (tuTab === 'da') return (duocThuHoi(rr, u) ? '<button class="btn btn-outline-primary" id="pcNutTh"><i class="fa-solid fa-rotate-left"></i> Thu hồi</button>' : '') + (duocRaSoat(rr, u) ? htmlNutRsCt(rr) : '') + kl + ky;
-                return (duocGiao(rr, u) ? '<button class="btn btn-primary" id="pcNutCt"><i class="fa-solid fa-diagram-project"></i> Phân công</button>' : '') + (duocRaSoat(rr, u) ? htmlNutRsCt(rr) : '') + kl + ky; },
-            sauVe: rr => { const b = $('pcNutCt'), t = $('pcNutTh'), rs = $('pcNutRs'); if (b) b.onclick = () => moPopup([rr.id], true); if (rs) rs.onclick = () => doiRaSoat(rr.id, true, rs); if (t) t.onclick = () => thuHoi(rr.id, true); if (B.ganGapLichSu) B.ganGapLichSu($('bcttApp')); ganGap();
-                if ($('pcNutDat')) $('pcNutDat').onclick = () => xacNhanDat(rr.id, true); if ($('pcNutYc')) $('pcNutYc').onclick = () => moYeuCau(rr.id, true);
+                const rs = htmlNutRsCt(rr, u);
+                if (tuTab === 'da') return (duocThuHoi(rr, u) ? '<button class="btn btn-outline-primary" id="pcNutTh"><i class="fa-solid fa-rotate-left"></i> Thu hồi</button>' : '') + rs + ky;
+                return (duocGiao(rr, u) ? '<button class="btn btn-primary" id="pcNutCt"><i class="fa-solid fa-diagram-project"></i> Phân công</button>' : '') + rs + ky; },
+            sauVe: rr => { const b = $('pcNutCt'), t = $('pcNutTh'), rs = $('pcNutRs'); if (b) b.onclick = () => moPopup([rr.id], true); if (rs) rs.onclick = () => doiRaSoat(rr.id, true); if (t) t.onclick = () => thuHoi(rr.id, true); if (B.ganGapLichSu) B.ganGapLichSu($('bcttApp')); ganGap();
                 if ($('pcNutKd')) $('pcNutKd').onclick = () => moKyDuyet(rr.id, 'kd'); if ($('pcNutTc')) $('pcNutTc').onclick = () => moKyDuyet(rr.id, 'tc');
                 document.querySelectorAll('[data-vb-xem]').forEach(a => a.onclick = e => { e.preventDefault(); xemVb(rr, a.dataset.vbXem); }); }
         });
@@ -553,51 +563,133 @@
             + khoiGap('ls', 'fa-clock-rotate-left', 'Lịch sử xử lý tại Bộ Tư pháp', `<div class="table-container"><table class="custom-table"><thead><tr><th>Thao tác</th><th>Người thực hiện</th><th>Thời điểm</th><th>Nội dung</th></tr></thead><tbody>${ls || '<tr class="empty-row"><td colspan="4">Không có dữ liệu</td></tr>'}</tbody></table></div>`);
     }
 
-    // ---------------- Đánh dấu rà soát (SRS MH08 chức năng 12) ----------------
-    const htmlNutRsCt = r => daRaSoat(r) ? '<button class="btn btn-outline-primary" id="pcNutRs"><i class="fa-solid fa-eraser"></i> Đánh dấu chưa rà soát</button>' : '<button class="btn btn-outline-primary" id="pcNutRs"><i class="fa-solid fa-check-double"></i> Đánh dấu đã rà soát</button>';
-    function doiRaSoat(id, tuChiTiet, nut) {
-        const r = B.getR(id), u = toi();
-        // Kiểm tra lại tại máy chủ: không còn là cán bộ chủ trì, hoặc báo cáo không còn «Đã phân công»
-        if (!r || !duocRaSoat(r, u)) { UI.toast('Bạn không còn là cán bộ chủ trì của báo cáo này. Danh sách đã được tải lại.', 'error'); veLaiDs(tuChiTiet); return; }   // [MSG-ERR-BTNN-LXL-029]
-        const c = cuoi(r);
-        if (trangThai(r) === 'dat') {   // hủy kết luận Đạt: về Đã phân công, Chưa rà soát; kết quả Đạt của lần gửi này ghi «đã hủy», ghi Lịch sử xử lý
-            const at = B.nowText(), k = hs(r).kq.filter(x => x.loai === 'dat' && x.lan === c.kqLan && !x.huy).slice(-1)[0];
-            if (k) k.huy = at;
-            c.kq = null; c.kqLan = null; c.raSoat = false; c.rsLan = lanGui(r);
-            hs(r).ls.push({ at: at, ai: u.ten, tt: 'Hủy kết luận Đạt', nd: 'Báo cáo trở về Đã phân công, Chưa rà soát' });
-            B.save(); if (tuChiTiet) moChiTietLai(id); else ve(); return;
-        }
-        c.raSoat = !daRaSoat(r); c.rsLan = lanGui(r); B.save();
-        // Không popup, không thông báo, giữ nguyên tab con, bộ lọc, trang đang xem và báo cáo đang chọn: chỉ đổi dòng ghi chú và nút
-        if (tuChiTiet) { nut.outerHTML = htmlNutRsCt(r); const m = $('pcNutRs'); if (m) m.onclick = () => doiRaSoat(id, true, m); const gc = $('pcRsCt'); if (gc) gc.textContent = TEN_RS[daRaSoat(r) ? 'da' : 'chua']; return; }
-        ve();   // báo cáo chuyển tab con theo dấu mới; giữ tab con đang xem và bộ lọc, Badge «Chờ xử lý» cập nhật
-    }
-
-    // ---------------- Rà soát: Xác nhận Đạt, Yêu cầu hiệu chỉnh (SRS quy tắc 15, MH08 chức năng 13, 14, MH11, MH12) ----------------
+    // ---------------- Đánh dấu rà soát (SRS MH08 chức năng 12, 13, 14) ----------------
+    // 16/12/2026 (nhanhl2): nút xanh lá «Đánh dấu đã rà soát» của trang chi tiết mở popup Kết quả rà soát; báo cáo Đạt có nút «Đánh dấu chưa rà soát»
+    const htmlNutRsCt = (r, u) => {
+        if (trangThai(r) === 'dat') return duocHuyDat(r, u) ? '<button class="btn btn-outline-primary" id="pcNutRs"><i class="fa-solid fa-eraser"></i> Đánh dấu chưa rà soát</button>' : '';
+        const c = cuoi(r), t = trangThai(r);
+        if (!c || c.ht !== 'ccv' || c.chuTri !== u.id || (t !== 'da' && t !== 'tl')) return '';
+        const ly = lyDoKhongKetLuan(r, u);
+        return `<button class="btn btn-success pc-nut-dat" id="pcNutRs"${ly ? ' disabled title="' + esc(ly) + '"' : ''}><i class="fa-solid fa-check-double"></i> Đánh dấu đã rà soát</button>`;
+    };
     const tenBc = r => 'báo cáo năm ' + r.year + ' - ' + diaPhuong(r);
     const sauKetLuan = (id, tuChiTiet) => { if (tuChiTiet) moChiTietLai(id); else ve(); };
     function moChiTietLai(id) { B.showList(); if (window.BCTT_BO) window.BCTT_BO.veTab('xl'); moChiTiet(id); }
-    function xacNhanDat(id, tuChiTiet) {
+    function doiRaSoat(id, tuChiTiet) {
+        const r = B.getR(id), u = toi();
+        if (r && trangThai(r) === 'dat') { huyDat([id], tuChiTiet, false); return; }   // 16/12/2026: hủy kết luận Đạt qua popup xác nhận
+        moKetQua(id, tuChiTiet);
+    }
+    // 16/12/2026 (nhanhl2, SRS MH08 chức năng 12, 15): Đánh dấu chưa rà soát 01 hoặc nhiều báo cáo Đạt, luôn qua popup xác nhận.
+    // Hủy kết luận Đạt: về Đã phân công, Chưa rà soát; kết quả Đạt của lần gửi ghi «đã hủy», ghi Lịch sử xử lý
+    function ghiHuyDat(r, u, at) {
+        const c = cuoi(r), k = hs(r).kq.filter(x => x.loai === 'dat' && x.lan === c.kqLan && !x.huy).slice(-1)[0];
+        if (k) k.huy = at;
+        c.kq = null; c.kqLan = null; c.raSoat = false; c.rsLan = lanGui(r);
+        hs(r).ls.push({ at: at, ai: u.ten, tt: 'Hủy kết luận Đạt', nd: 'Báo cáo trở về Đã phân công, Chưa rà soát' });
+    }
+    function huyDat(ids, tuChiTiet, nhieu) {
+        const u = toi(), rs = ids.map(id => B.getR(id)).filter(Boolean);
+        const khongDuoc = () => { UI.toast('Bạn không còn là cán bộ chủ trì của báo cáo này. Danh sách đã được tải lại.', 'error'); st.chon.clear(); veLaiDs(tuChiTiet); };   // [MSG-ERR-BTNN-LXL-029]
+        if (!rs.length || rs.some(r => !duocHuyDat(r, u))) { khongDuoc(); return; }
+        const bo = nhieu ? st.chon.size - rs.length : 0;
+        const o = document.createElement('div'); o.className = 'modal-overlay pc-kq'; o.id = 'pcHuyPop';
+        const cau = nhieu ? 'Đánh dấu chưa rà soát ' + rs.length + ' báo cáo đã chọn? Kết luận Đạt của các báo cáo sẽ bị hủy và các báo cáo trở về trạng thái xử lý Đã phân công.'   // [MSG-CFM-BTNN-LXL-005]
+            : 'Đánh dấu chưa rà soát ' + tenBc(rs[0]) + '? Kết luận Đạt sẽ bị hủy và báo cáo trở về trạng thái xử lý Đã phân công.';   // [MSG-CFM-BTNN-LXL-004]
+        o.innerHTML = `<div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="pcHuyTieu"><div class="modal-header"><h3 id="pcHuyTieu"><i class="fa-solid fa-eraser"></i> Xác nhận</h3><button type="button" class="close-modal" data-dong aria-label="Đóng"><i class="fa-solid fa-xmark"></i></button></div>
+            <div class="modal-body"><p style="margin:0;">${esc(cau)}</p>
+            ${nhieu ? `<ul class="pc-dat-ds">${rs.map((r, i) => `<li>${i + 1}. Báo cáo năm ${r.year} - <b>${esc(diaPhuong(r))}</b> <small>• ${esc(B.PERIODS[r.period].label)} • Lần gửi ${lanGui(r)}</small></li>`).join('')}</ul>` : ''}
+            ${bo > 0 ? `<div class="alert alert-warning" style="margin:0;">${bo} báo cáo đã chọn không phải báo cáo Đạt mà bạn chủ trì nên không có trong danh sách trên.</div>` : ''}</div>
+            <div class="modal-footer"><button type="button" class="btn btn-secondary" data-dong>Hủy bỏ</button><button type="button" class="btn btn-primary" id="pcHuyOk"><i class="fa-solid fa-check"></i> Đồng ý</button></div></div>`;
+        document.body.appendChild(o); UI.mo(o);
+        const dong = () => { UI.dong(o); o.remove(); }; o._esc = dong; o.querySelectorAll('[data-dong]').forEach(b => b.onclick = dong);
+        $('pcHuyOk').onclick = () => {
+            // Kiểm tra lại tại máy chủ: 01 báo cáo không còn Đạt hoặc người dùng không còn chủ trì thì không hủy báo cáo nào
+            if (rs.some(r => !duocHuyDat(r, u))) { dong(); khongDuoc(); return; }
+            const at = B.nowText();
+            rs.forEach(r => ghiHuyDat(r, u, at));
+            B.save(); dong(); st.chon.clear();
+            UI.toast('Đã đánh dấu chưa rà soát ' + rs.length + ' báo cáo. Kết luận Đạt đã được hủy.', 'success');   // [MSG-SUC-BTNN-LXL-013]
+            if (tuChiTiet) moChiTietLai(rs[0].id); else ve();
+        };
+    }
+    // Ghi kết luận Đạt cho 01 báo cáo (dùng chung cho popup Kết quả rà soát và Đánh dấu đã rà soát Đạt nhiều báo cáo)
+    function ghiDat(r, u, yk) {
+        const c = cuoi(r), at = B.nowText();
+        c.vb = null; c.kq = 'dat'; c.kqLan = lanGui(r); c.raSoat = true; c.rsLan = lanGui(r);
+        hs(r).kq.push({ lan: lanGui(r), loai: 'dat', ct: c.chuTri, nd: yk, at: at });
+        hs(r).ls.push({ at: at, ai: u.ten, tt: 'Kết luận Đạt', nd: yk });
+    }
+    (function () { if (document.getElementById('pcKqCss')) return; const s3 = document.createElement('style'); s3.id = 'pcKqCss';
+        s3.textContent = '.pc-thanh-nut{display:inline-flex;gap:8px;}.pc-kq .modal-content{width:680px;max-width:96vw;}.pc-kq-tt{font-size:13px;color:#475569;margin:0 0 14px;}.pc-kq-tt b{color:#1e293b;}'
+            + '.pc-kq .xs-sign-cards-grid{grid-template-columns:1fr 1fr;}.xs-sign-card-icon.dat{background:#dcfce7;color:#15803d;}.xs-sign-card-icon.yc{background:#ede9fe;color:#6d28d9;}'
+            + '.pc-kq-nhac{margin:14px 0 0;font-size:12.5px;color:#1e3a8a;background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:9px 12px;line-height:1.55;}.pc-kq .error-message{display:none;}.pc-kq .error-message.hien{display:block;}'
+            + '.pc-dat-ds{margin:8px 0 12px;padding:0;list-style:none;max-height:260px;overflow-y:auto;border:1px solid #e2e8f0;border-radius:8px;}.pc-dat-ds li{padding:8px 12px;border-bottom:1px solid #f1f5f9;font-size:13px;}.pc-dat-ds li:last-child{border-bottom:0;}.pc-dat-ds small{color:#64748b;}';
+        document.head.appendChild(s3); })();
+    // 16/12/2026 (nhanhl2, SRS MH08 chức năng 13): popup Kết quả rà soát. Cán bộ chủ trì chọn Đạt (nhập Ý kiến, Click Đồng ý)
+    // hoặc Yêu cầu hiệu chỉnh (Click Tiếp tục, Hệ thống mở MH11). Báo cáo Bị trả lại chọn sẵn Yêu cầu hiệu chỉnh để trình lại văn bản
+    function moKetQua(id, tuChiTiet) {
         const r = B.getR(id), u = toi();
         if (!r || !duocKetLuan(r, u)) { UI.toast('Báo cáo không còn ở trạng thái cho phép kết luận rà soát. Danh sách đã được tải lại.', 'error'); veLaiDs(tuChiTiet); return; }   // [MSG-ERR-BTNN-LXL-030]
         const tl = trangThai(r) === 'tl';
-        const o = document.createElement('div'); o.className = 'modal-overlay'; o.id = 'pcDatPop';
-        o.innerHTML = `<div class="modal-content" role="dialog" aria-modal="true" style="width:560px;"><div class="modal-header"><h3>Xác nhận</h3><button type="button" class="close-modal" data-dong aria-label="Đóng"><i class="fa-solid fa-xmark"></i></button></div>
-            <div class="modal-body"><p>Xác nhận ${esc(tenBc(r))} đạt yêu cầu? Báo cáo sẽ chuyển trạng thái xử lý Đạt và không gửi văn bản cho đơn vị.</p>
-            ${tl ? '<div class="alert alert-warning" style="margin-bottom:10px;">Văn bản yêu cầu hiệu chỉnh bị trả lại sẽ bị hủy.</div>' : ''}
-            <div class="form-group"><label class="form-label" for="pcDatYk">Ý kiến</label><textarea id="pcDatYk" class="form-control" rows="3" maxlength="2000" data-kieu="Text(2000)" placeholder="Nhập ý kiến khi kết luận (không bắt buộc)..."></textarea></div></div>
-            <div class="modal-footer"><button type="button" class="btn btn-secondary" data-dong>Hủy bỏ</button><button type="button" class="btn btn-primary" id="pcDatOk"><i class="fa-solid fa-check"></i> Đồng ý</button></div></div>`;
+        let chon = tl ? 'yc' : '';
+        const o = document.createElement('div'); o.className = 'modal-overlay pc-kq'; o.id = 'pcKqPop';
+        const the = (v, ic, lop, ten, mt) => `<label class="xs-sign-card${chon === v ? ' active' : ''}" data-kq-the="${v}"><input type="radio" name="pcKq" value="${v}"${chon === v ? ' checked' : ''}><div class="xs-sign-card-content"><div class="xs-sign-card-icon ${lop}"><i class="fa-solid ${ic}"></i></div><div class="xs-sign-card-text"><div class="xs-sign-card-title">${ten}</div><div class="xs-sign-card-desc">${mt}</div></div></div><div class="xs-sign-card-check"><i class="fa-solid fa-circle-check"></i></div></label>`;
+        o.innerHTML = `<div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="pcKqTieu"><div class="modal-header"><h3 id="pcKqTieu"><i class="fa-solid fa-check-double"></i> Kết quả rà soát</h3><button type="button" class="close-modal" data-dong aria-label="Đóng"><i class="fa-solid fa-xmark"></i></button></div>
+            <div class="modal-body"><p class="pc-kq-tt">Báo cáo năm ${r.year} - <b>${esc(diaPhuong(r))}</b> • ${esc(B.PERIODS[r.period].label)} • Lần gửi ${lanGui(r)}</p>
+            <label class="form-label">Kết quả rà soát <span class="required-mark">*</span></label>
+            <div class="xs-sign-cards-grid" role="radiogroup" aria-label="Kết quả rà soát">${the('dat', 'fa-thumbs-up', 'dat', 'Đạt', 'Báo cáo đạt yêu cầu, không gửi văn bản cho đơn vị')}${the('yc', 'fa-file-circle-question', 'yc', 'Yêu cầu hiệu chỉnh', tl ? 'Sửa và trình lại văn bản bị trả lại' : 'Lập văn bản yêu cầu đơn vị hiệu chỉnh, gửi lại')}</div>
+            <div class="error-message" id="pcKqErr">Đây là trường bắt buộc</div>
+            <div id="pcKqDat" style="display:none;margin-top:14px;">
+                ${tl ? '<div class="alert alert-warning" style="margin-bottom:10px;">Văn bản yêu cầu hiệu chỉnh bị trả lại sẽ bị hủy.</div>' : ''}
+                <div class="form-group" style="margin:0;"><label class="form-label" for="pcDatYk">Ý kiến</label><textarea id="pcDatYk" class="form-control" rows="3" maxlength="2000" data-kieu="Text(2000)" placeholder="Nhập ý kiến khi kết luận (không bắt buộc)..."></textarea></div>
+                <div class="pc-kq-nhac">Xác nhận ${esc(tenBc(r))} đạt yêu cầu? Báo cáo sẽ chuyển trạng thái xử lý Đạt và không gửi văn bản cho đơn vị.</div></div>
+            <div id="pcKqYc" class="pc-kq-nhac" style="display:none;">Khi Click Tiếp tục, Hệ thống mở popup Trình ký yêu cầu hiệu chỉnh báo cáo để tải văn bản lên và trình Lãnh đạo ký hoặc ban hành bằng Ký ngoài.${tl ? ' Popup điền sẵn theo lần trình trước.' : ''}</div></div>
+            <div class="modal-footer"><button type="button" class="btn btn-secondary" data-dong>Hủy bỏ</button><button type="button" class="btn btn-success" id="pcKqOk"><i class="fa-solid fa-check"></i> Đồng ý</button></div></div>`;
         document.body.appendChild(o); UI.mo(o);
         const dong = () => { UI.dong(o); o.remove(); }; o._esc = dong; o.querySelectorAll('[data-dong]').forEach(b => b.onclick = dong);
-        $('pcDatOk').onclick = () => {
+        const ok = $('pcKqOk');
+        const doi = () => {
+            o.querySelectorAll('[data-kq-the]').forEach(l => l.classList.toggle('active', l.dataset.kqThe === chon));
+            $('pcKqDat').style.display = chon === 'dat' ? '' : 'none'; $('pcKqYc').style.display = chon === 'yc' ? '' : 'none';
+            if (chon) $('pcKqErr').classList.remove('hien');
+            ok.className = 'btn ' + (chon === 'yc' ? 'btn-primary' : 'btn-success');
+            ok.innerHTML = chon === 'yc' ? 'Tiếp tục <i class="fa-solid fa-arrow-right"></i>' : '<i class="fa-solid fa-check"></i> Đồng ý';
+        };
+        o.querySelectorAll('input[name="pcKq"]').forEach(i => i.onchange = () => { chon = i.value; doi(); });
+        doi();
+        ok.onclick = () => {
+            if (!chon) { $('pcKqErr').classList.add('hien'); return; }
             if (!duocKetLuan(r, u)) { dong(); UI.toast('Báo cáo không còn ở trạng thái cho phép kết luận rà soát. Danh sách đã được tải lại.', 'error'); veLaiDs(tuChiTiet); return; }
-            const c = cuoi(r), at = B.nowText(), yk = $('pcDatYk').value.trim();
-            c.vb = null; c.kq = 'dat'; c.kqLan = lanGui(r); c.raSoat = true; c.rsLan = lanGui(r);
-            hs(r).kq.push({ lan: lanGui(r), loai: 'dat', ct: c.chuTri, nd: yk, at: at });
-            hs(r).ls.push({ at: at, ai: u.ten, tt: 'Kết luận Đạt', nd: yk });
+            if (chon === 'yc') { dong(); moYeuCau(id, tuChiTiet); return; }
+            ghiDat(r, u, $('pcDatYk').value.trim());
             B.save(); dong();
             UI.toast('Đã xác nhận ' + tenBc(r) + ' đạt yêu cầu.', 'success');   // [MSG-SUC-BTNN-LXL-009]
             sauKetLuan(id, tuChiTiet);
+        };
+    }
+    // 16/12/2026 (nhanhl2, SRS MH08 chức năng 14): Đánh dấu đã rà soát Đạt nhiều báo cáo đã chọn trên Thanh chọn báo cáo
+    function datNhieu(ids) {
+        const u = toi(), rs = ids.map(id => B.getR(id)).filter(Boolean);
+        if (!rs.length) return;
+        const bo = st.chon.size - rs.length;
+        const o = document.createElement('div'); o.className = 'modal-overlay pc-kq'; o.id = 'pcDatNhieuPop';
+        o.innerHTML = `<div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="pcDnTieu"><div class="modal-header"><h3 id="pcDnTieu"><i class="fa-solid fa-thumbs-up"></i> Xác nhận</h3><button type="button" class="close-modal" data-dong aria-label="Đóng"><i class="fa-solid fa-xmark"></i></button></div>
+            <div class="modal-body"><p style="margin:0;">Xác nhận ${rs.length} báo cáo đã chọn đạt yêu cầu? Các báo cáo sẽ chuyển trạng thái xử lý Đạt và không gửi văn bản cho đơn vị.</p>
+            <ul class="pc-dat-ds">${rs.map((r, i) => `<li>${i + 1}. Báo cáo năm ${r.year} - <b>${esc(diaPhuong(r))}</b> <small>• ${esc(B.PERIODS[r.period].label)} • Lần gửi ${lanGui(r)}</small></li>`).join('')}</ul>
+            ${bo > 0 ? `<div class="alert alert-warning" style="margin-bottom:10px;">${bo} báo cáo đã chọn không được kết luận Đạt cùng lúc (không phải báo cáo Đã phân công mà bạn chủ trì) nên không có trong danh sách trên.</div>` : ''}
+            <div class="form-group" style="margin:0;"><label class="form-label" for="pcDnYk">Ý kiến</label><textarea id="pcDnYk" class="form-control" rows="3" maxlength="2000" data-kieu="Text(2000)" placeholder="Nhập ý kiến khi kết luận (không bắt buộc)..."></textarea></div></div>
+            <div class="modal-footer"><button type="button" class="btn btn-secondary" data-dong>Hủy bỏ</button><button type="button" class="btn btn-success" id="pcDnOk"><i class="fa-solid fa-check"></i> Đồng ý</button></div></div>`;
+        document.body.appendChild(o); UI.mo(o);
+        const dong = () => { UI.dong(o); o.remove(); }; o._esc = dong; o.querySelectorAll('[data-dong]').forEach(b => b.onclick = dong);
+        $('pcDnOk').onclick = () => {
+            // Kiểm tra lại tại máy chủ: 01 báo cáo không còn kết luận được thì không kết luận báo cáo nào
+            if (rs.some(r => !duocDatNhieu(r, u))) { dong(); UI.toast('Báo cáo không còn ở trạng thái cho phép kết luận rà soát. Danh sách đã được tải lại.', 'error'); st.chon.clear(); ve(); return; }   // [MSG-ERR-BTNN-LXL-030]
+            const yk = $('pcDnYk').value.trim();
+            rs.forEach(r => ghiDat(r, u, yk));
+            B.save(); dong(); st.chon.clear();
+            UI.toast('Đã xác nhận ' + rs.length + ' báo cáo đạt yêu cầu.', 'success');   // [MSG-SUC-BTNN-LXL-012]
+            ve();
         };
     }
     // Lãnh đạo được chọn ở các cấp trình ký: tài khoản có quyền Ký duyệt, Từ chối của chức năng (mockup: Lãnh đạo có quyền Phân công)

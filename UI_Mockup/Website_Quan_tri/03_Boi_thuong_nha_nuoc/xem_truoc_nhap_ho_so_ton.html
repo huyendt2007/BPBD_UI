@@ -527,9 +527,24 @@ function xmKhoi() {
     const tl = `<div style="margin-top:12px">${tlCoDinh(['Báo cáo xác minh thiệt hại'])}</div>`;
     if (window._gon) return tl;
     const coPh = $('tLoai').value !== 'BT';
-    const ct = `<tr class="ctxm"><td colspan="5" style="background:#fbfdff"><div class="grid" style="padding:4px 0 4px 34px">
+    // [ctxm] Cách thức xác minh: nhóm Checkbox theo khoản 1 Điều 18 dự thảo Nghị định (điểm a - h) + «Khác»; tích «Khác» hiện ô «Nội dung cách thức khác»
+    const ctDs = ['Xác định các thiệt hại được Nhà nước bồi thường trong văn bản yêu cầu bồi thường (Điểm a Khoản 1 Điều 18 Nghị định)',
+        'Yêu cầu cá nhân, tổ chức có liên quan cung cấp tài liệu, chứng cứ (Điểm b Khoản 1 Điều 18 Nghị định)',
+        'Tổ chức trao đổi ý kiến với người yêu cầu bồi thường và cá nhân, tổ chức có liên quan (Điểm c Khoản 1 Điều 18 Nghị định)',
+        'Đề nghị giám định tài liệu, chứng cứ (Điểm d Khoản 1 Điều 18 Nghị định)',
+        'Xem xét, đánh giá hiện trạng tài sản bị thiệt hại (Điểm đ Khoản 1 Điều 18 Nghị định)',
+        'Lấy ý kiến bằng văn bản của cá nhân, tổ chức có liên quan về thiệt hại và mức bồi thường (Điểm e Khoản 1 Điều 18 Nghị định)',
+        'Định giá tài sản, giám định thiệt hại (Điểm g Khoản 1 Điều 18 Nghị định)',
+        'Xác minh tại chỗ đối với thiệt hại (Điểm h Khoản 1 Điều 18 Nghị định)'];
+    const ctNhom = `<div><label class="form-label">Cách thức xác minh<span class="req">*</span></label>
+            <div style="display:flex;flex-direction:column;gap:6px;border:1px solid var(--border);border-radius:6px;background:#fff;padding:8px 10px;font-size:13px">
+            ${ctDs.map(t => `<label style="display:flex;gap:8px;align-items:flex-start;cursor:pointer;line-height:1.45"><input type="checkbox" style="margin-top:3px"> <span>${t}</span></label>`).join('')}
+            <label style="display:flex;gap:8px;align-items:flex-start;cursor:pointer"><input type="checkbox" style="margin-top:3px" onchange="this.parentNode.nextElementSibling.style.display=this.checked?'':'none'"> <span>Khác</span></label>
+            <div style="display:none;margin-left:22px"><label class="form-label">Nội dung cách thức khác<span class="req">*</span></label><textarea class="form-control" rows="2" maxlength="2000" placeholder="Nhập cách thức xác minh khác..." style="font-family:inherit"></textarea></div>
+            </div></div>`;
+    const ct = `<tr class="ctxm"><td colspan="5" style="background:#fbfdff"><div class="grid2" style="padding:4px 0 4px 34px;align-items:start">
             ${fld('Ngày tiến hành', '<input class="form-control" placeholder="dd/mm/yyyy">', true)}${fld('Địa điểm', '<input class="form-control" placeholder="Nhập địa điểm...">', true)}
-            ${fld('Cách thức xác minh', '<input class="form-control" placeholder="Nhập cách thức...">', true)}${fld('Cách tính', '<input class="form-control" placeholder="Nhập cách tính...">', true)}</div></td></tr>`;
+            ${ctNhom}${fld('Cách tính', '<input class="form-control" placeholder="Nhập cách tính...">', true)}</div></td></tr>`;
     const it = (ten, de, chon, mo) => `<tr><td style="padding-left:34px"><label style="display:flex;gap:8px"><input type="checkbox" ${chon ? 'checked' : ''}> ${ten}</label></td><td class="num">${de}</td>
         <td>${chon ? `<input class="form-control" value="150.000.000" style="text-align:right;min-width:130px">` : ''}</td>
         <td>${chon ? '<input class="form-control" placeholder="Nhập nội dung diễn giải..." style="min-width:160px">' : ''}</td>

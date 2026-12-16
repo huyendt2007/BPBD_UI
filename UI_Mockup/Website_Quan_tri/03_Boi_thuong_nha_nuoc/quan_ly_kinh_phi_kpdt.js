@@ -671,3 +671,101 @@ function kpdtSanitize() {
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(openFromUrl, 0)); else setTimeout(openFromUrl, 0);
     window.addEventListener('popstate', openFromUrl);
 })();
+
+// ---------------- [tcvv] Xem chi tiết kinh phí mở từ Tra cứu vụ việc (?view=detail&id=[Mã kinh phí]&from=tcvv) - chế độ chỉ xem ----------------
+// - Theo SRS Tra cứu vụ việc (#tcvv-xem-kinh-phi): quyền theo quyền xem chi tiết hồ sơ của Tra cứu (tcvvCanViewDetail), không yêu cầu quyền chức năng Kinh phí;
+//   hồ sơ là hồ sơ Giải quyết YCBT có Mã hồ sơ GQBT của bản ghi (claimsList; chưa có thì dữ liệu mẫu mockClaims), Cơ quan giải quyết = agency của hồ sơ.
+//   Bản ghi của vụ việc tại Tòa án (courtCaseId / origin Theo dõi vụ việc tại Tòa án): theo phạm vi xem vụ việc tại Tòa án của Tra cứu (BTNN_NTL.canViewCourtTraCuu).
+// - Đủ quyền: chỉ trang chi tiết, không hiển thị danh sách; ẩn mọi nút thao tác (giữ mở rộng/thu gọn khối, xem/tải tệp, link xem chi tiết liên kết); Footer chỉ "Đóng" (đóng tab).
+// - Không đủ quyền / không có bản ghi: không hiển thị dữ liệu, hiển thị thông báo thay nội dung trang.
+// - Mở bình thường (không có from=tcvv): không thay đổi.
+(function () {
+    const q = new URLSearchParams(window.location.search);
+    if (q.get('from') !== 'tcvv') return;
+    const MSG = 'Chỉ Cơ quan giải quyết, Sở Tư pháp cùng Tỉnh/Thành phố với Cơ quan giải quyết, Bộ Tư pháp và Cục Đăng ký giao dịch bảo đảm và Bồi thường nhà nước được xem chi tiết';
+    // Bản ghi của vụ việc tại Tòa án: quyền theo phạm vi xem vụ việc tại Tòa án của Tra cứu (BTNN_NTL.canViewCourtTraCuu: Cơ quan bị khởi kiện là đơn vị gốc của người dùng;
+    // Sở Tư pháp cùng Tỉnh/Thành phố với Cơ quan bị khởi kiện hoặc quản lý Cơ quan bị khởi kiện; Bộ Tư pháp, Cục: mọi vụ việc)
+    const MSG_TA = 'Chỉ Cơ quan bị khởi kiện của vụ việc tại Tòa án, Sở Tư pháp cùng Tỉnh/Thành phố với Cơ quan bị khởi kiện, Bộ Tư pháp và Cục Đăng ký giao dịch bảo đảm và Bồi thường nhà nước được xem chi tiết';
+    const isCourt = item => !!item && (typeof kpIsCourtItem === 'function' ? kpIsCourtItem(item) : (!!item.courtCaseId || item.origin === 'Theo dõi vụ việc tại Tòa án'));
+    function canViewCourtItem(item) {
+        const N = window.BTNN_NTL;
+        if (!N || !window.BTNN_WF) return false;
+        let list = [];
+        try { list = N.loadCourtCases() || []; } catch (e) { list = []; }
+        const rec = (item.courtCaseId && list.find(c => c && c.id === item.courtCaseId)) || (!item.courtCaseId && list.find(c => c && c.code === (item.courtCaseCode || item.ycbtCode))) || null;
+        return !!rec && (N.canViewCourtTraCuu || N.canViewCourt)(rec);
+    }
+    let blocked = false;
+    const st = document.createElement('style');
+    st.textContent = '#contentListProposals, #inlineProposalFormPanel, #qdtuPanel, #kpcdTbPanel { display:none !important; } #kpdtPanel .kpdt-head-right > button { display:none !important; }';
+    (document.head || document.documentElement).appendChild(st);
+    function claimOf(code) {
+        let list = [];
+        try { list = JSON.parse(localStorage.getItem('claimsList') || '[]'); } catch (e) { list = []; }
+        let c = Array.isArray(list) ? list.find(x => x && x.code === code) : null;
+        if (!c && typeof mockClaims !== 'undefined' && Array.isArray(mockClaims)) c = mockClaims.find(x => x && x.code === code) || null;
+        return c;
+    }
+    function canView(item) {
+        const W = window.BTNN_WF;
+        if (!W || !item) return false;
+        const u = W.getCurrentUser();
+        if (!u) return false;
+        const isStp = id => !!(W.isStpUnit && W.isStpUnit(id));
+        const chainUp = (W.getAncestors && W.getAncestors(u.unitId)) || [u.unitId];
+        const root = chainUp.find(isStp) || W.getRootId(u.unitId) || u.unitId;
+        const c = claimOf(item.ycbtCode);
+        const agency = (c && c.agency) || item.agency || '';
+        let unit = '';
+        try { unit = W.resolveAgencyUnit ? (W.resolveAgencyUnit(agency) || '') : ''; } catch (e) { unit = ''; }
+        const agRoot = unit ? (W.getRootId(unit) || unit) : '';
+        if (agRoot && agRoot === root) return true;
+        if (isStp(root) && agRoot && W.stpOfUnit && W.stpOfUnit(agRoot) === root) return true;
+        if (isStp(root) && W.agencyAddress) {
+            let a = '', s = '';
+            try { a = (W.agencyAddress(unit || agency) || {}).tinh || ''; s = (W.agencyAddress(root) || {}).tinh || ''; } catch (e) { a = ''; }
+            if (a && a === s) return true;
+        }
+        const chain = [u.unitId].concat((W.getAncestors && W.getAncestors(u.unitId)) || []);
+        return chain.some(id => { const un = W.getUnit(id); return /^BTP/.test(id) || (un && /^Cục\b/i.test(un.name) && /Bồi thường nhà nước/i.test(un.name)); });
+    }
+    window.kpTcvvClose = function () { try { window.close(); } catch (e) { /* tab không do trình duyệt mở bằng script */ } };
+    function showBlocked(title, msg) {
+        blocked = true;
+        const p = kpdtEl('kpdtPanel'); if (p) p.style.display = 'none';
+        if (kpdtEl('kpTcvvBlocked')) return;
+        const box = document.createElement('div');
+        box.id = 'kpTcvvBlocked';
+        box.style.cssText = 'margin:16px 0; padding:18px 20px; background:#fef2f2; border:1px solid #fecaca; border-left:4px solid #dc2626; border-radius:8px; color:#991b1b; font-size:14px; display:flex; gap:10px; align-items:flex-start;';
+        box.innerHTML = `<i class="fa-solid fa-lock" style="margin-top:3px;"></i><div style="flex:1;"><div style="font-weight:700; margin-bottom:4px;">${kpdtEsc(title)}</div><div>${kpdtEsc(msg)}</div><div style="margin-top:10px;"><button type="button" class="btn btn-secondary btn-sm" onclick="kpTcvvClose()"><i class="fa-solid fa-xmark"></i> Đóng</button></div></div>`;
+        const list = kpdtEl('contentListProposals');
+        if (list && list.parentNode) list.parentNode.insertBefore(box, list); else document.body.appendChild(box);
+    }
+    // Chỉ xem: ẩn nút thao tác trong thân trang; giữ xem/tải tệp, mở rộng/thu gọn, link xem chi tiết liên kết
+    function readOnly() {
+        const body = kpdtEl('kpdtBody');
+        if (body) body.querySelectorAll('button, a.btn, .kpux-head-btns').forEach(b => {
+            if (b.classList.contains('kpux-head-btns')) { b.style.display = 'none'; return; }
+            const on = String(b.getAttribute('onclick') || '');
+            const keep = !!b.querySelector('.fa-eye, .fa-download') || /FileAct|DocAct|toggle/i.test(on) || /^(Xem|Tải)/i.test((b.textContent || b.title || '').trim());
+            if (!keep) b.style.display = 'none';
+        });
+        const foot = kpdtEl('kpdtFoot');
+        if (foot) foot.innerHTML = '<button type="button" class="btn btn-secondary" onclick="kpTcvvClose()"><i class="fa-solid fa-xmark"></i> Đóng</button>';
+    }
+    function setup() {
+        const origOpen = kpdtOpen;
+        kpdtOpen = function (key, opts) {
+            if (blocked) return;
+            const item = kpdtFind(key);
+            if (!item) { showBlocked('Không thể xem chi tiết bản ghi kinh phí', 'Không tìm thấy bản ghi kinh phí ' + key + '.'); return; }
+            if (isCourt(item) ? !canViewCourtItem(item) : !canView(item)) { showBlocked('Không thể xem chi tiết bản ghi kinh phí', (isCourt(item) ? MSG_TA : MSG) + '.'); return; }
+            return origOpen.call(this, key, Object.assign({}, opts, { noPush: true }));
+        };
+        const origRender = kpdtRender;
+        kpdtRender = function () { const r = origRender.apply(this, arguments); try { readOnly(); } catch (e) { console.error(e); } return r; };
+        // Không có mã bản ghi trên đường dẫn: không mở
+        setTimeout(() => { if (!blocked && !kpdtIsOpen()) showBlocked('Không thể xem chi tiết bản ghi kinh phí', 'Không tìm thấy bản ghi kinh phí ' + (q.get('id') || '') + '.'); }, 400);
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setup); else setup();
+})();

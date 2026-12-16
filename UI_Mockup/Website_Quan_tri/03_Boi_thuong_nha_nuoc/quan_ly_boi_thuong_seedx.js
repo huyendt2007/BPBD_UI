@@ -35,7 +35,7 @@ function sdxThiet(rows, xmDate) {
             it.xmDate = xmDate;
             it.xmPlace = 'Trụ sở cơ quan giải quyết bồi thường';
             it.xmMembers = 'Tổ xác minh thiệt hại';
-            it.xmMethodText = 'Đối chiếu hóa đơn, chứng từ và làm việc trực tiếp với người yêu cầu bồi thường';
+            it.xmMethods = ['CTXM_02', 'CTXM_03']; // [ctxm] Cách thức xác minh (khoản 1 Điều 18 dự thảo Nghị định)
             it.xmCalculation = 'Theo giá trị thực tế tại thời điểm xác minh';
         }
         return it;

@@ -88,7 +88,10 @@ function qdhlSyncMap() {
     if (ch) qdhlWrite(QDHL_MAP_KEY, map);
 }
 
-// ---------------- [qdhl2] Ngày người yêu cầu nhận QĐ (lựa chọn 60 ngày kể từ ngày người yêu cầu bồi thường nhận được quyết định) ----------------
+// ---------------- [qdhl2] Ngày người yêu cầu nhận được Quyết định giải quyết bồi thường (lựa chọn sau 60 ngày kể từ ngày người yêu cầu bồi thường nhận được quyết định giải quyết bồi thường) ----------------
+// [nqd2] Date picker ở mọi nhánh: nguồn hồ sơ Dịch vụ công đã gửi thành công -> mặc định ngày gửi thành công, cán bộ được sửa;
+// Dịch vụ công chưa gửi thành công và nguồn khác -> ô trống, cán bộ nhập. Kiểm tra chung: bắt buộc, không nhỏ hơn Ngày quyết định, không lớn hơn ngày hiện tại, đủ 60 ngày lịch.
+var QDHL_NHAN_LBL = 'Ngày người yêu cầu nhận được Quyết định giải quyết bồi thường';
 var QDHL_SO_NGAY = 60;
 // Hồ sơ có kết quả gửi về Cổng Dịch vụ công: Nguồn hồ sơ Dịch vụ công (gồm hồ sơ chuyển cơ quan kế thừa Mã hồ sơ DVC)
 function qdhlIsDvc(d) {
@@ -106,25 +109,28 @@ function qdhlDvcSentDate(d) {
     var hit = logs.filter(function (x) { return x && x.stepCode === 'QUYET_DINH_GIAI_QUYET' && x.dossierCode === d.claimCode && x.result === 'SUCCESS'; })[0];
     return hit ? String(hit.sentAt || hit.eventTime || '').slice(0, 10) : '';
 }
-// Trường Ngày người yêu cầu nhận QĐ: lựa chọn 60 ngày kể từ ngày người yêu cầu bồi thường nhận được quyết định, Trạng thái hiện tại Đã ban hành (không phải Quyết định sửa chữa, bổ sung chờ cập nhật hiệu lực), chọn Có hiệu lực
+// Trường Ngày người yêu cầu nhận được Quyết định giải quyết bồi thường: lựa chọn sau 60 ngày kể từ ngày người yêu cầu bồi thường nhận được quyết định giải quyết bồi thường, Trạng thái hiện tại Đã ban hành (không phải Quyết định sửa chữa, bổ sung chờ cập nhật hiệu lực), chọn Có hiệu lực
 function qdhlNeedNhan(d, to) {
     return !!d && to === QDHL_ON && !qdhlIsTT(d) && qdhlState(d) === ST.DA_BH && !(typeof schlPending === 'function' && schlPending(d));
 }
 function qdhlNhanFill(d) {
     var el = document.getElementById('qdhlNhan'), hint = document.getElementById('qdhlNhanHint');
     if (!el) return;
+    // [nqd2] Mọi nhánh đều cho nhập, chọn ngày (Date picker); Dịch vụ công đã gửi thành công chỉ điền sẵn giá trị mặc định
     var dvc = qdhlIsDvc(d), fp = el._flatpickr;
     if (typeof markInvalid === 'function') markInvalid(el, false);
-    el.readOnly = dvc;
-    el.style.background = dvc ? '#f8fafc' : '';
-    if (fp) fp.set('clickOpens', !dvc);
+    el.readOnly = false;
+    el.style.background = '';
+    if (fp) fp.set('clickOpens', true);
     var v = dvc ? qdhlDvcSentDate(d) : '';
     el.value = v;
     if (fp) { if (v) fp.setDate(v, false, 'd/m/Y'); else fp.clear(); }
-    el.placeholder = dvc ? '' : 'dd/mm/yyyy';
+    el.placeholder = 'dd/mm/yyyy';
+    var range = 'Không nhỏ hơn Ngày quyết định (' + esc(d.issueDate || '-') + ') và không lớn hơn ngày hiện tại.';
     if (hint) hint.innerHTML = dvc
-        ? (v ? 'Ngày gửi thành công Quyết định đã ký ban hành về Cổng Dịch vụ công.' : '<span style="color:#b45309;">Quyết định chưa được gửi thành công về Cổng Dịch vụ công.</span>')
-        : 'Không nhỏ hơn Ngày quyết định (' + esc(d.issueDate || '-') + ') và không lớn hơn ngày hiện tại.';
+        ? (v ? 'Mặc định theo ngày gửi thành công Quyết định đã ký ban hành về Cổng Dịch vụ công (' + esc(v) + '), được phép sửa lại. ' + range
+            : '<span style="color:#b45309;">Quyết định chưa được gửi thành công về Cổng Dịch vụ công.</span> ' + range)
+        : range;
 }
 function qdhlToggleNhan() {
     var d = qdhlCtx && getDec(qdhlCtx.id);
@@ -134,27 +140,21 @@ function qdhlToggleNhan() {
     row.style.display = on ? '' : 'none';
     if (!on && typeof markInvalid === 'function') markInvalid(document.getElementById('qdhlNhan'), false);
 }
-// Kiểm tra Ngày người yêu cầu nhận QĐ khi Lưu: trả về { ok, nhan }
+// Kiểm tra Ngày người yêu cầu nhận được Quyết định giải quyết bồi thường khi Lưu: trả về { ok, nhan }
+// [nqd2] Kiểm tra giống nhau ở mọi nhánh (giá trị trên ô, kể cả ngày mặc định của Dịch vụ công đã được cán bộ sửa)
 function qdhlCheckNhan(d) {
     var el = document.getElementById('qdhlNhan');
     var bad = function (msg) { markInvalid(el, true, msg); return { ok: false, nhan: '' }; };
-    var nhan, dt;
-    if (qdhlIsDvc(d)) {
-        nhan = qdhlDvcSentDate(d);
-        if (!nhan) return bad('Quyết định chưa được gửi thành công về Cổng Dịch vụ công nên chưa có Ngày người yêu cầu nhận QĐ. Không cho phép cập nhật Có hiệu lực.');
-        dt = qdHlParse(nhan);
-    } else {
-        nhan = String(el.value || '').trim();
-        if (!nhan) return bad();
-        dt = qdHlParse(nhan);
-        if (!dt) return bad('Ngày không hợp lệ (dd/mm/yyyy)');
-        var issue = qdHlParse(d.issueDate);
-        if (issue && dt < issue) return bad('Ngày người yêu cầu nhận QĐ không được nhỏ hơn Ngày quyết định (' + d.issueDate + ').');
-        if (dt > qdHlToday()) return bad('Ngày người yêu cầu nhận QĐ không được lớn hơn ngày hiện tại.');
-    }
-    // Đếm ngày lịch: chỉ cho lưu khi ngày hiện tại >= Ngày người yêu cầu nhận QĐ + 60 ngày
+    var nhan = String(el.value || '').trim();
+    if (!nhan) return bad();
+    var dt = qdHlParse(nhan);
+    if (!dt) return bad('Ngày không hợp lệ (dd/mm/yyyy)');
+    var issue = qdHlParse(d.issueDate);
+    if (issue && dt < issue) return bad(QDHL_NHAN_LBL + ' không được nhỏ hơn Ngày quyết định (' + d.issueDate + ').');
+    if (dt > qdHlToday()) return bad(QDHL_NHAN_LBL + ' không được lớn hơn ngày hiện tại.');
+    // Đếm ngày lịch: chỉ cho lưu khi ngày hiện tại >= Ngày người yêu cầu nhận được Quyết định giải quyết bồi thường + 60 ngày
     var du = qdHlAddDays(dt, QDHL_SO_NGAY);
-    if (qdHlToday() < du) return bad('Chưa đủ ' + QDHL_SO_NGAY + ' ngày kể từ Ngày người yêu cầu nhận QĐ (' + nhan + '). Quyết định được cập nhật Có hiệu lực từ ngày ' + qdHlFmt(du) + '.');
+    if (qdHlToday() < du) return bad('Chưa đủ ' + QDHL_SO_NGAY + ' ngày kể từ ' + QDHL_NHAN_LBL + ' (' + nhan + '). Quyết định được cập nhật Có hiệu lực từ ngày ' + qdHlFmt(du) + '.');
     markInvalid(el, false);
     return { ok: true, nhan: nhan };
 }
@@ -242,7 +242,7 @@ function qdhlEnsureModal() {
         + '<label id="qdhlOptOn"><input type="radio" name="qdhlVal" value="' + QDHL_ON + '" onchange="qdhlOnChange()"> ' + QDHL_ON + '</label>'
         + '<label id="qdhlOptOff"><input type="radio" name="qdhlVal" value="' + QDHL_OFF + '" onchange="qdhlOnChange()"> ' + QDHL_OFF + '</label>'
         + '</div><div class="qdhl-hint" id="qdhlTTHint" style="display:none;"></div><div class="field-error" id="qdhlValErr"></div></div>'
-        + '<div class="qdhl-row form-group" id="qdhlNhanRow" style="display:none;"><span class="form-label">Ngày người yêu cầu nhận QĐ<span class="required">*</span></span>'
+        + '<div class="qdhl-row form-group" id="qdhlNhanRow" style="display:none;"><span class="form-label">' + QDHL_NHAN_LBL + '<span class="required">*</span></span>'
         + '<input type="text" class="form-control" id="qdhlNhan" maxlength="10" placeholder="dd/mm/yyyy" autocomplete="off" style="max-width:240px;">'
         + '<div class="qdhl-hint" id="qdhlNhanHint"></div></div>'
         + '<div class="qdhl-row form-group" id="qdhlReasonRow" style="display:none;"><span class="form-label">Lý do cập nhật trạng thái<span class="required">*</span></span>'
@@ -331,7 +331,7 @@ function qdhlSubmit() {
     var t = document.getElementById('qdhlReason');
     var reason = to === QDHL_OFF ? String(t.value || '').trim() : '';
     if (to === QDHL_OFF) { markInvalid(t, !reason); if (!reason) first = first || t; }
-    // [qdhl2] Ngày người yêu cầu nhận QĐ: bắt buộc khi lựa chọn 60 ngày kể từ ngày người yêu cầu bồi thường nhận được quyết định chọn Có hiệu lực; chỉ lưu khi đủ 60 ngày
+    // [qdhl2] Ngày người yêu cầu nhận được Quyết định giải quyết bồi thường: bắt buộc khi lựa chọn sau 60 ngày kể từ ngày người yêu cầu bồi thường nhận được quyết định giải quyết bồi thường chọn Có hiệu lực; chỉ lưu khi đủ 60 ngày
     var nhan = '';
     if (!first && qdhlNeedNhan(d, to)) {
         var ck = qdhlCheckNhan(d);
@@ -344,7 +344,7 @@ function qdhlSubmit() {
     if (!docsOk) return;
     var docs = typeof tlktGet === 'function' ? tlktGet('qdhl') : [];
     var msg = 'Cập nhật Quyết định số ' + (d.decNo || '-') + ' từ [' + cur + '] sang [' + to + ']?';
-    if (to === QDHL_ON) msg += (nhan ? ' Ngày người yêu cầu nhận QĐ: ' + nhan + '.' : '') + ' Hệ thống tạo bản ghi Chi trả tiền bồi thường trạng thái Chờ thông báo chi trả.';
+    if (to === QDHL_ON) msg += (nhan ? ' ' + QDHL_NHAN_LBL + ': ' + nhan + '.' : '') + ' Hệ thống tạo bản ghi Chi trả tiền bồi thường trạng thái Chờ thông báo chi trả.';
     else msg += ' Sau khi cập nhật, không cho phép cập nhật lại trạng thái Quyết định.' + (qdhlTTChan(d) ? ' Hệ thống không tự cập nhật Có hiệu lực vào Ngày có hiệu lực ' + (d.hlDate || '-') + '.' : '') + (qdhlPayRec(d) || qdhlQueued(d) ? ' Khoản chi trả tiền bồi thường của Quyết định không được Trình thông báo chi trả / Cập nhật chi trả.' : '');
     showConfirmModal(msg, function () { qdhlSave(d.id, cur, to, reason, docs, nhan); }, 'Xác nhận cập nhật hiệu lực', 'Đồng ý', false);
 }
@@ -356,7 +356,7 @@ function qdhlSave(id, from, to, reason, docs, nhan) {
     if (to === QDHL_ON && nhan) d.nhanQdDate = nhan;
     (d.hieuLucHistory = d.hieuLucHistory || []).push({ at: at, userId: me, userName: W.userName(me), from: from, to: to, reason: reason || '', docs: docs || [], nhanQd: to === QDHL_ON ? (nhan || '') : '' });
     var names = (docs || []).map(function (x) { return (x.file && x.file.name) || x.name; }).filter(Boolean);
-    addDecHistory(d, 'Cập nhật hiệu lực QĐ', 'Quyết định chuyển từ [' + from + '] sang [' + to + '].' + (to === QDHL_ON && nhan ? ' Ngày người yêu cầu nhận QĐ: ' + nhan + '.' : '') + (reason ? ' Lý do cập nhật trạng thái: ' + reason : '') + (names.length ? ' Tài liệu đính kèm: ' + names.join(', ') + '.' : ''));
+    addDecHistory(d, 'Cập nhật hiệu lực QĐ', 'Quyết định chuyển từ [' + from + '] sang [' + to + '].' + (to === QDHL_ON && nhan ? ' ' + QDHL_NHAN_LBL + ': ' + nhan + '.' : '') + (reason ? ' Lý do cập nhật trạng thái: ' + reason : '') + (names.length ? ' Tài liệu đính kèm: ' + names.join(', ') + '.' : ''));
     // Có hiệu lực: tạo 01 bản ghi Chi trả tiền bồi thường "Chờ thông báo chi trả" (chống trùng theo Quyết định)
     var created = false;
     if (to === QDHL_ON && typeof qdhlOrigNotify === 'function' && !qdhlPayRec(d) && !qdhlQueued(d)) {
@@ -393,7 +393,7 @@ function qdhlHistHtml(d) {
         return '<tr><td>' + (i + 1) + '</td><td>' + esc(h.at) + '</td><td>' + esc(h.userName || W.userName(h.userId)) + '</td><td>' + qdhlBadge(h.from) + '</td><td>' + qdhlBadge(h.to) + '</td><td>' + esc(h.nhanQd || '-') + '</td><td>' + (h.reason ? esc(h.reason) : '-') + '</td><td>' + docs + '</td></tr>';
     }).join('');
     return '<div class="dtl-card" id="qdhlHistCard"><div class="dtl-card-head"><i class="fa-solid fa-clock-rotate-left"></i> Lịch sử cập nhật hiệu lực</div><div class="dtl-card-body">'
-        + '<div class="table-container"><table class="custom-table qdhl-hist" style="min-width:900px;"><thead><tr><th style="width:48px;">STT</th><th style="width:130px;">Thời điểm</th><th style="width:160px;">Người cập nhật</th><th style="width:130px;">Trạng thái trước</th><th style="width:130px;">Trạng thái sau</th><th style="width:130px;">Ngày người yêu cầu nhận QĐ</th><th>Lý do cập nhật trạng thái</th><th style="width:200px;">Tài liệu đính kèm</th></tr></thead><tbody>' + rows + '</tbody></table></div>'
+        + '<div class="table-container"><table class="custom-table qdhl-hist" style="min-width:900px;"><thead><tr><th style="width:48px;">STT</th><th style="width:130px;">Thời điểm</th><th style="width:160px;">Người cập nhật</th><th style="width:130px;">Trạng thái trước</th><th style="width:130px;">Trạng thái sau</th><th style="width:200px;">' + QDHL_NHAN_LBL + '</th><th>Lý do cập nhật trạng thái</th><th style="width:200px;">Tài liệu đính kèm</th></tr></thead><tbody>' + rows + '</tbody></table></div>'
         + '</div></div>';
 }
 function qdhlDecorateDetail(id) {
@@ -499,9 +499,10 @@ function qdhlSeedDefs2() {
             history: [{ at: '09:00 ' + issue, userId: 'cuctruong', userName: W.userName('cuctruong'), action: 'Phê duyệt cấp cuối', note: 'Quyết định GQBT. Quyết định chuyển [Đã ban hành]. Số ' + o.decNo + ' ngày ' + issue + '.' }],
             createdBy: 'canbonv', updatedAt: new Date().toISOString(), _sdUser: true }, o)); // _sdUser: ngày đã tính theo ngày hiện tại, không dời ngày mẫu (btnn_luong_xu_ly.js shiftSeedDates)
     };
-    var tt = function (n) { return { hlMode: 'THOA_THUAN', hlText: 'kể từ ngày ' + rel(n), hlDate: rel(n), effectiveText: 'kể từ ngày ' + rel(n) }; };
+    // [tt5] Điều 5 Mẫu 18/BTNN: «kể từ ngày [Ngày có hiệu lực] theo thỏa thuận»; Nội dung thỏa thuận chỉ lưu, hiển thị, không điền vào văn bản
+    var tt = function (n) { return { hlMode: 'THOA_THUAN', hlText: 'Hai bên thỏa thuận Quyết định có hiệu lực kể từ ngày ' + rel(n) + ' tại Biên bản thương lượng.', hlDate: rel(n), effectiveText: 'kể từ ngày ' + rel(n) + ' theo thỏa thuận' }; };
     return [
-        // 60 ngày - Nguồn hồ sơ Dịch vụ công, đã gửi thành công Quyết định về DVC, đủ 60 ngày: lưu Có hiệu lực được (Ngày người yêu cầu nhận QĐ tự lấy, chỉ đọc)
+        // 60 ngày - Nguồn hồ sơ Dịch vụ công, đã gửi thành công Quyết định về DVC, đủ 60 ngày: lưu Có hiệu lực được (Ngày người yêu cầu nhận được Quyết định giải quyết bồi thường mặc định theo ngày gửi thành công, cán bộ được sửa)
         mk({ id: 'QD-HL6', claimCode: 'BT-2026-701', nycName: 'Hoàng Văn Thắng', nycAddress: 'Số 9 phố Hàng Gà, Phường Hoàn Kiếm, Thành phố Hà Nội', decNo: '101/QĐ-BTP', issueDate: rel(-75),
             nguonHoSo: 'Dịch vụ công', dvcSentAt: rel(-74) + ' 09:05:12',
             items: seedItems([['Tài sản bị xâm phạm', 90000000, 85000000, 85000000]]), recipient: { name: 'Hoàng Văn Thắng', idNo: '001086003311', account: '0011002233445', bank: 'Vietcombank', branch: 'Chi nhánh Hoàn Kiếm' } }),
@@ -509,11 +510,11 @@ function qdhlSeedDefs2() {
         mk({ id: 'QD-HL7', claimCode: 'BT-2026-702', nycName: 'Đặng Thị Mai', nycAddress: 'Số 31 phố Thái Hà, Phường Đống Đa, Thành phố Hà Nội', decNo: '102/QĐ-BTP', issueDate: rel(-25),
             nguonHoSo: 'Dịch vụ công', dvcSentAt: rel(-22) + ' 14:20:40',
             items: seedItems([['Thu nhập thực tế bị mất/giảm sút', 60000000, 54000000, 54000000]]), recipient: { name: 'Đặng Thị Mai', idNo: '001190004422', account: '1903344556677', bank: 'Techcombank', branch: 'Chi nhánh Đống Đa' } }),
-        // 60 ngày - Nguồn hồ sơ Dịch vụ công, chưa gửi thành công Quyết định về DVC: chặn lưu Có hiệu lực
+        // 60 ngày - Nguồn hồ sơ Dịch vụ công, chưa gửi thành công Quyết định về DVC: ô ngày trống, cán bộ nhập như nguồn khác (ngày quyết định gần đây nên báo chưa đủ 60 ngày)
         mk({ id: 'QD-HL8', claimCode: 'BT-2026-703', nycName: 'Bùi Quang Huy', nycAddress: 'Số 4 phố Trần Hưng Đạo, Phường Cửa Nam, Thành phố Hà Nội', decNo: '103/QĐ-BTP', issueDate: rel(-5),
             nguonHoSo: 'Dịch vụ công',
             items: seedItems([['Thiệt hại về tinh thần', 40000000, 36000000, 36000000]]), recipient: { name: 'Bùi Quang Huy', idNo: '001091005533', account: '0451000667788', bank: 'Vietinbank', branch: 'Chi nhánh Hoàn Kiếm' } }),
-        // 60 ngày - Nguồn hồ sơ khác (Trực tiếp): cán bộ nhập Ngày người yêu cầu nhận QĐ (không nhỏ hơn Ngày quyết định, không lớn hơn ngày hiện tại)
+        // 60 ngày - Nguồn hồ sơ khác (Trực tiếp): cán bộ nhập Ngày người yêu cầu nhận được Quyết định giải quyết bồi thường (không nhỏ hơn Ngày quyết định, không lớn hơn ngày hiện tại)
         mk({ id: 'QD-HL9', claimCode: 'BT-2026-704', nycName: 'Ngô Thị Thanh', nycAddress: 'Số 15 phố Nguyễn Du, Phường Hai Bà Trưng, Thành phố Hà Nội', decNo: '104/QĐ-BTP', issueDate: rel(-80),
             nguonHoSo: 'Trực tiếp',
             items: seedItems([['Tài sản bị xâm phạm', 120000000, 110000000, 110000000]]), recipient: { name: 'Ngô Thị Thanh', idNo: '001189006644', account: '0021004455667', bank: 'BIDV', branch: 'Chi nhánh Hai Bà Trưng' } }),
@@ -555,6 +556,8 @@ function qdhlEnsureSeeds() {
         (decisions || []).forEach(function (d) {
             (d && d.history || []).forEach(function (h) {
                 if (h && typeof h.note === 'string' && h.note.indexOf(' Tài liệu kèm theo: ') >= 0) { h.note = h.note.split(' Tài liệu kèm theo: ').join(' Tài liệu đính kèm: '); changed = true; }
+                // [nqd2] Dữ liệu cũ: nhãn "Ngày người yêu cầu nhận QĐ:" -> tên trường mới
+                if (h && typeof h.note === 'string' && h.note.indexOf(' Ngày người yêu cầu nhận QĐ: ') >= 0) { h.note = h.note.split(' Ngày người yêu cầu nhận QĐ: ').join(' ' + QDHL_NHAN_LBL + ': '); changed = true; }
             });
         });
         if (changed) saveDecisions();

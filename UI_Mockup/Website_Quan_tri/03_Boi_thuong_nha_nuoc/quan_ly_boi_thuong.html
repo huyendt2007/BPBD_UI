@@ -4166,7 +4166,7 @@
     <!-- Luồng phân công - phê duyệt dùng chung BTNN: nguồn hồ sơ YCBT nhận từ Xác định CQGQBT -->
     <script src="btnn_luong_xu_ly.js?v=20261214vt3"></script>
     <script src="btnn_dvc_sync.js?v=20261120dvc20"></script>
-    <script src="btnn_tim_kiem_vu_viec.js?v=20261201tthai"></script>
+    <script src="btnn_tim_kiem_vu_viec.js?v=20261216tcvvkp"></script>
     <script src="btnn_tai_lieu_kem_theo.js?v=20261029stt48"></script>
     <script src="btnn_tab_xu_ly.js?v=20261026tab2"></script>
     <script src="../01_Quan_tri_he_thong/dm_loai_co_quan.js?v=20261214lcq2"></script>
@@ -4174,7 +4174,7 @@
     <script src="quan_ly_kinh_phi_kpdc.js?v=20261109ro1"></script>
     <!-- [th2c] Danh mục Loại thiệt hại 2 cấp (DM_27) + bảng 2 cấp dùng chung -->
     <script src="btnn_thiet_hai.js?v=20261119xoa1"></script>
-    <script src="quan_ly_boi_thuong_seedx.js?v=20261109pd1"></script>
+    <script src="quan_ly_boi_thuong_seedx.js?v=20261216ctxm1"></script>
     <!-- [hlqd] Hồ sơ mẫu BT-2026-191..194 cho Quyết định GQBT mẫu thử Hiệu lực -->
     <script src="quan_ly_boi_thuong_hlqd.js?v=20261029sn1"></script>
     <script src="quan_ly_boi_thuong_seedht.js?v=20261104dc1"></script>
@@ -4449,10 +4449,10 @@
                 lan: 1,
                 at: (claim.timeline || []).filter(t => /Xác minh/i.test(t.title || '')).map(t => t.date).pop() || '--',
                 by: getClaimOfficerNamesText(claim) || '--',
-                items: (claim.thietHaiList || []).map(item => ({
+                items: (claim.thietHaiList || []).map(item => Object.assign({
                     type: item.type, name: getThietHaiName(item.type), xmVal: item.xmVal !== undefined ? item.xmVal : item.val, xmNote: item.xmNote || '',
-                    xmDate: item.xmDate || '', xmPlace: item.xmPlace || '', xmMembers: item.xmMembers || '', xmMethodText: item.xmMethodText || '', xmCalculation: item.xmCalculation || ''
-                })),
+                    xmDate: item.xmDate || '', xmPlace: item.xmPlace || '', xmMembers: item.xmMembers || '', xmCalculation: item.xmCalculation || ''
+                }, xmCtSao(item))),
                 total: claim.xmTotalAmount,
                 timeExtension: claim.xmTimeExtension || '',
                 otherInfo: claim.xmOtherRelatedInfo || '',
@@ -4461,6 +4461,105 @@
                 completed: true,
                 legacy: true
             }];
+        }
+
+        // ===================== [ctxm] Cách thức xác minh - Khối Chi tiết quá trình xác minh của từng dòng thiệt hại =====================
+        // Theo khoản 1 Điều 18 dự thảo Nghị định quy định chi tiết Luật TNBTCNN (thay Nghị định 68/2018): xác minh theo một hoặc một số cách thức (điểm a - h) và lựa chọn «Khác».
+        // - Form nhập: nhóm Checkbox, mỗi lựa chọn 01 dòng, chọn tối thiểu 01; tích «Khác» thì hiện Textarea «Nội dung cách thức khác» (bắt buộc, tối đa 2000 ký tự)
+        //   ngay dưới; bỏ tích «Khác» thì ẩn và xóa nội dung. Thiếu: [MSG-ERR-VAL-001] dưới ô như các trường bắt buộc khác của khối.
+        // - Lưu theo hạng mục: xmMethods (mảng mã CTXM_*), xmMethodOther (nội dung Khác); xmMethodText giữ bản chữ (mỗi cách thức 01 dòng).
+        // - Dữ liệu cũ (chỉ có xmMethodText nhập tự do): coi như tích «Khác», nội dung cũ là «Nội dung cách thức khác».
+        // - Chỉ xem: mỗi cách thức 01 dòng kèm căn cứ; «Khác» hiển thị «Khác: <nội dung>».
+        const XM_CACH_THUC = [
+            { code: 'CTXM_01', name: 'Xác định các thiệt hại được Nhà nước bồi thường trong văn bản yêu cầu bồi thường (Điểm a Khoản 1 Điều 18 Nghị định)' },
+            { code: 'CTXM_02', name: 'Yêu cầu cá nhân, tổ chức có liên quan cung cấp tài liệu, chứng cứ (Điểm b Khoản 1 Điều 18 Nghị định)' },
+            { code: 'CTXM_03', name: 'Tổ chức trao đổi ý kiến với người yêu cầu bồi thường và cá nhân, tổ chức có liên quan (Điểm c Khoản 1 Điều 18 Nghị định)' },
+            { code: 'CTXM_04', name: 'Đề nghị giám định tài liệu, chứng cứ (Điểm d Khoản 1 Điều 18 Nghị định)' },
+            { code: 'CTXM_05', name: 'Xem xét, đánh giá hiện trạng tài sản bị thiệt hại (Điểm đ Khoản 1 Điều 18 Nghị định)' },
+            { code: 'CTXM_06', name: 'Lấy ý kiến bằng văn bản của cá nhân, tổ chức có liên quan về thiệt hại và mức bồi thường (Điểm e Khoản 1 Điều 18 Nghị định)' },
+            { code: 'CTXM_07', name: 'Định giá tài sản, giám định thiệt hại (Điểm g Khoản 1 Điều 18 Nghị định)' },
+            { code: 'CTXM_08', name: 'Xác minh tại chỗ đối với thiệt hại (Điểm h Khoản 1 Điều 18 Nghị định)' },
+            { code: 'CTXM_KHAC', name: 'Khác', khac: true }
+        ];
+        const XM_CT_KHAC = 'CTXM_KHAC';
+        const XM_CT_MSG_REQ = 'Đây là trường bắt buộc'; // [MSG-ERR-VAL-001]
+        function xmCtDs() { return XM_CACH_THUC; }
+        // Cách thức của 01 hạng mục: { ma: [mã theo thứ tự danh sách], khac: nội dung Khác }
+        function xmCtDoc(it) {
+            if (it && Array.isArray(it.xmMethods)) {
+                const ma = XM_CACH_THUC.map(o => o.code).filter(c => it.xmMethods.includes(c));
+                return { ma, khac: ma.includes(XM_CT_KHAC) ? String(it.xmMethodOther || '').trim() : '' };
+            }
+            const cu = it && it.xmMethodText ? String(it.xmMethodText).trim() : '';
+            return cu ? { ma: [XM_CT_KHAC], khac: cu } : { ma: [], khac: '' };
+        }
+        // Bản chữ: mỗi cách thức 01 dòng kèm căn cứ; «Khác: <nội dung>»
+        function xmCtChu(d) {
+            return XM_CACH_THUC.filter(o => (d.ma || []).includes(o.code)).map(o => o.khac ? 'Khác: ' + (d.khac || '') : o.name).join('\n');
+        }
+        function xmCtXem(it) { return xmCtChu(xmCtDoc(it)); }
+        // Chép cách thức sang bản ghi khác (lịch sử lần xác minh, bảng chỉ xem); dữ liệu cũ được quy đổi sang «Khác»
+        function xmCtSao(it) { const d = xmCtDoc(it); return { xmMethods: d.ma.slice(), xmMethodOther: d.khac, xmMethodText: xmCtChu(d) }; }
+        function xmCtGhi(item, d) { Object.assign(item, { xmMethods: d.ma.slice(), xmMethodOther: d.khac, xmMethodText: xmCtChu(d) }); }
+        // Ô «Cách thức xác minh» của form nhập: id là id khung nhóm Checkbox (đổi id khi lưu như các ô khác của dòng)
+        function xmCtHtml(id, it) {
+            const d = xmCtDoc(it || {});
+            const coKhac = d.ma.includes(XM_CT_KHAC);
+            const opts = XM_CACH_THUC.map(o => `<label class="xm-ct-opt" style="display:flex; align-items:flex-start; gap:8px; margin:0; font-weight:normal; font-size:13px; line-height:1.45; color:#1e293b; cursor:pointer;"><input type="checkbox" value="${o.code}"${d.ma.includes(o.code) ? ' checked' : ''} onchange="xmCtDoi(this)" style="margin-top:3px; flex-shrink:0; cursor:pointer;"><span>${ycEsc(o.name)}</span></label>`
+                + (o.khac ? `<div class="xm-ct-khac" style="display:${coKhac ? 'block' : 'none'}; margin:0 0 2px 22px;">
+                        <span class="form-label">Nội dung cách thức khác <span class="required">*</span></span>
+                        <textarea class="form-control form-control-sm" rows="2" maxlength="2000" placeholder="Nhập cách thức xác minh khác..." style="font-size:13px; font-family:inherit; height:auto; resize:vertical;" oninput="xmCtKhacNhap(this)">${ycEsc(d.khac)}</textarea>
+                        <div class="error-message xm-ct-khac-err" style="color: red; font-size: 11px; display: none;">${XM_CT_MSG_REQ}</div>
+                    </div>` : '')).join('');
+            return `<div class="form-group" style="margin-bottom: 0;">
+                    <span class="form-label">Cách thức xác minh <span class="required">*</span></span>
+                    <div class="xm-ct" id="${id}" style="display:flex; flex-direction:column; gap:6px; border:1px solid #e2e8f0; border-radius:6px; background:#fff; padding:8px 10px;">${opts}</div>
+                    <div class="error-message xm-ct-err" style="color: red; font-size: 11px; display: none;">${XM_CT_MSG_REQ}</div>
+                </div>`;
+        }
+        function xmCtLay(box) {
+            if (!box) return { ma: [], khac: '' };
+            const ma = Array.from(box.querySelectorAll('.xm-ct-opt input:checked')).map(x => x.value);
+            const ta = box.querySelector('.xm-ct-khac textarea');
+            return { ma, khac: ma.includes(XM_CT_KHAC) && ta ? ta.value.trim() : '' };
+        }
+        // Tô viền đỏ và hiện [MSG-ERR-VAL-001]: nhom = chưa chọn cách thức nào; khac = tích «Khác» chưa nhập nội dung
+        function xmCtDanhDau(box, nhom, khac) {
+            if (!box) return;
+            const fg = box.closest('.form-group'), eN = fg ? fg.querySelector('.xm-ct-err') : null;
+            const ta = box.querySelector('.xm-ct-khac textarea'), eK = box.querySelector('.xm-ct-khac-err');
+            box.classList.toggle('is-invalid', !!nhom);
+            if (eN) eN.style.display = nhom ? 'block' : 'none';
+            if (ta) ta.classList.toggle('is-invalid', !!khac);
+            if (eK) eK.style.display = khac ? 'block' : 'none';
+        }
+        // Tích / bỏ tích 01 cách thức: «Khác» hiện / ẩn ô nội dung (bỏ tích thì xóa nội dung); lỗi tự mất khi đã hợp lệ
+        function xmCtDoi(cb) {
+            const box = cb && cb.closest('.xm-ct');
+            if (!box) return;
+            const w = box.querySelector('.xm-ct-khac'), ta = w ? w.querySelector('textarea') : null;
+            if (cb.value === XM_CT_KHAC && w) {
+                w.style.display = cb.checked ? 'block' : 'none';
+                if (!cb.checked && ta) ta.value = '';
+                if (cb.checked && ta) ta.focus();
+            }
+            const d = xmCtLay(box);
+            xmCtDanhDau(box, box.classList.contains('is-invalid') && !d.ma.length, !!(ta && ta.classList.contains('is-invalid')) && d.ma.includes(XM_CT_KHAC) && !d.khac);
+        }
+        function xmCtKhacNhap(ta) {
+            if (!ta || !ta.value.trim()) return;
+            ta.classList.remove('is-invalid');
+            const e = ta.parentNode.querySelector('.xm-ct-khac-err');
+            if (e) e.style.display = 'none';
+        }
+        // Kiểm tra bắt buộc (on = dòng thiệt hại đang tích); trả về ô lỗi đầu tiên hoặc null. Dòng bỏ tích: bỏ lỗi cũ
+        function xmCtKiem(box, on) {
+            if (!box) return null;
+            if (!on) { xmCtDanhDau(box, false, false); return null; }
+            const d = xmCtLay(box);
+            const nhom = !d.ma.length, khac = d.ma.includes(XM_CT_KHAC) && !d.khac;
+            xmCtDanhDau(box, nhom, khac);
+            return nhom ? box.querySelector('.xm-ct-opt input') : (khac ? box.querySelector('.xm-ct-khac textarea') : null);
         }
 
         // ===================== Xem chi tiết Xác minh thiệt hại (vxm*): bố cục chỉ xem giống form Cập nhật kết quả xác minh =====================
@@ -4484,7 +4583,7 @@
                     <div style="font-size:12.5px; color:#1e293b; line-height:1.5; white-space:pre-line; word-break:break-word;">${ycEsc(val || '--')}</div>
                 </div>`;
             return `<div class="vxm-detail-grid" style="display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:10px;">
-                    ${cell('Ngày tiến hành', it.xmDate)}${cell('Địa điểm', it.xmPlace)}${cell('Cách thức xác minh', it.xmMethodText)}${cell('Cách tính', it.xmCalculation)}
+                    ${cell('Ngày tiến hành', it.xmDate)}${cell('Địa điểm', it.xmPlace)}${cell('Cách thức xác minh', xmCtXem(it))}${cell('Cách tính', it.xmCalculation)}
                 </div>`;
         }
         // Bảng Tổng số tiền theo từng hạng mục (chỉ xem); mỗi dòng có nút Chi tiết mở 04 nhóm thông tin chi tiết
@@ -7030,8 +7129,8 @@
                 tlFiles: [{ name: "Bien_ban_thuong_luong_thanh_cong.pdf", url: "#" }],
                 // Dữ liệu mẫu: Đồng ý thương lượng, kết quả theo từng mục thiệt hại (Quyết định GQBT tự động điền theo negotiation.items)
                 thietHaiList: [
-                    { type: 2, calc: "Thu nhập thực tế bị mất (tiền lương, phụ cấp 12 tháng): 120.000.000 đ", val: 120000000, xmVal: 110000000, xmNote: "Đối chiếu bảng lương và phụ cấp thực tế", xmDate: "15/06/2026", xmPlace: "Sở Tư pháp Hà Nội", xmMembers: "Lê Thị Thu - Chuyên viên - Sở Tư pháp Hà Nội; Trần Văn Phú - Người yêu cầu bồi thường", xmMethodText: "Đối chiếu hồ sơ lương, bảo hiểm xã hội", xmCalculation: "Lương bình quân tháng x số tháng nghỉ việc" },
-                    { type: 5, calc: "Thiệt hại về tinh thần: 60.000.000 đ", val: 60000000, xmVal: 50000000, xmNote: "Theo mức lương cơ sở", xmDate: "15/06/2026", xmPlace: "Sở Tư pháp Hà Nội", xmMembers: "Lê Thị Thu - Chuyên viên - Sở Tư pháp Hà Nội; Trần Văn Phú - Người yêu cầu bồi thường", xmMethodText: "Áp dụng mức tối đa theo quy định", xmCalculation: "Số ngày nghỉ việc x mức lương cơ sở" }
+                    { type: 2, calc: "Thu nhập thực tế bị mất (tiền lương, phụ cấp 12 tháng): 120.000.000 đ", val: 120000000, xmVal: 110000000, xmNote: "Đối chiếu bảng lương và phụ cấp thực tế", xmDate: "15/06/2026", xmPlace: "Sở Tư pháp Hà Nội", xmMembers: "Lê Thị Thu - Chuyên viên - Sở Tư pháp Hà Nội; Trần Văn Phú - Người yêu cầu bồi thường", xmMethods: ["CTXM_02", "CTXM_03"], xmCalculation: "Lương bình quân tháng x số tháng nghỉ việc" },
+                    { type: 5, calc: "Thiệt hại về tinh thần: 60.000.000 đ", val: 60000000, xmVal: 50000000, xmNote: "Theo mức lương cơ sở", xmDate: "15/06/2026", xmPlace: "Sở Tư pháp Hà Nội", xmMembers: "Lê Thị Thu - Chuyên viên - Sở Tư pháp Hà Nội; Trần Văn Phú - Người yêu cầu bồi thường", xmMethods: ["CTXM_01"], xmCalculation: "Số ngày nghỉ việc x mức lương cơ sở" }
                 ],
                 xmTotalAmount: 160000000,
                 verificationParticipants: [
@@ -7153,8 +7252,8 @@
                 deadline: "02/10/2026",
                 files: [{ name: "Quyet_dinh_huy_xu_phat_120.pdf", url: "#" }],
                 thietHaiList: [
-                    { type: 1, calc: "Giá trị hàng hóa bị tịch thu, hư hỏng: 110.000.000 đ", val: 110000000, xmVal: 95000000, xmNote: "Đối chiếu hóa đơn nhập hàng và biên bản tịch thu", xmDate: "20/06/2026", xmPlace: "Cửa hàng số 25 phố Kim Mã", xmMembers: "Phạm Minh Đức - Chuyên viên - Sở Tư pháp Hà Nội; Vũ Thị Lan Anh - Người yêu cầu bồi thường", xmMethodText: "Kiểm đếm, đối chiếu chứng từ", xmCalculation: "Giá trị theo hóa đơn trừ hao hụt" },
-                    { type: 2, calc: "Thu nhập bị mất do ngừng kinh doanh 2 tháng: 40.000.000 đ", val: 40000000, xmVal: 32000000, xmNote: "Theo thu nhập bình quân 6 tháng trước đó", xmDate: "20/06/2026", xmPlace: "Sở Tư pháp Hà Nội", xmMembers: "Phạm Minh Đức - Chuyên viên - Sở Tư pháp Hà Nội; Vũ Thị Lan Anh - Người yêu cầu bồi thường", xmMethodText: "Đối chiếu tờ khai thuế khoán", xmCalculation: "Thu nhập bình quân tháng x 2 tháng" }
+                    { type: 1, calc: "Giá trị hàng hóa bị tịch thu, hư hỏng: 110.000.000 đ", val: 110000000, xmVal: 95000000, xmNote: "Đối chiếu hóa đơn nhập hàng và biên bản tịch thu", xmDate: "20/06/2026", xmPlace: "Cửa hàng số 25 phố Kim Mã", xmMembers: "Phạm Minh Đức - Chuyên viên - Sở Tư pháp Hà Nội; Vũ Thị Lan Anh - Người yêu cầu bồi thường", xmMethods: ["CTXM_02", "CTXM_05", "CTXM_08"], xmCalculation: "Giá trị theo hóa đơn trừ hao hụt" },
+                    { type: 2, calc: "Thu nhập bị mất do ngừng kinh doanh 2 tháng: 40.000.000 đ", val: 40000000, xmVal: 32000000, xmNote: "Theo thu nhập bình quân 6 tháng trước đó", xmDate: "20/06/2026", xmPlace: "Sở Tư pháp Hà Nội", xmMembers: "Phạm Minh Đức - Chuyên viên - Sở Tư pháp Hà Nội; Vũ Thị Lan Anh - Người yêu cầu bồi thường", xmMethods: ["CTXM_02", "CTXM_06"], xmCalculation: "Thu nhập bình quân tháng x 2 tháng" }
                 ],
                 xmTotalAmount: 127000000,
                 verificationParticipants: [
@@ -7207,8 +7306,8 @@
                 deadline: "05/10/2026",
                 files: [{ name: "Quyet_dinh_huy_cuong_che_45.pdf", url: "#" }],
                 thietHaiList: [
-                    { type: 1, calc: "Giá trị công trình phụ bị phá dỡ: 70.000.000 đ", val: 70000000, xmVal: 62000000, xmNote: "Theo biên bản định giá của Hội đồng định giá", xmDate: "25/06/2026", xmPlace: "Số 8 ngõ 32 phố Đội Cấn", xmMembers: "Phạm Minh Đức - Chuyên viên - Sở Tư pháp Hà Nội", xmMethodText: "Khảo sát hiện trạng, định giá", xmCalculation: "Đơn giá xây dựng x diện tích trừ khấu hao" },
-                    { type: 6, calc: "Chi phí thuê chỗ ở tạm 4 tháng: 20.000.000 đ", val: 20000000, xmVal: 16000000, xmNote: "Theo hợp đồng thuê nhà và chứng từ thanh toán", xmDate: "25/06/2026", xmPlace: "Sở Tư pháp Hà Nội", xmMembers: "Phạm Minh Đức - Chuyên viên - Sở Tư pháp Hà Nội", xmMethodText: "Đối chiếu hợp đồng thuê nhà", xmCalculation: "Giá thuê tháng x 4 tháng" }
+                    { type: 1, calc: "Giá trị công trình phụ bị phá dỡ: 70.000.000 đ", val: 70000000, xmVal: 62000000, xmNote: "Theo biên bản định giá của Hội đồng định giá", xmDate: "25/06/2026", xmPlace: "Số 8 ngõ 32 phố Đội Cấn", xmMembers: "Phạm Minh Đức - Chuyên viên - Sở Tư pháp Hà Nội", xmMethods: ["CTXM_05", "CTXM_07"], xmCalculation: "Đơn giá xây dựng x diện tích trừ khấu hao" },
+                    { type: 6, calc: "Chi phí thuê chỗ ở tạm 4 tháng: 20.000.000 đ", val: 20000000, xmVal: 16000000, xmNote: "Theo hợp đồng thuê nhà và chứng từ thanh toán", xmDate: "25/06/2026", xmPlace: "Sở Tư pháp Hà Nội", xmMembers: "Phạm Minh Đức - Chuyên viên - Sở Tư pháp Hà Nội", xmMethods: ["CTXM_02"], xmCalculation: "Giá thuê tháng x 4 tháng" }
                 ],
                 xmTotalAmount: 78000000,
                 verificationParticipants: [
@@ -7263,8 +7362,8 @@
                 deadline: "09/10/2026",
                 files: [{ name: "Quyet_dinh_huy_ke_bien_17.pdf", url: "#" }],
                 thietHaiList: [
-                    { type: 1, calc: "Hư hỏng xe ô tô trong thời gian bị tạm giữ: 45.000.000 đ", val: 45000000, xmVal: 38000000, xmNote: "Theo kết quả giám định của trung tâm đăng kiểm", xmDate: "30/06/2026", xmPlace: "Bãi giữ xe Chi cục THADS quận Tây Hồ", xmMembers: "Lê Thị Thu - Chuyên viên - Sở Tư pháp Hà Nội", xmMethodText: "Giám định kỹ thuật", xmCalculation: "Chi phí sửa chữa theo báo giá" },
-                    { type: 2, calc: "Thu nhập bị mất do ngừng vận tải 3 tháng: 75.000.000 đ", val: 75000000, xmVal: 60000000, xmNote: "Theo thu nhập bình quân 6 tháng trước đó", xmDate: "30/06/2026", xmPlace: "Sở Tư pháp Hà Nội", xmMembers: "Lê Thị Thu - Chuyên viên - Sở Tư pháp Hà Nội", xmMethodText: "Đối chiếu hợp đồng vận tải, tờ khai thuế", xmCalculation: "Thu nhập bình quân tháng x 3 tháng" }
+                    { type: 1, calc: "Hư hỏng xe ô tô trong thời gian bị tạm giữ: 45.000.000 đ", val: 45000000, xmVal: 38000000, xmNote: "Theo kết quả giám định của trung tâm đăng kiểm", xmDate: "30/06/2026", xmPlace: "Bãi giữ xe Chi cục THADS quận Tây Hồ", xmMembers: "Lê Thị Thu - Chuyên viên - Sở Tư pháp Hà Nội", xmMethods: ["CTXM_04", "CTXM_07"], xmCalculation: "Chi phí sửa chữa theo báo giá" },
+                    { type: 2, calc: "Thu nhập bị mất do ngừng vận tải 3 tháng: 75.000.000 đ", val: 75000000, xmVal: 60000000, xmNote: "Theo thu nhập bình quân 6 tháng trước đó", xmDate: "30/06/2026", xmPlace: "Sở Tư pháp Hà Nội", xmMembers: "Lê Thị Thu - Chuyên viên - Sở Tư pháp Hà Nội", xmMethods: ["CTXM_02", "CTXM_KHAC"], xmMethodOther: "Đối chiếu hợp đồng vận tải với tờ khai thuế của người yêu cầu bồi thường", xmCalculation: "Thu nhập bình quân tháng x 3 tháng" }
                 ],
                 xmTotalAmount: 98000000,
                 verificationParticipants: [
@@ -7755,7 +7854,7 @@
                         if (!item.xmDate) item.xmDate = "10/05/2026";
                         if (!item.xmPlace) item.xmPlace = "Hiện trường thiệt hại";
                         if (!item.xmMembers) item.xmMembers = "Đoàn xác minh liên ngành";
-                        if (!item.xmMethodText) item.xmMethodText = "Đo đạc trực tiếp và đối chiếu hóa đơn";
+                        if (!Array.isArray(item.xmMethods) && !item.xmMethodText) item.xmMethods = ["CTXM_05", "CTXM_08"]; // [ctxm] Cách thức xác minh mặc định của dữ liệu mẫu
                         if (!item.xmCalculation) item.xmCalculation = "Khấu hao thực tế và giá trị thị trường";
                     });
                 }
@@ -9870,15 +9969,16 @@
 
         // [TC1] Mở Xem chi tiết hồ sơ bằng đường dẫn trực tiếp (?id=...): kiểm tra quyền xem trước khi hiển thị dữ liệu
         // - Mở từ phân hệ khác (Tra cứu, QĐ GQBT, Kinh phí, Tòa án, Hoàn trả, Việc chờ Lãnh đạo...: tham số readonly=1 / from=... / mode=view / returnUrl trang khác):
-        //   chế độ chỉ đọc, cùng 03 điều kiện của Tra cứu (tcvvCanViewDetail): (1) Cơ quan giải quyết = đơn vị của người dùng;
-        //   (2) đơn vị của người dùng là Sở Tư pháp quản lý Cơ quan giải quyết; (3) Bộ Tư pháp / Cục ĐKGDBĐ và BTNN. Không áp dụng quy tắc phân công.
+        //   chế độ chỉ đọc, cùng điều kiện của Tra cứu (tcvvCanViewDetail): (1) Cơ quan giải quyết = đơn vị của người dùng;
+        //   (2) đơn vị của người dùng là Sở Tư pháp quản lý Cơ quan giải quyết, hoặc Sở Tư pháp cùng Tỉnh/Thành phố với Cơ quan giải quyết
+        //   (BTNN_WF.agencyAddress, không phân biệt Cấp đơn vị, kể cả cơ quan Trung ương); (3) Bộ Tư pháp / Cục ĐKGDBĐ và BTNN. Không áp dụng quy tắc phân công.
         // - Mở từ chính màn Giải quyết YCBT / đường dẫn không có nguồn: theo quy tắc hiển thị hồ sơ của Giải quyết YCBT (tab Chờ xử lý / Đã xử lý của người dùng).
         function gqIsFromOther(q) {
             q = q || new URLSearchParams(window.location.search);
             const ret = q.get('returnUrl') || '';
             return q.get('readonly') === '1' || !!q.get('from') || q.get('mode') === 'view' || (!!ret && !/quan_ly_boi_thuong\.html/.test(ret));
         }
-        const GQ_NO_DETAIL_MSG = 'Chỉ Cơ quan giải quyết, Sở Tư pháp quản lý Cơ quan giải quyết, Bộ Tư pháp và Cục Đăng ký giao dịch bảo đảm và Bồi thường nhà nước được xem chi tiết';
+        const GQ_NO_DETAIL_MSG = 'Chỉ Cơ quan giải quyết, Sở Tư pháp cùng Tỉnh/Thành phố với Cơ quan giải quyết, Bộ Tư pháp và Cục Đăng ký giao dịch bảo đảm và Bồi thường nhà nước được xem chi tiết';
         // Sở Tư pháp: tên bắt đầu "Sở Tư pháp", kèm Loại cơ quan `Sở` (DM_57) khi dữ liệu có (như isStpUnitId - btnn_tim_kiem_vu_viec.js)
         function gqIsStpUnitId(id) { const W = window.BTNN_WF; if (W && W.isStpUnit) return W.isStpUnit(id); const un = W && W.getUnit ? W.getUnit(id) : null; return !!un && /^Sở Tư pháp/i.test(un.name) && (!un.loaiCoQuanName || un.loaiCoQuanName === 'Sở'); }
         function gqUrlCanView(claim, q) {
@@ -9895,6 +9995,12 @@
                 const agencyRoot = unit ? (W.getRootId(unit) || unit) : '';
                 if (agencyRoot && agencyRoot === root) return true;
                 if (gqIsStpUnitId(root) && agencyRoot && W.stpOfUnit && W.stpOfUnit(agencyRoot) === root) return true;
+                // Sở Tư pháp cùng Tỉnh/Thành phố với Cơ quan giải quyết (cùng cột Tỉnh/Thành phố của Tra cứu vụ việc)
+                if (gqIsStpUnitId(root) && W.agencyAddress) {
+                    let tAg = '', tStp = '';
+                    try { tAg = (W.agencyAddress(unit || claim.agency) || {}).tinh || ''; tStp = (W.agencyAddress(root) || {}).tinh || ''; } catch (e) { tAg = ''; }
+                    if (tAg && tAg === tStp) return true;
+                }
                 const chain = [u.unitId].concat((W.getAncestors && W.getAncestors(u.unitId)) || []);
                 return chain.some(id => { const un = W.getUnit(id); return /^BTP/.test(id) || (un && /^Cục\b/i.test(un.name) && /Bồi thường nhà nước/i.test(un.name)); });
             }
@@ -13618,12 +13724,8 @@ Phục hồi danh dự: ${phddStatusLabel(claim.phddStatus)}`
                                         <div class="error-message" style="color: red; font-size: 11px; display: none;">Đây là trường bắt buộc</div>
                                     </div>
                                 </div>
-                                <div class="grid-2" style="gap: 12px; margin-bottom: 0;">
-                                    <div class="form-group" style="margin-bottom: 0;">
-                                        <span class="form-label">Cách thức xác minh <span class="required">*</span></span>
-                                        <input type="text" class="form-control form-control-sm" id="editXmMethodText_${idx}" value="${item.xmMethodText || ''}" placeholder="Nhập cách thức..." style="font-size: 13px;">
-                                        <div class="error-message" style="color: red; font-size: 11px; display: none;">Đây là trường bắt buộc</div>
-                                    </div>
+                                <div class="grid-2" style="gap: 12px; margin-bottom: 0; align-items: start;">
+                                    ${xmCtHtml(`editXmMethodText_${idx}`, item)}
                                     <div class="form-group" style="margin-bottom: 0;">
                                         <span class="form-label">Cách tính <span class="required">*</span></span>
                                         <input type="text" class="form-control form-control-sm" id="editXmCalculation_${idx}" value="${item.xmCalculation || ''}" placeholder="Nhập cách tính..." style="font-size: 13px;">
@@ -13646,11 +13748,11 @@ Phục hồi danh dự: ${phddStatusLabel(claim.phddStatus)}`
             } else {
                 if (claim.xmTotalAmount !== undefined || getXmHistory(claim).length > 0 || ['Thương lượng', 'Chờ ban hành QĐ', 'Chờ chi trả', 'Hoàn thành'].includes(claim.status)) {
                     // Kết quả xác minh cuối cùng (chỉ xem, bố cục như form nhập) + Lịch sử các lần xác minh (accordion theo lần)
-                    const vxmItems = (claim.thietHaiList || []).map(item => ({
+                    const vxmItems = (claim.thietHaiList || []).map(item => Object.assign({
                         type: item.type, name: getThietHaiName(item.type), reqVal: item.val,
                         xmVal: item.xmVal !== undefined ? item.xmVal : item.val, xmNote: item.xmNote || 'Xác minh đúng thực tế',
-                        xmDate: item.xmDate, xmPlace: item.xmPlace, xmMethodText: item.xmMethodText, xmCalculation: item.xmCalculation
-                    }));
+                        xmDate: item.xmDate, xmPlace: item.xmPlace, xmCalculation: item.xmCalculation
+                    }, xmCtSao(item)));
                     const vxmTotal = vxmItems.reduce((s, it) => s + (Number(it.xmVal) || 0), 0);
                     const vxmFinal = vxmFinalRound(claim);
                     xmRead.innerHTML = `
@@ -16339,6 +16441,12 @@ Phục hồi danh dự: ${phddStatusLabel(claim.phddStatus)}`
                 ['editXmDate_', 'editXmPlace_', 'editXmMethodText_', 'editXmCalculation_'].forEach(prefix => {
                     const el = document.getElementById(prefix + idx);
                     if (!el) return;
+                    // [ctxm] Cách thức xác minh: nhóm Checkbox, chọn tối thiểu 01; tích «Khác» thì bắt buộc Nội dung cách thức khác
+                    if (prefix === 'editXmMethodText_') {
+                        const bad = xmCtKiem(el, true);
+                        if (bad) { hasValidationErrors = true; if (!firstInvalidEl) { firstInvalidEl = bad; firstInvalidIdx = idx; } }
+                        return;
+                    }
                     const errWrapper = el.closest('.form-group');
                     const errMsg = errWrapper ? errWrapper.querySelector('.error-message') : null;
                     if (!el.value.trim()) {
@@ -16385,13 +16493,13 @@ Phục hồi danh dự: ${phddStatusLabel(claim.phddStatus)}`
                 item.xmDate = document.getElementById(`editXmDate_${idx}`).value.trim();
                 item.xmPlace = document.getElementById(`editXmPlace_${idx}`).value.trim();
                 item.xmMembers = membersText;
-                item.xmMethodText = document.getElementById(`editXmMethodText_${idx}`).value.trim();
+                xmCtGhi(item, xmCtLay(document.getElementById(`editXmMethodText_${idx}`))); // [ctxm] xmMethods, xmMethodOther, xmMethodText
                 item.xmCalculation = document.getElementById(`editXmCalculation_${idx}`).value.trim();
                 calculatedTotal += inputVal;
                 roundItems.push({
                     type: item.type, name: getThietHaiName(item.type), reqVal: Number(item.val) || 0, xmVal: inputVal, xmNote: item.xmNote,
                     xmDate: item.xmDate, xmPlace: item.xmPlace, xmMembers: item.xmMembers,
-                    xmMethodText: item.xmMethodText, xmCalculation: item.xmCalculation
+                    xmMethods: item.xmMethods.slice(), xmMethodOther: item.xmMethodOther, xmMethodText: item.xmMethodText, xmCalculation: item.xmCalculation
                 });
             });
 
@@ -17269,7 +17377,7 @@ Phục hồi danh dự: ${phddStatusLabel(claim.phddStatus)}`
                     if (!it.xmNote) it.xmNote = 'Xác minh đúng thực tế';
                     if (!it.xmDate) it.xmDate = xmDate;
                     if (!it.xmPlace) it.xmPlace = 'Hiện trường thiệt hại';
-                    if (!it.xmMethodText) it.xmMethodText = 'Đo đạc trực tiếp và đối chiếu hóa đơn, chứng từ';
+                    if (!Array.isArray(it.xmMethods) && !it.xmMethodText) it.xmMethods = ['CTXM_02', 'CTXM_05', 'CTXM_08']; // [ctxm] dữ liệu mẫu: 03 cách thức
                     if (!it.xmCalculation) it.xmCalculation = 'Theo giá trị thực tế tại thời điểm xác minh';
                 });
                 claim.xmTotalAmount = (claim.thietHaiList || []).reduce((s, it) => s + (Number(it.xmVal) || 0), 0);
@@ -25315,12 +25423,12 @@ Phục hồi danh dự: ${phddStatusLabel(claim.phddStatus)}`
     <!-- [ktlv] Màn chi tiết hồ sơ: khối Thông tin không thụ lý hồ sơ / Thông tin chuyển CQGQBT (thẻ cảnh báo, lưới 2 cột, File Xem/Tải) -->
     <script src="quan_ly_boi_thuong_ktlv.js?v=20261029tldk"></script>
     <!-- [seedxm] Dữ liệu giả lập đủ các Trạng thái vụ việc Giải quyết YCBT (Xác minh thiệt hại, Thương lượng, Chờ chi trả, Chờ duyệt / Bị trả lại theo Nội dung trình) -->
-    <script src="quan_ly_boi_thuong_seedxm.js?v=20261109tk4"></script>
+    <script src="quan_ly_boi_thuong_seedxm.js?v=20261216ctxm1"></script>
     <script src="quan_ly_boi_thuong_seedgq.js?v=20261109sd1"></script>
     <!-- [tcvv] Xem chi tiết mở từ Tra cứu vụ việc (?readonly=1&returnUrl=tra_cuu...): tab mặc định, bỏ giới hạn cán bộ được cử; tcvvPreview=1: hồ sơ giả lập riêng của Tra cứu, không lưu vào claimsList -->
-    <script src="tra_cuu_seed_tcvv.js?v=20261030s2"></script>
+    <script src="tra_cuu_seed_tcvv.js?v=20261216tcvvta2"></script>
     <!-- [lth][th2c] Thiệt hại 02 cấp (nhóm / mục chi tiết DM_27) tại Nhập liệu hồ sơ, Xác minh thiệt hại, Thương lượng, Xem chi tiết; tích bổ sung mục / Yêu cầu phục hồi danh dự; popup xác nhận Hoàn thành xác minh -->
-    <script src="quan_ly_boi_thuong_lth.js?v=20261215tlnl1"></script>
+    <script src="quan_ly_boi_thuong_lth.js?v=20261216ctxm1"></script>
     <!-- [ktlc] Không thụ lý KTL_01: Chuyển hồ sơ cho theo cấp đơn vị / số lần chuyển, tự tạo hồ sơ Xác định CQGQBT -->
     <script src="quan_ly_boi_thuong_ktlc.js?v=20261214lcq1"></script>
     <!-- [tptl] Thành phần tham gia thương lượng: 1. Cơ quan, tổ chức (thành phần bắt buộc theo Cấp đơn vị / Lĩnh vực, Không tham gia + Lý do; thành phần khác), 2. Người yêu cầu bồi thường / người đại diện / người bảo vệ quyền lợi ích hợp pháp (đặt sau lth, ktlc) -->
@@ -25330,7 +25438,7 @@ Phục hồi danh dự: ${phddStatusLabel(claim.phddStatus)}`
     <!-- [kttr] Trước Popup Trình duyệt Thông báo thụ lý: Danh sách vụ việc của Người bị thiệt hại (chỉ khi có hồ sơ trùng; đặt sau nbth, trước cdpd) -->
     <!-- Nơi thụ lý (Thụ lý tại CQGQBT / Thụ lý tại Tòa án) + vụ việc tại Tòa án cho kiểm tra cùng số giấy tờ người bị thiệt hại (kttr) -->
     <script src="btnn_noi_thu_ly.js?v=20261104ntl1"></script>
-    <script src="quan_ly_boi_thuong_kttr.js?v=20261201tthai"></script>
+    <script src="quan_ly_boi_thuong_kttr.js?v=20261216tcvvkp"></script>
     <!-- [cdpd] Tạo yêu cầu - Cán bộ chủ động phục hồi danh dự: form tối thiểu, trình Thông báo tổ chức thực hiện phục hồi danh dự (chỉ Tải lên từ máy / Ký ngoài) -->
     <script src="btnn_lanh_dao_actions.js?v=20261112vt2"></script>
     <script src="btnn_phan_cong_ky_duyet.js?v=20261203kn1"></script>
@@ -25343,7 +25451,7 @@ Phục hồi danh dự: ${phddStatusLabel(claim.phddStatus)}`
     <!-- [gql] Hủy QĐ -> Đình chỉ hoặc Giải quyết lại: thao tác Giải quyết lại (Thao tác khác MH01 / thanh thao tác MH04), dòng phụ "QĐ đã bị hủy", lần thương lượng, khối Quyết định đã bị hủy; dữ liệu mẫu BT-2026-561, BT-2026-562 -->
     <script src="quan_ly_boi_thuong_gql.js?v=20261215tlnl2"></script>
     <!-- [hst] Nhập hồ sơ tồn: form Nhập liệu hồ sơ vụ việc chế độ hồ sơ tồn, nhãn Hồ sơ tồn ở lưới / chi tiết, dữ liệu mẫu BT-2025-901..904 (đặt sau gql, cdpd) -->
-    <script src="quan_ly_boi_thuong_hst.js?v=20261215cv1"></script>
+    <script src="quan_ly_boi_thuong_hst.js?v=20261216ctxm1"></script>
     <!-- [mh04] Xem chi tiết (MH04) và Cập nhật kết quả xử lý (MH03) hồ sơ yêu cầu bồi thường: Tab luôn hiển thị, 04 khối đầu Tab 2, Lịch sử Yêu cầu bổ sung trước Tiếp nhận và Thụ lý hồ sơ, đánh số liên tục, dữ liệu giả lập tài liệu kèm theo; đặt sau mọi script bọc showCaseDetail -->
     <script src="quan_ly_boi_thuong_mh04.js?v=20261214mh25"></script>
     <script src="btnn_gia_lap_bar.js?v=20261026gl"></script>
