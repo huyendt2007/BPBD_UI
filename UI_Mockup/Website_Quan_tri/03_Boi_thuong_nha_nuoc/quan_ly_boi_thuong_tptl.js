@@ -6,7 +6,7 @@
  *      + Bộ Tư pháp (Cấp đơn vị = Trung ương) / Sở Tư pháp cùng Tỉnh/Thành phố (Cấp đơn vị = Địa phương).
  *      + Lĩnh vực phát sinh thiệt hại = Trong hoạt động tố tụng hình sự: thêm Viện kiểm sát nhân dân tối cao (Trung ương) / Viện kiểm sát nhân dân Tỉnh/Thành phố (Địa phương).
  *      + Cơ quan giải quyết trùng Bộ Tư pháp / Sở Tư pháp / Viện kiểm sát cần có: gộp 01 dòng, ghi đủ vai trò.
- *      + Mỗi dòng: nhập Họ và tên + chọn Chức vụ (DM_58 theo Loại cơ quan của Đơn vị của dòng), hoặc tích Không tham gia -> khóa Họ và tên, Chức vụ; bắt buộc Lý do không tham gia.
+ *      + Mỗi dòng: nhập Họ và tên + nhập tay Chức vụ (ô nhập văn bản, không chọn từ danh mục), hoặc tích Không tham gia -> khóa Họ và tên, Chức vụ; bắt buộc Lý do không tham gia.
  *    - Thành phần khác (không bắt buộc): nút Thêm thành phần; dòng trống bỏ qua khi lưu; dòng đã nhập bắt buộc Đơn vị + Họ và tên.
  * 2. Người yêu cầu bồi thường / người đại diện / người bảo vệ quyền lợi ích hợp pháp (Họ và tên, Số giấy tờ, Địa chỉ): dùng bảng tlpt* hiện có.
  * Lưu: negotiation.tlParticipants = { capDonVi, toTungHinhSu, agencies: [...], requesters: [...], seed? };
@@ -169,13 +169,10 @@
             if (rs) a.absentReason = rs.value.trim();
         });
     }
-    // Chức vụ: dòng thành phần bắt buộc chọn từ Danh mục Chức vụ [DM_58] theo Loại cơ quan [DM_57] của Đơn vị của dòng (BTNN_WF.chucVuOptionsHtml);
-    // dòng Thành phần khác (Đơn vị nhập tự do): giữ ô nhập
+    // Chức vụ: ô nhập văn bản trên mọi dòng (thành phần bắt buộc và thành phần khác), người dùng tự nhập, không chọn từ danh mục.
+    // Giá trị đã lưu (kể cả giá trị chọn từ Danh mục Chức vụ ở lần lưu trước) điền sẵn vào ô.
     function posHtml(a, i, dis) {
-        var w = W(), val = a.absent ? '' : a.position;
-        if (a.required && w && w.chucVuOptionsHtml) {
-            return '<select class="form-control form-control-sm" id="tptlPos_' + i + '" onchange="ptClearErr(this)"' + dis + '>' + w.chucVuOptionsHtml(a.unitId || a.unit, val) + '</select>';
-        }
+        var val = a.absent ? '' : a.position;
         return '<input type="text" class="form-control form-control-sm" id="tptlPos_' + i + '" value="' + E(val) + '" placeholder="Nhập chức vụ..." oninput="ptClearErr(this)"' + dis + '>';
     }
     function rowHtml(a, i, stt) {
@@ -280,11 +277,11 @@
         st = { claimId: claim.id, agencies: b.agencies, cap: b.cap, tths: b.tths, cq: b.cq };
         box.id = 'tptlBox';
         box.innerHTML = '<span class="form-label" style="color:#166534; font-weight:700; margin:0;">Thành phần tham gia thương lượng</span>'
-            + '<div style="font-weight:600; font-size:12.5px; color:#1e293b; margin-top:8px;">1. Cơ quan, tổ chức tham gia thương lượng <span class="required">*</span></div>'
+            + '<div style="font-weight:600; font-size:12.5px; color:#1e293b; margin-top:8px;">1. Cơ quan, tổ chức tham gia thương lượng<span class="gqx-req">*</span></div>'
             + srcNote(b.cq)
             + '<div id="tptlAgWrap" style="margin-top:6px;"></div>'
             + '<div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-top:14px;">'
-            + '<span style="font-weight:600; font-size:12.5px; color:#1e293b;">2. Người yêu cầu bồi thường / người đại diện / người bảo vệ quyền lợi ích hợp pháp <span class="required">*</span></span></div>'
+            + '<span style="font-weight:600; font-size:12.5px; color:#1e293b;">2. Người yêu cầu bồi thường / người đại diện / người bảo vệ quyền lợi ích hợp pháp<span class="gqx-req">*</span></span></div>'
             + '<div id="tlptNycWrap" style="margin-top:6px;"></div>'
             + '<div style="margin-top:8px;"><button type="button" class="btn btn-secondary btn-sm" id="tlptAddNycBtn" onclick="tlptAddRow()"><i class="fa-solid fa-plus"></i> Thêm người</button></div>'
             + '<div class="error-message" id="tlptNycErr" style="color:#dc2626; font-size:12px; display:none;">Đây là trường bắt buộc</div>';
@@ -292,11 +289,22 @@
         if (typeof tlptRender === 'function') tlptRender();
     }
     // Bảng khối 2: đổi chữ hướng dẫn khi bảng trống theo tên nút mới
+    // Dấu * bắt buộc trong khối Thành phần tham gia thương lượng dùng lớp gqx-req (chữ đỏ) như các khối khác của trang;
+    // lớp required chỉ tô đỏ khi nằm trong .form-label nên dấu * ở tiêu đề cột bảng khối 2 đang hiện màu chữ thường.
+    function redStars(root) {
+        if (!root) return;
+        root.querySelectorAll('span.required').forEach(function (s) {
+            var p = s.previousSibling;
+            if (p && p.nodeType === 3) p.nodeValue = p.nodeValue.replace(/\s+$/, '');
+            s.className = 'gqx-req';
+        });
+    }
     var origTlptRender = window.tlptRender;
     if (typeof origTlptRender === 'function') window.tlptRender = function () {
         var r = origTlptRender.apply(this, arguments);
         var t = document.querySelector('#tlptNycTable tbody td[colspan]');
         if (t) t.textContent = 'Chưa có thành viên. Bấm "Thêm người" để bổ sung.';
+        redStars(el('tptlBox'));
         return r;
     };
 
