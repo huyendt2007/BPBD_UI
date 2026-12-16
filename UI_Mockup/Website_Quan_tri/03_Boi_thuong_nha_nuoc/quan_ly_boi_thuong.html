@@ -4470,7 +4470,8 @@
         // - Lưu theo hạng mục: xmMethods (mảng mã CTXM_*), xmMethodOther (nội dung Khác); xmMethodText giữ bản chữ (mỗi cách thức 01 dòng).
         // - Dữ liệu cũ (chỉ có xmMethodText nhập tự do): coi như tích «Khác», nội dung cũ là «Nội dung cách thức khác».
         // - Chỉ xem: mỗi cách thức 01 dòng kèm căn cứ; «Khác» hiển thị «Khác: <nội dung>».
-        const XM_CACH_THUC = [
+        // [ctxm] Giá trị ban đầu của Danh mục Cách thức xác minh [DM_70]; khi Quản lý danh mục đã có DM_70 (masterCategories) thì lấy theo danh mục
+        const XM_CACH_THUC_BD = [
             { code: 'CTXM_01', name: 'Xác định các thiệt hại được Nhà nước bồi thường trong văn bản yêu cầu bồi thường (Điểm a Khoản 1 Điều 18 Nghị định)' },
             { code: 'CTXM_02', name: 'Yêu cầu cá nhân, tổ chức có liên quan cung cấp tài liệu, chứng cứ (Điểm b Khoản 1 Điều 18 Nghị định)' },
             { code: 'CTXM_03', name: 'Tổ chức trao đổi ý kiến với người yêu cầu bồi thường và cá nhân, tổ chức có liên quan (Điểm c Khoản 1 Điều 18 Nghị định)' },
@@ -4482,8 +4483,18 @@
             { code: 'CTXM_KHAC', name: 'Khác', khac: true }
         ];
         const XM_CT_KHAC = 'CTXM_KHAC';
+        // Danh sách đủ (cả giá trị Ngừng hoạt động) để bản ghi cũ vẫn hiển thị đúng tên; «Khác» luôn ở cuối
+        const XM_CACH_THUC = (function () {
+            let ds = [];
+            try { ds = (JSON.parse(localStorage.getItem('masterCategories')) || []).filter(c => c && c.typeCode === 'DM_70'); } catch (e) { ds = []; }
+            if (!ds.length) return XM_CACH_THUC_BD.map(o => Object.assign({ active: true }, o));
+            const ra = ds.map(c => ({ code: c.code, name: c.code === XM_CT_KHAC ? 'Khác' : c.name, khac: c.code === XM_CT_KHAC, active: c.status === 'Hoạt động' }));
+            if (!ra.some(o => o.khac)) ra.push({ code: XM_CT_KHAC, name: 'Khác', khac: true, active: true });
+            return ra.filter(o => !o.khac).concat(ra.filter(o => o.khac));
+        })();
         const XM_CT_MSG_REQ = 'Đây là trường bắt buộc'; // [MSG-ERR-VAL-001]
-        function xmCtDs() { return XM_CACH_THUC; }
+        // Lựa chọn khi nhập: chỉ giá trị đang hoạt động, cộng giá trị bản ghi đã chọn trước đó
+        function xmCtDs(chon) { return XM_CACH_THUC.filter(o => o.active || (chon || []).includes(o.code)); }
         // Cách thức của 01 hạng mục: { ma: [mã theo thứ tự danh sách], khac: nội dung Khác }
         function xmCtDoc(it) {
             if (it && Array.isArray(it.xmMethods)) {
@@ -4497,7 +4508,8 @@
         function xmCtChu(d) {
             return XM_CACH_THUC.filter(o => (d.ma || []).includes(o.code)).map(o => o.khac ? 'Khác: ' + (d.khac || '') : o.name).join('\n');
         }
-        function xmCtXem(it) { return xmCtChu(xmCtDoc(it)); }
+        // Màn xem: mỗi cách thức đã chọn 01 dòng, bắt đầu bằng gạch đầu dòng «- »
+        function xmCtXem(it) { const t = xmCtChu(xmCtDoc(it)); return t ? t.split('\n').map(l => '- ' + l).join('\n') : ''; }
         // Chép cách thức sang bản ghi khác (lịch sử lần xác minh, bảng chỉ xem); dữ liệu cũ được quy đổi sang «Khác»
         function xmCtSao(it) { const d = xmCtDoc(it); return { xmMethods: d.ma.slice(), xmMethodOther: d.khac, xmMethodText: xmCtChu(d) }; }
         function xmCtGhi(item, d) { Object.assign(item, { xmMethods: d.ma.slice(), xmMethodOther: d.khac, xmMethodText: xmCtChu(d) }); }
@@ -4505,7 +4517,7 @@
         function xmCtHtml(id, it) {
             const d = xmCtDoc(it || {});
             const coKhac = d.ma.includes(XM_CT_KHAC);
-            const opts = XM_CACH_THUC.map(o => `<label class="xm-ct-opt" style="display:flex; align-items:flex-start; gap:8px; margin:0; font-weight:normal; font-size:13px; line-height:1.45; color:#1e293b; cursor:pointer;"><input type="checkbox" value="${o.code}"${d.ma.includes(o.code) ? ' checked' : ''} onchange="xmCtDoi(this)" style="margin-top:3px; flex-shrink:0; cursor:pointer;"><span>${ycEsc(o.name)}</span></label>`
+            const opts = xmCtDs(d.ma).map(o => `<label class="xm-ct-opt" style="display:flex; align-items:flex-start; gap:8px; margin:0; font-weight:normal; font-size:13px; line-height:1.45; color:#1e293b; cursor:pointer;"><input type="checkbox" value="${o.code}"${d.ma.includes(o.code) ? ' checked' : ''} onchange="xmCtDoi(this)" style="margin-top:3px; flex-shrink:0; cursor:pointer;"><span>${ycEsc(o.name)}</span></label>`
                 + (o.khac ? `<div class="xm-ct-khac" style="display:${coKhac ? 'block' : 'none'}; margin:0 0 2px 22px;">
                         <span class="form-label">Nội dung cách thức khác <span class="required">*</span></span>
                         <textarea class="form-control form-control-sm" rows="2" maxlength="2000" placeholder="Nhập cách thức xác minh khác..." style="font-size:13px; font-family:inherit; height:auto; resize:vertical;" oninput="xmCtKhacNhap(this)">${ycEsc(d.khac)}</textarea>

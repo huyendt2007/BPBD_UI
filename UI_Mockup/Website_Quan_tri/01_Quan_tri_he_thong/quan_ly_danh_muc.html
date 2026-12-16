@@ -1051,7 +1051,8 @@
             { code: "DM_66", name: "Căn cứ đôn đốc", description: "Dùng cho Theo dõi, đôn đốc công tác BTNN", parentTypeCode: "", status: "Đang hoạt động" },
             { code: "DM_67", name: "Lĩnh vực nội dung", description: "Dùng cho Hướng dẫn nghiệp vụ công tác BTNN", parentTypeCode: "", status: "Đang hoạt động" },
             { code: "DM_68", name: "Căn cứ phát sinh kiến nghị xử lý vi phạm", description: "Dùng cho Kiến nghị cơ quan có thẩm quyền xử lý vi phạm (khoản 1 Điều 47 Dự thảo Nghị định)", parentTypeCode: "", status: "Đang hoạt động" },
-            { code: "DM_69", name: "Loại quyết định hoàn trả bị kiến nghị", description: "Dùng cho Kiến nghị Thủ trưởng cơ quan xem xét lại quyết định hoàn trả (khoản 2 Điều 67 Luật TNBTCNN)", parentTypeCode: "", status: "Đang hoạt động" }
+            { code: "DM_69", name: "Loại quyết định hoàn trả bị kiến nghị", description: "Dùng cho Kiến nghị Thủ trưởng cơ quan xem xét lại quyết định hoàn trả (khoản 2 Điều 67 Luật TNBTCNN)", parentTypeCode: "", status: "Đang hoạt động" },
+            { code: "DM_70", name: "Cách thức xác minh", description: "Dùng cho Xác minh thiệt hại của Giải quyết yêu cầu bồi thường và Nhập hồ sơ tồn (khoản 1 Điều 18 Dự thảo Nghị định, kèm giá trị Khác)", parentTypeCode: "", status: "Đang hoạt động" }
         ];
 
         // All simulated categories containing full values from 04_Danh_muc_va_Phu_luc.md (Table 5 & Table 6)
@@ -1184,6 +1185,16 @@
             { typeCode: "DM_69", code: "LQDHT_01", name: "Quyết định hoàn trả", nameEn: "", val: "", valEn: "", parentCode: "", notes: "Khoản 2 Điều 67 Luật Trách nhiệm bồi thường của Nhà nước", status: "Hoạt động" },
             { typeCode: "DM_69", code: "LQDHT_02", name: "Quyết định giảm mức hoàn trả", nameEn: "", val: "", valEn: "", parentCode: "", notes: "Khoản 2 Điều 67 Luật Trách nhiệm bồi thường của Nhà nước", status: "Hoạt động" },
             { typeCode: "DM_69", code: "LQDHT_03", name: "Quyết định miễn hoàn trả", nameEn: "", val: "", valEn: "", parentCode: "", notes: "Khoản 2 Điều 67 Luật Trách nhiệm bồi thường của Nhà nước", status: "Hoạt động" },
+            // DM_70 (Cách thức xác minh) - khoản 1 Điều 18 Dự thảo Nghị định, kèm giá trị Khác (luôn ở cuối); dùng cho Xác minh thiệt hại
+            { typeCode: "DM_70", code: "CTXM_01", name: "Xác định các thiệt hại được Nhà nước bồi thường trong văn bản yêu cầu bồi thường (Điểm a Khoản 1 Điều 18 Nghị định)", nameEn: "", val: "", valEn: "", parentCode: "", notes: "Điểm a Khoản 1 Điều 18 Dự thảo Nghị định", status: "Hoạt động" },
+            { typeCode: "DM_70", code: "CTXM_02", name: "Yêu cầu cá nhân, tổ chức có liên quan cung cấp tài liệu, chứng cứ (Điểm b Khoản 1 Điều 18 Nghị định)", nameEn: "", val: "", valEn: "", parentCode: "", notes: "Điểm b Khoản 1 Điều 18 Dự thảo Nghị định", status: "Hoạt động" },
+            { typeCode: "DM_70", code: "CTXM_03", name: "Tổ chức trao đổi ý kiến với người yêu cầu bồi thường và cá nhân, tổ chức có liên quan (Điểm c Khoản 1 Điều 18 Nghị định)", nameEn: "", val: "", valEn: "", parentCode: "", notes: "Điểm c Khoản 1 Điều 18 Dự thảo Nghị định", status: "Hoạt động" },
+            { typeCode: "DM_70", code: "CTXM_04", name: "Đề nghị giám định tài liệu, chứng cứ (Điểm d Khoản 1 Điều 18 Nghị định)", nameEn: "", val: "", valEn: "", parentCode: "", notes: "Điểm d Khoản 1 Điều 18 Dự thảo Nghị định", status: "Hoạt động" },
+            { typeCode: "DM_70", code: "CTXM_05", name: "Xem xét, đánh giá hiện trạng tài sản bị thiệt hại (Điểm đ Khoản 1 Điều 18 Nghị định)", nameEn: "", val: "", valEn: "", parentCode: "", notes: "Điểm đ Khoản 1 Điều 18 Dự thảo Nghị định", status: "Hoạt động" },
+            { typeCode: "DM_70", code: "CTXM_06", name: "Lấy ý kiến bằng văn bản của cá nhân, tổ chức có liên quan về thiệt hại và mức bồi thường (Điểm e Khoản 1 Điều 18 Nghị định)", nameEn: "", val: "", valEn: "", parentCode: "", notes: "Điểm e Khoản 1 Điều 18 Dự thảo Nghị định", status: "Hoạt động" },
+            { typeCode: "DM_70", code: "CTXM_07", name: "Định giá tài sản, giám định thiệt hại (Điểm g Khoản 1 Điều 18 Nghị định)", nameEn: "", val: "", valEn: "", parentCode: "", notes: "Điểm g Khoản 1 Điều 18 Dự thảo Nghị định", status: "Hoạt động" },
+            { typeCode: "DM_70", code: "CTXM_08", name: "Xác minh tại chỗ đối với thiệt hại (Điểm h Khoản 1 Điều 18 Nghị định)", nameEn: "", val: "", valEn: "", parentCode: "", notes: "Điểm h Khoản 1 Điều 18 Dự thảo Nghị định", status: "Hoạt động" },
+            { typeCode: "DM_70", code: "CTXM_KHAC", name: "Khác", nameEn: "", val: "", valEn: "", parentCode: "", notes: "Chọn Khác thì nhập Nội dung cách thức khác", status: "Hoạt động" },
 
             // DM_61 (Tình trạng hiệu lực) - dùng cho Văn bản quy phạm pháp luật và Văn bản chỉ đạo, điều hành
             { typeCode: "DM_61", code: "TTHL_01", name: "Còn hiệu lực", nameEn: "", val: "", valEn: "", parentCode: "", notes: "", status: "Hoạt động" },
@@ -1762,7 +1773,7 @@
                 const idx02 = savedCats.findIndex(s => s.typeCode === 'DM_26' && s.code === 'TCNYC_02');
                 if (tc06) savedCats.splice(idx02 >= 0 ? idx02 + 1 : savedCats.length, 0, JSON.parse(JSON.stringify(tc06)));
             }
-            INITIAL_CATEGORIES.filter(d => ['DM_10', 'DM_23', 'DM_59', 'DM_25', 'DM_26','DM_54', 'DM_55', 'DM_57', 'DM_58', 'DM_61', 'DM_62', 'DM_63', 'DM_64', 'DM_65', 'DM_66', 'DM_67', 'DM_68', 'DM_69'].includes(d.typeCode) && !savedCats.some(s => s.typeCode === d.typeCode && s.code === d.code)).forEach(d => savedCats.push(JSON.parse(JSON.stringify(d))));
+            INITIAL_CATEGORIES.filter(d => ['DM_10', 'DM_23', 'DM_59', 'DM_25', 'DM_26','DM_54', 'DM_55', 'DM_57', 'DM_58', 'DM_61', 'DM_62', 'DM_63', 'DM_64', 'DM_65', 'DM_66', 'DM_67', 'DM_68', 'DM_69', 'DM_70'].includes(d.typeCode) && !savedCats.some(s => s.typeCode === d.typeCode && s.code === d.code)).forEach(d => savedCats.push(JSON.parse(JSON.stringify(d))));
             // Bổ sung các đơn vị gốc mới vào Đơn vị áp dụng của Yêu cầu bồi thường (dữ liệu lưu từ phiên bản trước)
             const lyc02 = savedCats.find(c => c.typeCode === 'DM_54' && c.code === 'LYC_02');
             if (lyc02 && !lyc02.donViApDungV2) { lyc02.donViApDung = BTNN_WF.getRootUnits().map(u => u.id); lyc02.donViApDungV2 = true; }
