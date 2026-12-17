@@ -20,6 +20,21 @@
         .xd-tab.active { color: var(--primary-light); border-bottom-color: var(--primary-light); }
         .xd-tab-count { min-width: 20px; padding: 1px 7px; border-radius: 10px; background: #e2e8f0; color: #334155; font-size: 11.5px; font-weight: 700; text-align: center; }
 
+        /* Popup Xác nhận dùng chung (cùng giao diện trang Giải quyết YCBT): header, footer nền trắng; icon dấu hỏi màu xanh;
+           popup xóa (lớp is-danger): icon cảnh báo, tiêu đề và nút Đồng ý màu đỏ. Nút luôn Hủy bỏ / Đồng ý. */
+        #customConfirmOverlay .confirm-modal-header { padding: 16px 20px; background-color: #fff; border-bottom: 1px solid var(--border-color); display: flex; align-items: center; gap: 10px; color: #1e293b; font-weight: 700; font-size: 15px; }
+        #customConfirmOverlay .confirm-modal-header i { color: #1e3a8a; font-size: 17px; }
+        #customConfirmOverlay .confirm-modal-container.is-danger .confirm-modal-header { color: #dc2626; }
+        #customConfirmOverlay .confirm-modal-container.is-danger .confirm-modal-header i { color: #dc2626; }
+        #customConfirmOverlay .confirm-modal-body { padding: 20px; font-size: 13.5px; color: #334155; line-height: 1.5; }
+        #customConfirmOverlay .confirm-modal-footer { padding: 12px 20px; background-color: #fff; border-top: 1px solid var(--border-color); display: flex; justify-content: flex-end; gap: 10px; }
+        #customConfirmOverlay .confirm-modal-footer .cfm-btn { min-width: 88px; padding: 7px 16px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; justify-content: center; }
+        #customConfirmOverlay .confirm-modal-footer .cfm-no { background: #fff; color: #1e3a8a; border: 1px solid #1e3a8a; }
+        #customConfirmOverlay .confirm-modal-footer .cfm-no:hover { background: #eff6ff; }
+        #customConfirmOverlay .confirm-modal-footer .cfm-yes { background: #1e3a8a !important; color: #fff; border: 1px solid #1e3a8a !important; }
+        #customConfirmOverlay .confirm-modal-footer .cfm-yes:hover { filter: brightness(1.12); }
+        #customConfirmOverlay .confirm-modal-container.is-danger .cfm-yes { background: #dc2626 !important; border-color: #dc2626 !important; }
+
         /* [footer1] 09/12/2026: Thanh nút thao tác màn Chi tiết (MH04) cố định ở đáy vùng nội dung khi cuộn, cùng kiểu .sticky-footer-bar của chi_tiet_ho_so_hoan_tra.html.
            Chỉ áp cho #detailWorkflowActions (lớp xd-sticky-footer); 02 .form-footer của form Nhập liệu và Tham mưu kết quả giữ nguyên.
            Phần tử cuộn là cửa sổ của trang (mở trực tiếp) hoặc cửa sổ của iframe (HomePageBTNN, HomePageAdmin: iframe cao 100% khung); tổ tiên không có overflow nên sticky bám đúng đáy khung nhìn.
@@ -1256,18 +1271,18 @@
         </div>
     </div>
 
-    <!-- Custom Confirmation Modal HTML -->
+    <!-- Popup Xác nhận dùng chung (nút Hủy bỏ / Đồng ý); giao diện đặt lại mỗi lần mở trong showConfirmModal -->
     <div id="customConfirmOverlay" class="confirm-modal-overlay">
         <div class="confirm-modal-container">
             <div class="confirm-modal-header">
-                <i class="fa-solid fa-circle-exclamation"></i> Xác nhận xóa
+                <i class="fa-solid fa-circle-question" id="customConfirmIcon"></i> <span id="customConfirmTitle">Xác nhận</span>
             </div>
             <div class="confirm-modal-body" id="customConfirmMessage">
                 Bạn có chắc chắn muốn thực hiện thao tác này không?
             </div>
             <div class="confirm-modal-footer">
-                <button class="btn btn-secondary btn-sm" onclick="closeConfirmModal(false)">Hủy bỏ</button>
-                <button class="btn btn-danger btn-sm" onclick="closeConfirmModal(true)" style="background-color: #ef4444; color: white; border: none; padding: 8px 16px; border-radius: var(--border-radius-sm); font-weight: 500; cursor: pointer;">Đồng ý</button>
+                <button class="btn btn-sm cfm-btn cfm-no" id="customConfirmBtnNo" onclick="closeConfirmModal(false)">Hủy bỏ</button>
+                <button class="btn btn-sm cfm-btn cfm-yes" id="customConfirmBtnYes" onclick="closeConfirmModal(true)">Đồng ý</button>
             </div>
         </div>
     </div>
@@ -1278,9 +1293,9 @@
     <script src="btnn_dvc_sync.js?v=20261120dvc20"></script>
     <script src="btnn_tai_lieu_kem_theo.js?v=20261029stt48"></script>
     <script src="btnn_tab_xu_ly.js?v=20261026tab2"></script>
-    <script src="btnn_lanh_dao_actions.js?v=20261112vt2"></script>
+    <script src="btnn_lanh_dao_actions.js?v=20261217cfm2"></script>
     <script src="btnn_badge_cho_xu_ly.js?v=20261027menu"></script>
-    <script src="xac_dinh_co_quan_boi_thuong.js?v=20261211ndt3"></script>
+    <script src="xac_dinh_co_quan_boi_thuong.js?v=20261217cfm1"></script>
     <script src="quan_ly_boi_thuong_ktlc.js?v=20261214lcq1"></script>
     <script src="xac_dinh_co_quan_boi_thuong_hst.js?v=20261127nut1"></script>
     <script src="btnn_phan_cong_ky_duyet.js?v=20261203kn1"></script>

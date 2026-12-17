@@ -80,6 +80,15 @@
     .ld-btn { border: 1px solid #cbd5e1; background: #fff; border-radius: 6px; padding: 8px 14px; font: 600 13px Inter, system-ui, sans-serif; cursor: pointer; color: #334155; display: inline-flex; align-items: center; gap: 6px; }
     .ld-btn.primary { background: #1e3a8a; border-color: #1e3a8a; color: #fff; }
     .ld-btn.danger { background: #ef4444; border-color: #ef4444; color: #fff; }
+    /* Popup Xác nhận: cùng giao diện Popup Xác nhận dùng chung (icon dấu hỏi xanh, tiêu đề chữ đậm, nút Hủy bỏ viền xanh / Đồng ý nền xanh, không có dấu ×) */
+    #ldConfirmOverlay .ld-modal { width: 420px !important; }
+    #ldConfirmOverlay .ld-modal-header { padding: 16px 20px; }
+    #ldConfirmOverlay .ld-modal-header h3 { color: #1e293b; font-weight: 700; font-size: 15px; gap: 10px; }
+    #ldConfirmOverlay .ld-modal-header h3 i { color: #1e3a8a; font-size: 17px; }
+    #ldConfirmOverlay .ld-modal-body { padding: 20px; color: #334155; line-height: 1.5; }
+    #ldConfirmOverlay .ld-modal-footer { padding: 12px 20px; background: #fff; }
+    #ldConfirmOverlay .ld-btn { min-width: 88px; padding: 7px 16px; justify-content: center; }
+    #ldConfirmOverlay .ld-cfm-no { border-color: #1e3a8a; color: #1e3a8a; }
     .ld-select-box { display: flex; align-items: center; justify-content: space-between; width: 100%; box-sizing: border-box; border: 1px solid #cbd5e1; border-radius: 6px; padding: 8px 12px; min-height: 38px; background: #fff; cursor: pointer; transition: all 0.2s; user-select: none; }
     .ld-select-box:hover { border-color: #94a3b8; }
     .ld-select-box.focus, .ld-select-box:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12); outline: none; }
@@ -154,9 +163,9 @@
         <div class="ld-modal-footer"><button class="ld-btn" data-close="ldDecideOverlay">Hủy bỏ</button><button class="ld-btn primary" id="ldDSubmit">Xác nhận</button></div>
     </div></div>
     <div class="ld-overlay" id="ldConfirmOverlay"><div class="ld-modal" style="width:460px;">
-        <div class="ld-modal-header"><h3><i class="fa-solid fa-circle-exclamation"></i> Xác nhận</h3><span class="ld-close" data-close="ldConfirmOverlay">&times;</span></div>
+        <div class="ld-modal-header"><h3><i class="fa-solid fa-circle-question"></i> Xác nhận</h3></div>
         <div class="ld-modal-body" id="ldConfirmMsg"></div>
-        <div class="ld-modal-footer"><button class="ld-btn" data-close="ldConfirmOverlay">Hủy bỏ</button><button class="ld-btn primary" id="ldConfirmOk">Đồng ý</button></div>
+        <div class="ld-modal-footer"><button class="ld-btn ld-cfm-no" data-close="ldConfirmOverlay">Hủy bỏ</button><button class="ld-btn primary" id="ldConfirmOk">Đồng ý</button></div>
     </div></div>`;
 
     function closeAllDropdowns() {

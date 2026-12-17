@@ -901,6 +901,21 @@
             gap: 10px;
         }
 
+        /* Popup Xác nhận dùng chung (#customConfirmOverlay, giống trang Giải quyết YCBT): header, footer nền trắng; icon dấu hỏi màu xanh;
+           popup xóa (lớp is-danger): icon cảnh báo, tiêu đề và nút Đồng ý màu đỏ. Chỉ áp cho popup này, không đổi popup Thông báo, Ký duyệt, Từ chối, Tìm kiếm */
+        #customConfirmOverlay .confirm-modal-header { background-color: #fff; color: #1e293b; font-weight: 700; font-size: 15px; }
+        #customConfirmOverlay .confirm-modal-header i { color: #1e3a8a; font-size: 17px; }
+        #customConfirmOverlay .confirm-modal-container.is-danger .confirm-modal-header,
+        #customConfirmOverlay .confirm-modal-container.is-danger .confirm-modal-header i { color: #dc2626; }
+        #customConfirmOverlay .confirm-modal-body { font-size: 13.5px; color: #334155; }
+        #customConfirmOverlay .confirm-modal-footer { background-color: #fff; }
+        #customConfirmOverlay .confirm-modal-footer .cfm-btn { min-width: 88px; padding: 7px 16px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; justify-content: center; }
+        #customConfirmOverlay .confirm-modal-footer .cfm-no { background: #fff; color: #1e3a8a; border: 1px solid #1e3a8a; }
+        #customConfirmOverlay .confirm-modal-footer .cfm-no:hover { background: #eff6ff; }
+        #customConfirmOverlay .confirm-modal-footer .cfm-yes { background: #1e3a8a !important; color: #fff; border: 1px solid #1e3a8a !important; }
+        #customConfirmOverlay .confirm-modal-footer .cfm-yes:hover { filter: brightness(1.12); }
+        #customConfirmOverlay .confirm-modal-container.is-danger .cfm-yes { background: #dc2626 !important; border-color: #dc2626 !important; }
+
         /* Menu Tạm ứng kinh phí: ẩn cột Hạn nhận/Trả lại ngân sách nhà nước (chỉ áp dụng bản ghi Chi trả tiền bồi thường) */
         body.kp-menu-tam-ung .kp-col-hn { display: none; }
         /* [kpvv] Cột và ô lọc Nguồn hồ sơ: chỉ hiển thị tại menu Chi trả tiền bồi thường */
@@ -1919,7 +1934,7 @@
 
     <!-- SCRIPTS -->
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
-    <script src="quan_ly_kinh_phi_boi_thuong.js?v=20261214ntl2"></script>
+    <script src="quan_ly_kinh_phi_boi_thuong.js?v=20261217cfm1"></script>
     <script src="btnn_luong_xu_ly.js?v=20261214vt3"></script>
     <!-- [kpvv] Nơi thụ lý (Thụ lý tại Tòa án / Thụ lý tại CQGQBT): badge dùng chung với Tra cứu vụ việc -->
     <script src="btnn_noi_thu_ly.js?v=20261216tcvvta"></script>
@@ -1928,11 +1943,11 @@
     <script src="btnn_badge_cho_xu_ly.js?v=20261027menu"></script>
     <script src="btnn_tai_lieu_kem_theo.js?v=20261029stt48"></script>
     <script src="btnn_tab_xu_ly.js?v=20261026tab2"></script>
-    <script src="quan_ly_kinh_phi_kptb.js?v=20261214tbct1"></script>
+    <script src="quan_ly_kinh_phi_kptb.js?v=20261217cfm1"></script>
     <!-- [th7] Khoản thiệt hại của bản ghi tạo từ Tòa án (02 cấp): cộng theo nhóm, dòng "Các thiệt hại khác" -->
     <script src="quan_ly_kinh_phi_thkhac.js?v=20261027th7"></script>
     <script src="../01_Quan_tri_he_thong/dm_loai_co_quan.js?v=20261214lcq2"></script>
-    <script src="quan_ly_kinh_phi_qdtu.js?v=20261211ndt3"></script>
+    <script src="quan_ly_kinh_phi_qdtu.js?v=20261217cfm1"></script>
     <script src="quan_ly_kinh_phi_kpcd.js?v=20261214tbct1"></script>
     <script src="quan_ly_kinh_phi_kpdt.js?v=20261216tcvvta2"></script>
     <script src="quan_ly_kinh_phi_kpdc.js?v=20261109ro1"></script>
@@ -1948,16 +1963,14 @@
     <div id="customConfirmOverlay" class="confirm-modal-overlay">
         <div class="confirm-modal-container">
             <div class="confirm-modal-header">
-                <i class="fa-solid fa-circle-exclamation"></i> <span id="customConfirmTitle">Xác nhận</span>
+                <i class="fa-solid fa-circle-question" id="customConfirmIcon"></i> <span id="customConfirmTitle">Xác nhận</span>
             </div>
             <div class="confirm-modal-body" id="customConfirmMessage">
                 Bạn có chắc chắn muốn xóa đề xuất kinh phí này không?
             </div>
             <div class="confirm-modal-footer">
-                <button class="btn btn-secondary btn-sm" onclick="closeConfirmModal(false)">Hủy bỏ</button>
-                <button class="btn btn-danger btn-sm" onclick="closeConfirmModal(true)"
-                    style="background-color: #ef4444; color: white; border: none; padding: 8px 16px; border-radius: var(--border-radius-sm); font-weight: 500; cursor: pointer;">Đồng
-                    ý</button>
+                <button type="button" class="btn btn-sm cfm-btn cfm-no" id="customConfirmBtnNo" onclick="closeConfirmModal(false)">Hủy bỏ</button>
+                <button type="button" class="btn btn-sm cfm-btn cfm-yes" id="customConfirmBtnYes" onclick="closeConfirmModal(true)">Đồng ý</button>
             </div>
         </div>
     </div>

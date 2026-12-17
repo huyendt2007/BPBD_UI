@@ -844,16 +844,14 @@ function kptbSgSetBusy(busy) {
     btn.title = busy ? 'Đang chuyển đổi tệp sang PDF, vui lòng chờ' : '';
 }
 function kptbSgCancelConvert() { if (kptbSg) { kptbSg.converting = false; kptbSg.convToken = (kptbSg.convToken || 0) + 1; } kptbSgSetBusy(false); }
-// Popup xác nhận Ban hành văn bản (Ký ngoài), hiển thị trên popup trình ký
+// Popup xác nhận Ban hành văn bản (Ký ngoài), hiển thị trên popup trình ký; giao diện Popup Xác nhận dùng chung (nút Hủy bỏ, Đồng ý)
 function kptbConfirmIssue(message, onOk) {
     const ov = document.getElementById('customConfirmOverlay');
-    const okBtn = ov ? ov.querySelector('.confirm-modal-footer .btn-danger') : null;
-    const prev = { z: ov ? ov.style.zIndex : '', text: okBtn ? okBtn.innerHTML : '', bg: okBtn ? okBtn.style.backgroundColor : '' };
-    const restore = () => { if (ov) ov.style.zIndex = prev.z; if (okBtn) { okBtn.innerHTML = prev.text; okBtn.style.backgroundColor = prev.bg; } };
+    const prevZ = ov ? ov.style.zIndex : '';
+    const restore = () => { if (ov) ov.style.zIndex = prevZ; };
     showConfirmModal(message, () => { restore(); onOk(); }, 'Xác nhận ban hành văn bản');
     if (ov) ov.style.zIndex = '10050';
-    if (okBtn) { okBtn.innerHTML = 'Ban hành'; okBtn.style.backgroundColor = '#16a34a'; }
-    const noBtn = ov ? ov.querySelector('.confirm-modal-footer .btn-secondary') : null;
+    const noBtn = document.getElementById('customConfirmBtnNo');
     if (noBtn) noBtn.addEventListener('click', restore, { once: true });
 }
 // Sinh văn bản Mẫu 32/BTNN ([vt1] Bước 1 không kiểm tra số, ký hiệu và ngày - nhập ở Bước 2, không bắt buộc)

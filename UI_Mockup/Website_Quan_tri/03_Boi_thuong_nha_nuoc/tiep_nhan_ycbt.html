@@ -340,6 +340,33 @@
         #formView.readonly-mode #btnFormDelete:hover { background-color: #FEF2F2 !important; border-color: #F87171 !important; }
         #formView.readonly-mode #btnFormBack { order: 1; }
         #formView.readonly-mode #btnFormEdit { order: 2; }
+        /* Popup Xác nhận dùng chung (giống Giải quyết YCBT): header, footer nền trắng; icon dấu hỏi màu xanh;
+           nút Hủy bỏ (viền xanh) / Đồng ý (nền xanh). Popup xóa: icon cảnh báo, tiêu đề và nút Đồng ý màu đỏ. */
+        #confirmOverlay .confirm-modal-header { background-color: #fff; color: #1e293b; font-weight: 700; font-size: 15px; }
+        #confirmOverlay .confirm-modal-header i { color: #1e3a8a; font-size: 17px; }
+        #confirmOverlay .confirm-modal-container.is-danger .confirm-modal-header,
+        #confirmOverlay .confirm-modal-container.is-danger .confirm-modal-header i { color: #dc2626; }
+        #confirmOverlay .confirm-modal-body { font-size: 13.5px; color: #334155; }
+        #confirmOverlay .confirm-modal-footer { background-color: #fff; justify-content: flex-end; }
+        #confirmOverlay .cfm-btn { min-width: 88px; padding: 7px 16px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; justify-content: center; }
+        #confirmOverlay .cfm-no { background: #fff; color: #1e3a8a; border: 1px solid #1e3a8a; }
+        #confirmOverlay .cfm-no:hover { background: #eff6ff; }
+        #confirmOverlay .cfm-yes { background: #1e3a8a !important; color: #fff; border: 1px solid #1e3a8a !important; }
+        #confirmOverlay .cfm-yes:hover { filter: brightness(1.12); }
+        #confirmOverlay .confirm-modal-container.is-danger .cfm-yes { background: #dc2626 !important; border-color: #dc2626 !important; }
+        /* MH06 - Popup Xác nhận thu hồi (btnn_lanh_dao_actions.js, nạp sau trang): khung, cỡ chữ, nút theo Popup Xác nhận dùng chung ở trên */
+        body #ldConfirmOverlay { background-color: rgba(0, 0, 0, 0.4); }
+        body #ldConfirmOverlay .ld-modal { width: 420px !important; border-radius: 8px; border: 1px solid #E2E8F0; overflow: hidden; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04); }
+        body #ldConfirmOverlay .ld-modal-header { background-color: #fff; padding: 16px 20px; border-bottom: 1px solid #E2E8F0; justify-content: flex-start; }
+        body #ldConfirmOverlay .ld-modal-header h3 { color: #1e293b; font-size: 15px; font-weight: 700; gap: 10px; align-items: center; }
+        body #ldConfirmOverlay .ld-modal-header h3 i { color: #1e3a8a; font-size: 17px; }
+        body #ldConfirmOverlay .ld-modal-body { padding: 20px; font-size: 13.5px; color: #334155; line-height: 1.5; }
+        body #ldConfirmOverlay .ld-modal-footer { background-color: #fff; padding: 12px 20px; border-top: 1px solid #E2E8F0; border-radius: 0; justify-content: flex-end; gap: 10px; }
+        body #ldConfirmOverlay .ld-modal-footer .ld-btn { min-width: 88px; padding: 7px 16px; border-radius: 6px; font-size: 13px; font-weight: 600; justify-content: center; }
+        body #ldConfirmOverlay .ld-modal-footer .ld-cfm-no { background: #fff; color: #1e3a8a; border: 1px solid #1e3a8a; }
+        body #ldConfirmOverlay .ld-modal-footer .ld-cfm-no:hover { background: #eff6ff; }
+        body #ldConfirmOverlay .ld-modal-footer .ld-btn.primary { background: #1e3a8a !important; color: #fff; border: 1px solid #1e3a8a !important; }
+        body #ldConfirmOverlay .ld-modal-footer .ld-btn.primary:hover { filter: brightness(1.12); }
         @media (max-width: 1100px) {
             .ro-g4, .ro-g3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
             .ro-span-3 { grid-column: 1 / -1; }
@@ -1003,21 +1030,22 @@
 
     <div id="toast" class="toast-notif"></div>
 
+    <!-- Popup Xác nhận dùng chung (giống Giải quyết YCBT): nút Hủy bỏ / Đồng ý; popup xóa đổi sang màu đỏ (showConfirm) -->
     <div id="confirmOverlay" class="confirm-modal-overlay">
         <div class="confirm-modal-container">
             <div class="confirm-modal-header">
-                <i class="fa-solid fa-circle-exclamation"></i> Xác nhận xóa
+                <i class="fa-solid fa-circle-question" id="confirmIcon"></i> <span id="confirmTitle">Xác nhận</span>
             </div>
             <div class="confirm-modal-body" id="confirmMessage"></div>
             <div class="confirm-modal-footer">
-                <button class="btn btn-secondary btn-sm" onclick="closeConfirm(false)">Hủy bỏ</button>
-                <button class="btn btn-danger btn-sm" onclick="closeConfirm(true)">Đồng ý</button>
+                <button class="btn btn-sm cfm-btn cfm-no" id="confirmBtnNo" onclick="closeConfirm(false)">Hủy bỏ</button>
+                <button class="btn btn-sm cfm-btn cfm-yes" id="confirmBtnYes" onclick="closeConfirm(true)">Đồng ý</button>
             </div>
         </div>
     </div>
 
     <script src="btnn_luong_xu_ly.js?v=20261214vt3"></script>
-    <script src="btnn_lanh_dao_actions.js?v=20261112vt2"></script>
+    <script src="btnn_lanh_dao_actions.js?v=20261217cfm2"></script>
     <script src="btnn_phan_cong_ky_duyet.js?v=20261203kn1"></script>
     <script src="btnn_badge_cho_xu_ly.js?v=20261027menu"></script>
     <script>
@@ -1046,6 +1074,11 @@
         const REQUEST_TYPE_XDCQ = "Xác định cơ quan giải quyết bồi thường";
         const REQUEST_TYPE_YCBT = "Giải quyết yêu cầu bồi thường";
         const REQUEST_TYPE_YCBT_OLD = "Yêu cầu bồi thường";
+        // Tên trạng thái hiển thị: hồ sơ Loại Giải quyết YCBT chờ cán bộ chủ trì hiển thị theo tên tại phân hệ Giải quyết YCBT («Chờ thụ lý»);
+        // hồ sơ Xác định cơ quan giữ «Chờ tiếp nhận». Giá trị lưu không đổi.
+        function statusView(status, item) {
+            return status === "Chờ tiếp nhận" && item && (item.requestType === REQUEST_TYPE_YCBT || item.requestType === REQUEST_TYPE_YCBT_OLD) ? "Chờ thụ lý" : status;
+        }
         // Loại yêu cầu giải quyết bồi thường (chỉ Loại hồ sơ Giải quyết YCBT): lưu requestKind, dùng chung với phân hệ Giải quyết YCBT
         const REQUEST_KIND_DEFAULT = "both";
         const REQUEST_KIND_LABELS = {
@@ -1105,7 +1138,7 @@
                 agency: "Tòa án nhân dân TP. Hải Phòng",
                 files: [{ name: "Don_YCBT_Nguyen_Van_Binh.pdf", url: "#" }],
                 receptionDocs: [{ name: "Đơn yêu cầu bồi thường", file: "Don_YCBT_Nguyen_Van_Binh.pdf" }],
-                timeline: [{ title: "Tiếp nhận hồ sơ", date: "03/08/2026", desc: "Đã tiếp nhận thông tin ban đầu. Trạng thái: Chờ tiếp nhận.", status: "completed" }]
+                timeline: [{ title: "Tiếp nhận hồ sơ", date: "03/08/2026", desc: "Đã tiếp nhận thông tin ban đầu. Trạng thái: Chờ thụ lý.", status: "completed" }]
             },
             {
                 id: "TN3",
@@ -1126,7 +1159,7 @@
                 agency: "Tòa án nhân dân quận Hoàn Kiếm",
                 files: [{ name: "Ho_so_ke_bien_tai_san.pdf", url: "#" }],
                 receptionDocs: [{ name: "Hồ sơ kê biên tài sản", file: "Ho_so_ke_bien_tai_san.pdf" }],
-                timeline: [{ title: "Tiếp nhận hồ sơ", date: "04/08/2026", desc: "Đã tiếp nhận thông tin ban đầu. Trạng thái: Chờ tiếp nhận.", status: "completed" }]
+                timeline: [{ title: "Tiếp nhận hồ sơ", date: "04/08/2026", desc: "Đã tiếp nhận thông tin ban đầu. Trạng thái: Chờ thụ lý.", status: "completed" }]
             },
             {
                 id: "TN4",
@@ -1210,7 +1243,7 @@
                 agency: "UBND TP. Hà Nội",
                 files: [{ name: "Don_YCBT_Pham_Hong_Quan.pdf", url: "#" }],
                 receptionDocs: [{ name: "Đơn yêu cầu bồi thường", file: "Don_YCBT_Pham_Hong_Quan.pdf" }],
-                timeline: [{ title: "Tiếp nhận hồ sơ", date: "08/08/2026", desc: "Đã tiếp nhận thông tin ban đầu. Trạng thái: Chờ tiếp nhận.", status: "completed" }]
+                timeline: [{ title: "Tiếp nhận hồ sơ", date: "08/08/2026", desc: "Đã tiếp nhận thông tin ban đầu. Trạng thái: Chờ thụ lý.", status: "completed" }]
             },
             {
                 id: "TN8",
@@ -1231,7 +1264,7 @@
                 agency: "Công an TP. Đà Nẵng",
                 files: [{ name: "Don_YCBT_Hoang_Duc_Thinh.pdf", url: "#" }],
                 receptionDocs: [{ name: "Đơn yêu cầu bồi thường", file: "Don_YCBT_Hoang_Duc_Thinh.pdf" }],
-                timeline: [{ title: "Tiếp nhận hồ sơ", date: "09/08/2026", desc: "Đã tiếp nhận thông tin ban đầu. Trạng thái: Chờ tiếp nhận.", status: "completed" }]
+                timeline: [{ title: "Tiếp nhận hồ sơ", date: "09/08/2026", desc: "Đã tiếp nhận thông tin ban đầu. Trạng thái: Chờ thụ lý.", status: "completed" }]
             },
             {
                 id: "TN9",
@@ -1252,7 +1285,7 @@
                 agency: "Chi cục Quản lý thị trường Hà Nội",
                 files: [{ name: "Don_YCBT_Do_Thi_Mai_Lan.pdf", url: "#" }],
                 receptionDocs: [{ name: "Đơn yêu cầu bồi thường", file: "Don_YCBT_Do_Thi_Mai_Lan.pdf" }],
-                timeline: [{ title: "Tiếp nhận hồ sơ", date: "10/08/2026", desc: "Đã tiếp nhận thông tin ban đầu. Trạng thái: Chờ tiếp nhận.", status: "completed" }]
+                timeline: [{ title: "Tiếp nhận hồ sơ", date: "10/08/2026", desc: "Đã tiếp nhận thông tin ban đầu. Trạng thái: Chờ thụ lý.", status: "completed" }]
             },
             {
                 id: "TN10",
@@ -1294,7 +1327,7 @@
                 agency: "Viện Kiểm sát nhân dân tỉnh Bắc Ninh",
                 files: [{ name: "Don_YCBT_Ngo_Quang_Huy.pdf", url: "#" }],
                 receptionDocs: [{ name: "Đơn yêu cầu bồi thường", file: "Don_YCBT_Ngo_Quang_Huy.pdf" }],
-                timeline: [{ title: "Tiếp nhận hồ sơ", date: "12/08/2026", desc: "Đã tiếp nhận thông tin ban đầu. Trạng thái: Chờ tiếp nhận.", status: "completed" }]
+                timeline: [{ title: "Tiếp nhận hồ sơ", date: "12/08/2026", desc: "Đã tiếp nhận thông tin ban đầu. Trạng thái: Chờ thụ lý.", status: "completed" }]
             },
             {
                 id: "TN12",
@@ -1315,7 +1348,7 @@
                 agency: "Tòa án nhân dân TP. Hồ Chí Minh",
                 files: [{ name: "Don_YCBT_Bui_Thi_Bich_Ngoc.pdf", url: "#" }],
                 receptionDocs: [{ name: "Đơn yêu cầu bồi thường", file: "Don_YCBT_Bui_Thi_Bich_Ngoc.pdf" }],
-                timeline: [{ title: "Tiếp nhận hồ sơ", date: "13/08/2026", desc: "Đã tiếp nhận thông tin ban đầu. Trạng thái: Chờ tiếp nhận.", status: "completed" }]
+                timeline: [{ title: "Tiếp nhận hồ sơ", date: "13/08/2026", desc: "Đã tiếp nhận thông tin ban đầu. Trạng thái: Chờ thụ lý.", status: "completed" }]
             },
             {
                 id: "TN13",
@@ -1357,7 +1390,7 @@
                 agency: "Cục Thi hành án dân sự TP. Hải Phòng",
                 files: [{ name: "Don_YCBT_Dinh_Trong_Hung.pdf", url: "#" }],
                 receptionDocs: [{ name: "Đơn yêu cầu bồi thường", file: "Don_YCBT_Dinh_Trong_Hung.pdf" }],
-                timeline: [{ title: "Tiếp nhận hồ sơ", date: "15/08/2026", desc: "Đã tiếp nhận thông tin ban đầu. Trạng thái: Chờ tiếp nhận.", status: "completed" }]
+                timeline: [{ title: "Tiếp nhận hồ sơ", date: "15/08/2026", desc: "Đã tiếp nhận thông tin ban đầu. Trạng thái: Chờ thụ lý.", status: "completed" }]
             },
             {
                 id: "TN15",
@@ -1378,7 +1411,7 @@
                 agency: "UBND Tỉnh Khánh Hòa",
                 files: [{ name: "Don_YCBT_Le_Thu_Thao.pdf", url: "#" }],
                 receptionDocs: [{ name: "Đơn yêu cầu bồi thường", file: "Don_YCBT_Le_Thu_Thao.pdf" }],
-                timeline: [{ title: "Tiếp nhận hồ sơ", date: "16/08/2026", desc: "Đã tiếp nhận thông tin ban đầu. Trạng thái: Chờ tiếp nhận.", status: "completed" }]
+                timeline: [{ title: "Tiếp nhận hồ sơ", date: "16/08/2026", desc: "Đã tiếp nhận thông tin ban đầu. Trạng thái: Chờ thụ lý.", status: "completed" }]
             },
             {
                 id: "TN16",
@@ -1420,7 +1453,7 @@
                 agency: "Tòa án nhân dân TP. Hà Nội",
                 files: [{ name: "Don_YCBT_Pham_Quoc_Toan.pdf", url: "#" }],
                 receptionDocs: [{ name: "Đơn yêu cầu bồi thường", file: "Don_YCBT_Pham_Quoc_Toan.pdf" }],
-                timeline: [{ title: "Tiếp nhận hồ sơ", date: "18/08/2026", desc: "Đã tiếp nhận thông tin ban đầu. Trạng thái: Chờ tiếp nhận.", status: "completed" }]
+                timeline: [{ title: "Tiếp nhận hồ sơ", date: "18/08/2026", desc: "Đã tiếp nhận thông tin ban đầu. Trạng thái: Chờ thụ lý.", status: "completed" }]
             },
             {
                 id: "TN18",
@@ -1441,7 +1474,7 @@
                 agency: "Sở Nội vụ TP. Hồ Chí Minh",
                 files: [{ name: "Don_YCBT_Nguyen_Mai_Phuong.pdf", url: "#" }],
                 receptionDocs: [{ name: "Đơn yêu cầu bồi thường", file: "Don_YCBT_Nguyen_Mai_Phuong.pdf" }],
-                timeline: [{ title: "Tiếp nhận hồ sơ", date: "19/08/2026", desc: "Đã tiếp nhận thông tin ban đầu. Trạng thái: Chờ tiếp nhận.", status: "completed" }]
+                timeline: [{ title: "Tiếp nhận hồ sơ", date: "19/08/2026", desc: "Đã tiếp nhận thông tin ban đầu. Trạng thái: Chờ thụ lý.", status: "completed" }]
             },
             {
                 id: "TN19",
@@ -1483,7 +1516,7 @@
                 agency: "Cục Thi hành án dân sự Hà Nội",
                 files: [{ name: "Don_YCBT_Tran_Dinh_Trong.pdf", url: "#" }],
                 receptionDocs: [{ name: "Đơn yêu cầu bồi thường", file: "Don_YCBT_Tran_Dinh_Trong.pdf" }],
-                timeline: [{ title: "Tiếp nhận hồ sơ", date: "21/08/2026", desc: "Đã tiếp nhận thông tin ban đầu. Trạng thái: Chờ tiếp nhận.", status: "completed" }]
+                timeline: [{ title: "Tiếp nhận hồ sơ", date: "21/08/2026", desc: "Đã tiếp nhận thông tin ban đầu. Trạng thái: Chờ thụ lý.", status: "completed" }]
             },
             {
                 id: "TN21",
@@ -1504,7 +1537,7 @@
                 agency: "Công an TP. Hải Phòng",
                 files: [{ name: "Don_YCBT_Do_Minh_Khang.pdf", url: "#" }],
                 receptionDocs: [{ name: "Đơn yêu cầu bồi thường", file: "Don_YCBT_Do_Minh_Khang.pdf" }],
-                timeline: [{ title: "Tiếp nhận hồ sơ", date: "22/08/2026", desc: "Đã tiếp nhận thông tin ban đầu. Trạng thái: Chờ tiếp nhận.", status: "completed" }]
+                timeline: [{ title: "Tiếp nhận hồ sơ", date: "22/08/2026", desc: "Đã tiếp nhận thông tin ban đầu. Trạng thái: Chờ thụ lý.", status: "completed" }]
             },
             {
                 id: "TN22",
@@ -1562,7 +1595,7 @@
             }
             // Bộ lọc Trạng thái: chỉ gồm các trạng thái đang có của hồ sơ thuộc tab đang chọn
             const sel = document.getElementById("filterStatus");
-            const states = Array.from(new Set(getTabRows(receptionTab).map(r => r.status || "Chờ phân công"))).sort((a, b) => a.localeCompare(b, "vi"));
+            const states = Array.from(new Set(getTabRows(receptionTab).map(r => statusView(r.status || "Chờ phân công", r)))).sort((a, b) => a.localeCompare(b, "vi"));
             sel.innerHTML = `<option value="">Tất cả</option>` + states.map(s => `<option value="${escapeAttr(s)}">${escapeHtml(s)}</option>`).join("");
             currentPage = 1;
             renderReceptionTable();
@@ -2199,7 +2232,7 @@
                 const itemDate = parseDate(item.receivedAt || item.date);
                 if (code && !normalize(item.maVuViec || item.code).includes(code) && !normalize(item.code).includes(code)) return false;
                 if (dvcCode && !normalize(dvcCodeOfItem(item)).includes(dvcCode)) return false;
-                if (status && (item.status || "Chờ phân công") !== status) return false;
+                if (status && statusView(item.status || "Chờ phân công", item) !== status) return false;
                 if (requestType && (item.requestType || REQUEST_TYPE_YCBT) !== requestType) return false;
                 if (source && getSourceOf(item) !== source) return false;
                 if (requester && !normalize(item.nyc).includes(requester)) return false;
@@ -2270,7 +2303,7 @@
                             <td style="text-align:center;">${escapeHtml(item.receivedAt || item.date || "--")}</td>
                             <td>${escapeHtml(item.receivedBy || "-")}</td>
                             <td>${RECEPTION_STATUSES.includes(status) ? escapeHtml(BTNN_WF.unitName(item.currentUnitId || item.rootUnitId)) : "-"}</td>
-                            <td style="text-align:center;">${renderStatusBadge(status)}${receptionKindSubHtml(item, rec, status)}</td>
+                            <td style="text-align:center;">${renderStatusBadge(statusView(status, item))}${receptionKindSubHtml(item, rec, status)}</td>
                             <td style="text-align:center;">
                                 <div class="action-flex" style="justify-content:center;">${actionsHtml}</div>
                             </td>
@@ -2537,7 +2570,7 @@
             setText("formReceivedByText", claim ? (claim.receivedBy || (claim.fromWorkflow ? "-" : CURRENT_OFFICER)) : CURRENT_OFFICER);
             const statusBadgeEl = document.getElementById("formStatusBadge");
             if (statusBadgeEl) {
-                statusBadgeEl.innerHTML = claim ? renderStatusBadge(claim.status || "Chờ phân công") : `<span class="badge badge-draft">Mới tạo</span>`;
+                statusBadgeEl.innerHTML = claim ? renderStatusBadge(statusView(claim.status || "Chờ phân công", claim)) : `<span class="badge badge-draft">Mới tạo</span>`;
             }
 
             // Loại người yêu cầu (đứng trước Tư cách): dữ liệu cũ suy ra theo Tư cách, không có giá trị coi là Cá nhân; danh sách Tư cách lọc theo Loại
@@ -2826,7 +2859,7 @@
             if (window.PTN && PTN.eligible(newClaim)) {
                 PTN.openNew(newClaim, buildWorkflowData(newClaim), recStatus => {
                     newClaim.status = recStatus;
-                    newClaim.timeline[0].desc = `Đã tiếp nhận thông tin ban đầu. Trạng thái: ${recStatus}.`;
+                    newClaim.timeline[0].desc = `Đã tiếp nhận thông tin ban đầu. Trạng thái: ${statusView(recStatus, newClaim)}.`;
                     claimsList.unshift(newClaim);
                     saveClaims();
                     closeReceptionForm();
@@ -2926,10 +2959,26 @@
             });
         }
 
-        function showConfirm(message, callback) {
+        // Popup Xác nhận dùng chung (giống Giải quyết YCBT): luôn 02 nút Hủy bỏ / Đồng ý.
+        // - Mặc định: tiêu đề "Xác nhận", icon dấu hỏi màu xanh, nút Đồng ý nền xanh.
+        // - Popup xóa (options.danger, hoặc tiêu đề / nội dung là thao tác xóa, gỡ): tiêu đề mặc định "Xác nhận xóa",
+        //   icon cảnh báo, tiêu đề và nút Đồng ý màu đỏ.
+        const CFM_XOA = /(^|[\s"'(«])(xóa|gỡ)(?=[\s"'.,?:)»]|$)/i;
+        function confirmIsDelete(message, options) {
+            if (options.danger === true) return true;
+            if (options.danger === false) return false;
+            return CFM_XOA.test(options.title || "") || CFM_XOA.test(String(message || ""));
+        }
+
+        function showConfirm(message, callback, options) {
+            options = options || {};
             pendingConfirmCallback = callback;
             document.getElementById("confirmMessage").textContent = message;
             const overlay = document.getElementById("confirmOverlay");
+            const danger = confirmIsDelete(message, options);
+            overlay.querySelector(".confirm-modal-container").classList.toggle("is-danger", danger);
+            document.getElementById("confirmIcon").className = danger ? "fa-solid fa-circle-exclamation" : "fa-solid fa-circle-question";
+            document.getElementById("confirmTitle").textContent = options.title || (danger ? "Xác nhận xóa" : "Xác nhận");
             overlay.style.display = "flex";
             setTimeout(() => overlay.classList.add("visible"), 10);
         }
@@ -3025,7 +3074,7 @@
             return "badge-draft";
         }
 
-        // Trạng thái hiện tại của hồ sơ (Chờ phân công, Đang phân công hoặc trạng thái tại phân hệ xử lý, VD Chờ tiếp nhận)
+        // Trạng thái hiện tại của hồ sơ (Chờ phân công, Đang phân công hoặc trạng thái tại phân hệ xử lý, VD Chờ tiếp nhận / Chờ thụ lý)
         function renderStatusBadge(status) {
             return BTNN_WF.statusBadge(status);
         }
@@ -3307,7 +3356,7 @@
     <!-- [nbth] Văn bản yêu cầu bồi thường mặc định; Người bị thiệt hại Cá nhân/Tổ chức; địa bàn tổ chức bị thiệt hại đã chấm dứt tồn tại -->
     <script src="tiep_nhan_nbth.js?v=20261109tt1"></script>
     <!-- Trình ký Phiếu tiếp nhận (Mẫu 02/BTNN): thay thao tác In Phiếu tiếp nhận -->
-    <script src="tiep_nhan_ptn.js?v=20261211ndt3"></script>
+    <script src="tiep_nhan_ptn.js?v=20261217cfm1"></script>
     <!-- [dvc] Hồ sơ nguồn Dịch vụ công: Xem chi tiết đầy đủ theo bố cục Nhập liệu hồ sơ vụ việc; dữ liệu mẫu đầy đủ (bảng thiệt hại DM_27 dùng btnn_thiet_hai.js) -->
     <script src="btnn_thiet_hai.js?v=20261119xoa1"></script>
     <script src="tiep_nhan_dvc.js?v=20261109sd1"></script>

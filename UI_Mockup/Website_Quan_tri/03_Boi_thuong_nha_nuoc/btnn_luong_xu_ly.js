@@ -126,7 +126,9 @@
     })();
     (function chuanHoaBiTraLai() {
         const OLD = 'Bị từ chối';
-        const PAIRS = [[OLD, 'Bị trả lại'], ['Thu hồi tiền hoàn trả', 'Thu tiền hoàn trả'], ['thu hồi tiền hoàn trả', 'thu tiền hoàn trả']];
+        // 17/12/2026: đổi tên 02 Lựa chọn cử lại người giải quyết bồi thường
+        const PAIRS = [[OLD, 'Bị trả lại'], ['Thu hồi tiền hoàn trả', 'Thu tiền hoàn trả'], ['thu hồi tiền hoàn trả', 'thu tiền hoàn trả'],
+            ['Giải quyết lại từ đầu (Theo Điều 48)', 'Giải quyết lại yêu cầu bồi thường'], ['Giải quyết tiếp do chuyển công tác, lý do bất khả kháng', 'Tiếp tục giải quyết yêu cầu bồi thường']];
         const swap = s => PAIRS.reduce((t, p) => t.split(p[0]).join(p[1]), s);
         try {
             for (let i = 0; i < localStorage.length; i++) {
@@ -202,7 +204,7 @@
     // Danh sách Nội dung trình theo phân hệ (bộ lọc "Nội dung trình")
     const APPROVAL_KINDS = {
         XD: ['Yêu cầu bổ sung', 'Không thụ lý', KIND_KQXD],
-        YCBT: ['Tiếp nhận hồ sơ', 'Chủ động phục hồi danh dự', 'Yêu cầu bổ sung', 'Không thụ lý', 'Cử người giải quyết bồi thường', 'Chuyển CQGQBT', 'Hoãn giải quyết bồi thường', 'Tạm đình chỉ giải quyết bồi thường', 'Tiếp tục giải quyết bồi thường', 'Đình chỉ giải quyết bồi thường', 'Dừng giải quyết bồi thường', 'Quyết định GQBT', 'Hủy QĐ', 'Sửa chữa, bổ sung QĐ'],
+        YCBT: ['Tiếp nhận hồ sơ', 'Chủ động phục hồi danh dự', 'Yêu cầu bổ sung', 'Không thụ lý', 'Cử người giải quyết bồi thường', 'Cử lại người giải quyết bồi thường', 'Chuyển CQGQBT', 'Hoãn giải quyết bồi thường', 'Tạm đình chỉ giải quyết bồi thường', 'Tiếp tục giải quyết bồi thường', 'Đình chỉ giải quyết bồi thường', 'Dừng giải quyết bồi thường', 'Quyết định GQBT', 'Hủy QĐ', 'Sửa chữa, bổ sung QĐ'],
         // Tạm ứng kinh phí bồi thường/Chi trả tiền bồi thường: chỉ gồm 02 Loại trình
         KP: ['Thông báo chi trả', 'QĐ tạm ứng kinh phí']
     };
@@ -210,6 +212,10 @@
     const KIND_KP_QDTU = 'QĐ tạm ứng kinh phí';
     // Giải quyết YCBT: Nội dung trình Quyết định cử người giải quyết bồi thường (Mẫu 06/BTNN) - Thủ trưởng cơ quan giải quyết bồi thường trình
     const KIND_CU_NGUOI = 'Cử người giải quyết bồi thường';
+    // [cnl] Cử lại người giải quyết bồi thường: Loại trình và trạng thái cùng tên (06 mục 5.1 trạng thái 21, bước 34 - 36)
+    const KIND_CU_LAI = 'Cử lại người giải quyết bồi thường';
+    // Loại trình phát sinh tại Tab Phục hồi danh dự (Mẫu 26/BTNN) - trùng CTVV_KIND của quan_ly_boi_thuong_ctvv.js
+    const KIND_TB_PHDD = 'Thông báo tổ chức thực hiện phục hồi danh dự';
     // Danh mục Lý do không thụ lý (DM_55) - Điều 43 Luật TNBTCNN số 10/2017/QH14
     const KTL_CATALOG_TYPE = 'DM_55';
     const DEFAULT_KTL_REASONS = [
@@ -1021,7 +1027,7 @@
     const LEGACY_BI_TU_CHOI = 'Bị từ chối';
     const XD_OLD_STATUS = { 'Đang thực hiện': 'Xác minh CQGQBT', 'Hoàn thành': 'Đã chuyển CQGQBT' };
     // ---------------- Giải quyết YCBT: 17 Trạng thái vụ việc (chỉ áp dụng hồ sơ module YCBT) ----------------
-    const YCBT_STATUS = { BI_TU_CHOI: 'Bị trả lại', CU_NGUOI: 'Cử người giải quyết bồi thường', XAC_MINH_TH: 'Xác minh thiệt hại', DANG_PHDD: 'Đang phục hồi danh dự' };
+    const YCBT_STATUS = { BI_TU_CHOI: 'Bị trả lại', CU_NGUOI: 'Cử người giải quyết bồi thường', XAC_MINH_TH: 'Xác minh thiệt hại', DANG_PHDD: 'Đang phục hồi danh dự', CU_LAI: 'Cử lại người giải quyết bồi thường' };
     const YCBT_OLD_STATUS = {
         'Bị từ chối': 'Bị trả lại', 'Chờ thụ lý': 'Cử người giải quyết bồi thường', 'Đang xác minh thiệt hại': 'Xác minh thiệt hại',
         'Đang thương lượng': 'Thương lượng', 'Chờ phát hành văn bản': 'Yêu cầu bổ sung', 'Tạm đình chỉ giải quyết': 'Tạm đình chỉ', 'Trả lại ngân sách nhà nước': 'Hoàn thành',
@@ -1653,6 +1659,10 @@
         // [ro1] Cử người phục hồi danh dự: lượt phân công gần nhất của bước Cử người phục hồi danh dự
         const pi = phddRecallInfo(rec, userId);
         if (pi) return pi;
+        // [cnl] Cử lại người giải quyết bồi thường: lượt phân công gần nhất của bước cử lại
+        const ci = cuLaiRecallInfo(rec, userId);
+        if (ci) return ci;
+        if (cuLaiOpen(rec)) return null;
         if (rec.phddRoutes && rec.phddRoutes.length) return null;
         const r = latestRoute(rec);
         if (!r || r.state !== 'Chưa xử lý' || !thuHoiUsersOfUnit(r.fromUnitId).includes(userId)) return null;
@@ -1666,6 +1676,7 @@
         const info = getRecallInfo(rec, me);
         if (!info) return { ok: false, message: 'Không thể thu hồi: bên nhận đã xử lý hồ sơ.' };
         if (info.kind === 'phdd') return recallPhdd(rec, info.route);
+        if (info.kind === 'culai') return recallCuLai(rec, info.route);
         const r = rec.routes.pop();
         rec.currentUnitId = r.fromUnitId;
         if (r.type === 'officer') { rec.chuTri = null; rec.phoiHop = []; }
@@ -1784,7 +1795,17 @@
         const me = getCurrentUserId();
         // Cử người giải quyết bồi thường: Thủ trưởng cơ quan giải quyết bồi thường trình (hồ sơ Cử người giải quyết bồi thường hoặc Bị trả lại với Nội dung trình này)
         if (rec && kind === KIND_CU_NGUOI) { if (!canCuNguoi(rec, me)) return { ok: false, message: 'Hồ sơ đã được xử lý hoặc bạn không có quyền cử người giải quyết.' }; }
+        // [cnl] Cử lại người giải quyết bồi thường: cán bộ chủ trì được Chuyển chuyên viên phụ trách trực tiếp tại bước Cử lại người giải quyết bồi thường / Phân công cử lại
+        else if (rec && kind === KIND_CU_LAI) { if (!canCuLaiSubmit(rec, me)) return { ok: false, message: 'Hồ sơ đã được xử lý hoặc bạn không có quyền xử lý.' }; }
+        // [cnl] Thông báo tổ chức thực hiện phục hồi danh dự: cán bộ trong Danh sách cán bộ thực hiện phục hồi danh dự (quyền như nhau, không phân biệt cán bộ chủ trì)
+        // Vụ việc Yêu cầu cả hai đã có Danh sách cán bộ thực hiện phục hồi danh dự: chỉ người trong danh sách này trình / trình lại (kể cả khi là cán bộ chủ trì nhánh tiền)
+        else if (rec && kind === KIND_TB_PHDD && phddOfficersOf(rec).length && !isPhddOfficer(rec, me)) return { ok: false, message: 'Chỉ cán bộ thực hiện phục hồi danh dự được trình phê duyệt.' };
+        else if (rec && kind === KIND_TB_PHDD && rec.chuTri !== me && isPhddOfficer(rec, me)) { /* được trình */ }
+        // Nhánh Phục hồi danh dự: câu báo lỗi theo cán bộ thực hiện phục hồi danh dự (các Loại trình khác giữ câu cũ)
+        else if (rec && kind === KIND_TB_PHDD && rec.chuTri !== me) return { ok: false, message: 'Chỉ cán bộ thực hiện phục hồi danh dự được trình phê duyệt.' };
         else if (!rec || rec.chuTri !== me) return { ok: false, message: 'Chỉ cán bộ chủ trì được trình phê duyệt.' };
+        // [cnl] Vụ việc Chỉ yêu cầu phục hồi danh dự: ban hành Thông báo thụ lý -> Cử người phục hồi danh dự (không ra Quyết định cử người giải quyết bồi thường)
+        if (rec && kind === 'Tiếp nhận hồ sơ' && isYcbtRec(rec) && rec.requestKind === 'honor' && !extra.resultStatus) extra.resultStatus = STATUS_CU_NGUOI_PHDD;
         // Giải quyết YCBT: "Bị trả lại" = Lãnh đạo từ chối phiếu trình -> cán bộ cập nhật và trình lại được (phân hệ khác giữ nguyên)
         const closed = [STATUS.CHO_PHE_DUYET, STATUS.HOAN_THANH, STATUS.KHONG_THU_LY, STATUS.DA_CHUYEN, STATUS.CHO_PHAN_CONG, STATUS.DANG_PHAN_CONG].concat((isYcbtRec(rec) || isXdRec(rec)) ? [] : [STATUS.BI_TU_CHOI]);
         // Giải quyết YCBT: hồ sơ "Hoàn thành" vẫn được trình Đình chỉ giải quyết bồi thường
@@ -1824,6 +1845,7 @@
             submittedBy: me, submittedAt: nowText(), pending: { since: nowText() }
         };
         rec.status = STATUS.CHO_PHE_DUYET;
+        if (kind === KIND_CU_LAI && rec.cuLai) { rec.cuLai.submitted = true; const lr = cuLaiLatestRoute(rec); if (lr) lr.state = 'Đã xử lý'; }
         const nextText = preset && path.length > 1 ? ' Lãnh đạo cấp tiếp theo: ' + path.slice(1).map((u, i) => (preset[i + 1] ? userName(preset[i + 1]) + ' - ' : '') + unitName(u)).join('; ') + '.' : '';
         // Xác định CQGQBT, Giải quyết YCBT: nhãn lịch sử "Trình ký đến [Họ tên Lãnh đạo cấp 1]"
         const submitLabel = kyLabelRec(rec, kind) && extra.assignee ? 'Trình ký đến ' + userName(extra.assignee) : 'Trình phê duyệt';
@@ -1866,6 +1888,7 @@
             submittedBy: me, submittedAt: now, pending: { since: now }
         };
         rec.status = STATUS.CHO_PHE_DUYET;
+        if (kind === KIND_CU_LAI && rec.cuLai) { rec.cuLai.submitted = true; const lr = cuLaiLatestRoute(rec); if (lr) lr.state = 'Đã xử lý'; }
         addHistory(rec, 'Trình ký đến ' + userName(levels[0].leader), `${kind}. Trình ${userName(levels[0].leader)} - ${unitName(path[0])}.${levelsNextText(levels, path)}${content ? ' Nội dung: ' + content : ''}`);
         upsertRecord(rec);
         return { ok: true, record: rec };
@@ -2036,10 +2059,19 @@
             a.pending = null;
             if (a.action && a.action.type === 'transfer') performTransfer(rec, a.action);
             // Cử người giải quyết bồi thường: cấp cuối ký duyệt Quyết định Mẫu 06/BTNN -> lưu cán bộ được cử (cán bộ đầu tiên là cán bộ chủ trì)
-            if (a.kind === KIND_CU_NGUOI && a.action && Array.isArray(a.action.officers)) applyCuNguoi(rec, a.action.officers, a.submittedBy);
+            if (a.kind === KIND_CU_NGUOI && a.action && Array.isArray(a.action.officers)) {
+                applyCuNguoi(rec, a.action.officers, a.submittedBy);
+                // [cnl] Vụ việc Yêu cầu cả hai: lưu Danh sách cán bộ thực hiện phục hồi danh dự của phiếu trình (không điền vào Mẫu 06/BTNN)
+                if (Array.isArray(a.action.phddOfficers)) applyPhddOfficers(rec, a.action.phddOfficers);
+            }
+            // [cnl] Cử lại người giải quyết bồi thường: thay Danh sách cán bộ giải quyết bồi thường, giữ Danh sách cán bộ thực hiện phục hồi danh dự
+            const cuLaiNote = a.kind === KIND_CU_LAI && a.action ? applyCuLai(rec, a.action, a.submittedBy) : '';
+            // [cnl] Vụ việc Chỉ yêu cầu phục hồi danh dự: Thông báo thụ lý được ký -> Cử người phục hồi danh dự tại đơn vị phê duyệt cấp cuối
+            if (a.kind === 'Tiếp nhận hồ sơ' && isYcbtRec(rec) && rec.requestKind === 'honor') startPhddAssign(rec);
             // [cdpd] Chủ động phục hồi danh dự: Ký duyệt cấp cuối -> Cử người phục hồi danh dự tại đơn vị phê duyệt cấp cuối
             if (a.kind === KIND_CDPD) startPhddAssign(rec);
             addHistory(rec, verbLast, `${verbLast} cấp cuối (${unitName(unitId)})${lvCfg ? ' - đã ký số văn bản' : ''}: ${a.kind}. Hồ sơ chuyển [${rec.status}].${note ? ' Ý kiến: ' + note : ''}`, null, { kind: a.kind });
+            if (cuLaiNote) addHistory(rec, KIND_CU_LAI, cuLaiNote, null, { kind: KIND_CU_LAI });
         }
         upsertRecord(rec);
         return { ok: true, record: rec };
@@ -2524,7 +2556,8 @@
     // Người trình: cán bộ chủ trì hoặc cán bộ thuộc cơ quan giải quyết bồi thường của hồ sơ (Lãnh đạo chỉ Ký duyệt / Từ chối phiếu trình)
     function cuNguoiStage(rec) {
         if (!rec || rec.module !== 'YCBT') return false;
-        if (rec.status === STATUS_CHO_THU_LY) return true;
+        // [cnl] Vụ việc Chỉ yêu cầu phục hồi danh dự không ra Quyết định cử người giải quyết bồi thường (sau Thông báo thụ lý: Cử người phục hồi danh dự)
+        if (rec.status === STATUS_CHO_THU_LY) return rec.requestKind !== 'honor';
         return rec.status === YCBT_STATUS.BI_TU_CHOI && !!rec.returned && rec.returned.kind === KIND_CU_NGUOI;
     }
     function canCuNguoi(rec, userId) {
@@ -2548,13 +2581,15 @@
         rec.chuTri = list[0].userId;
         const first = list[0];
         const patch = { appointedOfficers: list, assignedOfficer: first.name, assignedOfficerPosition: first.position, assignedOfficerUnit: first.unit, assignedOfficerEmail: first.email, officer: first.name };
-        if (rec.requestKind && rec.requestKind !== 'money') Object.assign(patch, { phddStarted: true, phddStatus: STATUS.DANG_THUC_HIEN });
+        // [cnl] Chỉ vụ việc Yêu cầu cả hai bắt đầu nhánh Phục hồi danh dự khi ban hành Quyết định cử người (nhánh đã chạy thì giữ nguyên, VD Cử lại người giải quyết bồi thường)
+        if (rec.requestKind === 'both' && !(rec.gqData && rec.gqData.phddStarted)) Object.assign(patch, { phddStarted: true, phddStatus: STATUS.DANG_THUC_HIEN });
         rec.gqData = Object.assign({}, rec.gqData || {}, patch);
         return list;
     }
     // Cử người giải quyết bồi thường (ban hành trực tiếp - Ký ngoài): cử 01 hoặc nhiều cán bộ giải quyết (cán bộ đầu tiên là cán bộ chủ trì). Hồ sơ chuyển Xác minh thiệt hại
-    // (vụ việc Chỉ yêu cầu phục hồi danh dự: Đang phục hồi danh dự)
-    function acceptCase(code, officerIds, note) {
+    // [cnl] Vụ việc Chỉ yêu cầu phục hồi danh dự không còn qua bước này (Thông báo thụ lý -> Cử người phục hồi danh dự)
+    // phddOfficers (không bắt buộc): Danh sách cán bộ thực hiện phục hồi danh dự của vụ việc Yêu cầu cả hai
+    function acceptCase(code, officerIds, note, phddOfficers) {
         const rec = getRecord(code);
         const me = getCurrentUserId();
         if (!canCuNguoi(rec, me)) return { ok: false, message: 'Hồ sơ đã được xử lý bởi người khác hoặc bạn không có quyền cử người giải quyết. Vui lòng tải lại danh sách.' };
@@ -2562,12 +2597,204 @@
         if (!officers) return { ok: false, message: 'Vui lòng chọn cán bộ được cử giải quyết.' };
         if (note) rec.thuLy.note = note;
         rec.returned = null;
-        const honorOnly = rec.requestKind === 'honor';
-        rec.status = honorOnly ? YCBT_STATUS.DANG_PHDD : YCBT_STATUS.XAC_MINH_TH;
-        addHistory(rec, KIND_CU_NGUOI, `Cử ${officers.map(o => o.name).join(', ')} giải quyết bồi thường. Hồ sơ chuyển [${rec.status}].${note ? ' Ý kiến chỉ đạo: ' + note : ''}`);
+        rec.status = YCBT_STATUS.XAC_MINH_TH;
+        if (Array.isArray(phddOfficers)) applyPhddOfficers(rec, phddOfficers);
+        addHistory(rec, KIND_CU_NGUOI, `Cử ${officers.map(o => o.name).join(', ')} giải quyết bồi thường. Hồ sơ chuyển [${rec.status}].${note ? ' Ý kiến chỉ đạo: ' + note : ''}${phddOfficers && phddOfficers.length ? ' Cán bộ thực hiện phục hồi danh dự: ' + phddOfficers.map(o => o.name).join(', ') + '.' : ''}`);
         upsertRecord(rec);
         return { ok: true, record: rec };
     }
+    // ---------------- [cnl] Danh sách cán bộ thực hiện phục hồi danh dự (vụ việc Yêu cầu cả hai) ----------------
+    // list: [{ userId ('' = nhập tự do), freeText, name, position, unit }]; không phân biệt cán bộ chủ trì, quyền như nhau với nhánh Phục hồi danh dự
+    function applyPhddOfficers(rec, list) {
+        const at = nowText();
+        const l = (list || []).filter(o => o && (o.name || o.userId)).map(o => {
+            const u = o.userId ? getUser(o.userId) : null;
+            return { userId: u ? o.userId : '', freeText: !u, name: o.name || (u ? u.name : ''), position: o.position || (u ? u.title : '') || '', email: u ? (u.email || '') : '', unit: o.unit || (u ? unitName(u.unitId) : ''), appointedAt: at };
+        });
+        rec.phddOfficers = l;
+        rec.gqData = Object.assign({}, rec.gqData || {}, { phddOfficers: JSON.parse(JSON.stringify(l)) });
+        return l;
+    }
+    function phddOfficersOf(rec) { return (rec && (rec.phddOfficers || (rec.gqData && rec.gqData.phddOfficers))) || []; }
+    // Cán bộ nhận nhánh Phục hồi danh dự: danh sách có ít nhất 01 dòng có tài khoản -> các tài khoản đó; toàn bộ nhập tự do -> mọi cán bộ thuộc cơ quan giải quyết bồi thường
+    function phddMemberIds(rec) {
+        const l = phddOfficersOf(rec);
+        if (!l.length) return [];
+        const named = l.filter(o => o.userId && getUser(o.userId)).map(o => o.userId);
+        if (named.length) return named;
+        const root = getRootId(rec.rootUnitId) || rec.rootUnitId;
+        return root ? usersInUnitTree(root).map(u => u.id) : [];
+    }
+    function isPhddOfficer(rec, userId) { return !!rec && !!userId && phddMemberIds(rec).includes(userId); }
+
+    // ---------------- [cnl] Cử lại người giải quyết bồi thường (trạng thái 21, bước 34 - 36) ----------------
+    // Lãnh đạo cơ quan giải quyết bồi thường của vụ việc (không gồm phòng, ban trực thuộc) bấm Cử lại người giải quyết bồi thường: chọn Lựa chọn cử lại, nhập Lý do,
+    // rồi Phân công / Chuyển chuyên viên phụ trách trực tiếp (giống Cử người phục hồi danh dự). Cán bộ được chuyển chuyên viên trình Quyết định cử lại (Mẫu 06/BTNN).
+    const STATUS_CU_LAI = YCBT_STATUS.CU_LAI;
+    const CU_LAI_OPTIONS = { DIEU48: 'Giải quyết lại yêu cầu bồi thường', CHUYEN_CT: 'Tiếp tục giải quyết yêu cầu bồi thường' };
+    // Trạng thái Giải quyết YCBT được Cử lại người giải quyết bồi thường
+    const CU_LAI_SOURCE = ['Xác minh thiệt hại', 'Thương lượng', 'Chờ ban hành QĐ', 'Hoãn giải quyết', 'Tạm đình chỉ'];
+    // Cơ quan giải quyết bồi thường của vụ việc (đơn vị gốc của hồ sơ): Lãnh đạo thuộc đúng đơn vị này (không gồm phòng, ban trực thuộc) được Cử lại;
+    // cũng là Đơn vị đang phân công ban đầu. Hồ sơ cũ chưa có đơn vị gốc: lấy đơn vị thụ lý.
+    function cuLaiQdUnitOf(rec) {
+        const root = rec && rec.rootUnitId ? (getRootId(rec.rootUnitId) || rec.rootUnitId) : '';
+        return root || (rec && rec.thuLy && rec.thuLy.unitId) || thuLyUnitOf(rec);
+    }
+    function cuLaiOpen(rec) { return !!(rec && rec.cuLai && !rec.cuLai.done); }
+    // Phiếu trình đang chờ duyệt / bị trả lại (kể cả phiếu trình Quyết định GQBT, Hủy QĐ, Sửa chữa, bổ sung QĐ)
+    function hasOpenApproval(rec) {
+        if (!rec) return false;
+        if ([STATUS.CHO_PHE_DUYET, YCBT_STATUS.BI_TU_CHOI].includes(rec.status)) return true;
+        const a = rec.approval;
+        return !!(a && !a.done && (a.pending || (rec.returned && rec.returned.kind === a.kind)));
+    }
+    // caseStatus: Trạng thái Giải quyết YCBT theo vụ việc (trang Giải quyết YCBT truyền vào; mặc định theo hồ sơ luồng)
+    function canCuNguoiLai(rec, userId, caseStatus) {
+        if (!rec || rec.module !== 'YCBT' || !userId || rec.requestKind === 'honor') return false;
+        if (!CU_LAI_SOURCE.includes(caseStatus || rec.status) || hasOpenApproval(rec) || cuLaiOpen(rec)) return false;
+        return leadersOfUnit(cuLaiQdUnitOf(rec)).includes(userId);
+    }
+    function cuLaiLatestRoute(rec) { const l = rec && rec.cuLai && rec.cuLai.routes; return l && l.length ? l[l.length - 1] : null; }
+    function cuLaiAssignersOf(rec) {
+        const cl = rec && rec.cuLai;
+        if (!cl || !cl.unitId) return [];
+        const group = phanCongUsersOfUnit(cl.unitId);
+        const r = cuLaiLatestRoute(rec);
+        const named = r && r.type === 'unit' && r.state === 'Chưa xử lý' && r.toUnitId === cl.unitId && Array.isArray(r.toLeaders) ? r.toLeaders.filter(id => group.includes(id)) : [];
+        return named.length ? named : group;
+    }
+    // Phân công cử lại: vụ việc Cử lại người giải quyết bồi thường, chưa có cán bộ chủ trì được chuyển chuyên viên
+    function canAssignCuLai(rec, userId) {
+        return !!rec && rec.module === 'YCBT' && rec.status === STATUS_CU_LAI && cuLaiOpen(rec) && !rec.cuLai.chuTri && cuLaiAssignersOf(rec).includes(userId);
+    }
+    // Cán bộ chủ trì được chuyển chuyên viên trình (hoặc trình lại) Quyết định cử lại
+    function cuLaiStage(rec) {
+        if (!cuLaiOpen(rec)) return false;
+        if (rec.status === STATUS_CU_LAI) return true;
+        return rec.status === YCBT_STATUS.BI_TU_CHOI && !!rec.returned && rec.returned.kind === KIND_CU_LAI;
+    }
+    function canCuLaiSubmit(rec, userId) { return cuLaiStage(rec) && !!userId && rec.cuLai.chuTri === userId; }
+    function cuLaiNamesOf(list) { return (list || []).map(o => o && (o.name || (o.userId ? userName(o.userId) : ''))).filter(Boolean).join(', ') || '--'; }
+    // init: { option, caseStatus } - lượt đầu tiên (Lãnh đạo đơn vị bấm Cử lại người giải quyết bồi thường); không có: lượt Phân công cử lại
+    function cuLaiBegin(rec, me, init) {
+        if (!init) return canAssignCuLai(rec, me) ? '' : 'Hồ sơ đã được xử lý bởi người khác hoặc bạn không có quyền phân công. Vui lòng tải lại danh sách.';
+        if (!canCuNguoiLai(rec, me, init.caseStatus)) return 'Hồ sơ đã được xử lý bởi người khác hoặc bạn không có quyền phân công. Vui lòng tải lại danh sách.';
+        if (!Object.values(CU_LAI_OPTIONS).includes(init.option)) return 'Đây là trường bắt buộc';
+        return '';
+    }
+    function cuLaiStart(rec, me, init) {
+        const g = rec.gqData || {};
+        rec.cuLai = {
+            option: init.option, prevStatus: init.caseStatus || rec.status, by: me, at: nowText(),
+            unitId: cuLaiQdUnitOf(rec), qdUnitId: cuLaiQdUnitOf(rec), routes: [], chuTri: '', phoiHop: [], done: false,
+            prevOfficers: JSON.parse(JSON.stringify(g.appointedOfficers || [])), prevChuTri: rec.chuTri || '', prevQd: g.qdCuNguoi ? JSON.parse(JSON.stringify(g.qdCuNguoi)) : null
+        };
+        rec.status = STATUS_CU_LAI;
+    }
+    function cuLaiHead(rec) { return `Lựa chọn: ${rec.cuLai.option}. `; }
+    function assignCuLaiToUnit(code, toUnitId, note, toLeaders, init) {
+        const rec = getRecord(code);
+        const me = getCurrentUserId();
+        const err = cuLaiBegin(rec, me, init);
+        if (err) return { ok: false, message: err };
+        const from = init ? cuLaiQdUnitOf(rec) : rec.cuLai.unitId;
+        const group = phanCongUsersOfUnit(toUnitId);
+        if (!childUnitsWithLeaders(from).includes(toUnitId) || (toLeaders || []).some(id => !group.includes(id))) return { ok: false, message: MSG_LXL_020, code: 'MSG-ERR-BTNN-LXL-020' };
+        if (init) cuLaiStart(rec, me, init);
+        const cl = rec.cuLai;
+        const leaders = (toLeaders || []).filter(id => group.includes(id));
+        const prev = cuLaiLatestRoute(rec);
+        if (prev) prev.state = 'Đã xử lý';
+        cl.routes.push({ id: uid('L'), type: 'unit', fromUnitId: cl.unitId, fromUserId: me, toUnitId, toLeaders: leaders, note: note || '', at: nowText(), state: 'Chưa xử lý', initial: !!init });
+        cl.unitId = toUnitId;
+        const txt = `Phân công: ${unitName(toUnitId)} - ${leaders.length ? leaders.map(userName).join(', ') : 'Người được phân quyền phân công cử lại của ' + unitName(toUnitId)}.${note ? ' Ý kiến chỉ đạo: ' + note : ''}`;
+        addHistory(rec, init ? 'Cử lại người giải quyết bồi thường' : 'Phân công cử lại người giải quyết bồi thường', (init ? cuLaiHead(rec) : '') + txt, null, { kind: KIND_CU_LAI });
+        upsertRecord(rec);
+        return { ok: true, record: rec };
+    }
+    function assignCuLaiToOfficer(code, chuTri, note, phoiHop, init) {
+        const rec = getRecord(code);
+        const me = getCurrentUserId();
+        const err = cuLaiBegin(rec, me, init);
+        if (err) return { ok: false, message: err };
+        const from = init ? cuLaiQdUnitOf(rec) : rec.cuLai.unitId;
+        if (!getUser(chuTri)) return { ok: false, message: 'Vui lòng chọn Cán bộ chủ trì.' };
+        const ph = (phoiHop || []).filter(id => id && id !== chuTri);
+        const okUsers = usersOfUnit(from).filter(id => !isNhomLanhDaoUser(id));
+        if (!chuTriOfUnit(from).includes(chuTri) || ph.some(id => !okUsers.includes(id))) return { ok: false, message: MSG_LXL_021, code: 'MSG-ERR-BTNN-LXL-021' };
+        if (init) cuLaiStart(rec, me, init);
+        const cl = rec.cuLai;
+        const prev = cuLaiLatestRoute(rec);
+        if (prev) prev.state = 'Đã xử lý';
+        cl.routes.push({ id: uid('L'), type: 'officer', fromUnitId: cl.unitId, fromUserId: me, chuTri, phoiHop: ph, note: note || '', at: nowText(), state: 'Chưa xử lý', initial: !!init });
+        cl.chuTri = chuTri;
+        cl.phoiHop = ph;
+        addHistory(rec, init ? 'Cử lại người giải quyết bồi thường' : 'Chuyển chuyên viên phụ trách trực tiếp', (init ? cuLaiHead(rec) + 'Chuyển chuyên viên phụ trách trực tiếp: ' : '') + officerNote(chuTri, ph, note), null, { kind: KIND_CU_LAI });
+        upsertRecord(rec);
+        return { ok: true, record: rec };
+    }
+    // Thu hồi lượt chuyển gần nhất của bước cử lại khi bên nhận chưa xử lý (đơn vị nhận chưa chuyển tiếp; cán bộ chủ trì chưa trình Quyết định cử lại)
+    function cuLaiRecallInfo(rec, userId) {
+        if (!cuLaiOpen(rec) || rec.status !== STATUS_CU_LAI) return null;
+        const r = cuLaiLatestRoute(rec);
+        if (!r || r.state !== 'Chưa xử lý') return null;
+        const routes = rec.cuLai.routes;
+        const before = routes.length > 1 ? routes[routes.length - 2] : null;
+        const named = before && before.type === 'unit' && Array.isArray(before.toLeaders) && before.toLeaders.includes(userId);
+        if (!thuHoiUsersOfUnit(r.fromUnitId).includes(userId) && !named) return null;
+        if (r.type === 'unit' && rec.cuLai.unitId === r.toUnitId) return { kind: 'culai', route: r };
+        if (r.type === 'officer' && rec.cuLai.chuTri === r.chuTri && !rec.cuLai.submitted) return { kind: 'culai', route: r };
+        return null;
+    }
+    function recallCuLai(rec, r) {
+        const cl = rec.cuLai;
+        cl.routes.pop();
+        cl.unitId = r.fromUnitId;
+        if (r.type === 'officer') { cl.chuTri = ''; cl.phoiHop = []; }
+        const prev = cuLaiLatestRoute(rec);
+        if (prev) prev.state = 'Chưa xử lý';
+        addHistory(rec, 'Thu hồi', r.type === 'unit' ? `Thu hồi hồ sơ đã phân công ${unitName(r.toUnitId)} cử lại người giải quyết bồi thường.` : `Thu hồi hồ sơ đã chuyển chuyên viên ${userName(r.chuTri)}.`, null, { kind: KIND_CU_LAI });
+        upsertRecord(rec);
+        return { ok: true, record: rec };
+    }
+    // Ban hành Quyết định cử lại (cấp cuối Ký duyệt / Văn thư ban hành / Ký ngoài): thay Danh sách cán bộ giải quyết bồi thường, giữ Danh sách cán bộ thực hiện phục hồi danh dự;
+    // Lựa chọn Giải quyết lại YCBT -> Xác minh thiệt hại; Tiếp tục giải quyết YCBT -> trạng thái trước khi cử lại. Trả về nội dung Lịch sử xử lý "Cử lại người giải quyết bồi thường".
+    function applyCuLai(rec, action, by) {
+        const cl = rec.cuLai || {};
+        const keep = {};
+        ['phddStarted', 'phddStatus', 'phddOfficers'].forEach(k => { if (rec.gqData && rec.gqData[k] !== undefined) keep[k] = rec.gqData[k]; });
+        const before = cl.prevOfficers || ((rec.gqData || {}).appointedOfficers) || [];
+        const list = applyCuNguoi(rec, action.officers || [], by);
+        rec.gqData = Object.assign({}, rec.gqData || {}, keep);
+        rec.status = cl.option === CU_LAI_OPTIONS.DIEU48 ? YCBT_STATUS.XAC_MINH_TH : (cl.prevStatus || YCBT_STATUS.XAC_MINH_TH);
+        const after = Array.isArray(action.officersText) && action.officersText.length ? action.officersText : (list || []);
+        cl.done = true;
+        cl.doneAt = nowText();
+        cl.newOfficers = JSON.parse(JSON.stringify(after));
+        rec.cuLaiHistory = (rec.cuLaiHistory || []).concat([JSON.parse(JSON.stringify(cl))]);
+        rec.returned = null;
+        return `Lựa chọn: ${cl.option || '--'}. Cán bộ trước: ${cuLaiNamesOf(before)}. Cán bộ được cử: ${cuLaiNamesOf(after)}. Hồ sơ chuyển [${rec.status}].`;
+    }
+    // Ký ngoài: ban hành trực tiếp Quyết định cử lại
+    function issueCuLaiOffline(code, action) {
+        const rec = getRecord(code);
+        const me = getCurrentUserId();
+        if (!canCuLaiSubmit(rec, me)) return { ok: false, message: 'Hồ sơ đã được xử lý hoặc bạn không có quyền xử lý.' };
+        const note = applyCuLai(rec, action || {}, me);
+        addHistory(rec, KIND_CU_LAI, note, null, { kind: KIND_CU_LAI });
+        upsertRecord(rec);
+        return { ok: true, record: rec };
+    }
+    // Tham số popup Phân công dùng chung (BTNN_LD.openAssign): lượt đầu tiên truyền init qua thuộc tính init của bản sao cấu hình
+    const CULAI_ASSIGN = {
+        title: 'Cử lại người giải quyết bồi thường',
+        culai: true,
+        unitOf: rec => (cuLaiOpen(rec) ? rec.cuLai.unitId : cuLaiQdUnitOf(rec)),
+        nodeOf: rec => phddFlowNode(cuLaiOpen(rec) ? rec.cuLai.unitId : cuLaiQdUnitOf(rec)) || {},
+        canAssign: (rec, me) => canAssignCuLai(rec, me),
+        assignUnit: (code, unit, note, leaders) => assignCuLaiToUnit(code, unit, note, leaders),
+        assignOfficer: (code, chuTri, note, phoiHop) => assignCuLaiToOfficer(code, chuTri, note, phoiHop)
+    };
     // ---------------- [cdpd] Cử người phục hồi danh dự (hồ sơ cán bộ chủ động phục hồi danh dự) ----------------
     // Loại trình "Chủ động phục hồi danh dự" được Ký duyệt cấp cuối (hoặc ban hành Ký ngoài) -> trạng thái "Cử người phục hồi danh dự";
     // Lãnh đạo phân công qua các cấp theo luồng của đơn vị: Chuyển đơn vị (giữ trạng thái, chờ Lãnh đạo đơn vị nhận) / Phân công cán bộ (-> Đang phục hồi danh dự).
@@ -4233,6 +4460,8 @@
         getRecallInfo, recall, computeApprovalPath, submitForApproval, canApprove, isLastApprovalLevel, nextLevelLeaders, xdPresetNextAssignee, firstLevelLeaders, approvalKindOf, approvalLabel, choVanThuOf, isDongDauVanThu, vanThuReturn, vanThuIssue, kindDisplay, approvalPathText, approvalPathLineHtml, KIND_KQXD, approve, approveVerb, isXdRec, gqConfiguredRoots, xdTargetUnitId, xdTargetConfigured, xdTargetNotConfiguredMsg, renderSignDocHtml, rejectApproval, performTransfer,
         transferToAgency, issueXdOffline, returnHistoryOf, supplementHistoryOf, renderXdReturnHistoryHtml, renderXdSupplementHistoryHtml, getLeaderTasks, thuLyUnitOf, thuLyLeaders, canThuLy, canCuNguoi, applyCuNguoi, KIND_CU_NGUOI, thuLyOfficerOptions, acceptCase, rejectCase,
         KIND_CDPD, STATUS_CU_NGUOI_PHDD, phddFlowNode, phddLeaders, canAssignPhdd, startPhddAssign, assignPhddToUnit, assignPhddToOfficer, PHDD_ASSIGN,
+        KIND_CU_LAI, STATUS_CU_LAI, KIND_TB_PHDD, CU_LAI_OPTIONS, CU_LAI_SOURCE, applyPhddOfficers, phddOfficersOf, phddMemberIds, isPhddOfficer, cuLaiQdUnitOf, cuLaiOpen, hasOpenApproval,
+        canCuNguoiLai, canAssignCuLai, cuLaiAssignersOf, cuLaiStage, canCuLaiSubmit, assignCuLaiToUnit, assignCuLaiToOfficer, cuLaiRecallInfo, applyCuLai, issueCuLaiOffline, CULAI_ASSIGN,
         KTL_TRANSFER_MODES, KTL_TRANSFER_LABELS, stpOfUnit, ktlTransferTarget, mountKtlTransfer, ktlTransferSentence,
         WORK_TYPES, WORK_TYPE_ORDER, QD_KINDS, workTypeOfKind, resolveAgencyUnit, caseLeaders, loadKinhPhi, kpLeaders, decideKinhPhi, isAdvanceProposal, getLeaderWork,
         statusBadge, routeText, routeStateText, renderRoutesHtml, renderHistoryHtml, renderApprovalHtml,

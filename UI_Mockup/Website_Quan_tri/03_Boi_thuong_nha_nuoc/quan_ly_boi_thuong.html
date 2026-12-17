@@ -1006,11 +1006,12 @@
             border-radius: 2px;
         }
 
-        /* Toast notifications */
+        /* Toast notifications: góc trên bên phải màn hình, nền theo loại (thành công: nền xanh lá) */
         .toast-notif {
             position: fixed;
-            bottom: 24px;
+            top: 20px;
             right: 24px;
+            max-width: 560px;
             padding: 12px 20px;
             border-radius: var(--border-radius-sm);
             box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
@@ -1021,14 +1022,16 @@
             align-items: center;
             gap: 10px;
             z-index: 2000;
-            transform: translateY(100px);
+            transform: translateY(-100px);
             opacity: 0;
+            pointer-events: none;
             transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
         }
 
         .toast-notif.visible {
             transform: translateY(0);
             opacity: 1;
+            pointer-events: auto;
         }
 
         .toast-notif.success {
@@ -1086,16 +1089,26 @@
 
         .confirm-modal-header {
             padding: 16px 20px;
-            background-color: #f8fafc;
+            background-color: #fff;
             border-bottom: 1px solid var(--border-color);
             display: flex;
             align-items: center;
             gap: 10px;
-            color: #ef4444;
-            /* Danger color */
-            font-weight: 600;
+            color: #1e293b;
+            font-weight: 700;
             font-size: 15px;
         }
+
+        /* Popup Xác nhận dùng chung: icon dấu hỏi màu xanh; popup xóa: icon cảnh báo, tiêu đề và nút Đồng ý màu đỏ */
+        .confirm-modal-header i { color: #1e3a8a; font-size: 17px; }
+        .confirm-modal-container.is-danger .confirm-modal-header { color: #dc2626; }
+        .confirm-modal-container.is-danger .confirm-modal-header i { color: #dc2626; }
+        .confirm-modal-footer .cfm-btn { min-width: 88px; padding: 7px 16px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; justify-content: center; }
+        .confirm-modal-footer .cfm-no { background: #fff; color: #1e3a8a; border: 1px solid #1e3a8a; }
+        .confirm-modal-footer .cfm-no:hover { background: #eff6ff; }
+        .confirm-modal-footer .cfm-yes { background: #1e3a8a !important; color: #fff; border: 1px solid #1e3a8a !important; }
+        .confirm-modal-footer .cfm-yes:hover { filter: brightness(1.12); }
+        .confirm-modal-container.is-danger .cfm-yes { background: #dc2626 !important; border-color: #dc2626 !important; }
 
         .confirm-modal-body {
             padding: 20px;
@@ -1106,7 +1119,7 @@
 
         .confirm-modal-footer {
             padding: 12px 20px;
-            background-color: #f8fafc;
+            background-color: #fff;
             border-top: 1px solid var(--border-color);
             display: flex;
             justify-content: flex-end;
@@ -4164,9 +4177,11 @@
     </div>
 
     <!-- Luồng phân công - phê duyệt dùng chung BTNN: nguồn hồ sơ YCBT nhận từ Xác định CQGQBT -->
-    <script src="btnn_luong_xu_ly.js?v=20261214vt3"></script>
+    <script src="btnn_luong_xu_ly.js?v=20261217cnl8"></script>
+    <script>/* [cnl] Phạm vi Giải quyết YCBT, Ký duyệt: tài khoản luồng canbonv hiển thị theo cán bộ mẫu CB1 Nguyễn Văn Chuyên Viên */
+    (function () { var W = window.BTNN_WF; var u = W && W.getUser ? W.getUser('canbonv') : null; if (u) u.name = 'Nguyễn Văn Chuyên Viên'; })();</script>
     <script src="btnn_dvc_sync.js?v=20261120dvc20"></script>
-    <script src="btnn_tim_kiem_vu_viec.js?v=20261216tcvvkp"></script>
+    <script src="btnn_tim_kiem_vu_viec.js?v=20261216ctl"></script>
     <script src="btnn_tai_lieu_kem_theo.js?v=20261029stt48"></script>
     <script src="btnn_tab_xu_ly.js?v=20261026tab2"></script>
     <script src="../01_Quan_tri_he_thong/dm_loai_co_quan.js?v=20261214lcq2"></script>
@@ -5956,7 +5971,7 @@
                 files: [{ name: "Bản án hành chính số 02.pdf", url: "#" }],
                 timeline: [
                     { title: "Nộp hồ sơ bồi thường", date: "04/07/2026", desc: "Đồng bộ từ vụ án hành chính.", status: "completed", officer: "Hệ thống / Người nộp đơn" },
-                    { title: "Chi trả tiền bồi thường", date: "04/07/2026", desc: "Đang chờ chi trả và lưu trữ hồ sơ", status: "active", officer: "Nguyễn Văn Cán Bộ" }
+                    { title: "Chi trả tiền bồi thường", date: "04/07/2026", desc: "Đang chờ chi trả và lưu trữ hồ sơ", status: "active", officer: "Nguyễn Văn Chuyên Viên" }
                 ],
                 decStatus: "Đã ban hành",
                 decNo: "104/QĐ-BT",
@@ -6022,8 +6037,8 @@
                 files: [{ name: "Bản án hành chính số 02.pdf", url: "#" }],
                 timeline: [
                     { title: "Nộp hồ sơ bồi thường", date: "04/07/2026", desc: "Đồng bộ từ vụ án hành chính.", status: "completed", officer: "Hệ thống / Người nộp đơn" },
-                    { title: "Chi trả tiền bồi thường", date: "04/07/2026", desc: "Chi trả và lưu trữ hồ sơ", status: "completed", officer: "Nguyễn Văn Cán Bộ" },
-                    { title: "Hoàn thành", date: "05/07/2026", desc: "Đã hoàn thành toàn bộ tiến trình bồi thường.", status: "completed", officer: "Nguyễn Văn Cán Bộ" }
+                    { title: "Chi trả tiền bồi thường", date: "04/07/2026", desc: "Chi trả và lưu trữ hồ sơ", status: "completed", officer: "Nguyễn Văn Chuyên Viên" },
+                    { title: "Hoàn thành", date: "05/07/2026", desc: "Đã hoàn thành toàn bộ tiến trình bồi thường.", status: "completed", officer: "Nguyễn Văn Chuyên Viên" }
                 ],
                 decStatus: "Đã ban hành",
                 decNo: "104/QĐ-BT",
@@ -8362,7 +8377,7 @@
         function claimVvOpenLookup() {
             claimVvEnsureModal();
             const sts = window.BTNN_CASE && BTNN_CASE.sys ? BTNN_CASE.sys.STATUSES : [];
-            document.getElementById('claimVvPopStatus').innerHTML = '<option value="">Tất cả</option>' + sts.map(s => `<option value="${ycEsc(s)}">${ycEsc(s)}</option>`).join('');
+            document.getElementById('claimVvPopStatus').innerHTML = '<option value="">Tất cả</option>' + sts.map(s => `<option value="${ycEsc(s)}">${ycEsc(claimStatusDisplayName(s))}</option>`).join('');
             document.getElementById('claimVvPopNoteSts').textContent = GQ_VV_CHOOSE_ALL ? '' : `${claimVvChooseRule()}.`;
             CLAIM_VV_POP_FIELDS.forEach(id => setInputValue(id, ''));
             setInputValue('claimVvPopCode', getInputValue('claimVuViecPick'));
@@ -9404,7 +9419,8 @@
             return CASE_PHDD_PENDING_STATUS;
         }
         // Tên hiển thị của trạng thái Giải quyết YCBT (giá trị lưu giữ nguyên)
-        function claimStatusDisplayName(st) { return st; }
+        // Giá trị lưu "Chờ tiếp nhận" (dùng chung kho luồng BTNN_WF) hiển thị "Chờ thụ lý"; mọi so sánh trạng thái vẫn dùng giá trị lưu
+        function claimStatusDisplayName(st) { return st === 'Chờ tiếp nhận' ? 'Chờ thụ lý' : st; }
         function caseStatusLabel(c) {
             // 17 Trạng thái vụ việc Giải quyết YCBT (ánh xạ tên cũ -> tên mới: gqldCaseStatus)
             if (typeof gqldCaseStatus === 'function') return gqldCaseStatus(c);
@@ -9702,7 +9718,7 @@
                 ? `<i class="fa-solid fa-pen-to-square"></i> CẬP NHẬT TIẾN TRÌNH PHỤC HỒI DANH DỰ: ${ycEsc(claim.code)} - ${ycEsc(getClaimRequesterName(claim))}`
                 : `<i class="fa-solid fa-circle-info"></i> CHI TIẾT VỤ VIỆC PHỤC HỒI DANH DỰ: ${ycEsc(claim.code)} - ${ycEsc(getClaimRequesterName(claim))}`;
             const badge = document.getElementById('caseDetailStatusBadge');
-            if (badge) { badge.className = 'badge ' + getClaimStatusBadgeClass(getClaimCaseStatus(claim)); badge.innerText = caseStatusLabel(claim); badge.title = 'Trạng thái vụ việc'; }
+            if (badge) { badge.className = 'badge ' + getClaimStatusBadgeClass(getClaimCaseStatus(claim)); badge.innerText = claimStatusDisplayName(caseStatusLabel(claim)); badge.title = 'Trạng thái vụ việc'; }
             renderReadOnlyClaimInfo(claim);
             const t2 = document.getElementById('detailTab2Btn');
             const t3 = document.getElementById('detailTab3Btn');
@@ -10028,7 +10044,9 @@
             const box = document.createElement('div');
             box.id = 'gqUrlBlocked';
             box.style.cssText = 'margin:16px 0; padding:18px 20px; background:#fef2f2; border:1px solid #fecaca; border-left:4px solid #dc2626; border-radius:8px; color:#991b1b; font-size:14px; display:flex; gap:10px; align-items:flex-start;';
-            const back = new URLSearchParams(window.location.search).get('returnUrl');
+            // Mở trên tab mới (newtab=1, VD từ Tra cứu vụ việc): chỉ hiển thị thông báo, không có nút
+            const qBl = new URLSearchParams(window.location.search);
+            const back = qBl.get('newtab') === '1' ? '' : qBl.get('returnUrl');
             box.innerHTML = `<i class="fa-solid fa-lock" style="margin-top:3px;"></i><div style="flex:1;"><div style="font-weight:700; margin-bottom:4px;">Không thể xem chi tiết hồ sơ</div><div>${ycEsc(GQ_NO_DETAIL_MSG)}.</div>${back ? `<div style="margin-top:10px;"><a class="btn btn-secondary btn-sm" href="${ycEsc(back)}"><i class="fa-solid fa-arrow-left"></i> Quay lại</a></div>` : ''}</div>`;
             anchor.parentNode.insertBefore(box, anchor);
         }
@@ -10408,11 +10426,11 @@
                     <td>${ycEsc(getClaimVictimName(item))}</td>
                     <td style="font-size:12px; color:var(--text-muted);">${getFieldGroupName(item.fieldGroup)}</td>
                     <td style="font-size:12px; color:var(--text-muted);">${item.agency || "Chưa phân công"}</td>
-                    <td style="font-size:12px; color:var(--text-muted); font-weight: 500;">${getClaimOfficerNamesText(item) || '<span style="color:#94a3b8; font-style:italic;">Chưa phân công</span>'}</td>
+                    <td style="font-size:12px; color:var(--text-muted); font-weight: 500;">${(typeof window.cnlOfficerCellHtml === 'function' && window.cnlOfficerCellHtml(item)) || getClaimOfficerNamesText(item) || '<span style="color:#94a3b8; font-style:italic;">Chưa phân công</span>'}</td>
                     <td style="text-align:center;">${item.date}</td>
                     <td style="text-align:center;">${renderNguonHoSoBadge(item.nguonHoSo, item)}</td>
                     <td style="text-align:center;">${renderHinhThucTiepNhanCell(item)}</td>
-                    <td class="gqfx-st-cell" style="text-align:center;"><span class="badge ${badgeClass} uxu-st" data-uxu-st="${caseStatusLabel(item)}" title="Trạng thái vụ việc">${caseStatusLabel(item)}</span>${typeof gqApprovalSubLabel === 'function' ? gqApprovalSubLabel(item) : ''}</td>
+                    <td class="gqfx-st-cell" style="text-align:center;"><span class="badge ${badgeClass} uxu-st" data-uxu-st="${caseStatusLabel(item)}" title="Trạng thái vụ việc">${claimStatusDisplayName(caseStatusLabel(item))}</span>${typeof gqApprovalSubLabel === 'function' ? gqApprovalSubLabel(item) : ''}</td>
                     ${actionCellHtml}
                 `;
                 // admin-ui-standardizer.js (global script) re-skins/re-icons action buttons whose
@@ -12738,7 +12756,7 @@
                 const badgeClass = getClaimStatusBadgeClass(getClaimCaseStatus(claim));
 
                 badgeEl.className = 'badge ' + badgeClass;
-                badgeEl.innerText = caseStatusLabel(claim);
+                badgeEl.innerText = claimStatusDisplayName(caseStatusLabel(claim));
                 // Trạng thái vụ việc chỉ hiển thị tại góc trên bên phải; vụ việc Yêu cầu cả hai: rê chuột xem trạng thái từng nhánh
                 badgeEl.title = claimRequestKind(claim) === 'both' && claim.phddStatus
                     ? `Trạng thái vụ việc
@@ -12916,7 +12934,7 @@ Phục hồi danh dự: ${phddStatusLabel(claim.phddStatus)}`
                 // Giai đoạn tiếp nhận: Chờ tiếp nhận -> Tiếp nhận; Chờ duyệt -> chỉ Đóng; Bị trả lại -> Cập nhật (trình lại)
                 if (!claim.phddStarted) {
                     let pre = '';
-                    if (currentRole === 'chuyen-vien' && phddSt === 'Chờ tiếp nhận') pre = `<button class="btn btn-primary" id="btnPhddReceive" onclick="openInlineClaimForm('${claim.id}')"><i class="fa-solid fa-check-to-slot"></i> Tiếp nhận</button>`;
+                    if (currentRole === 'chuyen-vien' && phddSt === 'Chờ tiếp nhận') pre = `<button class="btn btn-primary" id="btnPhddReceive" onclick="openInlineClaimForm('${claim.id}')"><i class="fa-solid fa-check-to-slot"></i> Thụ lý</button>`;
                     if (currentRole === 'chuyen-vien' && phddSt === 'Bị trả lại') pre = `<button class="btn btn-primary" id="btnPhddResubmit" onclick="gqUpdateReturned('${claim.id}')" title="Cập nhật hồ sơ bị trả lại để trình lại"><i class="fa-solid fa-pen-to-square"></i> Cập nhật</button>`;
                     bar.innerHTML = pre + closeBtnHtml;
                     return;
@@ -12958,7 +12976,7 @@ Phục hồi danh dự: ${phddStatusLabel(claim.phddStatus)}`
                 case 'yeu cau bo sung':
                     if (currentRole === 'chuyen-vien') {
                         buttonsHtml = `
-                            <button class="btn btn-success" onclick="openInlineClaimForm('${claim.id}')"><i class="fa-solid fa-check-to-slot"></i> Tiếp nhận</button>
+                            <button class="btn btn-success" onclick="openInlineClaimForm('${claim.id}')"><i class="fa-solid fa-check-to-slot"></i> Thụ lý</button>
                             <button class="btn btn-warning" style="background-color: var(--warning-color); color: white;" onclick="triggerRequireAdditionClaim('${claim.id}')"><i class="fa-solid fa-file-circle-question"></i> Yêu cầu bổ sung</button>
                             <button class="btn btn-danger" onclick="triggerRejectClaim('${claim.id}')"><i class="fa-solid fa-ban"></i> Không thụ lý</button>
                             ${transferActionBtnHtml}
@@ -17898,26 +17916,33 @@ Phục hồi danh dự: ${phddStatusLabel(claim.phddStatus)}`
         // Custom Confirmation Modal Helper
         let confirmCallback = null;
 
+        // Popup Xác nhận dùng chung (SRS: Popup Xác nhận - nút Hủy bỏ, Đồng ý): một giao diện cho mọi bước.
+        // - Mặc định: icon dấu hỏi màu xanh, nút Hủy bỏ (viền) / Đồng ý (nền xanh).
+        // - Popup xóa (options.danger, hoặc tiêu đề / nội dung là thao tác xóa, gỡ): icon cảnh báo, tiêu đề và nút Đồng ý màu đỏ.
+        // - Nhãn nút luôn Hủy bỏ / Đồng ý; btnYesText, btnNoText, btnYesClass của nơi gọi không còn dùng.
+        const CFM_XOA = /(^|[\s"'(«])(xóa|gỡ)(?=[\s"'.,?:)»]|$)/i;
+        function confirmIsDelete(message, options) {
+            if (options.danger === true) return true;
+            if (options.danger === false) return false;
+            return CFM_XOA.test(options.title || '') || CFM_XOA.test(String(message || ''));
+        }
         function showConfirmModal(message, callback, options = {}) {
             const overlay = document.getElementById('customConfirmOverlay');
             document.getElementById('customConfirmMessage').innerText = message;
             confirmCallback = callback;
+            const danger = confirmIsDelete(message, options || {});
+            const box = overlay.querySelector('.confirm-modal-container');
+            if (box) box.classList.toggle('is-danger', danger);
+            const icon = document.getElementById('customConfirmIcon');
+            if (icon) icon.className = danger ? 'fa-solid fa-circle-exclamation' : 'fa-solid fa-circle-question';
 
             const titleEl = document.getElementById('customConfirmTitle');
-            if (titleEl) titleEl.innerText = options.title || "Xác nhận xóa";
+            if (titleEl) titleEl.innerText = options.title || (danger ? "Xác nhận xóa" : "Xác nhận");
 
             const btnYes = document.getElementById('customConfirmBtnYes');
-            if (btnYes) {
-                btnYes.innerText = options.btnYesText || "Đồng ý";
-                if (options.btnYesClass) {
-                    btnYes.className = `btn btn-sm ${options.btnYesClass}`;
-                } else {
-                    btnYes.className = "btn btn-danger btn-sm";
-                }
-            }
-
+            if (btnYes) { btnYes.innerText = "Đồng ý"; btnYes.className = "btn btn-sm cfm-btn cfm-yes"; }
             const btnNo = document.getElementById('customConfirmBtnNo');
-            if (btnNo) btnNo.innerText = options.btnNoText || "Hủy bỏ";
+            if (btnNo) { btnNo.innerText = "Hủy bỏ"; btnNo.className = "btn btn-sm cfm-btn cfm-no"; }
 
             overlay.style.display = 'flex';
             setTimeout(() => {
@@ -17929,17 +17954,8 @@ Phục hồi danh dự: ${phddStatusLabel(claim.phddStatus)}`
             const overlay = document.getElementById('customConfirmOverlay');
             overlay.classList.remove('visible');
             setTimeout(() => {
-                overlay.style.display = 'none';
-                // Restore defaults
-                const titleEl = document.getElementById('customConfirmTitle');
-                if (titleEl) titleEl.innerText = "Xác nhận xóa";
-                const btnYes = document.getElementById('customConfirmBtnYes');
-                if (btnYes) {
-                    btnYes.innerText = "Đồng ý";
-                    btnYes.className = "btn btn-danger btn-sm";
-                }
-                const btnNo = document.getElementById('customConfirmBtnNo');
-                if (btnNo) btnNo.innerText = "Hủy bỏ";
+                // Chỉ ẩn khung; giao diện được đặt lại khi mở popup sau (showConfirmModal)
+                if (!overlay.classList.contains('visible')) overlay.style.display = 'none';
             }, 200);
 
             if (result && confirmCallback) {
@@ -18771,17 +18787,14 @@ Phục hồi danh dự: ${phddStatusLabel(claim.phddStatus)}`
     <div id="customConfirmOverlay" class="confirm-modal-overlay">
         <div class="confirm-modal-container">
             <div class="confirm-modal-header">
-                <i class="fa-solid fa-circle-exclamation"></i> <span id="customConfirmTitle">Xác nhận xóa</span>
+                <i class="fa-solid fa-circle-question" id="customConfirmIcon"></i> <span id="customConfirmTitle">Xác nhận</span>
             </div>
             <div class="confirm-modal-body" id="customConfirmMessage">
                 Bạn có chắc chắn muốn xóa bản ghi này không?
             </div>
             <div class="confirm-modal-footer">
-                <button class="btn btn-secondary btn-sm" id="customConfirmBtnNo" onclick="closeConfirmModal(false)">Hủy
-                    bỏ</button>
-                <button class="btn btn-danger btn-sm" id="customConfirmBtnYes" onclick="closeConfirmModal(true)"
-                    style="background-color: #ef4444; color: white; border: none; padding: 8px 16px; border-radius: var(--border-radius-sm); font-weight: 500; cursor: pointer;">Đồng
-                    ý</button>
+                <button class="btn btn-sm cfm-btn cfm-no" id="customConfirmBtnNo" onclick="closeConfirmModal(false)">Hủy bỏ</button>
+                <button class="btn btn-sm cfm-btn cfm-yes" id="customConfirmBtnYes" onclick="closeConfirmModal(true)">Đồng ý</button>
             </div>
         </div>
     </div>
@@ -20424,7 +20437,7 @@ Phục hồi danh dự: ${phddStatusLabel(claim.phddStatus)}`
                     <td>${getFieldGroupLabel(claim.fieldGroup)}</td>
                     <td>${getClaimCity(claim)}</td>
                     <td class="nowrap-cell" style="text-align:center;">${claim.date || '--'}</td>
-                    <td><span class="badge ${getClaimStatusBadgeClass(claim.status)}">${canonicalClaimStatus(claim.status)}</span></td>
+                    <td><span class="badge ${getClaimStatusBadgeClass(claim.status)}">${claimStatusDisplayName(canonicalClaimStatus(claim.status))}</span></td>
                     <td style="text-align:center;">
                         <button type="button" class="btn btn-primary btn-sm" style="padding:4px 10px; font-size:12px;"
                             onclick="event.stopPropagation(); selectOriginClaimFromModal('${claim.id}')">
@@ -20611,7 +20624,7 @@ Phục hồi danh dự: ${phddStatusLabel(claim.phddStatus)}`
             if (typeof GQ_TRANSFER_CASE_STATES !== 'undefined') {
                 const cs = caseStatusLabel(claim);
                 // Chưa thụ lý (Chờ tiếp nhận / Yêu cầu bổ sung): chuyển cơ quan qua Không thụ lý
-                if (cs === 'Chờ tiếp nhận' || cs === 'Yêu cầu bổ sung') return `Không áp dụng ở trạng thái ${cs} (hồ sơ chưa thụ lý): chuyển cơ quan qua thao tác Không thụ lý`;
+                if (cs === 'Chờ tiếp nhận' || cs === 'Yêu cầu bổ sung') return `Không áp dụng ở trạng thái ${claimStatusDisplayName(cs)} (hồ sơ chưa thụ lý): chuyển cơ quan qua thao tác Không thụ lý`;
                 return GQ_TRANSFER_CASE_STATES.includes(cs) ? '' : `Không áp dụng ở trạng thái ${cs}`;
             }
             const st = canonicalClaimStatus(claim.status);
@@ -20977,7 +20990,7 @@ Phục hồi danh dự: ${phddStatusLabel(claim.phddStatus)}`
             const W = gqW();
             return `<div class="gq-summary">
                 <div><b>Vụ việc:</b> ${gqE(claimVvLabel(claim))}</div>
-                <div><b>Trạng thái hiện tại:</b> ${gqE(caseStatusLabel(claim))}</div>
+                <div><b>Trạng thái hiện tại:</b> ${gqE(claimStatusDisplayName(caseStatusLabel(claim)))}</div>
                 <div><b>Cơ quan giải quyết:</b> ${gqE(claim.agency || '--')}</div>
                 <div><b>Ngày tiếp nhận:</b> ${gqE(claim.date || '--')}</div>
                 <div style="grid-column: 1 / -1;"><b>Cán bộ trình:</b> ${gqE(W.userLabel(gqActingUserId()))}</div>
@@ -23534,7 +23547,7 @@ Phục hồi danh dự: ${phddStatusLabel(claim.phddStatus)}`
             const docDate = { value: '' };
             const reason = document.getElementById('mraContentReason');
 
-            const currentOfficer = document.getElementById('currentOfficerSelector') ? document.getElementById('currentOfficerSelector').value : "Nguyễn Văn Cán Bộ";
+            const currentOfficer = document.getElementById('currentOfficerSelector') ? document.getElementById('currentOfficerSelector').value : "Nguyễn Văn Chuyên Viên";
             const todayStr = new Date().toLocaleDateString('vi-VN') + ' ' + new Date().toLocaleTimeString('vi-VN', {hour: '2-digit', minute:'2-digit'});
 
             selectedMraClaim.rejectType = 'Yêu cầu bổ sung';
@@ -23582,7 +23595,7 @@ Phục hồi danh dự: ${phddStatusLabel(claim.phddStatus)}`
 
         function submitMraOnline() {
             if (!selectedMraClaim) return;
-            const currentOfficer = document.getElementById('currentOfficerSelector') ? document.getElementById('currentOfficerSelector').value : "Nguyễn Văn Cán Bộ";
+            const currentOfficer = document.getElementById('currentOfficerSelector') ? document.getElementById('currentOfficerSelector').value : "Nguyễn Văn Chuyên Viên";
             const todayStr = new Date().toLocaleDateString('vi-VN') + ' ' + new Date().toLocaleTimeString('vi-VN', {hour: '2-digit', minute:'2-digit'});
 
             const reason = document.getElementById('mraContentReason').value.trim();
@@ -24555,7 +24568,7 @@ Phục hồi danh dự: ${phddStatusLabel(claim.phddStatus)}`
             const detail = document.getElementById('ktlDetail').value.trim();
             const officerRoom = sign.assignees[0] || '';
             const officerAgency = sign.assignees[sign.assignees.length - 1] || '';
-            const currentOfficer = typeof getCurrentSimulatedOfficer === 'function' ? getCurrentSimulatedOfficer() : 'Nguyễn Văn Cán Bộ';
+            const currentOfficer = typeof getCurrentSimulatedOfficer === 'function' ? getCurrentSimulatedOfficer() : 'Nguyễn Văn Chuyên Viên';
             const todayStr = new Date().toLocaleDateString('vi-VN') + ' ' + new Date().toLocaleTimeString('vi-VN', {hour:'2-digit', minute:'2-digit'});
 
             const trinhDuyetData = {
@@ -24660,7 +24673,7 @@ Phục hồi danh dự: ${phddStatusLabel(claim.phddStatus)}`
             // Ký ngoài: không nhập Số, ký hiệu văn bản / Ngày văn bản (chỉ đính kèm PDF đã ký)
             const offDocNumber = '';
             const offDocDate = '';
-            const currentOfficer = typeof getCurrentSimulatedOfficer === 'function' ? getCurrentSimulatedOfficer() : 'Nguyễn Văn Cán Bộ';
+            const currentOfficer = typeof getCurrentSimulatedOfficer === 'function' ? getCurrentSimulatedOfficer() : 'Nguyễn Văn Chuyên Viên';
             const todayStr = new Date().toLocaleDateString('vi-VN') + ' ' + new Date().toLocaleTimeString('vi-VN', {hour:'2-digit', minute:'2-digit'});
             const reasonCode = reasonEl.value;
             const reasonText = reasonEl.options[reasonEl.selectedIndex].text;
@@ -25051,7 +25064,7 @@ Phục hồi danh dự: ${phddStatusLabel(claim.phddStatus)}`
             return {
                 st,
                 main: [
-                    { key: 'accept', cls: 'accept', icon: 'fa-solid fa-check-to-slot', label: 'Tiếp nhận', allowed: st === 'Chờ tiếp nhận' || st === 'Yêu cầu bổ sung', fn: `openInlineClaimForm('${id}');` + fl },
+                    { key: 'accept', cls: 'accept', icon: 'fa-solid fa-check-to-slot', label: 'Thụ lý', allowed: st === 'Chờ tiếp nhận' || st === 'Yêu cầu bổ sung', fn: `openInlineClaimForm('${id}');` + fl },
                     { key: 'supplement', cls: 'supplement', icon: 'fa-solid fa-file-circle-question', label: 'Yêu cầu bổ sung', allowed: ycbsKtl, fn: `triggerRequireAdditionClaim('${id}');` + fl },
                     { key: 'reject', cls: 'reject', icon: 'fa-solid fa-ban', label: 'Không thụ lý', allowed: ycbsKtl || st === 'Yêu cầu bổ sung', fn: `triggerRejectClaim('${id}');` + fl },
                     { key: 'appoint', cls: 'accept', icon: 'fa-solid fa-user-plus', label: 'Cử người giải quyết', allowed: st === 'Cử người giải quyết bồi thường' && cngOk, fn: `openCngModal('${id}');` + fl },
@@ -25144,7 +25157,7 @@ Phục hồi danh dự: ${phddStatusLabel(claim.phddStatus)}`
         function gqldBuildActions(item, currentRole, currentOfficer) {
             const d = gqldActionDefs(item);
             const gate = gqldGateReason(item, currentRole, currentOfficer);
-            const why = gate || `Không áp dụng ở trạng thái ${d.st}`;
+            const why = gate || `Không áp dụng ở trạng thái ${claimStatusDisplayName(d.st)}`;
             // Cán bộ phối hợp: mọi nút xử lý hiển thị mờ (chỉ xem hồ sơ - click dòng -> Xem chi tiết)
             if (currentRole !== 'thu-truong' && gqIsPhoiHop(item, currentOfficer)) return d.main.map(a => gqldBtnOff(a.key, a.cls, a.icon, a.label, 'Cán bộ phối hợp chỉ xem hồ sơ')).join('');
             const render = a => (a.allowed && !gate) ? gqldBtn(a.key, a.cls, a.icon, a.label, a.fn) : gqldBtnOff(a.key, a.cls, a.icon, a.label, why);
@@ -25440,7 +25453,7 @@ Phục hồi danh dự: ${phddStatusLabel(claim.phddStatus)}`
     <!-- [tcvv] Xem chi tiết mở từ Tra cứu vụ việc (?readonly=1&returnUrl=tra_cuu...): tab mặc định, bỏ giới hạn cán bộ được cử; tcvvPreview=1: hồ sơ giả lập riêng của Tra cứu, không lưu vào claimsList -->
     <script src="tra_cuu_seed_tcvv.js?v=20261216tcvvta2"></script>
     <!-- [lth][th2c] Thiệt hại 02 cấp (nhóm / mục chi tiết DM_27) tại Nhập liệu hồ sơ, Xác minh thiệt hại, Thương lượng, Xem chi tiết; tích bổ sung mục / Yêu cầu phục hồi danh dự; popup xác nhận Hoàn thành xác minh -->
-    <script src="quan_ly_boi_thuong_lth.js?v=20261216ctxm1"></script>
+    <script src="quan_ly_boi_thuong_lth.js?v=20261217luuds1"></script>
     <!-- [ktlc] Không thụ lý KTL_01: Chuyển hồ sơ cho theo cấp đơn vị / số lần chuyển, tự tạo hồ sơ Xác định CQGQBT -->
     <script src="quan_ly_boi_thuong_ktlc.js?v=20261214lcq1"></script>
     <!-- [tptl] Thành phần tham gia thương lượng: 1. Cơ quan, tổ chức (thành phần bắt buộc theo Cấp đơn vị / Lĩnh vực, Không tham gia + Lý do; thành phần khác), 2. Người yêu cầu bồi thường / người đại diện / người bảo vệ quyền lợi ích hợp pháp (đặt sau lth, ktlc) -->
@@ -25450,9 +25463,9 @@ Phục hồi danh dự: ${phddStatusLabel(claim.phddStatus)}`
     <!-- [kttr] Trước Popup Trình duyệt Thông báo thụ lý: Danh sách vụ việc của Người bị thiệt hại (chỉ khi có hồ sơ trùng; đặt sau nbth, trước cdpd) -->
     <!-- Nơi thụ lý (Thụ lý tại CQGQBT / Thụ lý tại Tòa án) + vụ việc tại Tòa án cho kiểm tra cùng số giấy tờ người bị thiệt hại (kttr) -->
     <script src="btnn_noi_thu_ly.js?v=20261104ntl1"></script>
-    <script src="quan_ly_boi_thuong_kttr.js?v=20261216tcvvkp"></script>
+    <script src="quan_ly_boi_thuong_kttr.js?v=20261216ctl"></script>
     <!-- [cdpd] Tạo yêu cầu - Cán bộ chủ động phục hồi danh dự: form tối thiểu, trình Thông báo tổ chức thực hiện phục hồi danh dự (chỉ Tải lên từ máy / Ký ngoài) -->
-    <script src="btnn_lanh_dao_actions.js?v=20261112vt2"></script>
+    <script src="btnn_lanh_dao_actions.js?v=20261217cfm2"></script>
     <script src="btnn_phan_cong_ky_duyet.js?v=20261203kn1"></script>
     <script src="quan_ly_boi_thuong_ccq.js?v=20261125ccq4"></script>
     <script src="quan_ly_boi_thuong_cdpd.js?v=20261210cdpdcb1"></script>
@@ -25465,7 +25478,9 @@ Phục hồi danh dự: ${phddStatusLabel(claim.phddStatus)}`
     <!-- [hst] Nhập hồ sơ tồn: form Nhập liệu hồ sơ vụ việc chế độ hồ sơ tồn, nhãn Hồ sơ tồn ở lưới / chi tiết, dữ liệu mẫu BT-2025-901..904 (đặt sau gql, cdpd) -->
     <script src="quan_ly_boi_thuong_hst.js?v=20261216ctxm1"></script>
     <!-- [mh04] Xem chi tiết (MH04) và Cập nhật kết quả xử lý (MH03) hồ sơ yêu cầu bồi thường: Tab luôn hiển thị, 04 khối đầu Tab 2, Lịch sử Yêu cầu bổ sung trước Tiếp nhận và Thụ lý hồ sơ, đánh số liên tục, dữ liệu giả lập tài liệu kèm theo; đặt sau mọi script bọc showCaseDetail -->
-    <script src="quan_ly_boi_thuong_mh04.js?v=20261214mh25"></script>
+    <script src="quan_ly_boi_thuong_mh04.js?v=20261216cnl2"></script>
+    <!-- [cnl] Cử người phục hồi danh dự cho vụ việc Chỉ yêu cầu phục hồi danh dự, Danh sách cán bộ thực hiện phục hồi danh dự, tách tác vụ theo nhánh, Cử lại người giải quyết bồi thường; dữ liệu mẫu BT-2026-640..654 (đặt sau mh04) -->
+    <script src="quan_ly_boi_thuong_cnl.js?v=20261217cnl18"></script>
     <script src="btnn_gia_lap_bar.js?v=20261026gl"></script>
     <script src="../../Common/grid_align.js?v=20261030s2"></script>
     <script src="btnn_tieu_de_man.js?v=20261103td2"></script>

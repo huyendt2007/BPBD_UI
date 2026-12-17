@@ -11,7 +11,7 @@
  * 8. Khối Thông tin xử lý và trình duyệt: nhãn "Cán bộ trình" (giá trị [Họ và tên] - [Ngày trình]); cột Cấp của Bảng cấp trình ký căn giữa.
  * 9. Hồ sơ cán bộ chủ động phục hồi danh dự: không có khối Tiếp nhận và Thụ lý hồ sơ (không thụ lý, không Thông báo thụ lý, không QĐ cử người giải quyết bồi thường);
  *    thay bằng khối "Phê duyệt chủ động phục hồi danh dự" từ khi Lãnh đạo phê duyệt (Cử người phục hồi danh dự trở đi):
- *    Ngày phê duyệt, Văn bản Phê duyệt chủ động phục hồi danh dự đã ký, Tài liệu ban hành kèm theo; sau khi cử cán bộ: Cán bộ được cử phục hồi danh dự, Ý kiến chỉ đạo.
+ *    Ngày phê duyệt, Văn bản Phê duyệt chủ động phục hồi danh dự đã ký, Tài liệu ban hành kèm theo; sau khi cử cán bộ: Cán bộ thực hiện phục hồi danh dự, Ý kiến chỉ đạo.
  * 10. Loại trình phát sinh tại Tab Phục hồi danh dự (Thông báo tổ chức thực hiện phục hồi danh dự): Thông tin trình phê duyệt và Lý do bị trả lại
  *    hiển thị trong Khối 1 Thông báo tổ chức phục hồi danh dự (Tab 3), không hiển thị đầu Tab 2; Xem chi tiết hồ sơ Chờ duyệt / Bị trả lại mở Tab 3.
  * 11. Xem chi tiết hồ sơ Chờ duyệt mọi Loại trình khác: mở Tab 2 Chi tiết giải quyết bồi thường.
@@ -262,6 +262,8 @@
         return (o.noHead ? '' : '<div class="ktlv-full mh04-sub">Thông tin trình phê duyệt' + (lbl ? ' - ' + E(lbl) : '') + '</div>')
             + field('Cán bộ trình', (by || '-') + ' - ' + (dOnly(a.submittedAt) || '-'))
             + field('Nội dung trình', a.content, true)
+            // [cnl] Loại trình Cử người / Cử lại người giải quyết bồi thường: danh sách cán bộ của phiếu trình (quan_ly_boi_thuong_cnl.js)
+            + (typeof window.cnlWfExtraHtml === 'function' ? window.cnlWfExtraHtml(claim, r) : '')
             + fileField('Văn bản trình ký', docName, act)
             + splitDocs(submitDocs(r), r, claim)
             + capTableHtml(r);
@@ -341,7 +343,9 @@
             + '<div class="ktlv-f ktlv-full mh04-inl"><span class="ktlv-l">Ngày thụ lý:</span><span class="ktlv-v">' + E(ngayThuLy(claim)) + '</span></div>'
             + fileField('Văn bản Thông báo thụ lý', tb ? tb.fileName : '', tbAct)
             + (tb ? issuedDocs('Tài liệu ban hành kèm theo', tb.attachments || []) : '');
-        if (qdSigned(claim)) {
+        // [cnl] Vụ việc Chỉ yêu cầu phục hồi danh dự theo luồng Cử người phục hồi danh dự: không có Quyết định cử người giải quyết bồi thường
+        var honorA = typeof window.cnlIsHonorA === 'function' && window.cnlIsHonorA(claim);
+        if (qdSigned(claim) && !honorA) {
             var qd = claim.qdCuNguoi || null;
             var list = (qd && Array.isArray(qd.officers) && qd.officers.length) ? qd.officers : (typeof getClaimAppointedOfficers === 'function' ? getClaimAppointedOfficers(claim) : []);
             var rows = list.map(function (o, i) { return '<tr><td class="c">' + (i + 1) + '</td><td>' + E(o.name || '-') + '</td><td>' + E(o.position || '-') + '</td><td>' + E(o.unit || '-') + '</td></tr>'; }).join('')
@@ -350,9 +354,13 @@
             var qdAct = { view: function () { if (typeof gqfxOpenQdFile === 'function') gqfxOpenQdFile(id); }, dl: function () { if (typeof gqfxOpenQdFile === 'function') gqfxOpenQdFile(id, true); } };
             h += '<div class="ktlv-f ktlv-full"><span class="ktlv-l">Cán bộ được cử giải quyết</span>'
                 + '<table class="mh04-cap" id="gqfxCbTable"><thead><tr><th class="c" style="width:50px;">STT</th><th>Họ và tên</th><th>Chức vụ</th><th>Đơn vị</th></tr></thead><tbody>' + rows + '</tbody></table></div>'
+                // [cnl] Cán bộ thực hiện phục hồi danh dự (vụ việc Yêu cầu cả hai, theo Quyết định cử người) ngay sau Cán bộ được cử giải quyết
+                + (typeof window.cnlTnPhddHtml === 'function' ? window.cnlTnPhddHtml(claim) : '')
                 + fileField('Quyết định cử người giải quyết bồi thường', f ? f.name : '', qdAct)
                 + (qd ? issuedDocs('Tài liệu ban hành kèm theo', qd.attachments || []) : '');
         }
+        // [cnl] Vụ việc Chỉ yêu cầu phục hồi danh dự: Cán bộ thực hiện phục hồi danh dự theo lượt Chuyển chuyên viên phụ trách trực tiếp (chủ trì, phối hợp)
+        if (honorA && typeof window.cnlTnPhddHtml === 'function') h += window.cnlTnPhddHtml(claim);
         box.innerHTML = h + '</div>';
         ['detThulyRejectBlock', 'thulyEditBlock'].forEach(function (x) { var e = el(x); if (e) e.style.display = 'none'; });
     }
@@ -404,7 +412,7 @@
             }).join('');
             h += '<div class="ktlv-full mh04-sub">Cử người phục hồi danh dự</div>'
                 + field('Ngày cử người', dOnly(rt.at) || '-')
-                + '<div class="ktlv-f ktlv-full"><span class="ktlv-l">Cán bộ được cử phục hồi danh dự</span>'
+                + '<div class="ktlv-f ktlv-full"><span class="ktlv-l">Cán bộ thực hiện phục hồi danh dự</span>'
                 + '<table class="mh04-cap ga-skip" id="mh04CdpdCbTable"><thead><tr><th class="c" style="width:50px;">STT</th><th>Họ và tên</th><th>Chức vụ</th><th>Đơn vị</th><th>Vai trò</th></tr></thead><tbody>' + rows + '</tbody></table></div>'
                 + field('Ý kiến chỉ đạo', rt.note || '-', true);
         }

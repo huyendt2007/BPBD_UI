@@ -576,12 +576,14 @@
             return true;
         }
 
+        // Tên hiển thị Trạng thái vụ việc Giải quyết YCBT: giá trị lưu "Chờ tiếp nhận" hiển thị "Chờ thụ lý" (lọc, so sánh vẫn theo giá trị lưu)
+        function tcvvStatusLabel(status) { return status === 'Chờ tiếp nhận' ? 'Chờ thụ lý' : status; }
         // Bộ lọc Trạng thái: theo Nơi thụ lý đang chọn; Tất cả: 02 nhóm (Thụ lý tại CQGQBT, Thụ lý tại Tòa án)
         function populateStatusSelects(keep) {
             const select = document.getElementById('tcvvStatus');
             const cur = select.value;
             const ntl = document.getElementById('tcvvNoiThuLy').value;
-            const opts = list => list.map(status => `<option value="${status}">${status}</option>`).join('');
+            const opts = list => list.map(status => `<option value="${status}">${tcvvStatusLabel(status)}</option>`).join('');
             let html = '<option value="">Tất cả</option>';
             if (ntl === NTL_CQGQBT) html += opts(TCVV_STATUSES);
             else if (ntl === NTL_TOA_AN) html += opts(TCVV_COURT_STATUSES);
@@ -1133,7 +1135,7 @@
             else if (status === 'Đang giải quyết') cls = 'badge-warning';
             else if (status === 'Đã có bản án/QĐ') cls = 'badge-success';
             else if (status === 'Trả lại đơn khởi kiện') cls = 'badge-danger';
-            return `<span class="badge ${cls}">${escapeHtml(status)}</span>`;
+            return `<span class="badge ${cls}">${escapeHtml(tcvvStatusLabel(status))}</span>`;
         }
 
         // Mã hồ sơ GQBT (HyperLink): mở màn Xem chi tiết hồ sơ của Giải quyết yêu cầu bồi thường ở chế độ chỉ xem
@@ -1177,7 +1179,7 @@
             return tcvvFiltered.map((item, idx) => [
                 idx + 1, vuViecOfItem(item), item.code || '-', item.nyc, item.nycDocNo || '-', item.victimName, item.victimDocNo || '-',
                 item.vbccNames.length ? item.vbccNames.join('; ') : '-', getFieldGroupName(item.fieldGroup), item.agencyName, item.agencyTinh || '---',
-                item.hasPhdd === null ? '-' : (item.hasPhdd ? 'x' : ''), item.noiThuLy, item.status
+                item.hasPhdd === null ? '-' : (item.hasPhdd ? 'x' : ''), item.noiThuLy, tcvvStatusLabel(item.status)
             ]);
         }
         function tcvvExportExcel() {

@@ -5264,12 +5264,33 @@ function showToast(message, type) {
 // Custom Confirmation Modal Helper
 let confirmCallback = null;
 
-function showConfirmModal(message, callback, title = 'Xác nhận xóa') {
+// Popup Xác nhận dùng chung (SRS: popup xác nhận - nút Hủy bỏ, Đồng ý), cùng giao diện trang Giải quyết YCBT:
+// - Mặc định: icon dấu hỏi màu xanh, tiêu đề mặc định "Xác nhận", nút Hủy bỏ (viền xanh) / Đồng ý (nền xanh).
+// - Popup xóa (options.danger, hoặc tiêu đề / nội dung là thao tác xóa, gỡ): icon cảnh báo, tiêu đề và nút Đồng ý màu đỏ, tiêu đề mặc định "Xác nhận xóa".
+// - Tham số thứ 3: chuỗi tiêu đề (cách gọi cũ) hoặc { title, danger }. Nhãn nút luôn Hủy bỏ / Đồng ý.
+const CFM_XOA = /(^|[\s"'(«>])(xóa|xoá|gỡ)(?=[\s"'.,?:)»<]|$)/i;
+function confirmIsDelete(message, options) {
+    if (options.danger === true) return true;
+    if (options.danger === false) return false;
+    const text = String(message || '').replace(/<[^>]*>/g, ' ');
+    return CFM_XOA.test(options.title || '') || CFM_XOA.test(text);
+}
+function showConfirmModal(message, callback, titleOrOptions) {
+    const options = (titleOrOptions && typeof titleOrOptions === 'object') ? titleOrOptions : { title: titleOrOptions || '' };
     const overlay = document.getElementById('customConfirmOverlay');
-    const titleEl = document.getElementById('customConfirmTitle');
-    if (titleEl) titleEl.innerText = title;
     document.getElementById('customConfirmMessage').innerHTML = message;
     confirmCallback = callback;
+    const danger = confirmIsDelete(message, options);
+    const box = overlay.querySelector('.confirm-modal-container');
+    if (box) box.classList.toggle('is-danger', danger);
+    const icon = document.getElementById('customConfirmIcon');
+    if (icon) icon.className = danger ? 'fa-solid fa-circle-exclamation' : 'fa-solid fa-circle-question';
+    const titleEl = document.getElementById('customConfirmTitle');
+    if (titleEl) titleEl.innerText = options.title || (danger ? 'Xác nhận xóa' : 'Xác nhận');
+    const btnYes = document.getElementById('customConfirmBtnYes');
+    if (btnYes) { btnYes.innerText = 'Đồng ý'; btnYes.className = 'btn btn-sm cfm-btn cfm-yes'; btnYes.removeAttribute('style'); }
+    const btnNo = document.getElementById('customConfirmBtnNo');
+    if (btnNo) { btnNo.innerText = 'Hủy bỏ'; btnNo.className = 'btn btn-sm cfm-btn cfm-no'; btnNo.removeAttribute('style'); }
 
     overlay.style.display = 'flex';
     setTimeout(() => {
@@ -5281,7 +5302,8 @@ function closeConfirmModal(result) {
     const overlay = document.getElementById('customConfirmOverlay');
     overlay.classList.remove('visible');
     setTimeout(() => {
-        overlay.style.display = 'none';
+        // Chỉ ẩn khung khi không có popup xác nhận mới được mở trong lúc chờ
+        if (!overlay.classList.contains('visible')) overlay.style.display = 'none';
     }, 200);
 
     if (result && confirmCallback) {

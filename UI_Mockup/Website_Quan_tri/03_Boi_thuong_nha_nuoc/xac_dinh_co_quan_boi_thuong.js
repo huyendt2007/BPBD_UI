@@ -3366,10 +3366,33 @@ function showToast(message, type = 'success') {
 // Custom Confirmation Modal Helper
 let confirmCallback = null;
 
-function showConfirmModal(message, callback) {
+// Popup Xác nhận dùng chung (cùng giao diện trang Giải quyết YCBT): một giao diện cho mọi bước.
+// - Mặc định: icon dấu hỏi màu xanh, nút Hủy bỏ (viền) / Đồng ý (nền xanh), tiêu đề mặc định "Xác nhận".
+// - Popup xóa (options.danger, hoặc tiêu đề / nội dung là thao tác xóa, gỡ): icon cảnh báo, tiêu đề và nút Đồng ý màu đỏ, tiêu đề mặc định "Xác nhận xóa".
+// - Nhãn nút luôn Hủy bỏ / Đồng ý.
+const CFM_XOA = /(^|[\s"'(«])(xóa|gỡ)(?=[\s"'.,?:)»]|$)/i;
+function confirmIsDelete(message, options) {
+    if (options.danger === true) return true;
+    if (options.danger === false) return false;
+    return CFM_XOA.test(options.title || '') || CFM_XOA.test(String(message || ''));
+}
+function showConfirmModal(message, callback, options = {}) {
     const overlay = document.getElementById('customConfirmOverlay');
     document.getElementById('customConfirmMessage').innerText = message;
     confirmCallback = callback;
+    const danger = confirmIsDelete(message, options || {});
+    const box = overlay.querySelector('.confirm-modal-container');
+    if (box) box.classList.toggle('is-danger', danger);
+    const icon = document.getElementById('customConfirmIcon');
+    if (icon) icon.className = danger ? 'fa-solid fa-circle-exclamation' : 'fa-solid fa-circle-question';
+
+    const titleEl = document.getElementById('customConfirmTitle');
+    if (titleEl) titleEl.innerText = (options && options.title) || (danger ? "Xác nhận xóa" : "Xác nhận");
+
+    const btnYes = document.getElementById('customConfirmBtnYes');
+    if (btnYes) { btnYes.innerText = "Đồng ý"; btnYes.className = "btn btn-sm cfm-btn cfm-yes"; }
+    const btnNo = document.getElementById('customConfirmBtnNo');
+    if (btnNo) { btnNo.innerText = "Hủy bỏ"; btnNo.className = "btn btn-sm cfm-btn cfm-no"; }
 
     overlay.style.display = 'flex';
     setTimeout(() => {
@@ -3381,7 +3404,8 @@ function closeConfirmModal(result) {
     const overlay = document.getElementById('customConfirmOverlay');
     overlay.classList.remove('visible');
     setTimeout(() => {
-        overlay.style.display = 'none';
+        // Chỉ ẩn khung; giao diện được đặt lại khi mở popup sau (showConfirmModal)
+        if (!overlay.classList.contains('visible')) overlay.style.display = 'none';
     }, 200);
 
     if (result && confirmCallback) {
@@ -3770,18 +3794,14 @@ function xsOffTargetText() {
     if (xsState.kind === XD_KIND.YCBS) return 'hồ sơ chuyển sang trạng thái <strong>Yêu cầu bổ sung</strong>';
     return 'hồ sơ chuyển sang trạng thái <strong>Không thụ lý</strong>';
 }
-// Popup xác nhận Ban hành văn bản (Ký ngoài): tiêu đề / nút Ban hành tạm thời, khôi phục sau khi đóng
+// Popup xác nhận Ban hành văn bản (Ký ngoài): popup Xác nhận dùng chung (icon dấu hỏi, nút Hủy bỏ / Đồng ý), nằm trên Popup Trình ký
 function xsConfirmIssue(message, onOk) {
     const ov = document.getElementById('customConfirmOverlay');
-    const head = ov ? ov.querySelector('.confirm-modal-header') : null;
-    const okBtn = ov ? ov.querySelector('.confirm-modal-footer .btn-danger') : null;
-    const noBtn = ov ? ov.querySelector('.confirm-modal-footer .btn-secondary') : null;
-    const prev = { z: ov ? ov.style.zIndex : '', head: head ? head.innerHTML : '', ok: okBtn ? okBtn.innerHTML : '', bg: okBtn ? okBtn.style.backgroundColor : '' };
-    const restore = () => { if (ov) ov.style.zIndex = prev.z; if (head) head.innerHTML = prev.head; if (okBtn) { okBtn.innerHTML = prev.ok; okBtn.style.backgroundColor = prev.bg; } };
-    showConfirmModal(message, () => { restore(); onOk(); });
+    const prevZ = ov ? ov.style.zIndex : '';
+    const restore = () => { if (ov) ov.style.zIndex = prevZ; };
+    const noBtn = document.getElementById('customConfirmBtnNo');
+    showConfirmModal(message, () => { restore(); onOk(); }, { title: 'Xác nhận ban hành văn bản', danger: false });
     if (ov) ov.style.zIndex = '10050';
-    if (head) head.innerHTML = '<i class="fa-solid fa-circle-exclamation"></i> Xác nhận ban hành văn bản';
-    if (okBtn) { okBtn.innerHTML = 'Ban hành'; okBtn.style.backgroundColor = '#16a34a'; }
     if (noBtn) noBtn.addEventListener('click', restore, { once: true });
 }
 function xsFmtSize(b) { return b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(0.1, b / 1024).toFixed(1) + ' KB'; }

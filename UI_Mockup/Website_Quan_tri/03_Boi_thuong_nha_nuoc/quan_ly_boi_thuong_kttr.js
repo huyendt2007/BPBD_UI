@@ -200,7 +200,8 @@
     };
 
     // ---------- Popup ----------
-    function badge(s) {
+    // gq = true: dòng hồ sơ Giải quyết YCBT - giá trị lưu "Chờ tiếp nhận" hiển thị "Chờ thụ lý" (dòng Tiếp nhận hồ sơ giữ nguyên)
+    function badge(s, gq) {
         var c = 'badge-info';
         if (s === 'Hoàn thành') c = 'badge-success';
         else if (['Chờ tiếp nhận', 'Chờ duyệt', 'Cử người giải quyết bồi thường', 'Cử người phục hồi danh dự', 'Chờ phân công', 'Đang phân công', 'Chờ duyệt tiếp nhận'].indexOf(s) >= 0) c = 'badge-pending';
@@ -211,7 +212,7 @@
         else if (s === 'Đang giải quyết') c = 'badge-warning';
         else if (s === 'Đã có bản án/QĐ') c = 'badge-success';
         else if (s === 'Trả lại đơn khởi kiện') c = 'badge-danger';
-        return '<span class="badge ' + c + '">' + esc(s) + '</span>';
+        return '<span class="badge ' + c + '">' + esc(gq && s === 'Chờ tiếp nhận' ? 'Chờ thụ lý' : s) + '</span>';
     }
     function vbCell(names) {
         if (!names || !names.length) return '-';
@@ -262,7 +263,7 @@
                 + '<td>' + esc(r.phuong || '---') + '</td>'
                 + '<td style="text-align:center;">' + (r.hasPhdd === null ? '-' : '<input type="checkbox" class="kttr-check" disabled ' + (r.hasPhdd ? 'checked' : '') + ' aria-label="Yêu cầu phục hồi danh dự">') + '</td>'
                 + '<td style="text-align:center;">' + ntl + '</td>'
-                + '<td style="text-align:center;">' + badge(r.status || '-') + '</td></tr>';
+                + '<td style="text-align:center;">' + badge(r.status || '-', r.src === 'gq') + '</td></tr>';
         }).join('');
         document.getElementById('kttrRange').innerText = total ? (start + 1) + '-' + end : '0-0';
         document.getElementById('kttrTotal').innerText = total;

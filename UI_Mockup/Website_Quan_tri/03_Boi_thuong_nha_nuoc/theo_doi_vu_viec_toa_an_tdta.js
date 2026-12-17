@@ -438,7 +438,7 @@
         const C = global.BTNN_CASE;
         $('tdtaPopRule').textContent = Array.isArray(TDTA_CHOOSE_STATUSES) ? `${tdtaCanChoose({ status: '' }).reason}.` : '';
         const statuses = C && C.sys ? C.sys.STATUSES : [];
-        $('tdtaPopStatus').innerHTML = '<option value="">Tất cả</option>' + statuses.map(s => `<option value="${escapeAttr(s)}">${escapeHtml(s)}</option>`).join('');
+        $('tdtaPopStatus').innerHTML = '<option value="">Tất cả</option>' + statuses.map(s => `<option value="${escapeAttr(s)}">${escapeHtml(C.sys.statusLabel ? C.sys.statusLabel(s) : s)}</option>`).join('');
         POP_FIELDS.forEach(id => setValue(id, ''));
         setValue('tdtaPopCode', getValue('tdtaLinkCode'));
         if (C && C.sys && C.sys.addrInit) { C.sys.addrClear('tdtaPop'); C.sys.addrInit('tdtaPop', eligible()); }

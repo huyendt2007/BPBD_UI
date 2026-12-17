@@ -1108,7 +1108,8 @@
     // ======================= [dvc1] Form Xác minh thiệt hại / Thương lượng: không dùng toast =======================
     // Bọc các hàm lưu (sau khi mọi tệp đã nạp, gồm lớp bọc của ctvv/tptl): thông báo của toast được chuyển thành
     // - Lỗi: chỉ hiển thị lỗi tại trường, cuộn tới trường lỗi đầu tiên; không có trường lỗi thì hiển thị dải thông báo đầu khối.
-    // - Thành công: dải thông báo đầu khối (form vẫn mở) hoặc đầu tab Chi tiết giải quyết bồi thường (form đã đóng).
+    // - Thành công: dải thông báo đầu khối (form vẫn mở) hoặc đầu tab Chi tiết giải quyết bồi thường (form đã đóng);
+    //   riêng Lưu kết quả xác minh / Lưu kết quả thương lượng: về Danh sách, hiển thị toast góc trên bên phải (luuVeDanhSach).
     var FORM_HOST = { xm: ['accBody_xacminh', 'xacminhEditBlock'], tl: ['accBody_thuongluong', 'tlEditContainer'] };
     function noticeIn(host, id, msg, type) {
         if (typeof gqNoticeIn === 'function') return gqNoticeIn(host, id, msg, type);
@@ -1126,11 +1127,21 @@
         }
         return null;
     }
+    // Lưu kết quả xác minh / Lưu kết quả thương lượng (hồ sơ giữ trạng thái): đóng màn hình, quay về Danh sách (MH01) tại tab đang xem,
+    // hiển thị toast thành công ở góc trên bên phải màn hình. Hoàn thành xác minh / Hoàn thành thương lượng giữ dải thông báo đầu tab.
+    var LUU_VE_DS = /^Đã lưu kết quả (xác minh thiệt hại|thương lượng) lần /;
+    function luuVeDanhSach(msg) {
+        try { isDetailEditMode = false; } catch (e) { /* mockup */ }
+        if (typeof window.closeCaseDetail === 'function') window.closeCaseDetail();
+        if (typeof window.showToast === 'function') window.showToast(msg, 'success');
+    }
     function flush(kind, msgs) {
         if (!msgs.length) return;
         var ok = msgs.filter(function (x) { return x.t === 'success' || x.t === 'info'; });
         var bad = msgs.filter(function (x) { return x.t === 'error' || x.t === 'warning'; });
         if (ok.length && !bad.length) {
+            var luu = ok.filter(function (x) { return LUU_VE_DS.test(x.m); }).pop();
+            if (luu) { luuVeDanhSach(luu.m); return; }
             var msg = ok[ok.length - 1].m;
             if (formOpen(kind)) noticeIn(el(FORM_HOST[kind][0]), 'lthFormNotice_' + kind, msg, 'success');
             else noticeIn(el('detailTabXuLy'), 'lthDetailNotice', msg, 'success');

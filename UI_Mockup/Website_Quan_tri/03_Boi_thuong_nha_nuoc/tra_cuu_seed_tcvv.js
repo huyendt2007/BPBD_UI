@@ -274,6 +274,7 @@
             document.body.appendChild(f);
         }
         // Quyền xem MH03 mở từ Tra cứu: phạm vi xem vụ việc tại Tòa án của Tra cứu (BTNN_NTL.canViewCourtTraCuu); không đủ quyền (mở bằng đường dẫn): không mở chi tiết, hiển thị thông báo
+        // Màn chặn (mở trên tab mới): chỉ hiển thị thông báo, không có nút
         const MSG_TA = 'Chỉ Cơ quan bị khởi kiện của vụ việc tại Tòa án, Sở Tư pháp cùng Tỉnh/Thành phố với Cơ quan bị khởi kiện, Bộ Tư pháp và Cục Đăng ký giao dịch bảo đảm và Bồi thường nhà nước được xem chi tiết';
         function showBlocked() {
             if (document.getElementById('tdtaTcvvBlocked')) return;
@@ -284,11 +285,9 @@
             const box = document.createElement('div');
             box.id = 'tdtaTcvvBlocked';
             box.style.cssText = 'margin:16px 0; padding:18px 20px; background:#fef2f2; border:1px solid #fecaca; border-left:4px solid #dc2626; border-radius:8px; color:#991b1b; font-size:14px; display:flex; gap:10px; align-items:flex-start;';
-            box.innerHTML = `<i class="fa-solid fa-lock" style="margin-top:3px;"></i><div style="flex:1;"><div style="font-weight:700; margin-bottom:4px;">Không thể xem chi tiết vụ việc tại Tòa án</div><div>${esc(MSG_TA)}.</div><div style="margin-top:10px;"><button type="button" class="btn btn-secondary btn-sm" id="tdtaTcvvClose"><i class="fa-solid fa-xmark"></i> Đóng</button></div></div>`;
+            box.innerHTML = `<i class="fa-solid fa-lock" style="margin-top:3px;"></i><div style="flex:1;"><div style="font-weight:700; margin-bottom:4px;">Không thể xem chi tiết vụ việc tại Tòa án</div><div>${esc(MSG_TA)}.</div></div>`;
             const head = lv ? lv.querySelector('.page-heading') : null;
             if (head && head.parentNode) head.parentNode.insertBefore(box, head.nextSibling); else (lv || document.body).appendChild(box);
-            const btn = document.getElementById('tdtaTcvvClose');
-            if (btn) btn.onclick = () => { try { window.close(); } catch (e) { } };
         }
         const origOpen = window.openCaseForm;
         window.openCaseForm = function (id) {

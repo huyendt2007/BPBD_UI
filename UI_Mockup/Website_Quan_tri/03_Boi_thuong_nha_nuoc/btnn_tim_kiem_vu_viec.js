@@ -236,6 +236,8 @@
     const ROLE_NBTH = 'Người bị thiệt hại';
     // Trạng thái vụ việc (cùng quy tắc normalizeStatus / caseStatusOf của Tra cứu vụ việc)
     function sysNormStatus(s) { if (!s) return 'Chờ tiếp nhận'; return SYS_STATUSES.includes(s) ? s : (SYS_LEGACY[fold(s)] || s); }
+    // Tên hiển thị Trạng thái vụ việc Giải quyết YCBT: giá trị lưu "Chờ tiếp nhận" hiển thị "Chờ thụ lý" (so sánh, lọc vẫn theo giá trị lưu)
+    function sysStatusLabel(s) { return s === 'Chờ tiếp nhận' ? 'Chờ thụ lý' : s; }
     function sysPhddStatus(ph) {
         const n = fold(ph);
         if (n === 'tam hoan' || n === 'hoan phuc hoi danh du') return 'Hoãn phục hồi danh dự';
@@ -433,12 +435,12 @@
                 <td style="text-align:center;"><input type="checkbox" disabled ${r.hasPhdd ? 'checked' : ''} aria-label="Yêu cầu phục hồi danh dự"></td>
                 <td>${esc(r.agency || '-')}</td>
                 <td>${esc(r.agencyTinh || '---')}</td><td>${esc(sysWardName(r.agencyPhuong) || '---')}</td>
-                <td><span class="${badgeClass || 'bcl-badge'}">${esc(r.status)}</span></td>`;
+                <td><span class="${badgeClass || 'bcl-badge'}">${esc(sysStatusLabel(r.status))}</span></td>`;
     }
     const HEAD_HTML = '<th style="width:50px;text-align:center;">STT</th><th>Mã vụ việc</th><th>Mã hồ sơ GQBT</th><th style="min-width:140px;white-space:normal;">Tên cá nhân/Tổ chức yêu cầu</th><th style="min-width:140px;white-space:normal;">Tên cá nhân/Tổ chức bị thiệt hại</th>'
         + '<th style="min-width:200px;white-space:normal;">Văn bản làm căn cứ bồi thường</th><th style="min-width:110px;white-space:normal;">Lĩnh vực phát sinh thiệt hại</th><th style="width:80px;text-align:center;white-space:normal;">Yêu cầu phục hồi danh dự</th>'
         + '<th style="min-width:150px;white-space:normal;">Cơ quan giải quyết</th><th style="min-width:110px;white-space:normal;">Tỉnh/Thành phố</th><th style="min-width:120px;white-space:normal;">Phường/Xã</th><th>Trạng thái</th><th style="text-align:center;">Thao tác</th>';
-    const sys = { STATUSES: SYS_STATUSES, ENDED: SYS_ENDED, NO_DETAIL_MSG, HEAD_HTML, COLS: 13, rows, addrFilterHtml, addrInit, addrClear, addrMatch, findRow, canViewDetail, detailUrl, openRowDetail, cellsHtml, caseStatus: sysCaseStatus, fold, esc };
+    const sys = { STATUSES: SYS_STATUSES, ENDED: SYS_ENDED, NO_DETAIL_MSG, HEAD_HTML, COLS: 13, rows, addrFilterHtml, addrInit, addrClear, addrMatch, findRow, canViewDetail, detailUrl, openRowDetail, cellsHtml, caseStatus: sysCaseStatus, statusLabel: sysStatusLabel, fold, esc };
 
     global.BTNN_CASE = { CASES, STATUS_OPTIONS, scope, provinceOfUnit, casesInScope, findInScope, toVuViec, open, close, clear, search, choose, openDetail, sys };
 })(window);

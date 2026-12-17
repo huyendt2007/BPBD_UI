@@ -730,6 +730,7 @@ function kpdtSanitize() {
         return chain.some(id => { const un = W.getUnit(id); return /^BTP/.test(id) || (un && /^Cục\b/i.test(un.name) && /Bồi thường nhà nước/i.test(un.name)); });
     }
     window.kpTcvvClose = function () { try { window.close(); } catch (e) { /* tab không do trình duyệt mở bằng script */ } };
+    // Màn chặn (mở trên tab mới): chỉ hiển thị thông báo, không có nút
     function showBlocked(title, msg) {
         blocked = true;
         const p = kpdtEl('kpdtPanel'); if (p) p.style.display = 'none';
@@ -737,7 +738,7 @@ function kpdtSanitize() {
         const box = document.createElement('div');
         box.id = 'kpTcvvBlocked';
         box.style.cssText = 'margin:16px 0; padding:18px 20px; background:#fef2f2; border:1px solid #fecaca; border-left:4px solid #dc2626; border-radius:8px; color:#991b1b; font-size:14px; display:flex; gap:10px; align-items:flex-start;';
-        box.innerHTML = `<i class="fa-solid fa-lock" style="margin-top:3px;"></i><div style="flex:1;"><div style="font-weight:700; margin-bottom:4px;">${kpdtEsc(title)}</div><div>${kpdtEsc(msg)}</div><div style="margin-top:10px;"><button type="button" class="btn btn-secondary btn-sm" onclick="kpTcvvClose()"><i class="fa-solid fa-xmark"></i> Đóng</button></div></div>`;
+        box.innerHTML = `<i class="fa-solid fa-lock" style="margin-top:3px;"></i><div style="flex:1;"><div style="font-weight:700; margin-bottom:4px;">${kpdtEsc(title)}</div><div>${kpdtEsc(msg)}</div></div>`;
         const list = kpdtEl('contentListProposals');
         if (list && list.parentNode) list.parentNode.insertBefore(box, list); else document.body.appendChild(box);
     }

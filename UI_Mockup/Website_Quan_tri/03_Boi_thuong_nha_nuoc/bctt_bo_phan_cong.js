@@ -156,7 +156,12 @@
             + '.yc-ht small{display:block;color:#64748b;font-size:12px;}.yc-tep{border:2px dashed #cbd5e1;border-radius:10px;padding:18px;text-align:center;color:#475569;cursor:pointer;}.yc-tep.loi{border-color:#dc2626;}.yc-the{display:flex;align-items:center;gap:10px;border:1px solid #bbf7d0;background:#ecfdf5;border-radius:10px;padding:10px 12px;}'
             + '.yc-the .ten{flex:1;min-width:0;word-break:break-all;}.yc-b2{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;}.yc-xem{border:1px solid #e2e8f0;border-radius:10px;min-height:420px;background:#f8fafc;display:flex;align-items:center;justify-content:center;overflow:hidden;}.yc-xem iframe{width:100%;height:520px;border:0;}'
             + '.yc-cap{border:1px solid #e2e8f0;border-radius:10px;padding:10px;margin-bottom:8px;}.yc-cap .dau{display:flex;justify-content:space-between;align-items:center;font-weight:600;margin-bottom:6px;}.yc-dem{font-size:11.5px;color:#64748b;text-align:right;}.yc-ls li{margin-bottom:6px;}.yc-khoi{border:1px solid #bfdbfe;background:#eff6ff;border-radius:10px;padding:12px 14px;}'
-            + '.yc-khoi.tl{border-color:#fecaca;background:#fef2f2;}.yc-mh12{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:16px;}';
+            + '.yc-khoi.tl{border-color:#fecaca;background:#fef2f2;}.yc-mh12{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:16px;}'
+            // 16/12/2026: MH12 toàn màn hình theo màn Ký duyệt / Từ chối dùng chung (lớp bkd-* chung đặt trong bctt_bao_cao.js)
+            + '#pcKyPop.bkd-pop{padding:0 !important;z-index:9500 !important;align-items:stretch;}.bkd-man{background:#fff;width:100vw;height:100vh;display:flex;flex-direction:column;}.bkd-than{flex:1;display:flex;min-height:0;}'
+            + '.bkd-xem{flex:1;min-width:0;background:#334155;overflow:auto;padding:18px;}.bkd-a4{position:relative;background:#fff;width:794px;max-width:100%;min-height:1060px;margin:0 auto;padding:56px 64px;box-sizing:border-box;box-shadow:0 4px 16px rgba(0,0,0,.35);font-family:"Times New Roman",serif;font-size:14px;color:#111;line-height:1.5;}'
+            + '.bkd-a4 .dau{display:flex;justify-content:space-between;gap:16px;text-align:center;font-size:13px;}.bkd-a4 .td{text-align:center;font-weight:bold;margin:28px 0 18px;}.bkd-a4.pdf{padding:0;}.bkd-a4.pdf iframe{width:100%;height:1060px;border:0;display:block;}'
+            + '.bkd-oky-ds{position:absolute;right:56px;bottom:70px;display:flex;flex-direction:column;gap:10px;width:270px;}.bkd-oky{border:2px dashed #2563eb;background:rgba(239,246,255,.92);border-radius:4px;padding:6px 8px;font:11.5px Inter,sans-serif;color:#1e3a8a;}.bkd-oky.dang{border-color:#f59e0b;background:rgba(255,251,235,.95);color:#92400e;}.bkd-oky.xong{border-style:solid;}.bkd-oky .ok{color:#16a34a;margin-top:2px;}';
         document.head.appendChild(s); })();
     // 14/12/2026 (SRS Tổng hợp quy tắc 11, ý «Dấu rà soát của cán bộ chủ trì»): dấu gắn với lượt chuyển chuyên viên, mặc định «Chưa rà soát»; lượt bị thu hồi thì dấu mất theo
     // 15/12/2026: kết luận Đạt hoặc trình văn bản thì dấu là Đã rà soát; đơn vị gửi lần mới thì dấu về Chưa rà soát (c.rsLan)
@@ -172,7 +177,7 @@
         if (cuoi(r).chuTri !== u.id) return 'Chỉ cán bộ chủ trì được đánh dấu rà soát'; if (dangTrinhLai(r)) return 'Đơn vị đang trình phê duyệt lại báo cáo'; return ''; };
     const duocKetLuan = (r, u) => !lyDoKhongKetLuan(r, u);
     // 16/12/2026 (nhanhl2): kết luận Đạt nhiều báo cáo cùng lúc chỉ cho báo cáo Đã phân công (Chưa rà soát) mà người dùng là cán bộ chủ trì
-    const duocDatNhieu = (r, u) => trangThai(r) === 'da' && duocKetLuan(r, u);
+    const duocDatNhieu = (r, u) => { const t = trangThai(r); return (t === 'da' || t === 'tl') && duocKetLuan(r, u); };   // 16/12/2026: gồm cả báo cáo Bị trả lại (văn bản bị trả lại bị hủy)
     // Lãnh đạo ở cấp đang chờ ký văn bản yêu cầu hiệu chỉnh
     const ldChoKy = (r, u) => { const c = cuoi(r); return trangThai(r) === 'cd' && !!c.vb.cap[c.vb.cur] && c.vb.cap[c.vb.cur].ld === u.id; };
     const daKyVb = (r, u) => { const c = cuoi(r); return !!(c && (c.vbKy || []).indexOf(u.id) >= 0); };
@@ -404,7 +409,7 @@
                 // 15/12/2026 (SRS MH08): thêm nút Xác nhận Đạt, Yêu cầu hiệu chỉnh ở cả 02 tab con
                 // 15/12/2026 (nhanhl2): Lãnh đạo ở cấp đang chờ ký văn bản yêu cầu hiệu chỉnh có nút Từ chối, Ký duyệt ngay trên danh sách, thay nút rà soát
                 // 16/12/2026 (nhanhl2): bỏ nút Xác nhận Đạt, Yêu cầu hiệu chỉnh; nút Đánh dấu đã rà soát mở popup chọn kết quả
-                const sau = ldChoKy(r, u) ? UI.nutThaoTac('tu-choi', { title: 'Từ chối', data: { tc: 1, id: r.id } }) + UI.nutThaoTac('ky-duyet', { title: 'Ký duyệt', data: { kd: 1, id: r.id } }) : nutRaSoat(r, u);
+                const sau = ldChoKy(r, u) ? UI.nutThaoTac('ky-duyet', { title: 'Ký duyệt', data: { kd: 1, id: r.id } }) + UI.nutThaoTac('tu-choi', { title: 'Từ chối', data: { tc: 1, id: r.id } }) : nutRaSoat(r, u);   // 16/12/2026 (nhanhl2): thứ tự Ký duyệt, Từ chối như danh sách các chức năng khác
                 if (st.con === 'da') { const ly = lyDoKhongThuHoi(r, u); return UI.nutThaoTac('thu-hoi', { title: 'Thu hồi', tat: !!ly, lyDo: ly, data: { th: 1, id: r.id } }) + sau; }
                 return UI.nutThaoTac('phan-cong', { title: 'Phân công', tat: !duocGiao(r, u), lyDo: 'Bạn không được phân công báo cáo này', data: { pc: 'pc', id: r.id } }) + sau;
             },
@@ -460,7 +465,7 @@
         const n = st.chon.size, t = $('pcDaChon'), b = $('pcPcNhieu'), d = $('pcDatNhieu');
         if (t) t.textContent = n ? 'Đã chọn ' + n + ' báo cáo' : 'Chưa chọn báo cáo nào';
         if (b) { const k = chonDuoc(duocGiao).length; b.disabled = !k; b.title = k ? 'Phân công ' + k + ' báo cáo đã chọn' : 'Chọn ít nhất 01 báo cáo để phân công'; }
-        if (d) { const k = chonDuoc(duocDatNhieu).length; d.disabled = !k; d.title = k ? 'Kết luận Đạt ' + k + ' báo cáo đã chọn' : 'Chọn ít nhất 01 báo cáo Đã phân công mà bạn chủ trì để kết luận Đạt'; }
+        if (d) { const k = chonDuoc(duocDatNhieu).length; d.disabled = !k; d.title = k ? 'Kết luận Đạt ' + k + ' báo cáo đã chọn' : 'Chọn ít nhất 01 báo cáo Đã phân công hoặc Bị trả lại mà bạn chủ trì để kết luận Đạt'; }
         const h = $('pcHuyNhieu'); if (h) { const k = chonDuoc(duocHuyDat).length; h.disabled = !k; h.title = k ? 'Đánh dấu chưa rà soát ' + k + ' báo cáo đã chọn' : 'Chọn ít nhất 01 báo cáo Đạt mà bạn chủ trì để đánh dấu chưa rà soát'; }
     }
 
@@ -504,6 +509,7 @@
     // hiển thị như ô «Trạng thái xử lý» của danh sách (nhãn, dòng ghi chú rà soát, các dòng chữ nhỏ)
     function truongTrangThai(r) { return `<div class="pc-tt-ct"><label>Trạng thái xử lý</label><strong>${oTrangThai(r, true)}</strong></div>`; }
     // 15/12/2026 (SRS quy tắc 11, MH08): nhãn, dòng ghi chú dấu rà soát (Đã phân công, Chờ duyệt, Bị trả lại, Đạt), dòng phụ theo trạng thái
+    // 16/12/2026 (nhanhl2): danh sách không hiện dòng «Đã rà soát» / «Chưa rà soát» (trạng thái xử lý đã đủ nghĩa, ví dụ Chờ duyệt kèm «Văn bản yêu cầu hiệu chỉnh»); chỉ trang chi tiết còn dòng này
     function oTrangThai(r, ct) {
         const t = trangThai(r), c = cuoi(r);
         let phu = '';
@@ -512,7 +518,7 @@
         else if (t === 'cd' || t === 'tl') phu = LOAI_TRINH;
         else if (t === 'ychc') { const k = hs(r).kq.slice(-1)[0]; phu = 'Ban hành ngày ' + (k ? k.ngay : '--'); }
         const guiLai = (t === 'cd' || t === 'tl') && c.vb.lan < lanGui(r) ? `<span class="badge-sub">Đơn vị đã gửi lại lần ${lanGui(r)}</span>` : '';
-        return `<span class="badge ${LOP_TT[t]}">${TEN_TT[t]}</span>${coDau(r) ? `<span class="badge-sub pc-rs"${ct ? ' id="pcRsCt"' : ''}>${TEN_RS[daRaSoat(r) ? 'da' : 'chua']}</span>` : ''}${phu ? `<span class="badge-sub">${esc(phu)}</span>` : ''}${dangTrinhLai(r) ? '<span class="badge-sub pc-trinh-lai">Đơn vị đang trình phê duyệt lại</span>' : ''}${guiLai}`;
+        return `<span class="badge ${LOP_TT[t]}">${TEN_TT[t]}</span>${ct && coDau(r) ? `<span class="badge-sub pc-rs" id="pcRsCt">${TEN_RS[daRaSoat(r) ? 'da' : 'chua']}</span>` : ''}${phu ? `<span class="badge-sub">${esc(phu)}</span>` : ''}${dangTrinhLai(r) ? '<span class="badge-sub pc-trinh-lai">Đơn vị đang trình phê duyệt lại</span>' : ''}${guiLai}`;
     }
     // 14/12/2026 (SRS quy tắc 11): khối «Quá trình phân công» và «Lịch sử xử lý tại Bộ Tư pháp» mở rộng / thu gọn được, mặc định mở rộng, khối nào khối nấy
     function khoiGap(ma, icon, ten, than) {
@@ -624,15 +630,15 @@
         s3.textContent = '.pc-thanh-nut{display:inline-flex;gap:8px;}.pc-kq .modal-content{width:680px;max-width:96vw;}.pc-kq-tt{font-size:13px;color:#475569;margin:0 0 14px;}.pc-kq-tt b{color:#1e293b;}'
             + '.pc-kq .xs-sign-cards-grid{grid-template-columns:1fr 1fr;}.xs-sign-card-icon.dat{background:#dcfce7;color:#15803d;}.xs-sign-card-icon.yc{background:#ede9fe;color:#6d28d9;}'
             + '.pc-kq-nhac{margin:14px 0 0;font-size:12.5px;color:#1e3a8a;background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:9px 12px;line-height:1.55;}.pc-kq .error-message{display:none;}.pc-kq .error-message.hien{display:block;}'
-            + '.pc-dat-ds{margin:8px 0 12px;padding:0;list-style:none;max-height:260px;overflow-y:auto;border:1px solid #e2e8f0;border-radius:8px;}.pc-dat-ds li{padding:8px 12px;border-bottom:1px solid #f1f5f9;font-size:13px;}.pc-dat-ds li:last-child{border-bottom:0;}.pc-dat-ds small{color:#64748b;}';
+            + '.pc-dat-ds{margin:8px 0 12px;padding:0;list-style:none;max-height:260px;overflow-y:auto;border:1px solid #e2e8f0;border-radius:8px;}.pc-dat-ds li{padding:8px 12px;border-bottom:1px solid #f1f5f9;font-size:13px;}.pc-dat-ds li:last-child{border-bottom:0;}.pc-dat-ds small{color:#64748b;}.pc-dat-tl{margin-top:3px;font-size:12px;color:#b91c1c;}.pc-dat-tl i{margin-right:4px;}';
         document.head.appendChild(s3); })();
     // 16/12/2026 (nhanhl2, SRS MH08 chức năng 13): popup Kết quả rà soát. Cán bộ chủ trì chọn Đạt (nhập Ý kiến, Click Đồng ý)
-    // hoặc Yêu cầu hiệu chỉnh (Click Tiếp tục, Hệ thống mở MH11). Báo cáo Bị trả lại chọn sẵn Yêu cầu hiệu chỉnh để trình lại văn bản
+    // hoặc Yêu cầu hiệu chỉnh (Click Tiếp tục, Hệ thống mở MH11). Popup mở ra luôn chọn sẵn Đạt (nhanhl2 16/12/2026), kể cả báo cáo Bị trả lại
     function moKetQua(id, tuChiTiet) {
         const r = B.getR(id), u = toi();
         if (!r || !duocKetLuan(r, u)) { UI.toast('Báo cáo không còn ở trạng thái cho phép kết luận rà soát. Danh sách đã được tải lại.', 'error'); veLaiDs(tuChiTiet); return; }   // [MSG-ERR-BTNN-LXL-030]
         const tl = trangThai(r) === 'tl';
-        let chon = tl ? 'yc' : '';
+        let chon = 'dat';
         const o = document.createElement('div'); o.className = 'modal-overlay pc-kq'; o.id = 'pcKqPop';
         const the = (v, ic, lop, ten, mt) => `<label class="xs-sign-card${chon === v ? ' active' : ''}" data-kq-the="${v}"><input type="radio" name="pcKq" value="${v}"${chon === v ? ' checked' : ''}><div class="xs-sign-card-content"><div class="xs-sign-card-icon ${lop}"><i class="fa-solid ${ic}"></i></div><div class="xs-sign-card-text"><div class="xs-sign-card-title">${ten}</div><div class="xs-sign-card-desc">${mt}</div></div></div><div class="xs-sign-card-check"><i class="fa-solid fa-circle-check"></i></div></label>`;
         o.innerHTML = `<div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="pcKqTieu"><div class="modal-header"><h3 id="pcKqTieu"><i class="fa-solid fa-check-double"></i> Kết quả rà soát</h3><button type="button" class="close-modal" data-dong aria-label="Đóng"><i class="fa-solid fa-xmark"></i></button></div>
@@ -676,8 +682,8 @@
         const o = document.createElement('div'); o.className = 'modal-overlay pc-kq'; o.id = 'pcDatNhieuPop';
         o.innerHTML = `<div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="pcDnTieu"><div class="modal-header"><h3 id="pcDnTieu"><i class="fa-solid fa-thumbs-up"></i> Xác nhận</h3><button type="button" class="close-modal" data-dong aria-label="Đóng"><i class="fa-solid fa-xmark"></i></button></div>
             <div class="modal-body"><p style="margin:0;">Xác nhận ${rs.length} báo cáo đã chọn đạt yêu cầu? Các báo cáo sẽ chuyển trạng thái xử lý Đạt và không gửi văn bản cho đơn vị.</p>
-            <ul class="pc-dat-ds">${rs.map((r, i) => `<li>${i + 1}. Báo cáo năm ${r.year} - <b>${esc(diaPhuong(r))}</b> <small>• ${esc(B.PERIODS[r.period].label)} • Lần gửi ${lanGui(r)}</small></li>`).join('')}</ul>
-            ${bo > 0 ? `<div class="alert alert-warning" style="margin-bottom:10px;">${bo} báo cáo đã chọn không được kết luận Đạt cùng lúc (không phải báo cáo Đã phân công mà bạn chủ trì) nên không có trong danh sách trên.</div>` : ''}
+            <ul class="pc-dat-ds">${rs.map((r, i) => `<li>${i + 1}. Báo cáo năm ${r.year} - <b>${esc(diaPhuong(r))}</b> <small>• ${esc(B.PERIODS[r.period].label)} • Lần gửi ${lanGui(r)}</small>${trangThai(r) === 'tl' ? '<div class="pc-dat-tl"><i class="fa-solid fa-rotate-left"></i> Bị trả lại: văn bản yêu cầu hiệu chỉnh bị trả lại sẽ bị hủy</div>' : ''}</li>`).join('')}</ul>
+            ${bo > 0 ? `<div class="alert alert-warning" style="margin-bottom:10px;">${bo} báo cáo đã chọn không được kết luận Đạt cùng lúc (không phải báo cáo Đã phân công hoặc Bị trả lại mà bạn chủ trì) nên không có trong danh sách trên.</div>` : ''}
             <div class="form-group" style="margin:0;"><label class="form-label" for="pcDnYk">Ý kiến</label><textarea id="pcDnYk" class="form-control" rows="3" maxlength="2000" data-kieu="Text(2000)" placeholder="Nhập ý kiến khi kết luận (không bắt buộc)..."></textarea></div></div>
             <div class="modal-footer"><button type="button" class="btn btn-secondary" data-dong>Hủy bỏ</button><button type="button" class="btn btn-success" id="pcDnOk"><i class="fa-solid fa-check"></i> Đồng ý</button></div></div>`;
         document.body.appendChild(o); UI.mo(o);
@@ -821,18 +827,29 @@
         const r = B.getR(id), u = toi();
         if (!r || !ldChoKy(r, u)) { UI.toast('Hồ sơ đã được xử lý bởi người khác. Danh sách đã được tải lại.', 'error'); veLaiDs(!tuDs); return; }   // [MSG-ERR-BTNN-LXL-001]
         const c = cuoi(r), v = c.vb, kd = loai === 'kd';
-        const o = document.createElement('div'); o.className = 'modal-overlay yc-pop'; o.id = 'pcKyPop';
-        const lsTk = (v.lsTk || []).slice().reverse().map(x => `<li><b>${esc(x.ai)}</b> - ${esc(x.at)}<br>${esc(x.hd)}${x.nd ? `<div class="formula-hint">${esc(x.nd)}</div>` : ''}</li>`).join('')
-            + v.cap.map((x, i) => i >= v.cur ? `<li style="color:#64748b;">${i === v.cur ? '<b>Chờ ký duyệt</b> - ' : ''}Cấp ${i + 1} - ${esc(ng(x.ld).ten)}</li>` : '').join('');
-        o.innerHTML = `<div class="modal-content" role="dialog" aria-modal="true" style="width:1180px;"><div class="modal-header"><h3>${kd ? 'Ký duyệt' : 'Từ chối'} văn bản yêu cầu hiệu chỉnh báo cáo năm ${r.year} - ${esc(diaPhuong(r))}</h3><button type="button" class="close-modal" data-dong aria-label="Đóng"><i class="fa-solid fa-xmark"></i></button></div>
-            <div class="modal-body"><div class="yc-mh12"><div class="yc-xem">${v.tep.url && /pdf$/i.test(v.tep.ten) ? `<iframe src="${v.tep.url}" title="Văn bản trình ký"></iframe>` : `<div style="padding:24px;text-align:center;color:#475569;"><i class="fa-solid fa-file-lines" style="font-size:40px;"></i><div style="margin-top:8px;"><b>${esc(v.tep.ten)}</b></div><small>Ô ký Cấp ${v.cur + 1} - ${esc(ng(v.cap[v.cur].ld).ten)}${v.cap[v.cur].kyNhay ? ' (Ký nháy)' : ''}</small></div>`}</div>
-            <div><div class="section-title"><span>THÔNG TIN TỔNG QUAN</span></div>
-                <div class="bctt-meta" style="grid-template-columns:1fr 1fr;"><div><label>Đơn vị báo cáo</label><strong>${esc(diaPhuong(r))}</strong></div><div><label>Năm báo cáo</label><strong>${r.year}</strong></div><div><label>Loại kỳ báo cáo</label><strong>${esc(B.PERIODS[r.period].label)}</strong></div><div><label>Lần gửi</label><strong>${v.lan} - ${esc(ngayGui(r) || '--')}</strong></div>
-                <div style="grid-column:1/-1;"><label>Nội dung yêu cầu hiệu chỉnh</label><strong style="white-space:pre-wrap;font-weight:400;">${esc(v.nd)}</strong></div><div><label>Loại trình</label><strong>${LOAI_TRINH}</strong></div><div><label>Cán bộ trình</label><strong>${esc(ng(v.nguoiTrinh).ten)} - ${esc(v.at)}</strong></div></div>
-                <div style="margin:8px 0;"><a href="#" id="ycXemBc">Xem báo cáo của đơn vị</a></div>
-                <div class="section-title"><span>LỊCH SỬ TRÌNH KÝ</span></div><ul class="yc-ls">${lsTk}</ul>
-                <div class="form-group"><label class="form-label" for="ycKyYk">${kd ? 'Ý kiến' : 'Lý do từ chối <span class="required-mark">*</span>'}</label><textarea id="ycKyYk" class="form-control" rows="3" maxlength="2000" data-kieu="Text(2000)" placeholder="${kd ? 'Nhập ý kiến (không bắt buộc)...' : 'Nhập lý do từ chối...'}"></textarea><div class="error-message" id="ycKyYkErr"></div></div></div></div></div>
-            <div class="modal-footer"><button type="button" class="btn btn-secondary" data-dong>Đóng</button>${kd ? '<button type="button" class="btn btn-primary" id="ycKyOk"><i class="fa-solid fa-file-signature"></i> Ký duyệt</button>' : '<button type="button" class="btn btn-danger" id="ycKyOk"><i class="fa-solid fa-ban"></i> Từ chối</button>'}</div></div>`;
+        const o = document.createElement('div'); o.className = 'modal-overlay yc-pop bkd-pop'; o.id = 'pcKyPop';
+        // 16/12/2026: MH12 theo màn Ký duyệt / Từ chối dùng chung của BTNN (toàn màn hình; vùng trái xem văn bản trình ký nền tối, vùng phải 480px:
+        // Thông tin tổng quan nhãn bên trái, Tài liệu kèm theo, Lịch sử trình ký dạng dòng thời gian, ô Ý kiến / Lý do từ chối; chân màn `Hủy bỏ`, `Ký duyệt` / `Từ chối`)
+        const nguoi = ten => NG.find(n => n.ten === ten);
+        const sub = ten => { const n = nguoi(ten); return n ? [n.cv, (DV[n.dv] || {}).ten].filter(Boolean).join(' - ') : ''; };
+        const items = (v.lsTk || []).map(x => { const h = B.kdHd(x.hd); return { st: h.st, cls: h.cls, icon: h.icon, act: h.act, ten: x.ai, at: x.at, sub: sub(x.ai), msg: x.nd }; });
+        v.cap.forEach((x, i) => { if (i < v.cur) return; const ten = ng(x.ld).ten; items.push(i === v.cur ? { st: 'wait', cls: 'wait', icon: 'fa-solid fa-hourglass-half', act: 'Chờ ký duyệt - Cấp ' + (i + 1), ten: ten, sub: sub(ten) } : { st: 'todo', cls: 'todo', icon: '', act: 'Chưa tới - Cấp ' + (i + 1), ten: ten, sub: sub(ten) }); });
+        const oKy = v.cap.map((x, i) => `<div class="bkd-oky${x.kq === 'ok' ? ' xong' : ''}${i === v.cur ? ' dang' : ''}"><b>Cấp ${i + 1} - ${esc(ng(x.ld).ten)}</b>${x.kyNhay ? ' <span class="bctt-kn">Ký nháy</span>' : ''}${x.kq === 'ok' ? `<div class="ok">✓ Đã ký duyệt ${esc(x.at)}</div>` : ''}</div>`).join('');
+        const xem = v.tep.url && /pdf$/i.test(v.tep.ten)
+            ? `<div class="bkd-a4 pdf"><iframe src="${v.tep.url}" title="Văn bản trình ký"></iframe><div class="bkd-oky-ds">${oKy}</div></div>`
+            : `<div class="bkd-a4"><div class="dau"><div><b>BỘ TƯ PHÁP</b><br><b>CỤC ĐĂNG KÝ GIAO DỊCH BẢO ĐẢM<br>VÀ BỒI THƯỜNG NHÀ NƯỚC</b><br>Số: ......</div><div><b>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</b><br><u>Độc lập - Tự do - Hạnh phúc</u><br><i>Hà Nội, ngày ... tháng ... năm ${r.year}</i></div></div>
+                <div class="td">V/v yêu cầu hiệu chỉnh báo cáo công tác bồi thường nhà nước năm ${r.year}</div><p><b>Kính gửi:</b> ${esc(diaPhuong(r))}</p><p style="white-space:pre-wrap;">${esc(v.nd)}</p><div class="bkd-oky-ds">${oKy}</div></div>`;
+        o.innerHTML = `<div class="bkd-man" role="dialog" aria-modal="true" aria-labelledby="bkdTieuDe">${B.kdHead(kd, `${kd ? 'Ký duyệt' : 'Từ chối'} văn bản yêu cầu hiệu chỉnh báo cáo năm ${r.year} - ${esc(diaPhuong(r))}`, '')}
+            <div class="bkd-than"><div class="bkd-xem"><div class="bkd-file"><i class="fa-solid fa-file-pdf"></i>${esc(v.tep.ten)} · Trang 1/1</div>${xem}</div>
+            <div class="bkd-side">${B.kdTq([
+                ['Đơn vị báo cáo', esc(diaPhuong(r))], ['Năm báo cáo', String(r.year)], ['Loại kỳ báo cáo', esc(B.PERIODS[r.period].label)], ['Lần gửi', v.lan + ' - ' + esc(ngayGui(r) || '--')],
+                ['Nội dung yêu cầu hiệu chỉnh', `<span style="white-space:pre-wrap;">${esc(v.nd)}</span>`], ['Loại trình', LOAI_TRINH], ['Cán bộ trình', `${esc(ng(v.nguoiTrinh).ten)} <span class="ph">- ${esc(v.at)}</span>`]
+            ], '<div style="margin-top:8px;"><a href="#" id="ycXemBc">Xem báo cáo của đơn vị</a></div>')}
+            ${typeof window.tlktViewHtml === 'function' ? window.tlktViewHtml(v.tlkt || [], { boxClass: 'bkd-box', titleClass: 'bkd-box-title' }) : ''}
+            ${B.kdLs(items.reverse())}
+            <div class="bkd-group"><label class="bkd-label" for="ycKyYk">${kd ? 'Ý kiến' : 'Lý do từ chối<span class="bkd-req">*</span>'}</label><textarea id="ycKyYk" class="bkd-input" maxlength="2000" data-kieu="Text(2000)" placeholder="${kd ? 'Nhập ý kiến (không bắt buộc)...' : 'Nhập lý do từ chối...'}"></textarea><div class="error-message" id="ycKyYkErr"></div></div></div></div>
+            <div class="bctt-mf"><button type="button" class="btn btn-secondary" data-dong>Hủy bỏ</button>${kd ? '<button type="button" class="btn btn-primary" id="ycKyOk"><i class="fa-solid fa-file-signature"></i> Ký duyệt</button>' : '<button type="button" class="btn btn-danger" id="ycKyOk"><i class="fa-solid fa-ban"></i> Từ chối</button>'}</div></div>`;
+        o.querySelectorAll('[data-close]').forEach(x => x.setAttribute('data-dong', ''));
         document.body.appendChild(o); UI.mo(o);
         const dong = () => { UI.dong(o); o.remove(); }; o._esc = dong; o.querySelectorAll('[data-dong]').forEach(b => b.onclick = dong);
         $('ycXemBc').onclick = e => { e.preventDefault(); UI.toast('Mockup: trang chi tiết báo cáo của đơn vị đang mở ở phía sau.', 'info'); };
@@ -846,7 +863,7 @@
                 cap.kq = 'tc'; cap.at = at; cap.yk = yk; v.tt = 'tralai'; v.traLai = { lyDo: yk, ai: u.ten + ' (Cấp ' + (v.cur + 1) + ')', at: at };
                 v.lsTk.push({ at: at, ai: u.ten, hd: 'Từ chối - trả lại cán bộ trình', nd: yk });
                 hs(r).ls.push({ at: at, ai: u.ten, tt: 'Từ chối', nd: yk });
-                B.save(); dong(); UI.toast('Đã từ chối văn bản yêu cầu hiệu chỉnh ' + tenBc(r) + '. Văn bản trả về cán bộ chủ trì.', 'success');
+                B.save(); dong(); UI.toast('Văn bản yêu cầu hiệu chỉnh ' + tenBc(r) + ': Bị trả lại.', 'success');   // [MSG-SUC-BTNN-LXL-004]
                 xong(); return;
             }
             if (v.cur < v.cap.length - 1) {
@@ -876,12 +893,11 @@
         c.vb = null;
         r.ychc = r.ychc || { ds: [], giao: [] };
         r.ychc.ds.push({ lan: r.ychc.ds.length + 1, nd: v.nd, so: v.so, ngay: v.ngay, tep: v.tep.ten, url: v.tep.url || '', kem: [], nguoiKy: v.ht === 'ngoai' ? 'Ký ngoài' : nguoiKy, at: at });
-        const lap = (r.preparer && r.preparer.userId) || 'cv_hn1';
-        r.ychc.giao = [{ ht: 'he', tu: 'PHONG', nguoi: 'Hệ thống', chuTri: lap, at: at }]; r.ychc.mo = true;
+        r.ychc.giao = [B.ycGiaoDau(r, at)]; r.ychc.mo = true;   // 16/12/2026 (QDDA_057): chờ Lãnh đạo cấp cuối đã ký ban hành phân công; Ký ngoài thì giao Cán bộ đã ban hành
         r.status = ST.TL;
         r.history = r.history || [];
         r.history.push({ at: at, actor: 'Bộ Tư pháp', action: 'Bộ Tư pháp yêu cầu hiệu chỉnh', note: v.nd + ' (Văn bản ' + (v.so ? 'số ' + v.so + ' ' : '') + 'ngày ' + v.ngay + ')' });
-        r.history.push({ at: at, actor: 'Hệ thống', action: 'Thông báo', note: 'Bộ Tư pháp yêu cầu hiệu chỉnh báo cáo công tác BTNN năm ' + r.year + '. Người nhận: ' + ((r.preparer && r.preparer.name) || lap) + ' và người có quyền Phân công của đơn vị.' });
+        r.history.push({ at: at, actor: 'Hệ thống', action: 'Thông báo', note: 'Bộ Tư pháp yêu cầu hiệu chỉnh báo cáo công tác BTNN năm ' + r.year + '. Người nhận: ' + B.ycNguoiNhan(r) + '.' });
         B.save();
     }
 

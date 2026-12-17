@@ -300,9 +300,15 @@ function injectCss() {
         + '\n.ptn-badge.review{background:#fef9c3;color:#a16207;border-color:#a1620733;} .ptn-badge.reject{background:#fef3c7;color:#b45309;border-color:#fde68a;} .ptn-badge.done{background:#dcfce7;color:#15803d;border-color:#15803d33;} .ptn-badge.none{background:#f1f5f9;color:#475569;border-color:#47556933;}'
         + '\n.ptn-ro-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;font-size:13px;} .ptn-ro-grid .k{color:#64748b;font-size:12px;} .ptn-ro-grid .v{font-weight:600;color:#0f172a;overflow-wrap:anywhere;}'
         + '\n#ptnDetailBlock .ptn-dtl{border:1px solid #e2e8f0;border-radius:8px;padding:12px 14px;background:#fff;}'
-        + '\n.ptn-confirm{position:fixed;inset:0;background:rgba(15,23,42,.5);display:flex;align-items:center;justify-content:center;z-index:10060;}'
-        + '\n.ptn-confirm-box{background:#fff;border-radius:10px;width:480px;max-width:94vw;box-shadow:0 20px 45px rgba(0,0,0,.3);}'
-        + '\n.ptn-confirm-head{padding:14px 18px;border-bottom:1px solid #e2e8f0;font-weight:700;color:#1e293b;} .ptn-confirm-body{padding:16px 18px;font-size:13.5px;color:#334155;line-height:1.55;} .ptn-confirm-foot{padding:12px 18px;border-top:1px solid #e2e8f0;display:flex;justify-content:flex-end;gap:8px;background:#f8fafc;border-radius:0 0 10px 10px;}';
+        // Popup Xác nhận dùng chung (confirmBox): giống Popup Xác nhận của Giải quyết YCBT
+        + '\n.ptn-confirm{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;z-index:10060;}'
+        + '\n.ptn-confirm-box{background:#fff;border-radius:8px;width:420px;max-width:94vw;border:1px solid #e2e8f0;overflow:hidden;box-shadow:0 20px 25px -5px rgba(0,0,0,.1),0 10px 10px -5px rgba(0,0,0,.04);font-family:Inter,system-ui,sans-serif;}'
+        + '\n.ptn-confirm-head{padding:16px 20px;background:#fff;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;gap:10px;color:#1e293b;font-weight:700;font-size:15px;} .ptn-confirm-head i{color:#1e3a8a;font-size:17px;}'
+        + '\n.ptn-confirm-body{padding:20px;font-size:13.5px;color:#334155;line-height:1.5;} .ptn-confirm-foot{padding:12px 20px;background:#fff;border-top:1px solid #e2e8f0;display:flex;justify-content:flex-end;gap:10px;}'
+        + '\n.ptn-confirm .cfm-btn{display:inline-flex;align-items:center;justify-content:center;min-width:88px;padding:7px 16px;border-radius:6px;font-size:13px;font-weight:600;line-height:1.4;cursor:pointer;font-family:inherit;}'
+        + '\n.ptn-confirm .cfm-no{background:#fff;color:#1e3a8a;border:1px solid #1e3a8a;} .ptn-confirm .cfm-no:hover{background:#eff6ff;}'
+        + '\n.ptn-confirm .cfm-yes{background:#1e3a8a !important;color:#fff;border:1px solid #1e3a8a !important;} .ptn-confirm .cfm-yes:hover{filter:brightness(1.12);}'
+        + '\n.ptn-confirm .is-danger .ptn-confirm-head, .ptn-confirm .is-danger .ptn-confirm-head i{color:#dc2626;} .ptn-confirm .is-danger .cfm-yes{background:#dc2626 !important;border-color:#dc2626 !important;}';
     document.head.appendChild(s);
 }
 function statusBadge(st) {
@@ -934,11 +940,17 @@ function submit() {
     toast(`Đã trình ${W.userLabel(st.assignees[0])} ký duyệt Phiếu tiếp nhận hồ sơ ${p.maVuViec}. ${reFlow || nw ? 'Hồ sơ chuyển [' + REC_ST.REVIEW + '].' : 'Phiếu tiếp nhận chuyển [' + ST.REVIEW + '].'}`, 'success');
     afterChange(p.code);
 }
-function confirmBox(title, message, okText, onOk) {
+// Popup Xác nhận dùng chung (giống Giải quyết YCBT): luôn 02 nút Hủy bỏ / Đồng ý (okText của nơi gọi không còn dùng).
+// - Mặc định: tiêu đề "Xác nhận", icon dấu hỏi màu xanh, nút Đồng ý nền xanh.
+// - Popup xóa (danger = true, hoặc tiêu đề / nội dung là thao tác xóa, gỡ): tiêu đề mặc định "Xác nhận xóa",
+//   icon cảnh báo, tiêu đề và nút Đồng ý màu đỏ.
+const CFM_XOA = /(^|[\s"'(«])(xóa|gỡ)(?=[\s"'.,?:)»]|$)/i;
+function confirmBox(title, message, okText, onOk, danger) {
     injectCss();
+    const isDel = danger === true || (danger !== false && (CFM_XOA.test(title || '') || CFM_XOA.test(String(message || ''))));
     const ov = document.createElement('div');
     ov.className = 'ptn-confirm'; ov.id = 'ptnConfirm';
-    ov.innerHTML = `<div class="ptn-confirm-box"><div class="ptn-confirm-head"><i class="fa-solid fa-circle-exclamation" style="color:#d97706;"></i> ${esc(title)}</div><div class="ptn-confirm-body">${esc(message)}</div><div class="ptn-confirm-foot"><button type="button" class="btn btn-secondary btn-sm" data-act="no">Hủy bỏ</button><button type="button" class="btn btn-primary btn-sm" data-act="ok" style="background:#16a34a;border-color:#16a34a;">${esc(okText)}</button></div></div>`;
+    ov.innerHTML = `<div class="ptn-confirm-box${isDel ? ' is-danger' : ''}"><div class="ptn-confirm-head"><i class="fa-solid ${isDel ? 'fa-circle-exclamation' : 'fa-circle-question'}"></i> <span>${esc(title || (isDel ? 'Xác nhận xóa' : 'Xác nhận'))}</span></div><div class="ptn-confirm-body">${esc(message)}</div><div class="ptn-confirm-foot"><button type="button" class="btn btn-sm cfm-btn cfm-no" data-act="no">Hủy bỏ</button><button type="button" class="btn btn-sm cfm-btn cfm-yes" data-act="ok">Đồng ý</button></div></div>`;
     ov.addEventListener('click', e => {
         const a = e.target.closest('[data-act]'); if (!a) return;
         ov.remove();
@@ -957,7 +969,7 @@ function issue(confirmed) {
     if (firstEl) { firstEl.focus(); return; }
     if (!okTlkt) return;
     if (confirmed !== true) {
-        confirmBox('Xác nhận ban hành văn bản', 'Văn bản ký ngoài sẽ được ban hành trực tiếp, bỏ qua bước duyệt của Lãnh đạo trên hệ thống. Phiếu tiếp nhận sẽ chuyển sang trạng thái "Đã ban hành". Bạn có chắc chắn muốn ban hành văn bản?', 'Ban hành', () => issue(true));
+        confirmBox('Xác nhận ban hành văn bản', 'Văn bản ký ngoài sẽ được ban hành trực tiếp, bỏ qua bước duyệt của Lãnh đạo trên hệ thống. Phiếu tiếp nhận sẽ chuyển sang trạng thái "Đã ban hành". Bạn có chắc chắn muốn ban hành văn bản?', 'Đồng ý', () => issue(true));
         return;
     }
     const c = S.claim;
@@ -2056,7 +2068,7 @@ function ptxSubmit(confirmed) {
     const col = lvOn ? X.ui.collect() : null;
     const st = X, c = X.claim;
     if (st.method === 'Ký ngoài' && confirmed !== true) {
-        confirmBox('Xác nhận ban hành văn bản', `Văn bản ký ngoài sẽ được ban hành trực tiếp, bỏ qua bước duyệt của Lãnh đạo trên hệ thống; hồ sơ chuyển sang trạng thái ${REC_ST.ASSIGN}. Bạn có chắc chắn muốn ban hành văn bản?`, 'Ban hành', () => ptxSubmit(true));
+        confirmBox('Xác nhận ban hành văn bản', `Văn bản ký ngoài sẽ được ban hành trực tiếp, bỏ qua bước duyệt của Lãnh đạo trên hệ thống; hồ sơ chuyển sang trạng thái ${REC_ST.ASSIGN}. Bạn có chắc chắn muốn ban hành văn bản?`, 'Đồng ý', () => ptxSubmit(true));
         return;
     }
     const prev = st.isNew ? null : get(c.code);
@@ -2309,7 +2321,7 @@ global.PTN = {
     ldActionsHtml, ldOpen, ldClose, ldSubmit, ldOpenWork,
     REC_ST, isFlow, recStatusOf, holds, reconcile, release, leaderActed, canActCode, gridLeaderButtonsHtml, workStatusHtml,
     choVanThuOf, // [vt2] bước Văn thư ban hành
-    canResubmit, downloadIssued, _after: () => afterPageAction(),
+    canResubmit, downloadIssued, _after: () => afterPageAction(), _confirm: confirmBox,
     _s: () => S, _mark: mark, _renderDoc: () => renderDoc(), _renderOff: () => renderOff(), _openOff: () => openRaw(S.offFile),
     _place: place, _resize: (i, w, h) => { Object.assign(S.coords[i], { w, h }); drawBox(i); }, _resetBox: i => { S.coords[i] = defaultCoord(i); drawBox(i); }, _syncBox: i => { if (S.placed[i]) drawBox(i); }, _nhay: toggleNhay,
     // [ptnxs] Popup Trình ký / màn Ký duyệt hồ sơ Xác định CQGQBT

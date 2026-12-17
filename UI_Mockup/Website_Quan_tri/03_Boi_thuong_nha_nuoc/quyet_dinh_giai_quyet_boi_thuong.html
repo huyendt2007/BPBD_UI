@@ -592,15 +592,26 @@
 
         .confirm-modal-header {
             padding: 16px 20px;
-            background-color: #f8fafc;
+            background-color: #fff;
             border-bottom: 1px solid var(--border-color);
             display: flex;
             align-items: center;
             gap: 10px;
-            color: #ef4444; /* Danger color */
-            font-weight: 600;
+            color: #1e293b;
+            font-weight: 700;
             font-size: 15px;
         }
+
+        /* Popup Xác nhận dùng chung: icon dấu hỏi màu xanh; popup xóa: icon cảnh báo, tiêu đề và nút Đồng ý màu đỏ */
+        .confirm-modal-header i { color: #1e3a8a; font-size: 17px; }
+        .confirm-modal-container.is-danger .confirm-modal-header { color: #dc2626; }
+        .confirm-modal-container.is-danger .confirm-modal-header i { color: #dc2626; }
+        .confirm-modal-footer .cfm-btn { min-width: 88px; padding: 7px 16px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; justify-content: center; }
+        .confirm-modal-footer .cfm-no { background: #fff; color: #1e3a8a; border: 1px solid #1e3a8a; }
+        .confirm-modal-footer .cfm-no:hover { background: #eff6ff; }
+        .confirm-modal-footer .cfm-yes { background: #1e3a8a !important; color: #fff; border: 1px solid #1e3a8a !important; }
+        .confirm-modal-footer .cfm-yes:hover { filter: brightness(1.12); }
+        .confirm-modal-container.is-danger .cfm-yes { background: #dc2626 !important; border-color: #dc2626 !important; }
 
         .confirm-modal-body {
             padding: 20px;
@@ -611,7 +622,7 @@
 
         .confirm-modal-footer {
             padding: 12px 20px;
-            background-color: #f8fafc;
+            background-color: #fff;
             border-top: 1px solid var(--border-color);
             display: flex;
             justify-content: flex-end;
@@ -2154,12 +2165,12 @@
     <div id="customConfirmOverlay" class="confirm-modal-overlay">
         <div class="confirm-modal-container">
             <div class="confirm-modal-header">
-                <i id="customConfirmIcon" class="fa-solid fa-circle-exclamation" style="color: #ef4444;"></i> <span id="customConfirmTitle">Xác nhận</span>
+                <i id="customConfirmIcon" class="fa-solid fa-circle-question"></i> <span id="customConfirmTitle">Xác nhận</span>
             </div>
             <div class="confirm-modal-body" id="customConfirmMessage"></div>
             <div class="confirm-modal-footer">
-                <button class="btn btn-secondary btn-sm" onclick="closeConfirmModal(false)">Hủy bỏ</button>
-                <button id="customConfirmOkBtn" class="btn btn-danger btn-sm" onclick="closeConfirmModal(true)">Đồng ý</button>
+                <button class="btn btn-sm cfm-btn cfm-no" id="customConfirmBtnNo" onclick="closeConfirmModal(false)">Hủy bỏ</button>
+                <button id="customConfirmOkBtn" class="btn btn-sm cfm-btn cfm-yes" onclick="closeConfirmModal(true)">Đồng ý</button>
             </div>
         </div>
     </div>
@@ -2331,7 +2342,9 @@
         </div>
     </div>
 
-    <script src="btnn_luong_xu_ly.js?v=20261214vt3"></script>
+    <script src="btnn_luong_xu_ly.js?v=20261217cnl8"></script>
+    <script>/* [cnl] Phạm vi Quyết định GQBT: tài khoản luồng canbonv hiển thị theo cán bộ mẫu CB1 Nguyễn Văn Chuyên Viên */
+    (function () { var W = window.BTNN_WF; var u = W && W.getUser ? W.getUser('canbonv') : null; if (u) u.name = 'Nguyễn Văn Chuyên Viên'; })();</script>
     <script src="btnn_phan_cong_ky_duyet.js?v=20261203kn1"></script>
     <script src="btnn_dvc_sync.js?v=20261120dvc20"></script>
     <!-- [th2c] Danh mục Loại thiệt hại 2 cấp (DM_27) + bảng 2 cấp dùng chung -->
@@ -2436,21 +2449,38 @@
             showToast._t = setTimeout(() => toast.classList.remove('visible'), 3500);
         }
         let confirmCallback = null;
+        // Popup Xác nhận dùng chung (SRS: popup xác nhận - nút Hủy bỏ, Đồng ý): một giao diện cho mọi thao tác.
+        // - Mặc định: icon dấu hỏi màu xanh, nút Hủy bỏ (viền) / Đồng ý (nền xanh).
+        // - Popup xóa (isDanger = true, hoặc tiêu đề / nội dung là thao tác xóa, gỡ): icon cảnh báo, tiêu đề và nút Đồng ý màu đỏ.
+        // - Nhãn nút luôn Hủy bỏ / Đồng ý; okText của nơi gọi không còn dùng.
+        const CFM_XOA = /(^|[\s"'(«])(xóa|gỡ)(?=[\s"'.,?:)»]|$)/i;
+        function confirmIsDelete(message, title, isDanger) {
+            if (isDanger === true) return true;
+            if (isDanger === false) return false;
+            return CFM_XOA.test(title || '') || CFM_XOA.test(String(message || ''));
+        }
         function showConfirmModal(message, callback, title, okText, isDanger) {
+            const danger = confirmIsDelete(message, title, isDanger);
             $('customConfirmMessage').innerText = message;
-            $('customConfirmTitle').innerText = title || 'Xác nhận';
-            const ok = $('customConfirmOkBtn');
-            ok.innerText = okText || 'Đồng ý';
-            ok.className = 'btn btn-sm ' + (isDanger === false ? 'btn-primary' : 'btn-danger');
-            confirmCallback = callback;
+            $('customConfirmTitle').innerText = title || (danger ? 'Xác nhận xóa' : 'Xác nhận');
             const ov = $('customConfirmOverlay');
+            const box = ov.querySelector('.confirm-modal-container');
+            if (box) box.classList.toggle('is-danger', danger);
+            $('customConfirmIcon').className = danger ? 'fa-solid fa-circle-exclamation' : 'fa-solid fa-circle-question';
+            const ok = $('customConfirmOkBtn');
+            ok.innerText = 'Đồng ý';
+            ok.className = 'btn btn-sm cfm-btn cfm-yes';
+            const no = $('customConfirmBtnNo');
+            if (no) { no.innerText = 'Hủy bỏ'; no.className = 'btn btn-sm cfm-btn cfm-no'; }
+            confirmCallback = callback;
             ov.style.display = 'flex';
             setTimeout(() => ov.classList.add('visible'), 10);
         }
         function closeConfirmModal(result) {
             const ov = $('customConfirmOverlay');
             ov.classList.remove('visible');
-            setTimeout(() => { ov.style.display = 'none'; }, 200);
+            // Chỉ ẩn khung khi không có popup xác nhận mới mở trong lúc chờ
+            setTimeout(() => { if (!ov.classList.contains('visible')) ov.style.display = 'none'; }, 200);
             const cb = confirmCallback; confirmCallback = null;
             if (result && cb) cb();
         }
@@ -2473,7 +2503,7 @@
                 ],
                 negotiation: {
                     participation: 'DONG_Y', decision: 'Đồng ý thương lượng', date: '05/10/2026', place: 'Phòng họp số 2 - Sở Tư pháp Hà Nội',
-                    participants: [{ name: 'Nguyễn Văn Cán Bộ', position: 'Chuyên viên', unit: 'Sở Tư pháp Hà Nội' }],
+                    participants: [{ name: 'Nguyễn Văn Chuyên Viên', position: 'Chuyên viên', unit: 'Sở Tư pháp Hà Nội' }],
                     items: [
                         { key: 'TH_TS_02', proposed: 70000000, verified: 60000000, agreed: 57000000, status: 'Thành công', reason: 'Hai bên thống nhất mức bồi thường.' },
                         { key: 'TH_TS_06', proposed: 50000000, verified: 40000000, agreed: 38000000, status: 'Thành công', reason: 'Hai bên thống nhất mức bồi thường.' },
@@ -2897,7 +2927,7 @@
             const cfg = W.getFlowConfig();
             return Object.keys(cfg).some(root => Object.values(cfg[root]).some(n => (n.leaders || []).includes(userId)));
         }
-        // Đổi vai trò: tài khoản giả lập mặc định của vai trò (Lãnh đạo: Trần Văn Bồi Thường; Cán bộ: Nguyễn Văn Cán Bộ)
+        // Đổi vai trò: tài khoản giả lập mặc định của vai trò (Lãnh đạo: Trần Văn Bồi Thường; Cán bộ: canbonv, hiển thị Nguyễn Văn Chuyên Viên)
         function setQdRole(role) {
             try { localStorage.setItem(QD_ROLE_KEY, role); } catch (e) { /* bỏ qua */ }
             const me = W.getCurrentUserId();
@@ -2945,7 +2975,9 @@
                 if (tab === 'pending') { const rec = wfRecFor(d); return d.status === ST.CHO_DUYET && !!rec && !rec.approval.choVanThu && W.canApprove(rec, me); }
                 return leaderHandled(d, me) && !(d.status === ST.CHO_DUYET && wfRecFor(d) && !qdChoVanThu(d) && W.canApprove(wfRecFor(d), me));
             }
-            return QD_TAB_STATES[tab].includes(d.status) && qdInMyScope(d);
+            if (QD_TAB_STATES[tab].includes(d.status) && qdInMyScope(d)) return true;
+            // [cnl] Cán bộ được cử trước khi cử lại (Lựa chọn Tiếp tục giải quyết yêu cầu bồi thường): mọi quyết định của vụ việc ở tab Đã xử lý, chỉ xem
+            return tab === 'done' && qdCuLaiCuXem(d);
         }
         // [cd1] 07/12/2026 (người dùng chốt): Quyết định GQBT không xét cán bộ chủ trì, cán bộ phối hợp. Người được thao tác (tạo mới, trình, sửa, xóa, ban hành Ký ngoài,
         // sửa chữa bổ sung, hủy, cập nhật hiệu lực; tab Chờ xử lý / Đã xử lý) = cán bộ có tài khoản trong danh sách cử người giải quyết bồi thường của vụ việc
@@ -2958,11 +2990,35 @@
             const myRoot = W.getRootId(u.unitId) || u.unitId;
             const decRoot = unitId ? (W.getRootId(unitId) || unitId) : '';
             if (!decRoot || decRoot !== myRoot) return false;
+            // [cnl] Vụ việc đang Cử lại người giải quyết bồi thường: chưa có người được thao tác cho tới khi Quyết định cử lại được ban hành
+            const rec = W.getRecord(code);
+            if (rec && rec.cuLai && !rec.cuLai.done) return false;
             const claims = readJson('claimsList', null);
             const c = Array.isArray(claims) ? claims.find(x => x && x.code === code) : null;
+            // Sau khi ban hành Quyết định cử lại: appointedOfficers của vụ việc là danh sách mới (cùng quy tắc có tài khoản / nhập tự do)
             const named = c && Array.isArray(c.appointedOfficers) ? c.appointedOfficers.filter(o => o && !o.freeText && (o.userId || o.name)) : [];
             if (named.length) return named.some(o => (o.userId && W.getUser(o.userId)) ? o.userId === me : o.name === u.name);
             return !(W.isNhomLanhDaoUser && W.isNhomLanhDaoUser(me));
+        }
+        // [cnl] Cán bộ được cử trước khi cử lại (SRS Quyết định GQBT - Cán bộ được cử trước khi cử lại):
+        // Lựa chọn "Tiếp tục giải quyết yêu cầu bồi thường" -> xem mọi quyết định của vụ việc ở tab Đã xử lý, chỉ xem,
+        // từ khi Lãnh đạo xác nhận Cử lại người giải quyết bồi thường; Lựa chọn "Giải quyết lại yêu cầu bồi thường" -> không thấy. Cán bộ đang là người được thao tác theo quy tắc chung.
+        const QD_CNL_OPT2 = 'Tiếp tục giải quyết yêu cầu bồi thường';
+        function qdCuLaiCuXem(d, me) {
+            me = me || W.getCurrentUserId();
+            const u = W.getUser(me);
+            if (!u || !d || !d.claimCode) return false;
+            const decUnit = d.unitId || (W.resolveAgencyUnit ? W.resolveAgencyUnit(d.agency || '') : '');
+            const myRoot = W.getRootId(u.unitId) || u.unitId;
+            const decRoot = decUnit ? (W.getRootId(decUnit) || decUnit) : '';
+            if (!decRoot || decRoot !== myRoot) return false;
+            if (qdNguoiDuocThaoTac(d.claimCode, decUnit, me)) return false;
+            const rec = W.getRecord(d.claimCode);
+            if (!rec) return false;
+            const lists = [];
+            if (rec.cuLai && !rec.cuLai.done && rec.cuLai.option === QD_CNL_OPT2) lists.push(rec.cuLai.prevOfficers || []);
+            (rec.cuLaiHistory || []).forEach(h => { if (h && h.option === QD_CNL_OPT2) lists.push(h.prevOfficers || []); });
+            return lists.some(l => l.some(o => o && !o.freeText && ((o.userId && W.getUser(o.userId)) ? o.userId === me : o.name === u.name)));
         }
         function qdInMyScope(d) {
             if (!d) return false;
@@ -4288,8 +4344,7 @@
         }
         // Popup xác nhận Ban hành văn bản (Ký ngoài): bỏ qua bước duyệt của Lãnh đạo trên hệ thống, nêu trạng thái đích
         function qdxConfirmIssue(docName, statusText, onOk) {
-            showConfirmModal(`Bạn có chắc chắn muốn ban hành ${docName}? Văn bản được ban hành trực tiếp, bỏ qua bước duyệt của Lãnh đạo trên hệ thống; ${statusText}.`, onOk, 'Xác nhận ban hành văn bản', 'Ban hành', false);
-            $('customConfirmOkBtn').className = 'btn btn-sm btn-success';
+            showConfirmModal(`Bạn có chắc chắn muốn ban hành ${docName}? Văn bản được ban hành trực tiếp, bỏ qua bước duyệt của Lãnh đạo trên hệ thống; ${statusText}.`, onOk, 'Xác nhận ban hành văn bản', 'Đồng ý', false);
         }
         // ---------------- MH07 - Popup Trình ký Quyết định giải quyết bồi thường ----------------
         // Bố cục giống popup Không thụ lý hồ sơ. Bước 1: Hình thức ký, Tệp văn bản trình ký (Sinh văn bản theo mẫu 18/BTNN / Tải lên từ máy) hoặc Văn bản ban hành (Ký ngoài); Bước 2: Thiết lập các cấp trình ký
