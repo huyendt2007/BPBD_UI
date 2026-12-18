@@ -1248,6 +1248,14 @@
         return root ? [root].concat(BTNN_WF.getDescendants(root)) : [];
     }
     function unitName(unitId) { return BTNN_WF.unitName(unitId); }
+    // [dvc1] Đơn vị tại MH04 Xem chi tiết: "[Tên đơn vị] - [Tên đơn vị cấp cha gần nhất]" (đơn vị cha trực tiếp trên cây Cơ cấu tổ chức),
+    // áp dụng cho mọi Loại cơ quan, kể cả UBND cấp Phường/Xã; chỉ tên đơn vị khi đơn vị không có đơn vị cha
+    function unitNameVoiCha(unitId) {
+        const u = BTNN_WF.getUnit(unitId);
+        if (!u) return unitName(unitId);
+        const cha = u.parentId ? BTNN_WF.getUnit(u.parentId) : null;
+        return cha ? u.name + ' - ' + cha.name : u.name;
+    }
 
     // Mock Permissions in 3-level hierarchy: System -> Menu -> API
     const MOCK_PERMISSIONS = [
@@ -1753,7 +1761,7 @@
         document.getElementById('detailPhone').innerText = item.phone || '-';
 
         // Đơn vị
-        document.getElementById('detailUnit').innerText = unitName(item.unitId) || '-';
+        document.getElementById('detailUnit').innerText = (item.unitId && unitNameVoiCha(item.unitId)) || '-';
         const detLoai = unitLoai(item.unitId);
         document.getElementById('detailOrgType').innerText = detLoai ? detLoai.name : '-';
 
