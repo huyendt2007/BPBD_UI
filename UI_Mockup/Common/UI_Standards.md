@@ -15,5 +15,12 @@ Tài liệu này ghi nhận các quy tắc và lưu ý thiết kế giao diện 
 - **Logic hiển thị:** Tại các Form/Sub-form dùng để thêm mới các đối tượng bắt buộc (ví dụ: Thông tin Bên thế chấp, Bên nhận thế chấp), khi **bảng dữ liệu đang trống** (thêm mới dòng đầu tiên), form sẽ mở mặc định và **Nút HỦY phải bị ẩn**, chỉ hiển thị nút LƯU để bắt buộc người dùng hoàn thành nhập liệu.
 - Khi người dùng bấm **Sửa** một dòng dữ liệu đã có, hoặc bấm **+ Thêm** để nhập dữ liệu dòng thứ 2 trở đi, **Nút HỦY phải được hiển thị** để cho phép hủy thao tác đang thực hiện.
 
+## 4. Font chữ và Cỡ chữ (duyệt ngày 18/12/2026)
+- **Quy tắc đầy đủ:** `kg/ui-mau/QUY_TAC_FONT_CHU.md`. Bản máy chạy: `Common/quy_tac_font_chu.css` và `Common/quy_tac_font_chu.js`, nạp trước `</head>` ở mọi trang Website Quản trị.
+- **Một font:** Inter (`"Inter", "Segoe UI", Roboto, Arial, sans-serif`).
+- **Năm cỡ chữ:** 12px Chú thích (ghi chú, lỗi dưới ô, badge, tooltip, thời gian) · 14px Nội dung (nhãn, ô nhập, bảng, tiêu đề cột, nút, tab, menu, phân trang) · 16px Tiêu đề khối · 20px Tiêu đề trang (đậm 700), tiêu đề popup (đậm 600) · 28px Số liệu trên thẻ thống kê. 11px chỉ cho số đếm trong chấm tròn trên menu, chuông. Không dùng 13, 15, 18px và số lẻ.
+- **Bốn độ đậm:** 400, 500, 600, 700. Nhãn và tiêu đề cột phân biệt bằng độ đậm 600, không bằng cỡ nhỏ hơn.
+- **Ngoại lệ:** xem trước văn bản, biểu mẫu giữ Times New Roman và cỡ của biểu mẫu; nội dung kỹ thuật dùng Consolas 14px; icon Font Awesome không tính độ đậm.
+
 ---
 *(Cập nhật liên tục khi có các phản hồi hoặc thay đổi về UI/UX từ khách hàng/BA)*

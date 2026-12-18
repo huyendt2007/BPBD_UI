@@ -100,7 +100,7 @@
                 margin-top: 14px !important;
             }
             .${COMPACT_FILTER_CLASS} .form-label {
-                font-size: 13px !important;
+                font-size: 14px !important;
                 font-weight: 600 !important;
                 color: #334155 !important;
                 margin-bottom: 6px !important;
@@ -113,7 +113,7 @@
             .${COMPACT_FILTER_CLASS} .form-select {
                 min-height: 38px !important;
                 height: 38px !important;
-                font-size: 13px !important;
+                font-size: 14px !important;
                 padding: 6px 12px !important;
                 border-radius: 6px !important;
                 border: 1px solid #CBD5E1 !important;
@@ -131,7 +131,7 @@
                 outline: none !important;
             }
             .${COMPACT_FILTER_CLASS} textarea {
-                font-size: 13px !important;
+                font-size: 14px !important;
                 border-radius: 6px !important;
                 border: 1px solid #CBD5E1 !important;
             }
@@ -147,7 +147,7 @@
                 top: 50% !important;
                 transform: translateY(-50%) !important;
                 color: #64748b !important;
-                font-size: 13px !important;
+                font-size: 14px !important;
                 pointer-events: none !important;
             }
             .date-filter-wrap input {
@@ -157,7 +157,7 @@
             .${COMPACT_FILTER_CLASS} button:not(.bpbd-filter-toggle-btn):not(.icon-btn) {
                 min-height: 38px !important;
                 height: 38px !important;
-                font-size: 13px !important;
+                font-size: 14px !important;
                 font-weight: 600 !important;
                 padding: 0 20px !important;
                 border-radius: 6px !important;

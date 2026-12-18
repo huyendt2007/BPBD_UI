@@ -1,0 +1,37 @@
+/* =====================================================================
+   QUY TẮC FONT CHỮ VÀ CỠ CHỮ CHUNG - WEBSITE QUẢN TRỊ (18/12/2026)
+   Căn cứ: kg/ui-mau/QUY_TAC_FONT_CHU.md (quy tắc đã duyệt), Tai_lieu_thiet_ke/De_xuat_Quy_tac_Font_chu.md (hiện trạng, căn cứ tham chiếu)
+   - 1 font: Inter. 5 cỡ: 12 · 14 · 16 · 20 · 28 (px); 11px chỉ cho số đếm trong chấm tròn.
+   - 4 độ đậm: 400 · 500 · 600 · 700.
+   - Không áp dụng cho vùng xem trước văn bản, biểu mẫu (Times New Roman).
+   Việc quy đổi cỡ chữ cũ trên từng trang do quy_tac_font_chu.js thực hiện khi trang hiển thị.
+   ===================================================================== */
+:root {
+    --font-family-base: "Inter", "Segoe UI", Roboto, Arial, sans-serif;
+    --font-family-mono: Consolas, "Courier New", monospace;
+
+    --fs-caption: 12px;   /* Chú thích: ghi chú, lỗi dưới ô, badge, tooltip, thời gian */
+    --fs-body: 14px;      /* Nội dung: nhãn, ô nhập, bảng, nút, tab, menu, breadcrumb */
+    --fs-h2: 16px;        /* Tiêu đề khối, tiêu đề thẻ, tên hệ thống trên header */
+    --fs-h1: 20px;        /* Tiêu đề trang (700), tiêu đề popup (600) */
+    --fs-display: 28px;   /* Số liệu lớn trên thẻ thống kê */
+    --fs-counter: 11px;   /* Chỉ số đếm trong chấm tròn (menu, chuông thông báo) */
+
+    --lh-body: 1.5;
+    --lh-heading: 1.4;
+
+    --fw-regular: 400;
+    --fw-medium: 500;
+    --fw-semibold: 600;
+    --fw-bold: 700;
+}
+
+/* Ô nhập, nút kế thừa font của trang, bỏ cỡ 13.33px mặc định của trình duyệt */
+input, select, textarea, button {
+    font-family: inherit;
+}
+
+/* Không thu nhỏ chữ để vừa bảng: chuỗi dài không có dấu cách (tên tệp, mã) tự xuống dòng khi tràn ô */
+td, th {
+    overflow-wrap: break-word;
+}
