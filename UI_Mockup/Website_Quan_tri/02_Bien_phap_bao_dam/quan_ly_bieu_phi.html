@@ -892,8 +892,10 @@
         }
     </style>
     <!-- Quy tắc Font chữ và Cỡ chữ chung (18/12/2026) - Tai_lieu_thiet_ke/De_xuat_Quy_tac_Font_chu.md -->
-    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261218f">
-    <script src="../../Common/quy_tac_font_chu.js?v=20261218f" defer></script>
+    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261221h">
+    <script src="../../Common/quy_tac_font_chu.js?v=20261221h" defer></script>
+<!-- Popup Xác nhận dùng chung của BPBĐ (nút Hủy bỏ / Đồng ý) -->
+<script src="bpbd_popup_xac_nhan.js?v=20261221a"></script>
 </head>
 
 <body>
@@ -1195,36 +1197,7 @@
         </div>
     </div>
 
-    <!-- 7. POPUP XÁC NHẬN XÓA (Custom Confirmation Modal - Rule 10) -->
-    <div class="modal-overlay" id="confirmDeleteModal">
-        <div class="modal-container confirm-modal-container">
-            <div class="modal-content">
-                <!-- Sticky Header -->
-                <div class="modal-header" style="border-bottom: none; background-color: #FFFFFF;">
-                    <h3 style="color: var(--danger-color);"><i class="fa-solid fa-circle-exclamation"></i> Xác nhận xóa
-                    </h3>
-                    <button class="modal-close-btn" onclick="closeDeleteConfirm()">&times;</button>
-                </div>
-                <!-- Body -->
-                <div class="confirm-modal-body">
-                    <div class="confirm-icon">
-                        <i class="fa-solid fa-trash-can"></i>
-                    </div>
-                    <div class="confirm-message">
-                        <h4>Xóa cấu hình biểu phí?</h4>
-                        <p>Bạn có chắc chắn muốn xóa cấu hình biểu phí <strong id="deleteTargetCode">FE-001</strong>?
-                            Hành động này sẽ chuyển trạng thái biểu phí thành ngưng hoạt động và lưu trữ lịch sử pháp
-                            lý.</p>
-                    </div>
-                </div>
-                <!-- Sticky Footer -->
-                <div class="modal-footer" style="border-top: none; background-color: #FFFFFF;">
-                    <button class="btn btn-secondary" onclick="closeDeleteConfirm()">Hủy bỏ</button>
-                    <button class="btn btn-danger" onclick="executeDelete()">Đồng ý xóa</button>
-                </div>
-            </div>
-        </div>
-    </div>
+    <!-- 7. POPUP XÁC NHẬN XÓA: Popup Xác nhận dùng chung bpbd_popup_xac_nhan.js (openDeleteConfirm), kiểu xóa -->
 
     <!-- TOAST NOTIFICATION FOR USER FEEDBACK -->
     <div class="toast" id="toast">
@@ -2039,15 +2012,26 @@
             renderTable();
         }
 
-        // Delete Confirm Handling (Rule 10: Custom confirmation modal)
+        // Delete Confirm Handling: Popup Xác nhận dùng chung của BPBĐ (bpbd_popup_xac_nhan.js), nút Hủy bỏ / Đồng ý
+        // Theo MH24 - Popup Xác nhận ngừng hoạt động / xóa biểu phí (SRS Cấu hình):
+        // biểu phí Hoạt động: kiểu thường, [MSG-CFM-APP-052]; biểu phí Lưu nháp: kiểu xóa, [MSG-CFM-SYS-001]
         function openDeleteConfirm(code) {
             deleteTargetId = code;
-            document.getElementById("deleteTargetCode").innerText = code;
-            document.getElementById("confirmDeleteModal").classList.add("active");
+            const item = rawMockData.find(x => x.code === code) || {};
+            const ten = String(item.name || code).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+            const nhap = item.status === 'Draft';
+            BpbdXacNhan.mo({
+                tieuDe: nhap ? 'Xác nhận xóa bản ghi' : 'Xác nhận ngừng hoạt động',
+                xoa: nhap,
+                html: nhap
+                    ? `<p>Bạn có chắc chắn muốn xóa bản ghi "${ten}" không?</p>`
+                    : `<p>Bạn có chắc chắn muốn ngừng áp dụng biểu phí "${ten}" không?</p>`,
+                dongY: executeDelete,
+                huy: closeDeleteConfirm
+            });
         }
 
         function closeDeleteConfirm() {
-            document.getElementById("confirmDeleteModal").classList.remove("active");
             deleteTargetId = null;
         }
 
@@ -2074,10 +2058,10 @@
         }
 
     </script>
-    <script src="admin-ui-standardizer.js"></script>
+    <script src="admin-ui-standardizer.js?v=20261221e"></script>
     <script src="bpbd_filter_toggle.js"></script>
     <script src="../../Common/grid_align.js?v=20261030s2"></script>
-    <script src="bpbd_dong_bo_giao_dien.js?v=20261113f"></script>
+    <script src="bpbd_dong_bo_giao_dien.js?v=20261221e"></script>
     <script src="bpbd_bo_cuc_co_dinh.js?v=20261127bc5"></script>
 </body>
 

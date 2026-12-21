@@ -626,6 +626,8 @@ function sdxClaims() {
         nbth: { name: 'Lê Văn Khoa', dob: '20/06/1948', docType: 'CMND/CCCD/Chứng minh quân đội', docNo: '001048001414', docDate: '', docPlace: '', phone: '', email: '', country: 'Việt Nam', city: 'Thành phố Hà Nội', ward: '00004 - Phường Hoàn Kiếm', address: 'Số 9 phố Hàng Gai' },
         docBase: 'Quyết định hủy bỏ quyết định tạm giữ số 37/QĐ-CQĐT ngày 20/08/2026',
         vanBanCanCu: [{ name: 'Quyết định hủy bỏ quyết định tạm giữ số 37/QĐ-CQĐT', file: 'QD_37_CQDT_huy_tam_giu.pdf' }],
+        // Cán bộ được giao cùng ngày thụ lý (07/10/2026)
+        appointedOfficers: sdxAppointed('Công an phường Hoàn Kiếm', '07/10/2026'),
         status: 'Đang phục hồi danh dự', phddStatus: 'Đang thực hiện', slaText: 'Lập Thông báo tổ chức thực hiện phục hồi danh dự',
         files: [{ name: 'Van_ban_yeu_cau_phuc_hoi_danh_du_BT-2026-414.pdf', url: '#' }],
         timeline: [

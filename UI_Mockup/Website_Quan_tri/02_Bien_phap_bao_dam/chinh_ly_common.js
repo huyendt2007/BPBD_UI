@@ -999,14 +999,19 @@
     function openModal(id) { byId(id).classList.add('active'); }
     function closeModal(id) { const el = byId(id); if (el) el.classList.remove('active'); }
 
-    // Xác nhận chung (Popup Custom Modal)
+    // Xác nhận chung (Popup Custom Modal): Popup Xác nhận dùng chung của BPBĐ (bpbd_popup_xac_nhan.js).
+    // Nhãn nút luôn Hủy bỏ / Đồng ý (okLabel của nơi gọi không còn dùng); popup xóa tự đổi sang màu đỏ.
     function confirmBox(message, okLabel) {
+        if (window.BpbdXacNhan) {
+            return new Promise(resolve => {
+                BpbdXacNhan.mo({ noiDung: message, dongY: () => resolve(true), huy: () => resolve(false) });
+            });
+        }
         const el = ensureModal('clConfirm', modalShell('clConfirm', 'Xác nhận', '<i class="fa-solid fa-circle-question" style="color:#F59E0B;"></i>',
             '<div data-msg style="font-size:13.5px;"></div>',
-            '<button type="button" class="cl-btn cl-btn-outline" data-cancel>Hủy</button><button type="button" class="cl-btn cl-btn-primary" data-ok>Đồng ý</button>', 480));
+            '<button type="button" class="cl-btn cl-btn-outline" data-cancel>Hủy bỏ</button><button type="button" class="cl-btn cl-btn-primary" data-ok>Đồng ý</button>', 480));
         el.classList.add('cl-top');
         el.querySelector('[data-msg]').textContent = message;
-        el.querySelector('[data-ok]').textContent = okLabel || 'Đồng ý';
         openModal('clConfirm');
         return new Promise(resolve => {
             const done = r => { closeModal('clConfirm'); ok.removeEventListener('click', onOk); cancel.removeEventListener('click', onCancel); resolve(r); };

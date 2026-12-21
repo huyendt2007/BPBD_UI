@@ -1267,7 +1267,8 @@ document.addEventListener('DOMContentLoaded', function () {
             transactionType: p.transactionType,
             subtype: p.subtype, requester: p.requestor || p.customer, grantor: p.customer, securedParty: p.mortgagee,
             receivedAt: p.date, submitter: p.requestor || p.customer, pin: ['Đăng ký mới', 'Đăng ký lần đầu'].includes(p.type) ? p.pin : '',
-            source: getListSourceLabel(p.channel), assetType: p.assetType
+            source: getListSourceLabel(p.channel), assetType: p.assetType,
+            noticeRequests: p.noticeRequests || []
         };
     }
 
@@ -1446,6 +1447,11 @@ document.addEventListener('DOMContentLoaded', function () {
                 data.contractNo = `HĐ-${matchedProfile.pin || '2026'}/2026`;
                 data.contractDate = String(firstNode.date || '').split(' ')[0] || data.contractDate;
                 data.loanValue = "1.500.000.000 VNĐ";
+                // Hồ sơ có tích Trường hợp được miễn nghĩa vụ nộp phí: hiển thị tài liệu chứng minh để Cán bộ kiểm tra
+                if (matchedProfile.mienPhi) {
+                    data.exemptFee = 'Có';
+                    data.exemptFeeDoc = `Tai_lieu_mien_phi_${matchedProfile.id}.pdf`;
+                }
                 // Phiếu thuộc dữ liệu giả lập Lọc phiếu trùng lặp: dùng đúng số giấy tờ và hợp đồng đã khai để đối chiếu với Khối Hồ sơ trùng lặp
                 const tlRec = window.TRUNGLAP ? TRUNGLAP.bySo(matchedProfile.registrationNo || matchedProfile.id) : null;
                 if (tlRec) {
@@ -2481,6 +2487,8 @@ document.addEventListener('DOMContentLoaded', function () {
             { key: 'loanValue', label: 'Giá trị khoản vay hoặc nghĩa vụ (VND)', block: 'Thông tin chung', elementId: 'loanValueVal', fieldId: 'loanValueField' },
             { key: 'scale', label: 'Quy mô', block: 'Thông tin chung', elementId: 'scaleVal', fieldId: 'scaleField' },
             { key: 'femaleOwner', label: 'Chủ doanh nghiệp là nữ giới', block: 'Thông tin chung', elementId: 'femaleOwnerVal', fieldId: 'femaleOwnerField' },
+            { key: 'exemptFee', label: 'Trường hợp được miễn nghĩa vụ nộp phí', block: 'Thông tin chung', elementId: 'exemptFeeVal', fieldId: 'exemptFeeField', visibleCondition: (node, val) => val === 'Có' },
+            { key: 'exemptFeeDoc', label: 'Tài liệu chứng minh được miễn nghĩa vụ nộp phí', block: 'Thông tin chung', elementId: 'exemptFeeDocVal', fieldId: 'exemptFeeDocField', isLink: true, visibleCondition: (node, val) => !!val },
             { key: 'receivingAgency', label: 'Cơ quan tiếp nhận', block: 'Thông tin chung', elementId: 'receivingAgencyVal', fieldId: 'receivingAgencyField' }
         ];
         generalFields.forEach(field => renderFieldDiff(field, currData, prevData));
@@ -3185,6 +3193,8 @@ document.addEventListener('DOMContentLoaded', function () {
                     field.style.display = (transType === 'Biện pháp bảo đảm') ? 'flex' : 'none';
                 } else if (fId === 'contractTypeField') {
                     field.style.display = (transType === 'Hợp đồng') ? 'flex' : 'none';
+                } else if (fId === 'exemptFeeField' || fId === 'exemptFeeDocField') {
+                    field.style.display = (currentSelectedVersion.data.exemptFee === 'Có') ? 'flex' : 'none';
                 } else {
                     field.style.display = 'flex';
                     hasGeneralDiff = true;

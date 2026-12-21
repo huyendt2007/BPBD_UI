@@ -8,7 +8,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="../Common/style_iframe.css">
+    <link rel="stylesheet" href="../Common/style_iframe.css?v=20261211b">
     <script src="../Common/iframe_helper.js"></script>
     <style>
         /* Phường/Xã (chỉ hiển thị khi Quốc gia = Việt Nam): bố trí lại lưới địa chỉ khi có thêm ô Phường/Xã */
@@ -48,6 +48,9 @@
             }
         }
     </style>
+    <!-- Quy tắc Font chữ và Cỡ chữ chung (18/12/2026) - kg/ui-mau/QUY_TAC_FONT_CHU.md -->
+    <link rel="stylesheet" href="../Common/quy_tac_font_chu.css?v=20261221h">
+    <script src="../Common/quy_tac_font_chu.js?v=20261221h" defer></script>
 </head>
 
 <body>
@@ -96,6 +99,8 @@
             <span>Bảng thông tin Thời điểm đăng ký biện pháp bảo đảm bằng chứng khoán đã đăng ký tập trung tại Tổng công
                 ty lưu ký và bù trừ chứng khoán Việt Nam <span>*</span> Trống</span>
         </div>
+        <!-- Thanh các bước -->
+        <div id="thanhCacBuoc"></div>
         <header class="page-header">
             <h1 class="page-title">Đăng ký biện pháp bảo đảm, Hợp đồng</h1>
         </header>
@@ -126,6 +131,19 @@
                             <option value="chi_nhanh">Chi nhánh của pháp nhân, người đại diện</option>
                         </select>
                     </div>
+                    <div class="form-group hidden" id="tuCachDaiDienGroup" style="grid-column: 1 / -1;">
+                        <label class="form-label">Trường hợp <span class="required-mark">*</span></label>
+                        <div id="tuCachDaiDienList" style="display: flex; flex-direction: column; gap: 6px;">
+                            <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;"><input type="radio" name="tuCachDaiDien" value="chiNhanh"> Chi nhánh của pháp nhân được pháp nhân giao nhiệm vụ thực hiện yêu cầu đăng ký</label>
+                            <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;"><input type="radio" name="tuCachDaiDien" value="daiDienTkDuocDaiDien"> Người đại diện, đăng ký qua tài khoản của người được đại diện</label>
+                            <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;"><input type="radio" name="tuCachDaiDien" value="daiDienTkDaiDien"> Người đại diện, đăng ký qua tài khoản đăng ký trực tuyến của người đại diện</label>
+                        </div>
+                    </div>
+                    <div class="form-group hidden" id="maTkDuocDaiDienWrapper">
+                        <label class="form-label" for="maTkDuocDaiDien">Mã số tài khoản đăng ký trực tuyến của người được đại diện <span class="required-mark">*</span></label>
+                        <input type="text" class="form-control" id="maTkDuocDaiDien" maxlength="50" placeholder="Nhập mã số tài khoản của người được đại diện">
+                        <span class="form-text" style="display:block; font-size: 12px; color: var(--text-muted);">Thông tin biện pháp bảo đảm được cập nhật vào tài khoản của người được đại diện, không cập nhật vào tài khoản của người đại diện. Trường hợp này không phải tải văn bản về đại diện.</span>
+                    </div>
                     <div class="form-group hidden" id="uploadTaiLieuWrapper">
                         <label class="form-label">Tải lên tài liệu chứng minh (định dạng PDF) <span
                                 class="required-mark">*</span></label>
@@ -135,19 +153,19 @@
                                 style="padding: 6px 12px; font-size: 13px;">
                                 Chọn tệp PDF...
                             </button>
-                            <span id="lblFileNameTaiLieu"
+                            <span id="lblFileNameTaiLieu" data-tep-ten
                                 style="font-size: 13px; color: var(--text-muted); font-style: italic;">Chưa chọn
                                 tệp</span>
                             <div id="actionsTaiLieu" style="display: none; align-items: center; gap: 8px;">
                                 <a href="#" id="lnkXemFileTaiLieu" target="_blank"
-                                    style="color: #1677ff; text-decoration: none; font-size: 13px;">Xem file</a>
+                                    style="color: var(--secondary-color); font-weight: 600; text-decoration: none; font-size: 13px;">Xem file</a>
                                 <span style="color: var(--border-color); font-size: 12px;">|</span>
                                 <a href="#" id="lnkXoaFileTaiLieu"
-                                    style="color: #ff4d4f; text-decoration: underline; font-size: 13px;">Xóa</a>
+                                    style="color: var(--danger-color); text-decoration: underline; font-size: 13px;">Xóa</a>
                             </div>
-                            <input type="file" accept=".pdf" id="uploadTaiLieu" style="display: none;">
+                            <input type="file" accept=".pdf" id="uploadTaiLieu" data-kt-ten="Tài liệu chứng minh" style="display: none;">
                         </div>
-                        <span class="form-text">Dung lượng tệp tin tối đa 20MB.</span>
+                        <span class="form-text" style="font-size: 12px; color: var(--text-muted);">Dung lượng tệp tin tối đa 20MB.</span>
                     </div>
                 </div>
             </section>
@@ -236,6 +254,33 @@
                         </span>
                     </label>
                 </div>
+                <div class="form-group" style="margin-top: var(--spacing-sm);">
+                    <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                        <input type="checkbox" id="chkMienPhi">
+                        <span>Trường hợp được miễn nghĩa vụ nộp phí</span>
+                    </label>
+                </div>
+                <div class="form-group hidden" id="mienPhiWrapper">
+                    <label class="form-label">Tài liệu chứng minh được miễn nghĩa vụ nộp phí <span class="required-mark">*</span></label>
+                    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
+                        <button type="button" class="btn btn-outline-primary"
+                            onclick="document.getElementById('fileMienPhi').click()"
+                            style="padding: 6px 12px; font-size: 13px;">
+                            Chọn tệp PDF...
+                        </button>
+                        <span id="lblFileNameMienPhi" data-tep-ten
+                            style="font-size: 13px; color: var(--text-muted); font-style: italic;">Chưa chọn tệp</span>
+                        <div id="actionsMienPhi" style="display: none; align-items: center; gap: 8px;">
+                            <a href="#" id="lnkXemFileMienPhi" target="_blank"
+                                style="color: var(--secondary-color); font-weight: 600; text-decoration: none; font-size: 13px;">Xem file</a>
+                            <span style="color: var(--border-color); font-size: 12px;">|</span>
+                            <a href="#" id="lnkXoaFileMienPhi"
+                                style="color: var(--danger-color); text-decoration: underline; font-size: 13px;">Xóa</a>
+                        </div>
+                        <input type="file" accept=".pdf" id="fileMienPhi" style="display: none;">
+                    </div>
+                    <span class="form-text" style="display:block; font-size: 12px; color: var(--text-muted);">Chọn nộp một trong các tài liệu: hợp đồng bảo đảm, hợp đồng tín dụng hoặc văn bản khác có thông tin về việc thuộc diện được miễn nghĩa vụ nộp phí. Chỉ nộp một lần trong đăng ký cùng một biện pháp bảo đảm. Trường hợp tài liệu không chứng minh được thuộc diện miễn nghĩa vụ nộp phí, hồ sơ sẽ bị từ chối. Dung lượng tệp tin tối đa 20MB.</span>
+                </div>
             </section>
 
             <!-- BÊN THẾ CHẤP -->
@@ -244,9 +289,10 @@
                     style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--border-color); padding-bottom: 8px; margin-bottom: var(--spacing-md);">
                     <h2 class="section-title" id="titleBenTheChap" style="border: none; padding: 0; margin: 0;">Bên
                         thế chấp</h2>
-                    <button type="button" class="btn btn-outline-primary hidden" id="btnThemTC" style="margin: 0;">+
+                    <button type="button" class="btn btn-outline-primary hidden" id="btnThemTC" style="margin: 0; display: none;">+
                         Thêm Bên thế chấp</button>
                 </div>
+                <p class="form-text" id="goiYNhieuTC" style="font-size: 12px; color: var(--text-muted); margin: -4px 0 var(--spacing-sm);"></p>
 
                 <div id="subFormBenTheChap" class="sub-form subject-compact-form">
                     <div class="subject-compact-toolbar">
@@ -299,7 +345,7 @@
                         style="margin-top: var(--spacing-md); padding-top: 16px; border: none; justify-content: flex-end;">
                         <button type="button" class="btn btn-outline-primary hidden" id="btnHuyTC"
                             style="margin-right: 8px;">HỦY</button>
-                        <button type="button" class="btn btn-primary" id="btnLuuTC">LƯU</button>
+                        <button type="button" class="btn btn-primary" id="btnLuuTC">THÊM VÀO DANH SÁCH</button>
                     </div>
                 </div>
 
@@ -333,11 +379,12 @@
                         nhận thế chấp</h2>
                     <div id="wrapperBtnNTC" style="display: flex; gap: 8px;">
                         <button type="button" class="btn btn-outline-primary hidden" id="btnThemNTC"
-                            style="margin: 0;">+ Thêm Bên nhận thế chấp</button>
+                            style="margin: 0; display: none;">+ Thêm Bên nhận thế chấp</button>
                         <button type="button" class="btn btn-outline-primary" id="btnLayNguoiDangKy"
                             style="margin: 0;">THÊM NGƯỜI ĐĂNG KÝ LÀ BÊN NHẬN THẾ CHẤP</button>
                     </div>
                 </div>
+                <p class="form-text" id="goiYNhieuNTC" style="font-size: 12px; color: var(--text-muted); margin: -4px 0 var(--spacing-sm);"></p>
 
                 <div id="subFormBenNhanTheChap" class="sub-form subject-compact-form">
                     <div class="grid-2-cols subject-compact-grid">
@@ -370,7 +417,7 @@
                         style="margin-top: var(--spacing-md); padding-top: 16px; border: none; justify-content: flex-end;">
                         <button type="button" class="btn btn-outline-primary hidden" id="btnHuyNTC"
                             style="margin-right: 8px;">HỦY</button>
-                        <button type="button" class="btn btn-primary" id="btnLuuNTC">LƯU</button>
+                        <button type="button" class="btn btn-primary" id="btnLuuNTC">THÊM VÀO DANH SÁCH</button>
                     </div>
                 </div>
 
@@ -442,13 +489,6 @@
                 <div class="form-group">
                     <label class="form-label" style="display:flex; align-items:center;">
                         Loại tài sản <span class="required-mark">*</span>
-                        <span class="tooltip-icon tooltip-right" style="margin-left: 6px;"
-                            data-tooltip="Hướng dẫn kê khai Loại tài sản:
-1. Đối với hàng hóa luân chuyển: Kê khai theo giá trị hàng hóa hoặc theo loại hàng hóa.
-2. Đối với kho hàng: Kê khai theo giá trị hàng hóa hoặc theo tên, loại hàng hóa và kê khai thêm thông tin về địa chỉ hoặc số hiệu kho hoặc dấu hiệu khác của vị trí kho hàng. Không kê khai nhà kho, công trình xây dựng khác hoặc kho bãi được sử dụng cho việc chứa hoặc lưu trữ hàng hóa.
-3. Đối với quyền tài sản: Kê khai tên quyền tài sản được dùng để bảo đảm và căn cứ phát sinh quyền tài sản. Trường hợp căn cứ phát sinh quyền có ghi rõ tên quyền tài sản thì kê khai thông tin về tên quyền phải phù hợp với thông tin này (nếu là hợp đồng thì kê khai tên hợp đồng, số hợp đồng, thời điểm có hiệu lực, các bên tham gia; đối với căn cứ khác thì kê khai tên căn cứ, tên chủ thể ban hành, số căn cứ, thời điểm có hiệu lực/ngày ký).
-4. Đối với chứng khoán không đăng ký tập trung: Thông tin kê khai phải thể hiện được tài sản là chứng khoán không đăng ký tập trung (bao gồm cả chứng khoán đã đăng ký tập trung tại Tổng công ty lưu ký và bù trừ chứng khoán Việt Nam mà trở thành chứng khoán không đăng ký tập trung).
-5. Đối đối với động sản khác: Phạm vi kê khai có thể là một, một số hoặc toàn bộ tài sản hiện có hoặc tài sản hình thành trong tương lai nhưng không bao gồm tàu bay, tàu biển, chứng khoán đã đăng ký tập trung, quyền sử dụng đất, nhà ở, công trình xây dựng.">i</span>
                     </label>
                     <div class="check-group">
                         <label class="check-item">
@@ -459,7 +499,7 @@
                         <label class="check-item">
                             <input type="checkbox" id="chkTauCa">
                             <span class="check-label">Tài sản bảo đảm là tàu cá; phương tiện giao thông đường thủy nội
-                                địa; phương tiện giao thông đường sắt, đường thủy, đường sắt</span>
+                                địa; phương tiện giao thông đường sắt; phương tiện chuyên dùng trên đường bộ, đường thủy, đường sắt</span>
                         </label>
                         <label class="check-item">
                             <input type="checkbox" id="chkQuyenTaiSan">
@@ -472,6 +512,7 @@
                         </label>
                         <div class="asset-inline-description hidden" id="descCayHangNamWrapper">
                             <textarea class="form-control asset-description-input" id="descCayHangNam" rows="3"></textarea>
+                        <span class="form-text kh-goi-y-ts" style="display:block; font-size: 12px; color: var(--text-muted);">Thông tin kê khai phải thể hiện được loại tài sản là cây hằng năm theo quy định của Luật Trồng trọt, là công trình tạm theo quy định của Luật Xây dựng.</span>
                         </div>
                         <label class="check-item">
                             <input type="checkbox" id="chkHangHoa">
@@ -491,6 +532,7 @@
                         </label>
                         <div class="asset-inline-description hidden" id="descDongSanKhacWrapper">
                             <textarea class="form-control asset-description-input" id="descDongSanKhac" rows="3"></textarea>
+                        <span class="form-text kh-goi-y-ts" style="display:block; font-size: 12px; color: var(--text-muted);">Phạm vi kê khai có thể là một, một số hoặc toàn bộ tài sản hiện có hoặc tài sản hình thành trong tương lai nhưng không bao gồm tàu bay, tàu biển, chứng khoán đã đăng ký tập trung, quyền sử dụng đất, nhà ở, công trình xây dựng.</span>
                         </div>
                     </div>
                 </div>
@@ -498,6 +540,7 @@
                 <!-- Lưới Số khung -->
                 <div id="gridSoKhung" class="sub-form hidden">
                     <h3 style="font-size: 16px; margin-bottom: 12px; color: var(--primary-color);">Số khung *</h3>
+                    <div class="kh-luu-y-bien-so" style="display:flex; gap:8px; align-items:flex-start; margin-bottom:12px; padding:10px 12px; background:#FFFBEB; border:1px solid #FDE68A; border-left:4px solid #F59E0B; border-radius:6px; font-size:13px; line-height:1.5; color:#92400E;"><i class="fa-solid fa-circle-exclamation" style="margin-top:3px;"></i><span><strong>Lưu ý:</strong> Để có đủ thông tin đáp ứng yêu cầu kết nối, chia sẻ dữ liệu với Cục CSGT, đề nghị người yêu cầu đăng ký kê khai Biển số của phương tiện theo Giấy chứng nhận nhưng không nhập thông tin &quot;(T)&quot; hoặc &quot;(V)&quot;, nếu có trên Giấy chứng nhận.</span></div>
                     <div style="margin-bottom: 12px; display: flex; flex-wrap: wrap; gap: 8px;">
                         <button type="button" class="btn btn-outline-primary" id="btnThemSoKhung">+ Thêm số
                             khung</button>
@@ -548,10 +591,11 @@
                                     <th>
                                         <div style="display: flex; align-items: center;">
                                             BIỂN SỐ
-                                            <span class="tooltip-icon red"
-                                                data-tooltip="Để có đủ thông tin đáp ứng yêu cầu kết nối, chia sẻ dữ liệu với Cục CSGT, đề nghị người yêu cầu đăng ký kê khai biển số của phương tiện theo Giấy chứng nhận nhưng không nhập thông tin '(T)' hoặc '(V)', nếu có trên Giấy chứng nhận">i</span>
                                         </div>
                                     </th>
+                                    <th style="min-width:90px;">THÔNG BÁO BẢN GIẤY</th>
+                                    <th style="min-width:90px;">THÔNG BÁO BẢN ĐIỆN TỬ</th>
+                                    <th style="min-width:220px;">TÊN VÀ ĐỊA CHỈ CƠ QUAN TIẾP NHẬN THÔNG BÁO</th>
                                     <th>Xóa</th>
                                 </tr>
                             </thead>
@@ -568,6 +612,9 @@
                                     <td><input type="text" class="form-control"></td>
                                     <td><input type="text" class="form-control"></td>
                                     <td><input type="text" class="form-control"></td>
+                                    <td style="text-align:center;"><input type="checkbox" class="tb-giay" title="Yêu cầu thông báo bằng bản giấy"></td>
+                                    <td style="text-align:center;"><input type="checkbox" class="tb-dien-tu" title="Yêu cầu thông báo bằng bản điện tử"></td>
+                                    <td><input type="text" class="form-control tb-co-quan"></td>
                                     <td><button type="button" class="btn btn-danger btn-xoa-row-sk"
                                             style="padding: 4px 8px; font-size:12px;">X</button></td>
                                 </tr>
@@ -624,6 +671,9 @@
                                     <th>TÊN/HỌ TÊN CHỦ PHƯƠNG TIỆN/CHỦ SỞ HỮU</th>
                                     <th>SỐ ĐĂNG KÝ, CƠ QUAN CẤP GIẤY CHỨNG NHẬN</th>
                                     <th>CẤP PHƯƠNG TIỆN</th>
+                                    <th style="min-width:90px;">THÔNG BÁO BẢN GIẤY</th>
+                                    <th style="min-width:90px;">THÔNG BÁO BẢN ĐIỆN TỬ</th>
+                                    <th style="min-width:220px;">TÊN VÀ ĐỊA CHỈ CƠ QUAN TIẾP NHẬN THÔNG BÁO</th>
                                     <th>Xóa</th>
                                 </tr>
                             </thead>
@@ -635,6 +685,9 @@
                                     <td><input type="text" class="form-control"></td>
                                     <td><input type="text" class="form-control"></td>
                                     <td><input type="text" class="form-control"></td>
+                                    <td style="text-align:center;"><input type="checkbox" class="tb-giay" title="Yêu cầu thông báo bằng bản giấy"></td>
+                                    <td style="text-align:center;"><input type="checkbox" class="tb-dien-tu" title="Yêu cầu thông báo bằng bản điện tử"></td>
+                                    <td><input type="text" class="form-control tb-co-quan"></td>
                                     <td><button type="button" class="btn btn-danger btn-xoa-row-tc"
                                             style="padding: 4px 8px; font-size:12px;">X</button></td>
                                 </tr>
@@ -655,45 +708,94 @@
                     <h3 style="font-size: 16px; margin-bottom: 12px; color: var(--primary-color);">Tài sản bảo đảm là
                         quyền tài sản hoặc một phần quyền tài sản</h3>
                     <div class="form-group">
-                        <label class="form-label">Tên quyền <span class="required-mark">*</span></label>
-                        <textarea class="form-control" id="qts_tenQuyen" rows="2"></textarea>
+                        <label class="form-label">Tên quyền tài sản được dùng để bảo đảm <span class="required-mark">*</span></label>
+                        <textarea class="form-control" id="qts_tenQuyen" rows="2"
+                            placeholder="Kê khai tên quyền cụ thể hoặc các, tất cả quyền tài sản."></textarea>
+                        <span class="form-text kh-goi-y-ts" style="display:block; font-size: 12px; color: var(--text-muted);">Trường hợp căn cứ phát sinh quyền có ghi rõ tên quyền tài sản thì tên quyền kê khai phải phù hợp với thông tin này.</span>
                     </div>
                     <div class="form-group">
                         <label class="form-label">Căn cứ phát sinh quyền <span class="required-mark">*</span></label>
-                        <textarea class="form-control" id="qts_canCu" rows="2"></textarea>
+                        <div class="check-group" id="qtsLoaiCanCuGroup" style="flex-direction: row; flex-wrap: wrap; gap: 16px;">
+                            <label class="check-item"><input type="radio" name="qtsLoaiCanCu" id="qtsCanCuHopDong" value="hopDong">
+                                <span class="check-label">Quyền tài sản phát sinh từ hợp đồng</span></label>
+                            <label class="check-item"><input type="radio" name="qtsLoaiCanCu" id="qtsCanCuKhac" value="canCuKhac">
+                                <span class="check-label">Quyền tài sản phát sinh từ căn cứ khác</span></label>
+                        </div>
+                    </div>
+                    <div id="qtsKhoiHopDong" style="display:none; grid-template-columns: 1fr 1fr; gap: 0 16px;">
+                        <div class="form-group">
+                            <label class="form-label">Tên hợp đồng <span class="required-mark">*</span></label>
+                            <input type="text" class="form-control" id="qts_hdTen">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Số hợp đồng</label>
+                            <input type="text" class="form-control" id="qts_hdSo">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Thời điểm có hiệu lực <span class="required-mark">*</span></label>
+                            <input type="text" class="form-control" id="qts_hdNgay" placeholder="dd/mm/yyyy">
+                            <span class="form-text" style="font-size: 12px; color: var(--text-muted);">Ngày công chứng, chứng thực; nếu không công chứng, chứng thực thì ngày có hiệu lực theo thỏa thuận, không có thỏa thuận thì ngày ký hợp đồng.</span>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Các bên tham gia xác lập hợp đồng <span class="required-mark">*</span></label>
+                            <textarea class="form-control" id="qts_hdCacBen" rows="2"></textarea>
+                        </div>
+                    </div>
+                    <div id="qtsKhoiCanCuKhac" style="display:none; grid-template-columns: 1fr 1fr; gap: 0 16px;">
+                        <div class="form-group">
+                            <label class="form-label">Tên căn cứ <span class="required-mark">*</span></label>
+                            <input type="text" class="form-control" id="qts_ckTen">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Tên chủ thể ban hành căn cứ <span class="required-mark">*</span></label>
+                            <input type="text" class="form-control" id="qts_ckChuThe">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Số căn cứ</label>
+                            <input type="text" class="form-control" id="qts_ckSo">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Thời điểm có hiệu lực hoặc thời điểm ký <span class="required-mark">*</span></label>
+                            <input type="text" class="form-control" id="qts_ckNgay" placeholder="dd/mm/yyyy">
+                            <span class="form-text" style="font-size: 12px; color: var(--text-muted);">Ngày có hiệu lực thể hiện trên căn cứ; nếu căn cứ không thể hiện thì ngày ký văn bản.</span>
+                        </div>
                     </div>
                 </div>
 
                 <!-- Form Hàng hóa -->
                 <div id="gridHangHoa" class="sub-form hidden">
-                    <h3 style="font-size: 16px; margin-bottom: 12px; color: var(--primary-color);">Hàng hóa lưu chuyển /
+                    <h3 style="font-size: 16px; margin-bottom: 12px; color: var(--primary-color);">Hàng hóa luân chuyển /
                         Kho hàng</h3>
                     <div class="form-group">
-                        <div class="check-group" style="flex-direction: row; gap: 16px; margin-bottom: 12px;">
-                            <label class="check-item"><input type="radio" name="loaiHangHoa" id="radioLuanchuyen"> <span
-                                    class="check-label">Hàng hóa luân chuyển</span></label>
-                            <label class="check-item"><input type="radio" name="loaiHangHoa" id="radioKhoHang"> <span
+                        <div class="check-group" id="hhLoaiGroup" style="flex-direction: row; flex-wrap: wrap; gap: 16px;">
+                            <label class="check-item"><input type="checkbox" id="chkHHLuanChuyen"> <span
+                                    class="check-label">Hàng hóa luân chuyển trong quá trình sản xuất kinh doanh</span></label>
+                            <label class="check-item"><input type="checkbox" id="chkHHKhoHang"> <span
                                     class="check-label">Kho hàng</span></label>
                         </div>
-                        <label class="form-label">Giá trị hàng hóa/Tên, loại hàng hóa <span
-                                class="required-mark">*</span></label>
-                        <textarea class="form-control" rows="2" id="hh_giaTriTenLoai"></textarea>
                     </div>
-                    <div id="fieldsKhoHang" class="hidden"
-                        style="margin-top: 12px; border-top: 1px dashed var(--border-color); padding-top: 12px;">
-                        <div class="form-group">
-                            <label class="form-label">Địa chỉ kho hàng <span class="required-mark">*</span></label>
-                            <textarea class="form-control" rows="2" id="hh_diaChiKho"></textarea>
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">Số hiệu kho hàng/Dấu hiệu khác của vị trí kho hàng</label>
-                            <textarea class="form-control" rows="2" id="hh_soHieuKho"></textarea>
-                        </div>
+                    <div id="fieldsLuanChuyen" class="hidden form-group">
+                        <label class="form-label">Tên hàng hóa, giá trị hàng hóa hoặc loại hàng hóa <span
+                                class="required-mark">*</span></label>
+                        <textarea class="form-control" rows="2" id="hh_giaTriTenLoai"
+                            placeholder="Kê khai tên hàng hóa."></textarea>
+                        <span class="form-text kh-goi-y-ts" style="display:block; font-size: 12px; color: var(--text-muted);">Kê khai theo giá trị hàng hóa hoặc theo loại hàng hóa.</span>
+                    </div>
+                    <div id="fieldsKhoHang" class="hidden form-group">
+                        <label class="form-label">Địa chỉ hoặc số hiệu kho hoặc dấu hiệu khác của vị trí kho hàng <span
+                                class="required-mark">*</span></label>
+                        <textarea class="form-control" rows="2" id="hh_viTriKho"></textarea>
+                        <span class="form-text" style="font-size: 12px; color: var(--text-muted);">Không kê khai nhà kho, công trình xây dựng khác hoặc kho bãi được sử dụng cho việc chứa hoặc lưu trữ hàng hóa.</span>
                     </div>
                 </div>
 
                 <!-- Form Chứng khoán -->
                 <div id="gridChungKhoan" class="sub-form hidden">
+                    <div class="form-group">
+                        <label class="form-label">Mô tả chứng khoán <span class="required-mark">*</span></label>
+                        <textarea class="form-control" id="ck_moTa" rows="2"></textarea>
+                        <span class="form-text kh-goi-y-ts" style="display:block; font-size: 12px; color: var(--text-muted);">Thông tin kê khai phải thể hiện được tài sản là chứng khoán không đăng ký tập trung, bao gồm cả chứng khoán đã đăng ký tập trung tại Tổng công ty lưu ký và bù trừ chứng khoán Việt Nam mà trở thành chứng khoán không đăng ký tập trung.</span>
+                    </div>
                     <h3 style="font-size: 16px; margin-bottom: 12px; color: var(--primary-color);">Bảng thông tin Thời
                         điểm đăng ký biện pháp bảo đảm bằng chứng khoán đã đăng ký tập trung tại Tổng công ty lưu ký và
                         bù trừ chứng khoán Việt Nam</h3>
@@ -720,28 +822,46 @@
                         </table>
                     </div>
                     <div class="form-group">
-                        <label class="form-label">Đính kèm file .PDF <span class="required-mark">*</span></label>
+                        <label class="form-label">Tài liệu đính kèm (định dạng .pdf) <span class="required-mark">*</span></label>
                         <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
                             <button type="button" class="btn btn-outline-primary"
                                 onclick="document.getElementById('fileChungKhoan').click()"
                                 style="padding: 6px 12px; font-size: 13px;">
                                 Chọn tệp PDF...
                             </button>
-                            <span id="lblFileNameChungKhoan"
+                            <span id="lblFileNameChungKhoan" data-tep-ten
                                 style="font-size: 13px; color: var(--text-muted); font-style: italic;">Chưa chọn
                                 tệp</span>
                             <div id="actionsChungKhoan" style="display: none; align-items: center; gap: 8px;">
                                 <a href="#" id="lnkXemFileChungKhoan" target="_blank"
-                                    style="color: #1677ff; text-decoration: none; font-size: 13px;">Xem file</a>
+                                    style="color: var(--secondary-color); font-weight: 600; text-decoration: none; font-size: 13px;">Xem file</a>
                                 <span style="color: var(--border-color); font-size: 12px;">|</span>
                                 <a href="#" id="lnkXoaFileChungKhoan"
-                                    style="color: #ff4d4f; text-decoration: underline; font-size: 13px;">Xóa</a>
+                                    style="color: var(--danger-color); text-decoration: underline; font-size: 13px;">Xóa</a>
                             </div>
                             <input type="file" class="form-control" id="fileChungKhoan" accept=".pdf"
                                 style="display: none;">
                         </div>
-                        <span class="form-text" style="font-size: 11.5px; margin-top: 4px;">Chỉ chấp nhận tệp tin .pdf
-                            dung lượng &lt; 20MB.</span>
+                    </div>
+                    <div class="form-group">
+                        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
+                            <button type="button" class="btn btn-outline-primary"
+                                onclick="document.getElementById('fileXacNhanCK').click()"
+                                style="padding: 6px 12px; font-size: 13px;">
+                                Chọn tệp PDF...
+                            </button>
+                            <span id="lblFileNameXacNhanCK" data-tep-ten
+                                style="font-size: 13px; color: var(--text-muted); font-style: italic;">Chưa chọn tệp</span>
+                            <div id="actionsXacNhanCK" style="display: none; align-items: center; gap: 8px;">
+                                <a href="#" id="lnkXemFileXacNhanCK" target="_blank"
+                                    style="color: var(--secondary-color); font-weight: 600; text-decoration: none; font-size: 13px;">Xem file</a>
+                                <span style="color: var(--border-color); font-size: 12px;">|</span>
+                                <a href="#" id="lnkXoaFileXacNhanCK"
+                                    style="color: var(--danger-color); text-decoration: underline; font-size: 13px;">Xóa</a>
+                            </div>
+                            <input type="file" class="form-control" id="fileXacNhanCK" accept=".pdf" style="display: none;">
+                        </div>
+                        <span class="form-text" style="display:block; font-size: 12px; color: var(--text-muted);">Hợp đồng bảo đảm: bản chính hoặc bản sao có chứng thực. Văn bản xác nhận do Tổng công ty lưu ký và bù trừ chứng khoán Việt Nam cấp: bản chính. Dung lượng mỗi tệp tin tối đa 20MB.</span>
                     </div>
                 </div>
             </section>
@@ -933,20 +1053,19 @@
                                     style="padding: 6px 12px; font-size: 13px;">
                                     Chọn tệp PDF...
                                 </button>
-                                <span id="lblFileNameC08"
+                                <span id="lblFileNameC08" data-tep-ten
                                     style="font-size: 13px; color: var(--text-muted); font-style: italic;">Chưa chọn
                                     tệp</span>
                                 <div id="actionsC08" style="display: none; align-items: center; gap: 8px;">
                                     <a href="#" id="lnkXemFileC08" target="_blank"
-                                        style="color: #1677ff; text-decoration: none; font-size: 13px;">Xem file</a>
+                                        style="color: var(--secondary-color); font-weight: 600; text-decoration: none; font-size: 13px;">Xem file</a>
                                     <span style="color: var(--border-color); font-size: 12px;">|</span>
                                     <a href="#" id="lnkXoaFileC08"
-                                        style="color: #ff4d4f; text-decoration: underline; font-size: 13px;">Xóa</a>
+                                        style="color: var(--danger-color); text-decoration: underline; font-size: 13px;">Xóa</a>
                                 </div>
                                 <input type="file" accept=".pdf" id="c08ProofFile" style="display: none;">
                             </div>
-                            <span class="form-text" style="font-size: 11px;">Chỉ chấp nhận tệp tin .pdf dung lượng &lt;
-                                20MB.</span>
+                            <span class="form-text" style="font-size: 12px; color: var(--text-muted);">Dung lượng tệp tin tối đa 20MB.</span>
                         </div>
                     </div>
                 </div>
@@ -962,11 +1081,14 @@
     <script src="../Common/countries.js"></script>
     <script src="../Common/dia_ban_vn.js"></script>
     <script src="dang_ky_bpbd_cap_nhat.js?v=20261210cn3"></script>
-    <script src="dang_ky_bpbd.js?v=20261210n2"></script>
+    <script src="dang_ky_bpbd.js?v=20261218mp"></script>
     <script src="../Common/grid_align.js?v=20261030s2"></script>
+    <script src="kh_tai_tep_chuan.js?v=20261211dvc1"></script>
     <script src="kh_bo_cuc_co_dinh.js?v=20261127kh3"></script>
     <script src="../Common/o_ngay_chuan.js?v=20261210n4"></script>
     <script src="../Common/ten_in_hoa.js?v=20261210h1"></script>
+    <script src="kh_cac_buoc.js?v=20261211b1"></script>
+    <script>khCacBuoc('thanhCacBuoc', ['Nhập thông tin đăng ký', 'Xem trước hồ sơ', 'Thanh toán & Nộp hồ sơ'], 1);</script>
 </body>
 
 </html>

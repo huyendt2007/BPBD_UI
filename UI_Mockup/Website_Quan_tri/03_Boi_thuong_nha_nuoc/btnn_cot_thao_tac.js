@@ -126,7 +126,7 @@
     (function () {
         if (window.__uxuDongBo || document.querySelector('script[src*="btnn_uxu_dong_bo.js"]')) return;
         var s = document.createElement('script');
-        s.src = 'btnn_uxu_dong_bo.js?v=20261023uxu';
+        s.src = 'btnn_uxu_dong_bo.js?v=20261221e';
         (document.head || document.documentElement).appendChild(s);
     })();
     try {

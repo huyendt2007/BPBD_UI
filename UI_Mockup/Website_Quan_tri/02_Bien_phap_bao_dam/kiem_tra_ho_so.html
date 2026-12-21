@@ -1273,8 +1273,10 @@
         .view-section.active > .card-section[style*="position:sticky"] { margin-top: auto; margin-bottom: 0; }
     </style>
     <!-- Quy tắc Font chữ và Cỡ chữ chung (18/12/2026) - Tai_lieu_thiet_ke/De_xuat_Quy_tac_Font_chu.md -->
-    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261218f">
-    <script src="../../Common/quy_tac_font_chu.js?v=20261218f" defer></script>
+    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261221h">
+    <script src="../../Common/quy_tac_font_chu.js?v=20261221h" defer></script>
+<!-- Popup Xác nhận dùng chung của BPBĐ (nút Hủy bỏ / Đồng ý) -->
+<script src="bpbd_popup_xac_nhan.js?v=20261221a"></script>
 </head>
 
 <body>
@@ -1491,20 +1493,7 @@
         </div>
     </div>
 
-    <!-- Popup xác nhận từ chối [MSG-CFM-BS-001] -->
-    <div class="modal-overlay" id="modalCopyRejectConfirm">
-        <div class="modal-content" style="max-width:480px">
-            <div class="modal-header">
-                <span>Xác nhận từ chối</span>
-                <span style="cursor: pointer; font-size: 20px;" onclick="cancelCopyRejectConfirm()">&times;</span>
-            </div>
-            <p id="copyRejectConfirmText" style="margin:6px 0 4px">Bạn có chắc chắn muốn từ chối yêu cầu cung cấp bản sao này không?</p>
-            <div class="modal-footer">
-                <button class="btn btn-outline-secondary" id="copyRejectConfirmNo" onclick="cancelCopyRejectConfirm()">Không</button>
-                <button class="btn btn-danger" id="copyRejectConfirmYes" onclick="executeCopyRejectList()">Có</button>
-            </div>
-        </div>
-    </div>
+    <!-- Popup xác nhận từ chối [MSG-CFM-BS-001] / [MSG-CFM-DK-015]: Popup Xác nhận dùng chung (bpbd_popup_xac_nhan.js, submitCopyRejectList) -->
 
     <!-- Modal Preview PDF Dự thảo -->
     <div class="modal-overlay" id="modalPreview">
@@ -1537,19 +1526,19 @@
     <div class="popover-history" id="hover-popover-msg"></div>
 
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
-    <script src="bpbd_trinh_ky_cap.js?v=20261215c2"></script>
-    <script src="pdk_xu_ly_popups.js?v=20261215c2"></script>
-    <script src="bs_xu_ly_popups.js"></script>
+    <script src="bpbd_trinh_ky_cap.js?v=20261221gop"></script>
+    <script src="pdk_xu_ly_popups.js?v=20261221gop"></script>
+    <script src="bs_xu_ly_popups.js?v=20261221gop"></script>
     <script src="cctt_xu_ly_popups.js"></script>
     <script src="bpbd_yeu_cau_dich_vu_mock.js"></script>
-    <script src="canh_bao_dang_ky.js?v=20261215c2c"></script>
-    <script src="trung_lap_common.js"></script>
+    <script src="canh_bao_dang_ky.js?v=20261218cfm"></script>
+    <script src="trung_lap_common.js?v=20261218cfm"></script>
     <script src="bpbd_tai_lieu_dinh_kem.js?v=20261127tl2"></script>
-    <script src="kiem_tra_ho_so.js?v=20261215c2"></script>
+    <script src="kiem_tra_ho_so.js?v=20261221gop"></script>
     <script src="bpbd_filter_toggle.js"></script>
-    <script src="admin-ui-standardizer.js"></script>
+    <script src="admin-ui-standardizer.js?v=20261221e"></script>
     <script src="../../Common/grid_align.js?v=20261030s2"></script>
-    <script src="bpbd_dong_bo_giao_dien.js?v=20261126kt"></script>
+    <script src="bpbd_dong_bo_giao_dien.js?v=20261221e"></script>
     <script src="bpbd_bo_cuc_co_dinh.js?v=20261127bc5"></script>
 </body>
 

@@ -304,6 +304,16 @@ const initApp = () => {
         });
     };
 
+    // Gợi ý kê khai nhiều chủ thể (Mẫu 01d1: "Trường hợp gồm nhiều người thì kê khai từng người")
+    const capNhatGoiYNhieuBen = () => {
+        [['goiYNhieuTC', titleBenTheChap], ['goiYNhieuNTC', titleBenNhanTheChap]].forEach(([id, tieuDe]) => {
+            const p = document.getElementById(id);
+            if (!p || !tieuDe) return;
+            const ten = tieuDe.innerText.trim();
+            p.innerText = `Trường hợp có nhiều ${ten} thì kê khai từng người: nhập thông tin rồi bấm "THÊM VÀO DANH SÁCH", biểu mẫu được làm trống để nhập người tiếp theo. Thông tin đang nhập chưa thêm sẽ được tự thêm vào danh sách khi bấm TIẾP TỤC.`;
+        });
+    };
+
     const updateTitles = () => {
         if (isDisposalStandaloneMode) {
             if (titleBenTheChap) titleBenTheChap.innerText = 'Bên bảo đảm';
@@ -315,6 +325,7 @@ const initApp = () => {
             loaiHinhGiaoDichWrapper?.classList.add('hidden');
             loaiBienPhapWrapper?.classList.add('hidden');
             loaiHopDongWrapper?.classList.add('hidden');
+            capNhatGoiYNhieuBen();
             return;
         }
 
@@ -335,6 +346,7 @@ const initApp = () => {
             if (btnThemNTC) btnThemNTC.innerText = tieuDeMap[selectedSubtype].b4;
             if (btnLayNguoiDangKy) btnLayNguoiDangKy.innerText = tieuDeMap[selectedSubtype].b5;
         }
+        capNhatGoiYNhieuBen();
 
         // Section V Title (no Roman numeral V.)
         if (titleTaiSan) {
@@ -419,6 +431,39 @@ const initApp = () => {
         }
     });
 
+    // Ô tải tệp PDF dùng chung (Văn bản xác nhận chứng khoán, Tài liệu chứng minh miễn phí)
+    const ganOTepPdf = (inputId, hauTo) => {
+        const inp = document.getElementById(inputId);
+        if (!inp) return;
+        const actions = document.getElementById('actions' + hauTo);
+        const lnk = document.getElementById('lnkXemFile' + hauTo);
+        const lbl = document.getElementById('lblFileName' + hauTo);
+        const xoa = () => { inp.value = ''; if (lbl) lbl.innerText = 'Chưa chọn tệp'; if (actions) actions.style.display = 'none'; };
+        inp.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) { xoa(); return; }
+            if (file.name.split('.').pop().toLowerCase() !== 'pdf') {
+                showFieldError(inp, 'Định dạng tệp tin không hợp lệ. Chỉ chấp nhận tệp tin định dạng .pdf.'); xoa(); return;
+            }
+            if (file.size > 20 * 1024 * 1024) {
+                showFieldError(inp, 'Dung lượng tệp tin vượt quá 20MB. Vui lòng kiểm tra lại.'); xoa(); return;
+            }
+            clearFieldError(inp);
+            if (lbl) lbl.innerText = file.name;
+            if (lnk) lnk.href = URL.createObjectURL(file);
+            if (actions) actions.style.display = 'flex';
+        });
+        document.getElementById('lnkXoaFile' + hauTo)?.addEventListener('click', (e) => { e.preventDefault(); xoa(); });
+    };
+    ganOTepPdf('fileXacNhanCK', 'XacNhanCK');
+    ganOTepPdf('fileMienPhi', 'MienPhi');
+    const chkMienPhi = document.getElementById('chkMienPhi');
+    const toggleMienPhi = () => {
+        const w = document.getElementById('mienPhiWrapper');
+        if (w) w.classList.toggle('hidden', !chkMienPhi?.checked);
+    };
+    chkMienPhi?.addEventListener('change', toggleMienPhi);
+
     document.getElementById('lnkXoaFileChungKhoan')?.addEventListener('click', (e) => {
         e.preventDefault();
         if (fileChungKhoan) fileChungKhoan.value = '';
@@ -460,8 +505,21 @@ const initApp = () => {
         const bienPhap = loaiBienPhap ? loaiBienPhap.value : '';
         
         let showUpload = false;
-        if (val === 'quan_tai_vien' || val === 'chi_nhanh') {
+        const tuCachGroup = document.getElementById('tuCachDaiDienGroup');
+        const maTkWrapper = document.getElementById('maTkDuocDaiDienWrapper');
+        const tuCach = document.querySelector('input[name="tuCachDaiDien"]:checked')?.value || '';
+        tuCachGroup?.classList.toggle('hidden', val !== 'chi_nhanh');
+        maTkWrapper?.classList.toggle('hidden', !(val === 'chi_nhanh' && tuCach === 'daiDienTkDaiDien'));
+        const tenTaiLieu = {
+            chiNhanh: 'Văn bản pháp nhân giao nhiệm vụ cho chi nhánh thực hiện chức năng của pháp nhân trong yêu cầu đăng ký',
+            daiDienTkDuocDaiDien: 'Văn bản có nội dung về đại diện'
+        };
+        uploadTaiLieu.setAttribute('data-kt-ten', (val === 'chi_nhanh' && tenTaiLieu[tuCach]) || 'Tài liệu chứng minh');
+        if (val === 'quan_tai_vien') {
             showUpload = true;
+        } else if (val === 'chi_nhanh') {
+            // Đăng ký qua tài khoản của người đại diện: không phải tải văn bản về đại diện (khoản 7 Điều 8, khoản 2 Điều 24 Nghị định 99/2022/NĐ-CP)
+            showUpload = tuCach === 'chiNhanh' || tuCach === 'daiDienTkDuocDaiDien';
         } else if (val === 'ben_bao_dam' && hinhThuc === 'bpbd' && ['cam_co', 'dat_coc', 'ky_cuoc', 'ky_quy'].includes(bienPhap)) {
             showUpload = true;
         }
@@ -478,6 +536,7 @@ const initApp = () => {
     if (nguoiYeuCau) {
         nguoiYeuCau.addEventListener('change', toggleUploadTaiLieu);
     }
+    document.querySelectorAll('input[name="tuCachDaiDien"]').forEach(r => r.addEventListener('change', toggleUploadTaiLieu));
     if (loaiHinhGiaoDich) {
         loaiHinhGiaoDich.addEventListener('change', toggleUploadTaiLieu);
     }
@@ -649,10 +708,11 @@ const initApp = () => {
     });
 
     btnHuyTC.addEventListener('click', () => {
-        subFormBenTheChap.classList.add('hidden');
-        btnThemTC.classList.remove('hidden');
         btnHuyTC.classList.add('hidden');
-        btnLuuTC.innerText = 'LƯU';
+        loaiChuTheTC.value = 'cd_vn';
+        loaiChuTheTC.dispatchEvent(new Event('change'));
+        resetTCForm();
+        btnLuuTC.innerText = 'THÊM VÀO DANH SÁCH';
         editingRowTC = null;
     });
 
@@ -876,7 +936,7 @@ const initApp = () => {
             editingRowTC.children[3].innerText = valTen;
             editingRowTC.children[4].innerText = fullAddr;
             
-            btnLuuTC.innerText = 'LƯU';
+            btnLuuTC.innerText = 'THÊM VÀO DANH SÁCH';
             editingRowTC = null;
         } else {
             // Insert
@@ -952,10 +1012,12 @@ const initApp = () => {
             tbodyTC.appendChild(tr);
         }
 
-        subFormBenTheChap.classList.add('hidden');
+        // Form vẫn mở, xóa trắng để nhập người tiếp theo
         wrapperTableTC.classList.remove('hidden');
-        btnThemTC.classList.remove('hidden');
         btnHuyTC.classList.add('hidden');
+        loaiChuTheTC.value = 'cd_vn';
+        loaiChuTheTC.dispatchEvent(new Event('change'));
+        resetTCForm();
     });
 
     // 4. Grid Bên nhận thế chấp operations
@@ -973,10 +1035,9 @@ const initApp = () => {
     });
 
     btnHuyNTC.addEventListener('click', () => {
-        subFormBenNhanTheChap.classList.add('hidden');
-        btnThemNTC.classList.remove('hidden');
         btnHuyNTC.classList.add('hidden');
-        btnLuuNTC.innerText = 'LƯU';
+        resetNTCForm();
+        btnLuuNTC.innerText = 'THÊM VÀO DANH SÁCH';
         editingRowNTC = null;
     });
 
@@ -1045,7 +1106,7 @@ const initApp = () => {
             editingRowNTC.children[0].innerText = valTen;
             editingRowNTC.children[1].innerText = fullAddr;
 
-            btnLuuNTC.innerText = 'LƯU';
+            btnLuuNTC.innerText = 'THÊM VÀO DANH SÁCH';
             editingRowNTC = null;
         } else {
             if (tbodyNTC.children.length === 1 && tbodyNTC.querySelector('td[colspan]')) {
@@ -1100,10 +1161,10 @@ const initApp = () => {
             tbodyNTC.appendChild(tr);
         }
 
-        subFormBenNhanTheChap.classList.add('hidden');
+        // Form vẫn mở, xóa trắng để nhập người tiếp theo
         wrapperTableNTC.classList.remove('hidden');
-        btnThemNTC.classList.remove('hidden');
         btnHuyNTC.classList.add('hidden');
+        resetNTCForm();
     });
 
     // Copy Logged In User to Bên Nhận Thế Chấp
@@ -1202,22 +1263,25 @@ const initApp = () => {
         toggleAssetDescription(field);
     });
 
-    // Goods vs Warehouse Radio Logic
-    const radioLuanchuyen = document.getElementById('radioLuanchuyen');
-    const radioKhoHang = document.getElementById('radioKhoHang');
-    const fieldsKhoHang = document.getElementById('fieldsKhoHang');
+    // Hàng hóa luân chuyển / Kho hàng: chọn một hoặc cả hai (Mẫu số 01d1 mục 5.2)
+    const chkHHLuanChuyen = document.getElementById('chkHHLuanChuyen');
+    const chkHHKhoHang = document.getElementById('chkHHKhoHang');
+    const toggleHangHoa = () => {
+        document.getElementById('fieldsLuanChuyen')?.classList.toggle('hidden', !chkHHLuanChuyen?.checked);
+        document.getElementById('fieldsKhoHang')?.classList.toggle('hidden', !chkHHKhoHang?.checked);
+    };
+    chkHHLuanChuyen?.addEventListener('change', toggleHangHoa);
+    chkHHKhoHang?.addEventListener('change', toggleHangHoa);
 
-    if (radioLuanchuyen && radioKhoHang && fieldsKhoHang) {
-        const toggleKhoHang = () => {
-            if (radioKhoHang.checked) {
-                fieldsKhoHang.classList.remove('hidden');
-            } else {
-                fieldsKhoHang.classList.add('hidden');
-            }
-        };
-        radioLuanchuyen.addEventListener('change', toggleKhoHang);
-        radioKhoHang.addEventListener('change', toggleKhoHang);
-    }
+    // Quyền tài sản: phát sinh từ hợp đồng hoặc từ căn cứ khác (Mẫu số 01d1 mục 5.4)
+    const toggleCanCuQuyen = () => {
+        const loai = document.querySelector('input[name="qtsLoaiCanCu"]:checked')?.value || '';
+        const hd = document.getElementById('qtsKhoiHopDong');
+        const ck = document.getElementById('qtsKhoiCanCuKhac');
+        if (hd) hd.style.display = loai === 'hopDong' ? 'grid' : 'none';
+        if (ck) ck.style.display = loai === 'canCuKhac' ? 'grid' : 'none';
+    };
+    document.querySelectorAll('input[name="qtsLoaiCanCu"]').forEach(r => r.addEventListener('change', toggleCanCuQuyen));
 
     // 6. Grid Số Khung operations
     const chkAllSK = document.getElementById('chkAllSK');
@@ -1240,7 +1304,8 @@ const initApp = () => {
             <td><input type="text" class="form-control" required></td>
             <td><input type="text" class="form-control"></td>
             <td><input type="text" class="form-control"></td>
-            <td><button type="button" class="btn btn-danger btn-xoa-row-sk" style="padding: 4px 8px; font-size:12px;">X</button></td>
+            ${khTbTheChapCells(typeof r !== 'undefined' ? r : null)}
+            <td><button type=\"button\" class=\"btn btn-danger btn-xoa-row-sk\" style="padding: 4px 8px; font-size:12px;">X</button></td>
         `;
         tbodySoKhung.appendChild(tr);
     });
@@ -1287,7 +1352,8 @@ const initApp = () => {
             <td><input type="text" class="form-control" required></td>
             <td><input type="text" class="form-control"></td>
             <td><input type="text" class="form-control"></td>
-            <td><button type="button" class="btn btn-danger btn-xoa-row-tc" style="padding: 4px 8px; font-size:12px;">X</button></td>
+            ${khTbTheChapCells(typeof r !== 'undefined' ? r : null)}
+            <td><button type=\"button\" class=\"btn btn-danger btn-xoa-row-tc\" style="padding: 4px 8px; font-size:12px;">X</button></td>
         `;
         tbodyTauCa.appendChild(tr);
     });
@@ -1297,6 +1363,10 @@ const initApp = () => {
     });
 
     document.getElementById('btnXoaTauCa')?.addEventListener('click', () => {
+        if (tbodyTauCa.querySelectorAll('.chk-row-tc:checked').length === 0) {
+            showWarning('Lỗi xóa phương tiện', 'Vui lòng tích chọn ít nhất một phương tiện để thực hiện thao tác xóa.', true, false);
+            return;
+        }
         tbodyTauCa.querySelectorAll('tr').forEach(tr => {
             if (tr.querySelector('.chk-row-tc')?.checked) tr.remove();
         });
@@ -1608,7 +1678,8 @@ const initApp = () => {
                     <td><input type="text" class="form-control" value="${r.khung}" required></td>
                     <td><input type="text" class="form-control" value="${r.may}"></td>
                     <td><input type="text" class="form-control" value="${r.bien}"></td>
-                    <td><button type="button" class="btn btn-danger btn-xoa-row-sk" style="padding: 4px 8px; font-size:12px;">X</button></td>
+                    ${khTbTheChapCells(typeof r !== 'undefined' ? r : null)}
+                    <td><button type=\"button\" class=\"btn btn-danger btn-xoa-row-sk\" style="padding: 4px 8px; font-size:12px;">X</button></td>
                 `;
                 tbodySoKhung.appendChild(tr);
             });
@@ -1630,7 +1701,8 @@ const initApp = () => {
                     <td><input type="text" class="form-control" value="${r.chu}" required></td>
                     <td><input type="text" class="form-control" value="${r.soGCN}"></td>
                     <td><input type="text" class="form-control" value="${r.cap}"></td>
-                    <td><button type="button" class="btn btn-danger btn-xoa-row-tc" style="padding: 4px 8px; font-size:12px;">X</button></td>
+                    ${khTbTheChapCells(typeof r !== 'undefined' ? r : null)}
+                    <td><button type=\"button\" class=\"btn btn-danger btn-xoa-row-tc\" style="padding: 4px 8px; font-size:12px;">X</button></td>
                 `;
                 tbodyTauCa.appendChild(tr);
             });
@@ -1765,16 +1837,26 @@ const initApp = () => {
 
         // --- STAGE 1: Mandatory & Basic Format Checks ---
         let isUploadRequired = false;
-        if (nguoiYeuCau.value === 'quan_tai_vien' || nguoiYeuCau.value === 'chi_nhanh') {
+        const tuCachVal = document.querySelector('input[name="tuCachDaiDien"]:checked')?.value || '';
+        if (nguoiYeuCau.value === 'quan_tai_vien') {
             isUploadRequired = true;
+        } else if (nguoiYeuCau.value === 'chi_nhanh') {
+            isUploadRequired = tuCachVal === 'chiNhanh' || tuCachVal === 'daiDienTkDuocDaiDien';
         } else if (nguoiYeuCau.value === 'ben_bao_dam' && loaiHinhGiaoDich.value === 'bpbd' && ['cam_co', 'dat_coc', 'ky_cuoc', 'ky_quy'].includes(loaiBienPhap.value)) {
             isUploadRequired = true;
         }
 
         if (!nguoiYeuCau.value) {
             addFormError(nguoiYeuCau, 'Đây là trường bắt buộc');
+        } else if (nguoiYeuCau.value === 'chi_nhanh' && !tuCachVal) {
+            addFormError(document.getElementById('tuCachDaiDienList'), 'Vui lòng chọn trường hợp: chi nhánh của pháp nhân hoặc người đại diện.');
+        } else if (nguoiYeuCau.value === 'chi_nhanh' && tuCachVal === 'daiDienTkDaiDien' && !document.getElementById('maTkDuocDaiDien').value.trim()) {
+            addFormError(document.getElementById('maTkDuocDaiDien'), 'Vui lòng nhập Mã số tài khoản đăng ký trực tuyến của người được đại diện.');
         } else if (isUploadRequired && !uploadTaiLieu.value) {
             addFormError(uploadTaiLieu, 'Vui lòng đính kèm tệp tin.');
+        }
+        if (document.getElementById('chkMienPhi')?.checked && !document.getElementById('fileMienPhi').value) {
+            addFormError(document.getElementById('fileMienPhi'), 'Vui lòng đính kèm Tài liệu chứng minh được miễn nghĩa vụ nộp phí.');
         }
 
         if (!soHopDong.value.trim()) {
@@ -1817,6 +1899,19 @@ const initApp = () => {
                 }
             }
         }
+
+        // Thông tin đang nhập trong form chủ thể (chưa bấm THÊM VÀO DANH SÁCH) được tự thêm vào danh sách
+        const formCoDuLieu = (form) => Array.from(form.querySelectorAll('input:not([type=checkbox]):not([type=radio]):not([type=hidden]), textarea'))
+            .some(i => i.offsetParent && i.value.trim());
+        [[subFormBenTheChap, btnLuuTC], [subFormBenNhanTheChap, btnLuuNTC]].forEach(([form, nut]) => {
+            if (!formCoDuLieu(form)) return;
+            nut.click();
+            const loiDau = form.querySelector('.is-invalid');
+            if (loiDau) {
+                formValid = false;
+                if (!firstErr) firstErr = loiDau;
+            }
+        });
 
         // Must have at least 1 Bên thế chấp
         const hasBaoDamOwners = Array.from(tbodyTC.querySelectorAll('tr')).some(tr => tr.dataset.giayTo);
@@ -1871,6 +1966,22 @@ const initApp = () => {
                             formValid = false;
                         }
                     }
+                    // Biển số không nhập "(T)"/"(V)" (kết nối dữ liệu với Cục CSGT)
+                    const bsInput = tr.querySelector('td:nth-child(7) input');
+                    const bsTd = bsInput ? bsInput.closest('td') : null;
+                    if (bsTd) bsTd.querySelectorAll('.loi-bien-so').forEach(e => e.remove());
+                    if (bsInput && /\(\s*[TV]\s*\)/i.test(bsInput.value)) {
+                        const bs = bsInput.value.trim();
+                        // Dòng lỗi ngay dưới ô Biển số của dòng vi phạm
+                        const loi = document.createElement('div');
+                        loi.className = 'error-text loi-bien-so';
+                        loi.style.cssText = 'display:block; margin-top:4px; font-size:12px; white-space:normal; text-align:left;';
+                        loi.textContent = `Biển số "${bs}" không được chứa "(T)" hoặc "(V)". Vui lòng nhập Biển số theo Giấy chứng nhận, bỏ phần "(T)" hoặc "(V)".`;
+                        bsTd.appendChild(loi);
+                        bsInput.classList.add('is-invalid');
+                        formValid = false;
+                    }
+                    if (!khKiemTraTbTheChap(tr)) formValid = false;
 
                 });
             }
@@ -1890,30 +2001,58 @@ const initApp = () => {
                             formValid = false;
                         }
                     });
+                    if (!khKiemTraTbTheChap(tr)) formValid = false;
 
                 });
             }
         }
 
+        const batBuoc = (id) => {
+            const el = document.getElementById(id);
+            if (el && !el.value.trim()) { addFormError(el, 'Đây là trường bắt buộc'); return false; }
+            return !!el;
+        };
+        const kiemTraNgayQuyen = (id, tenTruong) => {
+            if (!batBuoc(id)) return;
+            const el = document.getElementById(id);
+            const p = el.value.trim().split('/');
+            const d = new Date(+p[2], +p[1] - 1, +p[0]);
+            if (p.length !== 3 || d.getFullYear() !== +p[2] || d.getMonth() !== +p[1] - 1 || d.getDate() !== +p[0]) {
+                addFormError(el, `${tenTruong} sai định dạng (dd/mm/yyyy)`);
+            } else {
+                const homNay = new Date(); homNay.setHours(23, 59, 59, 999);
+                if (d > homNay) addFormError(el, `${tenTruong} không được lớn hơn ngày hiện tại`);
+            }
+        };
+
         if (document.getElementById('chkQuyenTaiSan').checked) {
-            const ta1 = document.querySelector('#gridQuyenTaiSan textarea:nth-of-type(1)');
-            const ta2 = document.querySelector('#gridQuyenTaiSan textarea:nth-of-type(2)');
-            if (ta1 && !ta1.value.trim()) addFormError(ta1, 'Đây là trường bắt buộc');
-            if (ta2 && !ta2.value.trim()) addFormError(ta2, 'Đây là trường bắt buộc');
-        }
-
-        if (document.getElementById('chkHangHoa').checked) {
-            const isWarehouse = document.getElementById('radioKhoHang').checked;
-            const taVal = document.getElementById('hh_giaTriTenLoai');
-            if (taVal && !taVal.value.trim()) addFormError(taVal, 'Đây là trường bắt buộc');
-
-            if (isWarehouse) {
-                const taAddr = document.getElementById('hh_diaChiKho');
-                if (taAddr && !taAddr.value.trim()) addFormError(taAddr, 'Đây là trường bắt buộc');
+            batBuoc('qts_tenQuyen');
+            const loaiCanCu = document.querySelector('input[name="qtsLoaiCanCu"]:checked')?.value || '';
+            if (!loaiCanCu) {
+                addFormError(document.getElementById('qtsLoaiCanCuGroup'), 'Vui lòng chọn căn cứ phát sinh quyền: từ hợp đồng hoặc từ căn cứ khác.');
+            } else if (loaiCanCu === 'hopDong') {
+                batBuoc('qts_hdTen');
+                kiemTraNgayQuyen('qts_hdNgay', 'Thời điểm có hiệu lực');
+                batBuoc('qts_hdCacBen');
+            } else {
+                batBuoc('qts_ckTen');
+                batBuoc('qts_ckChuThe');
+                kiemTraNgayQuyen('qts_ckNgay', 'Thời điểm có hiệu lực hoặc thời điểm ký');
             }
         }
 
+        if (document.getElementById('chkHangHoa').checked) {
+            const coLuanChuyen = document.getElementById('chkHHLuanChuyen')?.checked;
+            const coKhoHang = document.getElementById('chkHHKhoHang')?.checked;
+            if (!coLuanChuyen && !coKhoHang) {
+                addFormError(document.getElementById('hhLoaiGroup'), 'Vui lòng chọn ít nhất một: Hàng hóa luân chuyển trong quá trình sản xuất kinh doanh hoặc Kho hàng.');
+            }
+            if (coLuanChuyen) batBuoc('hh_giaTriTenLoai');
+            if (coKhoHang) batBuoc('hh_viTriKho');
+        }
+
         if (document.getElementById('chkChungKhoan').checked) {
+            batBuoc('ck_moTa');
             const timeInputs = document.querySelectorAll('#gridChungKhoan tbody input[type="number"]');
             timeInputs.forEach(ti => {
                 if (!ti.value.trim()) {
@@ -1959,9 +2098,15 @@ const initApp = () => {
         // PDF file upload check
         if (document.getElementById('chkChungKhoan').checked) {
             if (fileChungKhoan && !fileChungKhoan.value) {
-                showFieldError(fileChungKhoan, 'Vui lòng đính kèm tệp tin hồ sơ PDF.');
+                showFieldError(fileChungKhoan, 'Vui lòng đính kèm Hợp đồng bảo đảm có thỏa thuận chứng khoán tiếp tục được dùng để bảo đảm.');
                 formValid = false;
                 if (!firstErr) firstErr = fileChungKhoan;
+            }
+            const fileXacNhanCK = document.getElementById('fileXacNhanCK');
+            if (fileXacNhanCK && !fileXacNhanCK.value) {
+                showFieldError(fileXacNhanCK, 'Vui lòng đính kèm Văn bản xác nhận việc đăng ký biện pháp bảo đảm bằng chứng khoán đã đăng ký tập trung.');
+                formValid = false;
+                if (!firstErr) firstErr = fileXacNhanCK;
             }
         }
 
@@ -2080,13 +2225,13 @@ const initApp = () => {
                 const bien = tr.querySelector('td:nth-child(7) input')?.value;
                 
                 if (khung) {
-                    skList.push({
+                    skList.push(Object.assign({
                         loai: sel?.value || 'Ô tô',
                         hieu: hieu || '',
                         khung: khung || '',
                         may: may || '',
                         bien: bien || ''
-                    });
+                    }, khLayTbTheChap(tr)));
                 }
             });
         }
@@ -2101,12 +2246,12 @@ const initApp = () => {
                 const capPhuongTien = tr.querySelector('td:nth-child(6) input')?.value;
                 
                 if (ten) {
-                    ptList.push({
+                    ptList.push(Object.assign({
                         ten: ten || '',
                         chuSoHuu: chuSoHuu || '',
                         soDangKy: soDangKy || '',
                         capPhuongTien: capPhuongTien || ''
-                    });
+                    }, khLayTbTheChap(tr)));
                 }
             });
         }
@@ -2114,25 +2259,28 @@ const initApp = () => {
         // Quyền tài sản
         let qtsInfo = null;
         if (document.getElementById('chkQuyenTaiSan').checked) {
+            const gt = (id) => document.getElementById(id)?.value.trim() || '';
+            const loaiCanCu = document.querySelector('input[name="qtsLoaiCanCu"]:checked')?.value || '';
             qtsInfo = {
-                tenQuyen: document.getElementById('qts_tenQuyen')?.value || '',
-                canCu: document.getElementById('qts_canCu')?.value || ''
+                tenQuyen: gt('qts_tenQuyen'),
+                loaiCanCu: loaiCanCu,
+                hdTen: gt('qts_hdTen'), hdSo: gt('qts_hdSo'), hdNgay: gt('qts_hdNgay'), hdCacBen: gt('qts_hdCacBen'),
+                ckTen: gt('qts_ckTen'), ckChuThe: gt('qts_ckChuThe'), ckSo: gt('qts_ckSo'), ckNgay: gt('qts_ckNgay')
             };
+            qtsInfo.canCu = khGhepCanCuQuyen(qtsInfo);
         }
 
         // Hàng hóa
         let hhInfo = null;
         if (document.getElementById('chkHangHoa').checked) {
-            const isWarehouse = document.getElementById('radioKhoHang').checked;
-            const textVal = document.getElementById('hh_giaTriTenLoai')?.value || '';
-            const textAddr = document.getElementById('hh_diaChiKho')?.value || '';
-            const textCode = document.getElementById('hh_soHieuKho')?.value || '';
-            
+            const coLuanChuyen = !!document.getElementById('chkHHLuanChuyen')?.checked;
+            const coKhoHang = !!document.getElementById('chkHHKhoHang')?.checked;
             hhInfo = {
-                phanLoai: isWarehouse ? 'Kho hàng' : 'Hàng hóa luân chuyển',
-                giaTri: textVal,
-                diaChi: isWarehouse ? textAddr : '',
-                soHieu: isWarehouse ? textCode : ''
+                luanChuyen: coLuanChuyen,
+                khoHang: coKhoHang,
+                phanLoai: [coLuanChuyen ? 'Hàng hóa luân chuyển' : '', coKhoHang ? 'Kho hàng' : ''].filter(Boolean).join('; '),
+                giaTri: coLuanChuyen ? (document.getElementById('hh_giaTriTenLoai')?.value.trim() || '') : '',
+                viTriKho: coKhoHang ? (document.getElementById('hh_viTriKho')?.value.trim() || '') : ''
             };
         }
 
@@ -2159,6 +2307,11 @@ const initApp = () => {
             coQuanTiepNhan: coQuanTiepNhan.value,
             nguoiYeuCau: nguoiYeuCau.options[nguoiYeuCau.selectedIndex]?.text || '',
             nguoiYeuCauVal: nguoiYeuCau.value,
+            tuCachDaiDien: nguoiYeuCau.value === 'chi_nhanh' ? (document.querySelector('input[name="tuCachDaiDien"]:checked')?.value || '') : '',
+            tuCachDaiDienText: nguoiYeuCau.value === 'chi_nhanh' ? (document.querySelector('input[name="tuCachDaiDien"]:checked')?.parentElement?.textContent.trim() || '') : '',
+            maTkDuocDaiDien: nguoiYeuCau.value === 'chi_nhanh' ? document.getElementById('maTkDuocDaiDien').value.trim() : '',
+            mienPhi: !!document.getElementById('chkMienPhi')?.checked,
+            mienPhiTenTep: document.getElementById('chkMienPhi')?.checked ? ((document.getElementById('fileMienPhi')?.files?.[0]?.name) || (document.getElementById('fileMienPhi')?.value || '').split(/[\\/]/).pop() || '') : '',
             loaiHinhGiaoDich: loaiHinhGiaoDich.options[loaiHinhGiaoDich.selectedIndex]?.text || '',
             loaiHinhGiaoDichVal: loaiHinhGiaoDich.value,
             loaiBienPhap: !loaiBienPhapWrapper.classList.contains('hidden') ? loaiBienPhap.options[loaiBienPhap.selectedIndex]?.text : '',
@@ -2184,6 +2337,7 @@ const initApp = () => {
                     const inputs = document.querySelectorAll('#gridChungKhoan tbody input[type="number"]');
                     if (inputs.length >= 5) {
                         return {
+                            moTa: document.getElementById('ck_moTa')?.value.trim() || '',
                             gio: inputs[0].value || '',
                             phut: inputs[1].value || '',
                             ngay: inputs[2].value || '',
@@ -2240,8 +2394,14 @@ const initApp = () => {
             if (data.coQuanTiepNhan) coQuanTiepNhan.value = data.coQuanTiepNhan;
             if (data.nguoiYeuCauVal) {
                 nguoiYeuCau.value = data.nguoiYeuCauVal;
+                if (data.tuCachDaiDien) {
+                    const r = document.querySelector(`input[name="tuCachDaiDien"][value="${data.tuCachDaiDien}"]`);
+                    if (r) r.checked = true;
+                }
+                if (data.maTkDuocDaiDien) document.getElementById('maTkDuocDaiDien').value = data.maTkDuocDaiDien;
                 nguoiYeuCau.dispatchEvent(new Event('change'));
             }
+            if (data.mienPhi && chkMienPhi) { chkMienPhi.checked = true; toggleMienPhi(); }
             if (data.loaiHinhGiaoDichVal) {
                 loaiHinhGiaoDich.value = data.loaiHinhGiaoDichVal;
                 loaiHinhGiaoDich.dispatchEvent(new Event('change'));
@@ -2339,8 +2499,8 @@ const initApp = () => {
                     });
                     tbodyTC.appendChild(tr);
                 });
-                subFormBenTheChap.classList.add('hidden');
-                btnThemTC.classList.remove('hidden');
+                subFormBenTheChap.classList.remove('hidden');
+                loaiChuTheTC.dispatchEvent(new Event('change'));
             } else {
                 subFormBenTheChap.classList.remove('hidden');
                 btnThemTC.classList.add('hidden');
@@ -2401,7 +2561,7 @@ const initApp = () => {
             // Restore assets checkboxes
             if (data.checkedAssetTypes) {
                 document.querySelectorAll('.check-group input[type="checkbox"]').forEach(cb => {
-                    const labelText = cb.parentElement.querySelector('.check-label').innerText;
+                    const labelText = cb.parentElement.querySelector('.check-label')?.innerText || '';
                     if (data.checkedAssetTypes.includes(labelText)) {
                         cb.checked = true;
                         cb.dispatchEvent(new Event('change'));
@@ -2440,7 +2600,8 @@ const initApp = () => {
                         <td><input type="text" class="form-control" value="${r.khung}" required></td>
                         <td><input type="text" class="form-control" value="${r.may}"></td>
                         <td><input type="text" class="form-control" value="${r.bien}"></td>
-                        <td><button type="button" class="btn btn-danger btn-xoa-row-sk" style="padding: 4px 8px; font-size:12px;">X</button></td>
+                        ${khTbTheChapCells(typeof r !== 'undefined' ? r : null)}
+                        <td><button type=\"button\" class=\"btn btn-danger btn-xoa-row-sk\" style="padding: 4px 8px; font-size:12px;">X</button></td>
                     `;
                     tbodySoKhung.appendChild(tr);
                 });
@@ -2460,7 +2621,8 @@ const initApp = () => {
                         <td><input type="text" class="form-control" value="${r.chuSoHuu}" required></td>
                         <td><input type="text" class="form-control" value="${r.soDangKy}"></td>
                         <td><input type="text" class="form-control" value="${r.capPhuongTien}"></td>
-                        <td><button type="button" class="btn btn-danger btn-xoa-row-tc" style="padding: 4px 8px; font-size:12px;">X</button></td>
+                        ${khTbTheChapCells(typeof r !== 'undefined' ? r : null)}
+                        <td><button type=\"button\" class=\"btn btn-danger btn-xoa-row-tc\" style="padding: 4px 8px; font-size:12px;">X</button></td>
                     `;
                     tbodyTauCa.appendChild(tr);
                 });
@@ -2469,31 +2631,34 @@ const initApp = () => {
 
             // Restore Quyền tài sản
             if (data.qtsInfo) {
-                const tenQuyenInput = document.getElementById('qts_tenQuyen');
-                const canCuInput = document.getElementById('qts_canCu');
-                if (tenQuyenInput) tenQuyenInput.value = data.qtsInfo.tenQuyen;
-                if (canCuInput) canCuInput.value = data.qtsInfo.canCu;
+                const q = data.qtsInfo;
+                const dat = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ''; };
+                dat('qts_tenQuyen', q.tenQuyen);
+                const loai = q.loaiCanCu || (q.canCu ? 'hopDong' : '');
+                const radioCanCu = document.querySelector(`input[name="qtsLoaiCanCu"][value="${loai}"]`);
+                if (radioCanCu) radioCanCu.checked = true;
+                dat('qts_hdTen', q.hdTen || (q.loaiCanCu ? '' : q.canCu)); dat('qts_hdSo', q.hdSo); dat('qts_hdNgay', q.hdNgay); dat('qts_hdCacBen', q.hdCacBen);
+                dat('qts_ckTen', q.ckTen); dat('qts_ckChuThe', q.ckChuThe); dat('qts_ckSo', q.ckSo); dat('qts_ckNgay', q.ckNgay);
+                toggleCanCuQuyen();
             }
 
             if (data.hhInfo) {
-                const radio = data.hhInfo.phanLoai === 'Kho hàng' ? radioKhoHang : radioLuanchuyen;
-                if (radio) {
-                    radio.checked = true;
-                    radio.dispatchEvent(new Event('change'));
-                }
+                const h = data.hhInfo;
+                const coLC = h.luanChuyen !== undefined ? h.luanChuyen : (h.phanLoai || '').includes('luân chuyển');
+                const coKho = h.khoHang !== undefined ? h.khoHang : (h.phanLoai || '').includes('Kho hàng');
+                if (chkHHLuanChuyen) chkHHLuanChuyen.checked = !!coLC;
+                if (chkHHKhoHang) chkHHKhoHang.checked = !!coKho;
                 const taVal = document.getElementById('hh_giaTriTenLoai');
-                if (taVal) taVal.value = data.hhInfo.giaTri;
-                
-                if (data.hhInfo.phanLoai === 'Kho hàng') {
-                    const taAddr = document.getElementById('hh_diaChiKho');
-                    const taCode = document.getElementById('hh_soHieuKho');
-                    if (taAddr) taAddr.value = data.hhInfo.diaChi;
-                    if (taCode) taCode.value = data.hhInfo.soHieu;
-                }
+                if (taVal) taVal.value = h.giaTri || '';
+                const taKho = document.getElementById('hh_viTriKho');
+                if (taKho) taKho.value = h.viTriKho || [h.diaChi, h.soHieu].filter(Boolean).join(' - ');
+                toggleHangHoa();
             }
 
             if (data.ckInfo) {
                 const inputs = document.querySelectorAll('#gridChungKhoan tbody input[type="number"]');
+                const ckMoTa = document.getElementById('ck_moTa');
+                if (ckMoTa) ckMoTa.value = data.ckInfo.moTa || '';
                 if (inputs.length >= 5) {
                     inputs[0].value = data.ckInfo.gio;
                     inputs[1].value = data.ckInfo.phut;
@@ -2853,4 +3018,50 @@ if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', initApp);
 } else {
     initApp();
+}
+
+// ===== Theo Mẫu số 01d1 (Nghị định 99/2022/NĐ-CP) =====
+// Ba ô Yêu cầu thông báo thế chấp trên mỗi dòng phương tiện (mục 5.1)
+function khTbTheChapCells(r) {
+    const giay = r && r.tbGiay ? 'checked' : '';
+    const dienTu = r && r.tbDienTu ? 'checked' : '';
+    const coQuan = (r && r.tbCoQuan ? String(r.tbCoQuan) : '').replace(/"/g, '&quot;');
+    return `<td style="text-align:center;"><input type="checkbox" class="tb-giay" title="Yêu cầu thông báo bằng bản giấy" ${giay}></td>
+            <td style="text-align:center;"><input type="checkbox" class="tb-dien-tu" title="Yêu cầu thông báo bằng bản điện tử" ${dienTu}></td>
+            <td><input type="text" class="form-control tb-co-quan" value="${coQuan}"></td>`;
+}
+function khLayTbTheChap(tr) {
+    return {
+        tbGiay: !!tr.querySelector('.tb-giay')?.checked,
+        tbDienTu: !!tr.querySelector('.tb-dien-tu')?.checked,
+        tbCoQuan: tr.querySelector('.tb-co-quan')?.value.trim() || ''
+    };
+}
+// Có chọn hình thức thông báo thì phải nhập cơ quan tiếp nhận, và ngược lại
+function khKiemTraTbTheChap(tr) {
+    const o = tr.querySelector('.tb-co-quan');
+    if (!o) return true;
+    const v = khLayTbTheChap(tr);
+    let loi = '';
+    if ((v.tbGiay || v.tbDienTu) && !v.tbCoQuan) loi = 'Vui lòng nhập Tên và địa chỉ cơ quan tiếp nhận thông báo.';
+    else if (v.tbCoQuan && !v.tbGiay && !v.tbDienTu) loi = 'Vui lòng chọn yêu cầu thông báo bằng bản giấy hoặc bản điện tử.';
+    if (!loi) return true;
+    o.classList.add('is-invalid');
+    const d = document.createElement('div');
+    d.className = 'error-text';
+    d.style.cssText = 'display:block; margin-top:4px; font-size:12px; white-space:normal; text-align:left;';
+    d.textContent = loi;
+    o.closest('td').appendChild(d);
+    return false;
+}
+// Ghép Căn cứ phát sinh quyền thành một dòng để hiển thị
+function khGhepCanCuQuyen(q) {
+    if (!q) return '';
+    if (q.loaiCanCu === 'hopDong') {
+        return ['Phát sinh từ hợp đồng: ' + (q.hdTen || ''), q.hdSo ? 'số ' + q.hdSo : '', q.hdNgay ? 'có hiệu lực ngày ' + q.hdNgay : '', q.hdCacBen ? 'các bên: ' + q.hdCacBen : ''].filter(Boolean).join('; ');
+    }
+    if (q.loaiCanCu === 'canCuKhac') {
+        return ['Phát sinh từ căn cứ khác: ' + (q.ckTen || ''), q.ckChuThe ? 'chủ thể ban hành: ' + q.ckChuThe : '', q.ckSo ? 'số ' + q.ckSo : '', q.ckNgay ? 'ngày ' + q.ckNgay : ''].filter(Boolean).join('; ');
+    }
+    return q.canCu || '';
 }

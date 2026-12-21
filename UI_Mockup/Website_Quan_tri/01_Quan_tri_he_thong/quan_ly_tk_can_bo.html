@@ -680,6 +680,17 @@
         .ldv-dd-item { padding: 7px 10px; cursor: pointer; }
         .ldv-dd-item:hover { background: #f1f5f9; }
         .ldv-dd-empty { padding: 8px 10px; color: #64748b; font-style: italic; }
+        /* [cv1] Ô Chức vụ của form: Combobox có tìm kiếm, cho nhập tự do (giống Chức vụ tại popup Cử người giải quyết bồi thường) */
+        .tk-cbx { position: relative; }
+        .tk-cbx .form-control { padding-right: 30px; }
+        .tk-cbx-caret { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); color: #94a3b8; font-size: 11px; cursor: pointer; }
+        .tk-cbx-menu { display: none; position: fixed; z-index: 10060; max-height: 280px; overflow-y: auto; background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; box-shadow: 0 12px 28px rgba(15, 23, 42, 0.18); padding: 4px 0; font-size: 13px; }
+        .tk-cbx-opt { padding: 7px 12px; cursor: pointer; color: #1e293b; font-weight: 500; }
+        .tk-cbx-opt.active, .tk-cbx-opt:hover { background: #eff6ff; }
+        .tk-cbx-opt.selected { color: #1d4ed8; font-weight: 600; }
+        .tk-cbx-empty { padding: 8px 12px; color: #64748b; }
+        .tk-cbx-free { padding: 8px 12px; border-top: 1px dashed #e2e8f0; cursor: pointer; color: #334155; }
+        .tk-cbx-free:hover { background: #fffbeb; }
         /* Ô chọn Đơn vị trên cây đơn vị */
         .up-box { border: 1px solid var(--border-color, #e2e8f0); border-radius: 6px; padding: 10px 12px; }
         .up-filters { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--border-color, #e2e8f0); }
@@ -694,8 +705,8 @@
         .up-chip i { cursor: pointer; color: #64748b; }
     </style>
     <!-- Quy tắc Font chữ và Cỡ chữ chung (18/12/2026) - Tai_lieu_thiet_ke/De_xuat_Quy_tac_Font_chu.md -->
-    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261218f">
-    <script src="../../Common/quy_tac_font_chu.js?v=20261218f" defer></script>
+    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261221h">
+    <script src="../../Common/quy_tac_font_chu.js?v=20261221h" defer></script>
 </head>
 <body>
 
@@ -903,10 +914,8 @@
                 <div class="grid-2-cols">
                     <div class="form-group">
                         <label class="form-label">Chức vụ <span class="required-mark">*</span></label>
-                        <select id="formTitle" class="form-select" required onchange="tkSyncNhomLd()">
-                            <option value="">-- Chọn chức vụ --</option>
-                            <!-- Chức vụ thuộc Loại cơ quan của Đơn vị đã chọn, sinh bởi JS -->
-                        </select>
+                        <!-- [cv1] Combobox có tìm kiếm, cho nhập tự do: danh sách là Chức vụ (DM_58) thuộc Loại cơ quan của Đơn vị đã chọn, sinh bởi JS -->
+                        <div class="tk-cbx"><input type="text" id="formTitle" class="form-control" maxlength="100" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="tkCvMenu" placeholder="Chọn hoặc nhập chức vụ" required oninput="tkCvInput()" onfocus="tkCvOpen()" onclick="tkCvOpen()" onblur="tkCvBlur()" onkeydown="tkCvKey(event)"><i class="fa-solid fa-chevron-down tk-cbx-caret" onmousedown="event.preventDefault(); const x = document.getElementById('formTitle'); if (x && !x.disabled) { x.focus(); tkCvOpen(); }"></i></div>
                         <span class="form-text" id="formTitleHint" style="color: var(--text-muted); font-size: 12px;"></span>
                     </div>
                     <!-- [ro1] Nhóm Lãnh đạo: chỉ đọc, theo thuộc tính Nhóm Lãnh đạo của Chức vụ (DM_58) -->
@@ -1227,11 +1236,118 @@
         if (typeof c.nhomLanhDao === 'boolean') return c.nhomLanhDao;
         return !!(window.BTNN_WF && BTNN_WF.nhomLanhDaoTheoQuyTac && BTNN_WF.nhomLanhDaoTheoQuyTac(c.name));
     }
+    // [cv1] Nhóm Lãnh đạo theo Chức vụ trên form: chức vụ khớp Danh mục Chức vụ thì theo thuộc tính của chức vụ đó; chức vụ nhập tự do: Không
     function tkSyncNhomLd() {
-        const s = document.getElementById('formTitle'), o = document.getElementById('formNhomLd');
-        if (o) o.value = s && s.value && tkNhomLdOf(s.value) ? 'Có' : 'Không';
+        const o = document.getElementById('formNhomLd');
+        if (o) o.value = tkNhomLdOf(tkCvCode()) ? 'Có' : 'Không';
     }
     function noTone(s) { return (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().trim(); }
+    // [cv1] Chức vụ của tài khoản: chọn từ Danh mục Chức vụ (DM_58) theo Loại cơ quan của Đơn vị (lưu mã titleId) hoặc nhập tự do (lưu titleFree).
+    // Giá trị nhập tự do chỉ lưu cho tài khoản, không thêm vào Danh mục Chức vụ.
+    function tkTitleText(item) { return item ? (item.titleId ? chucVuName(item.titleId) : (item.titleFree || '')) : ''; }
+    function tkFold(s) { return noTone(s).replace(/\s+/g, ' '); }
+    function tkEsc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+    function tkCvList() {
+        const unitId = document.getElementById('formUnit').value;
+        const loai = unitId ? unitLoai(unitId) : null;
+        return loai ? chucVuOfLoai(loai.code) : [];
+    }
+    // Giá trị trùng tên 01 chức vụ trong danh sách (không phân biệt hoa thường, có dấu / không dấu): lấy chức vụ đó của danh mục
+    function tkCvMatch(text) { const q = tkFold(text); return q ? tkCvList().find(c => tkFold(c.name) === q) || null : null; }
+    function tkCvCode() { const s = document.getElementById('formTitle'); const c = s ? tkCvMatch(s.value) : null; return c ? c.code : ''; }
+    var tkCv = { items: [], active: -1, open: false };
+    function tkCvMenu() {
+        let m = document.getElementById('tkCvMenu');
+        if (!m) {
+            m = document.createElement('div');
+            m.id = 'tkCvMenu';
+            m.className = 'tk-cbx-menu';
+            m.setAttribute('role', 'listbox');
+            m.addEventListener('mousedown', e => e.preventDefault());
+            document.body.appendChild(m);
+            // Đóng danh sách khi cuộn trang hoặc khung chứa ô; bỏ qua cuộn trong danh sách và cuộn ngang của chính ô
+            window.addEventListener('scroll', e => {
+                const t = e.target, inp = document.getElementById('formTitle');
+                if (!tkCv.open || !inp || t === m || t === inp) return;
+                if (t === document || t === document.documentElement || t === document.body || (t && t.contains && t.contains(inp))) tkCvClose();
+            }, true);
+            window.addEventListener('resize', () => tkCvClose());
+        }
+        return m;
+    }
+    function tkCvClose() { const m = document.getElementById('tkCvMenu'); if (m) m.style.display = 'none'; tkCv.items = []; tkCv.active = -1; tkCv.open = false; }
+    function tkCvOpen() {
+        const inp = document.getElementById('formTitle');
+        if (!inp || inp.disabled || inp.readOnly) return;
+        const typed = (inp.value || '').trim();
+        const q = tkFold(typed);
+        const unitId = document.getElementById('formUnit').value;
+        const all = tkCvList();
+        const exact = q ? all.find(c => tkFold(c.name) === q) : null;
+        // Giá trị trùng 01 chức vụ: hiện cả danh sách, đánh dấu chức vụ đó; còn lại: lọc theo từng từ đã gõ
+        const items = !q || exact ? all : all.filter(c => { const h = tkFold(c.name); return q.split(' ').every(t => h.includes(t)); });
+        tkCv.items = items;
+        tkCv.active = items.length ? Math.max(0, exact ? items.indexOf(exact) : 0) : -1;
+        tkCv.open = true;
+        const m = tkCvMenu();
+        const opts = items.map((c, k) => `<div class="tk-cbx-opt${k === tkCv.active ? ' active' : ''}${c === exact ? ' selected' : ''}" role="option" data-k="${k}" onclick="tkCvPick(${k})">${tkEsc(c.name)}</div>`).join('');
+        const emptyText = all.length ? 'Không tìm thấy chức vụ trong danh mục.' : (!unitId ? 'Chưa chọn Đơn vị nên chưa có danh sách Chức vụ.' : 'Chưa có danh sách chức vụ của đơn vị.');
+        const empty = !items.length ? `<div class="tk-cbx-empty"><i class="fa-solid fa-circle-info"></i> ${emptyText}</div>` : '';
+        const free = typed && !exact ? `<div class="tk-cbx-free" onclick="tkCvKeepFree()"><i class="fa-solid fa-keyboard"></i> Dùng chức vụ đã nhập: <b>${tkEsc(typed)}</b></div>` : '';
+        m.innerHTML = opts + empty + free;
+        const r = inp.getBoundingClientRect();
+        const below = window.innerHeight - r.bottom;
+        m.style.display = 'block';
+        m.style.left = r.left + 'px';
+        m.style.width = Math.max(r.width, 260) + 'px';
+        if (below < 260 && r.top > below) { m.style.top = ''; m.style.bottom = (window.innerHeight - r.top + 2) + 'px'; }
+        else { m.style.bottom = ''; m.style.top = (r.bottom + 2) + 'px'; }
+    }
+    // Gõ vào ô: giữ giá trị đã nhập (nhập tự do), danh sách lọc theo giá trị gõ
+    function tkCvInput() { tkCvOpen(); tkSyncNhomLd(); }
+    function tkCvPick(k) {
+        const c = tkCv.items[k];
+        if (!c) return;
+        document.getElementById('formTitle').value = c.name;
+        tkCvClose();
+        tkSyncNhomLd();
+    }
+    function tkCvKeepFree() {
+        const inp = document.getElementById('formTitle');
+        inp.value = (inp.value || '').trim();
+        tkCvClose();
+        tkSyncNhomLd();
+    }
+    function tkCvKey(e) {
+        const m = document.getElementById('tkCvMenu');
+        const open = tkCv.open && !!m && m.style.display === 'block';
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+            e.preventDefault();
+            if (!open) { tkCvOpen(); return; }
+            const n = tkCv.items.length;
+            if (!n) return;
+            tkCv.active = (tkCv.active + (e.key === 'ArrowDown' ? 1 : n - 1)) % n;
+            document.querySelectorAll('#tkCvMenu .tk-cbx-opt').forEach((el, k) => { el.classList.toggle('active', k === tkCv.active); if (k === tkCv.active) el.scrollIntoView({ block: 'nearest' }); });
+        } else if (e.key === 'Enter') {
+            if (open && tkCv.active >= 0) { e.preventDefault(); tkCvPick(tkCv.active); }
+            else if (open) { e.preventDefault(); tkCvKeepFree(); }
+        } else if (e.key === 'Escape' && open) {
+            e.preventDefault(); e.stopPropagation(); tkCvClose();
+        } else if (e.key === 'Tab' && open) {
+            tkCvClose();
+        }
+    }
+    // Rời ô: giữ giá trị đã nhập; giá trị trùng tên chức vụ của danh mục thì hiển thị đúng tên chức vụ đó
+    function tkCvBlur() {
+        setTimeout(() => {
+            const inp = document.getElementById('formTitle');
+            if (!inp || document.activeElement === inp) return;
+            tkCvClose();
+            const c = tkCvMatch(inp.value);
+            inp.value = c ? c.name : (inp.value || '').trim();
+            tkSyncNhomLd();
+        }, 120);
+    }
     // Chức vụ của tài khoản mẫu theo tên trong danh mục Chức vụ của Loại cơ quan
     const MOCK_TITLE_NAMES = {
         "Cục": { "CV01": "Cục trưởng", "CV02": "Phó Cục trưởng", "CV03": "Chuyên viên" },
@@ -1531,14 +1647,14 @@
         sel.innerHTML = '<option value="">-- Tất cả --</option>' + (loaiCode ? chucVuOfLoai(loaiCode).map(c => `<option value="${c.code}">${c.name}</option>`).join('') : '');
     }
 
-    // Form: Loại cơ quan tự động theo Đơn vị; Chức vụ lấy theo danh mục Chức vụ của Loại cơ quan
-    function loadFormTitles(selectedId = '') {
+    // Form: Loại cơ quan tự động theo Đơn vị; danh sách Chức vụ lấy theo danh mục Chức vụ của Loại cơ quan (tkCvList).
+    // [cv1] Đổi Đơn vị hoặc Thêm mới: ô Chức vụ để trống; Sửa: điền giá trị đã lưu (chức vụ của danh mục hoặc giá trị nhập tự do)
+    function loadFormTitles(selectedText = '') {
         const unitId = document.getElementById('formUnit').value;
         const loai = unitId ? unitLoai(unitId) : null;
         document.getElementById('formOrgType').value = loai ? loai.name : '';
-        const sel = document.getElementById('formTitle');
-        sel.innerHTML = '<option value="">-- Chọn chức vụ --</option>' + (loai ? chucVuOfLoai(loai.code).map(c => `<option value="${c.code}">${c.name}</option>`).join('') : '');
-        sel.value = selectedId || '';
+        tkCvClose();
+        document.getElementById('formTitle').value = selectedText || '';
         tkSyncNhomLd();
         document.getElementById('formTitleHint').innerText = unitId && !loai ? 'Đơn vị chưa được khai báo Loại cơ quan nên chưa có danh sách Chức vụ.' : '';
     }
@@ -1584,7 +1700,7 @@
             const unitText = unitName(item.unitId);
             const deptObj = MOCK_DEPARTMENTS[item.unitId]?.find(d => d.id === item.deptId);
             const deptName = deptObj ? deptObj.name : '';
-            const titleName = chucVuName(item.titleId);
+            const titleName = tkTitleText(item);
             const loai = unitLoai(item.unitId);
             
             // Format Tags
@@ -1726,7 +1842,7 @@
                 resetUnitPicker();
                 renderUnitPicker();
                 
-                loadFormTitles(item.titleId);
+                loadFormTitles(tkTitleText(item));
 
                 // Clear first
                 document.querySelectorAll('#groupList input[type="checkbox"], #roleList input[type="checkbox"]').forEach(cb => cb.checked = false);
@@ -1770,7 +1886,7 @@
 
         // Chức vụ & logic ẩn
         const titleGroup = document.getElementById('detailTitleGroup');
-        const titleName = chucVuName(item.titleId);
+        const titleName = tkTitleText(item);
         document.getElementById('detailNhomLd').innerText = tkNhomLdOf(item.titleId) ? 'Có' : 'Không';
         if (titleName) {
             document.getElementById('detailTitle').innerText = titleName;
@@ -1850,12 +1966,16 @@
         const username = email;
         const phone = document.getElementById('formPhone').value.trim();
         const unitId = document.getElementById('formUnit').value;
-        const titleId = document.getElementById('formTitle').value;
+        // [cv1] Chức vụ: trùng tên chức vụ của danh mục thì lưu mã chức vụ; còn lại lưu giá trị nhập tự do
+        const titleText = document.getElementById('formTitle').value.trim();
+        const titleDm = tkCvMatch(titleText);
+        const titleId = titleDm ? titleDm.code : '';
+        const titleFree = titleDm ? '' : titleText;
 
         // Validation cơ bản
         // Số điện thoại không bắt buộc
         if (!unitId) document.getElementById('errUnit').style.display = 'block';
-        if (!name || !email || !unitId || !titleId) {
+        if (!name || !email || !unitId || !titleText) {
             showToast('Vui lòng nhập đầy đủ thông tin bắt buộc!', 'error');
             return;
         }
@@ -1879,6 +1999,7 @@
             item.phone = phone;
             item.unitId = unitId;
             item.titleId = titleId;
+            item.titleFree = titleFree;
             item.groups = groups;
             item.roles = roles;
             showToast('Cập nhật thông tin thành công!');
@@ -1894,7 +2015,7 @@
 
             accounts.push({
                 id: newId,
-                name, username: email, email, phone, unitId, deptId: '', titleId,
+                name, username: email, email, phone, unitId, deptId: '', titleId, titleFree,
                 status: 1, // Mặc định Hoạt động
                 groups, roles,
                 hasData: false, // Mới tạo chưa có data
@@ -2278,7 +2399,7 @@
             const c = document.getElementById('search-card');
             if (c) c.classList.toggle('collapsed');
         }
-    <script src="admin-ui-standardizer.js"></script>
+    <script src="admin-ui-standardizer.js?v=20261221e"></script>
     <script src="../../Common/grid_align.js?v=20261030s2"></script>
 </body>
 </html>

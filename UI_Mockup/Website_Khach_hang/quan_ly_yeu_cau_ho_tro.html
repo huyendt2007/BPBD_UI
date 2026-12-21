@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+﻿﻿<!DOCTYPE html>
 <html lang="vi">
 
 <head>
@@ -711,6 +711,9 @@
             font-weight: 500;
         }
     </style>
+    <!-- Quy tắc Font chữ và Cỡ chữ chung (18/12/2026) - kg/ui-mau/QUY_TAC_FONT_CHU.md -->
+    <link rel="stylesheet" href="../Common/quy_tac_font_chu.css?v=20261221h">
+    <script src="../Common/quy_tac_font_chu.js?v=20261221h" defer></script>
 </head>
 
 <body>
@@ -894,13 +897,13 @@
 
                 <div class="form-group">
                     <label class="form-label" for="create-files">File đính kèm</label>
-                    <div style="position: relative; display: flex; align-items: center; width: 100%; border: 1px solid var(--border-color); border-radius: var(--border-radius-sm); padding: 6px 12px; background-color: white;">
-                        <button type="button" class="btn btn-secondary btn-sm" style="background-color: #E2E8F0; border: 1px solid #CBD5E1; color: var(--text-main); font-weight: 500;" onclick="document.getElementById('create-files').click()"><i class="fa-solid fa-cloud-arrow-up"></i> Chọn tệp</button>
-                        <span id="create-file-count" style="color: var(--text-muted); font-size: 13px; margin-left: 10px;">Chưa có tệp nào được chọn</span>
+                    <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px;">
+                        <button type="button" class="btn btn-outline-primary" style="padding: 6px 12px; font-size: 13px;" onclick="document.getElementById('create-files').click()">Chọn tệp...</button>
+                        <span id="create-file-count" data-tep-ten style="font-size: 13px; color: var(--text-muted); font-style: italic;">Chưa chọn tệp</span>
                         <input type="file" id="create-files" multiple accept=".pdf,.jpg,.jpeg,.png" style="display: none;" onchange="handleFileSelect(event)">
                     </div>
+                    <span class="form-text" style="display: block; font-size: 12px; color: var(--text-muted);">Tối đa 3 tệp, định dạng .pdf, .jpg, .jpeg, .png. Dung lượng tệp tin tối đa 20MB.</span>
                     <div class="error-message" id="error-create-files"></div>
-                    <small style="color: var(--text-muted); display: block; margin-top: 4px;">Cho phép đính kèm tối đa 3 tệp tin (.pdf, .jpg, .jpeg, .png). Dung lượng tối đa 20MB/tệp.</small>
                     <div class="file-list-preview" id="file-list-preview"></div>
                 </div>
 
@@ -1109,13 +1112,13 @@
 
                 <div class="form-group">
                     <label class="form-label" for="edit-files">File đính kèm</label>
-                    <div style="position: relative; display: flex; align-items: center; width: 100%; border: 1px solid var(--border-color); border-radius: var(--border-radius-sm); padding: 6px 12px; background-color: white;">
-                        <button type="button" class="btn btn-secondary btn-sm" style="background-color: #E2E8F0; border: 1px solid #CBD5E1; color: var(--text-main); font-weight: 500;" onclick="document.getElementById('edit-files').click()"><i class="fa-solid fa-cloud-arrow-up"></i> Chọn tệp</button>
-                        <span id="edit-file-count" style="color: var(--text-muted); font-size: 13px; margin-left: 10px;">Chưa có tệp nào được chọn</span>
+                    <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px;">
+                        <button type="button" class="btn btn-outline-primary" style="padding: 6px 12px; font-size: 13px;" onclick="document.getElementById('edit-files').click()">Chọn tệp...</button>
+                        <span id="edit-file-count" data-tep-ten style="font-size: 13px; color: var(--text-muted); font-style: italic;">Chưa chọn tệp</span>
                         <input type="file" id="edit-files" multiple accept=".pdf,.jpg,.jpeg,.png" style="display: none;" onchange="handleEditFileSelect(event)">
                     </div>
+                    <span class="form-text" style="display: block; font-size: 12px; color: var(--text-muted);">Tối đa 3 tệp, định dạng .pdf, .jpg, .jpeg, .png. Dung lượng tệp tin tối đa 20MB.</span>
                     <div class="error-message" id="error-edit-files"></div>
-                    <small style="color: var(--text-muted); display: block; margin-top: 4px;">Cho phép đính kèm tối đa 3 tệp tin (.pdf, .jpg, .jpeg, .png). Dung lượng tối đa 20MB/tệp.</small>
                     <div class="file-list-preview" id="edit-file-list-preview"></div>
                 </div>
 
@@ -1805,23 +1808,12 @@
                 if (editSelectedFiles.length > 0) {
                     countSpan.innerText = `Đã chọn ${editSelectedFiles.length} tệp`;
                 } else {
-                    countSpan.innerText = 'Chưa có tệp nào được chọn';
+                    countSpan.innerText = 'Chưa chọn tệp';
                 }
             }
 
             editSelectedFiles.forEach((file, index) => {
-                previewDiv.innerHTML += `
-                    <div class="file-item" style="display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-md); background-color: #F1F5F9; padding: 6px 12px; border-radius: var(--border-radius-sm); font-size: 13px; margin-top: 5px;">
-                        <div style="display: flex; align-items: center; gap: 8px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; max-width: 65%;">
-                            <i class="fa-solid fa-paperclip" style="flex-shrink: 0; color: var(--text-muted);"></i>
-                            <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${file}">${file}</span>
-                        </div>
-                        <div style="display: flex; align-items: center; gap: 12px; flex-shrink: 0;">
-                            <a href="#" onclick="event.preventDefault(); downloadMockFile('${file}');" style="color: var(--secondary-color); text-decoration: none; font-weight: 500;">Xem file</a>
-                            <a href="#" onclick="event.preventDefault(); removeEditFile(${index});" style="color: var(--danger-color); text-decoration: none; font-weight: 500;"><i class="fa-solid fa-trash-can"></i> Xóa</a>
-                        </div>
-                    </div>
-                `;
+                previewDiv.innerHTML += `<div class="file-item" style="display: flex; align-items: center; gap: 8px; font-size: 13px; margin-top: 6px;"><span style="color: var(--text-main); font-weight: 500; max-width: 65%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${file}">${file}</span><a href="#" onclick="event.preventDefault(); downloadMockFile('${file}');" style="color: var(--secondary-color); font-weight: 600; text-decoration: none; font-size: 13px;">Xem file</a><span style="color: var(--border-color); font-size: 12px;">|</span><a href="#" onclick="event.preventDefault(); removeEditFile(${index});" style="color: var(--danger-color); text-decoration: underline; font-size: 13px;">Xóa</a></div>`;
             });
         }
 
@@ -2346,24 +2338,15 @@
                     if (selectedFiles.length > 0) {
                         countSpan.innerText = `Đã chọn ${selectedFiles.length} tệp`;
                     } else {
-                        countSpan.innerText = 'Chưa có tệp nào được chọn';
+                        countSpan.innerText = 'Chưa chọn tệp';
                     }
                 }
 
                 selectedFiles.forEach((file, index) => {
                     const item = document.createElement('div');
                     item.className = 'file-item';
-                    item.style = 'display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-md); background-color: #F1F5F9; padding: 6px 12px; border-radius: var(--border-radius-sm); font-size: 13px; margin-top: 5px;';
-                    item.innerHTML = `
-                        <div style="display: flex; align-items: center; gap: 8px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; max-width: 65%;">
-                            <i class="fa-regular fa-file" style="flex-shrink: 0; color: var(--text-muted);"></i>
-                            <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${file.name}">${file.name}</span>
-                        </div>
-                        <div style="display: flex; align-items: center; gap: 12px; flex-shrink: 0;">
-                            <a href="#" onclick="event.preventDefault(); downloadMockFile('${file.name}');" style="color: var(--secondary-color); text-decoration: none; font-weight: 500;">Xem file</a>
-                            <a href="#" onclick="event.preventDefault(); removeSelectedFile(${index});" style="color: var(--danger-color); text-decoration: none; font-weight: 500;"><i class="fa-solid fa-trash-can"></i> Xóa</a>
-                        </div>
-                    `;
+                    item.style = 'display: flex; align-items: center; gap: 8px; font-size: 13px; margin-top: 6px;';
+                    item.innerHTML = `<span style="color: var(--text-main); font-weight: 500; max-width: 65%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${file.name}">${file.name}</span><a href="#" onclick="event.preventDefault(); downloadMockFile('${file.name}');" style="color: var(--secondary-color); font-weight: 600; text-decoration: none; font-size: 13px;">Xem file</a><span style="color: var(--border-color); font-size: 12px;">|</span><a href="#" onclick="event.preventDefault(); removeSelectedFile(${index});" style="color: var(--danger-color); text-decoration: underline; font-size: 13px;">Xóa</a>`;
                     preview.appendChild(item);
                 });
             } catch (err) {
@@ -2713,19 +2696,21 @@
             showDetail(ticketId);
         }
 
+        // Hủy yêu cầu: Popup Xác nhận dùng chung (kh_popup_xac_nhan.js) - nút Hủy bỏ / Đồng ý, không dùng confirm() của trình duyệt
         function cancelSupportTicket(ticketId) {
-            try {
-                if (!confirm('Bạn có chắc chắn muốn hủy yêu cầu hỗ trợ này?')) return;
-                const ticket = supportTickets.find(t => t.id === ticketId);
-                if (!ticket || ticket.status !== 'Chờ tiếp nhận') return;
+            khXacNhan('Bạn có chắc chắn muốn hủy yêu cầu hỗ trợ này?', function () {
+                try {
+                    const ticket = supportTickets.find(t => t.id === ticketId);
+                    if (!ticket || ticket.status !== 'Chờ tiếp nhận') return;
 
-                ticket.status = 'Đã hủy';
-                saveSupportTicketsToStorage();
-                showToast('Đã hủy yêu cầu hỗ trợ.', 'success');
-                filterTable();
-            } catch (err) {
-                console.error(err);
-            }
+                    ticket.status = 'Đã hủy';
+                    saveSupportTicketsToStorage();
+                    showToast('Đã hủy yêu cầu hỗ trợ.', 'success');
+                    filterTable();
+                } catch (err) {
+                    console.error(err);
+                }
+            });
         }
 
         let quickRatingType = "Hài lòng";
@@ -2854,7 +2839,9 @@
 
         filterTable();
     </script>
+    <script src="kh_popup_xac_nhan.js?v=20261221b"></script>
     <script src="../Common/grid_align.js?v=20261030s2"></script>
+    <script src="kh_tai_tep_chuan.js?v=20261211t6"></script>
     <script src="kh_bo_cuc_co_dinh.js?v=20261127kh3"></script>
     <script src="../Common/o_ngay_chuan.js?v=20261210n4"></script>
 </body>

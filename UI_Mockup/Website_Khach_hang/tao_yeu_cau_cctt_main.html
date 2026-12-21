@@ -6,7 +6,7 @@
     <title>Yêu cầu cung cấp thông tin về biện pháp bảo đảm</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="../Common/style_iframe.css">
+    <link rel="stylesheet" href="../Common/style_iframe.css?v=20261211b">
     <script src="../Common/iframe_helper.js"></script>
     <style>
         :root {
@@ -306,6 +306,9 @@
         }
         .guide-box i { margin-top: 2px; }
     </style>
+    <!-- Quy tắc Font chữ và Cỡ chữ chung (18/12/2026) - kg/ui-mau/QUY_TAC_FONT_CHU.md -->
+    <link rel="stylesheet" href="../Common/quy_tac_font_chu.css?v=20261221h">
+    <script src="../Common/quy_tac_font_chu.js?v=20261221h" defer></script>
 </head>
 <body>
 
@@ -335,6 +338,9 @@
             <i class="fa-solid fa-chevron-right"></i>
             <span>Yêu cầu cung cấp thông tin</span>
         </div>
+
+        <!-- Thanh các bước -->
+        <div id="thanhCacBuoc"></div>
 
         <!-- ==================== SCREEN 1: UC141.MH01 - LẬP YÊU CẦU ==================== -->
         <div id="screen-mh01">
@@ -727,6 +733,8 @@
     </script>
     <script src="../Common/grid_align.js?v=20261030s2"></script>
     <script src="kh_bo_cuc_co_dinh.js?v=20261127kh3"></script>
+    <script src="kh_cac_buoc.js?v=20261211b1"></script>
+    <script>khCacBuocTheoMan('thanhCacBuoc', ['Lập yêu cầu cung cấp thông tin', 'Thanh toán lệ phí', 'Gửi yêu cầu thành công'], [{ man: 'screen-mh01', buoc: 1 }, { man: 'screen-mh03', buoc: 3 }]);</script>
 </body>
 </html>
 

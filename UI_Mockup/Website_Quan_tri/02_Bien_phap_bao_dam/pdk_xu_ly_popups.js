@@ -7,6 +7,9 @@
  * API:
  *   PdkPopups.openReject(records, { mode: 'single' | 'multi', onDone(records) })
  *   PdkPopups.openSign(records, { mode: 'single' | 'multi', onDone(records) })
+ *   records[i].noticeRequests: [{ phuongTien, soKhung, giay, dienTu, coQuan }] - yêu cầu thông báo thế chấp phương tiện giao thông
+ *   (cột Yêu cầu thông báo bằng bản giấy/bản điện tử, Tên và địa chỉ cơ quan tiếp nhận thông báo - Mẫu số 01d1 mục 5.1);
+ *   khi có, popup Trình ký sinh thêm dự thảo Thông báo về việc đăng ký thế chấp (Mẫu số 12d) cho từng cơ quan tiếp nhận.
  *   PdkPopups.toast(message, type)
  * records: [{ id, registrationNo, type, transactionType, subtype, requester, grantor, securedParty, receivedAt, submitter, submitterAddress, pin, source }]
  */
@@ -82,13 +85,18 @@
             ov.id = 'pdk-overlay';
             ov.className = 'pdk-overlay';
             document.body.appendChild(ov);
+            // Bắt sự kiện ở pha capture: admin-ui-standardizer.js chặn lan truyền click của nút trong cột Thao tác của mọi bảng
+            ov.addEventListener('click', e => { if (typeof ov.__pdkClick === 'function') ov.__pdkClick(e); }, true);
         }
+        // Xóa bộ xử lý của popup mở trước (popup dùng chung lớp phủ)
+        ov.onclick = null;
+        ov.__pdkClick = null;
         return ov;
     }
 
     function close() {
         const ov = document.getElementById('pdk-overlay');
-        if (ov) { ov.classList.remove('show'); ov.innerHTML = ''; }
+        if (ov) { ov.classList.remove('show'); ov.innerHTML = ''; ov.__pdkClick = null; }
     }
 
     function leaderOptions() {
@@ -217,6 +225,58 @@
         return openDocTab(`DuThao_VanBanChungNhan_${regNo(r)}.pdf`, body);
     }
 
+    // Gom yêu cầu thông báo thế chấp theo hồ sơ + cơ quan tiếp nhận: mỗi cơ quan một Thông báo
+    function noticeGroups(records) {
+        const out = [];
+        records.forEach((r, ri) => {
+            (r.noticeRequests || []).forEach(n => {
+                const coQuan = (n.coQuan || '').trim();
+                if (!coQuan || !(n.giay || n.dienTu)) return;
+                let g = out.find(x => x.ri === ri && x.coQuan === coQuan);
+                if (!g) { g = { ri, r, coQuan, items: [], giay: false, dienTu: false }; out.push(g); }
+                g.items.push(n);
+                g.giay = g.giay || !!n.giay;
+                g.dienTu = g.dienTu || !!n.dienTu;
+            });
+        });
+        return out;
+    }
+    const hinhThucGui = g => [g.giay ? 'Bản giấy' : '', g.dienTu ? 'Bản điện tử' : ''].filter(Boolean).join('; ');
+    const noticeFile = (g, gi) => `DuThao_ThongBaoTheChap_${regNo(g.r)}_${gi + 1}.pdf`;
+
+    // Mẫu số 12d - Thông báo về việc đăng ký thế chấp/đăng ký thay đổi/xóa đăng ký
+    function buildNoticeDraft(g, gi) {
+        const r = g.r;
+        const type = (r.type || '').toLowerCase();
+        const loai = type === 'đăng ký thay đổi' ? 'đăng ký thay đổi' : type === 'xóa đăng ký' ? 'xóa đăng ký' : 'đăng ký thế chấp';
+        const blank = s => `<span style="background:#FEF3C7;padding:0 4px" title="Hệ thống tự động điền khi Lãnh đạo ký số thành công">${s}</span>`;
+        const body = `
+            ${headerBlock('Mẫu số 12d')}
+            <table style="width:100%;margin-bottom:8px;font-size:14px"><tr>
+                <td style="width:45%;text-align:center">Số: ${blank('...../TB-' + UNIT.short)}</td>
+                <td style="text-align:center;font-style:italic">${UNIT.place}, ${blank('ngày..... tháng..... năm.....')}</td>
+            </tr></table>
+            <h3 style="text-align:center;margin:18px 0 14px">THÔNG BÁO<br>VỀ VIỆC ${loai.toUpperCase()}</h3>
+            <p style="text-align:center">Kính gửi: <b>${esc(g.coQuan.split(',')[0])}</b></p>
+            <p>Địa chỉ: ${esc(g.coQuan.split(',').slice(1).join(',').trim() || g.coQuan)}</p>
+            <p>Căn cứ quy định tại khoản 3 Điều 106; Điều 297, Điều 298; khoản 4, khoản 5 Điều 321; khoản 6 Điều 323 Bộ luật Dân sự năm 2015 về quyền của bên nhận thế chấp đối với tài sản thế chấp;</p>
+            <p>Căn cứ quy định tại Điều 7 Nghị định số 21/2021/NĐ-CP ngày 19 tháng 3 năm 2021 của Chính phủ quy định thi hành Bộ luật Dân sự về bảo đảm thực hiện nghĩa vụ;</p>
+            <p>Căn cứ quy định tại Điều 22 Nghị định số 99/2022/NĐ-CP ngày 30 tháng 11 năm 2022 của Chính phủ về đăng ký biện pháp bảo đảm;</p>
+            <p>Trên cơ sở đề nghị của <b>${esc(r.requester || r.grantor || '-')}</b> về việc thông báo về việc ${loai} tại Phiếu yêu cầu đăng ký số <b>${esc(regNo(r))}</b>, Trung tâm đăng ký giao dịch, tài sản tại ${UNIT.place} thuộc Cục Đăng ký giao dịch bảo đảm và Bồi thường nhà nước, Bộ Tư pháp kính thông báo với quý cơ quan về thông tin sau đây:</p>
+            <p><b>1.</b> Phương tiện sau đây đã được ${loai} tại Trung tâm đăng ký giao dịch, tài sản tại ${UNIT.place}:</p>
+            <table style="width:100%;border-collapse:collapse;font-size:14px;margin:6px 0 10px">
+                <tr><th style="border:1px solid #000;padding:4px">STT</th><th style="border:1px solid #000;padding:4px">Phương tiện</th><th style="border:1px solid #000;padding:4px">Số khung</th></tr>
+                ${g.items.map((n, i) => `<tr><td style="border:1px solid #000;padding:4px;text-align:center">${i + 1}</td><td style="border:1px solid #000;padding:4px">${esc(n.phuongTien || '-')}</td><td style="border:1px solid #000;padding:4px">${esc(n.soKhung || '')}</td></tr>`).join('')}
+            </table>
+            <p><b>2.</b> Thông tin về ${loai} thể hiện tại Bản sao Văn bản chứng nhận đăng ký biện pháp bảo đảm số đăng ký <b>${esc(regNo(r))}</b> gửi kèm theo Thông báo này.</p>
+            <p>Cơ quan cấp: Trung tâm đăng ký giao dịch, tài sản tại ${UNIT.place}, ${blank('ngày..... tháng..... năm.....')}</p>
+            <p>Thông báo này là cơ sở để cung cấp thông tin cho quý cơ quan biết về tình trạng pháp lý của tài sản trong các hoạt động đăng ký liên quan, thực hiện quyền của bên nhận bảo đảm hoặc của người khác có quyền, lợi ích liên quan theo quy định của pháp luật.</p>
+            <p>Xin trân trọng cảm ơn sự phối hợp của quý cơ quan.</p>
+            <p style="font-size:13px"><b><i>Nơi nhận:</i></b><br>- Như trên (${esc(hinhThucGui(g))});<br>- Bên nhận bảo đảm: ${esc(r.securedParty || '-')};<br>- Lưu: VT.</p>
+            ${signerBlock(null)}`;
+        return openDocTab(noticeFile(g, gi), body);
+    }
+
     // ---------------------------------------------------------------
     // MH03 - Popup Từ chối Phiếu đăng ký
     // ---------------------------------------------------------------
@@ -285,7 +345,7 @@
                 if (v) v.innerHTML = '✔ Đã xem';
             }
         };
-        ov.onclick = e => {
+        ov.__pdkClick = e => {
             const act = e.target.closest('[data-act]')?.dataset.act;
             if (!act) return;
             if (act === 'cancel') close();
@@ -329,6 +389,18 @@
         const ov = ensureOverlay();
         const viewed = {};
         const r0 = records[0];
+        const groups = noticeGroups(records);
+        const viewedNotice = {};
+        const noticeHtml = groups.length ? `
+                    <div class="pdk-field" style="margin-top:4px">
+                        <label>Thông báo về việc đăng ký thế chấp (Mẫu số 12d)</label>
+                        <div style="color:#64748b;font-size:12.5px;margin:-2px 0 8px">Người yêu cầu đăng ký có yêu cầu thông báo thế chấp phương tiện giao thông. Hệ thống sinh dự thảo Thông báo cho từng cơ quan tiếp nhận thông báo; Thông báo được trình ký cùng Văn bản chứng nhận.</div>
+                        <table class="pdk-table">
+                            <thead><tr><th style="width:44px">STT</th>${multi ? '<th>Số đăng ký</th>' : ''}<th>Tên và địa chỉ cơ quan tiếp nhận thông báo</th><th>Phương tiện</th><th style="width:110px">Hình thức gửi</th><th style="width:130px;text-align:center">Thao tác</th></tr></thead>
+                            <tbody>${groups.map((g, gi) => `<tr><td>${gi + 1}</td>${multi ? `<td><b>${esc(regNo(g.r))}</b></td>` : ''}<td>${esc(g.coQuan)}</td><td>${g.items.map(n => esc(n.phuongTien) + (n.soKhung ? ` (số khung ${esc(n.soKhung)})` : '')).join('<br>')}</td><td>${esc(hinhThucGui(g))}</td>
+                                <td style="text-align:center"><button class="pdk-btn link" data-act="notice-row" data-idx="${gi}" title="Xem dự thảo Thông báo"><i class="fa-solid fa-file-pdf"></i> Xem dự thảo</button><span class="pdk-viewed" id="pdk-tb-viewed-${gi}"></span></td></tr>`).join('')}</tbody>
+                        </table>
+                    </div>` : '';
         ov.innerHTML = `
             <div class="pdk-box">
                 <div class="pdk-head"><h3>Trình ký Phiếu đăng ký</h3><button class="pdk-close" data-act="cancel">&times;</button></div>
@@ -347,6 +419,7 @@
                             <div><span>Người yêu cầu</span><b>${esc(r0.requester)}</b></div>
                         </div>
                         <div style="margin:-4px 0 14px"><button class="pdk-btn" data-act="draft-single"><i class="fa-solid fa-file-pdf" style="color:#dc2626"></i> Xem dự thảo Văn bản chứng nhận</button><span class="pdk-viewed" id="pdk-sg-viewed-0"></span></div>`}
+                    ${noticeHtml}
                     ${stepNote()}
                     <div class="pdk-field" style="margin:0"><label>Thời điểm trình ký</label><span style="color:#64748b">Hệ thống ghi nhận khi Cán bộ trình Lãnh đạo thành công</span></div>
                 </div>
@@ -360,16 +433,28 @@
                 if (v) v.innerHTML = '✔ Đã xem';
             }
         };
-        ov.onclick = e => {
+        ov.__pdkClick = e => {
             const act = e.target.closest('[data-act]')?.dataset.act;
             if (!act) return;
             if (act === 'cancel') close();
             if (act === 'draft-single') draft(0);
             if (act === 'draft-row') draft(+e.target.closest('[data-act]').dataset.idx);
+            if (act === 'notice-row') {
+                const gi = +e.target.closest('[data-act]').dataset.idx;
+                if (buildNoticeDraft(groups[gi], gi)) {
+                    viewedNotice[gi] = true;
+                    const v = document.getElementById('pdk-tb-viewed-' + gi);
+                    if (v) v.innerHTML = '✔ Đã xem';
+                }
+            }
             if (act === 'confirm') {
                 if (records.some((r, i) => !viewed[i])) {
                     // [MSG-ERR-DK-016]
                     toast('Vui lòng xem dự thảo Văn bản chứng nhận của tất cả hồ sơ trước khi trình ký.', 'error');
+                    return;
+                }
+                if (groups.some((g, gi) => !viewedNotice[gi])) {
+                    toast('Vui lòng xem dự thảo Thông báo về việc đăng ký thế chấp của tất cả cơ quan tiếp nhận trước khi trình ký.', 'error');
                     return;
                 }
                 // Bước 2 - Thiết lập các cấp trình ký (dùng chung Ký duyệt hồ sơ)
@@ -381,6 +466,11 @@
                         signLeader: leader, submittedBy: 'Nguyễn Văn Cán Bộ', submittedAt: at, draftLocked: true,
                         certificateDraftFile: `DuThao_VanBanChungNhan_${regNo(r)}.pdf`
                     }));
+                    // Dự thảo Thông báo thế chấp trình ký cùng Văn bản chứng nhận
+                    groups.forEach((g, gi) => {
+                        g.r.noticeDrafts = g.r.noticeDrafts || [];
+                        g.r.noticeDrafts.push({ coQuan: g.coQuan, hinhThuc: hinhThucGui(g), file: noticeFile(g, gi), trangThai: 'Chờ ký' });
+                    });
                     close();
                     if (typeof opts.onDone === 'function') opts.onDone(records, 'Đã trình ký hồ sơ thành công'); // [MSG-SUC-DK-KT-002]
                 });

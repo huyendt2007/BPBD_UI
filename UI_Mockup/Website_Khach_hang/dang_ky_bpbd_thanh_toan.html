@@ -7,7 +7,7 @@
     <title>Thanh toán Lệ phí</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="../Common/style_iframe.css">
+    <link rel="stylesheet" href="../Common/style_iframe.css?v=20261211b">
     <script src="../Common/iframe_helper.js"></script>
     <style>
         .payment-container {
@@ -213,6 +213,9 @@
             }
         }
     </style>
+    <!-- Quy tắc Font chữ và Cỡ chữ chung (18/12/2026) - kg/ui-mau/QUY_TAC_FONT_CHU.md -->
+    <link rel="stylesheet" href="../Common/quy_tac_font_chu.css?v=20261221h">
+    <script src="../Common/quy_tac_font_chu.js?v=20261221h" defer></script>
 </head>
 
 <body>
@@ -229,6 +232,8 @@
     </div>
 
     <div class="container payment-container payment-form-shell">
+        <!-- Thanh các bước: chỉ luồng Đăng ký mới (không có tham số from) -->
+        <div id="thanhCacBuoc"></div>
         <header class="page-header text-center"
             style="flex-direction: column; align-items: center; text-align: center;">
             <h1 class="page-title" style="margin-bottom: 8px;">Thanh toán lệ phí</h1>
@@ -284,18 +289,19 @@
                     <img src="https://vnpay.vn/assets/images/logo-icon/logo-primary.svg" alt="VNPay">
                 </div>
                 <div class="method-card" onclick="selectMethod(this, 'MOMO')">
-                    <img src="https://upload.wikimedia.org/wikipedia/vi/f/fe/MoMo_Logo.png" alt="MoMo">
+                    <img src="https://cdn.vietqr.io/img/momo.png" alt="MoMo">
                 </div>
                 <div class="method-card" onclick="selectMethod(this, 'ZALOPAY')">
-                    <img src="https://upload.wikimedia.org/wikipedia/vi/7/77/ZaloPay_Logo.png" alt="ZaloPay">
+                    <img src="https://cdn.vietqr.io/img/ZALOPAY.png" alt="ZaloPay">
                 </div>
             </div>
 
             <div class="footer-actions mt-24" style="justify-content: space-between; display: flex; margin-top: 32px;">
                 <button type="button" class="btn btn-outline-primary" id="btnCancelPayment"
                     onclick="window.location.href='dang_ky_bpbd_review.html'">HỦY VÀ QUAY LẠI</button>
+                <div style="display:flex; gap:12px;"><button type="button" class="btn btn-outline-primary" id="btnPayLater" title="Lưu hồ sơ ở trạng thái Chờ thanh toán, thanh toán sau tại Quản lý yêu cầu đã đăng ký" onclick="thanhToanSau()">THANH TOÁN SAU</button>
                 <button type="button" id="btnContinue" class="btn btn-primary"
-                    style="opacity: 0.5; pointer-events: none;" onclick="showQR()">THANH TOÁN</button>
+                    style="opacity: 0.5; pointer-events: none;" onclick="showQR()">THANH TOÁN</button></div>
             </div>
         </div>
 
@@ -385,8 +391,6 @@
                 định)</button>
             <button class="btn-sim" id="btnTH4" onclick="triggerScenario('TH4')">TH4: Hủy / Lỗi giao dịch</button>
             <button class="btn-sim" id="btnTH5" onclick="triggerScenario('TH5')">TH5: Hết hạn phiên (15 phút)</button>
-            <button class="btn-sim" id="btnTH6" onclick="triggerScenario('TH6')">TH6: Mất webhook (Giao dịch
-                treo)</button>
         </div>
     </div>
 
@@ -452,11 +456,11 @@
                 const isBPBD = data.loaiHinhGiaoDichVal === 'bpbd';
 
                 // Free check
-                const isFreeUser = data.nguoiYeuCauVal === 'ben_bao_dam' && isBPBD; // Let's simulate: Bên bảo đảm + BPBD is free, others pay
+                const isFreeUser = data.mienPhi === true; // NSD tích Trường hợp được miễn nghĩa vụ nộp phí và đính kèm tài liệu chứng minh
                 if (isFreeUser) {
                     pmAmount = 0;
                     document.getElementById('pm_amountText').innerText = '0 VNĐ (Miễn lệ phí)';
-                    document.getElementById('pm_loaiHinhText').innerText = `Loại hình giao dịch: ${data.loaiHinhGiaoDich} (Đối tượng miễn lệ phí)`;
+                    document.getElementById('pm_loaiHinhText').innerText = `Loại hình giao dịch: ${data.loaiHinhGiaoDich} (Trường hợp được miễn nghĩa vụ nộp phí)`;
                     document.getElementById('pm_loaiBienPhapText').style.display = 'none';
                 } else {
                     pmAmount = 80000;
@@ -662,6 +666,12 @@
                     }
                     document.getElementById('resultPin').innerText = generatedPin;
                     buttonsContainer.innerHTML = btnBackToHome + btnReceipt;
+                    if (pmAmount === 0) {
+                        // Hồ sơ miễn lệ phí: không qua Cổng thanh toán; cấp Số đăng ký, Mã PIN ngay khi gửi hồ sơ; không có biên lai
+                        statusText.innerText = 'GỬI HỒ SƠ THÀNH CÔNG';
+                        message.innerText = 'Hồ sơ thuộc trường hợp được miễn nghĩa vụ nộp phí đã được gửi thành công và đang chờ Trung tâm đăng ký xem xét. Số đăng ký và Mã PIN đã được gửi tới email của Quý khách. Vui lòng giữ bí mật Mã PIN.';
+                        buttonsContainer.innerHTML = btnBackToHome;
+                    }
                     break;
                 case 'TH4': // Hủy / Lỗi
                     icon.style.backgroundColor = '#fee2e2';
@@ -687,17 +697,6 @@
                     // Nút chuẩn màn kết quả không thành công: HỦY GIAO DỊCH (như HỦY VÀ QUAY LẠI) + THANH TOÁN LẠI (mở lại bước chọn phương thức)
                     buttonsContainer.innerHTML = `<button type="button" class="btn btn-outline-primary" onclick="huyQuayLai()">HỦY GIAO DỊCH</button> <button type="button" class="btn btn-primary" onclick="cancelQR()">THANH TOÁN LẠI</button>`;
                     break;
-                case 'TH6': // Mất Webhook: chưa nhận được kết quả từ Cổng thanh toán, chờ đối soát
-                    icon.style.backgroundColor = '#fef3c7';
-                    icon.innerHTML = svgs.exclamation;
-                    card.style.borderTopColor = 'var(--warning-color)';
-                    statusText.style.color = '#b45309';
-                    statusText.innerText = 'ĐANG CHỜ XÁC NHẬN THANH TOÁN';
-                    message.innerText = 'Hệ thống chưa nhận được kết quả giao dịch từ Cổng thanh toán. Quý khách không thanh toán lại để tránh nộp trùng. Hồ sơ giữ trạng thái "Chờ thanh toán" và sẽ được cập nhật tự động khi hệ thống đối soát với Cổng thanh toán (chậm nhất sau lần đối soát lúc 23:00). Kết quả sẽ được gửi qua email của Quý khách.';
-                    pinContainer.classList.add('hidden');
-                    regNoRow.style.display = 'none';
-                    buttonsContainer.innerHTML = `<button type="button" class="btn btn-primary" onclick="alert('Đang truy vấn lại trạng thái giao dịch từ Ngân hàng...')">KIỂM TRA GIAO DỊCH</button> ` + btnBackToHome;
-                    break;
             }
             // Hồ sơ Yêu cầu cung cấp thông tin / Yêu cầu bản sao thanh toán từ danh sách: không có Số đăng ký, Mã hồ sơ gốc, Mã PIN
             if (registeredPaymentContext && ['cctt-requests', 'copy-requests'].includes(registeredPaymentContext.source)) {
@@ -712,6 +711,29 @@
     </script>
     <script src="../Common/grid_align.js?v=20261030s2"></script>
     <script src="kh_bo_cuc_co_dinh.js?v=20261127kh3"></script>
+    <script src="kh_cac_buoc.js?v=20261211b1"></script>
+    <script>if (!/[?&](from|mode)=/.test(location.search)) khCacBuoc('thanhCacBuoc', ['Nhập thông tin đăng ký', 'Xem trước hồ sơ', 'Thanh toán & Nộp hồ sơ'], 3);</script>
+
+    <script>
+        // THANH TOÁN SAU: hồ sơ đã lưu ở Chờ thanh toán khi gửi; không tạo giao dịch, quay về Quản lý yêu cầu đã đăng ký
+        function thanhToanSau() {
+            const msg = 'Hồ sơ đã được lưu ở trạng thái Chờ thanh toán. Quý khách có thể thanh toán từng hồ sơ hoặc thanh toán nhiều hồ sơ tại Quản lý yêu cầu đã đăng ký.';
+            if (window.top !== window.self && typeof window.top.showScreen === 'function') {
+                if (typeof window.top.showToast === 'function') window.top.showToast(msg, 'success');
+                window.top.showScreen('registered-requests');
+            } else {
+                alert(msg);
+                window.location.href = 'HomePage_KH.html?screen=registered-requests';
+            }
+        }
+        window.addEventListener('load', () => setTimeout(() => {
+            // Ẩn THANH TOÁN SAU khi: mở từ Quản lý yêu cầu đã đăng ký (hồ sơ đã ở Chờ thanh toán) hoặc hồ sơ miễn lệ phí (chuyển thẳng Chờ duyệt)
+            const amount = (document.getElementById('pm_amountText') || {}).innerText || '';
+            if (new URLSearchParams(location.search).get('from') === 'registered' || amount.includes('Miễn lệ phí')) {
+                const b = document.getElementById('btnPayLater'); if (b) b.style.display = 'none';
+            }
+        }, 300));
+    </script>
 </body>
 
 </html>

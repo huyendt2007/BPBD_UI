@@ -496,6 +496,9 @@
             .grid-2-cols, .grid-3-cols, .grid-4-cols { grid-template-columns: 1fr; }
         }
     </style>
+    <!-- Quy tắc Font chữ và Cỡ chữ chung (18/12/2026) - kg/ui-mau/QUY_TAC_FONT_CHU.md -->
+    <link rel="stylesheet" href="../Common/quy_tac_font_chu.css?v=20261221h">
+    <script src="../Common/quy_tac_font_chu.js?v=20261221h" defer></script>
 </head>
 <body>
 
@@ -789,7 +792,18 @@
             </div>
             <div class="form-group">
                 <label class="form-label">Tệp chứng từ thanh toán <span class="required-mark">*</span></label>
-                <input type="file" class="form-control" id="approveFile" accept=".pdf,.jpg,.png">
+                <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px;">
+                    <button type="button" class="btn btn-outline-primary" style="padding: 6px 12px; font-size: 13px;"
+                        onclick="document.getElementById('approveFile').click()">Chọn tệp...</button>
+                    <span id="lblApproveFile" data-tep-ten style="font-size: 13px; color: var(--text-muted); font-style: italic;">Chưa chọn tệp</span>
+                    <div id="actionsApproveFile" style="display: none; align-items: center; gap: 8px;">
+                        <a href="#" id="lnkXemApproveFile" target="_blank" style="color: var(--secondary-color); font-weight: 600; text-decoration: none; font-size: 13px;">Xem file</a>
+                        <span style="color: var(--border-color); font-size: 12px;">|</span>
+                        <a href="#" onclick="xoaTepApprove(); return false;" style="color: var(--danger-color); text-decoration: underline; font-size: 13px;">Xóa</a>
+                    </div>
+                    <input type="file" id="approveFile" accept=".pdf,.jpg,.png" style="display: none;" onchange="chonTepApprove(this)">
+                </div>
+                <span class="form-text" style="font-size: 12px; color: var(--text-muted);">Định dạng .pdf, .jpg, .png. Dung lượng tệp tin tối đa 20MB.</span>
             </div>
             <div class="form-group">
                 <label class="form-label">Ghi chú kích hoạt</label>
@@ -875,14 +889,12 @@
             <div class="form-group">
                 <label class="form-label">Tệp chứng từ thanh toán (Tối đa 3 tệp) <span class="required-mark">*</span></label>
                 <input type="file" id="renewFile" accept=".pdf,.jpg,.png" multiple style="display: none;" onchange="handleRenewFileChange(this)">
-                <div style="display: flex; flex-direction: column; gap: 8px;">
-                    <div>
-                        <button type="button" id="btnUploadRenewFile" class="btn btn-secondary" onclick="document.getElementById('renewFile').click()"><i class="fa-solid fa-upload"></i> Tải lên tệp chứng từ</button>
-                    </div>
-                    <div id="renewFileList" style="display: flex; flex-direction: column; gap: 6px; margin-top: 4px;">
-                        <span style="font-size: 13px; color: var(--text-muted);">Chưa có tệp nào được chọn</span>
-                    </div>
+                <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px;">
+                    <button type="button" id="btnUploadRenewFile" class="btn btn-outline-primary" style="padding: 6px 12px; font-size: 13px;" onclick="document.getElementById('renewFile').click()">Chọn tệp...</button>
+                    <span id="renewFileCount" data-tep-ten style="font-size: 13px; color: var(--text-muted); font-style: italic;">Chưa chọn tệp</span>
                 </div>
+                <span class="form-text" style="display: block; font-size: 12px; color: var(--text-muted);">Tối đa 3 tệp, định dạng .pdf, .jpg, .png. Dung lượng tệp tin tối đa 20MB.</span>
+                <div id="renewFileList" style="display: flex; flex-direction: column; gap: 6px; margin-top: 6px;"></div>
             </div>
             <div class="form-group">
                 <label class="form-label">Ghi chú gia hạn</label>
@@ -1702,7 +1714,32 @@
     let currentRenewIdx = -1;
     let currentStatusIdx = -1;
 
+    // Tệp chứng từ thanh toán (Phê duyệt): chuẩn ô tải tệp một tệp
+    function chonTepApprove(input) {
+        const file = input.files && input.files[0];
+        if (!file) return;
+        if (!/\.(pdf|jpg|png)$/i.test(file.name)) {
+            showToast('Định dạng tệp tin không hợp lệ. Chỉ chấp nhận tệp tin định dạng .pdf, .jpg, .png.', 'error');
+            input.value = '';
+            return;
+        }
+        if (file.size > 20 * 1024 * 1024) {
+            showToast('Dung lượng tệp tin vượt quá 20MB. Vui lòng kiểm tra lại.', 'error');
+            input.value = '';
+            return;
+        }
+        document.getElementById('lblApproveFile').textContent = file.name;
+        document.getElementById('lnkXemApproveFile').href = URL.createObjectURL(file);
+        document.getElementById('actionsApproveFile').style.display = 'flex';
+    }
+    function xoaTepApprove() {
+        document.getElementById('approveFile').value = '';
+        document.getElementById('lblApproveFile').textContent = 'Chưa chọn tệp';
+        document.getElementById('actionsApproveFile').style.display = 'none';
+    }
+
     function openApproveModal(idx) {
+        xoaTepApprove();
         currentApproveIdx = idx;
         const item = mockData[idx];
         document.getElementById('approveMaYC').value = item.maYC;
@@ -1802,25 +1839,18 @@
         const uploadBtn = document.getElementById('btnUploadRenewFile');
         
         if (renewFilesList.length === 0) {
-            fileListContainer.innerHTML = `<span style="font-size: 13px; color: var(--text-muted);">Chưa có tệp nào được chọn</span>`;
+            fileListContainer.innerHTML = '';
+            document.getElementById('renewFileCount').textContent = 'Chưa chọn tệp';
             uploadBtn.removeAttribute('disabled');
             uploadBtn.style.opacity = '1';
             uploadBtn.style.pointerEvents = 'auto';
             return;
         }
         
+        document.getElementById('renewFileCount').textContent = `Đã chọn ${renewFilesList.length} tệp`;
         fileListContainer.innerHTML = renewFilesList.map((file, idx) => {
             const fileUrl = URL.createObjectURL(file);
-            return `
-                <div style="display: flex; align-items: center; gap: 8px; font-size: 13px;">
-                    <span style="color: var(--text-main); font-weight: 500; word-break: break-all;">${file.name}</span>
-                    <span style="white-space: nowrap;">
-                        (<a href="${fileUrl}" target="_blank" style="color: var(--primary-color); text-decoration: none; font-weight: 500;">Xem file</a>
-                        <span style="color: var(--border-color);">/</span>
-                        <a href="javascript:void(0)" onclick="removeRenewFile(${idx})" style="color: var(--danger-color); text-decoration: none; font-weight: 500;">Xóa</a>)
-                    </span>
-                </div>
-            `;
+            return `<div class="file-item" style="display: flex; align-items: center; gap: 8px; font-size: 13px;"><span style="color: var(--text-main); font-weight: 500; max-width: 65%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${file.name}</span><a href="#" onclick="event.preventDefault(); window.open('${fileUrl}', '_blank');" style="color: var(--secondary-color); font-weight: 600; text-decoration: none; font-size: 13px;">Xem file</a><span style="color: var(--border-color); font-size: 12px;">|</span><a href="#" onclick="event.preventDefault(); removeRenewFile(${idx});" style="color: var(--danger-color); text-decoration: underline; font-size: 13px;">Xóa</a></div>`;
         }).join('');
         
         if (renewFilesList.length >= 3) {
@@ -2079,6 +2109,7 @@
 </script>
 
     <script src="../Common/grid_align.js?v=20261030s2"></script>
+    <script src="kh_tai_tep_chuan.js?v=20261211t6"></script>
     <script src="kh_bo_cuc_co_dinh.js?v=20261127kh3"></script>
 </body>
 </html>

@@ -851,9 +851,230 @@
             to { opacity: 1; transform: translateY(0); }
         }
     </style>
+    <!-- DDC-BAT-DAU -->
+    <!-- FORMAT CHUNG nhóm «Quản lý nghiệp vụ chuyên ngành» (18/12/2026, nanvt yêu cầu). Giống hệt ở 6 trang; sửa thì sửa cả 6:
+         03_Boi_thuong_nha_nuoc/quan_ly_tham_muu_cong_tac.html, quan_ly_kiem_tra_theo_doi.html, quan_ly_huong_dan_tham_dinh.html,
+         quan_ly_tap_huan_nckh.html, quan_ly_tiep_dan_kntc.html; 02_Bien_phap_bao_dam/quan_ly_hop_tac_va_cong_tac_khac.html.
+         1. Tiêu đề màn hình theo trang Quản lý tham mưu xây dựng VBQPPL, chương trình, KH công tác (nền xanh chuyển màu, chữ trắng 22px).
+         2. Bộ lọc: một lưới 4 cột rộng bằng nhau, mỗi hàng tối đa 4 trường.
+         3. Phân trang theo trang Quản lý cấp mã số sử dụng CSDL.
+         4. Cỡ chữ thống nhất; badge cùng tên thì cùng màu, cùng kiểu, viết hoa chữ cái đầu.
+         5. Bảng: cột «Thao tác» cố định bên phải, hiện đủ nút trên 1 dòng; bảng rộng thì cuộn ngang (21/12/2026). -->
+    <style data-dinh-dang-chung>
+        /* 1. Tiêu đề màn hình */
+        body .page-header, body .page-heading {
+            display: flex !important; justify-content: space-between; align-items: center;
+            margin-bottom: 20px !important; padding: 20px !important; border: 0 !important; border-radius: 8px !important;
+            background: linear-gradient(135deg, #1E3A8A 0%, #3B82F6 100%) !important; color: #fff !important;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, .1) !important;
+        }
+        body .page-header h1, body .page-heading h1, body .page-heading h2 { font-size: 22px !important; font-weight: 700 !important; color: #fff !important; margin: 0 !important; line-height: 1.3; }
+        body .page-header p, body .page-heading p { font-size: 13px !important; color: #fff !important; opacity: .9; margin: 4px 0 0 !important; }
+
+        /* 2. Bộ lọc: 4 cột rộng bằng nhau */
+        body .loc-4 { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 12px 16px !important; margin-bottom: 0 !important; }
+        body .loc-4 > .form-group { margin: 0 !important; min-width: 0; grid-column: auto !important; }
+        body .loc-4 > .form-group > .form-control, body .loc-4 > .form-group > .form-select { width: 100% !important; }
+
+        /* 3. Phân trang (giống Quản lý cấp mã số sử dụng CSDL) */
+        body .pt-chung {
+            display: flex !important; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;
+            width: 100%; margin: 0 !important; padding: 12px 16px !important; background: #fff;
+            border: 1px solid #E2E8F0 !important; border-top: none !important; border-radius: 0 0 8px 8px;
+            font-size: 13px !important; color: #64748B;
+        }
+        body .pt-chung .pagination-info { color: #64748B; font-size: 13px; }
+        body .pt-chung .pagination-right { display: flex; align-items: center; gap: 15px; }
+        body .pt-chung .pt-co { display: flex; align-items: center; gap: 4px; }
+        body .pt-chung select { width: auto !important; min-width: 64px; height: 32px !important; min-height: 32px !important; padding: 4px 28px 4px 10px !important; font-size: 13px !important; display: inline-block; }
+        body .pt-chung .pagination-buttons { display: flex; align-items: center; gap: 5px; }
+        body .pt-chung .page-btn {
+            display: inline-flex; align-items: center; justify-content: center; min-width: 34px; height: 32px;
+            padding: 6px 12px !important; margin: 0; background: #fff !important; border: 1px solid #E2E8F0 !important;
+            border-radius: 4px !important; color: #1E293B !important; font-size: 13px !important; font-weight: 500 !important;
+            cursor: pointer; transition: all .2s; box-shadow: none !important;
+        }
+        body .pt-chung .page-btn:hover:not(:disabled):not(.active) { background: #F1F5F9 !important; border-color: #64748B !important; }
+        body .pt-chung .page-btn.active { background: #1E3A8A !important; border-color: #1E3A8A !important; color: #fff !important; }
+        body .pt-chung .page-btn:disabled { opacity: .5; cursor: not-allowed; }
+        body .pt-chung.hidden { display: flex !important; }
+
+        /* 4. Cỡ chữ thống nhất */
+        body .form-label { font-size: 13px !important; font-weight: 600 !important; }
+        body .form-control, body .form-select { font-size: 13px !important; }
+        body table th, body table td { font-size: 13px !important; }
+
+        /* 4. Badge: cùng kiểu, viết hoa chữ cái đầu (không in hoa cả chữ) */
+        body .badge {
+            display: inline-flex !important; align-items: center; gap: 4px; white-space: nowrap;
+            padding: 3px 10px !important; border-radius: 12px !important; line-height: 1.4 !important;
+            font-size: 11.5px !important; font-weight: 600 !important; text-transform: none !important; letter-spacing: 0 !important;
+        }
+        body .badge[data-mau="xam"]     { background: #E2E8F0 !important; color: #475569 !important; }
+        body .badge[data-mau="xanh"]    { background: #DBEAFE !important; color: #1D4ED8 !important; }
+        body .badge[data-mau="vang"]    { background: #FEF3C7 !important; color: #B45309 !important; }
+        body .badge[data-mau="xanh-la"] { background: #D1FAE5 !important; color: #047857 !important; }
+        body .badge[data-mau="do"]      { background: #FEE2E2 !important; color: #B91C1C !important; }
+        body .badge[data-mau="tim"]     { background: #EDE9FE !important; color: #6D28D9 !important; }
+        body .badge[data-mau="cam"]     { background: #FFEDD5 !important; color: #C2410C !important; }
+
+        /* 5. Bảng danh sách: tiêu đề cột 1 dòng, bảng rộng thì cuộn ngang; cột «Thao tác» cố định bên phải, hiện đủ mọi nút trên 1 dòng */
+        body .ddc-khung { overflow-x: auto !important; }
+        body table.ddc-bang { width: max-content !important; min-width: 100% !important; table-layout: auto !important; }
+        body table.ddc-bang > thead > tr > th { white-space: nowrap !important; }
+        body table.ddc-bang > tbody > tr > td { white-space: nowrap; }
+        body table.ddc-bang > tbody > tr > td.ddc-dai { white-space: normal !important; min-width: 260px !important; max-width: 380px; }
+        body table.ddc-bang th.ddc-tt, body table.ddc-bang td.ddc-tt {
+            position: sticky !important; right: 0 !important; z-index: 3 !important; display: table-cell !important;
+            width: 1% !important; min-width: 104px !important; max-width: none !important; white-space: nowrap !important;
+            text-align: center !important; vertical-align: middle !important; background: #fff !important;
+            box-shadow: -8px 0 8px -6px rgba(15, 23, 42, .16) !important;
+        }
+        body table.ddc-bang th.ddc-tt { z-index: 4 !important; }
+        body table.ddc-bang td.ddc-tt > *, body table.ddc-bang td.ddc-tt .action-icons, body table.ddc-bang td.ddc-tt .action-flex {
+            display: inline-flex !important; flex-wrap: nowrap !important; align-items: center; justify-content: center !important; gap: 6px; vertical-align: middle;
+        }
+        body table.ddc-bang td.ddc-tt > button + button { margin-left: 6px; }
+    </style>
+    <script data-dinh-dang-chung>
+    (function () {
+        // ---- 4. Màu badge theo tên trạng thái: cùng tên thì cùng màu ở mọi trang của nhóm ----
+        const MAU = {
+            xam: ['Chưa thực hiện', 'Mới tạo', 'Mới tiếp nhận', 'Mới phê duyệt', 'Chờ xử lý', 'Chưa xử lý', 'Dự thảo', 'Đang soạn thảo'],
+            xanh: ['Đang thực hiện', 'Đang triển khai', 'Đang xử lý', 'Đang thẩm định', 'Đang lấy ý kiến', 'Khá', 'Cơ bản đáp ứng'],
+            tim: ['Đang trình ký', 'Đã chuyển đơn'],
+            vang: ['Chờ bổ sung hồ sơ', 'Hoãn', 'Tạm dừng', 'Cần sửa đổi', 'Đã hoàn thành tiến độ - Chờ nghiệm thu', 'Trung bình', 'Khá / Cơ bản đáp ứng'],
+            'xanh-la': ['Hoàn thành', 'Đã hoàn thành', 'Đã ban hành', 'Đã ban hành văn bản trả lời', 'Đã hoàn thành ban hành văn bản góp ý',
+                'Đã nghiệm thu/Kết thúc', 'Đã nghiệm thu', 'Kết thúc', 'Đã trả lời', 'Đã khắc phục', 'Còn phù hợp', 'Trong hạn', 'Tốt / Nghiêm túc', 'Tốt', 'Nghiêm túc', 'Đạt chất lượng', 'Đạt nhưng cần chỉnh sửa'],
+            do: ['Hủy', 'Hủy bỏ', 'Tạm dừng/Hủy bỏ', 'Hoãn/Hủy', 'Quá hạn', 'Không thụ lý', 'Cần bãi bỏ', 'Chậm tiến độ', 'Chậm tiến độ / Tạm dừng',
+                'Chưa đáp ứng / Yếu / Vi phạm', 'Vi phạm nghiêm trọng', 'Không đạt'],
+            cam: ['Đã xóa mềm', 'Đã xóa', 'Yếu', 'Chưa đáp ứng', 'Yếu/Chưa đáp ứng', 'Không khắc phục']
+        };
+        const chuan = s => (s || '').replace(/\s+/g, ' ').trim().toLocaleLowerCase('vi');
+        const BANG = {};
+        Object.entries(MAU).forEach(([m, ds]) => ds.forEach(t => BANG[chuan(t)] = m));
+        // Viết hoa chữ cái đầu khi chữ trong badge đang in hoa toàn bộ
+        const hoa = c => c.toLocaleUpperCase('vi');
+        // Viết hoa chữ cái đầu, và chữ cái đầu sau dấu «/» hoặc « - » (ví dụ «Đã nghiệm thu/Kết thúc»)
+        const vietThuong = s => { const t = s.toLocaleLowerCase('vi').replace(/(\/\s*| - )(\p{L})/gu, (m, a, c) => a + hoa(c)); return hoa(t.charAt(0)) + t.slice(1); };
+        function toBadge(b) {
+            if (b.dataset.ddcXong === b.textContent) return;
+            const chu = b.textContent.trim();
+            if ((chu.length > 3 || /[^\x00-\x7F]/.test(chu)) && chu === chu.toLocaleUpperCase('vi') && /\p{Lu}{2}/u.test(chu) && !/^[A-Z0-9\-\/\.]+$/.test(chu)) {
+                const nut = [...b.childNodes].filter(n => n.nodeType === 3 && n.textContent.trim());
+                nut.forEach(n => n.textContent = n.textContent.replace(n.textContent.trim(), vietThuong(n.textContent.trim())));
+            }
+            const m = BANG[chuan(b.textContent)];
+            if (m) b.dataset.mau = m; else delete b.dataset.mau;
+            b.dataset.ddcXong = b.textContent;
+        }
+        const toHet = goc => (goc.querySelectorAll ? goc.querySelectorAll('.badge') : []).forEach(toBadge);
+
+        // ---- 3. Phân trang chung (giống Quản lý cấp mã số sử dụng CSDL) ----
+        window.ptChung = function (khung, tong, trang, kich, tenDi, tenCo) {
+            if (!khung) return;
+            kich = parseInt(kich, 10) || 10;
+            const soTrang = Math.max(1, Math.ceil(tong / kich));
+            trang = Math.min(Math.max(1, trang), soTrang);
+            const tu = tong ? (trang - 1) * kich + 1 : 0, den = Math.min(trang * kich, tong);
+            const truoc = trang <= 1, sau = trang >= soTrang;
+            khung.removeAttribute('style');
+            khung.className = 'pagination-container pt-chung';
+            const nut = (p, chu, tat, title, act) => `<button type="button" class="page-btn${act ? ' active' : ''}" ${tat ? 'disabled' : ''} onclick="${tenDi}(${p})"${title ? ` title="${title}"` : ''}>${chu}</button>`;
+            let so = '';
+            for (let p = 1; p <= soTrang; p++) so += nut(p, p, false, '', p === trang);
+            khung.innerHTML = `<div class="pagination-info"${khung.id ? '' : ' id="pagination-info"'}>Hiển thị từ ${tu} đến ${den} trong tổng số ${tong} bản ghi</div>
+                <div class="pagination-right">
+                    <div class="pt-co"><select class="form-select" onchange="${tenCo}(this.value)" aria-label="Số bản ghi mỗi trang">${[10, 20, 50, 100].map(n => `<option value="${n}"${n === kich ? ' selected' : ''}>${n}</option>`).join('')}</select>
+                    <span style="margin-left: 4px;">bản ghi/trang</span></div>
+                    <div class="pagination-buttons">${nut(1, '&laquo;', truoc, 'Trang đầu')}${nut(trang - 1, '&lsaquo;', truoc, 'Trang trước')}${so}${nut(trang + 1, '&rsaquo;', sau, 'Trang sau')}${nut(soTrang, '&raquo;', sau, 'Trang cuối')}</div>
+                </div>`;
+            // Không có bản ghi thì ẩn thanh phân trang (lưới chỉ hiện dòng thông báo)
+            if (!tong) khung.style.setProperty('display', 'none', 'important');
+        };
+        // Thanh phân trang của bộ mẫu (UI.luoi, trang Hợp tác quốc tế): sắp lại theo cùng bố cục, giữ nguyên sự kiện
+        function toThanhMau(thanh) {
+            if (thanh.dataset.ddc === '1' && thanh.querySelector('.pagination-info')) return;
+            const sel = thanh.querySelector('.page-size-select'), span = thanh.querySelector('.pagination-left span');
+            if (!sel || !span) return;
+            const b = span.querySelectorAll('b'), [tu, den] = (b[0] ? b[0].textContent : '0-0').split('-'), tong = b[1] ? b[1].textContent : '0';
+            const nuts = [...thanh.querySelectorAll('.pagination-pages .page-btn')];
+            const ky = { 'Trang đầu': '&laquo;', 'Trang trước': '&lsaquo;', 'Trang sau': '&rsaquo;', 'Trang cuối': '&raquo;' };
+            nuts.forEach(n => { if (ky[n.title]) n.innerHTML = ky[n.title]; });
+            const info = document.createElement('div'); info.className = 'pagination-info';
+            info.textContent = `Hiển thị từ ${tu || 0} đến ${den || 0} trong tổng số ${tong} bản ghi`;
+            const phai = document.createElement('div'); phai.className = 'pagination-right';
+            const co = document.createElement('div'); co.className = 'pt-co'; sel.classList.add('form-select');
+            const nhan = document.createElement('span'); nhan.style.marginLeft = '4px'; nhan.textContent = 'bản ghi/trang';
+            co.append(sel, nhan);
+            const ds = document.createElement('div'); ds.className = 'pagination-buttons'; ds.append(...nuts);
+            phai.append(co, ds);
+            thanh.replaceChildren(info, phai);
+            thanh.classList.add('pt-chung'); thanh.dataset.ddc = '1';
+        }
+
+        // ---- 2. Bộ lọc: gom các hàng vào một lưới 4 cột ----
+        const LUOI = /(^|\s)(grid-\d(-cols)?|filter-grid)(\s|$)/;
+        function toBoLoc() {
+            const THE = '.card-section, .card, [data-bpbd-filter], #boLoc';
+            document.querySelectorAll(THE).forEach(the => {
+                if (the.closest('.modal, .modal-overlay, .modal-content, [role=dialog]')) return;
+                const coTim = [...the.querySelectorAll('button')].some(b => /Tìm kiếm|Tra cứu/.test(b.textContent) && b.closest(THE) === the);
+                if (!coTim) return;
+                // chỉ lấy lưới thuộc đúng khối này (không lấy lưới của khối con, ví dụ biểu mẫu nhập liệu)
+                const luoi = [...the.querySelectorAll('div')].filter(d => LUOI.test(d.className) && d.parentElement.closest(THE) === the
+                    && [...d.children].some(c => c.classList.contains('form-group')));
+                if (!luoi.length || luoi.some(l => l.parentElement.closest('.loc-4'))) return;
+                const moi = document.createElement('div'); moi.className = 'loc-4';
+                luoi[0].before(moi);
+                luoi.forEach(l => {
+                    [...l.children].forEach(c => {
+                        if (!c.classList.contains('form-group')) return;
+                        if (!c.querySelector('input, select, textarea, button')) { c.remove(); return; }   // ô trống để căn lưới cũ
+                        moi.appendChild(c);
+                    });
+                    if (!l.children.length && !l.textContent.trim()) l.remove();
+                });
+            });
+        }
+
+        // ---- 5. Bảng danh sách có cột cuối «Thao tác» ----
+        function toBang(t) {
+            if (!t || t.closest('td')) return;                       // bỏ qua bảng con nằm trong ô
+            const th = t.querySelectorAll(':scope > thead > tr:last-child > th');
+            const n = th.length; if (!n || !/Thao tác/i.test(th[n - 1].textContent)) return;
+            t.classList.add('ddc-bang'); t.parentElement.classList.add('ddc-khung');
+            th[n - 1].classList.add('ddc-tt');
+            const nen = getComputedStyle(th[0]).backgroundColor;
+            if (nen && nen !== 'rgba(0, 0, 0, 0)') th[n - 1].style.setProperty('background', nen, 'important');
+            const dong = [...t.querySelectorAll(':scope > tbody > tr')].filter(tr => tr.children.length === n);
+            const dai = new Array(n).fill(0);
+            dong.forEach(tr => { tr.children[n - 1].classList.add('ddc-tt'); for (let i = 0; i < n - 1; i++) dai[i] = Math.max(dai[i], tr.children[i].textContent.trim().length); });
+            dong.forEach(tr => { for (let i = 0; i < n - 1; i++) tr.children[i].classList.toggle('ddc-dai', dai[i] > 45); });
+        }
+        let henBang = 0;
+        const toHetBang = () => { henBang = 0; document.querySelectorAll('table').forEach(toBang); };
+        const hoanBang = () => { if (!henBang) henBang = requestAnimationFrame(toHetBang); };
+
+        function chay() {
+            toBoLoc();
+            toHet(document);
+            toHetBang();            document.querySelectorAll('.pagination-bar').forEach(toThanhMau);
+            new MutationObserver(ds => ds.forEach(d => d.addedNodes.forEach(n => {
+                if (n.nodeType !== 1) { if (n.parentElement && n.parentElement.classList.contains('badge')) toBadge(n.parentElement); return; }
+                if (n.classList.contains('badge')) toBadge(n); else toHet(n);
+                const thanh = n.closest ? n.closest('.pagination-bar') : null;
+                if (thanh) toThanhMau(thanh);
+                if (n.matches('tr, tbody, table') || n.querySelector('table')) hoanBang();
+            }))).observe(document.body, { childList: true, subtree: true, characterData: false });
+        }
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', chay); else chay();
+    })();
+    </script>
+    <!-- DDC-KET-THUC -->
     <!-- Quy tắc Font chữ và Cỡ chữ chung (18/12/2026) - Tai_lieu_thiet_ke/De_xuat_Quy_tac_Font_chu.md -->
-    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261218f">
-    <script src="../../Common/quy_tac_font_chu.js?v=20261218f" defer></script>
+    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261221h">
+    <script src="../../Common/quy_tac_font_chu.js?v=20261221h" defer></script>
 </head>
 <body>
 
@@ -2492,51 +2713,8 @@
         }
 
         function renderT1PaginationControls(total) {
-            const totalPages = Math.ceil(total / t1PageSize) || 1;
-            const container = document.getElementById("t1-pagination");
-            if (!container) return;
-
-            if (total === 0) {
-                container.style.display = "none";
-                return;
-            }
-            container.style.display = "flex";
-
-            let buttonsHtml = `
-                <button class="btn btn-outline-secondary btn-sm" onclick="goToT1Page(1)" ${t1CurrentPage === 1 ? 'disabled' : ''} style="padding: 4px 8px; font-size: 11px;">Trang đầu</button>
-                <button class="btn btn-outline-secondary btn-sm" onclick="goToT1Page(${t1CurrentPage - 1})" ${t1CurrentPage === 1 ? 'disabled' : ''} style="padding: 4px 8px; font-size: 11px;">◀</button>
-            `;
-
-            for (let i = 1; i <= totalPages; i++) {
-                buttonsHtml += `
-                    <button class="${i === t1CurrentPage ? 'btn btn-primary btn-sm' : 'btn btn-outline-secondary btn-sm'}" onclick="goToT1Page(${i})" style="padding: 4px 10px; font-size: 11px;">${i}</button>
-                `;
-            }
-
-            buttonsHtml += `
-                <button class="btn btn-outline-secondary btn-sm" onclick="goToT1Page(${t1CurrentPage + 1})" ${t1CurrentPage === totalPages ? 'disabled' : ''} style="padding: 4px 8px; font-size: 11px;">▶</button>
-                <button class="btn btn-outline-secondary btn-sm" onclick="goToT1Page(${totalPages})" ${t1CurrentPage === totalPages ? 'disabled' : ''} style="padding: 4px 8px; font-size: 11px;">Trang cuối</button>
-            `;
-
-            const sizes = [10, 20, 50, 100];
-            let sizeOptions = sizes.map(sz => `<option value="${sz}" ${t1PageSize === sz ? 'selected' : ''}>${sz}</option>`).join('');
-
-            container.innerHTML = `
-                <div style="color: var(--text-muted); font-size: 13px;">
-                    Đang hiển thị <strong>${(t1CurrentPage - 1) * t1PageSize + 1}</strong>–<strong>${Math.min(t1CurrentPage * t1PageSize, total)}</strong> trong tổng số <strong>${total}</strong> hồ sơ
-                </div>
-                <div class="pagination-controls" style="display: flex; align-items: center; gap: 15px;">
-                    <div style="display: flex; align-items: center; gap: 6px; font-size: 13px;">
-                        <span>Số bản ghi/trang:</span>
-                        <select class="form-select" onchange="changeT1PageSize(this.value)" style="width: 80px; padding: 4px 8px; height: auto; border: 1px solid var(--border-color); border-radius: 4px; font-size: 12px;">
-                            ${sizeOptions}
-                        </select>
-                    </div>
-                    <div class="pagination-buttons" style="display: flex; gap: 4px;">
-                        ${buttonsHtml}
-                    </div>
-                </div>
-            `;
+            // Format chung 18/12/2026: phân trang giống Quản lý cấp mã số sử dụng CSDL (hàm ptChung trong khối format chung ở <head>)
+            ptChung(document.getElementById("t1-pagination"), total, t1CurrentPage, t1PageSize, 'goToT1Page', 'changeT1PageSize');
         }
 
         function goToT1Page(page) {
@@ -3216,51 +3394,8 @@
         }
 
         function renderT2PaginationControls(total) {
-            const totalPages = Math.ceil(total / t2PageSize) || 1;
-            const container = document.getElementById("t2-pagination");
-            if (!container) return;
-
-            if (total === 0) {
-                container.style.display = "none";
-                return;
-            }
-            container.style.display = "flex";
-
-            let buttonsHtml = `
-                <button class="btn btn-outline-secondary btn-sm" onclick="goToT2Page(1)" ${t2CurrentPage === 1 ? 'disabled' : ''} style="padding: 4px 8px; font-size: 11px;">Trang đầu</button>
-                <button class="btn btn-outline-secondary btn-sm" onclick="goToT2Page(${t2CurrentPage - 1})" ${t2CurrentPage === 1 ? 'disabled' : ''} style="padding: 4px 8px; font-size: 11px;">◀</button>
-            `;
-
-            for (let i = 1; i <= totalPages; i++) {
-                buttonsHtml += `
-                    <button class="${i === t2CurrentPage ? 'btn btn-primary btn-sm' : 'btn btn-outline-secondary btn-sm'}" onclick="goToT2Page(${i})" style="padding: 4px 10px; font-size: 11px;">${i}</button>
-                `;
-            }
-
-            buttonsHtml += `
-                <button class="btn btn-outline-secondary btn-sm" onclick="goToT2Page(${t2CurrentPage + 1})" ${t2CurrentPage === totalPages ? 'disabled' : ''} style="padding: 4px 8px; font-size: 11px;">▶</button>
-                <button class="btn btn-outline-secondary btn-sm" onclick="goToT2Page(${totalPages})" ${t2CurrentPage === totalPages ? 'disabled' : ''} style="padding: 4px 8px; font-size: 11px;">Trang cuối</button>
-            `;
-
-            const sizes = [10, 20, 50, 100];
-            let sizeOptions = sizes.map(sz => `<option value="${sz}" ${t2PageSize === sz ? 'selected' : ''}>${sz}</option>`).join('');
-
-            container.innerHTML = `
-                <div style="color: var(--text-muted); font-size: 13px;">
-                    Đang hiển thị <strong>${(t2CurrentPage - 1) * t2PageSize + 1}</strong>–<strong>${Math.min(t2CurrentPage * t2PageSize, total)}</strong> trong tổng số <strong>${total}</strong> kế hoạch
-                </div>
-                <div class="pagination-controls" style="display: flex; align-items: center; gap: 15px;">
-                    <div style="display: flex; align-items: center; gap: 6px; font-size: 13px;">
-                        <span>Số bản ghi/trang:</span>
-                        <select class="form-select" onchange="changeT2PageSize(this.value)" style="width: 80px; padding: 4px 8px; height: auto; border: 1px solid var(--border-color); border-radius: 4px; font-size: 12px;">
-                            ${sizeOptions}
-                        </select>
-                    </div>
-                    <div class="pagination-buttons" style="display: flex; gap: 4px;">
-                        ${buttonsHtml}
-                    </div>
-                </div>
-            `;
+            // Format chung 18/12/2026: phân trang giống Quản lý cấp mã số sử dụng CSDL (hàm ptChung trong khối format chung ở <head>)
+            ptChung(document.getElementById("t2-pagination"), total, t2CurrentPage, t2PageSize, 'goToT2Page', 'changeT2PageSize');
         }
 
         function goToT2Page(page) {
@@ -3770,51 +3905,8 @@
         }
 
         function renderT3PaginationControls(total) {
-            const totalPages = Math.ceil(total / t3PageSize) || 1;
-            const container = document.getElementById("t3-pagination");
-            if (!container) return;
-
-            if (total === 0) {
-                container.style.display = "none";
-                return;
-            }
-            container.style.display = "flex";
-
-            let buttonsHtml = `
-                <button class="btn btn-outline-secondary btn-sm" onclick="goToT3Page(1)" ${t3CurrentPage === 1 ? 'disabled' : ''} style="padding: 4px 8px; font-size: 11px;">Trang đầu</button>
-                <button class="btn btn-outline-secondary btn-sm" onclick="goToT3Page(${t3CurrentPage - 1})" ${t3CurrentPage === 1 ? 'disabled' : ''} style="padding: 4px 8px; font-size: 11px;">◀</button>
-            `;
-
-            for (let i = 1; i <= totalPages; i++) {
-                buttonsHtml += `
-                    <button class="${i === t3CurrentPage ? 'btn btn-primary btn-sm' : 'btn btn-outline-secondary btn-sm'}" onclick="goToT3Page(${i})" style="padding: 4px 10px; font-size: 11px;">${i}</button>
-                `;
-            }
-
-            buttonsHtml += `
-                <button class="btn btn-outline-secondary btn-sm" onclick="goToT3Page(${t3CurrentPage + 1})" ${t3CurrentPage === totalPages ? 'disabled' : ''} style="padding: 4px 8px; font-size: 11px;">▶</button>
-                <button class="btn btn-outline-secondary btn-sm" onclick="goToT3Page(${totalPages})" ${t3CurrentPage === totalPages ? 'disabled' : ''} style="padding: 4px 8px; font-size: 11px;">Trang cuối</button>
-            `;
-
-            const sizes = [10, 20, 50, 100];
-            let sizeOptions = sizes.map(sz => `<option value="${sz}" ${t3PageSize === sz ? 'selected' : ''}>${sz}</option>`).join('');
-
-            container.innerHTML = `
-                <div style="color: var(--text-muted); font-size: 13px;">
-                    Đang hiển thị <strong>${(t3CurrentPage - 1) * t3PageSize + 1}</strong>–<strong>${Math.min(t3CurrentPage * t3PageSize, total)}</strong> trong tổng số <strong>${total}</strong> hồ sơ
-                </div>
-                <div class="pagination-controls" style="display: flex; align-items: center; gap: 15px;">
-                    <div style="display: flex; align-items: center; gap: 6px; font-size: 13px;">
-                        <span>Số bản ghi/trang:</span>
-                        <select class="form-select" onchange="changeT3PageSize(this.value)" style="width: 80px; padding: 4px 8px; height: auto; border: 1px solid var(--border-color); border-radius: 4px; font-size: 12px;">
-                            ${sizeOptions}
-                        </select>
-                    </div>
-                    <div class="pagination-buttons" style="display: flex; gap: 4px;">
-                        ${buttonsHtml}
-                    </div>
-                </div>
-            `;
+            // Format chung 18/12/2026: phân trang giống Quản lý cấp mã số sử dụng CSDL (hàm ptChung trong khối format chung ở <head>)
+            ptChung(document.getElementById("t3-pagination"), total, t3CurrentPage, t3PageSize, 'goToT3Page', 'changeT3PageSize');
         }
 
         function goToT3Page(page) {
@@ -4863,7 +4955,7 @@
     <!-- Flatpickr JS -->
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
     <script src="bpbd_filter_toggle.js"></script>
-    <script src="admin-ui-standardizer.js"></script>
+    <script src="admin-ui-standardizer.js?v=20261221e"></script>
     <script src="btnn_gia_lap_bar.js?v=20261026gl"></script>
     <script src="../../Common/grid_align.js?v=20261029ga7"></script>
 </body>

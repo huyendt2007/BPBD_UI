@@ -22,6 +22,8 @@
     const actionIconMap = [
         { test: /nhap lieu|cap nhat|chinh sua|sua|xu ly ho so/i, icon: 'fa-solid fa-pen-to-square', cls: 'edit', title: 'Nhap lieu/Cap nhat ho so' },
         { test: /trinh ky|trinh lanh dao/i, icon: 'fa-solid fa-paper-plane', cls: 'submit', title: 'Trinh lanh dao ky' },
+        { test: /huy duyet/i, icon: 'fa-solid fa-rotate-left', cls: 'cancel-approve', title: 'Huy duyet' },
+        { test: /^duyet( ho so)?$/i, icon: 'fa-solid fa-check', cls: 'approve', title: 'Duyet' },
         { test: /ky so|phe duyet|duyet/i, icon: 'fa-solid fa-file-signature', cls: 'sign', title: 'Ky so phe duyet' },
         { test: /xac nhan|tra ket qua/i, icon: 'fa-solid fa-check', cls: 'sign', title: 'Xac nhan tra ket qua' },
         { test: /tu choi|tra lai|huy bo/i, icon: 'fa-solid fa-ban', cls: 'reject', title: 'Tu choi ho so' },
@@ -101,7 +103,7 @@
             }
             .${COMPACT_FILTER_CLASS} .form-label {
                 font-size: 14px !important;
-                font-weight: 600 !important;
+                font-weight: 400 !important;
                 color: #334155 !important;
                 margin-bottom: 6px !important;
                 line-height: 1.4 !important;
@@ -111,10 +113,10 @@
             .${COMPACT_FILTER_CLASS} select,
             .${COMPACT_FILTER_CLASS} .form-control,
             .${COMPACT_FILTER_CLASS} .form-select {
-                min-height: 38px !important;
-                height: 38px !important;
+                min-height: 32px !important;
+                height: 32px !important;
                 font-size: 14px !important;
-                padding: 6px 12px !important;
+                padding: 4px 11px !important;
                 border-radius: 6px !important;
                 border: 1px solid #CBD5E1 !important;
                 background-color: #FFFFFF !important;
@@ -155,11 +157,11 @@
             }
             .${COMPACT_FILTER_CLASS} .btn,
             .${COMPACT_FILTER_CLASS} button:not(.bpbd-filter-toggle-btn):not(.icon-btn) {
-                min-height: 38px !important;
-                height: 38px !important;
+                min-height: 32px !important;
+                height: 32px !important;
                 font-size: 14px !important;
-                font-weight: 600 !important;
-                padding: 0 20px !important;
+                font-weight: 400 !important;
+                padding: 0 15px !important;
                 border-radius: 6px !important;
                 display: inline-flex !important;
                 align-items: center !important;
@@ -210,6 +212,8 @@
             .icon-btn.edit { color: #047857; background: #ecfdf5; border-color: #a7f3d0; }
             .icon-btn.submit { color: #1d4ed8; background: #eff6ff; border-color: #bfdbfe; }
             .icon-btn.sign { color: #7c3aed; background: #f5f3ff; border-color: #ddd6fe; }
+            .icon-btn.approve { color: #15803d; background: #f0fdf4; border-color: #bbf7d0; }
+            .icon-btn.cancel-approve { color: #475569; background: #f1f5f9; border-color: #cbd5e1; }
             .icon-btn.reject { color: #ea580c; background: #fff7ed; border-color: #fed7aa; }
             .icon-btn.delete { color: #dc2626; background: #fef2f2; border-color: #fecaca; }
             .icon-btn.disabled,
@@ -226,7 +230,7 @@
                 font-size: 12px !important;
                 padding: 2px 8px !important;
                 border-radius: 12px !important;
-                font-weight: 500 !important;
+                font-weight: 400 !important;
                 display: inline-flex;
                 align-items: center;
                 white-space: nowrap;
@@ -298,6 +302,8 @@
         }
 
         control.dataset.adminIconNormalized = '1';
+        // Bỏ lớp màu cũ của nút để màu luôn theo đúng loại thao tác (tránh Trình ký mang màu tím của lớp "sign" gốc)
+        ['edit', 'submit', 'sign', 'reject', 'delete', 'approve', 'cancel-approve'].forEach(c => control.classList.remove(c));
         control.classList.add('icon-btn', map.cls);
         control.setAttribute('title', control.getAttribute('title') || map.title);
         control.setAttribute('aria-label', control.getAttribute('aria-label') || map.title);

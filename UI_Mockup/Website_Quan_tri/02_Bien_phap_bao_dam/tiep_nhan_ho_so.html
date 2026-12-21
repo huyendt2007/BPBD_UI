@@ -530,8 +530,10 @@
         }
     </style>
     <!-- Quy tắc Font chữ và Cỡ chữ chung (18/12/2026) - Tai_lieu_thiet_ke/De_xuat_Quy_tac_Font_chu.md -->
-    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261218f">
-    <script src="../../Common/quy_tac_font_chu.js?v=20261218f" defer></script>
+    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261221h">
+    <script src="../../Common/quy_tac_font_chu.js?v=20261221h" defer></script>
+    <!-- Popup Xác nhận dùng chung của BPBĐ (nút Hủy bỏ / Đồng ý) -->
+    <script src="bpbd_popup_xac_nhan.js?v=20261221a"></script>
 </head>
 
 <body>
@@ -574,13 +576,13 @@
                     </select>
                 </div>
                 <div class="form-group">
-                    <span class="form-label">Kênh tiếp nhận</span>
+                    <span class="form-label">Hình thức tiếp nhận</span>
                     <select id="fChannel" class="form-control">
                         <option value="">Tất cả</option>
-                        <option value="Trực tiếp tại quầy">Trực tiếp tại quầy</option>
-                        <option value="Qua bưu điện">Qua bưu điện</option>
-                        <option value="Fax">Fax</option>
+                        <option value="Trực tiếp">Trực tiếp</option>
+                        <option value="Qua dịch vụ bưu chính">Qua dịch vụ bưu chính</option>
                         <option value="Email">Email</option>
+                        <option value="Fax">Fax</option>
                     </select>
                 </div>
                 <div class="form-group">
@@ -674,15 +676,15 @@
             <div class="form-card-b">
                 <div class="form-stack">
                     <section class="form-block">
-                        <div class="block-head"><h3>01. Thông tin tiếp nhận</h3></div>
+                        <div class="block-head"><h3>Thông tin tiếp nhận</h3></div>
                         <div class="grid-4-cols">
                             <div class="form-group">
-                                <span class="form-label">Kênh tiếp nhận <span class="required">*</span></span>
+                                <span class="form-label">Hình thức tiếp nhận <span class="required">*</span></span>
                                 <select id="channel" class="form-control">
-                                    <option>Trực tiếp tại quầy</option>
-                                    <option>Qua bưu điện</option>
-                                    <option>Fax</option>
+                                    <option>Trực tiếp</option>
+                                    <option>Qua dịch vụ bưu chính</option>
                                     <option>Email</option>
+                                    <option>Fax</option>
                                 </select>
                             </div>
                             <div class="form-group">
@@ -709,7 +711,7 @@
                     </section>
 
                     <section class="form-block">
-                        <div class="block-head"><h3>02. Thông tin người yêu cầu</h3></div>
+                        <div class="block-head"><h3>Thông tin người yêu cầu</h3></div>
                         <div class="grid-4-cols">
                             <div class="form-group" style="grid-column: span 1;">
                                 <span class="form-label">Loại khách hàng <span class="required">*</span></span>
@@ -780,7 +782,7 @@
                     </section>
 
                     <section class="form-block">
-                        <div class="block-head"><h3>03. Thông tin người nộp hồ sơ</h3></div>
+                        <div class="block-head"><h3>Thông tin người nộp hồ sơ</h3></div>
                         <p class="block-note">Thông tin không bắt buộc, chỉ khai báo khi xác định được người thực hiện nộp hồ sơ và quan hệ ủy quyền</p>
                         <div class="grid-4-cols">
                             <div class="form-group" style="grid-column: span 2;">
@@ -812,7 +814,7 @@
                     </section>
 
                     <section class="form-block">
-                        <div class="block-head"><h3>04. Loại đăng ký và Lệ phí</h3></div>
+                        <div class="block-head"><h3>Loại đăng ký và Lệ phí</h3></div>
                         <div class="grid-4-cols">
                             <div class="form-group">
                                 <span class="form-label">Loại đăng ký <span class="required">*</span></span>
@@ -875,13 +877,13 @@
                     </section>
 
                     <section class="form-block">
-                        <div class="block-head"><h3>05. Tài liệu đính kèm</h3></div>
+                        <div class="block-head"><h3><i class="fa-solid fa-paperclip"></i> Tài liệu đính kèm</h3></div>
                         <!-- 26/11/2026: bảng «Tài liệu đính kèm» chuẩn (bpbd_tai_lieu_dinh_kem.js, bố trí giống BTNN): STT | Tên tài liệu, văn bản | File đính kèm | Thao tác (Xem file, Xóa), nút Thêm tài liệu, mặc định 01 dòng trống -->
                         <div id="docTlHost"></div>
                     </section>
                 </div>
                 <div class="filter-actions form-sticky-actions" style="margin-top:20px;">
-                    <button class="btn btn-secondary" onclick="showList()"><i class="fa-solid fa-xmark"></i> Hủy bỏ</button>
+                    <button class="btn btn-secondary" onclick="huyTiepNhan()"><i class="fa-solid fa-xmark"></i> Hủy bỏ</button>
                     <button class="btn btn-warning" onclick="completeReceive(true)"><i class="fa-solid fa-print"></i> Hoàn tất & In phiếu</button>
                     <button class="btn btn-success" onclick="completeReceive(false)"><i class="fa-solid fa-check"></i> Hoàn tất tiếp nhận</button>
                 </div>
@@ -898,9 +900,9 @@
             </div>
             <div class="form-card-b">
                 <div class="form-stack">
-                    <!-- 01. Thông tin tiếp nhận -->
+                    <!-- Thông tin tiếp nhận -->
                     <section class="form-block">
-                        <div class="block-head"><h3>01. Thông tin tiếp nhận</h3></div>
+                        <div class="block-head"><h3>Thông tin tiếp nhận</h3></div>
                         <div class="grid-4-cols">
                             <div class="form-group">
                                 <span class="form-label">Mã hồ sơ</span>
@@ -911,7 +913,7 @@
                                 <input id="dtlPaper" class="form-control readonly" readonly>
                             </div>
                             <div class="form-group">
-                                <span class="form-label">Kênh tiếp nhận</span>
+                                <span class="form-label">Hình thức tiếp nhận</span>
                                 <input id="dtlChannel" class="form-control readonly" readonly>
                             </div>
                             <div class="form-group">
@@ -933,9 +935,9 @@
                         </div>
                     </section>
 
-                    <!-- 02. Thông tin người yêu cầu -->
+                    <!-- Thông tin người yêu cầu -->
                     <section class="form-block">
-                        <div class="block-head"><h3>02. Thông tin người yêu cầu</h3></div>
+                        <div class="block-head"><h3>Thông tin người yêu cầu</h3></div>
                         <div class="grid-4-cols">
                             <div class="form-group" id="dtlCustomerTypeGroup">
                                 <span class="form-label">Loại khách hàng</span>
@@ -976,9 +978,9 @@
                         </div>
                     </section>
 
-                    <!-- 03. Thông tin người nộp hồ sơ -->
+                    <!-- Thông tin người nộp hồ sơ -->
                     <section class="form-block">
-                        <div class="block-head"><h3>03. Thông tin người nộp hồ sơ</h3></div>
+                        <div class="block-head"><h3>Thông tin người nộp hồ sơ</h3></div>
                         <div class="grid-4-cols">
                             <div class="form-group" style="grid-column: span 2;">
                                 <span class="form-label">Họ tên người nộp</span>
@@ -999,9 +1001,9 @@
                         </div>
                     </section>
 
-                    <!-- 04. Loại đăng ký và Lệ phí -->
+                    <!-- Loại đăng ký và Lệ phí -->
                     <section class="form-block">
-                        <div class="block-head"><h3>04. Loại đăng ký và Lệ phí</h3></div>
+                        <div class="block-head"><h3>Loại đăng ký và Lệ phí</h3></div>
                         <div class="grid-4-cols">
                             <div class="form-group">
                                 <span class="form-label">Loại đăng ký</span>
@@ -1048,16 +1050,16 @@
                         </div>
                     </section>
 
-                    <!-- 05. Tài liệu đính kèm -->
+                    <!-- Tài liệu đính kèm -->
                     <section class="form-block" id="dtlDocBlock">
-                        <div class="block-head"><h3>05. Tài liệu đính kèm</h3></div>
+                        <div class="block-head"><h3><i class="fa-solid fa-paperclip"></i> Tài liệu đính kèm</h3></div>
                         <!-- Chế độ xem: bảng chuẩn chỉ đọc (Xem file, Tải file); không có tài liệu thì ẩn khối -->
                         <div id="dtlDocHost"></div>
                     </section>
 
-                    <!-- 06. Lịch sử trạng thái -->
+                    <!-- Lịch sử trạng thái -->
                     <section class="form-block">
-                        <div class="block-head"><h3>06. Lịch sử trạng thái</h3></div>
+                        <div class="block-head"><h3>Lịch sử trạng thái</h3></div>
                         <div class="table-container" style="border:1px solid var(--border-color, #e2e8f0); border-radius:6px; overflow:hidden;">
                             <table class="custom-table" style="margin-bottom:0;">
                                 <thead>
@@ -1141,8 +1143,49 @@
                     </div>
                 </div>
 
+
+                <!-- Khối Bảng kết quả tìm kiếm (Mặc định ẩn, chỉ hiển thị sau khi bấm Tìm kiếm) -->
+                <div id="advSearchResultSection" style="display:none;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                        <div style="font-weight:700; color:var(--primary-light); font-size:13.5px; display:flex; align-items:center; gap:6px;">
+                            <i class="fa-solid fa-table-list"></i> Kết quả tìm kiếm
+                        </div>
+                        <div class="result-count" id="advSearchResultCount">0 kết quả</div>
+                    </div>
+                    <div class="table-container" style="border:1px solid var(--border-color); border-radius:6px; overflow-x:auto;">
+                        <table class="custom-table" style="min-width:780px; margin-bottom:0;">
+                            <thead>
+                                <tr>
+                                    <th style="width:50px; text-align:center;">STT</th>
+                                    <th style="width:130px; text-align:center;">Mã khách hàng</th>
+                                    <th style="width:200px;">Tên</th>
+                                    <th style="width:160px;">Email</th>
+                                    <th style="width:115px; text-align:center;">Số điện thoại</th>
+                                    <th style="width:130px; text-align:center;">Số giấy tờ</th>
+                                    <th style="width:90px; text-align:center;">Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody id="advAccountSearchRows">
+                                <!-- Populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <!-- Phân trang chuẩn popup (Rule 4) -->
+                    <div class="pagination-bar" id="advPaginationBar" style="border-top:none; margin-top:10px; padding:8px 0 0 0;">
+                        <div class="pagination-left">
+                            <span>Số dòng:</span>
+                            <select class="page-size-select" id="advPageSize" onchange="changeAdvAccountPageSize(this.value)">
+                                <option value="5" selected>5</option>
+                                <option value="10">10</option>
+                                <option value="20">20</option>
+                            </select>
+                            <span id="advPageInfo">Hiển thị 0-0 trong tổng số 0 bản ghi</span>
+                        </div>
+                        <div class="pagination-pages" id="advPaginationPages"></div>
+                    </div>
+                </div>
                 <!-- Khối Dữ liệu giả lập để demo (Mở rộng / Thu nhỏ giống Tra cứu cung cấp bản sao) -->
-                <details class="demo-hint-details" style="margin-bottom:18px; border:1px dashed #94a3b8; border-radius:8px; background:#f8fafc; font-size:12.5px;">
+                <details class="demo-hint-details" style="margin-top:24px; margin-bottom:18px; border:1px dashed #94a3b8; border-radius:8px; background:#f8fafc; font-size:12.5px;">
                     <summary style="cursor:pointer; padding:9px 14px; font-weight:700; color:#334155; display:flex; align-items:center; gap:8px; outline:none; user-select:none;">
                         <i class="fa-solid fa-flask" style="color:var(--primary);"></i>
                         <span>Dữ liệu giả lập để demo - Bấm vào Mã tài khoản để điền sẵn vào ô tìm kiếm</span>
@@ -1213,47 +1256,6 @@
                         </table>
                     </div>
                 </details>
-
-                <!-- Khối Bảng kết quả tìm kiếm (Mặc định ẩn, chỉ hiển thị sau khi bấm Tìm kiếm) -->
-                <div id="advSearchResultSection" style="display:none;">
-                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-                        <div style="font-weight:700; color:var(--primary-light); font-size:13.5px; display:flex; align-items:center; gap:6px;">
-                            <i class="fa-solid fa-table-list"></i> Kết quả tìm kiếm
-                        </div>
-                        <div class="result-count" id="advSearchResultCount">0 kết quả</div>
-                    </div>
-                    <div class="table-container" style="border:1px solid var(--border-color); border-radius:6px; overflow-x:auto;">
-                        <table class="custom-table" style="min-width:780px; margin-bottom:0;">
-                            <thead>
-                                <tr>
-                                    <th style="width:50px; text-align:center;">STT</th>
-                                    <th style="width:130px; text-align:center;">Mã khách hàng</th>
-                                    <th style="width:200px;">Tên</th>
-                                    <th style="width:160px;">Email</th>
-                                    <th style="width:115px; text-align:center;">Số điện thoại</th>
-                                    <th style="width:130px; text-align:center;">Số giấy tờ</th>
-                                    <th style="width:90px; text-align:center;">Thao tác</th>
-                                </tr>
-                            </thead>
-                            <tbody id="advAccountSearchRows">
-                                <!-- Populated by JS -->
-                            </tbody>
-                        </table>
-                    </div>
-                    <!-- Phân trang chuẩn popup (Rule 4) -->
-                    <div class="pagination-bar" id="advPaginationBar" style="border-top:none; margin-top:10px; padding:8px 0 0 0;">
-                        <div class="pagination-left">
-                            <span>Số dòng:</span>
-                            <select class="page-size-select" id="advPageSize" onchange="changeAdvAccountPageSize(this.value)">
-                                <option value="5" selected>5</option>
-                                <option value="10">10</option>
-                                <option value="20">20</option>
-                            </select>
-                            <span id="advPageInfo">Hiển thị 0-0 trong tổng số 0 bản ghi</span>
-                        </div>
-                        <div class="pagination-pages" id="advPaginationPages"></div>
-                    </div>
-                </div>
             </div>
             <div class="modal-footer" style="padding:16px 24px 24px 24px; background:#f8fafc; border-top:1px solid var(--border-color); display:flex; justify-content:flex-end;">
                 <button type="button" class="btn btn-secondary" onclick="closeAccountSearchModal()">Đóng</button>
@@ -1284,21 +1286,21 @@
         ];
 
         const seed = [
-            { code: 'HS-2026-000128', paper: 'PG-0128', channel: 'Trực tiếp tại quầy', requester: 'Công ty TNHH Hải Nam', customerType: 'Có tài khoản trực tuyến', accountCode: 'KH-000128', phone: '0912555666', email: 'contact@hainam.vn', country: 'Việt Nam', province: 'Hà Nội', ward: 'Phường Hoàn Kiếm', addressDetail: 'Số 20 Trần Hưng Đạo', submitter: 'Nguyễn Văn Bình', submitterId: '001092012345', submitterPhone: '0988000111', relation: 'Người được ủy quyền', type: 'Đăng ký lần đầu', copyQty: 1, resultMethod: 'Trực tiếp tại cơ quan', date: '24/07/2026 09:20', amount: 80000, fee: 'Chưa thu', status: 'Chờ thu phí', agency: 'Trung tâm đăng ký, giao dịch tài sản tại TP Hà Nội', officer: 'Nguyễn Thị Tiếp Nhận', note: 'Hồ sơ giấy nộp tại quầy, đã kiểm tra thành phần tối thiểu.', attachments: [{ name: 'Đơn yêu cầu đăng ký', fileName: 'Đơn yêu cầu đăng ký.pdf', fileSize: 1258291, required: false }], history: [['24/07/2026 09:20', 'Chờ thu phí', 'Tiếp nhận hồ sơ giấy và tạo khoản phải thu.']] },
-            { code: 'HS-2026-000129', paper: 'PG-0129', channel: 'Qua bưu điện', requester: 'Nguyễn Thị Hoa', customerType: 'Khách hàng vãng lai', accountCode: '', phone: '0903222444', email: 'hoa.nt@example.com', country: 'Việt Nam', province: 'Hà Nội', ward: 'Phường Hoàn Kiếm', addressDetail: 'Số 12 Lê Lợi', submitter: 'Nguyễn Thị Hoa', submitterId: '034188009912', submitterPhone: '0903222444', relation: 'Người yêu cầu', type: 'Yêu cầu cung cấp bản sao', copyType: 'Bản sao giấy', copyQty: 1, resultMethod: 'Qua dịch vụ bưu chính', resultAddress: 'Số 12 Lê Lợi, Phường Hoàn Kiếm, Hà Nội, Việt Nam', date: '24/07/2026 10:05', amount: 25000, fee: 'Chưa thu', status: 'Chờ thu phí', agency: 'Trung tâm đăng ký, giao dịch tài sản tại TP Hà Nội', officer: 'Nguyễn Thị Tiếp Nhận', note: 'Hồ sơ nhận qua bưu điện, chờ kế toán xác nhận thu phí (Bản sao giấy: 25.000 VNĐ).', attachments: [{ name: 'Phiếu yêu cầu cung cấp bản sao', fileName: 'Phiếu yêu cầu cung cấp bản sao.pdf', fileSize: 943718, required: false }], history: [['24/07/2026 10:05', 'Chờ thu phí', 'Tiếp nhận hồ sơ giấy và tạo khoản phải thu.']] },
+            { code: 'HS-2026-000128', paper: 'PG-0128', channel: 'Trực tiếp', requester: 'Công ty TNHH Hải Nam', customerType: 'Có tài khoản trực tuyến', accountCode: 'KH-000128', phone: '0912555666', email: 'contact@hainam.vn', country: 'Việt Nam', province: 'Hà Nội', ward: 'Phường Hoàn Kiếm', addressDetail: 'Số 20 Trần Hưng Đạo', submitter: 'Nguyễn Văn Bình', submitterId: '001092012345', submitterPhone: '0988000111', relation: 'Người được ủy quyền', type: 'Đăng ký lần đầu', copyQty: 1, resultMethod: 'Trực tiếp tại cơ quan', date: '24/07/2026 09:20', amount: 80000, fee: 'Chưa thu', status: 'Chờ thu phí', agency: 'Trung tâm đăng ký, giao dịch tài sản tại TP Hà Nội', officer: 'Nguyễn Thị Tiếp Nhận', note: 'Hồ sơ giấy nộp tại quầy, đã kiểm tra thành phần tối thiểu.', attachments: [{ name: 'Đơn yêu cầu đăng ký', fileName: 'Đơn yêu cầu đăng ký.pdf', fileSize: 1258291, required: false }], history: [['24/07/2026 09:20', 'Chờ thu phí', 'Tiếp nhận hồ sơ giấy và tạo khoản phải thu.']] },
+            { code: 'HS-2026-000129', paper: 'PG-0129', channel: 'Qua dịch vụ bưu chính', requester: 'Nguyễn Thị Hoa', customerType: 'Khách hàng vãng lai', accountCode: '', phone: '0903222444', email: 'hoa.nt@example.com', country: 'Việt Nam', province: 'Hà Nội', ward: 'Phường Hoàn Kiếm', addressDetail: 'Số 12 Lê Lợi', submitter: 'Nguyễn Thị Hoa', submitterId: '034188009912', submitterPhone: '0903222444', relation: 'Người yêu cầu', type: 'Yêu cầu cung cấp bản sao', copyType: 'Bản sao giấy', copyQty: 1, resultMethod: 'Qua dịch vụ bưu chính', resultAddress: 'Số 12 Lê Lợi, Phường Hoàn Kiếm, Hà Nội, Việt Nam', date: '24/07/2026 10:05', amount: 25000, fee: 'Chưa thu', status: 'Chờ thu phí', agency: 'Trung tâm đăng ký, giao dịch tài sản tại TP Hà Nội', officer: 'Nguyễn Thị Tiếp Nhận', note: 'Hồ sơ nhận qua bưu điện, chờ kế toán xác nhận thu phí (Bản sao giấy: 25.000 VNĐ).', attachments: [{ name: 'Phiếu yêu cầu cung cấp bản sao', fileName: 'Phiếu yêu cầu cung cấp bản sao.pdf', fileSize: 943718, required: false }], history: [['24/07/2026 10:05', 'Chờ thu phí', 'Tiếp nhận hồ sơ giấy và tạo khoản phải thu.']] },
             { code: 'HS-2026-000130', paper: 'PG-0130', channel: 'Email', requester: 'Ngân hàng TMCP FPT', customerType: 'Có tài khoản trực tuyến', accountCode: 'KH-000130', phone: '02462739677', email: 'dangky@moj.gov.vn', country: 'Việt Nam', province: 'Hà Nội', ward: 'Phường Cầu Giấy', addressDetail: 'Tòa nhà FPT, Phố Duy Tân', submitter: 'Trần Minh Quân', submitterId: '079090012312', submitterPhone: '0977000888', relation: 'Nhân viên tổ chức', type: 'Xóa đăng ký', isExempt: true, copyQty: 1, resultMethod: 'Cách thức điện tử', date: '23/07/2026 15:15', amount: 0, fee: 'Miễn phí', status: 'Chờ giải quyết', agency: 'Trung tâm đăng ký, giao dịch tài sản tại TP Hà Nội', officer: 'Nguyễn Thị Tiếp Nhận', note: 'Hồ sơ xóa đăng ký thuộc đối tượng miễn lệ phí theo quy định.', attachments: [{ name: 'Đơn yêu cầu xóa đăng ký', fileName: 'Đơn yêu cầu xóa đăng ký.pdf', fileSize: 1153433, required: false }], history: [['23/07/2026 15:15', 'Chờ giải quyết', 'Tiếp nhận hồ sơ giấy (thuộc đối tượng miễn lệ phí), chuyển xử lý.']] },
-            { code: 'HS-2026-000131', paper: 'PG-0131', channel: 'Trực tiếp tại quầy', requester: 'Ngân hàng TMCP Ngoại Thương Việt Nam', customerType: 'Có tài khoản trực tuyến', accountCode: 'KH-000131', phone: '02439343366', email: 'vcb@vietcombank.com.vn', country: 'Việt Nam', province: 'Hà Nội', ward: 'Phường Hoàn Kiếm', addressDetail: '198 Trần Quang Khải', submitter: 'Lê Hoàng Long', submitterId: '001095002345', submitterPhone: '0912345678', relation: 'Người được ủy quyền', type: 'Đăng ký thay đổi', copyQty: 1, resultMethod: 'Trực tiếp tại cơ quan', date: '23/07/2026 08:45', amount: 60000, fee: 'Đã thu', status: 'Chờ giải quyết', agency: 'Trung tâm đăng ký, giao dịch tài sản tại TP Hà Nội', officer: 'Nguyễn Thị Tiếp Nhận', note: 'Đã nộp biên lai thu phí qua POS.', attachments: [{ name: 'Đơn yêu cầu đăng ký thay đổi', fileName: 'Don_thay_doi_VCB.pdf', fileSize: 1048576, required: false }], history: [['23/07/2026 08:45', 'Chờ thu phí', 'Tiếp nhận hồ sơ.'], ['23/07/2026 08:50', 'Chờ giải quyết', 'Thu phí thành công qua POS.']] },
-            { code: 'HS-2026-000132', paper: 'PG-0132', channel: 'Trực tiếp tại quầy', requester: 'Công ty CP Đầu tư Mặt Trời Mới', customerType: 'Có tài khoản trực tuyến', accountCode: 'KH-000132', phone: '0988223344', email: 'info@mattroimoi.com', country: 'Việt Nam', province: 'Hà Nội', ward: 'Phường Cầu Giấy', addressDetail: 'Số 10 Phạm Hùng', submitter: 'Phạm Quốc Hưng', submitterId: '037092004455', submitterPhone: '0988223344', relation: 'Người yêu cầu', type: 'Đăng ký lần đầu', copyQty: 1, resultMethod: 'Trực tiếp tại cơ quan', date: '22/07/2026 14:20', amount: 80000, fee: 'Đã thu', status: 'Chờ giải quyết', agency: 'Trung tâm đăng ký, giao dịch tài sản tại TP Hà Nội', officer: 'Nguyễn Thị Tiếp Nhận', note: 'Hồ sơ đầy đủ, chuyển phân công.', attachments: [{ name: 'Đơn yêu cầu đăng ký', fileName: 'Don_DK_Mattroi.pdf', fileSize: 1450000, required: false }], history: [['22/07/2026 14:20', 'Chờ giải quyết', 'Đã thu phí trực tiếp tại quầy.']] },
-            { code: 'HS-2026-000133', paper: 'PG-0133', channel: 'Qua bưu điện', requester: 'Ông Đặng Văn Toàn', customerType: 'Khách hàng vãng lai', accountCode: '', phone: '0977112233', email: 'toan.dv@gmail.com', country: 'Việt Nam', province: 'Hà Nội', ward: 'Phường Hà Đông', addressDetail: 'Số 45 Trần Phú', submitter: 'Ông Đặng Văn Toàn', submitterId: '025088001122', submitterPhone: '0977112233', relation: 'Người yêu cầu', type: 'Yêu cầu cung cấp bản sao', copyType: 'Bản sao giấy', copyQty: 2, resultMethod: 'Qua dịch vụ bưu chính', resultAddress: 'Số 45 Trần Phú, Phường Hà Đông, Hà Nội, Việt Nam', date: '22/07/2026 11:10', amount: 50000, fee: 'Chưa thu', status: 'Chờ thu phí', agency: 'Trung tâm đăng ký, giao dịch tài sản tại TP Hà Nội', officer: 'Nguyễn Thị Tiếp Nhận', note: 'Chờ nộp phí 2 bản sao giấy (25.000 x 2 = 50.000 VNĐ).', attachments: [{ name: 'Phiếu yêu cầu cung cấp bản sao', fileName: 'Phieu_YC_DangVanToan.pdf', fileSize: 850000, required: false }], history: [['22/07/2026 11:10', 'Chờ thu phí', 'Nhận chuyển phát từ bưu điện.']] },
+            { code: 'HS-2026-000131', paper: 'PG-0131', channel: 'Trực tiếp', requester: 'Ngân hàng TMCP Ngoại Thương Việt Nam', customerType: 'Có tài khoản trực tuyến', accountCode: 'KH-000131', phone: '02439343366', email: 'vcb@vietcombank.com.vn', country: 'Việt Nam', province: 'Hà Nội', ward: 'Phường Hoàn Kiếm', addressDetail: '198 Trần Quang Khải', submitter: 'Lê Hoàng Long', submitterId: '001095002345', submitterPhone: '0912345678', relation: 'Người được ủy quyền', type: 'Đăng ký thay đổi', copyQty: 1, resultMethod: 'Trực tiếp tại cơ quan', date: '23/07/2026 08:45', amount: 60000, fee: 'Đã thu', status: 'Chờ giải quyết', agency: 'Trung tâm đăng ký, giao dịch tài sản tại TP Hà Nội', officer: 'Nguyễn Thị Tiếp Nhận', note: 'Đã nộp biên lai thu phí qua POS.', attachments: [{ name: 'Đơn yêu cầu đăng ký thay đổi', fileName: 'Don_thay_doi_VCB.pdf', fileSize: 1048576, required: false }], history: [['23/07/2026 08:45', 'Chờ thu phí', 'Tiếp nhận hồ sơ.'], ['23/07/2026 08:50', 'Chờ giải quyết', 'Thu phí thành công qua POS.']] },
+            { code: 'HS-2026-000132', paper: 'PG-0132', channel: 'Trực tiếp', requester: 'Công ty CP Đầu tư Mặt Trời Mới', customerType: 'Có tài khoản trực tuyến', accountCode: 'KH-000132', phone: '0988223344', email: 'info@mattroimoi.com', country: 'Việt Nam', province: 'Hà Nội', ward: 'Phường Cầu Giấy', addressDetail: 'Số 10 Phạm Hùng', submitter: 'Phạm Quốc Hưng', submitterId: '037092004455', submitterPhone: '0988223344', relation: 'Người yêu cầu', type: 'Đăng ký lần đầu', copyQty: 1, resultMethod: 'Trực tiếp tại cơ quan', date: '22/07/2026 14:20', amount: 80000, fee: 'Đã thu', status: 'Chờ giải quyết', agency: 'Trung tâm đăng ký, giao dịch tài sản tại TP Hà Nội', officer: 'Nguyễn Thị Tiếp Nhận', note: 'Hồ sơ đầy đủ, chuyển phân công.', attachments: [{ name: 'Đơn yêu cầu đăng ký', fileName: 'Don_DK_Mattroi.pdf', fileSize: 1450000, required: false }], history: [['22/07/2026 14:20', 'Chờ giải quyết', 'Đã thu phí trực tiếp tại quầy.']] },
+            { code: 'HS-2026-000133', paper: 'PG-0133', channel: 'Qua dịch vụ bưu chính', requester: 'Ông Đặng Văn Toàn', customerType: 'Khách hàng vãng lai', accountCode: '', phone: '0977112233', email: 'toan.dv@gmail.com', country: 'Việt Nam', province: 'Hà Nội', ward: 'Phường Hà Đông', addressDetail: 'Số 45 Trần Phú', submitter: 'Ông Đặng Văn Toàn', submitterId: '025088001122', submitterPhone: '0977112233', relation: 'Người yêu cầu', type: 'Yêu cầu cung cấp bản sao', copyType: 'Bản sao giấy', copyQty: 2, resultMethod: 'Qua dịch vụ bưu chính', resultAddress: 'Số 45 Trần Phú, Phường Hà Đông, Hà Nội, Việt Nam', date: '22/07/2026 11:10', amount: 50000, fee: 'Chưa thu', status: 'Chờ thu phí', agency: 'Trung tâm đăng ký, giao dịch tài sản tại TP Hà Nội', officer: 'Nguyễn Thị Tiếp Nhận', note: 'Chờ nộp phí 2 bản sao giấy (25.000 x 2 = 50.000 VNĐ).', attachments: [{ name: 'Phiếu yêu cầu cung cấp bản sao', fileName: 'Phieu_YC_DangVanToan.pdf', fileSize: 850000, required: false }], history: [['22/07/2026 11:10', 'Chờ thu phí', 'Nhận chuyển phát từ bưu điện.']] },
             { code: 'HS-2026-000134', paper: 'PG-0134', channel: 'Fax', requester: 'Ngân hàng TMCP Quân Đội (MB)', customerType: 'Có tài khoản trực tuyến', accountCode: 'KH-000134', phone: '02462661088', email: 'contact@mbbank.com.vn', country: 'Việt Nam', province: 'Hà Nội', ward: 'Phường Yên Hòa', addressDetail: 'Số 18 Lê Văn Lương', submitter: 'Vũ Thị Mai', submitterId: '001193005566', submitterPhone: '0904556677', relation: 'Nhân viên tổ chức', type: 'Thông báo xử lý tài sản đảm bảo lần đầu', copyQty: 1, resultMethod: 'Cách thức điện tử', date: '21/07/2026 16:30', amount: 30000, fee: 'Đã thu', status: 'Chờ giải quyết', agency: 'Trung tâm đăng ký, giao dịch tài sản tại TP Hà Nội', officer: 'Nguyễn Thị Tiếp Nhận', note: 'Thanh toán chuyển khoản ngân hàng.', attachments: [{ name: 'Đơn thông báo xử lý tài sản', fileName: 'ThongBao_MB.pdf', fileSize: 1100000, required: false }], history: [['21/07/2026 16:30', 'Chờ giải quyết', 'Đã xác nhận thanh toán qua ngân hàng.']] },
-            { code: 'HS-2026-000135', paper: 'PG-0135', channel: 'Trực tiếp tại quầy', requester: 'Công ty TNHH MTV Thái Sơn', customerType: 'Có tài khoản trực tuyến', accountCode: 'KH-000135', phone: '0913998877', email: 'thaison@gmail.com', country: 'Việt Nam', province: 'Hà Nội', ward: 'Phường Đống Đa', addressDetail: 'Số 36 Hoàng Cầu', submitter: 'Bùi Đình Trọng', submitterId: '012091007788', submitterPhone: '0913998877', relation: 'Người yêu cầu', type: 'Thay đổi thông báo xử lý tài sản bảo đảm', copyQty: 1, resultMethod: 'Trực tiếp tại cơ quan', date: '21/07/2026 09:15', amount: 30000, fee: 'Chưa thu', status: 'Bị từ chối', agency: 'Trung tâm đăng ký, giao dịch tài sản tại TP Hà Nội', officer: 'Nguyễn Thị Tiếp Nhận', note: 'Thiếu chữ ký bên nhận bảo đảm theo quy định.', attachments: [{ name: 'Đơn yêu cầu thay đổi thông báo xử lý tài sản', fileName: 'Don_ThaiSon.pdf', fileSize: 980000, required: false }], history: [['21/07/2026 09:15', 'Chờ thu phí', 'Tiếp nhận kiểm tra.'], ['21/07/2026 09:30', 'Bị từ chối', 'Từ chối do thiếu thành phần hồ sơ.']] },
+            { code: 'HS-2026-000135', paper: 'PG-0135', channel: 'Trực tiếp', requester: 'Công ty TNHH MTV Thái Sơn', customerType: 'Có tài khoản trực tuyến', accountCode: 'KH-000135', phone: '0913998877', email: 'thaison@gmail.com', country: 'Việt Nam', province: 'Hà Nội', ward: 'Phường Đống Đa', addressDetail: 'Số 36 Hoàng Cầu', submitter: 'Bùi Đình Trọng', submitterId: '012091007788', submitterPhone: '0913998877', relation: 'Người yêu cầu', type: 'Thay đổi thông báo xử lý tài sản bảo đảm', copyQty: 1, resultMethod: 'Trực tiếp tại cơ quan', date: '21/07/2026 09:15', amount: 30000, fee: 'Chưa thu', status: 'Bị từ chối', agency: 'Trung tâm đăng ký, giao dịch tài sản tại TP Hà Nội', officer: 'Nguyễn Thị Tiếp Nhận', note: 'Thiếu chữ ký bên nhận bảo đảm theo quy định.', attachments: [{ name: 'Đơn yêu cầu thay đổi thông báo xử lý tài sản', fileName: 'Don_ThaiSon.pdf', fileSize: 980000, required: false }], history: [['21/07/2026 09:15', 'Chờ thu phí', 'Tiếp nhận kiểm tra.'], ['21/07/2026 09:30', 'Bị từ chối', 'Từ chối do thiếu thành phần hồ sơ.']] },
             { code: 'HS-2026-000136', paper: 'PG-0136', channel: 'Email', requester: 'Ngân hàng TMCP Tiên Phong (TPBank)', customerType: 'Có tài khoản trực tuyến', accountCode: 'KH-000136', phone: '02437688999', email: 'dktp@tpb.com.vn', country: 'Việt Nam', province: 'Hà Nội', ward: 'Phường Cửa Nam', addressDetail: 'Tòa nhà TPBank, 57 Lý Thường Kiệt', submitter: 'Hoàng Thu Trang', submitterId: '001194008899', submitterPhone: '0936112233', relation: 'Người được ủy quyền', type: 'Xóa đăng ký thông báo xử lý tài sản bảo đảm', copyQty: 1, resultMethod: 'Cách thức điện tử', date: '20/07/2026 14:00', amount: 20000, method: 'Chuyển khoản', fee: 'Đã thu', status: 'Hoàn thành', agency: 'Trung tâm đăng ký, giao dịch tài sản tại TP Hà Nội', officer: 'Nguyễn Thị Tiếp Nhận', note: 'Đã hoàn tất xử lý và trả kết quả điện tử.', attachments: [{ name: 'Đơn yêu cầu xóa đăng ký thông báo', fileName: 'Xoa_TPBank.pdf', fileSize: 750000, required: false }], history: [['20/07/2026 14:00', 'Chờ giải quyết', 'Tiếp nhận thành công.'], ['20/07/2026 16:30', 'Hoàn thành', 'Đã cấp chứng nhận xóa đăng ký.']] },
-            { code: 'HS-2026-000137', paper: 'PG-0137', channel: 'Trực tiếp tại quầy', requester: 'Bà Nguyễn Thị Thanh Mai', customerType: 'Khách hàng vãng lai', accountCode: '', phone: '0904334455', email: 'mai.ntt@yahoo.com', country: 'Việt Nam', province: 'Hà Nội', ward: 'Phường Thanh Xuân', addressDetail: 'Số 55 Nguyễn Ngọc Nại', submitter: 'Trần Văn Hùng', submitterId: '014090001234', submitterPhone: '0904334455', relation: 'Người yêu cầu', type: 'Yêu cầu cung cấp thông tin', copyQty: 1, resultMethod: 'Trực tiếp tại cơ quan', date: '20/07/2026 10:30', amount: 15000, fee: 'Đã thu', status: 'Hoàn thành', agency: 'Trung tâm đăng ký, giao dịch tài sản tại TP Hà Nội', officer: 'Nguyễn Thị Tiếp Nhận', note: 'Đã trả văn bản cung cấp thông tin tại quầy.', attachments: [{ name: 'Phiếu yêu cầu cung cấp thông tin', fileName: 'Don_ThanhMai.pdf', fileSize: 1320000, required: false }], history: [['20/07/2026 10:30', 'Chờ giải quyết', 'Thu tiền mặt tại quầy.'], ['20/07/2026 15:00', 'Hoàn thành', 'Trả văn bản cung cấp thông tin.']] },
-            { code: 'HS-2026-000138', paper: 'PG-0138', channel: 'Qua bưu điện', requester: 'Công ty CP Thép Nam Việt', customerType: 'Có tài khoản trực tuyến', accountCode: 'KH-000138', phone: '02838990011', email: 'namvietsteel@gmail.com', country: 'Việt Nam', province: 'Bình Dương', ward: 'Phường Dĩ An', addressDetail: 'Khu công nghiệp Sóng Thần', submitter: 'Đỗ Minh Đức', submitterId: '079088003344', submitterPhone: '0918776655', relation: 'Nhân viên tổ chức', type: 'Đăng ký thay đổi', copyQty: 1, resultMethod: 'Qua dịch vụ bưu chính', resultAddress: 'Khu công nghiệp Sóng Thần, Phường Dĩ An, Bình Dương, Việt Nam', date: '19/07/2026 15:40', amount: 60000, fee: 'Đã thu', status: 'Chờ giải quyết', agency: 'Trung tâm đăng ký, giao dịch tài sản tại TP Hà Nội', officer: 'Nguyễn Thị Tiếp Nhận', note: 'Chuyển cán bộ thụ lý xử lý hồ sơ.', attachments: [{ name: 'Đơn yêu cầu đăng ký thay đổi', fileName: 'Don_NamViet.pdf', fileSize: 1180000, required: false }], history: [['19/07/2026 15:40', 'Chờ giải quyết', 'Đã nhận ủy nhiệm chi thanh toán.']] },
-            { code: 'HS-2026-000139', paper: 'PG-0139', channel: 'Trực tiếp tại quầy', requester: 'Ngân hàng TMCP Kỹ Thương (Techcombank)', customerType: 'Có tài khoản trực tuyến', accountCode: 'KH-000139', phone: '02439446368', email: 'call_center@techcombank.com.vn', country: 'Việt Nam', province: 'Hà Nội', ward: 'Phường Cửa Nam', addressDetail: 'Số 6 Quang Trung', submitter: 'Lê Thị Cúc', submitterId: '001192003322', submitterPhone: '0982334455', relation: 'Người được ủy quyền', type: 'Yêu cầu cung cấp bản sao', copyType: 'Bản sao điện tử', copyQty: 1, resultMethod: 'Trực tiếp tại cơ quan', date: '19/07/2026 09:05', amount: 50000, fee: 'Chưa thu', status: 'Chờ thu phí', agency: 'Trung tâm đăng ký, giao dịch tài sản tại TP Hà Nội', officer: 'Nguyễn Thị Tiếp Nhận', note: 'Hồ sơ chờ xác nhận phí bản sao điện tử (50.000 VNĐ) từ bộ phận kế toán.', attachments: [{ name: 'Phiếu yêu cầu cung cấp bản sao', fileName: 'Phieu_TCB.pdf', fileSize: 620000, required: false }], history: [['19/07/2026 09:05', 'Chờ thu phí', 'Tạo khoản phải thu.']] },
+            { code: 'HS-2026-000137', paper: 'PG-0137', channel: 'Trực tiếp', requester: 'Bà Nguyễn Thị Thanh Mai', customerType: 'Khách hàng vãng lai', accountCode: '', phone: '0904334455', email: 'mai.ntt@yahoo.com', country: 'Việt Nam', province: 'Hà Nội', ward: 'Phường Thanh Xuân', addressDetail: 'Số 55 Nguyễn Ngọc Nại', submitter: 'Trần Văn Hùng', submitterId: '014090001234', submitterPhone: '0904334455', relation: 'Người yêu cầu', type: 'Yêu cầu cung cấp thông tin', copyQty: 1, resultMethod: 'Trực tiếp tại cơ quan', date: '20/07/2026 10:30', amount: 15000, fee: 'Đã thu', status: 'Hoàn thành', agency: 'Trung tâm đăng ký, giao dịch tài sản tại TP Hà Nội', officer: 'Nguyễn Thị Tiếp Nhận', note: 'Đã trả văn bản cung cấp thông tin tại quầy.', attachments: [{ name: 'Phiếu yêu cầu cung cấp thông tin', fileName: 'Don_ThanhMai.pdf', fileSize: 1320000, required: false }], history: [['20/07/2026 10:30', 'Chờ giải quyết', 'Thu tiền mặt tại quầy.'], ['20/07/2026 15:00', 'Hoàn thành', 'Trả văn bản cung cấp thông tin.']] },
+            { code: 'HS-2026-000138', paper: 'PG-0138', channel: 'Qua dịch vụ bưu chính', requester: 'Công ty CP Thép Nam Việt', customerType: 'Có tài khoản trực tuyến', accountCode: 'KH-000138', phone: '02838990011', email: 'namvietsteel@gmail.com', country: 'Việt Nam', province: 'Bình Dương', ward: 'Phường Dĩ An', addressDetail: 'Khu công nghiệp Sóng Thần', submitter: 'Đỗ Minh Đức', submitterId: '079088003344', submitterPhone: '0918776655', relation: 'Nhân viên tổ chức', type: 'Đăng ký thay đổi', copyQty: 1, resultMethod: 'Qua dịch vụ bưu chính', resultAddress: 'Khu công nghiệp Sóng Thần, Phường Dĩ An, Bình Dương, Việt Nam', date: '19/07/2026 15:40', amount: 60000, fee: 'Đã thu', status: 'Chờ giải quyết', agency: 'Trung tâm đăng ký, giao dịch tài sản tại TP Hà Nội', officer: 'Nguyễn Thị Tiếp Nhận', note: 'Chuyển cán bộ thụ lý xử lý hồ sơ.', attachments: [{ name: 'Đơn yêu cầu đăng ký thay đổi', fileName: 'Don_NamViet.pdf', fileSize: 1180000, required: false }], history: [['19/07/2026 15:40', 'Chờ giải quyết', 'Đã nhận ủy nhiệm chi thanh toán.']] },
+            { code: 'HS-2026-000139', paper: 'PG-0139', channel: 'Trực tiếp', requester: 'Ngân hàng TMCP Kỹ Thương (Techcombank)', customerType: 'Có tài khoản trực tuyến', accountCode: 'KH-000139', phone: '02439446368', email: 'call_center@techcombank.com.vn', country: 'Việt Nam', province: 'Hà Nội', ward: 'Phường Cửa Nam', addressDetail: 'Số 6 Quang Trung', submitter: 'Lê Thị Cúc', submitterId: '001192003322', submitterPhone: '0982334455', relation: 'Người được ủy quyền', type: 'Yêu cầu cung cấp bản sao', copyType: 'Bản sao điện tử', copyQty: 1, resultMethod: 'Trực tiếp tại cơ quan', date: '19/07/2026 09:05', amount: 50000, fee: 'Chưa thu', status: 'Chờ thu phí', agency: 'Trung tâm đăng ký, giao dịch tài sản tại TP Hà Nội', officer: 'Nguyễn Thị Tiếp Nhận', note: 'Hồ sơ chờ xác nhận phí bản sao điện tử (50.000 VNĐ) từ bộ phận kế toán.', attachments: [{ name: 'Phiếu yêu cầu cung cấp bản sao', fileName: 'Phieu_TCB.pdf', fileSize: 620000, required: false }], history: [['19/07/2026 09:05', 'Chờ thu phí', 'Tạo khoản phải thu.']] },
             { code: 'HS-2026-000140', paper: 'PG-0140', channel: 'Email', requester: 'Công ty TNHH Vận tải Hoàng Long', customerType: 'Có tài khoản trực tuyến', accountCode: 'KH-000140', phone: '0912113355', email: 'hoanglongtrans@gmail.com', country: 'Việt Nam', province: 'Hải Phòng', ward: 'Phường Ngô Quyền', addressDetail: 'Số 05 Phạm Ngũ Lão', submitter: 'Vũ Quốc Tuấn', submitterId: '031089004433', submitterPhone: '0912113355', relation: 'Người yêu cầu', type: 'Thông báo xử lý tài sản đảm bảo lần đầu', copyQty: 1, resultMethod: 'Cách thức điện tử', date: '18/07/2026 11:50', amount: 30000, fee: 'Đã thu', status: 'Hoàn thành', agency: 'Trung tâm đăng ký, giao dịch tài sản tại TP Hà Nội', officer: 'Nguyễn Thị Tiếp Nhận', note: 'Đã phát hành thông báo xử lý tài sản trên CSDL.', attachments: [{ name: 'Đơn thông báo xử lý tài sản', fileName: 'TB_HoangLong.pdf', fileSize: 1050000, required: false }], history: [['18/07/2026 11:50', 'Chờ giải quyết', 'Đã thu phí.'], ['18/07/2026 15:30', 'Hoàn thành', 'Hoàn tất nhập liệu thông báo.']] },
-            { code: 'HS-2026-000141', paper: 'PG-0141', channel: 'Trực tiếp tại quầy', requester: 'Ông Lương Văn Hải', customerType: 'Khách hàng vãng lai', accountCode: '', phone: '0945667788', email: 'hailv@outlook.com', country: 'Việt Nam', province: 'Hà Nội', ward: 'Phường Hà Đông', addressDetail: 'Số 19 Phùng Hưng', submitter: 'Ông Lương Văn Hải', submitterId: '022085006677', submitterPhone: '0945667788', relation: 'Người yêu cầu', type: 'Đăng ký lần đầu', copyQty: 1, resultMethod: 'Trực tiếp tại cơ quan', date: '17/07/2026 16:15', amount: 80000, fee: 'Chưa thu', status: 'Bị từ chối', agency: 'Trung tâm đăng ký, giao dịch tài sản tại TP Hà Nội', officer: 'Nguyễn Thị Tiếp Nhận', note: 'Hợp đồng bảo đảm hết hiệu lực theo thỏa thuận.', attachments: [], history: [['17/07/2026 16:15', 'Bị từ chối', 'Từ chối tiếp nhận theo quy định.']] },
-            { code: 'HS-2026-000142', paper: 'PG-0142', channel: 'Qua bưu điện', requester: 'Ngân hàng TMCP Á Châu (ACB)', customerType: 'Có tài khoản trực tuyến', accountCode: 'KH-000142', phone: '02838247247', email: 'acb@acb.com.vn', country: 'Việt Nam', province: 'TP Hồ Chí Minh', ward: 'Phường Xuân Hòa', addressDetail: 'Số 442 Nguyễn Thị Minh Khai', submitter: 'Phan Thị Nga', submitterId: '079193006655', submitterPhone: '0908112233', relation: 'Người được ủy quyền', type: 'Xóa đăng ký', copyQty: 1, resultMethod: 'Qua dịch vụ bưu chính', resultAddress: 'Số 442 Nguyễn Thị Minh Khai, Phường Xuân Hòa, TP Hồ Chí Minh, Việt Nam', date: '17/07/2026 08:30', amount: 20000, method: 'Chuyển khoản', fee: 'Đã thu', status: 'Hoàn thành', agency: 'Trung tâm đăng ký, giao dịch tài sản tại TP Hà Nội', officer: 'Nguyễn Thị Tiếp Nhận', note: 'Đã gửi bản chứng nhận xóa đăng ký qua bưu điện bảo đảm.', attachments: [{ name: 'Đơn yêu cầu xóa đăng ký', fileName: 'Xoa_ACB.pdf', fileSize: 920000, required: false }], history: [['17/07/2026 08:30', 'Chờ giải quyết', 'Tiếp nhận hồ sơ bưu điện.'], ['17/07/2026 11:00', 'Hoàn thành', 'Ký duyệt xóa đăng ký và gửi bưu cục.']] }
+            { code: 'HS-2026-000141', paper: 'PG-0141', channel: 'Trực tiếp', requester: 'Ông Lương Văn Hải', customerType: 'Khách hàng vãng lai', accountCode: '', phone: '0945667788', email: 'hailv@outlook.com', country: 'Việt Nam', province: 'Hà Nội', ward: 'Phường Hà Đông', addressDetail: 'Số 19 Phùng Hưng', submitter: 'Ông Lương Văn Hải', submitterId: '022085006677', submitterPhone: '0945667788', relation: 'Người yêu cầu', type: 'Đăng ký lần đầu', copyQty: 1, resultMethod: 'Trực tiếp tại cơ quan', date: '17/07/2026 16:15', amount: 80000, fee: 'Chưa thu', status: 'Bị từ chối', agency: 'Trung tâm đăng ký, giao dịch tài sản tại TP Hà Nội', officer: 'Nguyễn Thị Tiếp Nhận', note: 'Hợp đồng bảo đảm hết hiệu lực theo thỏa thuận.', attachments: [], history: [['17/07/2026 16:15', 'Bị từ chối', 'Từ chối tiếp nhận theo quy định.']] },
+            { code: 'HS-2026-000142', paper: 'PG-0142', channel: 'Qua dịch vụ bưu chính', requester: 'Ngân hàng TMCP Á Châu (ACB)', customerType: 'Có tài khoản trực tuyến', accountCode: 'KH-000142', phone: '02838247247', email: 'acb@acb.com.vn', country: 'Việt Nam', province: 'TP Hồ Chí Minh', ward: 'Phường Xuân Hòa', addressDetail: 'Số 442 Nguyễn Thị Minh Khai', submitter: 'Phan Thị Nga', submitterId: '079193006655', submitterPhone: '0908112233', relation: 'Người được ủy quyền', type: 'Xóa đăng ký', copyQty: 1, resultMethod: 'Qua dịch vụ bưu chính', resultAddress: 'Số 442 Nguyễn Thị Minh Khai, Phường Xuân Hòa, TP Hồ Chí Minh, Việt Nam', date: '17/07/2026 08:30', amount: 20000, method: 'Chuyển khoản', fee: 'Đã thu', status: 'Hoàn thành', agency: 'Trung tâm đăng ký, giao dịch tài sản tại TP Hà Nội', officer: 'Nguyễn Thị Tiếp Nhận', note: 'Đã gửi bản chứng nhận xóa đăng ký qua bưu điện bảo đảm.', attachments: [{ name: 'Đơn yêu cầu xóa đăng ký', fileName: 'Xoa_ACB.pdf', fileSize: 920000, required: false }], history: [['17/07/2026 08:30', 'Chờ giải quyết', 'Tiếp nhận hồ sơ bưu điện.'], ['17/07/2026 11:00', 'Hoàn thành', 'Ký duyệt xóa đăng ký và gửi bưu cục.']] }
         ];
 
         let documents = [], selectingDocId = '';
@@ -1348,7 +1350,7 @@
             return null;
         }
 
-        // 26/11/2026: Khối 05. Tài liệu đính kèm dùng bảng chuẩn bpbd_tai_lieu_dinh_kem.js (bố trí giống BTNN):
+        // 26/11/2026: Khối Tài liệu đính kèm dùng bảng chuẩn bpbd_tai_lieu_dinh_kem.js (bố trí giống BTNN):
         // STT | Tên tài liệu, văn bản | File đính kèm | Thao tác (Xem file, Xóa); nút Thêm tài liệu; mặc định 01 dòng trống;
         // định dạng .pdf, .doc, .docx, .zip, .rar, .xls, .xlsx; tối đa 20MB/tệp, 10 tệp/hồ sơ; không hiển thị ghi chú định dạng dưới bảng
         const DOC_TL = 'tnDocs';
@@ -1398,13 +1400,21 @@
             w.document.body.append(title, file);
         }
 
+        // Hình thức tiếp nhận: Trực tiếp, Qua dịch vụ bưu chính, Email, Fax.
+        // Dữ liệu đã lưu theo tên cũ («Trực tiếp tại quầy», «Qua bưu điện») được quy đổi theo tên mới.
+        function hinhThucTN(v) {
+            if (!v || v === 'Trực tiếp tại quầy') return 'Trực tiếp';
+            if (v === 'Qua bưu điện') return 'Qua dịch vụ bưu chính';
+            return v;
+        }
+
         function load() {
             const s = localStorage.getItem('ucps012_dossiers_v7');
             if (s) {
                 try {
                     const parsed = JSON.parse(s);
                     if (Array.isArray(parsed) && parsed.length >= 10) {
-                        return parsed.map(x => x.fee === 'Chưa thu' ? { ...x, method: '' } : x);
+                        return parsed.map(x => ({ ...(x.fee === 'Chưa thu' ? { ...x, method: '' } : x), channel: hinhThucTN(x.channel) }));
                     }
                 } catch (e) { }
             }
@@ -1437,7 +1447,7 @@
                 customerId: 'HSG-' + x.code.slice(-3),
                 receipt: x.receipt || '',
                 assetType: 'Theo tài liệu tiếp nhận hồ sơ giấy',
-                channel: x.channel || 'Trực tiếp tại quầy',
+                channel: hinhThucTN(x.channel),
                 customerType: x.customerType === 'Có tài khoản trực tuyến' ? 'dinh_danh' : 'vang_lai',
                 phone: x.phone || '0900000000',
                 email: x.email || '',
@@ -1949,6 +1959,23 @@
 
             updateConditionalFields();
             window.scrollTo({ top: 0, behavior: 'smooth' });
+            tnDaNhap = false;
+        }
+
+        // Nút "Hủy bỏ" của màn hình Tiếp nhận hồ sơ giấy: đã nhập dữ liệu chưa lưu thì hỏi [MSG-CFM-UCPS-001]
+        // bằng Popup Xác nhận dùng chung của BPBĐ (bpbd_popup_xac_nhan.js), nút Hủy bỏ / Đồng ý.
+        let tnDaNhap = false;
+        ['input', 'change'].forEach(loai => document.addEventListener(loai, e => {
+            if (e.isTrusted && e.target && e.target.closest && e.target.closest('#formView')) tnDaNhap = true;
+        }, true));
+        function huyTiepNhan() {
+            if (!tnDaNhap || !window.BpbdXacNhan) { showList(); return; }
+            BpbdXacNhan.mo({
+                tieuDe: 'Xác nhận hủy bỏ',
+                noiDung: 'Dữ liệu đang nhập chưa được lưu. Bạn có chắc chắn muốn hủy bỏ?',
+                xoa: false,
+                dongY: () => { tnDaNhap = false; showList(); }
+            });
         }
 
         function setInputReadonly(element, isReadonly) {
@@ -2114,7 +2141,7 @@
                 firstErrorField.focus();
                 return;
             }
-            // Khối 05. Tài liệu đính kèm: dòng đã nhập phải đủ Tên tài liệu, văn bản và tệp [MSG-ERR-VAL-001]
+            // Khối Tài liệu đính kèm: dòng đã nhập phải đủ Tên tài liệu, văn bản và tệp [MSG-ERR-VAL-001]
             if (window.BPTL && !BPTL.validate(DOC_TL)) return;
 
             const data = load();
@@ -2176,7 +2203,7 @@
         function getDetail(x) {
             return {
                 ...x,
-                channel: x.channel || 'Trực tiếp tại quầy',
+                channel: hinhThucTN(x.channel),
                 agency: x.agency || 'Trung tâm đăng ký, giao dịch tài sản tại TP Hà Nội',
                 customerType: x.customerType || 'Khách hàng vãng lai',
                 accountCode: x.accountCode || '',
@@ -2226,7 +2253,7 @@
                 if (n) n.value = (val !== undefined && val !== null && val !== '') ? val : '-';
             };
 
-            // 01. Thông tin tiếp nhận
+            // Thông tin tiếp nhận
             setVal('dtlCode', x.code);
             setVal('dtlPaper', x.paper);
             setVal('dtlChannel', x.channel);
@@ -2235,7 +2262,7 @@
             setVal('dtlOfficer', x.officer);
             setVal('dtlNote', x.note || 'Không có');
 
-            // 02. Thông tin người yêu cầu
+            // Thông tin người yêu cầu
             setVal('dtlCustomerType', x.customerType);
             const hasAccount = x.customerType === 'Có tài khoản trực tuyến';
             const accGroup = el('dtlAccountCodeGroup');
@@ -2254,13 +2281,13 @@
             if (dtlWardGroup) dtlWardGroup.classList.toggle('is-hidden', !(window.DiaBanVN ? DiaBanVN.isVN(x.country || 'Việt Nam') : true));
             setVal('dtlAddressDetail', x.addressDetail || '-');
 
-            // 03. Thông tin người nộp hồ sơ
+            // Thông tin người nộp hồ sơ
             setVal('dtlSubmitter', x.submitter || '-');
             setVal('dtlSubmitterId', x.submitterId || '-');
             setVal('dtlSubmitterPhone', x.submitterPhone || '-');
             setVal('dtlRelation', x.relation || '-');
 
-            // 04. Loại đăng ký và Lệ phí
+            // Loại đăng ký và Lệ phí
             setVal('dtlType', x.type);
             const isCopy = String(x.type || '').includes('bản sao');
             const copyTypeGrp = el('dtlCopyTypeGroup');
@@ -2294,13 +2321,13 @@
             const statusBadgeEl = el('dtlStatusBadge');
             if (statusBadgeEl) statusBadgeEl.innerHTML = badgeStatus(x.status);
 
-            // 05. Tài liệu đính kèm: bảng chuẩn chỉ đọc (Xem file, Tải file); không có tài liệu thì ẩn khối
+            // Tài liệu đính kèm: bảng chuẩn chỉ đọc (Xem file, Tải file); không có tài liệu thì ẩn khối
             const docHost = el('dtlDocHost'), docBlock = el('dtlDocBlock');
             const docHtml = window.BPTL ? BPTL.viewHtml(normalizeAttachments(x.attachments), { title: '' }) : '';
             if (docHost) docHost.innerHTML = docHtml;
             if (docBlock) docBlock.style.display = docHtml ? '' : 'none';
 
-            // 06. Lịch sử trạng thái
+            // Lịch sử trạng thái
             const historyTbody = el('dtlHistoryRows');
             if (historyTbody) {
                 if (!x.history || !x.history.length) {
@@ -2325,44 +2352,92 @@
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
+        // Mã QR minh họa (sinh cố định theo Mã hồ sơ, có 3 ô định vị như QR thật)
+        function qrSvg(text, size) {
+            const n = 25, cell = size / n;
+            let h = 0; for (let i = 0; i < text.length; i++) h = (h * 31 + text.charCodeAt(i)) >>> 0;
+            const rnd = function () { h ^= h << 13; h >>>= 0; h ^= h >>> 17; h ^= h << 5; h >>>= 0; return h / 4294967296; };
+            const inFinder = function (r, c) { return (r < 8 && c < 8) || (r < 8 && c >= n - 8) || (r >= n - 8 && c < 8); };
+            let rects = '';
+            const box = function (r0, c0) {
+                rects += `<rect x="${c0 * cell}" y="${r0 * cell}" width="${7 * cell}" height="${7 * cell}" fill="#0f172a"/>`
+                    + `<rect x="${(c0 + 1) * cell}" y="${(r0 + 1) * cell}" width="${5 * cell}" height="${5 * cell}" fill="#fff"/>`
+                    + `<rect x="${(c0 + 2) * cell}" y="${(r0 + 2) * cell}" width="${3 * cell}" height="${3 * cell}" fill="#0f172a"/>`;
+            };
+            box(0, 0); box(0, n - 7); box(n - 7, 0);
+            for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+                if (inFinder(r, c)) continue;
+                if (rnd() < 0.5) rects += `<rect x="${c * cell}" y="${r * cell}" width="${cell}" height="${cell}" fill="#0f172a"/>`;
+            }
+            return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" style="display:block;background:#fff;" aria-label="Mã QR ${esc(text)}"><rect width="${size}" height="${size}" fill="#fff"/>${rects}</svg>`;
+        }
+
+        function printFileName(x, type) {
+            const p = String(x.date || '').match(/(\d{2})\/(\d{2})\/(\d{4})/);
+            const ymd = p ? p[3] + p[2] + p[1] : '';
+            return ymd + '_' + (type === 'Tem hồ sơ' ? 'Tem_ho_so' : 'Phieu_tiep_nhan') + '_' + x.code + '.pdf';
+        }
+
+        function downloadPrintPdf(code, type) {
+            const x = load().find(function (i) { return i.code === code; });
+            const m = el('printPdfMsg');
+            if (x && m) { m.textContent = 'Đã tải tệp ' + printFileName(x, type); m.style.display = 'inline'; }
+        }
+
         function openPrint(code, type) {
             const x = load().find(function (i) { return i.code === code; });
             if (!x) return;
+            if (!x.code) { alert('Hồ sơ chưa có Mã hồ sơ, không thể in.'); return; }
             const title = el('modalTitle'), body = el('modalBody'), footer = el('modalFooter'), modalEl = el('modal');
+            const isStamp = type === 'Tem hồ sơ';
+            const typeText = esc(x.type) + (String(x.type || '').includes('bản sao') ? ' (' + esc(x.copyType || 'Bản sao điện tử') + (x.copyType === 'Bản sao giấy' ? ' - ' + (x.copyQty || 1) + ' bản' : '') + ')' : '');
+            const dateOnly = esc(String(x.date || '').split(' ')[0]);
             if (title) title.innerHTML = `<i class="fa-solid fa-print"></i> In ${esc(type)}: ${esc(x.code)}`;
             if (body) {
-                body.innerHTML = `
+                body.innerHTML = isStamp ? `
+                    <div class="print-box" style="max-width:520px;margin:0 auto;border:2px dashed #94a3b8;">
+                        <div style="display:flex;gap:18px;align-items:center;">
+                            <div style="flex:0 0 auto;padding:6px;border:1px solid var(--border-color);border-radius:6px;background:#fff;">${qrSvg(x.code, 120)}</div>
+                            <div style="flex:1;font-size:13.5px;line-height:1.75;">
+                                <div style="font-size:12px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px;">Tem hồ sơ</div>
+                                <div style="font-size:20px;font-weight:800;color:var(--primary-light);margin-bottom:4px;">${esc(x.code)}</div>
+                                <div><b>Số đơn giấy:</b> ${esc(x.paper)}</div>
+                                <div><b>Loại đăng ký:</b> ${typeText}</div>
+                                <div><b>Ngày tiếp nhận:</b> ${dateOnly}</div>
+                                <div><b>Đơn vị tiếp nhận:</b> ${esc(x.agency)}</div>
+                            </div>
+                        </div>
+                    </div>
+                ` : `
                     <div class="print-box">
                         <div style="display:flex;justify-content:space-between;gap:16px;border-bottom:2px solid var(--border-color);padding-bottom:16px;margin-bottom:16px;">
                             <div>
-                                <h2 style="margin:0;color:var(--primary-light);font-size:20px;font-weight:700;">${esc(type).toUpperCase()}</h2>
-                                <p style="margin:4px 0 0;color:var(--text-muted);font-size:13px;">Bộ Tư pháp - Cục Đăng ký biện pháp bảo đảm và Bồi thường nhà nước</p>
+                                <h2 style="margin:0;color:var(--primary-light);font-size:20px;font-weight:700;">PHIẾU TIẾP NHẬN HỒ SƠ</h2>
+                                <p style="margin:4px 0 0;color:var(--text-muted);font-size:13px;">Bộ Tư pháp - Cục Đăng ký giao dịch bảo đảm và Bồi thường nhà nước</p>
                                 <p style="margin:2px 0 0;color:var(--text-muted);font-size:12px;">Đơn vị tiếp nhận: ${esc(x.agency)}</p>
                             </div>
-                            <div class="qr">${esc(x.code.slice(-3))}</div>
+                            <div style="flex:0 0 auto;">${qrSvg(x.code, 96)}</div>
                         </div>
                         <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:13.5px;line-height:1.6;">
                             <div><b>Mã hồ sơ:</b> <span style="color:var(--primary-light);font-weight:700;">${esc(x.code)}</span></div>
                             <div><b>Số đơn giấy:</b> ${esc(x.paper)}</div>
+                            <div><b>Ngày giờ tiếp nhận:</b> ${esc(x.date)}</div>
+                            <div><b>Loại đăng ký:</b> ${typeText}</div>
                             <div><b>Người yêu cầu:</b> <strong>${esc(x.requester)}</strong></div>
-                            <div><b>Người nộp:</b> ${esc(x.submitter)} (${esc(x.relation)})</div>
-                            <div><b>Loại đăng ký:</b> ${esc(x.type)}${String(x.type || '').includes('bản sao') ? ' (' + esc(x.copyType || 'Bản sao điện tử') + (x.copyType === 'Bản sao giấy' ? ' - ' + (x.copyQty || 1) + ' bản' : '') + ')' : ''}</div>
-                            <div><b>Thời điểm tiếp nhận:</b> ${esc(x.date)}</div>
+                            <div><b>Người nộp hồ sơ:</b> ${esc(x.submitter)} (${esc(x.relation)})</div>
                             <div><b>Số tiền phải thu:</b> <span style="font-weight:700;color:var(--primary-light);">${x.amount === 0 ? '0 VNĐ (Miễn phí)' : x.amount.toLocaleString('vi-VN') + ' VNĐ'}</span></div>
-                            <div><b>Trạng thái lệ phí:</b> ${badgeFee(x.fee)}</div>
+                            <div><b>Phương thức nhận kết quả:</b> ${esc(x.resultMethod || '')}</div>
                             <div><b>Cán bộ tiếp nhận:</b> ${esc(x.officer)}</div>
-                            <div><b>Kênh tiếp nhận:</b> ${esc(x.channel)}</div>
-                        </div>
-                        <div style="margin-top:24px;border-top:1px dashed var(--border-color);padding-top:16px;font-size:12px;color:var(--text-muted);text-align:center;">
-                            <em>Phiếu có giá trị theo dõi và tra cứu kết quả tiếp nhận hồ sơ đăng ký biện pháp bảo đảm.</em>
                         </div>
                     </div>
                 `;
             }
             if (footer) {
                 footer.innerHTML = `
+                    <span id="printPdfMsg" style="display:none;margin-right:auto;color:#15803d;font-size:13px;"></span>
                     <button type="button" class="btn btn-secondary" onclick="closeModal()">Đóng</button>
-                    <button type="button" class="btn btn-primary" onclick="window.print()"><i class="fa-solid fa-print"></i> Thực hiện In</button>
+                    <button type="button" class="btn btn-secondary" onclick="downloadPrintPdf('${jsArg(x.code)}','${jsArg(type)}')"><i class="fa-solid fa-file-pdf"></i> Tải PDF</button>
+                    <button type="button" class="btn btn-primary" onclick="window.print()"><i class="fa-solid fa-print"></i> In</button>
                 `;
             }
             if (modalEl) modalEl.classList.add('show');
@@ -2384,9 +2459,9 @@
         }
     </script>
     <script src="bpbd_filter_toggle.js"></script>
-    <script src="admin-ui-standardizer.js"></script>
+    <script src="admin-ui-standardizer.js?v=20261221e"></script>
     <script src="../../Common/grid_align.js?v=20261030s2"></script>
-    <script src="bpbd_dong_bo_giao_dien.js?v=20261113f"></script>
+    <script src="bpbd_dong_bo_giao_dien.js?v=20261221e"></script>
     <script src="bpbd_bo_cuc_co_dinh.js?v=20261127bc5"></script>
 </body>
 

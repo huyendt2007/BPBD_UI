@@ -293,7 +293,7 @@ let mockProfiles = [
         customerId: '',
         receipt: 'BL-991827-10',
         assetType: 'Chưa nhập liệu',
-        channel: 'Trực tiếp tại quầy',
+        channel: 'Trực tiếp',
         customerType: 'vang_lai',
         phone: '0901234567',
         email: 'nguyenvana@gmail.com',
@@ -320,7 +320,7 @@ let mockProfiles = [
         customerId: 'KH-ANPHAT-10',
         receipt: 'BL-991827-11',
         assetType: 'Chưa nhập liệu',
-        channel: 'Trực tiếp tại quầy',
+        channel: 'Trực tiếp',
         customerType: 'dinh_danh',
         phone: '0918889999',
         email: 'info@anphat.com',
@@ -374,7 +374,7 @@ let mockProfiles = [
         customerId: 'KH-VANGLAI',
         receipt: 'BL-991827-21',
         assetType: 'Phương tiện giao thông cơ giới đường bộ CÓ số khung...',
-        channel: 'Trực tiếp tại quầy',
+        channel: 'Trực tiếp',
         customerType: 'vang_lai',
         phone: '0983222333',
         email: 'tuyetpham@gmail.com',
@@ -401,7 +401,7 @@ let mockProfiles = [
         customerId: '',
         receipt: 'BL-991827-12',
         assetType: 'Chưa nhập liệu',
-        channel: 'Trực tiếp tại quầy',
+        channel: 'Trực tiếp',
         customerType: 'vang_lai',
         phone: '0977666555',
         email: 'binhnguyen@gmail.com',
@@ -532,7 +532,7 @@ let mockProfiles = [
         customerId: 'KH-DANGDUNG',
         receipt: 'BL-991827-33',
         assetType: 'Phương tiện giao thông cơ giới đường bộ CÓ số khung...',
-        channel: 'Trực tiếp tại quầy',
+        channel: 'Trực tiếp',
         customerType: 'vang_lai',
         phone: '0988777666',
         email: 'dangdung@gmail.com',
@@ -559,7 +559,7 @@ let mockProfiles = [
         customerId: 'KH-DOTHIDEV',
         receipt: 'BL-991827-34',
         assetType: 'Các động sản khác...',
-        channel: 'Trực tiếp tại quầy',
+        channel: 'Trực tiếp',
         customerType: 'vang_lai',
         phone: '0903444555',
         email: 'info@dothidev.com',
@@ -767,7 +767,7 @@ let mockProfiles = [
         customerId: 'KH-PHAT-02',
         receipt: 'BL-991827-61',
         assetType: 'Các động sản khác (tiền, giấy tờ có giá, hàng tiêu dùng, máy móc thiết bị...)',
-        channel: 'Trực tiếp tại quầy',
+        channel: 'Trực tiếp',
         handlingOfficer: 'Nguyễn Văn Cán Bộ',
         timeline: [
             { id: 'node-1', title: 'Tiếp nhận quầy', date: '30/06/2026 10:20', status: 'Bị trả lại', active: true }
@@ -857,7 +857,7 @@ function renderTable(resetPage = false) {
             if (!targetStatuses.includes(p.status)) return false;
 
             if (searchTerm && !p.customer.toLowerCase().includes(searchTerm) && !p.phone?.toLowerCase().includes(searchTerm)) return false;
-            if (filterKenh && p.channel !== filterKenh) return false;
+            if (filterKenh && hinhThucTN(p.channel) !== filterKenh) return false;
             if (filterChuThe && p.customerType !== filterChuThe) return false;
             if (filterPhuongThuc && p.paymentMethod !== filterPhuongThuc) return false;
             if (filterHinhThuc && p.resultMethod !== filterHinhThuc) return false;
@@ -973,7 +973,7 @@ function executeRender() {
             <tr>
                 <th style="width: 50px; text-align: center;">STT</th>
                 <th style="cursor: pointer; width: 140px;" onclick="toggleSort('date')">Thời điểm tiếp nhận ${getSortIcon('date')}</th>
-                <th style="width: 120px;">Kênh tiếp nhận</th>
+                <th style="width: 150px;">Hình thức tiếp nhận</th>
                 <th style="width: 130px;">Loại chủ thể</th>
                 <th style="width: 150px;">Mã tài khoản trực tuyến</th>
                 <th style="cursor: pointer; width: 220px;" onclick="toggleSort('name')">Họ và tên / Tên tổ chức ${getSortIcon('name')}</th>
@@ -1045,7 +1045,7 @@ function executeRender() {
                 <tr style="cursor: pointer;" onclick="openPaperReadonly('${row.id}')">
                     <td>${startIndex + index + 1}</td>
                     <td>${row.date}</td>
-                    <td>${row.channel || 'Trực tiếp tại quầy'}</td>
+                    <td>${hinhThucTN(row.channel)}</td>
                     <td>${customerTypeText}</td>
                     <td>${row.customerId || '-'}</td>
                     <td><span class="action-link" onclick="event.stopPropagation(); openPaperReadonly('${row.id}')"><b>${row.customer}</b></span></td>
@@ -1273,12 +1273,13 @@ function renderFilterPanel() {
                     <input type="text" class="form-control" id="filter-search-term" placeholder="Tên hoặc Số điện thoại..." autocomplete="off">
                 </div>
                 <div class="form-group">
-                    <label class="form-label">Kênh tiếp nhận</label>
+                    <label class="form-label">Hình thức tiếp nhận</label>
                     <select class="form-select" id="filter-kenh-tiep-nhan">
                         <option value="">Tất cả</option>
-                        <option value="Trực tiếp tại quầy">Trực tiếp tại quầy</option>
-                        <option value="Qua bưu chính">Qua bưu chính</option>
-                        <option value="Cách thức điện tử">Cách thức điện tử</option>
+                        <option value="Trực tiếp">Trực tiếp</option>
+                        <option value="Qua dịch vụ bưu chính">Qua dịch vụ bưu chính</option>
+                        <option value="Email">Email</option>
+                        <option value="Fax">Fax</option>
                     </select>
                 </div>
                 <div class="form-group">
@@ -1562,6 +1563,14 @@ function parseDateString(dateStr) {
         m = parseInt(hm[1], 10) || 0;
     }
     return new Date(year, month, day, h, m);
+}
+
+// Hình thức tiếp nhận hồ sơ giấy: Trực tiếp, Qua dịch vụ bưu chính, Email, Fax.
+// Dữ liệu đã lưu theo tên cũ («Trực tiếp tại quầy», «Qua bưu điện») được hiển thị theo tên mới.
+function hinhThucTN(v) {
+    if (!v || v === 'Trực tiếp tại quầy') return 'Trực tiếp';
+    if (v === 'Qua bưu điện' || v === 'Qua bưu chính') return 'Qua dịch vụ bưu chính';
+    return v;
 }
 
 function normalizeReceptionSource(source) {
@@ -3745,17 +3754,24 @@ function renderLeaderCopyDetailContent(item) {
     `;
 }
 
+// Popup Xác nhận dùng chung của BPBĐ (bpbd_popup_xac_nhan.js): nút Hủy bỏ / Đồng ý
+function hoiXacNhan(message, onOk) {
+    if (window.BpbdXacNhan) { BpbdXacNhan.mo({ noiDung: message, xoa: false, dongY: onOk }); return; }
+    if (confirm(message)) onOk();
+}
+
 function approveCopyPaperSingle(id) {
     const item = leaderCopyRequests.find(x => x.id === id);
     if (!item || item.copyType !== 'Bản sao giấy' || item.status !== 'Chờ ký') return;
-    if (!confirm('Xác nhận ký duyệt yêu cầu cung cấp bản sao giấy ' + id + '?')) return;
-    item.status = 'Đã duyệt - chờ trả kết quả';
-    alert('Đã ký duyệt yêu cầu cung cấp bản sao giấy ' + id + '. Hồ sơ chuyển sang trạng thái Đã duyệt - chờ trả kết quả.');
-    if (selectedLeaderCopyId === id) {
-        closeDetail();
-    } else {
-        renderTable(true);
-    }
+    hoiXacNhan('Xác nhận ký duyệt yêu cầu cung cấp bản sao giấy ' + id + '?', () => {
+        item.status = 'Đã duyệt - chờ trả kết quả';
+        alert('Đã ký duyệt yêu cầu cung cấp bản sao giấy ' + id + '. Hồ sơ chuyển sang trạng thái Đã duyệt - chờ trả kết quả.');
+        if (selectedLeaderCopyId === id) {
+            closeDetail();
+        } else {
+            renderTable(true);
+        }
+    });
 }
 
 function openLeaderCcttDetail(id) {
@@ -4019,19 +4035,20 @@ function ccttApproveBatch() {
         alert('Vui lòng chọn ít nhất một yêu cầu cung cấp thông tin để duyệt.');
         return;
     }
-    if (!confirm('Xác nhận duyệt ' + selected.length + ' yêu cầu cung cấp thông tin đã chọn?')) return;
-    selected.forEach(id => {
-        const item = leaderCcttRequests.find(x => x.id === id);
-        if (!item) return;
-        if (item.resultType === 'hasData' && item.fee > 0) {
-            item.status = 'Chờ thanh toán';
-        } else {
-            item.status = 'Chờ ký';
-            item.toSignReason = item.resultType === 'noData' ? 'Không có kết quả - không thu phí' : 'Miễn phí';
-        }
+    hoiXacNhan('Xác nhận duyệt ' + selected.length + ' yêu cầu cung cấp thông tin đã chọn?', () => {
+        selected.forEach(id => {
+            const item = leaderCcttRequests.find(x => x.id === id);
+            if (!item) return;
+            if (item.resultType === 'hasData' && item.fee > 0) {
+                item.status = 'Chờ thanh toán';
+            } else {
+                item.status = 'Chờ ký';
+                item.toSignReason = item.resultType === 'noData' ? 'Không có kết quả - không thu phí' : 'Miễn phí';
+            }
+        });
+        alert('Đã duyệt ' + selected.length + ' yêu cầu cung cấp thông tin.');
+        renderTable(true);
     });
-    alert('Đã duyệt ' + selected.length + ' yêu cầu cung cấp thông tin.');
-    renderTable(true);
 }
 
 function ccttRejectBatch() {

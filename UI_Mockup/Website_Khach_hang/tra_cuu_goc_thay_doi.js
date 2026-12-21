@@ -395,12 +395,12 @@ function initPage() {
         if (!regNum) {
             hasErrors = true;
             regNumInput.classList.add('is-invalid');
-            showFieldError(regNumInput, 'Trường này bắt buộc nhập');
+            showFieldError(regNumInput, 'Đây là trường bắt buộc');
         }
         if (!pinNum) {
             hasErrors = true;
             pinNumInput.classList.add('is-invalid');
-            showFieldError(pinNumInput, 'Trường này bắt buộc nhập');
+            showFieldError(pinNumInput, 'Đây là trường bắt buộc');
         }
 
         if (hasErrors) return;
@@ -477,7 +477,8 @@ function initPage() {
     });
 
     function showFieldError(inputEl, message) {
-        const parent = inputEl.parentElement;
+        // Dòng lỗi nằm dưới ô nhập (kể cả ô có nút con mắt bọc ngoài): gắn vào .form-group
+        const parent = inputEl.closest('.form-group') || inputEl.parentElement;
         let errEl = parent.querySelector('.error-text');
         if (!errEl) {
             errEl = document.createElement('span');

@@ -3344,6 +3344,9 @@
             font-weight: 600;
         }
     </style>
+    <!-- Quy tắc Font chữ và Cỡ chữ chung (18/12/2026) - kg/ui-mau/QUY_TAC_FONT_CHU.md -->
+    <link rel="stylesheet" href="../Common/quy_tac_font_chu.css?v=20261221h">
+    <script src="../Common/quy_tac_font_chu.js?v=20261221h" defer></script>
 </head>
 
 <body>
@@ -4678,9 +4681,12 @@
 
             <!-- SCREEN: Đăng ký thông báo xử lý tài sản (UC131) -->
             <div class="app-screen" id="screen-asset-disposal">
+                <!-- Thanh các bước -->
+                <div id="disposalCacBuoc"></div>
                 <!-- Phase 1: Tra cứu hồ sơ gốc và chọn loại thông báo (UC131.MH01) -->
                 <div id="disposalPhaseSearch" class="card-section" style="max-width: 660px; margin: 30px auto;">
                     <h2 class="section-title">Chọn loại thông báo và nguồn tài sản</h2>
+                    <div id="disposalSearchError" role="alert" style="display:none; align-items:flex-start; gap:10px; padding:12px 14px; margin-bottom:16px; border:1px solid #FECACA; background:#FEF2F2; color:#B91C1C; border-radius:8px; font-size:13px; line-height:1.5;"><i class="fa-solid fa-circle-xmark" style="margin-top:3px;"></i><span id="disposalSearchErrorText"></span></div>
                   
                     <div class="form-group">
                         <label class="form-label">Loại thông báo <span class="required-mark">*</span></label>
@@ -4743,7 +4749,7 @@
                     </div>
 
                     <!-- Ká»‹ch báº£n kiá»ƒm thá»­ máº«u (Demo Chips tÆ°Æ¡ng tÃ¡c) -->
-                    <div class="cl-demo-chips-box" id="disposalDemoChipsBox">
+                    <div class="cl-demo-chips-box" id="disposalDemoChipsBox" style="margin-top:24px;">
                         <div class="cl-demo-chips-header">
                             <i class="fa-solid fa-wand-magic-sparkles"></i>
                             <span>Dữ liệu kiểm thử mẫu (Demo) - Nhấn chọn để tự động điền vào form:</span>
@@ -4828,27 +4834,22 @@
                             <div class="form-group hidden" id="disposalRequestorFileGroup">
                                 <label class="form-label">Tải lên tài liệu chứng minh (pdf) <span
                                         class="required-mark">*</span></label>
-                                <div style="display: flex; align-items: center; gap: 8px;">
-                                    <label for="disposalRequestorFile" class="btn btn-outline-primary"
-                                        style="cursor: pointer; display: inline-flex; align-items: center; gap: 6px; margin: 0; padding: 6px 12px; font-size: 13px;">
-                                        <i class="fa fa-file-pdf"></i> Chọn tệp...
-                                    </label>
+                                <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px;">
+                                    <button type="button" class="btn btn-outline-primary" style="padding: 6px 12px; font-size: 13px;"
+                                        onclick="document.getElementById('disposalRequestorFile').click()">Chọn tệp PDF...</button>
                                     <input type="file" accept=".pdf" id="disposalRequestorFile" style="display: none;"
                                         onchange="handleDisposalFileUpload('disposalRequestorFile', 'disposalRequestorFileNameDisplay', 'disposalRequestorFileActions')">
-                                    <span id="disposalRequestorFileNameDisplay"
-                                        style="font-size: 13px; color: var(--text-muted); font-style: italic;">Chưa chọn
-                                        tệp tin</span>
-                                    <div id="disposalRequestorFileActions" class="hidden"
-                                        style="display: flex; gap: 8px;">
-                                        <a href="#" id="view-disposalRequestorFile"
-                                            style="color: var(--secondary-color); font-weight: 600; font-size: 13px; text-decoration: underline;">Xem
-                                            file</a>
+                                    <span id="disposalRequestorFileNameDisplay" data-tep-ten
+                                        style="font-size: 13px; color: var(--text-muted); font-style: italic;">Chưa chọn tệp</span>
+                                    <div id="disposalRequestorFileActions" class="hidden" style="display: flex; align-items: center; gap: 8px;">
+                                        <a href="#" id="view-disposalRequestorFile" style="color: var(--secondary-color); font-weight: 600; text-decoration: none; font-size: 13px;">Xem file</a>
+                                        <span style="color: var(--border-color); font-size: 12px;">|</span>
                                         <a href="#"
                                             onclick="deleteDisposalUploadedFile('disposalRequestorFile', 'disposalRequestorFileNameDisplay', 'disposalRequestorFileActions'); return false;"
-                                            style="color: var(--danger-color); font-weight: 600; font-size: 13px; text-decoration: underline;">Xóa</a>
+                                            style="color: var(--danger-color); text-decoration: underline; font-size: 13px;">Xóa</a>
                                     </div>
                                 </div>
-                                <span class="form-text">Định dạng file .pdf, tối đa 20MB.</span>
+                                <span class="form-text" style="font-size: 12px; color: var(--text-muted);">Dung lượng tệp tin tối đa 20MB.</span>
                                 <span class="error-message text-danger hidden" id="err-disposalRequestorFile"
                                     style="font-size: 12px; margin-top: 4px; display: block;"></span>
                             </div>
@@ -5042,26 +5043,22 @@
                             </div>
                             <div class="form-group">
                                 <label class="form-label">Văn bản chứng minh đính kèm (pdf)</label>
-                                <div style="display: flex; align-items: center; gap: 8px;">
-                                    <label for="disposalDeleteFile" class="btn btn-outline-primary"
-                                        style="cursor: pointer; display: inline-flex; align-items: center; gap: 6px; margin: 0; padding: 6px 12px; font-size: 13px;">
-                                        <i class="fa fa-file-pdf"></i> Đính kèm văn bản...
-                                    </label>
+                                <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px;">
+                                    <button type="button" class="btn btn-outline-primary" style="padding: 6px 12px; font-size: 13px;"
+                                        onclick="document.getElementById('disposalDeleteFile').click()">Chọn tệp PDF...</button>
                                     <input type="file" accept=".pdf" id="disposalDeleteFile" style="display: none;"
                                         onchange="handleDisposalFileUpload('disposalDeleteFile', 'disposalDeleteFileNameDisplay', 'disposalDeleteFileActions')">
-                                    <span id="disposalDeleteFileNameDisplay"
-                                        style="font-size: 13px; color: var(--text-muted); font-style: italic;">Chưa chọn
-                                        tệp tin</span>
-                                    <div id="disposalDeleteFileActions" class="hidden" style="display: flex; gap: 8px;">
-                                        <a href="#" id="view-disposalDeleteFile"
-                                            style="color: var(--secondary-color); font-weight: 600; font-size: 13px; text-decoration: underline;">Xem
-                                            file</a>
+                                    <span id="disposalDeleteFileNameDisplay" data-tep-ten
+                                        style="font-size: 13px; color: var(--text-muted); font-style: italic;">Chưa chọn tệp</span>
+                                    <div id="disposalDeleteFileActions" class="hidden" style="display: flex; align-items: center; gap: 8px;">
+                                        <a href="#" id="view-disposalDeleteFile" style="color: var(--secondary-color); font-weight: 600; text-decoration: none; font-size: 13px;">Xem file</a>
+                                        <span style="color: var(--border-color); font-size: 12px;">|</span>
                                         <a href="#"
                                             onclick="deleteDisposalUploadedFile('disposalDeleteFile', 'disposalDeleteFileNameDisplay', 'disposalDeleteFileActions'); return false;"
-                                            style="color: var(--danger-color); font-weight: 600; font-size: 13px; text-decoration: underline;">Xóa</a>
+                                            style="color: var(--danger-color); text-decoration: underline; font-size: 13px;">Xóa</a>
                                     </div>
                                 </div>
-                                <span class="form-text">Định dạng file .pdf, tối đa 20MB.</span>
+                                <span class="form-text" style="font-size: 12px; color: var(--text-muted);">Dung lượng tệp tin tối đa 20MB.</span>
                                 <span class="error-message text-danger hidden" id="err-disposalDeleteFile"
                                     style="font-size: 12px; margin-top: 4px; display: block;"></span>
                             </div>
@@ -5459,10 +5456,10 @@
                                 <img src="https://vnpay.vn/assets/images/logo-icon/logo-primary.svg" alt="VNPay">
                             </div>
                             <div class="disposal-method-card" onclick="selectDisposalPaymentMethod(this, 'MOMO')">
-                                <img src="https://upload.wikimedia.org/wikipedia/vi/f/fe/MoMo_Logo.png" alt="MoMo">
+                                <img src="https://cdn.vietqr.io/img/momo.png" alt="MoMo">
                             </div>
                             <div class="disposal-method-card" onclick="selectDisposalPaymentMethod(this, 'ZALOPAY')">
-                                <img src="https://upload.wikimedia.org/wikipedia/vi/7/77/ZaloPay_Logo.png"
+                                <img src="https://cdn.vietqr.io/img/ZALOPAY.png"
                                     alt="ZaloPay">
                             </div>
                         </div>
@@ -5512,9 +5509,6 @@
                                 onclick="triggerDisposalPaymentScenario('TH4')">TH4: Hủy / Lỗi giao dịch</button>
                             <button class="disposal-btn-sim" id="btnDisposalTH5"
                                 onclick="triggerDisposalPaymentScenario('TH5')">TH5: Hết hạn phiên (15 phút)</button>
-                            <button class="disposal-btn-sim" id="btnDisposalTH6"
-                                onclick="triggerDisposalPaymentScenario('TH6')">TH6: Mất webhook (Giao dịch
-                                treo)</button>
                         </div>
                     </div>
                 </div>
@@ -5769,6 +5763,12 @@
                             <button class="btn btn-primary" onclick="executeRegReqSearch()"><i class="fa fa-search"></i>
                                 Tìm kiếm</button>
                         </div>
+                    </div>
+
+                    <!-- Thanh toán nhiều hồ sơ trong một giao dịch -->
+                    <div id="regReqMultiPayBar" style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin:12px 0; padding:10px 14px; border:1px solid #FDE68A; background:#FFFBEB; border-radius:var(--border-radius-md); font-size:13px;">
+                        <span><i class="fa-solid fa-circle-info" style="color:#B45309; margin-right:6px;"></i>Có <strong id="regReqPendingPayCount">0</strong> hồ sơ ở trạng thái Chờ thanh toán. Có thể chọn nhiều hồ sơ để thanh toán trong một giao dịch.</span>
+                        <button type="button" class="btn btn-warning" id="btnRegReqMultiPay" onclick="openMultiPayModal()"><i class="fa-solid fa-credit-card"></i> Thanh toán nhiều hồ sơ</button>
                     </div>
 
                     <!-- TreeView Grid Area -->
@@ -6401,36 +6401,78 @@
         </div>
     </div>
 
-    <!-- MODAL: Thêm tài khoản nhân viên trực thuộc (Tổ chức) -->
-    <div id="modalDeleteRegisteredRequest" class="modal-overlay">
-        <div class="modal-content">
-            <div class="modal-header" style="background-color:#FEF2F2;">
-                <h3 style="color:var(--danger-color);"><i class="fa-solid fa-triangle-exclamation"></i> Xác nhận xóa hồ
-                    sơ</h3>
-                <button class="btn-close" onclick="closeDeleteRegisteredRequestModal()">&times;</button>
+    <!-- Xóa hồ sơ nháp (Danh sách yêu cầu đã đăng ký): dùng Popup Xác nhận dùng chung kh_popup_xac_nhan.js
+         (kiểu xóa, nút Hủy bỏ / Đồng ý), xem deleteDraftRegisteredRequest -->
+
+    <div id="modalMultiPay" class="modal-overlay">
+        <div class="modal-content" style="width:min(980px, calc(100vw - 48px)); max-width:980px;">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-credit-card"></i> Thanh toán nhiều hồ sơ</h3>
+                <button class="btn-close" onclick="closeMultiPayModal()">&times;</button>
             </div>
-            <div class="modal-body">
-                <div
-                    style="display:flex; gap:12px; align-items:flex-start; padding:12px; border:1px solid #FECACA; border-radius:var(--border-radius-md); background:#FFF7F7;">
-                    <i class="fa-solid fa-trash-can"
-                        style="color:var(--danger-color); font-size:22px; margin-top:2px;"></i>
-                    <div style="font-size:13px; color:var(--text-main); line-height:1.6;">
-                        <div style="font-weight:700; margin-bottom:4px;">Bạn có chắc chắn muốn xóa hồ sơ nháp này?</div>
-                        <div>Hồ sơ: <strong id="deleteRegisteredRequestCode">-</strong></div>
-                        <div style="color:var(--text-muted); margin-top:4px;">Thao tác này chỉ áp dụng với hồ sơ ở trạng
-                            thái Lưu nháp.</div>
-                    </div>
+            <div class="modal-body" style="overflow:auto;">
+                <div style="font-size:13px; color:var(--text-muted); margin-bottom:10px;">Chọn từ 02 hồ sơ trở lên ở trạng thái Chờ thanh toán. Hệ thống tạo một giao dịch thanh toán cho tổng lệ phí của các hồ sơ đã chọn.</div>
+                <table class="table" style="font-size:13px;">
+                    <thead style="background-color: var(--table-header-bg);">
+                        <tr>
+                            <th style="width:40px; text-align:center;"><input type="checkbox" id="multiPayCheckAll" title="Chọn tất cả" onchange="toggleMultiPayAll(this.checked)"></th>
+                            <th style="width:50px; text-align:center;">STT</th>
+                            <th>Số đăng ký</th>
+                            <th>Loại đăng ký</th>
+                            <th>Tên bên bảo đảm</th>
+                            <th>Thời điểm đăng ký</th>
+                            <th style="text-align:right;">Lệ phí (VNĐ)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="multiPayTableBody"></tbody>
+                </table>
+                <div style="display:flex; justify-content:flex-end; gap:24px; padding:10px 14px; background:#F8FAFC; border:1px solid var(--border-color); border-radius:var(--border-radius-md); font-size:14px;">
+                    <span>Đã chọn: <strong id="multiPaySelectedCount">0</strong> hồ sơ</span>
+                    <span>Tổng tiền thanh toán: <strong id="multiPayTotal" style="color:#B45309;">0</strong> VNĐ</span>
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-outline-primary"
-                    onclick="closeDeleteRegisteredRequestModal()">Hủy</button>
-                <button type="button" class="btn btn-danger" onclick="confirmDeleteRegisteredRequest()"><i
-                        class="fa-solid fa-trash-can"></i> Xác nhận xóa</button>
+                <button type="button" class="btn btn-outline-primary" onclick="closeMultiPayModal()">Hủy</button>
+                <button type="button" class="btn btn-warning" id="btnConfirmMultiPay" onclick="confirmMultiPay()"><i class="fa-solid fa-credit-card"></i> Thanh toán</button>
             </div>
         </div>
     </div>
 
+    <div id="modalMultiPayResult" class="modal-overlay">
+        <div class="modal-content" style="width:min(900px, calc(100vw - 48px)); max-width:900px;">
+            <div class="modal-header" style="background-color:#F0FDF4;">
+                <h3 style="color:#15803D;"><i class="fa-solid fa-circle-check"></i> THANH TOÁN THÀNH CÔNG</h3>
+                <button class="btn-close" onclick="closeMultiPayResultModal()">&times;</button>
+            </div>
+            <div class="modal-body" style="overflow:auto;">
+                <div style="font-size:13px; line-height:1.6; margin-bottom:10px;">Cảm ơn Quý khách đã sử dụng dịch vụ của Cục Đăng ký giao dịch bảo đảm và Bồi thường nhà nước. Các hồ sơ dưới đây đã được thanh toán và chuyển sang trạng thái Chờ duyệt. Biên lai điện tử và Mã PIN được gửi tới email của Quý khách.</div>
+                <div style="display:flex; gap:24px; flex-wrap:wrap; padding:10px 14px; background:#F8FAFC; border:1px solid var(--border-color); border-radius:var(--border-radius-md); font-size:13px; margin-bottom:10px;">
+                    <span>Mã giao dịch: <strong id="multiPayResultTxn">-</strong></span>
+                    <span>Thời gian thanh toán: <strong id="multiPayResultTime">-</strong></span>
+                    <span>Tổng tiền: <strong id="multiPayResultTotal">-</strong> VNĐ</span>
+                </div>
+                <table class="table" style="font-size:13px;">
+                    <thead style="background-color: var(--table-header-bg);">
+                        <tr>
+                            <th style="width:50px; text-align:center;">STT</th>
+                            <th>Số đăng ký</th>
+                            <th>Loại đăng ký</th>
+                            <th style="text-align:right;">Lệ phí (VNĐ)</th>
+                            <th>Mã PIN</th>
+                            <th>Trạng thái</th>
+                            <th style="text-align:center;">Biên lai</th>
+                        </tr>
+                    </thead>
+                    <tbody id="multiPayResultBody"></tbody>
+                </table>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" onclick="closeMultiPayResultModal()">Đóng</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: Thêm tài khoản nhân viên trực thuộc (Tổ chức) -->
     <div id="modalAddStaff" class="modal-overlay">
         <div class="modal-content">
             <div class="modal-header">
@@ -7506,7 +7548,7 @@
                 display.style.fontStyle = 'normal';
                 display.style.color = 'var(--text-main)';
             } else {
-                display.innerText = 'Chưa chọn tệp tin';
+                display.innerText = 'Chưa chọn tệp';
                 display.style.fontStyle = 'italic';
                 display.style.color = 'var(--text-muted)';
             }
@@ -10144,19 +10186,6 @@
                     buttonsContainer.innerHTML = btnRetryExpired + '&nbsp;' + btnBackToHome;
                     break;
 
-                case 'TH6': // Mất Webhook: chưa nhận được kết quả từ Cổng thanh toán, chờ đối soát
-                    iconContainer.style.backgroundColor = 'var(--warning-color)';
-                    icon.className = 'fa-solid fa-triangle-exclamation';
-                    card.style.borderTop = '4px solid var(--warning-color)';
-                    statusText.style.color = '#D97706';
-                    statusText.innerText = 'ĐANG CHỜ XÁC NHẬN THANH TOÁN';
-                    message.innerText = 'Hệ thống chưa nhận được kết quả giao dịch từ Cổng thanh toán. Quý khách không thanh toán lại để tránh nộp trùng. Hồ sơ giữ trạng thái "Chờ thanh toán" và sẽ được cập nhật tự động khi hệ thống đối soát với Cổng thanh toán (chậm nhất sau lần đối soát lúc 23:00). Kết quả sẽ được gửi qua email của Quý khách.';
-                    pinRow.classList.add('hidden');
-
-                    const btnCheckTxn = `<button type="button" class="btn btn-primary" onclick="alert('Đang gửi yêu cầu đối chiếu trạng thái giao dịch trực tiếp từ Cổng thanh toán...')"><i class="fa fa-sync"></i> Kiểm tra giao dịch</button>`;
-                    buttonsContainer.innerHTML = btnCheckTxn + '&nbsp;' + btnBackToHome;
-                    break;
-
             }
         }
 
@@ -11186,7 +11215,7 @@
                 if (file.size > 20 * 1024 * 1024) {
                     highlightError(inputId, 'Dung lượng tệp tin vượt quá 20MB. Vui lòng kiểm tra lại.');
                     input.value = '';
-                    display.innerText = 'Chưa chọn tệp tin';
+                    display.innerText = 'Chưa chọn tệp';
                     actions.classList.add('hidden');
                     return;
                 }
@@ -11195,7 +11224,7 @@
                 if (!file.name.toLowerCase().endsWith('.pdf')) {
                     highlightError(inputId, 'Định dạng tệp tin không hợp lệ. Chỉ chấp nhận tệp tin định dạng .pdf.');
                     input.value = '';
-                    display.innerText = 'Chưa chọn tệp tin';
+                    display.innerText = 'Chưa chọn tệp';
                     actions.classList.add('hidden');
                     return;
                 }
@@ -11223,7 +11252,7 @@
             const actions = document.getElementById(actionsId);
 
             if (input) input.value = '';
-            if (display) display.innerText = 'Chưa chọn tệp tin';
+            if (display) display.innerText = 'Chưa chọn tệp';
             if (actions) actions.classList.add('hidden');
             clearError(inputId);
         }
@@ -11632,7 +11661,7 @@
         function getDisposalAssetTypeLabel(kind, fallback) {
             const labels = {
                 chassis: 'Phương tiện giao thông cơ giới đường bộ, xe máy chuyên dùng CÓ số khung (ô tô, mô tô, xe gắn máy...)',
-                vehicle: 'Tài sản bảo đảm là tàu cá; phương tiện giao thông đường thủy nội địa; phương tiện giao thông đường sắt, đường thủy, đường sắt',
+                vehicle: 'Tài sản bảo đảm là tàu cá; phương tiện giao thông đường thủy nội địa; phương tiện giao thông đường sắt; phương tiện chuyên dùng trên đường bộ, đường thủy, đường sắt',
                 right: 'Tài sản bảo đảm là quyền tài sản hoặc một phần quyền tài sản',
                 annual: 'Cây hằng năm, công trình tạm',
                 inventory: 'Tài sản bảo đảm là hàng hóa luân chuyển trong quá trình sản xuất, kinh doanh, kho hàng không phải là phương tiện giao thông cơ giới đường bộ',
@@ -12357,6 +12386,10 @@
         }
         function searchOriginalForDisposal() {
             clearAllErrors('screen-asset-disposal');
+            // Lỗi tra cứu hiển thị trong khung đỏ phía trên form (đồng nhất với Đăng ký thay đổi, Xóa đăng ký)
+            const errBox = document.getElementById('disposalSearchError');
+            const baoLoi = (msg) => { document.getElementById('disposalSearchErrorText').textContent = msg; errBox.style.display = 'flex'; };
+            errBox.style.display = 'none';
 
             const regInput = document.getElementById('disposalSearchRegNum');
             const pinInput = document.getElementById('disposalSearchPin');
@@ -12384,7 +12417,6 @@
             }
 
             if (hasError) {
-                showToast('Vui lòng nhập đầy đủ các trường bắt buộc!', 'error');
                 return;
             }
 
@@ -12412,25 +12444,25 @@
             }
             if (!pinValid) {
                 // [MSG-ERR-DK-001]
-                showToast('Số đăng ký lần đầu hoặc Số PIN không chính xác. Vui lòng kiểm tra lại.', 'error');
+                baoLoi('Số đăng ký lần đầu hoặc Số PIN không chính xác. Vui lòng kiểm tra lại.');
                 return;
             }
 
             // TH3: Original record not complete (Status is not 'Hoàn thành' or 'Đang thế chấp')
             if (reg === '1505156436') {
-                showToast('Hồ sơ gốc chưa ở trạng thái Hoàn thành. Không thể thực hiện thao tác.', 'error');
+                baoLoi('Hồ sơ gốc chưa ở trạng thái Hoàn thành. Không thể thực hiện thao tác.');
                 return;
             }
 
             // TH4: Suspended / Prevented by court / enforcement agency
             if (reg === '1505156437') {
-                showToast('Hồ sơ gốc đang bị tạm dừng/ngăn chặn giao dịch. Không thể thực hiện thao tác.', 'error');
+                baoLoi('Hồ sơ gốc đang bị tạm dừng/ngăn chặn giao dịch. Không thể thực hiện thao tác.');
                 return;
             }
 
             // TH5: Pending related application
             if (reg === '1505156439') {
-                showToast('Tồn tại hồ sơ liên quan chưa được phê duyệt hoàn thành. Vui lòng kiểm tra lại.', 'error');
+                baoLoi('Tồn tại hồ sơ liên quan chưa được phê duyệt hoàn thành. Vui lòng kiểm tra lại.');
                 return;
             }
 
@@ -12440,20 +12472,20 @@
 
             if (type === 'Thông báo lần đầu') {
                 if (hasNotice) {
-                    showToast('Hồ sơ gốc đã được đăng ký thông báo xử lý tài sản bảo đảm lần đầu đang có hiệu lực. Vui lòng chọn loại hình Thay đổi hoặc Xóa thông báo.', 'error');
+                    baoLoi('Hồ sơ gốc đã được đăng ký thông báo xử lý tài sản bảo đảm lần đầu đang có hiệu lực. Vui lòng chọn loại hình Thay đổi hoặc Xóa thông báo.');
                     return;
                 }
                 openAssetDisposalInMode(reg, 'first');
             } else if (type === 'Thông báo thay đổi') {
                 if (!hasNotice) {
-                    showToast('Hồ sơ gốc chưa được đăng ký thông báo xử lý tài sản bảo đảm lần đầu. Không thể thực hiện thao tác.', 'error');
+                    baoLoi('Hồ sơ gốc chưa được đăng ký thông báo xử lý tài sản bảo đảm lần đầu. Không thể thực hiện thao tác.');
                     return;
                 }
                 openAssetDisposalInMode(activeNoticeNum, 'change');
                 document.getElementById('disposalCaseType').value = "Thay đổi thông báo xử lý tài sản bảo đảm";
             } else if (type === 'Xóa Thông báo') {
                 if (!hasNotice) {
-                    showToast('Hồ sơ gốc chưa được đăng ký thông báo xử lý tài sản bảo đảm lần đầu. Không thể thực hiện thao tác.', 'error');
+                    baoLoi('Hồ sơ gốc chưa được đăng ký thông báo xử lý tài sản bảo đảm lần đầu. Không thể thực hiện thao tác.');
                     return;
                 }
                 openAssetDisposalInMode(activeNoticeNum, 'delete');
@@ -13203,22 +13235,6 @@
                         <button type="button" class="btn btn-outline-primary" onclick="cancelDisposalPayment()">Hủy</button>
                         <button type="button" class="btn btn-primary" onclick="backToDisposalPaymentSelection()">Thanh toán lại</button>
                     `;
-                    break;
-
-                case 'TH6':
-                    statusText.innerText = 'ĐANG CHỜ XÁC NHẬN THANH TOÁN';
-                    statusText.style.color = '#b45309';
-                    card.style.borderTopColor = 'var(--warning-color)';
-                    icon.style.backgroundColor = '#fef3c7';
-                    icon.innerHTML = svgExclamation;
-                    message.innerText = `Hệ thống chưa nhận được kết quả giao dịch từ Cổng thanh toán. Quý khách không thanh toán lại để tránh nộp trùng. Hồ sơ giữ trạng thái "Chờ thanh toán" và sẽ được cập nhật tự động khi hệ thống đối soát với Cổng thanh toán (chậm nhất sau lần đối soát lúc 23:00). Kết quả sẽ được gửi qua email của Quý khách.`;
-
-                    detailsContainer.style.display = 'none';
-                    pinContainer.style.display = 'none';
-
-                    buttonsContainer.innerHTML = `
-                        <button type="button" class="btn btn-primary" onclick="showToast('Đang truy vấn lại trạng thái giao dịch từ Ngân hàng...', 'info')">Kiểm tra giao dịch</button>
-                        ` + btnBackToHome;
                     break;
 
             }
@@ -15083,6 +15099,38 @@
                 transType: "Biện pháp bảo đảm",
                 measureContractType: "Thế chấp",
                 secAssets: ["Tài sản bảo đảm là quyền tài sản hoặc một phần quyền tài sản"],
+                expanded: false,
+                children: []
+            },
+            {
+                id: "14",
+                regNum: "1505156448",
+                pin: "",
+                date: "18/06/2026 09:40",
+                type: "Đăng ký lần đầu",
+                guarantor: "Công ty TNHH Vận tải Hoàng Long",
+                securedParty: "Ngân hàng TMCP FPT",
+                status: "Chờ thanh toán",
+                transType: "Biện pháp bảo đảm",
+                measureContractType: "Thế chấp",
+                secAssets: ["Phương tiện giao thông cơ giới đường bộ CÓ số khung (ô tô, mô tô, xe gắn máy...)"],
+                paymentAmount: 80000,
+                expanded: false,
+                children: []
+            },
+            {
+                id: "15",
+                regNum: "1505156449",
+                pin: "",
+                date: "18/06/2026 10:15",
+                type: "Đăng ký lần đầu",
+                guarantor: "Nguyễn Thị Lan",
+                securedParty: "Ngân hàng TMCP FPT",
+                status: "Chờ thanh toán",
+                transType: "Biện pháp bảo đảm",
+                measureContractType: "Thế chấp",
+                secAssets: ["Các động sản khác (TIỀN VÀ GIẤY TỜ CÓ GIÁ, hàng tiêu dùng; kim khí quý, đá quý; NGUYÊN, NHIÊN VẬT LIỆU, NÔNG SẢN, MÁY MÓC THIẾT BỊ,...)"],
+                paymentAmount: 80000,
                 expanded: false,
                 children: []
             }
@@ -17203,6 +17251,7 @@
             const tbody = document.getElementById('registeredRequestsTableBody');
             if (!tbody) return;
             renderRegisteredRequestsHeader();
+            updateMultiPayBar();
 
             const isFiltered = document.getElementById('regReqSearchNum').value ||
                 document.getElementById('regReqSearchGuarantor').value ||
@@ -17534,14 +17583,16 @@
             }
 
             pendingDeleteRegisteredRequestRegNum = regNum;
-            const codeEl = document.getElementById('deleteRegisteredRequestCode');
-            if (codeEl) codeEl.innerText = formatRegNumForDisplay(regNum);
-            document.getElementById('modalDeleteRegisteredRequest')?.classList.add('visible');
+            // Popup Xác nhận dùng chung (kh_popup_xac_nhan.js), kiểu xóa: icon chấm than, tiêu đề và nút Đồng ý màu đỏ; nút Hủy bỏ / Đồng ý
+            khXacNhan('Bạn có chắc chắn muốn xóa hồ sơ nháp này?', confirmDeleteRegisteredRequest, {
+                title: 'Xác nhận xóa hồ sơ',
+                chiTiet: [['Hồ sơ:', formatRegNumForDisplay(regNum)]],
+                khiHuy: closeDeleteRegisteredRequestModal
+            });
         }
 
         function closeDeleteRegisteredRequestModal() {
             pendingDeleteRegisteredRequestRegNum = '';
-            document.getElementById('modalDeleteRegisteredRequest')?.classList.remove('visible');
         }
 
         function confirmDeleteRegisteredRequest() {
@@ -17564,6 +17615,112 @@
             }
             closeDeleteRegisteredRequestModal();
         }
+
+        // ===== Thanh toán nhiều hồ sơ trong một giao dịch =====
+        let multiPaySelected = new Set();
+        function getRegReqFee(item) { return Number(item.paymentAmount || item.feeAmount || 80000); }
+        function getPendingPaymentRequests() {
+            const all = [];
+            const walk = node => { all.push(node); (node.children || []).forEach(walk); };
+            registeredRequestsData.forEach(walk);
+            return all.filter(item => isRegReqStatus(item, 'Chờ thanh toán'));
+        }
+        function updateMultiPayBar() {
+            const count = getPendingPaymentRequests().length;
+            const countEl = document.getElementById('regReqPendingPayCount');
+            const btn = document.getElementById('btnRegReqMultiPay');
+            if (countEl) countEl.innerText = count;
+            if (btn) {
+                btn.disabled = count < 2;
+                btn.style.opacity = count < 2 ? '.45' : '';
+                btn.title = count < 2 ? 'Cần có từ 02 hồ sơ ở trạng thái Chờ thanh toán để thanh toán nhiều hồ sơ' : 'Thanh toán nhiều hồ sơ trong một giao dịch';
+            }
+        }
+        function openMultiPayModal() {
+            const list = getPendingPaymentRequests();
+            if (list.length < 2) {
+                showToast('Cần có từ 02 hồ sơ ở trạng thái Chờ thanh toán để thanh toán nhiều hồ sơ.', 'error');
+                return;
+            }
+            multiPaySelected = new Set();
+            document.getElementById('multiPayTableBody').innerHTML = list.map((item, i) => `
+                <tr style="cursor:pointer;" onclick="toggleMultiPayItem('${item.regNum}')">
+                    <td style="text-align:center;" onclick="event.stopPropagation();"><input type="checkbox" class="multi-pay-check" data-reg="${item.regNum}" onchange="toggleMultiPayItem('${item.regNum}', this.checked)"></td>
+                    <td style="text-align:center;">${i + 1}</td>
+                    <td><strong>${formatRegNumForDisplay(item.regNum)}</strong></td>
+                    <td>${escapeHtml(item.type)}</td>
+                    <td>${escapeHtml(item.guarantor || '')}</td>
+                    <td>${escapeHtml(item.date || '')}</td>
+                    <td style="text-align:right;">${getRegReqFee(item).toLocaleString('vi-VN')}</td>
+                </tr>`).join('');
+            document.getElementById('multiPayCheckAll').checked = false;
+            refreshMultiPaySummary();
+            document.getElementById('modalMultiPay').classList.add('visible');
+        }
+        function closeMultiPayModal() { document.getElementById('modalMultiPay').classList.remove('visible'); }
+        function toggleMultiPayItem(regNum, checked) {
+            if (checked === undefined) checked = !multiPaySelected.has(regNum);
+            if (checked) multiPaySelected.add(regNum); else multiPaySelected.delete(regNum);
+            document.querySelectorAll('.multi-pay-check').forEach(cb => { if (cb.dataset.reg === regNum) cb.checked = checked; });
+            refreshMultiPaySummary();
+        }
+        function toggleMultiPayAll(checked) {
+            document.querySelectorAll('.multi-pay-check').forEach(cb => {
+                cb.checked = checked;
+                if (checked) multiPaySelected.add(cb.dataset.reg); else multiPaySelected.delete(cb.dataset.reg);
+            });
+            refreshMultiPaySummary();
+        }
+        function refreshMultiPaySummary() {
+            const items = [...multiPaySelected].map(findRegisteredRequest).filter(Boolean);
+            const total = items.reduce((sum, item) => sum + getRegReqFee(item), 0);
+            document.getElementById('multiPaySelectedCount').innerText = items.length;
+            document.getElementById('multiPayTotal').innerText = total.toLocaleString('vi-VN');
+            const all = document.querySelectorAll('.multi-pay-check');
+            document.getElementById('multiPayCheckAll').checked = all.length > 0 && items.length === all.length;
+        }
+        function confirmMultiPay() {
+            const items = [...multiPaySelected].map(findRegisteredRequest).filter(Boolean);
+            if (items.length < 2) {
+                showToast('Vui lòng chọn ít nhất 02 hồ sơ để thanh toán nhiều hồ sơ.', 'error');
+                return;
+            }
+            const invalid = items.find(item => !isRegReqStatus(item, 'Chờ thanh toán'));
+            if (invalid) {
+                showToast(`Hồ sơ ${formatRegNumForDisplay(invalid.regNum)} không còn ở trạng thái Chờ thanh toán. Vui lòng tải lại danh sách.`, 'error');
+                return;
+            }
+            closeMultiPayModal();
+            showToast('Đang chuyển sang Cổng thanh toán...', 'info');
+            // Mô phỏng Cổng thanh toán trả kết quả thành công cho giao dịch gộp
+            setTimeout(() => {
+                const now = new Date();
+                const pad = n => String(n).padStart(2, '0');
+                const time = `${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+                const total = items.reduce((sum, item) => sum + getRegReqFee(item), 0);
+                items.forEach(item => {
+                    item.status = 'Chờ duyệt';
+                    item.paymentTime = time;
+                    if (item.type === 'Đăng ký lần đầu' && !item.pin) item.pin = String(item.regNum).slice(-4);
+                });
+                document.getElementById('multiPayResultTxn').innerText = `GD${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
+                document.getElementById('multiPayResultTime').innerText = time;
+                document.getElementById('multiPayResultTotal').innerText = total.toLocaleString('vi-VN');
+                document.getElementById('multiPayResultBody').innerHTML = items.map((item, i) => `
+                    <tr>
+                        <td style="text-align:center;">${i + 1}</td>
+                        <td><strong>${formatRegNumForDisplay(item.regNum)}</strong></td>
+                        <td>${escapeHtml(item.type)}</td>
+                        <td style="text-align:right;">${getRegReqFee(item).toLocaleString('vi-VN')}</td>
+                        <td><span style="font-family:monospace; font-weight:700;">${escapeHtml(getRegisteredRequestPinDisplayText(item))}</span></td>
+                        <td><span class="status-badge ${getStatusClass(item.status)}">${item.status}</span></td>
+                        <td style="text-align:center;"><button type="button" class="btn btn-outline-primary" style="padding:3px 10px; font-size:12px;" onclick="showToast('Đang mở biên lai điện tử của hồ sơ ${item.regNum}...', 'info')"><i class="fa-solid fa-receipt"></i> Xem biên lai</button></td>
+                    </tr>`).join('');
+                renderRegisteredRequestsTable();
+                document.getElementById('modalMultiPayResult').classList.add('visible');
+            }, 1200);
+        }
+        function closeMultiPayResultModal() { document.getElementById('modalMultiPayResult').classList.remove('visible'); }
 
         function payRegisteredRequest(regNum) {
             const item = findRegisteredRequest(regNum);
@@ -18282,9 +18439,13 @@
             </div>
         </div>
     </div>
+    <script src="kh_popup_xac_nhan.js?v=20261221b"></script>
     <script src="../Common/grid_align.js?v=20261030s2"></script>
+    <script src="kh_tai_tep_chuan.js?v=20261211t6"></script>
     <script src="kh_bo_cuc_co_dinh.js?v=20261127kh3"></script>
     <script src="../Common/o_ngay_chuan.js?v=20261210n4"></script>
+    <script src="kh_cac_buoc.js?v=20261211b1"></script>
+    <script>khCacBuocTheoMan('disposalCacBuoc', ['Chọn loại thông báo', 'Nhập thông tin thông báo', 'Xem trước hồ sơ', 'Thanh toán & Nộp hồ sơ'], [{ man: 'disposalPhaseSearch', buoc: 1 }, { man: 'disposalPhaseEdit', buoc: 2 }, { man: 'disposalPhaseReview', buoc: 3 }, { man: 'disposalPhasePayment', buoc: 4 }, { man: 'disposalPhaseSuccess', buoc: 4 }]);</script>
     <!-- UC019 - Chuyển đổi ngôn ngữ (SRS Chuyen_doi_ngon_ngu.md): đổi chữ cố định của giao diện theo từ điển; dữ liệu người dùng nhập không đổi.
          Ngôn ngữ nhớ theo phiên của tab (sessionStorage): giữ khi tải lại, mở link sang tab mới (?lang=en), mất khi đóng tab. -->
     <script>
@@ -18446,6 +18607,7 @@
             "Đăng ký tài khoản": "Register account",
             "Đang cập nhật hồ sơ nháp": "Updating draft",
             "Hủy bỏ": "Cancel",
+            "Đồng ý": "Agree",
             "Quản lý thu phí & Thanh toán trực tuyến": "Fee management & online payment",
             "Dưới đây là danh sách các thông báo nợ phí/lệ phí đăng ký dịch vụ công trực tuyến của tài khoản của bạn. Vui lòng thanh toán đầy đủ phí nợ để kích hoạt hồ sơ.": "Below are the outstanding fee notices for your account's online public services. Please pay all outstanding fees to activate your applications.",
             "Số Thông báo phí": "Fee notice no.",

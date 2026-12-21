@@ -101,7 +101,7 @@
             }
             .${COMPACT_FILTER_CLASS} .form-label {
                 font-size: 14px !important;
-                font-weight: 600 !important;
+                font-weight: 400 !important;
                 color: #334155 !important;
                 margin-bottom: 6px !important;
                 line-height: 1.4 !important;
@@ -111,10 +111,10 @@
             .${COMPACT_FILTER_CLASS} select,
             .${COMPACT_FILTER_CLASS} .form-control,
             .${COMPACT_FILTER_CLASS} .form-select {
-                min-height: 38px !important;
-                height: 38px !important;
+                min-height: 32px !important;
+                height: 32px !important;
                 font-size: 14px !important;
-                padding: 6px 12px !important;
+                padding: 4px 11px !important;
                 border-radius: 6px !important;
                 border: 1px solid #CBD5E1 !important;
                 background-color: #FFFFFF !important;
@@ -155,11 +155,11 @@
             }
             .${COMPACT_FILTER_CLASS} .btn,
             .${COMPACT_FILTER_CLASS} button:not(.bpbd-filter-toggle-btn):not(.icon-btn) {
-                min-height: 38px !important;
-                height: 38px !important;
+                min-height: 32px !important;
+                height: 32px !important;
                 font-size: 14px !important;
-                font-weight: 600 !important;
-                padding: 0 20px !important;
+                font-weight: 400 !important;
+                padding: 0 15px !important;
                 border-radius: 6px !important;
                 display: inline-flex !important;
                 align-items: center !important;
@@ -226,7 +226,7 @@
                 font-size: 12px !important;
                 padding: 2px 8px !important;
                 border-radius: 12px !important;
-                font-weight: 500 !important;
+                font-weight: 400 !important;
                 display: inline-flex;
                 align-items: center;
                 white-space: nowrap;

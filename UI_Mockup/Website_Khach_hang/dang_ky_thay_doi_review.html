@@ -7,8 +7,9 @@
     <title>Xem trước & Đối chiếu Biến động - Đăng ký thay đổi BPBĐ</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="../Common/style_iframe.css">
+    <link rel="stylesheet" href="../Common/style_iframe.css?v=20261211b">
     <script src="../Common/iframe_helper.js"></script>
+    <script src="kh_hop_thoai.js?v=20261211a"></script>
     <style>
         :root {
             --primary-color: #1E3A8A;
@@ -1142,6 +1143,9 @@
             border-top: 1px solid var(--border-color);
         }
     </style>
+    <!-- Quy tắc Font chữ và Cỡ chữ chung (18/12/2026) - kg/ui-mau/QUY_TAC_FONT_CHU.md -->
+    <link rel="stylesheet" href="../Common/quy_tac_font_chu.css?v=20261221h">
+    <script src="../Common/quy_tac_font_chu.js?v=20261221h" defer></script>
 </head>
 
 <body>
@@ -1186,7 +1190,7 @@
             </div>
             <div class="step-item active">
                 <div class="step-icon">3</div>
-                <div class="step-label">Xem trước & Lọc biến động</div>
+                <div class="step-label">Xem trước thay đổi</div>
             </div>
             <div class="step-item">
                 <div class="step-icon">4</div>
@@ -1218,8 +1222,16 @@
                         <label class="form-label">Địa chỉ</label>
                         <div class="form-control-view" id="fullReqAddress">-</div>
                     </div>
+                    <div class="form-group" id="group_tuCach" style="display:none;">
+                        <label class="form-label">Trường hợp</label>
+                        <div class="form-control-view" id="fullTuCach">-</div>
+                    </div>
+                    <div class="form-group" id="group_maTk" style="display:none;">
+                        <label class="form-label">Mã số tài khoản đăng ký trực tuyến của người được đại diện</label>
+                        <div class="form-control-view" id="fullMaTk">-</div>
+                    </div>
                     <div class="form-group" id="group_reqFile">
-                        <label class="form-label">Tài liệu chứng minh</label>
+                        <label class="form-label" id="lblReqFile">Tài liệu chứng minh</label>
                         <div class="form-control-view" id="fullReqFileContainer"
                             style="border:none; padding:0; background:none; height:auto; min-height:auto; display:block;">
                             <span id="noReqFileText">Không có</span>
@@ -1582,6 +1594,14 @@
             `;
         }
 
+        // Mẫu số 01d1 mục 5.1: ba cột Yêu cầu thông báo thế chấp (hồ sơ cũ chỉ có hasNotice: coi là bản giấy)
+        function tbTheChapCells(a) {
+            const giay = a.tbGiay !== undefined ? !!a.tbGiay : !!a.hasNotice;
+            return `<td style="text-align: center;">${giay ? 'Có' : '---'}</td>
+                    <td style="text-align: center;">${a.tbDienTu ? 'Có' : '---'}</td>
+                    <td>${a.noticeAgency || '---'}</td>`;
+        }
+
         // MAIN RENDERER
         function renderView2FullTab(regNum) {
             // Refs
@@ -1647,7 +1667,23 @@
             // Toggle optional fields visibility
             const groupReqFile = document.getElementById('group_reqFile');
             if (groupReqFile) {
-                groupReqFile.style.display = (draftData.files && draftData.files.reqFile) ? '' : 'none';
+                groupReqFile.style.display = (draftData.files && draftData.files.reqFile && draftData.tuCachDaiDien !== 'daiDienTkDaiDien') ? '' : 'none';
+            }
+            const tenTaiLieuReq = {
+                chiNhanh: 'Văn bản pháp nhân giao nhiệm vụ cho chi nhánh thực hiện chức năng của pháp nhân trong yêu cầu đăng ký',
+                daiDienTkDuocDaiDien: 'Văn bản có nội dung về đại diện'
+            };
+            const lblReqFile = document.getElementById('lblReqFile');
+            if (lblReqFile) lblReqFile.textContent = tenTaiLieuReq[draftData.tuCachDaiDien] || 'Tài liệu chứng minh';
+            const groupTuCach = document.getElementById('group_tuCach');
+            if (groupTuCach) {
+                groupTuCach.style.display = draftData.tuCachDaiDienText ? '' : 'none';
+                document.getElementById('fullTuCach').textContent = draftData.tuCachDaiDienText || '-';
+            }
+            const groupMaTk = document.getElementById('group_maTk');
+            if (groupMaTk) {
+                groupMaTk.style.display = draftData.maTkDuocDaiDien ? '' : 'none';
+                document.getElementById('fullMaTk').textContent = draftData.maTkDuocDaiDien || '-';
             }
 
             const wrapperContractNo = document.getElementById('wrapper_contractNo');
@@ -1899,6 +1935,7 @@
                                     <div>${a.plateNo || '---'}</div>
                                     ${diffHtml}
                                 </td>
+                                ${tbTheChapCells(a)}
                             </tr>
                         `;
                     }).join('');
@@ -1915,9 +1952,12 @@
                                         <th>SỐ KHUNG</th>
                                         <th>SỐ MÁY</th>
                                         <th>BIỂN SỐ</th>
+                                        <th>THÔNG BÁO BẢN GIẤY</th>
+                                        <th>THÔNG BÁO BẢN ĐIỆN TỬ</th>
+                                        <th>TÊN VÀ ĐỊA CHỈ CƠ QUAN TIẾP NHẬN THÔNG BÁO</th>
                                     </tr>
                                 </thead>
-                                <tbody>${rows || '<tr><td colspan="6" style="text-align:center;">Không có dữ liệu</td></tr>'}</tbody>
+                                <tbody>${rows || '<tr><td colspan="9" style="text-align:center;">Không có dữ liệu</td></tr>'}</tbody>
                             </table>
                         </div>`
                     ));
@@ -1931,10 +1971,11 @@
                             <td>${a.ownerName || '---'}</td>
                             <td>${[a.regNo, a.certAgency].filter(Boolean).join(', ') || '---'}</td>
                             <td>${a.level || '---'}</td>
+                            ${tbTheChapCells(a)}
                         </tr>
                     `).join('');
                     sections.push(section(
-                        'Tài sản bảo đảm là tàu cá; phương tiện giao thông đường thủy nội địa; phương tiện giao thông đường sắt, đường thủy, đường sắt',
+                        'Tài sản bảo đảm là tàu cá; phương tiện giao thông đường thủy nội địa; phương tiện giao thông đường sắt; phương tiện chuyên dùng trên đường bộ, đường thủy, đường sắt',
                         `<h3 style="font-size: 16px; margin-bottom: 12px; color: var(--primary-color);">Phương tiện</h3>
                         <div class="table-responsive">
                             <table class="table" style="width: 100%; border-collapse: collapse;">
@@ -1945,9 +1986,12 @@
                                         <th>TÊN/HỌ TÊN CHỦ PHƯƠNG TIỆN/CHỦ SỞ HỮU</th>
                                         <th>SỐ ĐĂNG KÝ, CƠ QUAN CẤP GIẤY CHỨNG NHẬN</th>
                                         <th>CẤP PHƯƠNG TIỆN</th>
+                                        <th>THÔNG BÁO BẢN GIẤY</th>
+                                        <th>THÔNG BÁO BẢN ĐIỆN TỬ</th>
+                                        <th>TÊN VÀ ĐỊA CHỈ CƠ QUAN TIẾP NHẬN THÔNG BÁO</th>
                                     </tr>
                                 </thead>
-                                <tbody>${rows || '<tr><td colspan="5" style="text-align:center;">Không có dữ liệu</td></tr>'}</tbody>
+                                <tbody>${rows || '<tr><td colspan="8" style="text-align:center;">Không có dữ liệu</td></tr>'}</tbody>
                             </table>
                         </div>`
                     ));
@@ -1956,10 +2000,22 @@
                 if (draftData.quyenTaiSan && draftData.quyenTaiSan.tenQuyen) {
                     sections.push(section(
                         'Tài sản bảo đảm là quyền tài sản hoặc một phần quyền tài sản',
-                        readonlyGrid([
-                            { label: 'Tên quyền', value: draftData.quyenTaiSan.tenQuyen },
-                            { label: 'Căn cứ phát sinh quyền', value: draftData.quyenTaiSan.canCu }
-                        ])
+                        readonlyGrid((() => {
+                            const q = draftData.quyenTaiSan;
+                            const items = [{ label: 'Tên quyền tài sản được dùng để bảo đảm', value: q.tenQuyen }];
+                            if (q.loaiCanCu === 'hopDong') {
+                                items.push({ label: 'Căn cứ phát sinh quyền', value: 'Quyền tài sản phát sinh từ hợp đồng' },
+                                    { label: 'Tên hợp đồng', value: q.hdTen }, { label: 'Số hợp đồng', value: q.hdSo },
+                                    { label: 'Thời điểm có hiệu lực', value: q.hdNgay }, { label: 'Các bên tham gia xác lập hợp đồng', value: q.hdCacBen });
+                            } else if (q.loaiCanCu === 'canCuKhac') {
+                                items.push({ label: 'Căn cứ phát sinh quyền', value: 'Quyền tài sản phát sinh từ căn cứ khác' },
+                                    { label: 'Tên căn cứ', value: q.ckTen }, { label: 'Tên chủ thể ban hành căn cứ', value: q.ckChuThe },
+                                    { label: 'Số căn cứ', value: q.ckSo }, { label: 'Thời điểm có hiệu lực hoặc thời điểm ký', value: q.ckNgay });
+                            } else {
+                                items.push({ label: 'Căn cứ phát sinh quyền', value: q.canCu });
+                            }
+                            return items;
+                        })())
                     ));
                 }
 
@@ -1970,15 +2026,17 @@
                     ));
                 }
 
-                if (draftData.hangHoa && draftData.hangHoa.tenHangHoa) {
+                const hhX = draftData.hangHoa || {};
+                if (hhX.tenHangHoa || hhX.viTriKho || hhX.diaChiKho) {
+                    // Mẫu số 01d1 mục 5.2: Hàng hóa luân chuyển và Kho hàng có thể kê khai một hoặc cả hai
+                    const coLC = hhX.luanChuyen !== undefined ? hhX.luanChuyen : hhX.loai !== 'khohang';
+                    const coKho = hhX.khoHang !== undefined ? hhX.khoHang : hhX.loai === 'khohang';
+                    const items = [{ label: 'Hàng hóa luân chuyển / Kho hàng', value: [coLC ? 'Hàng hóa luân chuyển' : '', coKho ? 'Kho hàng' : ''].filter(Boolean).join('; ') }];
+                    if (coLC) items.push({ label: 'Tên hàng hóa, giá trị hàng hóa hoặc loại hàng hóa', value: hhX.tenHangHoa });
+                    if (coKho) items.push({ label: 'Địa chỉ hoặc số hiệu kho hoặc dấu hiệu khác của vị trí kho hàng', value: hhX.viTriKho || [hhX.diaChiKho, hhX.soHieuKho].filter(Boolean).join(' - ') });
                     sections.push(section(
                         'Tài sản bảo đảm là hàng hóa luân chuyển trong quá trình sản xuất, kinh doanh, kho hàng không phải là phương tiện giao thông cơ giới đường bộ',
-                        readonlyGrid([
-                            { label: 'Hàng hóa luân chuyển / Kho hàng', value: draftData.hangHoa.loai === 'khohang' ? 'Kho hàng' : 'Hàng hóa luân chuyển' },
-                            { label: 'Giá trị hàng hóa/Tên, loại hàng hóa', value: draftData.hangHoa.tenHangHoa },
-                            { label: 'Địa chỉ kho hàng', value: draftData.hangHoa.diaChiKho },
-                            { label: 'Số hiệu kho hàng/Dấu hiệu khác của vị trí kho hàng', value: draftData.hangHoa.soHieuKho }
-                        ])
+                        readonlyGrid(items)
                     ));
                 }
 
@@ -1986,13 +2044,18 @@
                     const fileHtml = draftData.files && draftData.files.assetsPdfFile
                         ? `<div class="attachment-link-container" style="margin-top: 16px;">
                             <i class="fa-solid fa-file-pdf"></i>
-                            <strong>Tệp tin đính kèm chứng khoán:</strong>
+                            <strong>Hợp đồng bảo đảm có thỏa thuận chứng khoán tiếp tục được dùng để bảo đảm:</strong>
                             <a href="${localStorage.getItem('fileUrl_assetsPdfFile') || '#'}" target="_blank">Xem file (${draftData.files.assetsPdfFile})</a>
-                        </div>`
+                        </div>` + (draftData.files.assetsXacNhanFile ? `<div class="attachment-link-container" style="margin-top: 8px;">
+                            <i class="fa-solid fa-file-pdf"></i>
+                            <strong>Văn bản xác nhận của Tổng công ty lưu ký và bù trừ chứng khoán Việt Nam:</strong>
+                            <a href="${localStorage.getItem('fileUrl_assetsXacNhanFile') || '#'}" target="_blank">Xem file (${draftData.files.assetsXacNhanFile})</a>
+                        </div>` : '')
                         : '';
                     sections.push(section(
                         'Chứng khoán đã đăng ký tập trung trở thành chứng khoán không đăng ký tập trung',
-                        `<h3 style="font-size: 16px; margin-bottom: 12px; color: var(--primary-color);">Thời điểm đăng ký biện pháp bảo đảm bằng chứng khoán đã đăng ký tập trung tại Tổng công ty lưu ký và bù trừ chứng khoán Việt Nam</h3>
+                        readonlyGrid([{ label: 'Mô tả chứng khoán', value: draftData.chungKhoan.moTa }]) +
+                        `<h3 style="font-size: 16px; margin: 12px 0; color: var(--primary-color);">Thời điểm đăng ký biện pháp bảo đảm bằng chứng khoán đã đăng ký tập trung tại Tổng công ty lưu ký và bù trừ chứng khoán Việt Nam</h3>
                         <div class="table-responsive">
                             <table class="table" style="width: 100%; border-collapse: collapse;">
                                 <thead>
@@ -2051,6 +2114,8 @@
 
         // Navigation
         function goBackToMain() {
+            // Quay lại màn Nhập thông tin thay đổi, giữ nguyên dữ liệu đã nhập (dossierDraft)
+            sessionStorage.setItem('thayDoiTuXemTruoc', '1');
             window.location.href = 'dang_ky_thay_doi_main.html';
         }
 

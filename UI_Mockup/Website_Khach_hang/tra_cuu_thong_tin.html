@@ -443,6 +443,9 @@
             cursor: not-allowed;
         }
     </style>
+    <!-- Quy tắc Font chữ và Cỡ chữ chung (18/12/2026) - kg/ui-mau/QUY_TAC_FONT_CHU.md -->
+    <link rel="stylesheet" href="../Common/quy_tac_font_chu.css?v=20261221h">
+    <script src="../Common/quy_tac_font_chu.js?v=20261221h" defer></script>
 </head>
 <body>
 
@@ -461,40 +464,6 @@
     <!-- MH02: TRA CỨU DÀNH CHO CÁN BỘ TTĐK -->
     <!-- ========================================== -->
     <div id="view-canbo" class="view-section active">
-                <!-- Ká»‹ch báº£n kiá»ƒm thá»­ máº«u (Demo Chips tÆ°Æ¡ng tÃ¡c) -->
-        <div class="cl-demo-chips-box">
-            <div class="cl-demo-chips-header">
-                <i class="fa-solid fa-wand-magic-sparkles"></i>
-                <span>Dữ liệu kiểm thử mẫu (Demo) - Nhấn chọn để tự động điền vào bộ lọc:</span>
-            </div>
-            <div class="cl-demo-chips-desc">
-                Nhấp chọn trường hợp bên dưới để điền tiêu chí vào bộ lọc, sau đó nhấn nút <strong>Tìm kiếm</strong>:
-            </div>
-            <div class="cl-demo-chips-group">
-                <span class="cl-demo-group-label"><i class="fa-solid fa-magnifying-glass" style="color: #2563EB;"></i> Mẫu tìm:</span>
-                <button type="button" class="cl-demo-chip cl-good" onclick="applyThongTinDemo({ regNum: '1505156435' })" title="Hồ sơ gốc có nhiều phiên bản biến động: 1505156435">
-                    <i class="fa-solid fa-folder-tree"></i> HS có biến động: <code>1505156435</code>
-                </button>
-                <button type="button" class="cl-demo-chip" onclick="applyThongTinDemo({ regNum: '1505156435-TĐ2', status: 'Chờ duyệt' })" title="Hồ sơ thay đổi đang Chờ duyệt">
-                    <i class="fa-solid fa-clock"></i> Chờ duyệt: <code>1505156435-TĐ2</code>
-                </button>
-                <button type="button" class="cl-demo-chip" onclick="applyThongTinDemo({ guarantor: 'Nguyễn Văn A' })" title="Tìm theo Bên bảo đảm Nguyễn Văn A">
-                    <i class="fa-solid fa-user"></i> Bên BĐ: <code>Nguyễn Văn A</code>
-                </button>
-                <button type="button" class="cl-demo-chip" onclick="applyThongTinDemo({ guarantor: 'Công ty TNHH Hải Nam' })" title="Tìm theo Doanh nghiệp Hải Nam">
-                    <i class="fa-solid fa-building"></i> Bên BĐ: <code>Hải Nam</code>
-                </button>
-                <button type="button" class="cl-demo-chip" onclick="applyThongTinDemo({ status: 'Hoàn thành' })" title="Lọc toàn bộ hồ sơ Hoàn thành">
-                    <i class="fa-solid fa-circle-check" style="color: #059669;"></i> TT: <code>Hoàn thành</code>
-                </button>
-                <button type="button" class="cl-demo-chip" onclick="applyThongTinDemo({ regType: 'Đăng ký thay đổi' })" title="Lọc toàn bộ giao dịch Đăng ký thay đổi">
-                    <i class="fa-solid fa-pen-to-square"></i> Loại: <code>Đăng ký thay đổi</code>
-                </button>
-                <button type="button" class="cl-demo-chip" onclick="applyThongTinDemo({ regType: 'Thông báo xử lý tài sản đảm bảo lần đầu' })" title="Lọc toàn bộ Thông báo xử lý tài sản">
-                    <i class="fa-solid fa-bullhorn"></i> Loại: <code>Thông báo xử lý TS</code>
-                </button>
-            </div>
-        </div>
         <div class="card-section compact-filter-panel">
             <div class="grid-3-cols">
                 <div class="form-group">
@@ -661,6 +630,40 @@
                         <!-- Dynamic pagination buttons -->
                     </div>
                 </div>
+            </div>
+        </div>
+                <!-- Ká»‹ch báº£n kiá»ƒm thá»­ máº«u (Demo Chips tÆ°Æ¡ng tÃ¡c) -->
+        <div class="cl-demo-chips-box" style="margin-top:24px;">
+            <div class="cl-demo-chips-header">
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                <span>Dữ liệu kiểm thử mẫu (Demo) - Nhấn chọn để tự động điền vào bộ lọc:</span>
+            </div>
+            <div class="cl-demo-chips-desc">
+                Nhấp chọn trường hợp bên dưới để điền tiêu chí vào bộ lọc, sau đó nhấn nút <strong>Tìm kiếm</strong>:
+            </div>
+            <div class="cl-demo-chips-group">
+                <span class="cl-demo-group-label"><i class="fa-solid fa-magnifying-glass" style="color: #2563EB;"></i> Mẫu tìm:</span>
+                <button type="button" class="cl-demo-chip cl-good" onclick="applyThongTinDemo({ regNum: '1505156435' })" title="Hồ sơ gốc có nhiều phiên bản biến động: 1505156435">
+                    <i class="fa-solid fa-folder-tree"></i> HS có biến động: <code>1505156435</code>
+                </button>
+                <button type="button" class="cl-demo-chip" onclick="applyThongTinDemo({ regNum: '1505156435-TĐ2', status: 'Chờ duyệt' })" title="Hồ sơ thay đổi đang Chờ duyệt">
+                    <i class="fa-solid fa-clock"></i> Chờ duyệt: <code>1505156435-TĐ2</code>
+                </button>
+                <button type="button" class="cl-demo-chip" onclick="applyThongTinDemo({ guarantor: 'Nguyễn Văn A' })" title="Tìm theo Bên bảo đảm Nguyễn Văn A">
+                    <i class="fa-solid fa-user"></i> Bên BĐ: <code>Nguyễn Văn A</code>
+                </button>
+                <button type="button" class="cl-demo-chip" onclick="applyThongTinDemo({ guarantor: 'Công ty TNHH Hải Nam' })" title="Tìm theo Doanh nghiệp Hải Nam">
+                    <i class="fa-solid fa-building"></i> Bên BĐ: <code>Hải Nam</code>
+                </button>
+                <button type="button" class="cl-demo-chip" onclick="applyThongTinDemo({ status: 'Hoàn thành' })" title="Lọc toàn bộ hồ sơ Hoàn thành">
+                    <i class="fa-solid fa-circle-check" style="color: #059669;"></i> TT: <code>Hoàn thành</code>
+                </button>
+                <button type="button" class="cl-demo-chip" onclick="applyThongTinDemo({ regType: 'Đăng ký thay đổi' })" title="Lọc toàn bộ giao dịch Đăng ký thay đổi">
+                    <i class="fa-solid fa-pen-to-square"></i> Loại: <code>Đăng ký thay đổi</code>
+                </button>
+                <button type="button" class="cl-demo-chip" onclick="applyThongTinDemo({ regType: 'Thông báo xử lý tài sản đảm bảo lần đầu' })" title="Lọc toàn bộ Thông báo xử lý tài sản">
+                    <i class="fa-solid fa-bullhorn"></i> Loại: <code>Thông báo xử lý TS</code>
+                </button>
             </div>
         </div>
     </div>

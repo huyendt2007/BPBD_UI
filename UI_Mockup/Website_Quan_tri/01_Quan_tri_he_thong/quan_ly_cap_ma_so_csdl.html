@@ -541,8 +541,8 @@
         }
     </style>
     <!-- Quy tắc Font chữ và Cỡ chữ chung (18/12/2026) - Tai_lieu_thiet_ke/De_xuat_Quy_tac_Font_chu.md -->
-    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261218f">
-    <script src="../../Common/quy_tac_font_chu.js?v=20261218f" defer></script>
+    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261221h">
+    <script src="../../Common/quy_tac_font_chu.js?v=20261221h" defer></script>
 </head>
 <body>
 
@@ -692,6 +692,18 @@
             <button class="close-modal" onclick="closeModal('createModal')">&times;</button>
         </div>
         <div class="modal-body">
+            <!-- Giả lập: cán bộ nhập hộ theo phiếu giấy của từng loại người yêu cầu (chỉ dùng cho prototype) -->
+            <div id="demoNhapHo" style="background: #F8FAFC; border: 1px dashed #CBD5E1; border-radius: 6px; padding: 8px 10px; margin-bottom: 14px; font-size: 12px;">
+                <div style="font-weight: 600; color: var(--text-muted, #64748B); margin-bottom: 6px;"><i class="fa-solid fa-sliders"></i> Giả lập cán bộ nhập hộ: chọn loại người yêu cầu để điền sẵn phiếu</div>
+                <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+                    <button type="button" class="btn btn-outline-primary" style="padding: 4px 10px; font-size: 12px; height: auto;" onclick="fillDemoNhapHo('to_chuc_tx')">Tổ chức, thường xuyên, đã có tài khoản</button>
+                    <button type="button" class="btn btn-outline-primary" style="padding: 4px 10px; font-size: 12px; height: auto;" onclick="fillDemoNhapHo('ca_nhan_tx')">Cá nhân, thường xuyên, đã có tài khoản</button>
+                    <button type="button" class="btn btn-outline-primary" style="padding: 4px 10px; font-size: 12px; height: auto;" onclick="fillDemoNhapHo('ca_nhan_1l')">Cá nhân, một lần, không có tài khoản</button>
+                    <button type="button" class="btn btn-outline-primary" style="padding: 4px 10px; font-size: 12px; height: auto;" onclick="fillDemoNhapHo('co_quan')">Cơ quan có thẩm quyền, miễn phí</button>
+                    <button type="button" class="btn btn-outline-primary" style="padding: 4px 10px; font-size: 12px; height: auto;" onclick="fillDemoNhapHo('chua_co_tk')">Tổ chức, thường xuyên, chưa có tài khoản</button>
+                </div>
+                <div id="demoNhapHoNote" style="margin-top: 6px; color: var(--text-muted, #64748B); line-height: 1.4;"></div>
+            </div>
             <div class="grid-4-cols">
                 <div class="form-group">
                     <label class="form-label">Loại đối tượng <span class="required-mark">*</span></label>
@@ -1607,12 +1619,51 @@
         document.getElementById('createModalTitle').innerHTML = `<i class="fa-solid fa-plus-circle"></i> Tạo mới yêu cầu cấp mã số sử dụng CSDL`;
         document.getElementById('btnSaveCreate').innerHTML = `<i class="fa-solid fa-save"></i> Lưu nháp`;
         document.getElementById('btnApproveCreate').innerHTML = `<i class="fa-solid fa-check-circle"></i> Cấp mã`;
-        
-        openModal('createModal'); 
+        document.getElementById('demoNhapHo').style.display = 'block';
+        document.getElementById('demoNhapHoNote').innerText = '';
+
+        openModal('createModal');
+    }
+
+    // Giả lập cán bộ nhập hộ: điền phiếu theo loại người yêu cầu nộp giấy tại Cục
+    const DEMO_NHAP_HO = {
+        to_chuc_tx: { loaiDT: 'to_chuc', loaiMa: 'thuong_xuyen', tk: 'bidv_agent', pttt: 'chuyen_khoan',
+            note: 'Ngân hàng BIDV nộp phiếu xin mã thường xuyên và đã chuyển khoản. Tài khoản có trên hệ thống nên thông tin tự điền và khóa lại.' },
+        ca_nhan_tx: { loaiDT: 'ca_nhan', loaiMa: 'thuong_xuyen', tk: 'annguyen', pttt: 'tien_mat',
+            note: 'Anh Nguyễn Văn An nộp phiếu và nộp tiền mặt tại quầy. Tài khoản có trên hệ thống nên thông tin tự điền.' },
+        ca_nhan_1l: { loaiDT: 'ca_nhan', loaiMa: 'mot_lan', tk: '', pttt: 'tien_mat',
+            ten: 'Lê Văn Bình', mst: '038090001234', sdt: '0903123456',
+            note: 'Anh Lê Văn Bình không có tài khoản, xin mã một lần. Ô Mã tài khoản trực tuyến bị ẩn, cán bộ nhập tay thông tin.' },
+        co_quan: { loaiDT: 'co_quan', loaiMa: 'thuong_xuyen', tk: 'thads_hcm', pttt: 'mien_phi',
+            note: 'Cục Thi hành án dân sự TP.HCM xin mã: miễn phí, mã không có thời hạn.' },
+        chua_co_tk: { loaiDT: 'to_chuc', loaiMa: 'thuong_xuyen', tk: 'congty.xyz@gmail.com', pttt: 'chuyen_khoan',
+            ten: 'Công ty TNHH XYZ', mst: '0319876543',
+            note: 'Công ty XYZ chưa có tài khoản nhưng xin mã thường xuyên. SRS chưa quy định cán bộ xử lý thế nào (chờ BA lead xác nhận).' }
+    };
+
+    function fillDemoNhapHo(key) {
+        const s = DEMO_NHAP_HO[key];
+        if (!s) return;
+        document.getElementById('createLoaiDT').value = s.loaiDT;
+        onCreateLoaiDTChange();
+        if (s.loaiDT !== 'co_quan') {
+            document.getElementById('createLoaiMa').value = s.loaiMa;
+            onCreateLoaiMaChange();
+        }
+        document.getElementById('createTKLienKet').value = s.tk;
+        onTkLienKetChange();
+        if (s.ten) document.getElementById('createTenDT').value = s.ten;
+        if (s.mst) document.getElementById('createMST').value = s.mst;
+        if (s.sdt) document.getElementById('createSDT').value = s.sdt;
+        const ptttEl = document.getElementById('createPTTT');
+        if (!ptttEl.disabled) ptttEl.value = s.pttt;
+        updateCreateFee();
+        document.getElementById('demoNhapHoNote').innerText = s.note;
     }
 
     function openEditModal(idx) {
         currentEditIdx = idx;
+        document.getElementById('demoNhapHo').style.display = 'none';
         const item = mockData[idx];
         
         // Fill form fields
@@ -2491,8 +2542,8 @@
     });
 </script>
     <script src="bpbd_filter_toggle.js"></script>
-    <script src="admin-ui-standardizer.js"></script>
+    <script src="admin-ui-standardizer.js?v=20261221e"></script>
     <script src="../../Common/grid_align.js?v=20261030s2"></script>
-    <script src="../02_Bien_phap_bao_dam/bpbd_dong_bo_giao_dien.js?v=20261113f"></script>
+    <script src="../02_Bien_phap_bao_dam/bpbd_dong_bo_giao_dien.js?v=20261221e"></script>
 </body>
 </html>

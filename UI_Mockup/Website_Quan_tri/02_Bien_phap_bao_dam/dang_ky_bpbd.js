@@ -296,6 +296,17 @@ const initApp = () => {
         });
     };
 
+    // Gợi ý kê khai nhiều chủ thể (Mẫu 01d1: "Trường hợp gồm nhiều người thì kê khai từng người")
+    const capNhatGoiYNhieuBen = () => {
+        [['goiYNhieuTC', 'titleBenTheChap'], ['goiYNhieuNTC', 'titleBenNhanTheChap']].forEach(([id, idTieuDe]) => {
+            const p = document.getElementById(id);
+            const tieuDe = document.getElementById(idTieuDe);
+            if (!p || !tieuDe) return;
+            const ten = tieuDe.innerText.trim();
+            p.innerText = `Trường hợp có nhiều ${ten} thì kê khai từng người: nhập thông tin rồi bấm "THÊM VÀO DANH SÁCH", biểu mẫu được làm trống để nhập người tiếp theo. Thông tin đang nhập chưa thêm sẽ được tự thêm vào danh sách khi bấm TIẾP TỤC.`;
+        });
+    };
+
     const updateTitles = () => {
         if (isDisposalStandaloneMode) {
             if (titleBenTheChap) titleBenTheChap.innerText = 'Bên bảo đảm';
@@ -307,6 +318,7 @@ const initApp = () => {
             loaiHinhGiaoDichWrapper?.classList.add('hidden');
             loaiBienPhapWrapper?.classList.add('hidden');
             loaiHopDongWrapper?.classList.add('hidden');
+            capNhatGoiYNhieuBen();
             return;
         }
 
@@ -327,6 +339,7 @@ const initApp = () => {
             if (btnThemNTC) btnThemNTC.innerText = tieuDeMap[selectedSubtype].b4;
             if (btnLayNguoiDangKy) btnLayNguoiDangKy.innerText = tieuDeMap[selectedSubtype].b5;
         }
+        capNhatGoiYNhieuBen();
 
         // Section V Title (no Roman numeral V.)
         if (titleTaiSan) {
@@ -642,10 +655,11 @@ const initApp = () => {
     });
 
     btnHuyTC.addEventListener('click', () => {
-        subFormBenTheChap.classList.add('hidden');
-        btnThemTC.classList.remove('hidden');
         btnHuyTC.classList.add('hidden');
-        btnLuuTC.innerText = 'LƯU';
+        loaiChuTheTC.value = 'cd_vn';
+        loaiChuTheTC.dispatchEvent(new Event('change'));
+        resetTCForm();
+        btnLuuTC.innerText = 'THÊM VÀO DANH SÁCH';
         editingRowTC = null;
     });
 
@@ -952,7 +966,7 @@ const initApp = () => {
             delete editingRowTC.dataset.loaiText;
             renderRowTC(editingRowTC);
 
-            btnLuuTC.innerText = 'LƯU';
+            btnLuuTC.innerText = 'THÊM VÀO DANH SÁCH';
             editingRowTC = null;
         } else {
             // Insert
@@ -968,10 +982,12 @@ const initApp = () => {
             });
         }
 
-        subFormBenTheChap.classList.add('hidden');
+        // Form vẫn mở, xóa trắng để nhập người tiếp theo
         wrapperTableTC.classList.remove('hidden');
-        btnThemTC.classList.remove('hidden');
         btnHuyTC.classList.add('hidden');
+        loaiChuTheTC.value = 'cd_vn';
+        loaiChuTheTC.dispatchEvent(new Event('change'));
+        resetTCForm();
     });
 
     // 4. Grid Bên nhận thế chấp operations
@@ -989,10 +1005,9 @@ const initApp = () => {
     });
 
     btnHuyNTC.addEventListener('click', () => {
-        subFormBenNhanTheChap.classList.add('hidden');
-        btnThemNTC.classList.remove('hidden');
         btnHuyNTC.classList.add('hidden');
-        btnLuuNTC.innerText = 'LƯU';
+        resetNTCForm();
+        btnLuuNTC.innerText = 'THÊM VÀO DANH SÁCH';
         editingRowNTC = null;
     });
 
@@ -1139,7 +1154,7 @@ const initApp = () => {
             editingRowNTC.dataset.quocgia = valQuocGia;
             renderRowNTC(editingRowNTC);
 
-            btnLuuNTC.innerText = 'LƯU';
+            btnLuuNTC.innerText = 'THÊM VÀO DANH SÁCH';
             editingRowNTC = null;
         } else {
             appendRowNTC({
@@ -1151,10 +1166,10 @@ const initApp = () => {
             });
         }
 
-        subFormBenNhanTheChap.classList.add('hidden');
+        // Form vẫn mở, xóa trắng để nhập người tiếp theo
         wrapperTableNTC.classList.remove('hidden');
-        btnThemNTC.classList.remove('hidden');
         btnHuyNTC.classList.add('hidden');
+        resetNTCForm();
     });
 
     // Copy Logged In User to Bên Nhận Thế Chấp
@@ -1866,6 +1881,19 @@ const initApp = () => {
             }
         }
 
+        // Thông tin đang nhập trong form chủ thể (chưa bấm THÊM VÀO DANH SÁCH) được tự thêm vào danh sách
+        const formCoDuLieu = (form) => Array.from(form.querySelectorAll('input:not([type=checkbox]):not([type=radio]):not([type=hidden]), textarea'))
+            .some(i => i.offsetParent && i.value.trim());
+        [[subFormBenTheChap, btnLuuTC], [subFormBenNhanTheChap, btnLuuNTC]].forEach(([form, nut]) => {
+            if (!formCoDuLieu(form)) return;
+            nut.click();
+            const loiDau = form.querySelector('.is-invalid');
+            if (loiDau) {
+                formValid = false;
+                if (!firstErr) firstErr = loiDau;
+            }
+        });
+
         // Must have at least 1 Bên thế chấp
         const hasBaoDamOwners = Array.from(tbodyTC.querySelectorAll('tr')).some(tr => tr.dataset.giayTo);
         if (!hasBaoDamOwners) {
@@ -2327,8 +2355,8 @@ const initApp = () => {
                         quocgia: r.quocGia
                     });
                 });
-                subFormBenTheChap.classList.add('hidden');
-                btnThemTC.classList.remove('hidden');
+                subFormBenTheChap.classList.remove('hidden');
+                loaiChuTheTC.dispatchEvent(new Event('change'));
             } else {
                 subFormBenTheChap.classList.remove('hidden');
                 btnThemTC.classList.add('hidden');

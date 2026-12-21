@@ -164,18 +164,20 @@ function resetFilterSilent() {
 }
 
 // ---------- Hủy bản ghi / Hủy nhiều bản ghi ----------
+// Popup Xác nhận dùng chung của BPBĐ (bpbd_popup_xac_nhan.js): nút Hủy bỏ / Đồng ý; Hủy bản ghi có thêm ô Lý do bắt buộc
 function confirmBox(title, msg, needReason, onOk) {
-    document.getElementById('cfTitle').innerHTML = `<i class="fa-solid fa-circle-question"></i> ${NDL.esc(title)}`;
-    document.getElementById('cfMsg').textContent = msg;
-    document.getElementById('cfReasonWrap').style.display = needReason ? '' : 'none';
-    document.getElementById('cfReason').value = '';
-    document.getElementById('cfReasonErr').textContent = '';
-    document.getElementById('cfOk').onclick = () => {
-        const reason = document.getElementById('cfReason').value.trim();
-        if (needReason && !reason) { document.getElementById('cfReasonErr').textContent = 'Trường này bắt buộc nhập.'; return; }
-        closeModal('confirmModal'); onOk(reason);
-    };
-    openModal('confirmModal');
+    const html = `<p>${NDL.esc(msg)}</p>` + (needReason
+        ? `<div class="form-group" style="margin:12px 0 0"><label class="form-label" for="cfReason">Lý do <span class="req">*</span></label><textarea id="cfReason" class="form-control" rows="3" maxlength="1000"></textarea><div class="err-text" id="cfReasonErr"></div></div>`
+        : '');
+    const lyDo = () => { const el = document.getElementById('cfReason'); return el ? el.value.trim() : ''; };
+    BpbdXacNhan.mo({
+        tieuDe: title, html, xoa: false, rong: needReason ? 480 : undefined,
+        truocDongY: () => {
+            if (needReason && !lyDo()) { document.getElementById('cfReasonErr').textContent = 'Trường này bắt buộc nhập.'; document.getElementById('cfReason').focus(); return false; }
+            return true;
+        },
+        dongY: () => onOk(lyDo())
+    });
 }
 function blockingRecords(rec, excludeIds) {
     if (NDL.loaiDK(rec.hs) !== LDK.LAN_DAU) return [];

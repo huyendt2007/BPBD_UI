@@ -725,6 +725,9 @@
             flex-shrink: 0;
         }
     </style>
+    <!-- Quy tắc Font chữ và Cỡ chữ chung (18/12/2026) - kg/ui-mau/QUY_TAC_FONT_CHU.md -->
+    <link rel="stylesheet" href="../Common/quy_tac_font_chu.css?v=20261221h">
+    <script src="../Common/quy_tac_font_chu.js?v=20261221h" defer></script>
 </head>
 <body>
 
@@ -1135,14 +1138,16 @@
     </div>
 
 
-    <!-- SCREEN 4: MH04 - POPUP XÁC NHẬN KHÓA / MỞ KHÓA / ĐÓNG TÀI KHOẢN PHỤ (CUSTOM CONFIRMATION MODAL) -->
+    <!-- SCREEN 4: MH04 - POPUP XÁC NHẬN KHÓA / MỞ KHÓA / ĐÓNG TÀI KHOẢN PHỤ, XÓA BẢN NHÁP
+         Giao diện Popup Xác nhận dùng chung (kh_popup_xac_nhan.js): icon dấu hỏi xanh, tiêu đề chữ đen đậm,
+         nút Hủy bỏ (viền xanh, bên trái) / Đồng ý (nền xanh, bên phải), không có dấu ×.
+         Xóa bản nháp là popup xóa: icon chấm than, tiêu đề và nút Đồng ý màu đỏ. -->
     <div class="modal" id="confirm-action-modal">
-        <div class="modal-content modal-sm">
-            <div class="modal-header" id="confirm-modal-header">
-                <h3 id="confirm-modal-title"><i class="fa-solid fa-triangle-exclamation"></i> Xác nhận thao tác</h3>
-                <button class="modal-close-btn" onclick="closeModal('confirm')"><i class="fa-solid fa-xmark"></i></button>
+        <div class="confirm-modal-container cfm-co-o-nhap" id="confirm-modal-box" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title">
+            <div class="confirm-modal-header" id="confirm-modal-header">
+                <i class="fa-solid fa-circle-question" id="confirm-modal-icon"></i> <span id="confirm-modal-title">Xác nhận</span>
             </div>
-            <div class="modal-body">
+            <div class="confirm-modal-body">
                 <!-- Tóm tắt tài khoản -->
                 <div class="detail-card" style="margin-bottom: 14px; padding: 12px 14px;">
                     <div style="font-size: 13px; line-height: 1.6;">
@@ -1170,9 +1175,9 @@
                     <div class="invalid-feedback" id="error-confirm-reason">Đây là trường bắt buộc</div>
                 </div>
             </div>
-            <div class="modal-footer">
-                <button class="btn btn-secondary" onclick="closeModal('confirm')">Hủy bỏ</button>
-                <button class="btn" id="btn-submit-action" onclick="executeConfirmAction()">Xác nhận</button>
+            <div class="confirm-modal-footer">
+                <button type="button" class="cfm-btn cfm-no" onclick="closeModal('confirm')">Hủy bỏ</button>
+                <button type="button" class="cfm-btn cfm-yes" id="btn-submit-action" onclick="executeConfirmAction()">Đồng ý</button>
             </div>
         </div>
     </div>
@@ -2045,39 +2050,36 @@
 
             const draftAlert = document.getElementById('confirm-draft-alert');
             const titleElem = document.getElementById('confirm-modal-title');
-            const submitBtn = document.getElementById('btn-submit-action');
             const reasonMark = document.getElementById('confirm-reason-mark');
 
+            // Popup Xác nhận dùng chung: nhãn nút luôn Hủy bỏ / Đồng ý; chỉ Xóa bản nháp là popup xóa
+            // (icon chấm than, tiêu đề và nút Đồng ý màu đỏ), các thao tác khác icon dấu hỏi màu xanh.
+            const laXoa = actionType === 'DELETE_DRAFT';
+            document.getElementById('confirm-modal-box').classList.toggle('is-danger', laXoa);
+            document.getElementById('confirm-modal-icon').className = laXoa ? 'fa-solid fa-circle-exclamation' : 'fa-solid fa-circle-question';
+
             if (actionType === 'LOCK') {
-                titleElem.innerHTML = '<i class="fa-solid fa-lock" style="color: var(--warning-color);"></i> Xác nhận Khóa tài khoản';
+                titleElem.innerText = 'Xác nhận Khóa tài khoản';
                 draftAlert.style.display = 'none';
                 reasonMark.style.display = 'inline';
-                submitBtn.className = 'btn btn-warning';
-                submitBtn.innerHTML = '<i class="fa-solid fa-lock"></i> Xác nhận Khóa';
             } else if (actionType === 'UNLOCK') {
-                titleElem.innerHTML = '<i class="fa-solid fa-lock-open" style="color: var(--success-color);"></i> Xác nhận Mở khóa tài khoản';
+                titleElem.innerText = 'Xác nhận Mở khóa tài khoản';
                 draftAlert.style.display = 'none';
                 reasonMark.style.display = 'none'; // Không bắt buộc khi Mở khóa
-                submitBtn.className = 'btn btn-success';
-                submitBtn.innerHTML = '<i class="fa-solid fa-lock-open"></i> Xác nhận Mở khóa';
             } else if (actionType === 'CLOSE') {
-                titleElem.innerHTML = '<i class="fa-solid fa-triangle-exclamation" style="color: var(--danger-color);"></i> Xác nhận Đóng tài khoản';
-                
+                titleElem.innerText = 'Xác nhận Đóng tài khoản';
+
                 // Show draft warning if staff has draft records
                 const count = staff.draftCount || 2;
                 document.getElementById('confirm-draft-count').innerText = count;
                 draftAlert.style.display = count > 0 ? 'flex' : 'none';
 
                 reasonMark.style.display = 'inline';
-                submitBtn.className = 'btn btn-danger';
-                submitBtn.innerHTML = '<i class="fa-solid fa-ban"></i> Xác nhận Đóng tài khoản';
             } else if (actionType === 'DELETE_DRAFT') {
                 // SRS 14/12/2026 (câu A9): xóa hẳn bản nháp, không cần lý do
-                titleElem.innerHTML = '<i class="fa-solid fa-trash" style="color: var(--danger-color);"></i> Xác nhận Xóa bản nháp';
+                titleElem.innerText = 'Xác nhận Xóa bản nháp';
                 draftAlert.style.display = 'none';
                 reasonMark.style.display = 'none';
-                submitBtn.className = 'btn btn-danger';
-                submitBtn.innerHTML = '<i class="fa-solid fa-trash"></i> Xác nhận Xóa';
             }
             const reasonGroup = document.getElementById('confirm-reason-text').closest('.form-group');
             if (reasonGroup) reasonGroup.style.display = actionType === 'DELETE_DRAFT' ? 'none' : '';
@@ -2129,6 +2131,7 @@
             }
         }
     </script>
+    <script src="kh_popup_xac_nhan.js?v=20261221b"></script>
     <script src="../Common/grid_align.js?v=20261030s2"></script>
     <script src="kh_bo_cuc_co_dinh.js?v=20261127kh3"></script>
 </body>

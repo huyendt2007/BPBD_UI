@@ -2762,7 +2762,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 items: []
             },
             vehicle: {
-                title: 'Tài sản bảo đảm là tàu cá; phương tiện giao thông đường thủy nội địa; phương tiện giao thông đường sắt, đường thủy, đường sắt',
+                title: 'Tài sản bảo đảm là tàu cá; phương tiện giao thông đường thủy nội địa; phương tiện giao thông đường sắt; phương tiện chuyên dùng trên đường bộ, đường thủy, đường sắt',
                 items: []
             },
             rights: {

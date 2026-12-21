@@ -782,8 +782,8 @@
         }
     </style>
     <!-- Quy tắc Font chữ và Cỡ chữ chung (18/12/2026) - Tai_lieu_thiet_ke/De_xuat_Quy_tac_Font_chu.md -->
-    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261218f">
-    <script src="../../Common/quy_tac_font_chu.js?v=20261218f" defer></script>
+    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261221h">
+    <script src="../../Common/quy_tac_font_chu.js?v=20261221h" defer></script>
 </head>
 
 <body>
@@ -1133,15 +1133,11 @@
                     },
                     {
                         title: "Quản lý nhà nước về ĐKBPBĐ Bộ/Ngành khác",
+                        // 18/12/2026: 12 chức năng UC624 đến UC635 dùng chung trang qlnn_bpbd_bo_nganh_khac.html: 3 menu theo phân hệ (bc), trong trang mỗi loại tài sản là 1 tab (ts). Sửa thì sửa cả HomePageAdmin.html và HomePageBTNN.html
                         children: [
-                            { title: "Báo cáo thống kê BPBĐ bằng quyền sử dụng đất", url: "../temp_placeholder.html" },
-                            { title: "Báo cáo tổng hợp BPBĐ bằng quyền sử dụng đất", url: "../temp_placeholder.html" },
-                            { title: "Báo cáo thống kê BPBĐ bằng tàu bay", url: "../temp_placeholder.html" },
-                            { title: "Báo cáo tổng hợp BPBĐ bằng tàu bay", url: "../temp_placeholder.html" },
-                            { title: "Báo cáo thống kê BPBĐ bằng tàu biển", url: "../temp_placeholder.html" },
-                            { title: "Báo cáo tổng hợp BPBĐ bằng tàu biển", url: "../temp_placeholder.html" },
-                            { title: "Báo cáo thống kê BPBĐ bằng chứng khoán lưu ký", url: "../temp_placeholder.html" },
-                            { title: "Báo cáo tổng hợp BPBĐ bằng chứng khoán lưu ký", url: "../temp_placeholder.html" }
+                            { title: "Báo cáo thống kê", url: "../02_Bien_phap_bao_dam/qlnn_bpbd_bo_nganh_khac.html?bc=thong_ke" },
+                            { title: "Báo cáo tổng hợp", url: "../02_Bien_phap_bao_dam/qlnn_bpbd_bo_nganh_khac.html?bc=tong_hop" },
+                            { title: "Tra cứu thông tin", url: "../02_Bien_phap_bao_dam/qlnn_bpbd_bo_nganh_khac.html?bc=tra_cuu" }
                         ]
                     }
                 ]
@@ -2014,7 +2010,7 @@
             }, 3000);
         }
     </script>
-    <script src="admin-ui-standardizer.js"></script>
+    <script src="admin-ui-standardizer.js?v=20261221e"></script>
     <script src="../../Common/grid_align.js?v=20261030s2"></script>
     <script src="bctt_chuong.js?v=20261202blv1"></script>
     <!-- 27/11 (BA chọn): icon «Trợ giúp» trước chuông thông báo, biểu tượng Đổi ngôn ngữ sau chuông; danh sách HDSD theo phân hệ được phân quyền -->

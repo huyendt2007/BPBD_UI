@@ -147,7 +147,37 @@
         .btn-secondary:hover {
             background-color: #CBD5E1;
         }
+
+        /* Tệp đính kèm của câu trả lời */
+        .att-block { margin-top: 14px; }
+        .att-title {
+            font-weight: 600; color: var(--primary-color); font-size: 14px;
+            display: flex; align-items: center; gap: 8px; margin-bottom: 8px;
+        }
+        .att-table { width: 100%; border-collapse: collapse; font-size: 13.5px; table-layout: fixed; }
+        .att-table th, .att-table td { border: 1px solid var(--border-color); padding: 7px 10px; vertical-align: middle; }
+        .att-table th { background: #F1F5F9; font-weight: 600; text-align: left; color: var(--text-main); }
+        .att-table .c-stt { width: 52px; text-align: center; }
+        .att-table .c-tt { width: 96px; text-align: center; }
+        .att-file { display: flex; align-items: center; gap: 8px; min-width: 0; }
+        .att-file .ten { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+        .att-file .dl { color: var(--text-muted); font-size: 12px; white-space: nowrap; }
+        .ic-pdf { color: #DC2626; } .ic-img { color: #2563EB; } .ic-mp4 { color: #7C3AED; } .ic-mp3 { color: #0891B2; }
+        .btn-icon {
+            width: 30px; height: 30px; border-radius: 6px; border: 1px solid var(--border-color);
+            background: #fff; color: var(--primary-color); cursor: pointer; display: inline-flex;
+            align-items: center; justify-content: center; margin: 0 2px;
+        }
+        .btn-icon:hover { background: #EFF6FF; border-color: var(--secondary-color); }
+        .media-list { list-style: none; border: 1px solid var(--border-color); border-radius: var(--border-radius-md); }
+        .media-list li { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--border-color); }
+        .media-list li:last-child { border-bottom: none; }
+        .media-list a { color: var(--secondary-color); text-decoration: none; white-space: nowrap; margin-left: auto; }
+        .media-list a:hover { text-decoration: underline; }
     </style>
+    <!-- Quy tắc Font chữ và Cỡ chữ chung (18/12/2026) - kg/ui-mau/QUY_TAC_FONT_CHU.md -->
+    <link rel="stylesheet" href="../Common/quy_tac_font_chu.css?v=20261221h">
+    <script src="../Common/quy_tac_font_chu.js?v=20261221h" defer></script>
 </head>
 <body>
 
@@ -178,6 +208,26 @@
                         <span class="qa-icon-a">ĐÁP:</span>
                         <span id="detail-answer" style="color: #166534; font-size:14px; font-weight: 500; white-space: pre-line;"></span>
                     </div>
+
+                    <div class="att-block" id="att-block" hidden>
+                        <div class="att-title"><i class="fa-solid fa-paperclip"></i> Tài liệu đính kèm</div>
+                        <table class="att-table">
+                            <thead>
+                                <tr>
+                                    <th class="c-stt">STT</th>
+                                    <th>Tên tài liệu, văn bản</th>
+                                    <th>File đính kèm</th>
+                                    <th class="c-tt">Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody id="att-body"></tbody>
+                        </table>
+                    </div>
+
+                    <div class="att-block" id="media-block" hidden>
+                        <div class="att-title"><i class="fa-solid fa-film"></i> File hướng dẫn media</div>
+                        <ul class="media-list" id="media-list"></ul>
+                    </div>
                 </div>
             </div>
 
@@ -202,6 +252,95 @@
             { id: 10, title: 'Trường hợp nào người bị thiệt hại được hỗ trợ kinh phí thuê người bảo vệ?', excerpt: 'Người bị thiệt hại là cá nhân thuộc hộ nghèo, cận nghèo, người có công với cách mạng, hoặc đối tượng bảo trợ xã hội sẽ được hỗ trợ kinh phí theo quy định...', content: 'Trường hợp người bị thiệt hại có hoàn cảnh khó khăn muốn thuê luật sư bảo vệ quyền lợi hợp pháp trong quá trình giải quyết bồi thường thì Nhà nước có chính sách hỗ trợ kinh phí không?', answer: 'Người bị thiệt hại là cá nhân thuộc hộ nghèo, cận nghèo, người có công với cách mạng, hoặc đối tượng bảo trợ xã hội sẽ được hỗ trợ kinh phí thuê luật sư hoặc người bảo vệ quyền lợi hợp pháp.', category: 'Bồi thường nhà nước' }
         ];
 
+        // Tệp đính kèm của câu trả lời (dữ liệu mẫu). Câu không có trong bảng thì ẩn khối.
+        const mockAttachments = {
+            1: {
+                docs: [
+                    { name: 'Nghị định 99/2022/NĐ-CP về đăng ký biện pháp bảo đảm', file: 'ND_99_2022_ND-CP.pdf', size: '1,2 MB' },
+                    { name: '', file: 'Huong_dan_tra_cuu_hieu_luc_dang_ky.png', size: '348 KB' }
+                ],
+                media: [
+                    { file: 'Video_huong_dan_tra_cuu_thoi_han_hieu_luc_dang_ky_bien_phap_bao_dam.mp4', size: '24,6 MB' },
+                    { file: 'Am_thanh_huong_dan.mp3', size: '3,1 MB' }
+                ]
+            },
+            2: {
+                docs: [
+                    { name: 'Mẫu số 03a - Phiếu yêu cầu xóa đăng ký biện pháp bảo đảm', file: 'Mau_03a_Phieu_yeu_cau_xoa_dang_ky.pdf', size: '286 KB' }
+                ],
+                media: []
+            },
+            6: {
+                docs: [
+                    { name: 'Luật Trách nhiệm bồi thường của Nhà nước số 10/2017/QH14', file: 'Luat_10_2017_QH14.pdf', size: '2,4 MB' }
+                ],
+                media: []
+            }
+        };
+
+        function fileIcon(file) {
+            const ext = file.split('.').pop().toLowerCase();
+            if (ext === 'pdf') return '<i class="fa-solid fa-file-pdf ic-pdf"></i>';
+            if (['jpg', 'jpeg', 'png'].includes(ext)) return '<i class="fa-solid fa-file-image ic-img"></i>';
+            if (ext === 'mp4') return '<i class="fa-solid fa-file-video ic-mp4"></i>';
+            if (ext === 'mp3') return '<i class="fa-solid fa-file-audio ic-mp3"></i>';
+            return '<i class="fa-solid fa-file"></i>';
+        }
+
+        function esc(s) {
+            return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        }
+
+        function renderAttachments(id) {
+            const att = mockAttachments[id] || { docs: [], media: [] };
+
+            const body = document.getElementById('att-body');
+            body.innerHTML = att.docs.map((d, i) => {
+                const ten = d.name || d.file.replace(/\.[^.]+$/, '');
+                return `<tr>
+                    <td class="c-stt">${i + 1}</td>
+                    <td>${esc(ten)}</td>
+                    <td><div class="att-file">${fileIcon(d.file)}<span class="ten" title="${esc(d.file)}">${esc(d.file)}</span><span class="dl">(${esc(d.size)})</span></div></td>
+                    <td class="c-tt">
+                        <button type="button" class="btn-icon" title="Xem file" aria-label="Xem file ${esc(d.file)}" onclick="xemFile('${esc(d.file)}')"><i class="fa-solid fa-eye"></i></button>
+                        <button type="button" class="btn-icon" title="Tải file" aria-label="Tải file ${esc(d.file)}" onclick="taiFile('${esc(d.file)}')"><i class="fa-solid fa-download"></i></button>
+                    </td>
+                </tr>`;
+            }).join('');
+            document.getElementById('att-block').hidden = att.docs.length === 0;
+
+            const list = document.getElementById('media-list');
+            list.innerHTML = att.media.map(m => `<li>
+                ${fileIcon(m.file)}
+                <span class="att-file" style="flex:1;"><span class="ten" title="${esc(m.file)}">${esc(m.file)}</span><span class="dl">(${esc(m.size)})</span></span>
+                <a href="#" onclick="xemFile('${esc(m.file)}'); return false;">Xem file</a>
+            </li>`).join('');
+            document.getElementById('media-block').hidden = att.media.length === 0;
+        }
+
+        // Mockup: không có tệp thật, mở tab mới ghi tên tệp đang xem
+        function xemFile(file) {
+            const w = window.open('', '_blank');
+            if (w) {
+                w.document.title = file;
+                w.document.body.style.fontFamily = 'Inter, system-ui, sans-serif';
+                w.document.body.innerHTML = '<p style="padding:24px;">Xem trực tiếp tệp: <b></b></p>';
+                w.document.querySelector('b').textContent = file;
+            }
+        }
+
+        // Mockup: tải về một tệp giả mang đúng tên tệp gốc
+        function taiFile(file) {
+            const blob = new Blob(['Tệp mẫu của mockup: ' + file], { type: 'text/plain' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = file;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+        }
+
         // Load Detail based on Query Parameter
         window.addEventListener('load', () => {
             const urlParams = new URLSearchParams(window.location.search);
@@ -213,6 +352,7 @@
                 document.getElementById('detail-question').innerText = faq.title;
                 document.getElementById('detail-question-full').innerText = faq.content;
                 document.getElementById('detail-answer').innerText = faq.answer;
+                renderAttachments(faq.id);
             } else {
                 document.body.innerHTML = `<div class="card-section" style="text-align:center; padding:30px;"><h3>Không tìm thấy câu hỏi yêu cầu. Vui lòng đóng tab này.</h3></div>`;
             }

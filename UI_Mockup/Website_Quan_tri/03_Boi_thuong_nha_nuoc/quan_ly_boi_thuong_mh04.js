@@ -3,7 +3,9 @@
  * 2. Đầu Tab 2: Lý do bị trả lại (giữ nguyên), Thông tin không thụ lý hồ sơ, Thông tin chuyển CQGQBT (có Mã cơ quan của Cơ quan tiếp nhận mới), Thông tin xử lý và trình duyệt.
  * 3. Khối theo bước: Lịch sử Yêu cầu bổ sung hồ sơ bồi thường (nếu có) trước Tiếp nhận và Thụ lý hồ sơ;
  *    số thứ tự đánh liên tục theo các khối đang hiển thị (không có Lịch sử Yêu cầu bổ sung thì Tiếp nhận và Thụ lý là số 1).
- * 4. Vụ việc chỉ yêu cầu phục hồi danh dự: ẩn Xác minh, Thương lượng, Quyết định, Chi trả, Kinh phí, Hoãn / Tạm đình chỉ / Đình chỉ / Dừng.
+ * 4. Vụ việc chỉ yêu cầu phục hồi danh dự: ẩn Xác minh, Thương lượng, Quyết định, Chi trả, Kinh phí, Hoãn / Tạm đình chỉ / Đình chỉ / Dừng;
+ *    Khối Tiếp nhận và Thụ lý hồ sơ không có Cán bộ được cử giải quyết, Quyết định cử người giải quyết bồi thường; thay bằng dòng tiêu đề nhỏ
+ *    Cử người phục hồi danh dự (Ngày cử người, Cán bộ thực hiện phục hồi danh dự có cột Vai trò, Ý kiến chỉ đạo) như hồ sơ cán bộ chủ động phục hồi danh dự.
  * 5. Bảng cấp trình ký: thời điểm là lúc Lãnh đạo tại cấp đó ký duyệt / từ chối; cấp đang chờ: "Chờ phê duyệt"; cấp chưa tới: "-".
  * 6. Dữ liệu giả lập: tài liệu ban hành kèm theo ở các khối, tài liệu không ban hành kèm theo của phiếu trình Chờ duyệt / Bị trả lại;
  *    vụ việc đã từng Yêu cầu bổ sung rồi được thụ lý: BT-2026-503 (Xác minh thiệt hại), BT-2026-061 (Chỉ yêu cầu phục hồi danh dự).
@@ -343,9 +345,9 @@
             + '<div class="ktlv-f ktlv-full mh04-inl"><span class="ktlv-l">Ngày thụ lý:</span><span class="ktlv-v">' + E(ngayThuLy(claim)) + '</span></div>'
             + fileField('Văn bản Thông báo thụ lý', tb ? tb.fileName : '', tbAct)
             + (tb ? issuedDocs('Tài liệu ban hành kèm theo', tb.attachments || []) : '');
-        // [cnl] Vụ việc Chỉ yêu cầu phục hồi danh dự theo luồng Cử người phục hồi danh dự: không có Quyết định cử người giải quyết bồi thường
-        var honorA = typeof window.cnlIsHonorA === 'function' && window.cnlIsHonorA(claim);
-        if (qdSigned(claim) && !honorA) {
+        // Vụ việc Chỉ yêu cầu phục hồi danh dự (mọi hồ sơ, kể cả dữ liệu mẫu cũ): không có Quyết định cử người giải quyết bồi thường
+        var honor = onlyPhdd(claim);
+        if (qdSigned(claim) && !honor) {
             var qd = claim.qdCuNguoi || null;
             var list = (qd && Array.isArray(qd.officers) && qd.officers.length) ? qd.officers : (typeof getClaimAppointedOfficers === 'function' ? getClaimAppointedOfficers(claim) : []);
             var rows = list.map(function (o, i) { return '<tr><td class="c">' + (i + 1) + '</td><td>' + E(o.name || '-') + '</td><td>' + E(o.position || '-') + '</td><td>' + E(o.unit || '-') + '</td></tr>'; }).join('')
@@ -359,8 +361,8 @@
                 + fileField('Quyết định cử người giải quyết bồi thường', f ? f.name : '', qdAct)
                 + (qd ? issuedDocs('Tài liệu ban hành kèm theo', qd.attachments || []) : '');
         }
-        // [cnl] Vụ việc Chỉ yêu cầu phục hồi danh dự: Cán bộ thực hiện phục hồi danh dự theo lượt Chuyển chuyên viên phụ trách trực tiếp (chủ trì, phối hợp)
-        if (honorA && typeof window.cnlTnPhddHtml === 'function') h += window.cnlTnPhddHtml(claim);
+        // Vụ việc Chỉ yêu cầu phục hồi danh dự: dòng tiêu đề nhỏ Cử người phục hồi danh dự (Ngày cử người, Cán bộ thực hiện phục hồi danh dự có cột Vai trò, Ý kiến chỉ đạo)
+        if (honor) h += honorCuNguoiHtml(claim);
         box.innerHTML = h + '</div>';
         ['detThulyRejectBlock', 'thulyEditBlock'].forEach(function (x) { var e = el(x); if (e) e.style.display = 'none'; });
     }
@@ -379,11 +381,47 @@
         for (var i = l.length - 1; i >= 0; i--) if (l[i] && l[i].type === 'officer') return l[i];
         return null;
     }
+    // Danh sách cán bộ của 01 lượt Cử người phục hồi danh dự: dòng đầu Cán bộ chủ trì, các dòng sau Cán bộ phối hợp; Chức vụ, Đơn vị theo tài khoản
+    function routeOfficers(rt, claim) {
+        var w = W() || {};
+        var one = function (uid, role) {
+            var u = w.getUser ? w.getUser(uid) : null;
+            // Cán bộ mẫu CB1 (tài khoản luồng canbonv): tên theo hồ sơ
+            var name = claim && typeof cnlUserName === 'function' ? cnlUserName(uid, claim) : '';
+            return { name: name || (u ? u.name : (w.userName ? w.userName(uid) : uid)), pos: u ? (u.title || '') : '', unit: u && w.unitName ? w.unitName(u.unitId) : '', role: role };
+        };
+        return [one(rt.chuTri, 'Cán bộ chủ trì')].concat((rt.phoiHop || []).map(function (x) { return one(x, 'Cán bộ phối hợp'); }));
+    }
+    // Dòng tiêu đề nhỏ Cử người phục hồi danh dự: Ngày cử người, Cán bộ thực hiện phục hồi danh dự (cột Vai trò), Ý kiến chỉ đạo.
+    // Dùng chung: Khối Phê duyệt chủ động phục hồi danh dự và Khối Tiếp nhận và Thụ lý hồ sơ của vụ việc Chỉ yêu cầu phục hồi danh dự
+    function cuNguoiPhddHtml(list, ngay, note, tableId) {
+        var rows = list.map(function (o, i) {
+            return '<tr><td class="c">' + (i + 1) + '</td><td>' + E(o.name || '-') + '</td><td>' + E(o.pos || '-') + '</td><td>' + E(o.unit || '-') + '</td><td>' + E(o.role) + '</td></tr>';
+        }).join('');
+        return '<div class="ktlv-full mh04-sub">Cử người phục hồi danh dự</div>'
+            + field('Ngày cử người', ngay || '-')
+            + '<div class="ktlv-f ktlv-full"><span class="ktlv-l">Cán bộ thực hiện phục hồi danh dự</span>'
+            + '<table class="mh04-cap ga-skip" id="' + tableId + '"><thead><tr><th class="c" style="width:50px;">STT</th><th>Họ và tên</th><th>Chức vụ</th><th>Đơn vị</th><th>Vai trò</th></tr></thead><tbody>' + rows + '</tbody></table></div>'
+            + field('Ý kiến chỉ đạo', note || '-', true);
+    }
+    // Vụ việc Chỉ yêu cầu phục hồi danh dự: lượt Cử người phục hồi danh dự gần nhất (Hình thức Chuyển chuyên viên phụ trách trực tiếp);
+    // không hiển thị khi hồ sơ đang ở Cử người phục hồi danh dự (chưa giao cán bộ hoặc đã thu hồi).
+    // Dữ liệu mẫu cũ chưa có lượt cử người trên luồng: lấy cán bộ được giao của hồ sơ (dòng đầu là Cán bộ chủ trì), Ngày cử người theo ngày thụ lý
+    function honorCuNguoiHtml(claim) {
+        var r = rec(claim);
+        if (st(claim) === 'Cử người phục hồi danh dự' || (r && r.status === 'Cử người phục hồi danh dự')) return '';
+        var rt = cdpdOfficerRoute(r);
+        if (rt && rt.chuTri) return cuNguoiPhddHtml(routeOfficers(rt, claim), dOnly(rt.at), rt.note, 'mh04PhddCbTable');
+        var off = typeof getClaimAppointedOfficers === 'function' ? getClaimAppointedOfficers(claim) : (claim.appointedOfficers || []);
+        if (!off.length) return '';
+        var list = off.map(function (o, i) { return { name: o.name, pos: o.position || '', unit: o.unit || '', role: i ? 'Cán bộ phối hợp' : 'Cán bộ chủ trì' }; });
+        return cuNguoiPhddHtml(list, dOnly(off[0].appointedAt) || ngayThuLy(claim), claim.phddAssignNote, 'mh04PhddCbTable');
+    }
     function renderCdpd(claim) {
         var box = el('gqfxTnInfo');
         if (!box) return;
         css();
-        var w = W() || {}, r = rec(claim);
+        var r = rec(claim);
         var d = claim.cdpdDoc || {};
         var a = r && r.approval && r.approval.kind === 'Chủ động phục hồi danh dự' ? r.approval : null;
         var sd = (a && a.signDoc) || {};
@@ -399,22 +437,10 @@
             + issuedDocs('Tài liệu ban hành kèm theo', atts);
         var rt = cdpdOfficerRoute(r);
         if (rt && rt.chuTri) {
-            var one = function (uid, role) {
-                var u = w.getUser ? w.getUser(uid) : null;
-                return { name: u ? u.name : (w.userName ? w.userName(uid) : uid), pos: u ? (u.title || '') : '', unit: u && w.unitName ? w.unitName(u.unitId) : '', role: role };
-            };
-            var chu = one(rt.chuTri, 'Cán bộ chủ trì');
+            var list = routeOfficers(rt);
             // Cán bộ mẫu không có tài khoản (CB1): tên hiển thị theo hồ sơ
-            if (claim.cdpdAssigneeName && claim.cdpdAssigneeId === rt.chuTri) chu.name = claim.cdpdAssigneeName;
-            var list = [chu].concat((rt.phoiHop || []).map(function (x) { return one(x, 'Cán bộ phối hợp'); }));
-            var rows = list.map(function (o, i) {
-                return '<tr><td class="c">' + (i + 1) + '</td><td>' + E(o.name || '-') + '</td><td>' + E(o.pos || '-') + '</td><td>' + E(o.unit || '-') + '</td><td>' + E(o.role) + '</td></tr>';
-            }).join('');
-            h += '<div class="ktlv-full mh04-sub">Cử người phục hồi danh dự</div>'
-                + field('Ngày cử người', dOnly(rt.at) || '-')
-                + '<div class="ktlv-f ktlv-full"><span class="ktlv-l">Cán bộ thực hiện phục hồi danh dự</span>'
-                + '<table class="mh04-cap ga-skip" id="mh04CdpdCbTable"><thead><tr><th class="c" style="width:50px;">STT</th><th>Họ và tên</th><th>Chức vụ</th><th>Đơn vị</th><th>Vai trò</th></tr></thead><tbody>' + rows + '</tbody></table></div>'
-                + field('Ý kiến chỉ đạo', rt.note || '-', true);
+            if (claim.cdpdAssigneeName && claim.cdpdAssigneeId === rt.chuTri) list[0].name = claim.cdpdAssigneeName;
+            h += cuNguoiPhddHtml(list, dOnly(rt.at), rt.note, 'mh04CdpdCbTable');
         }
         box.innerHTML = h + '</div>';
         ['detThulyRejectBlock', 'thulyEditBlock'].forEach(function (x) { var e = el(x); if (e) e.style.display = 'none'; });

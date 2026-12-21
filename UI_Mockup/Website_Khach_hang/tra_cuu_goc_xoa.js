@@ -245,11 +245,11 @@ document.addEventListener('DOMContentLoaded', function () {
         // TH1 (Bỏ trống trường bắt buộc): Hiển thị cảnh báo lỗi tương ứng dưới trường thông tin bị bỏ trống
         let hasEmpty = false;
         if (!regNum) {
-            showInputError(regNumInput, "Trường này bắt buộc nhập");
+            showInputError(regNumInput, "Đây là trường bắt buộc");
             hasEmpty = true;
         }
         if (!pinNum) {
-            showInputError(pinNumInput, "Trường này bắt buộc nhập");
+            showInputError(pinNumInput, "Đây là trường bắt buộc");
             hasEmpty = true;
         }
         if (hasEmpty) {

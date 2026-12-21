@@ -248,8 +248,8 @@
         }
     </style>
     <!-- Quy tắc Font chữ và Cỡ chữ chung (18/12/2026) - Tai_lieu_thiet_ke/De_xuat_Quy_tac_Font_chu.md -->
-    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261218f">
-    <script src="../../Common/quy_tac_font_chu.js?v=20261218f" defer></script>
+    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261221h">
+    <script src="../../Common/quy_tac_font_chu.js?v=20261221h" defer></script>
 </head>
 <body>
 <div class="page">
@@ -476,7 +476,7 @@ function load(){
 }
 
 function save(data){localStorage.setItem('ucps013_receivables',JSON.stringify(data)); localStorage.setItem('ucps012_dossiers',JSON.stringify(data)); syncProfiles(data)}
-function syncProfiles(data){const profiles=data.filter(x=>x.status==='Chờ giải quyết').map(x=>({id:x.code,date:x.date,paper:x.paper,customer:x.requester,submitter:x.submitter,officer:x.officer,amount:x.amount,mortgagee:'Theo hồ sơ giấy',type:x.type,transactionType:'Biện pháp bảo đảm',subtype:'Thế chấp',status:'Chờ giải quyết',statusClass:'badge-warning',customerId:'HSG-'+x.code.slice(-3),receipt:x.receipt||'',assetType:'Theo tài liệu tiếp nhận hồ sơ giấy',channel:'Trực tiếp tại quầy',customerType:'vang_lai',phone:'0900000000',email:'',paymentMethod:x.method==='Tiền mặt'?'tien_mat':x.method==='Chuyển khoản'?'chuyen_khoan':'mien_phi',resultMethod:'truc_tiep',handlingOfficer:'Nguyễn Văn Cán Bộ',timeline:[{id:'node-1',title:'Tiếp nhận hồ sơ giấy',date:x.date,status:'Chờ giải quyết',active:true}],internalLogs:[{time:x.date,user:'Cán bộ kế toán',action:'Thu phí/xác nhận miễn phí',comment:'Hồ sơ đã đủ điều kiện chuyển Cán bộ giải quyết tạo hồ sơ.'}]})); if(profiles.length){localStorage.setItem('ucps014_paper_profiles',JSON.stringify(profiles))}}
+function syncProfiles(data){const profiles=data.filter(x=>x.status==='Chờ giải quyết').map(x=>({id:x.code,date:x.date,paper:x.paper,customer:x.requester,submitter:x.submitter,officer:x.officer,amount:x.amount,mortgagee:'Theo hồ sơ giấy',type:x.type,transactionType:'Biện pháp bảo đảm',subtype:'Thế chấp',status:'Chờ giải quyết',statusClass:'badge-warning',customerId:'HSG-'+x.code.slice(-3),receipt:x.receipt||'',assetType:'Theo tài liệu tiếp nhận hồ sơ giấy',channel:'Trực tiếp',customerType:'vang_lai',phone:'0900000000',email:'',paymentMethod:x.method==='Tiền mặt'?'tien_mat':x.method==='Chuyển khoản'?'chuyen_khoan':'mien_phi',resultMethod:'truc_tiep',handlingOfficer:'Nguyễn Văn Cán Bộ',timeline:[{id:'node-1',title:'Tiếp nhận hồ sơ giấy',date:x.date,status:'Chờ giải quyết',active:true}],internalLogs:[{time:x.date,user:'Cán bộ kế toán',action:'Thu phí/xác nhận miễn phí',comment:'Hồ sơ đã đủ điều kiện chuyển Cán bộ giải quyết tạo hồ sơ.'}]})); if(profiles.length){localStorage.setItem('ucps014_paper_profiles',JSON.stringify(profiles))}}
 function badgeFee(v){return v==='Đã thu'?'<span class="badge b-paid">Đã thu</span>':v==='Miễn phí'?'<span class="badge b-free">Miễn phí</span>':'<span class="badge b-wait">Chờ thu phí</span>'}
 function badgeRefund(v){return v==='Đã hoàn'?'<span class="badge b-paid">Đã hoàn</span>':v==='Cần bổ sung chứng từ'?'<span class="badge b-wait">Cần bổ sung chứng từ</span>':'<span class="badge b-red">Chờ hoàn phí</span>'}
 const REFUNDABLE = ['Chờ hoàn phí','Cần bổ sung chứng từ'];
@@ -1179,9 +1179,9 @@ renderList();
 renderRefunds();
 </script>
     <script src="bpbd_filter_toggle.js"></script>
-    <script src="admin-ui-standardizer.js"></script>
+    <script src="admin-ui-standardizer.js?v=20261221e"></script>
     <script src="../../Common/grid_align.js?v=20261030s2"></script>
-    <script src="bpbd_dong_bo_giao_dien.js?v=20261113f"></script>
+    <script src="bpbd_dong_bo_giao_dien.js?v=20261221e"></script>
     <script src="bpbd_bo_cuc_co_dinh.js?v=20261127bc5"></script>
 </body>
 </html>

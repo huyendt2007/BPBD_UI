@@ -6,7 +6,7 @@
     <title>Yêu cầu cấp bản sao văn bản chứng nhận đăng ký biện pháp bảo đảm</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="../Common/style_iframe.css">
+    <link rel="stylesheet" href="../Common/style_iframe.css?v=20261211b">
     <script src="../Common/iframe_helper.js"></script>
     <style>
         :root {
@@ -596,6 +596,9 @@
             display: none !important;
         }
     </style>
+    <!-- Quy tắc Font chữ và Cỡ chữ chung (18/12/2026) - kg/ui-mau/QUY_TAC_FONT_CHU.md -->
+    <link rel="stylesheet" href="../Common/quy_tac_font_chu.css?v=20261221h">
+    <script src="../Common/quy_tac_font_chu.js?v=20261221h" defer></script>
 </head>
 <body>
 
@@ -650,48 +653,6 @@
                 Yêu cầu cấp bản sao văn bản chứng nhận
             </h2>
 
-            <!-- Dữ liệu kiểm thử mẫu (Demo Chips tương tác) -->
-            <div class="cl-demo-chips-box">
-                <div class="cl-demo-chips-header">
-                    <i class="fa-solid fa-wand-magic-sparkles"></i>
-                    <span>Dữ liệu kiểm thử mẫu (Demo) - Nhấn chọn để tự động điền vào form:</span>
-                </div>
-                <div class="cl-demo-chips-desc">
-                    Nhấp vào bất kỳ trường hợp nào dưới đây để hệ thống tự động điền Số đăng ký và cấu hình bản sao tương ứng vào form, sau đó nhấn nút <strong>Gửi yêu cầu</strong> để tiếp tục:
-                </div>
-                
-                <div class="cl-demo-chips-group">
-                    <span class="cl-demo-group-label"><i class="fa-solid fa-circle-check" style="color: #059669;"></i> Hợp lệ:</span>
-                    <button type="button" class="cl-demo-chip cl-good" data-reg="1505156435" data-type="Bản sao giấy" title="Hồ sơ Đăng ký lần đầu (Bản sao giấy có phí): 1505156435">
-                        <i class="fa-solid fa-file-shield"></i> Lần đầu: <code>1505156435</code>
-                    </button>
-                    <button type="button" class="cl-demo-chip cl-good" data-reg="1505156436" data-type="Bản sao điện tử" title="Hồ sơ Đăng ký thay đổi (Bản sao điện tử miễn phí): 1505156436">
-                        <i class="fa-solid fa-pen-to-square"></i> Đăng ký thay đổi: <code>1505156436</code>
-                    </button>
-                    <button type="button" class="cl-demo-chip cl-good" data-reg="1505156437" data-type="Bản sao giấy" title="Hồ sơ Xóa đăng ký: 1505156437">
-                        <i class="fa-solid fa-trash-can"></i> Xóa đăng ký: <code>1505156437</code>
-                    </button>
-                    <button type="button" class="cl-demo-chip cl-good" data-reg="1505156438" data-type="Bản sao điện tử" title="Hồ sơ Thông báo xử lý tài sản: 1505156438">
-                        <i class="fa-solid fa-triangle-exclamation"></i> Thông báo xử lý TS: <code>1505156438</code>
-                    </button>
-                    <button type="button" class="cl-demo-chip cl-good" data-reg="1505156439" data-type="Bản sao giấy" title="Hồ sơ Xóa thông báo xử lý: 1505156439">
-                        <i class="fa-solid fa-rectangle-xmark"></i> Xóa TB xử lý: <code>1505156439</code>
-                    </button>
-                </div>
-
-                <div class="cl-demo-chips-group" style="margin-top: 10px;">
-                    <span class="cl-demo-group-label"><i class="fa-solid fa-triangle-exclamation" style="color: #DC2626;"></i> Lỗi / Chặn:</span>
-                    <button type="button" class="cl-demo-chip cl-bad" data-reg="CHUA_HT" title="Số đăng ký này đang trong quá trình xử lý hoặc chưa được duyệt chính thức">
-                        <i class="fa-solid fa-circle-xmark"></i> Chưa hoàn thành: <code>CHUA_HT</code>
-                    </button>
-                    <button type="button" class="cl-demo-chip cl-bad" data-reg="CSDL_FAIL" title="Lỗi kết nối cơ sở dữ liệu. Vui lòng thử lại sau.">
-                        <i class="fa-solid fa-database"></i> Lỗi kết nối CSDL: <code>CSDL_FAIL</code>
-                    </button>
-                    <button type="button" class="cl-demo-chip cl-bad" data-reg="99999999" title="Số đăng ký không tồn tại trên hệ thống">
-                        <i class="fa-solid fa-ban"></i> Không tồn tại: <code>99999999</code>
-                    </button>
-                </div>
-            </div>
 
             <!-- Error container -->
             <div id="errorMsg" class="msg-box msg-error">
@@ -731,6 +692,48 @@
                 <button id="btnContinueMH01" class="btn btn-primary" onclick="submitCopyRequestDirect()">
                     Gửi yêu cầu <i class="fa-solid fa-paper-plane"></i>
                 </button>
+            </div>
+            <!-- Dữ liệu kiểm thử mẫu (Demo Chips tương tác) -->
+            <div class="cl-demo-chips-box" style="margin-top:24px;">
+                <div class="cl-demo-chips-header">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    <span>Dữ liệu kiểm thử mẫu (Demo) - Nhấn chọn để tự động điền vào form:</span>
+                </div>
+                <div class="cl-demo-chips-desc">
+                    Nhấp vào bất kỳ trường hợp nào dưới đây để hệ thống tự động điền Số đăng ký và cấu hình bản sao tương ứng vào form, sau đó nhấn nút <strong>Gửi yêu cầu</strong> để tiếp tục:
+                </div>
+                
+                <div class="cl-demo-chips-group">
+                    <span class="cl-demo-group-label"><i class="fa-solid fa-circle-check" style="color: #059669;"></i> Hợp lệ:</span>
+                    <button type="button" class="cl-demo-chip cl-good" data-reg="1505156435" data-type="Bản sao giấy" title="Hồ sơ Đăng ký lần đầu (Bản sao giấy có phí): 1505156435">
+                        <i class="fa-solid fa-file-shield"></i> Lần đầu: <code>1505156435</code>
+                    </button>
+                    <button type="button" class="cl-demo-chip cl-good" data-reg="1505156436" data-type="Bản sao điện tử" title="Hồ sơ Đăng ký thay đổi (Bản sao điện tử miễn phí): 1505156436">
+                        <i class="fa-solid fa-pen-to-square"></i> Đăng ký thay đổi: <code>1505156436</code>
+                    </button>
+                    <button type="button" class="cl-demo-chip cl-good" data-reg="1505156437" data-type="Bản sao giấy" title="Hồ sơ Xóa đăng ký: 1505156437">
+                        <i class="fa-solid fa-trash-can"></i> Xóa đăng ký: <code>1505156437</code>
+                    </button>
+                    <button type="button" class="cl-demo-chip cl-good" data-reg="1505156438" data-type="Bản sao điện tử" title="Hồ sơ Thông báo xử lý tài sản: 1505156438">
+                        <i class="fa-solid fa-triangle-exclamation"></i> Thông báo xử lý TS: <code>1505156438</code>
+                    </button>
+                    <button type="button" class="cl-demo-chip cl-good" data-reg="1505156439" data-type="Bản sao giấy" title="Hồ sơ Xóa thông báo xử lý: 1505156439">
+                        <i class="fa-solid fa-rectangle-xmark"></i> Xóa TB xử lý: <code>1505156439</code>
+                    </button>
+                </div>
+
+                <div class="cl-demo-chips-group" style="margin-top: 10px;">
+                    <span class="cl-demo-group-label"><i class="fa-solid fa-triangle-exclamation" style="color: #DC2626;"></i> Lỗi / Chặn:</span>
+                    <button type="button" class="cl-demo-chip cl-bad" data-reg="CHUA_HT" title="Số đăng ký này đang trong quá trình xử lý hoặc chưa được duyệt chính thức">
+                        <i class="fa-solid fa-circle-xmark"></i> Chưa hoàn thành: <code>CHUA_HT</code>
+                    </button>
+                    <button type="button" class="cl-demo-chip cl-bad" data-reg="CSDL_FAIL" title="Lỗi kết nối cơ sở dữ liệu. Vui lòng thử lại sau.">
+                        <i class="fa-solid fa-database"></i> Lỗi kết nối CSDL: <code>CSDL_FAIL</code>
+                    </button>
+                    <button type="button" class="cl-demo-chip cl-bad" data-reg="99999999" title="Số đăng ký không tồn tại trên hệ thống">
+                        <i class="fa-solid fa-ban"></i> Không tồn tại: <code>99999999</code>
+                    </button>
+                </div>
             </div>
         </div>
 
@@ -1035,7 +1038,7 @@
         const mockAssets = [
             { kind: 'chassis', typeName: 'Phương tiện giao thông cơ giới đường bộ, xe máy chuyên dùng CÓ số khung (ô tô, mô tô, xe gắn máy...)',
               items: [{ name: 'Xe ô tô con 5 chỗ', brandColor: 'Toyota Vios 1.5G, màu đen', frameNo: 'RLKBF3F1XMN012345', engineNo: '2NR-A123456', plateNo: '30H-123.45' }] },
-            { kind: 'vehicle', typeName: 'Tài sản bảo đảm là tàu cá; phương tiện giao thông đường thủy nội địa; phương tiện giao thông đường sắt, đường thủy, đường sắt',
+            { kind: 'vehicle', typeName: 'Tài sản bảo đảm là tàu cá; phương tiện giao thông đường thủy nội địa; phương tiện giao thông đường sắt; phương tiện chuyên dùng trên đường bộ, đường thủy, đường sắt',
               items: [{ name: 'Tàu cá vỏ gỗ', brand: 'Máy chính Yanmar 6HA2M-WDT, công suất 150CV', owner: 'Công ty TNHH Hải Nam', regNo: 'HP-99882-TS', issuer: 'Chi cục Thủy sản thành phố Hải Phòng', level: 'Tàu cá nhóm II (chiều dài từ 12 m đến dưới 15 m)' }] },
             { kind: 'right', typeName: 'Tài sản bảo đảm là quyền tài sản hoặc một phần quyền tài sản',
               items: [{ name: 'Quyền đòi nợ trị giá 1.500.000.000 VNĐ', basis: 'Phát sinh từ Hợp đồng mua bán hàng hóa số 12/2026/HĐMB ký giữa Công ty TNHH Hải Nam và Công ty CP Thương mại Minh Long' }] },

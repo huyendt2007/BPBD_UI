@@ -10,8 +10,10 @@
     <link rel="stylesheet" href="nhan_du_lieu_bpbd.css?v=20261007g">
     <script src="../../Common/iframe_helper.js"></script>
     <!-- Quy tắc Font chữ và Cỡ chữ chung (18/12/2026) - Tai_lieu_thiet_ke/De_xuat_Quy_tac_Font_chu.md -->
-    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261218f">
-    <script src="../../Common/quy_tac_font_chu.js?v=20261218f" defer></script>
+    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261221h">
+    <script src="../../Common/quy_tac_font_chu.js?v=20261221h" defer></script>
+<!-- Popup Xác nhận dùng chung của BPBĐ (nút Hủy bỏ / Đồng ý) -->
+<script src="bpbd_popup_xac_nhan.js?v=20261221a"></script>
 </head>
 <body>
 <div class="container">
@@ -42,13 +44,7 @@
     </div>
 </div>
 
-<div class="modal-overlay" id="confirmModal">
-    <div class="modal-content small">
-        <div class="modal-header"><h3 id="cfTitle"><i class="fa-solid fa-circle-question"></i> Xác nhận</h3><button class="modal-close" onclick="closeConfirm()" aria-label="Đóng">&times;</button></div>
-        <div class="modal-body" id="cfMsg"></div>
-        <div class="modal-footer"><button class="btn btn-outline" onclick="closeConfirm()">Hủy</button><button class="btn btn-primary" id="cfOk">Đồng ý</button></div>
-    </div>
-</div>
+<!-- Popup Xác nhận dùng chung: bpbd_popup_xac_nhan.js (confirmBox) -->
 
 <script src="nhan_du_lieu_bpbd_spec.js?v=20261007g"></script>
 <script src="nhan_du_lieu_bpbd_common.js?v=20261007g"></script>
@@ -243,17 +239,14 @@ function renderFiles() {
     });
 }
 
-function closeConfirm() { document.getElementById('confirmModal').classList.remove('active'); }
-function confirmBox(title, html, onOk) {
-    document.getElementById('cfTitle').innerHTML = `<i class="fa-solid fa-circle-question"></i> ${e(title)}`;
-    document.getElementById('cfMsg').innerHTML = html;
-    document.getElementById('cfOk').onclick = () => { closeConfirm(); onOk(); };
-    document.getElementById('confirmModal').classList.add('active');
+// Popup Xác nhận dùng chung của BPBĐ (bpbd_popup_xac_nhan.js): nút Hủy bỏ / Đồng ý; nội dung có thao tác xóa thì đổi sang kiểu xóa (màu đỏ)
+function confirmBox(title, html, onOk, xoa) {
+    BpbdXacNhan.mo({ tieuDe: title, html: html.indexOf('<p') === 0 || html.indexOf('<ul') === 0 ? html : `<p>${html}</p>`, xoa, dongY: onOk });
 }
 function cancelForm() {
     const back = () => { location.href = MODE === 'edit' ? `nhan_du_lieu_bpbd_chi_tiet.html?loai=${TYPE}&id=${rec.id}` : `nhan_du_lieu_bpbd.html?loai=${TYPE}`; };
     if (!dirty) return back();
-    confirmBox('Hủy bỏ', 'Dữ liệu đang nhập chưa được lưu. Bạn có chắc chắn muốn hủy bỏ?', back);
+    confirmBox('Xác nhận hủy bỏ', 'Dữ liệu đang nhập chưa được lưu. Bạn có chắc chắn muốn hủy bỏ?', back);
 }
 function buildPack() {
     const noChildren = !NDL.hasChildren(TYPE, NDL.loaiDK(data.hs)); // Loại đăng ký không nhập chủ thể, tài sản
@@ -312,7 +305,7 @@ function saveForm() {
     if (!BPTL.validate(DOC_TL)) { const bad = document.querySelector('#docTlHost .is-invalid'); if (bad) bad.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
     data.files = rowsToFiles(BPTL.get(DOC_TL));
     const go = () => commit(pack, reason);
-    if (v.warnings.length) confirmBox('Hồ sơ có cảnh báo', `<ul class="msg-list">${v.warnings.map(w => `<li class="w">${e(w)}</li>`).join('')}</ul><p>Cảnh báo không chặn việc lưu. Bạn có muốn tiếp tục lưu hồ sơ?</p>`, go);
+    if (v.warnings.length) confirmBox('Hồ sơ có cảnh báo', `<ul class="msg-list">${v.warnings.map(w => `<li class="w">${e(w)}</li>`).join('')}</ul><p>Cảnh báo không chặn việc lưu. Bạn có muốn tiếp tục lưu hồ sơ?</p>`, go, false);
     else go();
 }
 function diff(pack) {
@@ -354,7 +347,7 @@ renderHs(); renderGrids(); renderFiles();
 </script>
 
     <script src="../../Common/grid_align.js?v=20261030s2"></script>
-    <script src="bpbd_dong_bo_giao_dien.js?v=20261113f"></script>
+    <script src="bpbd_dong_bo_giao_dien.js?v=20261221e"></script>
     <script src="bpbd_bo_cuc_co_dinh.js?v=20261127bc5"></script>
 </body>
 </html>

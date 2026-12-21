@@ -342,10 +342,15 @@
         #ntc_phuongxa_group:not([style*="none"]) + .form-group {
             grid-column: span 1 !important;
         }
+        /* Nút có lớp .hidden phải ẩn thật (admin-ui-standardizer ép .admin-compact-filter button hiển thị inline-flex !important) */
+        .admin-compact-filter .btn.hidden,
+        .admin-compact-filter button.hidden:not(.bpbd-filter-toggle-btn):not(.icon-btn) { display: none !important; }
     </style>
     <!-- Quy tắc Font chữ và Cỡ chữ chung (18/12/2026) - Tai_lieu_thiet_ke/De_xuat_Quy_tac_Font_chu.md -->
-    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261218f">
-    <script src="../../Common/quy_tac_font_chu.js?v=20261218f" defer></script>
+    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261221h">
+    <script src="../../Common/quy_tac_font_chu.js?v=20261221h" defer></script>
+<!-- Popup Xác nhận dùng chung của BPBĐ (nút Hủy bỏ / Đồng ý) -->
+<script src="bpbd_popup_xac_nhan.js?v=20261221a"></script>
 </head>
 
 <body>
@@ -409,13 +414,13 @@
 
                     <!-- Hàng 2 -->
                     <div class="form-group">
-                        <label class="form-label">Kênh tiếp nhận</label>
+                        <label class="form-label">Hình thức tiếp nhận</label>
                         <select class="form-select" id="filterChannel" onchange="filterDossiers()">
                             <option value="">Tất cả</option>
-                            <option value="truc_tiep">Trực tiếp tại quầy</option>
-                            <option value="buu_dien">Qua bưu điện</option>
-                            <option value="fax">Fax</option>
+                            <option value="truc_tiep">Trực tiếp</option>
+                            <option value="buu_dien">Qua dịch vụ bưu chính</option>
                             <option value="email">Email</option>
+                            <option value="fax">Fax</option>
                         </select>
                     </div>
                     <div class="form-group">
@@ -571,14 +576,14 @@
                     </h2>
 
                     <div class="grid-3-cols">
-                        <!-- Kênh tiếp nhận -->
+                        <!-- Hình thức tiếp nhận -->
                         <div class="form-group">
-                            <label class="form-label">Kênh tiếp nhận <span class="required-mark">*</span></label>
+                            <label class="form-label">Hình thức tiếp nhận <span class="required-mark">*</span></label>
                             <select class="form-select" id="kenhTiepNhan">
-                                <option value="truc_tiep" selected>Trực tiếp tại quầy</option>
-                                <option value="buu_dien">Qua bưu điện</option>
-                                <option value="fax">Fax</option>
+                                <option value="truc_tiep" selected>Trực tiếp</option>
+                                <option value="buu_dien">Qua dịch vụ bưu chính</option>
                                 <option value="email">Email</option>
+                                <option value="fax">Fax</option>
                             </select>
                         </div>
 
@@ -922,8 +927,9 @@
                                 <h2 class="section-title" id="titleBenTheChap"
                                     style="border: none; padding: 0; margin: 0; font-size: 15px;">Bên thế chấp</h2>
                                 <button type="button" class="btn btn-outline-primary hidden" id="btnThemTC"
-                                    style="margin: 0;">+ Thêm Bên thế chấp</button>
+                                    style="margin: 0; display: none;">+ Thêm Bên thế chấp</button>
                             </div>
+                            <p class="form-text" id="goiYNhieuTC" style="font-size: 12px; color: var(--text-muted); margin: -4px 0 var(--spacing-sm);"></p>
 
                             <div id="subFormBenTheChap" class="sub-form">
                                 <div
@@ -982,7 +988,7 @@
                                     style="margin-top: var(--spacing-md); padding-top: 16px; border: none; justify-content: flex-end;">
                                     <button type="button" class="btn btn-outline-primary hidden" id="btnHuyTC"
                                         style="margin-right: 8px;">HỦY</button>
-                                    <button type="button" class="btn btn-primary" id="btnLuuTC">LƯU</button>
+                                    <button type="button" class="btn btn-primary" id="btnLuuTC">THÊM VÀO DANH SÁCH</button>
                                 </div>
                             </div>
 
@@ -1018,9 +1024,10 @@
                                     style="border: none; padding: 0; margin: 0; font-size: 15px;">Bên nhận thế chấp</h2>
                                 <div id="wrapperBtnNTC" style="display: flex; gap: 8px;">
                                     <button type="button" class="btn btn-outline-primary hidden" id="btnThemNTC"
-                                        style="margin: 0;">+ Thêm Bên nhận thế chấp</button>
+                                        style="margin: 0; display: none;">+ Thêm Bên nhận thế chấp</button>
                                 </div>
                             </div>
+                            <p class="form-text" id="goiYNhieuNTC" style="font-size: 12px; color: var(--text-muted); margin: -4px 0 var(--spacing-sm);"></p>
 
                             <div id="subFormBenNhanTheChap" class="sub-form">
                                 <div class="grid-2-cols">
@@ -1055,7 +1062,7 @@
                                     style="margin-top: var(--spacing-md); padding-top: 16px; border: none; justify-content: flex-end;">
                                     <button type="button" class="btn btn-outline-primary hidden" id="btnHuyNTC"
                                         style="margin-right: 8px;">HỦY</button>
-                                    <button type="button" class="btn btn-primary" id="btnLuuNTC">LƯU</button>
+                                    <button type="button" class="btn btn-primary" id="btnLuuNTC">THÊM VÀO DANH SÁCH</button>
                                 </div>
                             </div>
 
@@ -1544,7 +1551,7 @@
 
     <script src="../../Common/countries.js"></script>
     <script src="../../Common/dia_ban_vn.js"></script>
-    <script src="dang_ky_bpbd.js?v=20261127bc4"></script>
+    <script src="dang_ky_bpbd.js?v=20261214a"></script>
 
     <!-- SCRIPT ĐIỀU HỢP CÁN BỘ & ĐỐI SOÁT LIÊN KẾT -->
     <script>
@@ -1841,12 +1848,12 @@
 
             pageData.forEach((row, index) => {
                 // Map values to display text
-                let channelText = 'Trực tiếp tại quầy';
-                if (row.channel === 'buu_dien') channelText = 'Qua bưu điện';
+                let channelText = 'Trực tiếp';
+                if (row.channel === 'buu_dien') channelText = 'Qua dịch vụ bưu chính';
                 else if (row.channel === 'fax') channelText = 'Fax';
                 else if (row.channel === 'email') channelText = 'Email';
-                else if (row.channel === 'truc_tiep') channelText = 'Trực tiếp tại quầy';
-                else channelText = row.channel || 'Trực tiếp tại quầy';
+                else if (row.channel === 'truc_tiep') channelText = 'Trực tiếp';
+                else channelText = row.channel || 'Trực tiếp';
 
                 const payMethodText = row.paymentMethod === 'tien_mat' ? 'Nộp tiền mặt' : (row.paymentMethod === 'chuyen_khoan' ? 'Chuyển khoản ngân hàng' : 'Miễn phí');
 
@@ -2185,8 +2192,9 @@
             document.getElementById('dossier-form-section').style.display = 'block';
         }
 
+        // Popup Xác nhận dùng chung của BPBĐ (bpbd_popup_xac_nhan.js), kiểu xóa: nút Hủy bỏ / Đồng ý
         function deleteDossier(id) {
-            if (confirm(`Bạn có chắc chắn muốn xóa hồ sơ ${id} không?`)) {
+            BpbdXacNhan.mo({ tieuDe: 'Xác nhận xóa', noiDung: `Bạn có chắc chắn muốn xóa hồ sơ ${id} không?`, xoa: true, dongY: () => {
                 let list = [];
                 const cached = localStorage.getItem('custom_mock_profiles');
                 if (cached) {
@@ -2196,7 +2204,7 @@
                 localStorage.setItem('custom_mock_profiles', JSON.stringify(list));
                 alert(`Đã xóa hồ sơ ${id} thành công.`);
                 filterDossiers();
-            }
+            } });
         }
 
         function submitDossierForReview(id) {
@@ -2541,6 +2549,25 @@
             const chkHangHoa = document.getElementById('chkHangHoa');
             const chkChungKhoan = document.getElementById('chkChungKhoan');
 
+            // Thông tin chủ thể đang nhập (chưa bấm THÊM VÀO DANH SÁCH) được tự thêm vào danh sách
+            let loiFormChuThe = null;
+            [['subFormBenTheChap', 'btnLuuTC'], ['subFormBenNhanTheChap', 'btnLuuNTC']].forEach(([idForm, idNut]) => {
+                const form = document.getElementById(idForm);
+                const nut = document.getElementById(idNut);
+                if (!form || !nut || loiFormChuThe) return;
+                const coDuLieu = Array.from(form.querySelectorAll('input:not([type=checkbox]):not([type=radio]):not([type=hidden]), textarea'))
+                    .some(i => i.value.trim() && !(i.closest('[style*="display: none"], .hidden')));
+                if (!coDuLieu) return;
+                nut.click();
+                loiFormChuThe = form.querySelector('.is-invalid');
+            });
+            if (loiFormChuThe) {
+                if (isSection2Collapsed) toggleCollapsible();
+                loiFormChuThe.scrollIntoView({ block: 'center' });
+                loiFormChuThe.focus();
+                return;
+            }
+
             // Quick check for lists
             if (tbodyTC.querySelectorAll('tr').length <= 1 && !tbodyTC.querySelector('tr').dataset.ten) {
                 if (isSection2Collapsed) toggleCollapsible();
@@ -2611,7 +2638,7 @@
                     { id: 'node-1', title: 'Tiếp nhận quầy', date: document.getElementById('thoiDiemTiepNhan').value, status: status, active: true }
                 ],
                 internalLogs: [
-                    { time: document.getElementById('thoiDiemTiepNhan').value, user: 'Quầy Một Cửa', action: 'Tiếp nhận', comment: `Tiếp nhận kênh: ${document.getElementById('kenhTiepNhan').value}.` }
+                    { time: document.getElementById('thoiDiemTiepNhan').value, user: 'Quầy Một Cửa', action: 'Tiếp nhận', comment: `Hình thức tiếp nhận: ${document.getElementById('kenhTiepNhan').selectedOptions[0].text}.` }
                 ]
             };
 
@@ -2637,7 +2664,7 @@
                 }
 
                 newDossier.handlingOfficer = existingDossier.handlingOfficer;
-                newDossier.channel = existingDossier.channel || 'Trực tiếp tại quầy';
+                newDossier.channel = existingDossier.channel || 'Trực tiếp';
                 newDossier.timeline = existingDossier.timeline;
 
                 const timeNow = new Date().toLocaleDateString('vi-VN') + ' ' + new Date().toLocaleTimeString('vi-VN', { hour12: false }).substring(0, 5);
@@ -2692,7 +2719,7 @@
             }
             isScanCompleted = true;
 
-            // Kênh tiếp nhận
+            // Hình thức tiếp nhận
             if (selectedItem.channel) {
                 const kenh = document.getElementById('kenhTiepNhan');
                 if (kenh) {
@@ -2792,19 +2819,15 @@
                 }
             }, 50);
 
-            // Ẩn hiển thị các phần nhập liệu chủ thể ban đầu, hiện lưới và nút thêm mới
+            // Biểu mẫu chủ thể luôn mở (trống) để nhập thêm người; lưới hiển thị các chủ thể đã có
             const subFormBenTheChap = document.getElementById('subFormBenTheChap');
-            const btnThemTC = document.getElementById('btnThemTC');
             const btnHuyTC = document.getElementById('btnHuyTC');
-            if (subFormBenTheChap) subFormBenTheChap.classList.add('hidden');
-            if (btnThemTC) btnThemTC.classList.remove('hidden');
+            if (subFormBenTheChap) subFormBenTheChap.classList.remove('hidden');
             if (btnHuyTC) btnHuyTC.classList.add('hidden');
 
             const subFormBenNhanTheChap = document.getElementById('subFormBenNhanTheChap');
-            const btnThemNTC = document.getElementById('btnThemNTC');
             const btnHuyNTC = document.getElementById('btnHuyNTC');
-            if (subFormBenNhanTheChap) subFormBenNhanTheChap.classList.add('hidden');
-            if (btnThemNTC) btnThemNTC.classList.remove('hidden');
+            if (subFormBenNhanTheChap) subFormBenNhanTheChap.classList.remove('hidden');
             if (btnHuyNTC) btnHuyNTC.classList.add('hidden');
 
             // Dòng lưới được dựng qua BPBDPartyGrid (dang_ky_bpbd.js) để cùng cấu trúc cột với dòng thêm mới
@@ -2983,7 +3006,7 @@
     </script>
     <!-- Flatpickr JS -->
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
-    <script src="admin-ui-standardizer.js"></script>
+    <script src="admin-ui-standardizer.js?v=20261221e"></script>
     <script src="../../Common/grid_align.js?v=20261030s2"></script>
     <script src="bpbd_bo_cuc_co_dinh.js?v=20261127bc5"></script>
 </body>

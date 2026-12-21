@@ -2170,8 +2170,10 @@
         }
     </style>
     <!-- Quy tắc Font chữ và Cỡ chữ chung (18/12/2026) - Tai_lieu_thiet_ke/De_xuat_Quy_tac_Font_chu.md -->
-    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261218f">
-    <script src="../../Common/quy_tac_font_chu.js?v=20261218f" defer></script>
+    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261221h">
+    <script src="../../Common/quy_tac_font_chu.js?v=20261221h" defer></script>
+<!-- Popup Xác nhận dùng chung của BPBĐ (nút Hủy bỏ / Đồng ý) -->
+<script src="bpbd_popup_xac_nhan.js?v=20261221a"></script>
 </head>
 
 <body>
@@ -2448,28 +2450,7 @@
         </div>
     </div>
 
-    <!-- ==========================================================================
-         CUSTOM MODAL XÁC NHẬN HỦY DỮ LIỆU [MSG-CFM-UCPS-001]
-         ========================================================================== -->
-    <div class="modal" id="modalCopyConfirm" style="display:none">
-        <div class="modal-box" style="width:min(500px, 94vw);max-height:90vh;display:flex;flex-direction:column;overflow:hidden">
-            <div class="modal-head" style="padding:20px 24px 14px;border-bottom:1px solid var(--line);flex-shrink:0;display:flex;justify-content:space-between;align-items:center">
-                <h3 style="margin:0;color:#d97706;font-size:16px;font-weight:700;display:flex;align-items:center;gap:8px">
-                    <i class="fa-solid fa-triangle-exclamation"></i> Xác nhận hủy bỏ
-                </h3>
-                <button type="button" class="icon" onclick="closeCopyModal('modalCopyConfirm')"><i class="fa-solid fa-xmark"></i></button>
-            </div>
-            <div class="modal-body" style="padding:24px;overflow-y:auto;flex:1">
-                <p style="margin:0;font-size:14px;line-height:1.5;color:#334155">
-                    Dữ liệu đang nhập chưa được lưu. Bạn có chắc chắn muốn hủy bỏ?
-                </p>
-            </div>
-            <div class="modal-foot" style="padding:14px 24px 20px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:10px;flex-shrink:0;background:#fff">
-                <button type="button" class="btn" onclick="closeCopyModal('modalCopyConfirm')">Hủy</button>
-                <button type="button" class="btn danger" onclick="executeCopyCancel()">Đồng ý</button>
-            </div>
-        </div>
-    </div>
+    <!-- Popup xác nhận hủy dữ liệu [MSG-CFM-UCPS-001]: Popup Xác nhận dùng chung (bpbd_popup_xac_nhan.js, hoiHuyNhapLieu) -->
 
     <!-- Danh sách Lãnh đạo có thẩm quyền (Combobox có ô tìm kiếm tại Popup Trình ký bản sao) -->
     <datalist id="copyLeaderOptions">
@@ -2478,22 +2459,7 @@
         <option value="Nguyễn Văn Lãnh Đạo - Phó Giám đốc Trung tâm"></option>
     </datalist>
 
-    <!-- CUSTOM MODAL XÁC NHẬN TỪ CHỐI [MSG-CFM-BS-001] -->
-    <div class="modal" id="modalCopyRejectConfirm" style="display:none">
-        <div class="modal-box" style="width:min(480px, 94vw);max-height:90vh;display:flex;flex-direction:column;overflow:hidden">
-            <div class="modal-head" style="padding:20px 24px 14px;border-bottom:1px solid var(--line);flex-shrink:0;display:flex;justify-content:space-between;align-items:center">
-                <h3 style="margin:0;color:#dc2626;font-size:16px;font-weight:700">Xác nhận từ chối</h3>
-                <button type="button" class="icon" onclick="cancelCopyRejectConfirm()"><i class="fa-solid fa-xmark"></i></button>
-            </div>
-            <div class="modal-body" style="padding:24px">
-                <p style="margin:0;font-size:14px;line-height:1.5;color:#334155">Bạn có chắc chắn muốn từ chối yêu cầu cung cấp bản sao này không?</p>
-            </div>
-            <div class="modal-foot" style="padding:14px 24px 20px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:10px;background:#fff">
-                <button type="button" class="btn" onclick="cancelCopyRejectConfirm()">Không</button>
-                <button type="button" class="btn danger" onclick="executeCopyReject()">Có</button>
-            </div>
-        </div>
-    </div>
+    <!-- Popup xác nhận từ chối [MSG-CFM-BS-001]: Popup Xác nhận dùng chung (bpbd_popup_xac_nhan.js, confirmCopyReject) -->
     <!-- ==========================================================================
          UC-CCTT-CB.MH04: POPUP TRÌNH KÝ KẾT QUẢ CUNG CẤP THÔNG TIN (STICKY HEAD/FOOT)
          ========================================================================== -->
@@ -2734,7 +2700,7 @@ const qs = new URLSearchParams(location.search);
                     resultMethod: (found && found.resultMethod) || (isRet ? 'Trực tiếp tại bộ phận một cửa' : 'Cách thức điện tử'),
                     resultAddress: (found && (found.resultAddress || found.requesterAddress)) || (isRet ? 'Số 88 Lê Văn Lương, Phường Thanh Xuân, TP Hà Nội, Việt Nam' : 'Số 18 phố Lý Thường Kiệt, Phường Cửa Nam, TP Hà Nội, Việt Nam'),
                     resultEmail: (found && (found.resultEmail || found.email)) || (isRet ? 'minhchau@anphu.example.com' : 'duc@example.com'),
-                    channel: (found && found.channel) || 'Trực tiếp tại quầy',
+                    channel: (found && found.channel) || 'Trực tiếp',
                     source: 'Cán bộ nhập liệu',
                     status: isRet ? 'Bị trả lại' : ((found && found.status) || 'Chờ giải quyết'),
                     amount: (found && found.amount) || 30000,
@@ -2820,7 +2786,7 @@ const qs = new URLSearchParams(location.search);
                     paymentTime: '24/09/2026 08:45',
                     paymentOfficer: 'Trần Thu Hà',
                     paymentStatus: 'Đã thu',
-                    channel: 'Trực tiếp tại quầy',
+                    channel: 'Trực tiếp',
                     source: 'Cán bộ nhập liệu',
                     status: isReturnedMock ? 'Bị trả lại' : (copyData.status || 'Chờ giải quyết'),
                     agency: 'Trung tâm Đăng ký giao dịch, tài sản tại TP Hà Nội',
@@ -2865,7 +2831,7 @@ const qs = new URLSearchParams(location.search);
                 paymentMethod: 'tien_mat',
                 paymentStatus: 'Đã thu',
                 resultMethod: 'truc_tiep',
-                channel: 'Trực tiếp tại quầy',
+                channel: 'Trực tiếp',
                 status: 'Chờ giải quyết',
                 customerAccountType: 'Tài khoản trực tuyến',
                 amount: 80000,
@@ -2914,6 +2880,13 @@ const qs = new URLSearchParams(location.search);
         function kv(label, value) {
             return `<div class="kv"><span>${label}</span><b>${e(value || '-')}</b></div>`;
         }
+        // Hình thức tiếp nhận hồ sơ giấy: Trực tiếp, Qua dịch vụ bưu chính, Email, Fax.
+        // Dữ liệu đã lưu theo tên cũ («Trực tiếp tại quầy», «Qua bưu điện») được hiển thị theo tên mới.
+        function hinhThucTN(v) {
+            if (!v || v === 'Trực tiếp tại quầy') return 'Trực tiếp';
+            if (v === 'Qua bưu điện' || v === 'Qua bưu chính') return 'Qua dịch vụ bưu chính';
+            return v;
+        }
         function field(label, value = '', attrs = '') {
             return `<div class="field"><label>${label}</label><input ${attrs} value="${e(value)}"></div>`;
         }
@@ -2953,7 +2926,7 @@ const qs = new URLSearchParams(location.search);
                     kv('Mã QR/mã vạch', 'QR-' + p.id),
                     kv('Trạng thái hồ sơ', p.status || 'Chờ giải quyết'),
                     kv('Nguồn tiếp nhận', 'Cán bộ nhập liệu'),
-                    kv('Kênh tiếp nhận', p.channel || 'Trực tiếp tại quầy'),
+                    kv('Hình thức tiếp nhận', hinhThucTN(p.channel)),
                     kv('Thời điểm tiếp nhận', p.date),
                     kv('Đơn vị tiếp nhận', p.agency || 'Trung tâm Đăng ký giao dịch, tài sản tại TP Hà Nội'),
                     kv('Cán bộ tiếp nhận', p.officer || 'Nguyễn Thị Tiếp Nhận'),
@@ -3146,7 +3119,7 @@ const qs = new URLSearchParams(location.search);
                     <div class="card-h">
                         <div style="display:flex;align-items:center;gap:8px">
                             <i class="fa-solid fa-file-invoice" style="color:var(--primary)"></i>
-                            <h2 style="font-size:15px;margin:0">1. Thông tin tiếp nhận</h2>
+                            <h2 style="font-size:15px;margin:0">Thông tin tiếp nhận</h2>
                         </div>
                         ${docStatusBadge}
                     </div>
@@ -3155,7 +3128,7 @@ const qs = new URLSearchParams(location.search);
                             ${kv('Mã hồ sơ', p.id)}
                             ${kv('Số đơn giấy', p.paper || 'PG-0136')}
                             ${kv('Nguồn tiếp nhận', p.source || 'Cán bộ nhập liệu')}
-                            ${kv('Kênh tiếp nhận', p.channel || 'Trực tiếp tại quầy')}
+                            ${kv('Hình thức tiếp nhận', hinhThucTN(p.channel))}
                             ${kv('Thời điểm tiếp nhận', p.date || '21/07/2026 15:50')}
                             ${kv('Đơn vị tiếp nhận', p.agency || 'Trung tâm Đăng ký giao dịch, tài sản tại TP Hà Nội')}
                             ${kv('Cán bộ tiếp nhận', p.officer || 'Nguyễn Thị Tiếp Nhận')}
@@ -3170,7 +3143,7 @@ const qs = new URLSearchParams(location.search);
                     <div class="card-h">
                         <div style="display:flex;align-items:center;gap:8px">
                             <i class="fa-solid fa-user-tie" style="color:var(--primary)"></i>
-                            <h2 style="font-size:15px;margin:0">2. Thông tin người yêu cầu</h2>
+                            <h2 style="font-size:15px;margin:0">Thông tin người yêu cầu</h2>
                         </div>
                     </div>
                     <div class="card-b">
@@ -3197,7 +3170,7 @@ const qs = new URLSearchParams(location.search);
                     <div class="card-h">
                         <div style="display:flex;align-items:center;gap:8px">
                             <i class="fa-solid fa-address-card" style="color:var(--primary)"></i>
-                            <h2 style="font-size:15px;margin:0">3. Thông tin người nộp hồ sơ</h2>
+                            <h2 style="font-size:15px;margin:0">Thông tin người nộp hồ sơ</h2>
                         </div>
                     </div>
                     <div class="card-b">
@@ -3221,7 +3194,7 @@ const qs = new URLSearchParams(location.search);
                     <div class="card-h">
                         <div style="display:flex;align-items:center;gap:8px">
                             <i class="fa-solid fa-receipt" style="color:var(--primary)"></i>
-                            <h2 style="font-size:15px;margin:0">4. Thông tin loại yêu cầu và lệ phí</h2>
+                            <h2 style="font-size:15px;margin:0">Thông tin loại yêu cầu và lệ phí</h2>
                         </div>
                         ${feeStatusBadge}
                     </div>
@@ -3257,7 +3230,7 @@ const qs = new URLSearchParams(location.search);
                     <div class="card-h">
                         <div style="display:flex;align-items:center;gap:8px">
                             <i class="fa-solid fa-paperclip" style="color:var(--primary)"></i>
-                            <h2 style="font-size:15px;margin:0">5. Tài liệu đính kèm</h2>
+                            <h2 style="font-size:15px;margin:0">Tài liệu đính kèm</h2>
                         </div>
                     </div>
                     <div class="card-b">${taiLieuHtml}</div>
@@ -3284,7 +3257,7 @@ const qs = new URLSearchParams(location.search);
                     <div class="card-h">
                         <div style="display:flex;align-items:center;gap:8px">
                             <i class="fa-solid fa-timeline" style="color:var(--primary)"></i>
-                            <h2 style="font-size:15px;margin:0">6. Lịch sử trạng thái</h2>
+                            <h2 style="font-size:15px;margin:0">Lịch sử trạng thái</h2>
                         </div>
                     </div>
                     <div class="card-b">
@@ -3788,8 +3761,9 @@ const qs = new URLSearchParams(location.search);
             return `<section class="form-block" id="blockPartyTC">
         <div class="block-head">
             <h3 id="regTitleTC">Bên thế chấp</h3>
-            <button type="button" class="btn small" id="regBtnThemTC" onclick="openRegPartyForm('tc')">+ Thêm Bên thế chấp</button>
+            <button type="button" class="btn small" id="regBtnThemTC" onclick="openRegPartyForm('tc')" style="display:none !important">+ Thêm Bên thế chấp</button>
         </div>
+        <p class="form-hint" id="regGoiYNhieuTC" style="font-size:12px;color:var(--muted);margin:-4px 0 10px"></p>
         <div id="regErrorTC" class="error-text" style="display:none;margin-bottom:12px;padding:10px 14px;background:#fef2f2;border:1px solid #fca5a5;border-radius:6px;font-size:13px"><i class="fa-solid fa-circle-exclamation"></i> Vui lòng thêm ít nhất một Bên thế chấp vào danh sách.</div>
 
         <div class="sub-form" id="regSubFormTC">
@@ -3835,8 +3809,8 @@ const qs = new URLSearchParams(location.search);
             </div>
 
             <div class="toolbar" style="margin-top:14px">
-                <button type="button" class="btn" onclick="cancelRegPartyForm('tc')">HỦY</button>
-                <button type="button" class="btn primary" onclick="saveRegParty('tc')">LƯU</button>
+                <button type="button" class="btn" id="regBtnHuyTC" onclick="cancelRegPartyForm('tc')" style="display:none !important">HỦY</button>
+                <button type="button" class="btn primary" id="regBtnLuuTC" onclick="saveRegParty('tc')">THÊM VÀO DANH SÁCH</button>
             </div>
         </div>
 
@@ -3862,10 +3836,11 @@ const qs = new URLSearchParams(location.search);
         <div class="block-head">
             <h3 id="regTitleNTC">Bên nhận thế chấp</h3>
             <div style="display:flex;gap:8px;flex-wrap:wrap">
-                <button type="button" class="btn small" id="regBtnThemNTC" onclick="openRegPartyForm('ntc')">+ Thêm Bên nhận thế chấp</button>
+                <button type="button" class="btn small" id="regBtnThemNTC" onclick="openRegPartyForm('ntc')" style="display:none !important">+ Thêm Bên nhận thế chấp</button>
                 <button type="button" class="btn small" id="regBtnLayNguoiDangKy" onclick="fillRegRegistrantAsParty()">THÊM NGƯỜI ĐĂNG KÝ LÀ BÊN NHẬN THẾ CHẤP</button>
             </div>
         </div>
+        <p class="form-hint" id="regGoiYNhieuNTC" style="font-size:12px;color:var(--muted);margin:-4px 0 10px"></p>
         <div id="regErrorNTC" class="error-text" style="display:none;margin-bottom:12px;padding:10px 14px;background:#fef2f2;border:1px solid #fca5a5;border-radius:6px;font-size:13px"><i class="fa-solid fa-circle-exclamation"></i> Vui lòng thêm ít nhất một Bên nhận thế chấp vào danh sách.</div>
 
         <div class="sub-form" id="regSubFormNTC">
@@ -3896,8 +3871,8 @@ const qs = new URLSearchParams(location.search);
                 </div>
             </div>
             <div class="toolbar" style="margin-top:14px">
-                <button type="button" class="btn" onclick="cancelRegPartyForm('ntc')">HỦY</button>
-                <button type="button" class="btn primary" onclick="saveRegParty('ntc')">LƯU</button>
+                <button type="button" class="btn" id="regBtnHuyNTC" onclick="cancelRegPartyForm('ntc')" style="display:none !important">HỦY</button>
+                <button type="button" class="btn primary" id="regBtnLuuNTC" onclick="saveRegParty('ntc')">THÊM VÀO DANH SÁCH</button>
             </div>
         </div>
 
@@ -4194,7 +4169,15 @@ const qs = new URLSearchParams(location.search);
 
             if (!form) return;
             form.classList.remove('hidden');
-            if (addBtn) addBtn.style.display = 'none';
+            if (addBtn) addBtn.style.setProperty('display', 'none', 'important');
+            const huyBtn = document.getElementById(isTC ? 'regBtnHuyTC' : 'regBtnHuyNTC');
+            const luuBtn = document.getElementById(isTC ? 'regBtnLuuTC' : 'regBtnLuuNTC');
+            // !important vì admin-ui-standardizer ép nút trong .admin-compact-filter hiển thị inline-flex !important
+            if (huyBtn) {
+                if (editIdx >= 0) huyBtn.style.removeProperty('display');
+                else huyBtn.style.setProperty('display', 'none', 'important');
+            }
+            if (luuBtn) luuBtn.textContent = editIdx >= 0 ? 'CẬP NHẬT' : 'THÊM VÀO DANH SÁCH';
 
             // Clear inline errors
             clearAllErrors(form);
@@ -4273,11 +4256,8 @@ const qs = new URLSearchParams(location.search);
             wardCtl(isTC ? 'regTcPhuongXa' : 'regNtcPhuongXa')?.reset();
             editingPartyIndex = -1;
             editingPartySide = null;
-
-            if (regParties[side].length > 0) {
-                form.classList.add('hidden');
-                if (addBtn) addBtn.style.display = 'inline-flex';
-            }
+            // Biểu mẫu luôn mở, trở về trạng thái thêm mới để nhập chủ thể tiếp theo
+            openRegPartyForm(side, -1, false);
         }
 
         function saveRegParty(side) {
@@ -4402,18 +4382,13 @@ const qs = new URLSearchParams(location.search);
             const item = list && list[index];
             if (!item) return;
 
-            modalTitle.textContent = 'Xác nhận xóa chủ thể';
-            modalBody.innerHTML = `
-        <div style="padding:10px 0">
-            <p>Bạn có chắc chắn muốn xóa chủ thể <b>${e(item.ten)}</b> khỏi danh sách <b>${side === 'tc' ? 'Bên thế chấp' : 'Bên nhận thế chấp'}</b> không?</p>
-            <p style="color:var(--muted);font-size:13px;margin-top:6px">Thao tác này sẽ gỡ bỏ thông tin chủ thể ra khỏi hồ sơ đăng ký.</p>
-        </div>
-        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:20px;border-top:1px solid var(--line);padding-top:16px">
-            <button type="button" class="btn" onclick="closeModal()">Hủy</button>
-            <button type="button" class="btn danger" onclick="executeDeleteParty('${side}', ${index})"><i class="fa-solid fa-trash-can"></i> Xác nhận xóa</button>
-        </div>
-    `;
-            modal.classList.add('show');
+            // Popup Xác nhận dùng chung của BPBĐ (bpbd_popup_xac_nhan.js), kiểu xóa: nút Hủy bỏ / Đồng ý
+            BpbdXacNhan.mo({
+                tieuDe: 'Xác nhận xóa chủ thể', xoa: true,
+                html: `<p>Bạn có chắc chắn muốn xóa chủ thể <b>${e(item.ten)}</b> khỏi danh sách <b>${side === 'tc' ? 'Bên thế chấp' : 'Bên nhận thế chấp'}</b> không?</p>
+            <p style="color:var(--muted)">Thao tác này sẽ gỡ bỏ thông tin chủ thể ra khỏi hồ sơ đăng ký.</p>`,
+                dongY: () => executeDeleteParty(side, index)
+            });
         }
 
         function executeDeleteParty(side, index) {
@@ -4469,18 +4444,13 @@ const qs = new URLSearchParams(location.search);
         function confirmRemoveRegCheckedRows(tbodyId) {
             const checked = document.querySelectorAll('#' + tbodyId + ' .reg-row-check:checked');
             if (!checked.length) { notify('Vui lòng tích chọn ít nhất một dòng để xóa.', 'warn'); return; }
-            modalTitle.textContent = 'Xác nhận xóa tài sản';
-            modalBody.innerHTML = `
-        <div style="padding:10px 0">
-            <p>Bạn có chắc chắn muốn xóa <b>${checked.length}</b> dòng tài sản đã chọn không?</p>
-            <p style="color:var(--muted);font-size:13px;margin-top:6px">Thao tác này sẽ gỡ bỏ các dòng tài sản đã chọn ra khỏi danh sách kê khai.</p>
-        </div>
-        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:20px;border-top:1px solid var(--line);padding-top:16px">
-            <button type="button" class="btn" onclick="closeModal()">Hủy</button>
-            <button type="button" class="btn danger" onclick="executeRemoveRegCheckedRows('${tbodyId}')"><i class="fa-solid fa-trash-can"></i> Xác nhận xóa</button>
-        </div>
-    `;
-            modal.classList.add('show');
+            // Popup Xác nhận dùng chung của BPBĐ (bpbd_popup_xac_nhan.js), kiểu xóa: nút Hủy bỏ / Đồng ý
+            BpbdXacNhan.mo({
+                tieuDe: 'Xác nhận xóa tài sản', xoa: true,
+                html: `<p>Bạn có chắc chắn muốn xóa <b>${checked.length}</b> dòng tài sản đã chọn không?</p>
+            <p style="color:var(--muted)">Thao tác này sẽ gỡ bỏ các dòng tài sản đã chọn ra khỏi danh sách kê khai.</p>`,
+                dongY: () => executeRemoveRegCheckedRows(tbodyId)
+            });
         }
 
         function executeRemoveRegCheckedRows(tbodyId) {
@@ -4494,18 +4464,14 @@ const qs = new URLSearchParams(location.search);
         let pendingDeleteAssetRow = null;
         function confirmRemoveSingleRegRow(btn) {
             pendingDeleteAssetRow = btn.closest('tr');
-            modalTitle.textContent = 'Xác nhận xóa dòng tài sản';
-            modalBody.innerHTML = `
-        <div style="padding:10px 0">
-            <p>Bạn có chắc chắn muốn xóa dòng thông tin tài sản này không?</p>
-            <p style="color:var(--muted);font-size:13px;margin-top:6px">Thao tác này sẽ gỡ bỏ thông tin dòng tài sản này khỏi biểu mẫu.</p>
-        </div>
-        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:20px;border-top:1px solid var(--line);padding-top:16px">
-            <button type="button" class="btn" onclick="closeModal()">Hủy</button>
-            <button type="button" class="btn danger" onclick="executeRemoveSingleRegRow()"><i class="fa-solid fa-trash-can"></i> Xác nhận xóa</button>
-        </div>
-    `;
-            modal.classList.add('show');
+            // Popup Xác nhận dùng chung của BPBĐ (bpbd_popup_xac_nhan.js), kiểu xóa: nút Hủy bỏ / Đồng ý
+            BpbdXacNhan.mo({
+                tieuDe: 'Xác nhận xóa dòng tài sản', xoa: true,
+                html: `<p>Bạn có chắc chắn muốn xóa dòng thông tin tài sản này không?</p>
+            <p style="color:var(--muted)">Thao tác này sẽ gỡ bỏ thông tin dòng tài sản này khỏi biểu mẫu.</p>`,
+                dongY: executeRemoveSingleRegRow,
+                huy: () => { pendingDeleteAssetRow = null; }
+            });
         }
 
         function executeRemoveSingleRegRow() {
@@ -4633,6 +4599,8 @@ const qs = new URLSearchParams(location.search);
                 setText('regBtnThemTC', map.b3);
                 setText('regBtnThemNTC', map.b4);
                 setText('regBtnLayNguoiDangKy', map.b5);
+                [['regGoiYNhieuTC', map.t3], ['regGoiYNhieuNTC', map.t4]].forEach(([id, ten]) => setText(id,
+                    `Trường hợp có nhiều ${ten} thì kê khai từng người: nhập thông tin rồi bấm "THÊM VÀO DANH SÁCH", biểu mẫu được làm trống để nhập người tiếp theo. Thông tin đang nhập chưa thêm sẽ được tự thêm vào danh sách khi bấm TIẾP TỤC.`));
             }
             const assetTitle = document.getElementById('regTitleTaiSan');
             if (assetTitle) assetTitle.innerText = hinhThuc === 'bpbd' ? REG_ASSET_TITLE_MAP.bpbd : (REG_ASSET_TITLE_MAP[subtype] || 'Tài sản bảo đảm');
@@ -5224,17 +5192,12 @@ const qs = new URLSearchParams(location.search);
 
         function confirmRemoveChgSecuring(idx) {
             const p = chgState.securingParties[idx];
-            modalTitle.textContent = 'Xác nhận rút bớt / xóa chủ thể';
-            modalBody.innerHTML = `
-                <div style="padding:10px 0">
-                    <p>Bạn có chắc chắn muốn rút bớt chủ thể <b>${e(p.name)}</b> khỏi hồ sơ đăng ký không?</p>
-                </div>
-                <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:20px;border-top:1px solid var(--line);padding-top:16px">
-                    <button type="button" class="btn" onclick="closeModal()">Hủy</button>
-                    <button type="button" class="btn danger" onclick="executeRemoveChgSecuring(${idx})">Xác nhận rút bớt</button>
-                </div>
-            `;
-            modal.classList.add('show');
+            // Popup Xác nhận dùng chung của BPBĐ (bpbd_popup_xac_nhan.js), kiểu xóa (tiêu đề có thao tác xóa): nút Hủy bỏ / Đồng ý
+            BpbdXacNhan.mo({
+                tieuDe: 'Xác nhận rút bớt / xóa chủ thể', xoa: true,
+                html: `<p>Bạn có chắc chắn muốn rút bớt chủ thể <b>${e(p.name)}</b> khỏi hồ sơ đăng ký không?</p>`,
+                dongY: () => executeRemoveChgSecuring(idx)
+            });
         }
 
         function executeRemoveChgSecuring(idx) {
@@ -5422,17 +5385,12 @@ const qs = new URLSearchParams(location.search);
 
         function confirmRemoveChgSecured(idx) {
             const p = chgState.securedParties[idx];
-            modalTitle.textContent = 'Xác nhận rút bớt / xóa bên nhận bảo đảm';
-            modalBody.innerHTML = `
-                <div style="padding:10px 0">
-                    <p>Bạn có chắc chắn muốn rút bớt chủ thể <b>${e(p.name)}</b> không?</p>
-                </div>
-                <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:20px;border-top:1px solid var(--line);padding-top:16px">
-                    <button type="button" class="btn" onclick="closeModal()">Hủy</button>
-                    <button type="button" class="btn danger" onclick="executeRemoveChgSecured(${idx})">Xác nhận rút bớt</button>
-                </div>
-            `;
-            modal.classList.add('show');
+            // Popup Xác nhận dùng chung của BPBĐ (bpbd_popup_xac_nhan.js), kiểu xóa (tiêu đề có thao tác xóa): nút Hủy bỏ / Đồng ý
+            BpbdXacNhan.mo({
+                tieuDe: 'Xác nhận rút bớt / xóa bên nhận bảo đảm', xoa: true,
+                html: `<p>Bạn có chắc chắn muốn rút bớt chủ thể <b>${e(p.name)}</b> không?</p>`,
+                dongY: () => executeRemoveChgSecured(idx)
+            });
         }
 
         function executeRemoveChgSecured(idx) {
@@ -8726,6 +8684,21 @@ function renderBusinessForm() {
             if (!checkField('regSoHopDong', 'Đây là trường bắt buộc')) return false;
             if (!checkField('regNgayHieuLuc', 'Đây là trường bắt buộc')) return false;
 
+            // Thông tin chủ thể đang nhập (chưa bấm THÊM VÀO DANH SÁCH) được tự thêm vào danh sách
+            for (const side of ['tc', 'ntc']) {
+                const form = document.getElementById(side === 'tc' ? 'regSubFormTC' : 'regSubFormNTC');
+                if (!form || form.classList.contains('hidden')) continue;
+                const coDuLieu = Array.from(form.querySelectorAll('input:not([type=hidden]):not([type=checkbox]):not([type=radio]), textarea'))
+                    .some(i => i.value.trim() && !i.closest('.hidden'));
+                if (!coDuLieu) continue;
+                saveRegParty(side);
+                const loi = form.querySelector('.is-invalid, .field.invalid');
+                if (loi) {
+                    loi.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    return false;
+                }
+            }
+
             // 3. Bên thế chấp / Bên bảo đảm
             if (!regParties.tc || !regParties.tc.length) {
                 const errTC = document.getElementById('regErrorTC');
@@ -9246,7 +9219,7 @@ function renderBusinessForm() {
                 executeCopyCancel();
                 return;
             }
-            openCopyModal('modalCopyConfirm');
+            hoiHuyNhapLieu();
         }
 
         function executeCcttApproveWaitSign() {
@@ -10450,19 +10423,13 @@ function openRegistrationSignModal() {
                 openRegistrationSignModal();
                 return;
             }
-            // Duyệt chờ ký
-            modalTitle.textContent = 'Duyệt chờ ký hồ sơ';
-            modalBody.innerHTML = `
-        <div style="padding:10px 0">
-            <p>Bạn có chắc chắn muốn duyệt hồ sơ <b>${e(p.id)}</b> và chuyển sang trạng thái <b>Duyệt chờ ký</b> không?</p>
-            <p style="color:var(--muted);font-size:13px;margin-top:6px">Hệ thống sẽ lưu dữ liệu nghiệp vụ, khóa phiên bản dữ liệu đã duyệt và ghi nhận Cán bộ duyệt.</p>
-        </div>
-        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:20px;border-top:1px solid var(--line);padding-top:16px">
-            <button type="button" class="btn" onclick="closeModal()">Hủy</button>
-            <button type="button" class="btn success" onclick="closeModal(); finish('Duyệt chờ ký')"><i class="fa-solid fa-check-double"></i> Xác nhận duyệt</button>
-        </div>
-    `;
-            modal.classList.add('show');
+            // Duyệt chờ ký: Popup Xác nhận dùng chung của BPBĐ (bpbd_popup_xac_nhan.js), nút Hủy bỏ / Đồng ý
+            BpbdXacNhan.mo({
+                tieuDe: 'Duyệt chờ ký hồ sơ', xoa: false,
+                html: `<p>Bạn có chắc chắn muốn duyệt hồ sơ <b>${e(p.id)}</b> và chuyển sang trạng thái <b>Duyệt chờ ký</b> không?</p>
+            <p style="color:var(--muted)">Hệ thống sẽ lưu dữ liệu nghiệp vụ, khóa phiên bản dữ liệu đã duyệt và ghi nhận Cán bộ duyệt.</p>`,
+                dongY: () => finish('Duyệt chờ ký')
+            });
         }
         function finish(action) {
             s3.classList.add('active');
@@ -10502,14 +10469,7 @@ function openRegistrationSignModal() {
                 parts.push('<div id="rejectFileHost" style="margin-top:16px"></div>');
             }
             parts.push('<div style="display:flex;justify-content:flex-end;gap:10px;margin-top:20px;border-top:1px solid var(--line);padding-top:16px"><button type="button" class="btn" onclick="closeModal()">Hủy</button> <button type="button" class="btn danger" onclick="rejectProfile()"><i class="fa-solid fa-ban"></i> ' + (isInfoRequest() ? 'Xác nhận từ chối' : 'Xác nhận') + '</button></div>');
-            modalBody.innerHTML = '<div id="rejectForm">' + parts.join('') + '</div>' + (isInfoRequest() ? '' : `
-                <div id="rejectConfirm" style="display:none">
-                    <p style="margin:0 0 4px;font-size:14px;line-height:1.5;color:#334155">Bạn có chắc chắn muốn từ chối hồ sơ này không?</p>
-                    <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:20px;border-top:1px solid var(--line);padding-top:16px">
-                        <button type="button" class="btn" onclick="cancelRejectConfirm()">Hủy</button>
-                        <button type="button" class="btn danger" onclick="executeReject()">Đồng ý</button>
-                    </div>
-                </div>`);
+            modalBody.innerHTML = '<div id="rejectForm">' + parts.join('') + '</div>';
             if (!isInfoRequest()) {
                 BPTL.mount('rejectFile', 'rejectFileHost', {
                     title: 'File căn cứ', exts: ['.pdf'], maxBytes: 20 * 1024 * 1024, maxRows: 1,
@@ -10535,18 +10495,12 @@ function openRegistrationSignModal() {
             }
             if (!isInfoRequest()) {
                 if (!BPTL.validate('rejectFile')) return;
-                // [MSG-CFM-DK-015]: hỏi lại trước khi từ chối
-                document.getElementById('rejectForm').style.display = 'none';
-                document.getElementById('rejectConfirm').style.display = 'block';
-                modalTitle.textContent = 'Xác nhận từ chối';
+                // [MSG-CFM-DK-015]: hỏi lại trước khi từ chối bằng Popup Xác nhận dùng chung (bpbd_popup_xac_nhan.js) trên popup Từ chối;
+                // Hủy bỏ đóng popup xác nhận, giữ popup Từ chối và dữ liệu đã nhập
+                BpbdXacNhan.mo({ tieuDe: 'Xác nhận từ chối', noiDung: 'Bạn có chắc chắn muốn từ chối hồ sơ này không?', xoa: false, dongY: executeReject });
                 return;
             }
             executeReject();
-        }
-        function cancelRejectConfirm() {
-            document.getElementById('rejectConfirm').style.display = 'none';
-            document.getElementById('rejectForm').style.display = 'block';
-            modalTitle.textContent = 'Từ chối hồ sơ';
         }
         function executeReject() {
             const reason = document.getElementById('rejectReason').value.trim();
@@ -10612,7 +10566,7 @@ function openRegistrationSignModal() {
                 goBack();
                 return;
             }
-            openCopyModal('modalCopyConfirm');
+            hoiHuyNhapLieu();
         }
         function goBack() {
             // Quay về Tab Hồ sơ chờ nhập liệu của menu con theo loại hồ sơ (Kiểm tra và xử lý hồ sơ).
@@ -10723,7 +10677,7 @@ function openRegistrationSignModal() {
                     <div class="card-h">
                         <div style="display:flex;align-items:center;gap:8px">
                             <i class="fa-solid fa-file-invoice" style="color:var(--primary)"></i>
-                            <h2 style="font-size:15px;margin:0">1. Thông tin tiếp nhận</h2>
+                            <h2 style="font-size:15px;margin:0">Thông tin tiếp nhận</h2>
                         </div>
                         ${docStatusBadge}
                     </div>
@@ -10732,7 +10686,7 @@ function openRegistrationSignModal() {
                             ${kv('Mã hồ sơ', p.id)}
                             ${kv('Số đơn giấy', p.paper || 'PG-2026-001')}
                             ${kv('Nguồn tiếp nhận', p.source || 'Cán bộ nhập liệu')}
-                            ${kv('Kênh tiếp nhận', p.channel || 'Trực tiếp tại quầy')}
+                            ${kv('Hình thức tiếp nhận', hinhThucTN(p.channel))}
                             ${kv('Thời điểm tiếp nhận', p.date || '24/09/2026 08:30')}
                             ${kv('Đơn vị tiếp nhận', p.agency || 'Trung tâm Đăng ký giao dịch, tài sản tại TP Hà Nội')}
                             ${kv('Cán bộ tiếp nhận', p.officer || 'Nguyễn Thị Tiếp Nhận')}
@@ -10748,7 +10702,7 @@ function openRegistrationSignModal() {
                     <div class="card-h">
                         <div style="display:flex;align-items:center;gap:8px">
                             <i class="fa-solid fa-user-tie" style="color:var(--primary)"></i>
-                            <h2 style="font-size:15px;margin:0">2. Thông tin người yêu cầu</h2>
+                            <h2 style="font-size:15px;margin:0">Thông tin người yêu cầu</h2>
                         </div>
                     </div>
                     <div class="card-b">
@@ -10775,7 +10729,7 @@ function openRegistrationSignModal() {
                     <div class="card-h">
                         <div style="display:flex;align-items:center;gap:8px">
                             <i class="fa-solid fa-address-card" style="color:var(--primary)"></i>
-                            <h2 style="font-size:15px;margin:0">3. Thông tin người nộp hồ sơ</h2>
+                            <h2 style="font-size:15px;margin:0">Thông tin người nộp hồ sơ</h2>
                         </div>
                     </div>
                     <div class="card-b">
@@ -10799,7 +10753,7 @@ function openRegistrationSignModal() {
                     <div class="card-h">
                         <div style="display:flex;align-items:center;gap:8px">
                             <i class="fa-solid fa-receipt" style="color:var(--primary)"></i>
-                            <h2 style="font-size:15px;margin:0">4. Thông tin loại yêu cầu và lệ phí</h2>
+                            <h2 style="font-size:15px;margin:0">Thông tin loại yêu cầu và lệ phí</h2>
                         </div>
                         ${feeStatusBadge}
                     </div>
@@ -10834,7 +10788,7 @@ function openRegistrationSignModal() {
                     <div class="card-h">
                         <div style="display:flex;align-items:center;gap:8px">
                             <i class="fa-solid fa-paperclip" style="color:var(--primary)"></i>
-                            <h2 style="font-size:15px;margin:0">5. Tài liệu đính kèm</h2>
+                            <h2 style="font-size:15px;margin:0">Tài liệu đính kèm</h2>
                         </div>
                     </div>
                     <div class="card-b">${taiLieuHtml}</div>
@@ -10861,7 +10815,7 @@ function openRegistrationSignModal() {
                     <div class="card-h">
                         <div style="display:flex;align-items:center;gap:8px">
                             <i class="fa-solid fa-timeline" style="color:var(--primary)"></i>
-                            <h2 style="font-size:15px;margin:0">6. Lịch sử trạng thái</h2>
+                            <h2 style="font-size:15px;margin:0">Lịch sử trạng thái</h2>
                         </div>
                     </div>
                     <div class="card-b">
@@ -11713,18 +11667,16 @@ function openRegistrationSignModal() {
                 executeCopyReject();
                 return;
             }
-            // MH02: hiển thị thông báo xác nhận [MSG-CFM-BS-001]
-            closeCopyModal('modalCopyReject');
-            openCopyModal('modalCopyRejectConfirm');
-        }
-
-        function cancelCopyRejectConfirm() {
-            closeCopyModal('modalCopyRejectConfirm');
-            openCopyModal('modalCopyReject');
+            // MH02: hiển thị Popup Xác nhận dùng chung [MSG-CFM-BS-001] (bpbd_popup_xac_nhan.js) trên popup Từ chối;
+            // Hủy bỏ đóng popup xác nhận, giữ popup Từ chối và dữ liệu đã nhập
+            BpbdXacNhan.mo({
+                tieuDe: 'Xác nhận từ chối', xoa: false,
+                noiDung: 'Bạn có chắc chắn muốn từ chối yêu cầu cung cấp bản sao này không?',
+                dongY: executeCopyReject
+            });
         }
 
         function executeCopyReject() {
-            closeCopyModal('modalCopyRejectConfirm');
             closeCopyModal('modalCopyReject');
             p.status = 'Bị từ chối';
             p.statusClass = 'badge-danger';
@@ -11755,12 +11707,20 @@ function openRegistrationSignModal() {
                 executeCopyCancel();
                 return;
             }
-            openCopyModal('modalCopyConfirm');
+            hoiHuyNhapLieu();
+        }
+
+        // Popup Xác nhận dùng chung [MSG-CFM-UCPS-001] (bpbd_popup_xac_nhan.js): Hủy bỏ ở lại màn hình, Đồng ý đóng màn hình nhập liệu
+        function hoiHuyNhapLieu() {
+            BpbdXacNhan.mo({
+                tieuDe: 'Xác nhận hủy bỏ', xoa: false,
+                noiDung: 'Dữ liệu đang nhập chưa được lưu. Bạn có chắc chắn muốn hủy bỏ?',
+                dongY: executeCopyCancel
+            });
         }
 
         // Đóng màn hình nhập liệu, quay về màn hình nguồn đã mở hồ sơ
         function executeCopyCancel() {
-            closeCopyModal('modalCopyConfirm');
             if (copyEditOpenedFromDetail) {
                 copyEditOpenedFromDetail = false;
                 history.replaceState(null, '', '?mode=view&id=' + encodeURIComponent(p.id) + '&type=copy');
@@ -11858,10 +11818,10 @@ function openRegistrationSignModal() {
         if (mode === 'edit') { preloadReturnedCcttLookup(); preloadReturnedPdkLookup(); }
     </script>
     <script src="bpbd_trinh_ky_cap.js?v=20261215c2"></script>
-    <script src="trung_lap_common.js"></script>
-    <script src="admin-ui-standardizer.js"></script>
+    <script src="trung_lap_common.js?v=20261218cfm"></script>
+    <script src="admin-ui-standardizer.js?v=20261221e"></script>
     <script src="../../Common/grid_align.js?v=20261030s2"></script>
-    <script src="bpbd_dong_bo_giao_dien.js?v=20261113f"></script>
+    <script src="bpbd_dong_bo_giao_dien.js?v=20261221e"></script>
     <script src="bpbd_bo_cuc_co_dinh.js?v=20261127bc5"></script>
 </body>
 

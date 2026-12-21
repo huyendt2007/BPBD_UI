@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+﻿﻿<!DOCTYPE html>
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
@@ -6,7 +6,7 @@
     <title>Nhập Thông tin Xóa đăng ký - Biện pháp bảo đảm</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="../Common/style_iframe.css">
+    <link rel="stylesheet" href="../Common/style_iframe.css?v=20261211b">
     <script src="../Common/iframe_helper.js"></script>
     <style>
         :root {
@@ -739,6 +739,9 @@
             font-size: 13px;
         }
     </style>
+    <!-- Quy tắc Font chữ và Cỡ chữ chung (18/12/2026) - kg/ui-mau/QUY_TAC_FONT_CHU.md -->
+    <link rel="stylesheet" href="../Common/quy_tac_font_chu.css?v=20261221h">
+    <script src="../Common/quy_tac_font_chu.js?v=20261221h" defer></script>
 </head>
 <body>
 
@@ -834,8 +837,9 @@
                                 
                                 <div id="representativeFileInfo" class="uploaded-file-info" style="display: none; margin-top: 0; padding: 0; border: none; background: none; align-items: center; gap: 8px;">
                                     <span id="lblRepresentativeFileName" style="font-size: 13px; color: var(--text-main); font-weight: 500;">ten_file.pdf</span>
-                                    <button type="button" class="btn-view-pdf" onclick="alert('Xem tài liệu chứng minh đại diện'); return false;" style="font-size: 13px;">[Xem file]</button>
-                                    <button type="button" id="btnDeleteRepresentativeFile" style="color: var(--danger-color); background: none; border: none; cursor: pointer; text-decoration: underline; font-size: 13px;"><i class="fa-solid fa-trash-can" style="display: none;"></i>Xóa</button>
+                                    <a href="#" onclick="alert('Xem tài liệu chứng minh đại diện'); return false;" style="color: var(--secondary-color); font-weight: 600; text-decoration: none; font-size: 13px;">Xem file</a>
+                                <span style="color: var(--border-color); font-size: 12px;">|</span>
+                                    <button type="button" id="btnDeleteRepresentativeFile" style="color: var(--danger-color); background: none; border: none; padding: 0; cursor: pointer; text-decoration: underline; font-size: 13px;"><i class="fa-solid fa-trash-can" style="display: none;"></i>Xóa</button>
                                 </div>
                                 <span id="lblNoFileRepresentative" style="font-size: 13px; color: var(--text-muted); font-style: italic;">Chưa chọn tệp</span>
                             </div>
@@ -971,12 +975,13 @@
                             <input type="file" id="fileBasis" style="display: none;" accept=".pdf">
                             <div id="basisFileInfo" class="uploaded-file-info" style="display: none; margin-top: 0; padding: 0; border: none; background: none; align-items: center; gap: 8px;">
                                 <span id="lblBasisFileName" style="font-size: 13px; color: var(--text-main); font-weight: 500;">ten_file.pdf</span>
-                                <button type="button" class="btn-view-pdf" onclick="alert('Xem tài liệu chứng minh căn cứ xóa đăng ký'); return false;" style="font-size: 13px;">[Xem file]</button>
-                                <button type="button" id="btnDeleteBasisFile" style="color: var(--danger-color); background: none; border: none; cursor: pointer; text-decoration: underline; font-size: 13px;">Xóa</button>
+                                <a href="#" onclick="alert('Xem tài liệu chứng minh căn cứ xóa đăng ký'); return false;" style="color: var(--secondary-color); font-weight: 600; text-decoration: none; font-size: 13px;">Xem file</a>
+                                <span style="color: var(--border-color); font-size: 12px;">|</span>
+                                <button type="button" id="btnDeleteBasisFile" style="color: var(--danger-color); background: none; border: none; padding: 0; cursor: pointer; text-decoration: underline; font-size: 13px;">Xóa</button>
                             </div>
                             <span id="lblNoFileBasis" style="font-size: 13px; color: var(--text-muted); font-style: italic;">Chưa chọn tệp</span>
                         </div>
-                        <span class="form-text" style="font-size: 12px; color: var(--text-muted);">Không bắt buộc. Dung lượng tệp tin tối đa 20MB.</span>
+                        <span class="form-text" style="font-size: 12px; color: var(--text-muted);">Dung lượng tệp tin tối đa 20MB.</span>
                     </div>
                 </div>
 
@@ -1001,8 +1006,9 @@
                             
                             <div id="exemptionFileInfo" class="uploaded-file-info" style="display: none; margin-top: 0; padding: 0; border: none; background: none; align-items: center; gap: 8px;">
                                 <span id="lblExemptionFileName" style="font-size: 13px; color: var(--text-main); font-weight: 500;">ten_file.pdf</span>
-                                <button type="button" class="btn-view-pdf" onclick="alert('Xem tài liệu chứng minh miễn nộp phí'); return false;" style="font-size: 13px;">[Xem file]</button>
-                                <button type="button" id="btnDeleteExemptionFile" style="color: var(--danger-color); background: none; border: none; cursor: pointer; text-decoration: underline; font-size: 13px;">Xóa</button>
+                                <a href="#" onclick="alert('Xem tài liệu chứng minh miễn nộp phí'); return false;" style="color: var(--secondary-color); font-weight: 600; text-decoration: none; font-size: 13px;">Xem file</a>
+                                <span style="color: var(--border-color); font-size: 12px;">|</span>
+                                <button type="button" id="btnDeleteExemptionFile" style="color: var(--danger-color); background: none; border: none; padding: 0; cursor: pointer; text-decoration: underline; font-size: 13px;">Xóa</button>
                             </div>
                             <span id="lblNoFileExemption" style="font-size: 13px; color: var(--text-muted); font-style: italic;">Chưa chọn tệp</span>
                         </div>
@@ -1085,7 +1091,9 @@
     <!-- Script connection -->
     <script src="../Common/dia_ban_vn.js"></script>
     <script src="dang_ky_bpbd_cap_nhat.js?v=20261210cn3"></script>
-    <script src="xoa_dang_ky.js?v=20261210cn1"></script>
+    <script src="xoa_dang_ky.js?v=20261221gop"></script>
+    <script src="kh_tai_tep_chuan.js?v=20261211t6"></script>
+    <script src="kh_popup_xac_nhan.js?v=20261221b"></script>
     <script src="../Common/grid_align.js?v=20261030s2"></script>
     <script src="../Common/o_ngay_chuan.js?v=20261210n4"></script>
 </body>

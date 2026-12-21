@@ -856,6 +856,9 @@
             background-color: var(--info-color);
         }
     </style>
+    <!-- Quy tắc Font chữ và Cỡ chữ chung (18/12/2026) - kg/ui-mau/QUY_TAC_FONT_CHU.md -->
+    <link rel="stylesheet" href="../Common/quy_tac_font_chu.css?v=20261221h">
+    <script src="../Common/quy_tac_font_chu.js?v=20261221h" defer></script>
 </head>
 
 <body class="in-iframe" style="background: #FFFFFF; margin: 0; padding: 6px 12px; font-family: var(--font-family, 'Inter', system-ui, -apple-system, sans-serif); height: 100vh; overflow: hidden; box-sizing: border-box;">
@@ -1129,6 +1132,49 @@
                 max-height: 250px !important;
             }
         }
+
+        /* Ô tìm có nút xóa từ khóa (×) */
+        .o-tim-xoa { position: relative; }
+        .o-tim-xoa .form-control { padding-right: 34px; }
+        .nut-xoa-tu-khoa {
+            position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+            width: 24px; height: 24px; border: none; border-radius: 50%; background: transparent;
+            color: var(--text-muted); cursor: pointer; display: none; align-items: center; justify-content: center;
+        }
+        .nut-xoa-tu-khoa:hover { background: #E2E8F0; color: var(--text-main); }
+        .o-tim-xoa.co-chu .nut-xoa-tu-khoa { display: inline-flex; }
+
+        /* Màn chi tiết câu hỏi thường gặp, mở trong cùng tab (UC280_UC513.MH02) */
+        #screen-faq-detail { display: none; height: 100%; overflow-y: auto; }
+        body.faq-detail-open > *:not(#screen-faq-detail):not(script):not(style):not(.toast) { display: none !important; }
+        body.faq-detail-open #screen-faq-detail { display: block; }
+        .fd-wrap { max-width: 960px; margin: 0 auto; padding: 8px 4px 24px; }
+        .fd-top { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+        .fd-top h2 { margin: 0; font-size: 18px; color: var(--primary-color); font-weight: 700; }
+        .fd-row { border-bottom: 1px solid var(--border-color); padding: 14px 0; }
+        .fd-row:last-child { border-bottom: none; }
+        .fd-label { font-weight: 700; color: var(--primary-color); font-size: 13px; text-transform: uppercase; letter-spacing: .4px; margin-bottom: 6px; }
+        .fd-box { background: #F8FAFC; border: 1px solid var(--border-color); border-radius: 6px; padding: 14px 16px; }
+        .fd-q { border-left: 4px solid #F59E0B; }
+        .fd-a { border-left: 4px solid #10B981; background: #F0FDF4; color: #166534; white-space: pre-line; }
+        .fd-sub { font-weight: 600; color: var(--primary-color); font-size: 14px; display: flex; align-items: center; gap: 8px; margin: 16px 0 8px; }
+        .fd-att { width: 100%; border-collapse: collapse; font-size: 13.5px; table-layout: fixed; }
+        .fd-att th, .fd-att td { border: 1px solid var(--border-color); padding: 7px 10px; vertical-align: middle; }
+        .fd-att th { background: #F1F5F9; font-weight: 600; text-align: left; }
+        .fd-att .c-stt { width: 52px; text-align: center; }
+        .fd-att .c-tt { width: 96px; text-align: center; }
+        .fd-file { display: flex; align-items: center; gap: 8px; min-width: 0; }
+        .fd-file .ten { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+        .fd-file .dl { color: var(--text-muted); font-size: 12px; white-space: nowrap; }
+        .fd-btn-icon { width: 30px; height: 30px; border-radius: 6px; border: 1px solid var(--border-color); background: #fff; color: var(--primary-color); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; margin: 0 2px; }
+        .fd-btn-icon:hover { background: #EFF6FF; }
+        .fd-media { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+        .fd-video video { width: 100%; aspect-ratio: 16 / 9; background: #0F172A; border-radius: 6px; display: block; }
+        .fd-audio { border: 1px solid var(--border-color); border-radius: 6px; padding: 10px 12px; margin-top: 10px; }
+        .fd-audio audio { width: 100%; margin-top: 6px; }
+        .fd-cap { display: flex; align-items: center; gap: 8px; font-size: 13px; margin-top: 6px; min-width: 0; }
+        .fd-cap .ten { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+        .fd-cap .dl { color: var(--text-muted); font-size: 12px; white-space: nowrap; }
     </style>
 
     <div class="support-container" id="guest-support-layout">
@@ -1291,9 +1337,11 @@
                     <div class="form-group" style="margin-bottom: 6px;">
                         <label class="form-label" style="font-size: 12.5px; font-weight: 600; margin-bottom: 4px; display: block;">File đính kèm</label>
                         <input type="file" id="guest-files" class="native-file-input" multiple accept=".pdf,.jpg,.jpeg,.png" style="display: none;" onchange="handleGuestSupportFiles(this.files)">
-                        <button type="button" class="btn file-pick-button" onclick="document.getElementById('guest-files').click()" style="width: 100%; border: 1px dashed #93C5FD; background: #EFF6FF; color: var(--primary-color); font-size: 12px; padding: 7px 12px; border-radius: 4px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;">
-                            <i class="fa-solid fa-paperclip"></i> Chọn tệp đính kèm (PDF/JPG/PNG, tối đa 3 tệp, 20MB/tệp)
-                        </button>
+                        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px;">
+                            <button type="button" class="btn btn-outline-primary" style="padding: 6px 12px; font-size: 13px;" onclick="document.getElementById('guest-files').click()">Chọn tệp...</button>
+                            <span id="guest-file-count" data-tep-ten style="font-size: 13px; color: var(--text-muted); font-style: italic;">Chưa chọn tệp</span>
+                        </div>
+                        <span class="form-text" style="display: block; font-size: 12px; color: var(--text-muted);">Tối đa 3 tệp, định dạng .pdf, .jpg, .jpeg, .png. Dung lượng tệp tin tối đa 20MB.</span>
                         <div class="field-error" id="guest-files-error" style="font-size: 11px; color: var(--danger-color);"></div>
                         <div class="guest-file-list" id="guest-file-list" style="margin-top: 4px;"></div>
                     </div>
@@ -1598,13 +1646,17 @@
                 style="background-color: #FAFAFA; border: 1px solid var(--border-color); padding: 15px; margin-bottom: 20px; border-radius: var(--border-radius-md);">
                 <div class="form-group" style="margin-bottom: 0;">
                     <label class="form-label" for="faq-filter-title">Tiêu đề câu hỏi</label>
-                    <input type="text" class="form-control" id="faq-filter-title"
-                        placeholder="Nhập từ khóa tìm kiếm trong tiêu đề câu hỏi...">
+                    <div class="o-tim-xoa" id="faq-filter-wrap">
+                        <input type="text" class="form-control" id="faq-filter-title" maxlength="250"
+                            placeholder="Nhập từ khóa tìm kiếm trong tiêu đề câu hỏi..."
+                            oninput="document.getElementById('faq-filter-wrap').classList.toggle('co-chu', this.value.length > 0)">
+                        <button type="button" class="nut-xoa-tu-khoa" title="Xóa từ khóa" aria-label="Xóa từ khóa"
+                            onclick="resetFaqsFilter()"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
                 </div>
 
                 <div
                     style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 15px; border-top: 1px solid var(--border-color); padding-top: 15px;">
-                    <button class="btn btn-outline-primary" onclick="resetFaqsFilter()">Xóa bộ lọc</button>
                     <button class="btn btn-primary" onclick="searchFaqs()"><i class="fa fa-search"></i> Tìm
                         kiếm</button>
                 </div>
@@ -1650,6 +1702,47 @@
                             class="fa fa-angle-right"></i></button>
                     <button class="pagination-btn" id="faqs-page-last" onclick="goFaqsPage('last')"><i
                             class="fa fa-angle-double-right"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MÀN CHI TIẾT CÂU HỎI THƯỜNG GẶP (UC280_UC513.MH02), mở trong cùng tab -->
+    <div id="screen-faq-detail">
+        <div class="fd-wrap">
+            <div class="card-section">
+                <div class="fd-top">
+                    <button type="button" class="btn btn-outline-primary" onclick="closeFaqDetail()"><i class="fa-solid fa-arrow-left"></i> Quay lại</button>
+                    <h2>Chi tiết Câu hỏi và Câu trả lời thường gặp</h2>
+                </div>
+                <div class="fd-row">
+                    <div class="fd-label">Lĩnh vực nghiệp vụ</div>
+                    <div id="fd-category" style="font-weight:600;"></div>
+                </div>
+                <div class="fd-row">
+                    <div class="fd-label">Nội dung câu hỏi</div>
+                    <div class="fd-box fd-q">
+                        <div id="fd-title" style="font-weight:600; font-size:15px; color:var(--primary-color);"></div>
+                        <div id="fd-question" style="margin-top:8px;"></div>
+                    </div>
+                </div>
+                <div class="fd-row">
+                    <div class="fd-label">Nội dung giải đáp chính thức</div>
+                    <div class="fd-box fd-a" id="fd-answer"></div>
+
+                    <div id="fd-att-block" hidden>
+                        <div class="fd-sub"><i class="fa-solid fa-paperclip"></i> Tài liệu đính kèm</div>
+                        <table class="fd-att">
+                            <thead><tr><th class="c-stt">STT</th><th>Tên tài liệu, văn bản</th><th>File đính kèm</th><th class="c-tt">Thao tác</th></tr></thead>
+                            <tbody id="fd-att-body"></tbody>
+                        </table>
+                    </div>
+
+                    <div id="fd-media-block" hidden>
+                        <div class="fd-sub"><i class="fa-solid fa-film"></i> File hướng dẫn media</div>
+                        <div class="fd-media" id="fd-video-list"></div>
+                        <div id="fd-audio-list"></div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -1939,19 +2032,9 @@
         function renderGuestFileList() {
             const list = document.getElementById('guest-file-list');
             if (!list) return;
-            list.innerHTML = guestSupportFiles.map((item, index) => `
-                <div class="guest-file-item">
-                    <div class="guest-file-main">
-                        <i class="${getGuestFileIcon(item.file.name)}" style="color:var(--secondary-color);"></i>
-                        <span class="guest-file-name" title="${item.file.name}">${item.file.name}</span>
-                        <span style="color:var(--text-muted);">(${formatGuestFileSize(item.file.size)})</span>
-                    </div>
-                    <div class="guest-file-actions">
-                        <button type="button" class="file-action-link" onclick="viewGuestSupportFile(${index})">Xem file</button>
-                        <button type="button" class="file-action-link danger" onclick="removeGuestSupportFile(${index})"><i class="fa-regular fa-trash-can"></i> Xóa</button>
-                    </div>
-                </div>
-            `).join('');
+            list.innerHTML = guestSupportFiles.map((item, index) => `<div class="file-item" style="display: flex; align-items: center; gap: 8px; font-size: 13px;"><span style="color: var(--text-main); font-weight: 500; max-width: 65%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${item.file.name}">${item.file.name}</span><a href="#" onclick="event.preventDefault(); viewGuestSupportFile(${index});" style="color: var(--secondary-color); font-weight: 600; text-decoration: none; font-size: 13px;">Xem file</a><span style="color: var(--border-color); font-size: 12px;">|</span><a href="#" onclick="event.preventDefault(); removeGuestSupportFile(${index});" style="color: var(--danger-color); text-decoration: underline; font-size: 13px;">Xóa</a></div>`).join('');
+            const dem = document.getElementById('guest-file-count');
+            if (dem) dem.textContent = guestSupportFiles.length ? `Đã chọn ${guestSupportFiles.length} tệp` : 'Chưa chọn tệp';
         }
 
         function getGuestFileIcon(fileName) {
@@ -2261,11 +2344,14 @@
             showToast('Đã tìm thấy ' + filteredFaqs.length + ' câu hỏi phù hợp', 'success');
         }
 
+        // Icon × trong ô Tiêu đề câu hỏi: xóa từ khóa, tải lại danh sách đầy đủ của tab hiện tại
         function resetFaqsFilter() {
-            document.getElementById('faq-filter-title').value = '';
+            const o = document.getElementById('faq-filter-title');
+            o.value = '';
+            document.getElementById('faq-filter-wrap').classList.remove('co-chu');
             faqFilter = { title: '' };
             applyFaqsFilter();
-            showToast('Đã xóa bộ lọc và hiển thị danh sách câu hỏi mặc định', 'success');
+            o.focus();
         }
 
         function changeFaqsPageSize() {
@@ -2284,15 +2370,155 @@
             renderFaqsTable();
         }
 
-        // Open FAQ Detail in a new mockup window (simulated tab) or real window
+        /* --- MÀN CHI TIẾT CÂU HỎI (UC280_UC513.MH02): mở trong cùng tab, nút Quay lại --- */
+        const faqQuestionDetail = {
+            1: "Tôi muốn biết thời hạn có hiệu lực pháp luật của đăng ký biện pháp bảo đảm đối với động sản được pháp luật quy định là bao lâu tính từ thời điểm đăng ký thành công trên hệ thống trực tuyến?",
+            2: "Trường hợp nghĩa vụ bảo đảm đã hoàn thành thì những chủ thể nào có quyền nộp đơn yêu cầu xóa đăng ký biện pháp bảo đảm trên hệ thống dịch vụ công trực tuyến?",
+            3: "Những cá nhân, hộ gia đình hay doanh nghiệp nào thuộc đối tượng được miễn lệ phí đăng ký biện pháp bảo đảm theo các nghị định nông nghiệp nông thôn của Chính phủ?",
+            4: "Sau khi đã nộp đơn đăng ký biện pháp bảo đảm thành công và nhận được số PIN, nếu tôi phát hiện ra sai sót thông tin (ví dụ sai số khung xe) thì phải thực hiện các bước như thế nào để đính chính?",
+            5: "Khi thực hiện nộp hồ sơ đăng ký biện pháp bảo đảm trực tuyến bằng động sản, tôi phải chờ bao lâu mới nhận được văn bản chứng nhận kết quả đăng ký chính thức?",
+            6: "Xin hỏi theo Luật Trách nhiệm bồi thường của Nhà nước, khi có thiệt hại xảy ra do người thi hành công vụ gây nên thì những đối tượng nào có quyền đứng ra yêu cầu bồi thường?",
+            7: "Thời hiệu để thực hiện quyền yêu cầu bồi thường nhà nước đối với hành vi trái pháp luật của người thi hành công vụ là bao lâu kể từ ngày nhận được văn bản làm căn cứ bồi thường?",
+            8: "Khi xác định được người thi hành công vụ gây thiệt hại, tôi cần nộp đơn yêu cầu bồi thường tại cơ quan nào để được tiếp nhận giải quyết theo đúng thẩm quyền?",
+            9: "Trong hoạt động giải quyết bồi thường nhà nước, sau bước xác minh thiệt hại, thủ tục tổ chức thương lượng giữa cơ quan giải quyết và người yêu cầu bồi thường diễn ra như thế nào?",
+            10: "Trường hợp người bị thiệt hại có hoàn cảnh khó khăn muốn thuê luật sư bảo vệ quyền lợi hợp pháp trong quá trình giải quyết bồi thường thì Nhà nước có chính sách hỗ trợ kinh phí không?"
+        };
+
+        // Tệp đính kèm của câu trả lời (dữ liệu mẫu). Media chỉ có ở lĩnh vực Biện pháp bảo đảm.
+        const faqAttachments = {
+            1: {
+                docs: [
+                    { name: 'Nghị định 99/2022/NĐ-CP về đăng ký biện pháp bảo đảm', file: 'ND_99_2022_ND-CP.pdf', size: '1,2 MB' },
+                    { name: '', file: 'Huong_dan_tra_cuu_hieu_luc_dang_ky.png', size: '348 KB' }
+                ],
+                media: [
+                    { file: 'Video_huong_dan_tra_cuu_thoi_han_hieu_luc_dang_ky.mp4', size: '215 KB', src: 'media_mau/video_huong_dan_mau.mp4', poster: 'media_mau/video_huong_dan_mau_anh_dai_dien.jpg' },
+                    { file: 'Video_khong_lay_duoc_anh_dai_dien.mp4', size: '215 KB', src: 'media_mau/video_huong_dan_mau.mp4', poster: '' },
+                    { file: 'Am_thanh_huong_dan.mp3', size: '59 KB', src: 'media_mau/am_thanh_huong_dan_mau.mp3' }
+                ]
+            },
+            2: { docs: [{ name: 'Mẫu số 03a - Phiếu yêu cầu xóa đăng ký biện pháp bảo đảm', file: 'Mau_03a_Phieu_yeu_cau_xoa_dang_ky.pdf', size: '286 KB' }], media: [] },
+            6: { docs: [{ name: 'Luật Trách nhiệm bồi thường của Nhà nước số 10/2017/QH14', file: 'Luat_10_2017_QH14.pdf', size: '2,4 MB' }], media: [] }
+        };
+
+        // Ảnh mặc định khi hệ thống không lấy được khung hình đầu video
+        const FD_POSTER_MAC_DINH = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
+            '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><rect width="640" height="360" fill="#1E293B"/>' +
+            '<g fill="#94A3B8"><rect x="270" y="140" width="80" height="80" rx="10" fill="none" stroke="#94A3B8" stroke-width="6"/>' +
+            '<path d="M300 162 L332 180 L300 198 Z"/></g>' +
+            '<text x="320" y="262" font-family="Arial" font-size="18" fill="#94A3B8" text-anchor="middle">Video hướng dẫn</text></svg>');
+
+        function fdEsc(s) {
+            return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        }
+
+        function fdIcon(file) {
+            const ext = file.split('.').pop().toLowerCase();
+            if (ext === 'pdf') return '<i class="fa-solid fa-file-pdf" style="color:#DC2626;"></i>';
+            if (['jpg', 'jpeg', 'png'].includes(ext)) return '<i class="fa-solid fa-file-image" style="color:#2563EB;"></i>';
+            if (ext === 'mp4') return '<i class="fa-solid fa-file-video" style="color:#7C3AED;"></i>';
+            if (ext === 'mp3') return '<i class="fa-solid fa-file-audio" style="color:#0891B2;"></i>';
+            return '<i class="fa-solid fa-file"></i>';
+        }
+
+        let fdDangMo = false;
+        let fdCuonDanhSach = 0;
+
+        function renderFaqDetail(faq) {
+            document.getElementById('fd-category').innerText = faq.category === 'BTNN' ? 'Bồi thường nhà nước' : 'Biện pháp bảo đảm';
+            document.getElementById('fd-title').innerText = faq.title;
+            document.getElementById('fd-question').innerText = faqQuestionDetail[faq.id] || '';
+            document.getElementById('fd-answer').innerText = faq.content;
+
+            const att = faqAttachments[faq.id] || { docs: [], media: [] };
+            document.getElementById('fd-att-body').innerHTML = att.docs.map((d, i) => {
+                const ten = d.name || d.file.replace(/\.[^.]+$/, '');
+                return `<tr>
+                    <td class="c-stt">${i + 1}</td>
+                    <td>${fdEsc(ten)}</td>
+                    <td><div class="fd-file">${fdIcon(d.file)}<span class="ten" title="${fdEsc(d.file)}">${fdEsc(d.file)}</span><span class="dl">(${fdEsc(d.size)})</span></div></td>
+                    <td class="c-tt">
+                        <button type="button" class="fd-btn-icon" title="Xem file" aria-label="Xem file" data-tep="${fdEsc(d.file)}" onclick="fdXemFile(this.dataset.tep)"><i class="fa-solid fa-eye"></i></button>
+                        <button type="button" class="fd-btn-icon" title="Tải file" aria-label="Tải file" data-tep="${fdEsc(d.file)}" onclick="fdTaiFile(this.dataset.tep)"><i class="fa-solid fa-download"></i></button>
+                    </td>
+                </tr>`;
+            }).join('');
+            document.getElementById('fd-att-block').hidden = att.docs.length === 0;
+
+            const videos = att.media.filter(m => /\.mp4$/i.test(m.file));
+            const audios = att.media.filter(m => /\.mp3$/i.test(m.file));
+            document.getElementById('fd-video-list').innerHTML = videos.map(m => `
+                <div class="fd-video">
+                    <video controls preload="none" controlslist="nodownload" playsinline
+                        poster="${fdEsc(m.poster || FD_POSTER_MAC_DINH)}" src="${fdEsc(m.src)}"></video>
+                    <div class="fd-cap">${fdIcon(m.file)}<span class="ten" title="${fdEsc(m.file)}">${fdEsc(m.file)}</span><span class="dl">(${fdEsc(m.size)})</span></div>
+                </div>`).join('');
+            document.getElementById('fd-audio-list').innerHTML = audios.map(m => `
+                <div class="fd-audio">
+                    <div class="fd-cap" style="margin-top:0;">${fdIcon(m.file)}<span class="ten" title="${fdEsc(m.file)}">${fdEsc(m.file)}</span><span class="dl">(${fdEsc(m.size)})</span></div>
+                    <audio controls preload="none" controlslist="nodownload" src="${fdEsc(m.src)}"></audio>
+                </div>`).join('');
+            document.getElementById('fd-media-block').hidden = att.media.length === 0;
+
+            // Mỗi lúc chỉ phát một tệp
+            document.querySelectorAll('#fd-media-block video, #fd-media-block audio').forEach(el => {
+                el.addEventListener('play', () => {
+                    document.querySelectorAll('#fd-media-block video, #fd-media-block audio').forEach(k => { if (k !== el) k.pause(); });
+                });
+            });
+        }
+
         function openFaqDetail(id) {
-            // Using window.open with a relative path. We will create chi_tiet_faq.html.
-            window.open('chi_tiet_faq.html?id=' + id, '_blank');
+            const faq = mockFaqs.find(f => f.id === id);
+            if (!faq) return;
+            fdCuonDanhSach = document.scrollingElement ? document.scrollingElement.scrollTop : 0;
+            renderFaqDetail(faq);
+            document.body.classList.add('faq-detail-open');
+            document.getElementById('screen-faq-detail').scrollTop = 0;
+            fdDangMo = true;
+            history.pushState({ faqDetail: id }, '');
+        }
+
+        // Ẩn màn chi tiết; danh sách (hoặc khung khách vãng lai) vẫn giữ nguyên trạng thái lúc rời đi
+        function anFaqDetail() {
+            document.querySelectorAll('#fd-media-block video, #fd-media-block audio').forEach(k => k.pause());
+            document.body.classList.remove('faq-detail-open');
+            fdDangMo = false;
+            if (document.scrollingElement) document.scrollingElement.scrollTop = fdCuonDanhSach;
+        }
+
+        function closeFaqDetail() {
+            if (history.state && history.state.faqDetail) history.back();
+            else anFaqDetail();
+        }
+
+        window.addEventListener('popstate', () => { if (fdDangMo) anFaqDetail(); });
+
+        // Mockup: không có tệp thật
+        function fdXemFile(file) {
+            const w = window.open('', '_blank');
+            if (w) {
+                w.document.title = file;
+                w.document.body.style.fontFamily = 'Inter, system-ui, sans-serif';
+                w.document.body.innerHTML = '<p style="padding:24px;">Xem trực tiếp tệp: <b></b></p>';
+                w.document.querySelector('b').textContent = file;
+            }
+        }
+
+        function fdTaiFile(file) {
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob(['Tệp mẫu của mockup: ' + file], { type: 'text/plain' }));
+            a.download = file;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(a.href), 1000);
         }
     </script>
     <!-- Flatpickr JS -->
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
     <script src="../Common/grid_align.js?v=20261030s2"></script>
+    <script src="kh_tai_tep_chuan.js?v=20261211t6"></script>
     <script src="kh_bo_cuc_co_dinh.js?v=20261127kh3"></script>
     <script src="../Common/o_ngay_chuan.js?v=20261210n4"></script>
 </body>

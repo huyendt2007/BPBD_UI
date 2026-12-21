@@ -124,8 +124,9 @@
     }
     function closeLdModal() { const m = document.getElementById('ldModal'); if (m) m.classList.remove('active'); }
 
-    // Popup xác nhận (Đồng ý / Hủy)
+    // Popup xác nhận: Popup Xác nhận dùng chung của BPBĐ (bpbd_popup_xac_nhan.js), nút Hủy bỏ / Đồng ý
     function confirmBox(message, onOk) {
+        if (window.BpbdXacNhan) { BpbdXacNhan.mo({ noiDung: message, xoa: false, dongY: onOk }); return; }
         let c = document.getElementById('ldConfirm');
         if (!c) {
             c = document.createElement('div');
@@ -138,7 +139,7 @@
             <div class="modal-header"><span><i class="fa-solid fa-circle-question"></i> Xác nhận</span></div>
             <div style="padding:6px 0 4px">${esc(message)}</div>
             <div class="modal-footer" style="display:flex;justify-content:flex-end;gap:8px">
-                <button class="btn btn-outline-secondary" id="ldConfirmCancel">Hủy</button>
+                <button class="btn btn-outline-secondary" id="ldConfirmCancel">Hủy bỏ</button>
                 <button class="btn btn-primary" id="ldConfirmOk">Đồng ý</button>
             </div></div>`;
         c.classList.add('active');

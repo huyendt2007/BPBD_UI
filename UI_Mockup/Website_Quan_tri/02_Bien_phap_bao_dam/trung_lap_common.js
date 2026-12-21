@@ -373,23 +373,22 @@
         return `<div><span class="tl-tag tl-tag-dup" title="Mức trùng: ${muc}; Số phiếu trùng: ${n}"><i class="fa-solid fa-clone"></i> Có hồ sơ trùng</span></div>`;
     }
 
+    // Popup Xác nhận dùng chung (bpbd_popup_xac_nhan.js): nút Hủy bỏ / Đồng ý, không có dấu ×
+    function xacNhan(tieuDe, html, onContinue) {
+        if (global.BpbdXacNhan) { BpbdXacNhan.mo({ tieuDe, html, xoa: false, rong: 480, dongY: onContinue }); return; }
+        if (confirm(html.replace(/<[^>]+>/g, ' '))) onContinue();
+    }
     // Cảnh báo khi Duyệt / Trình ký [BR-DK-029] - [MSG-CFM-DK-010]
     function confirmIfDup(soList, onContinue) {
         const dups = (soList || []).filter(hasUnreviewed);
         if (!dups.length) { onContinue(); return; }
-        const m = modal('<i class="fa-solid fa-triangle-exclamation" style="color:#EA580C"></i> Cảnh báo hồ sơ trùng lặp',
-            `<div class="tl-warn-ic"><i class="fa-solid fa-clone"></i><div>${esc(MSG.CFM_DK_010)}
-                <div style="margin-top:10px;font-weight:600">Số đăng ký có trùng lặp: ${dups.map(esc).join(', ')}</div></div></div>`,
-            '<button type="button" class="tl-btn" data-close>Hủy</button><button type="button" class="tl-btn tl-btn-primary" data-ok>Tiếp tục</button>');
-        m.el.querySelector('[data-ok]').onclick = () => { m.close(); onContinue(); };
+        xacNhan('Cảnh báo hồ sơ trùng lặp',
+            `<p>${esc(MSG.CFM_DK_010)}</p><p style="font-weight:600">Số đăng ký có trùng lặp: ${dups.map(esc).join(', ')}</p>`, onContinue);
     }
     // Cảnh báo khi Nhập liệu hồ sơ giấy - [MSG-CFM-DK-017]
     function confirmNhapLieu(soList, onContinue) {
         if (!soList.length) { onContinue(); return; }
-        const m = modal('<i class="fa-solid fa-triangle-exclamation" style="color:#EA580C"></i> Cảnh báo tài sản trùng lặp',
-            `<div class="tl-warn-ic"><i class="fa-solid fa-clone"></i><div>${esc(MSG.CFM_DK_017(soList.length, soList.join(', ')))}</div></div>`,
-            '<button type="button" class="tl-btn" data-close>Hủy</button><button type="button" class="tl-btn tl-btn-primary" data-ok>Tiếp tục</button>');
-        m.el.querySelector('[data-ok]').onclick = () => { m.close(); onContinue(); };
+        xacNhan('Cảnh báo tài sản trùng lặp', `<p>${esc(MSG.CFM_DK_017(soList.length, soList.join(', ')))}</p>`, onContinue);
     }
 
     // MH03 - Popup Đánh dấu đã rà soát

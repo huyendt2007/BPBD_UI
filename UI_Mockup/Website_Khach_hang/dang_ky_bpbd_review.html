@@ -7,7 +7,7 @@
     <title>Xem trước thông tin đăng ký</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="../Common/style_iframe.css">
+    <link rel="stylesheet" href="../Common/style_iframe.css?v=20261211b">
     <script src="../Common/iframe_helper.js"></script>
     <style>
         .readonly-label {
@@ -32,6 +32,9 @@
         }
 
     </style>
+    <!-- Quy tắc Font chữ và Cỡ chữ chung (18/12/2026) - kg/ui-mau/QUY_TAC_FONT_CHU.md -->
+    <link rel="stylesheet" href="../Common/quy_tac_font_chu.css?v=20261221h">
+    <script src="../Common/quy_tac_font_chu.js?v=20261221h" defer></script>
 </head>
 
 <body>
@@ -47,6 +50,8 @@
             <span>Bảng thông tin Thời điểm đăng ký biện pháp bảo đảm bằng chứng khoán...</span>
         </div>
 
+        <!-- Thanh các bước -->
+        <div id="thanhCacBuoc"></div>
         <header class="page-header">
             <h1 class="page-title">XEM TRƯỚC THÔNG TIN ĐĂNG KÝ</h1>
             <p style="color: var(--text-muted); font-size: 14px; margin-top: 8px; font-weight: 600;">Vui lòng đối soát
@@ -61,6 +66,14 @@
                     <div class="review-block">
                         <div class="readonly-label">Người yêu cầu đăng ký</div>
                         <div class="readonly-value" id="rev_nguoiYeuCau">-</div>
+                    </div>
+                    <div class="review-block hidden" id="rev_tuCachWrapper">
+                        <div class="readonly-label">Trường hợp</div>
+                        <div class="readonly-value" id="rev_tuCach">-</div>
+                    </div>
+                    <div class="review-block hidden" id="rev_maTkWrapper">
+                        <div class="readonly-label">Mã số tài khoản đăng ký trực tuyến của người được đại diện</div>
+                        <div class="readonly-value" id="rev_maTk">-</div>
                     </div>
                     <div class="review-block">
                         <div class="readonly-label">Họ và tên</div>
@@ -113,6 +126,14 @@
                     <div class="review-block hidden" id="rev_nuChuWrapper" style="grid-column: span 3;">
                         <div class="readonly-label">Chủ doanh nghiệp là nữ giới?</div>
                         <div class="readonly-value">Có</div>
+                    </div>
+                    <div class="review-block hidden" id="rev_mienPhiWrapper" style="grid-column: span 3;">
+                        <div class="readonly-label">Trường hợp được miễn nghĩa vụ nộp phí</div>
+                        <div class="readonly-value">Có</div>
+                    </div>
+                    <div class="review-block hidden" id="rev_mienPhiFileWrapper" style="grid-column: span 3;">
+                        <div class="readonly-label">Tài liệu chứng minh được miễn nghĩa vụ nộp phí</div>
+                        <div class="readonly-value"><i class="fa-solid fa-file-pdf" style="color: var(--danger-color); margin-right: 5px;"></i><a href="#" id="rev_mienPhiFile" target="_blank" onclick="event.preventDefault(); alert('Mở tệp ở tab mới (mô phỏng)');">Xem file</a></div>
                     </div>
                 </div>
             </section>
@@ -237,6 +258,17 @@
                 // Bind normal values
                 if (data.coQuanTiepNhan) document.getElementById('rev_coQuanTiepNhan').innerText = data.coQuanTiepNhan;
                 if (data.nguoiYeuCau) document.getElementById('rev_nguoiYeuCau').innerText = data.nguoiYeuCau;
+                if (data.tuCachDaiDienText) {
+                    document.getElementById('rev_tuCach').innerText = data.tuCachDaiDienText;
+                    document.getElementById('rev_tuCachWrapper').classList.remove('hidden');
+                }
+                if (data.maTkDuocDaiDien) {
+                    document.getElementById('rev_maTk').innerText = data.maTkDuocDaiDien;
+                    document.getElementById('rev_maTkWrapper').classList.remove('hidden');
+                }
+                document.getElementById('rev_mienPhiWrapper').classList.toggle('hidden', !data.mienPhi);
+                document.getElementById('rev_mienPhiFileWrapper').classList.toggle('hidden', !data.mienPhi);
+                document.getElementById('rev_mienPhiFile').innerText = 'Xem file (' + (data.mienPhiTenTep || 'Tai_lieu_mien_phi.pdf') + ')';
                 if (data.loaiHinhGiaoDich) document.getElementById('rev_loaiHinhGiaoDich').innerText = data.loaiHinhGiaoDich;
 
                 const isBPBD = data.loaiHinhGiaoDichVal === 'bpbd' || data.loaiHinhGiaoDichVal === 'tb_xu_ly';
@@ -409,6 +441,9 @@
                             <td>${r.khung || '---'}</td>
                             <td>${r.may || '---'}</td>
                             <td>${r.bien || '---'}</td>
+                            <td style="text-align: center;">${r.tbGiay ? 'Có' : '---'}</td>
+                            <td style="text-align: center;">${r.tbDienTu ? 'Có' : '---'}</td>
+                            <td>${r.tbCoQuan || '---'}</td>
                         </tr>
                     `).join('');
                     assetSections.push(section(
@@ -424,9 +459,12 @@
                                         <th>SỐ KHUNG</th>
                                         <th>SỐ MÁY</th>
                                         <th>BIỂN SỐ</th>
+                                        <th>THÔNG BÁO BẢN GIẤY</th>
+                                        <th>THÔNG BÁO BẢN ĐIỆN TỬ</th>
+                                        <th>TÊN VÀ ĐỊA CHỈ CƠ QUAN TIẾP NHẬN THÔNG BÁO</th>
                                     </tr>
                                 </thead>
-                                <tbody>${rows || '<tr><td colspan="6" style="text-align:center;">Không có dữ liệu</td></tr>'}</tbody>
+                                <tbody>${rows || '<tr><td colspan="9" style="text-align:center;">Không có dữ liệu</td></tr>'}</tbody>
                             </table>
                         </div>`
                     ));
@@ -440,10 +478,13 @@
                             <td>${r.chuSoHuu || '---'}</td>
                             <td>${r.soDangKy || '---'}</td>
                             <td>${r.capPhuongTien || '---'}</td>
+                            <td style="text-align: center;">${r.tbGiay ? 'Có' : '---'}</td>
+                            <td style="text-align: center;">${r.tbDienTu ? 'Có' : '---'}</td>
+                            <td>${r.tbCoQuan || '---'}</td>
                         </tr>
                     `).join('');
                     assetSections.push(section(
-                        'Tài sản bảo đảm là tàu cá; phương tiện giao thông đường thủy nội địa; phương tiện giao thông đường sắt, đường thủy, đường sắt',
+                        'Tài sản bảo đảm là tàu cá; phương tiện giao thông đường thủy nội địa; phương tiện giao thông đường sắt; phương tiện chuyên dùng trên đường bộ, đường thủy, đường sắt',
                         `<h3 style="font-size: 16px; margin-bottom: 12px; color: var(--primary-color);">Phương tiện</h3>
                         <div class="table-responsive">
                             <table class="table">
@@ -454,9 +495,12 @@
                                         <th>TÊN/HỌ TÊN CHỦ PHƯƠNG TIỆN/CHỦ SỞ HỮU</th>
                                         <th>SỐ ĐĂNG KÝ, CƠ QUAN CẤP GIẤY CHỨNG NHẬN</th>
                                         <th>CẤP PHƯƠNG TIỆN</th>
+                                        <th>THÔNG BÁO BẢN GIẤY</th>
+                                        <th>THÔNG BÁO BẢN ĐIỆN TỬ</th>
+                                        <th>TÊN VÀ ĐỊA CHỈ CƠ QUAN TIẾP NHẬN THÔNG BÁO</th>
                                     </tr>
                                 </thead>
-                                <tbody>${rows || '<tr><td colspan="5" style="text-align:center;">Không có dữ liệu</td></tr>'}</tbody>
+                                <tbody>${rows || '<tr><td colspan="8" style="text-align:center;">Không có dữ liệu</td></tr>'}</tbody>
                             </table>
                         </div>`
                     ));
@@ -465,10 +509,26 @@
                 if (hasAssetType('quyền tài sản') || data.qtsInfo) {
                     assetSections.push(section(
                         'Tài sản bảo đảm là quyền tài sản hoặc một phần quyền tài sản',
-                        readonlyGrid([
-                            { label: 'Tên quyền', value: data.qtsInfo?.tenQuyen },
-                            { label: 'Căn cứ phát sinh quyền', value: data.qtsInfo?.canCu }
-                        ])
+                        readonlyGrid((() => {
+                            const q = data.qtsInfo || {};
+                            const items = [{ label: 'Tên quyền tài sản được dùng để bảo đảm', value: q.tenQuyen }];
+                            if (q.loaiCanCu === 'hopDong') {
+                                items.push({ label: 'Căn cứ phát sinh quyền', value: 'Quyền tài sản phát sinh từ hợp đồng' });
+                                items.push({ label: 'Tên hợp đồng', value: q.hdTen });
+                                items.push({ label: 'Số hợp đồng', value: q.hdSo });
+                                items.push({ label: 'Thời điểm có hiệu lực', value: q.hdNgay });
+                                items.push({ label: 'Các bên tham gia xác lập hợp đồng', value: q.hdCacBen });
+                            } else if (q.loaiCanCu === 'canCuKhac') {
+                                items.push({ label: 'Căn cứ phát sinh quyền', value: 'Quyền tài sản phát sinh từ căn cứ khác' });
+                                items.push({ label: 'Tên căn cứ', value: q.ckTen });
+                                items.push({ label: 'Tên chủ thể ban hành căn cứ', value: q.ckChuThe });
+                                items.push({ label: 'Số căn cứ', value: q.ckSo });
+                                items.push({ label: 'Thời điểm có hiệu lực hoặc thời điểm ký', value: q.ckNgay });
+                            } else {
+                                items.push({ label: 'Căn cứ phát sinh quyền', value: q.canCu });
+                            }
+                            return items;
+                        })())
                     ));
                 }
 
@@ -483,16 +543,13 @@
                     assetSections.push(section(
                         'Tài sản bảo đảm là hàng hóa luân chuyển trong quá trình sản xuất, kinh doanh, kho hàng không phải là phương tiện giao thông cơ giới đường bộ',
                         readonlyGrid((() => {
-                            // Giá trị hàng hóa hiện khi chọn Hàng hóa luân chuyển hoặc Kho hàng; Địa chỉ, Số hiệu kho hàng chỉ hiện khi chọn Kho hàng
-                            const phanLoai = data.hhInfo?.phanLoai || '';
-                            const items = [{ label: 'Hàng hóa luân chuyển / Kho hàng', value: phanLoai }];
-                            if (phanLoai === 'Hàng hóa luân chuyển' || phanLoai === 'Kho hàng') {
-                                items.push({ label: 'Giá trị hàng hóa/Tên, loại hàng hóa', value: data.hhInfo?.giaTri });
-                            }
-                            if (phanLoai === 'Kho hàng') {
-                                items.push({ label: 'Địa chỉ kho hàng', value: data.hhInfo?.diaChi });
-                                items.push({ label: 'Số hiệu kho hàng/Dấu hiệu khác của vị trí kho hàng', value: data.hhInfo?.soHieu });
-                            }
+                            // Mẫu số 01d1 mục 5.2: Hàng hóa luân chuyển và Kho hàng có thể kê khai một hoặc cả hai
+                            const h = data.hhInfo || {};
+                            const coLC = h.luanChuyen !== undefined ? h.luanChuyen : (h.phanLoai || '').includes('luân chuyển');
+                            const coKho = h.khoHang !== undefined ? h.khoHang : (h.phanLoai || '').includes('Kho hàng');
+                            const items = [{ label: 'Hàng hóa luân chuyển / Kho hàng', value: h.phanLoai }];
+                            if (coLC) items.push({ label: 'Tên hàng hóa, giá trị hàng hóa hoặc loại hàng hóa', value: h.giaTri });
+                            if (coKho) items.push({ label: 'Địa chỉ hoặc số hiệu kho hoặc dấu hiệu khác của vị trí kho hàng', value: h.viTriKho || [h.diaChi, h.soHieu].filter(Boolean).join(' - ') });
                             return items;
                         })())
                     ));
@@ -501,7 +558,8 @@
                 if (hasAssetType('Chứng khoán đã đăng ký tập trung') || data.ckInfo) {
                     assetSections.push(section(
                         'Chứng khoán đã đăng ký tập trung trở thành chứng khoán không đăng ký tập trung',
-                        `<h3 style="font-size: 16px; margin-bottom: 12px; color: var(--primary-color);">Thời điểm đăng ký biện pháp bảo đảm bằng chứng khoán đã đăng ký tập trung tại Tổng công ty lưu ký và bù trừ chứng khoán Việt Nam</h3>
+                        readonlyGrid([{ label: 'Mô tả chứng khoán', value: data.ckInfo?.moTa }]) +
+                        `<h3 style="font-size: 16px; margin: 12px 0; color: var(--primary-color);">Thời điểm đăng ký biện pháp bảo đảm bằng chứng khoán đã đăng ký tập trung tại Tổng công ty lưu ký và bù trừ chứng khoán Việt Nam</h3>
                         <div class="table-responsive">
                             <table class="table">
                                 <thead>
@@ -545,6 +603,8 @@
     </script>
     <script src="../Common/grid_align.js?v=20261030s2"></script>
     <script src="kh_bo_cuc_co_dinh.js?v=20261127kh3"></script>
+    <script src="kh_cac_buoc.js?v=20261211b1"></script>
+    <script>khCacBuoc('thanhCacBuoc', ['Nhập thông tin đăng ký', 'Xem trước hồ sơ', 'Thanh toán & Nộp hồ sơ'], 2);</script>
 </body>
 
 </html>

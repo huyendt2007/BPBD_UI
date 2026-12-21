@@ -7,7 +7,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="../Common/style_iframe.css">
+    <link rel="stylesheet" href="../Common/style_iframe.css?v=20261211b">
     <script src="../Common/iframe_helper.js"></script>
     <style>
         :root {
@@ -433,6 +433,9 @@
             font-weight: 600;
         }
     </style>
+    <!-- Quy tắc Font chữ và Cỡ chữ chung (18/12/2026) - kg/ui-mau/QUY_TAC_FONT_CHU.md -->
+    <link rel="stylesheet" href="../Common/quy_tac_font_chu.css?v=20261221h">
+    <script src="../Common/quy_tac_font_chu.js?v=20261221h" defer></script>
 </head>
 <body>
 
@@ -517,10 +520,10 @@
                     <img src="https://vnpay.vn/assets/images/logo-icon/logo-primary.svg" alt="VNPay">
                 </div>
                 <div class="method-card" onclick="selectMethod(this, 'MOMO')">
-                    <img src="https://upload.wikimedia.org/wikipedia/vi/f/fe/MoMo_Logo.png" alt="MoMo">
+                    <img src="https://cdn.vietqr.io/img/momo.png" alt="MoMo">
                 </div>
                 <div class="method-card" onclick="selectMethod(this, 'ZALOPAY')">
-                    <img src="https://upload.wikimedia.org/wikipedia/vi/7/77/ZaloPay_Logo.png" alt="ZaloPay">
+                    <img src="https://cdn.vietqr.io/img/ZALOPAY.png" alt="ZaloPay">
                 </div>
             </div>
 
@@ -604,7 +607,6 @@
             <button class="btn-sim active" id="btnTH1" onclick="triggerScenario('TH1')">TH1: Thành công khớp tiền (Mặc định)</button>
             <button class="btn-sim" id="btnTH4" onclick="triggerScenario('TH4')">TH4: Hủy / Lỗi giao dịch</button>
             <button class="btn-sim" id="btnTH5" onclick="triggerScenario('TH5')">TH5: Hết hạn phiên (15 phút)</button>
-            <button class="btn-sim" id="btnTH6" onclick="triggerScenario('TH6')">TH6: Mất webhook (Giao dịch treo)</button>
         </div>
     </div>
 
@@ -825,16 +827,6 @@
                     if (detailsContainer) detailsContainer.style.display = 'none';
                     // Nút chuẩn màn kết quả không thành công: HỦY GIAO DỊCH (như HỦY VÀ QUAY LẠI) + THANH TOÁN LẠI (mở lại bước chọn phương thức)
                     buttonsContainer.innerHTML = `<button type="button" class="btn btn-outline-primary" onclick="huyQuayLai()">HỦY GIAO DỊCH</button> <button type="button" class="btn btn-primary" onclick="cancelQR()">THANH TOÁN LẠI</button>`;
-                    break;
-                case 'TH6': // Mất Webhook: chưa nhận được kết quả từ Cổng thanh toán, chờ đối soát
-                    icon.style.backgroundColor = '#fef3c7';
-                    icon.innerHTML = svgs.exclamation;
-                    card.style.borderTopColor = 'var(--warning-color)';
-                    statusText.style.color = '#b45309';
-                    statusText.innerText = 'ĐANG CHỜ XÁC NHẬN THANH TOÁN';
-                    message.innerText = 'Hệ thống chưa nhận được kết quả giao dịch từ Cổng thanh toán. Quý khách không thanh toán lại để tránh nộp trùng. Yêu cầu giữ trạng thái "Chờ thanh toán" và sẽ được cập nhật tự động khi hệ thống đối soát với Cổng thanh toán (chậm nhất sau lần đối soát lúc 23:00). Kết quả sẽ được gửi qua email của Quý khách.';
-                    pinContainer.style.display = 'none';
-                    buttonsContainer.innerHTML = `<button type="button" class="btn btn-primary" onclick="alert('Đang truy vấn lại trạng thái giao dịch từ Cổng thanh toán...')"><i class="fa-solid fa-sync"></i> KIỂM TRA GIAO DỊCH</button> ` + btnBackToHome;
                     break;
             }
             window.scrollTo({ top: 0, behavior: 'smooth' });

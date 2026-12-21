@@ -15,6 +15,7 @@ let showDiffOnly = false; // Bật/tắt chỉ hiển thị biến động
 let mockProfiles = [
     {
         id: 'GDBD-2026-000812',
+        mienPhi: true, // NSD tích Trường hợp được miễn nghĩa vụ nộp phí, hồ sơ nộp với phí 0 VNĐ
         date: '28/06/2026 10:30',
         customer: 'Công ty Cổ phần Đầu tư Minh Tâm',
         mortgagee: 'Ngân hàng TMCP Đầu tư và Phát triển VN (BIDV)',
@@ -28,6 +29,12 @@ let mockProfiles = [
         receipt: 'BL-991827-01',
         assetType: 'Phương tiện giao thông cơ giới đường bộ CÓ số khung (ô tô, mô tô, xe gắn máy...)',
         channel: 'Cách thức điện tử',
+        // Yêu cầu thông báo thế chấp phương tiện giao thông (Mẫu số 01d1 mục 5.1)
+        noticeRequests: [
+            { phuongTien: 'Ô tô con Toyota Vios, biển số 30A-123.45', soKhung: 'RLHGE6430LY000123', giay: true, dienTu: true, coQuan: 'Phòng Cảnh sát giao thông Công an Thành phố Hà Nội, số 86 Lê Văn Lương, Phường Thanh Xuân, Thành phố Hà Nội' },
+            { phuongTien: 'Xe tải Hyundai Mighty, biển số 29C-678.90', soKhung: 'KMFGA17BP9C000456', giay: false, dienTu: true, coQuan: 'Phòng Cảnh sát giao thông Công an Thành phố Hà Nội, số 86 Lê Văn Lương, Phường Thanh Xuân, Thành phố Hà Nội' },
+            { phuongTien: 'Xe máy Honda SH 150i, biển số 29H1-456.78', soKhung: 'RLHKF1830NY004567', giay: true, dienTu: false, coQuan: 'Công an Phường Hoàn Kiếm, số 1 Hàng Bài, Phường Hoàn Kiếm, Thành phố Hà Nội' }
+        ],
         timeline: [
             { id: 'node-1', title: 'Đăng ký lần đầu', date: '28/06/2026 10:30', status: 'Chờ duyệt', active: true }
         ],
@@ -50,7 +57,7 @@ let mockProfiles = [
         customerId: 'KH-HUNG-02',
         receipt: 'BL-991827-02',
         assetType: 'Tài sản bảo đảm là quyền tài sản hoặc một phần quyền tài sản',
-        channel: 'Trực tiếp tại quầy',
+        channel: 'Trực tiếp',
         timeline: [
             { id: 'node-1', title: 'Đăng ký lần đầu', date: '20/04/2026 09:00', status: 'Hoàn thành', active: false },
             { id: 'node-2', title: 'Đăng ký thay đổi', date: '29/06/2026 14:15', status: 'Chờ duyệt', active: true }
@@ -98,7 +105,7 @@ let mockProfiles = [
         customerId: 'KH-VCB-04',
         receipt: 'BL-991827-04',
         assetType: 'Các động sản khác (TIỀN VÀ GIẤY TỜ CÓ GIÁ, hàng tiêu dùng; kim khí quý, đá quý; NGUYÊN, NHIÊN VẬT LIỆU, NÔNG SẢN, MÁY MÓC THIẾT BỊ,...)',
-        channel: 'Qua bưu chính',
+        channel: 'Qua dịch vụ bưu chính',
         timeline: [
             { id: 'node-1', title: 'Yêu cầu cung cấp bản sao', date: '30/06/2026 09:45', status: 'Chờ duyệt', active: true }
         ],
@@ -164,7 +171,7 @@ let mockProfiles = [
         customerId: 'KH-BIDV-07',
         receipt: 'BL-991827-07',
         assetType: 'Phương tiện giao thông cơ giới đường bộ CÓ số khung (ô tô, mô tô, xe gắn máy...)',
-        channel: 'Qua bưu chính',
+        channel: 'Qua dịch vụ bưu chính',
         timeline: [
             { id: 'node-1', title: 'Đăng ký lần đầu', date: '10/01/2026 09:00', status: 'Hoàn thành', active: false },
             { id: 'node-2', title: 'Thông báo xử lý tài sản bảo đảm lần đầu', date: '30/06/2026 15:30', status: 'Duyệt chờ ký', active: true }
@@ -211,7 +218,7 @@ let mockProfiles = [
         customerId: 'KH-MB-09',
         receipt: 'BL-991827-09',
         assetType: 'Tài sản bảo đảm là tàu cá; phương tiện giao thông đường thủy nội địa; phương tiện giao thông đường sắt hoặc phương tiện chuyên dùng trên đường bộ, đường thủy, đường sắt',
-        channel: 'Trực tiếp tại quầy',
+        channel: 'Trực tiếp',
         timeline: [
             { id: 'node-1', title: 'Đăng ký lần đầu', date: '01/01/2026 09:00', status: 'Hoàn thành', active: false },
             { id: 'node-2', title: 'Thông báo xử lý tài sản bảo đảm lần đầu', date: '12/04/2026 11:00', status: 'Hoàn thành', active: false },
@@ -282,7 +289,7 @@ let mockProfiles = [
         customerId: 'KH-TRANSPERCO-12',
         receipt: 'BL-991827-12',
         assetType: 'Phương tiện giao thông cơ giới đường bộ CÓ số khung (ô tô, mô tô, xe gắn máy...)',
-        channel: 'Trực tiếp tại quầy',
+        channel: 'Trực tiếp',
         timeline: [
             { id: 'node-1', title: 'Đăng ký lần đầu', date: '10/03/2026 08:00', status: 'Hoàn thành', active: false },
             { id: 'node-2', title: 'Xóa đăng ký', date: '30/06/2026 17:45', status: 'Duyệt chờ ký', active: true }
@@ -306,7 +313,7 @@ let mockProfiles = [
         customerId: '',
         receipt: 'BL-991827-10',
         assetType: 'Chưa nhập liệu',
-        channel: 'Trực tiếp tại quầy',
+        channel: 'Trực tiếp',
         customerType: 'vang_lai',
         phone: '0901234567',
         email: 'nguyenvana@gmail.com',
@@ -334,7 +341,7 @@ let mockProfiles = [
         customerId: 'KH-ANPHAT-10',
         receipt: 'BL-991827-11',
         assetType: 'Chưa nhập liệu',
-        channel: 'Trực tiếp tại quầy',
+        channel: 'Trực tiếp',
         customerType: 'dinh_danh',
         phone: '0918889999',
         email: 'info@anphat.com',
@@ -388,7 +395,7 @@ let mockProfiles = [
         customerId: 'KH-VANGLAI',
         receipt: 'BL-991827-21',
         assetType: 'Phương tiện giao thông cơ giới đường bộ CÓ số khung...',
-        channel: 'Trực tiếp tại quầy',
+        channel: 'Trực tiếp',
         customerType: 'vang_lai',
         phone: '0983222333',
         email: 'tuyetpham@gmail.com',
@@ -416,7 +423,7 @@ let mockProfiles = [
         customerId: '',
         receipt: 'BL-991827-12',
         assetType: 'Chưa nhập liệu',
-        channel: 'Trực tiếp tại quầy',
+        channel: 'Trực tiếp',
         customerType: 'vang_lai',
         phone: '0977666555',
         email: 'binhnguyen@gmail.com',
@@ -547,7 +554,7 @@ let mockProfiles = [
         customerId: 'KH-DANGDUNG',
         receipt: 'BL-991827-33',
         assetType: 'Phương tiện giao thông cơ giới đường bộ CÓ số khung...',
-        channel: 'Trực tiếp tại quầy',
+        channel: 'Trực tiếp',
         customerType: 'vang_lai',
         phone: '0988777666',
         email: 'dangdung@gmail.com',
@@ -574,7 +581,7 @@ let mockProfiles = [
         customerId: 'KH-DOTHIDEV',
         receipt: 'BL-991827-34',
         assetType: 'Các động sản khác...',
-        channel: 'Trực tiếp tại quầy',
+        channel: 'Trực tiếp',
         customerType: 'vang_lai',
         phone: '0903444555',
         email: 'info@dothidev.com',
@@ -758,7 +765,7 @@ let mockProfiles = [
         customerId: 'KH-NAMVU-02',
         receipt: 'BL-991827-32',
         assetType: 'Tài sản bảo đảm là quyền tài sản hoặc một phần quyền tài sản',
-        channel: 'Trực tiếp tại quầy',
+        channel: 'Trực tiếp',
         timeline: [
             { id: 'node-1', title: 'Đăng ký lần đầu', date: '10/01/2026 09:00', status: 'Hoàn thành', active: false },
             { id: 'node-2', title: 'Đăng ký thay đổi', date: '28/06/2026 14:30', status: 'Chờ ký', active: true }
@@ -850,7 +857,7 @@ let mockProfiles = [
         customerId: 'KH-PHAT-02',
         receipt: 'BL-991827-61',
         assetType: 'Các động sản khác (tiền, giấy tờ có giá, hàng tiêu dùng, máy móc thiết bị...)',
-        channel: 'Trực tiếp tại quầy',
+        channel: 'Trực tiếp',
         handlingOfficer: 'Nguyễn Văn Cán Bộ',
         timeline: [
             { id: 'node-1', title: 'Tiếp nhận quầy', date: '30/06/2026 10:20', status: 'Bị trả lại', active: true }
@@ -934,7 +941,7 @@ let mockProfiles = [
         'Các động sản khác (tiền và giấy tờ có giá, máy móc thiết bị, nguyên nhiên vật liệu...)',
         'Tài sản bảo đảm là tàu cá; phương tiện giao thông đường thủy nội địa'
     ];
-    const CHANNELS = ['Cách thức điện tử', 'Trực tiếp tại quầy', 'Qua bưu điện'];
+    const CHANNELS = ['Cách thức điện tử', 'Trực tiếp', 'Qua dịch vụ bưu chính'];
 
     const pick = (list, i) => list[i % list.length];
     const pad = n => String(n).padStart(2, '0');
@@ -1011,7 +1018,7 @@ let mockProfiles = [
             paymentMethod: amount === 0 ? 'mien_phi' : (idx % 2 ? 'tien_mat' : 'chuyen_khoan'),
             receipt: amount === 0 ? '-' : 'BL-2026-' + (9200 + seq),
             customerId: 'KH-GIAY-' + pad(seq),
-            channel: idx % 2 ? 'Qua bưu điện' : 'Trực tiếp tại quầy',
+            channel: idx % 2 ? 'Qua dịch vụ bưu chính' : 'Trực tiếp',
             resultMethod: idx % 3 === 0 ? 'truc_tiep' : idx % 3 === 1 ? 'buu_chinh' : 'dien_tu',
             assetType: pick(ASSET_TYPES, idx + 2),
             officer: 'Nguyễn Thị Tiếp Nhận',
@@ -1070,7 +1077,7 @@ function loadPaperDigitizeProfiles() {
                 type: 'Đăng ký lần đầu',
                 transactionType: 'Biện pháp bảo đảm',
                 subtype: 'Thế chấp',
-                channel: 'Trực tiếp tại quầy',
+                channel: 'Trực tiếp',
                 resultMethod: 'truc_tiep',
                 paymentMethod: 'tien_mat',
                 paymentStatus: 'Đã thu',
@@ -1096,7 +1103,7 @@ function loadPaperDigitizeProfiles() {
                 type: 'Yêu cầu cung cấp bản sao',
                 transactionType: 'Biện pháp bảo đảm',
                 subtype: 'Thế chấp',
-                channel: 'Trực tiếp tại quầy',
+                channel: 'Trực tiếp',
                 resultMethod: 'truc_tiep',
                 paymentMethod: 'chuyen_khoan',
                 paymentStatus: 'Đã thu',
@@ -1123,7 +1130,7 @@ function loadPaperDigitizeProfiles() {
                 type: 'Xóa đăng ký',
                 transactionType: 'Biện pháp bảo đảm',
                 subtype: 'Cầm cố',
-                channel: 'Qua bưu chính',
+                channel: 'Qua dịch vụ bưu chính',
                 resultMethod: 'buu_chinh',
                 paymentMethod: 'mien_phi',
                 paymentStatus: 'Miễn phí',
@@ -1149,7 +1156,7 @@ function loadPaperDigitizeProfiles() {
                 type: 'Đăng ký thay đổi',
                 transactionType: 'Hợp đồng',
                 subtype: 'Hợp đồng cho thuê tài chính',
-                channel: 'Qua bưu chính',
+                channel: 'Qua dịch vụ bưu chính',
                 resultMethod: 'dien_tu',
                 paymentMethod: 'tien_mat',
                 paymentStatus: 'Đã thu',
@@ -1175,7 +1182,7 @@ function loadPaperDigitizeProfiles() {
                 type: 'Thông báo xử lý tài sản bảo đảm lần đầu',
                 transactionType: 'Biện pháp bảo đảm',
                 subtype: 'Thế chấp',
-                channel: 'Trực tiếp tại quầy',
+                channel: 'Trực tiếp',
                 resultMethod: 'dien_tu',
                 paymentMethod: 'chuyen_khoan',
                 paymentStatus: 'Đã thu',
@@ -1201,7 +1208,7 @@ function loadPaperDigitizeProfiles() {
                 type: 'Thông báo xử lý tài sản bảo đảm lần đầu',
                 transactionType: 'Biện pháp bảo đảm',
                 subtype: 'Thế chấp',
-                channel: 'Trực tiếp tại quầy',
+                channel: 'Trực tiếp',
                 resultMethod: 'truc_tiep',
                 paymentMethod: 'tien_mat',
                 paymentStatus: 'Đã thu',
@@ -1227,7 +1234,7 @@ function loadPaperDigitizeProfiles() {
                 type: 'Thông báo xử lý tài sản bảo đảm lần đầu',
                 transactionType: 'Biện pháp bảo đảm',
                 subtype: 'Thế chấp',
-                channel: 'Qua bưu chính',
+                channel: 'Qua dịch vụ bưu chính',
                 resultMethod: 'buu_chinh',
                 paymentMethod: 'mien_phi',
                 paymentStatus: 'Miễn phí',
@@ -1253,7 +1260,7 @@ function loadPaperDigitizeProfiles() {
                 type: 'Yêu cầu cung cấp bản sao kèm thông báo',
                 transactionType: 'Biện pháp bảo đảm',
                 subtype: 'Thế chấp',
-                channel: 'Trực tiếp tại quầy',
+                channel: 'Trực tiếp',
                 resultMethod: 'truc_tiep',
                 paymentMethod: 'chuyen_khoan',
                 paymentStatus: 'Đã thu',
@@ -1279,7 +1286,7 @@ function loadPaperDigitizeProfiles() {
                 type: 'Yêu cầu cung cấp thông tin',
                 transactionType: 'Biện pháp bảo đảm',
                 subtype: 'Thế chấp',
-                channel: 'Trực tiếp tại quầy',
+                channel: 'Trực tiếp',
                 resultMethod: 'dien_tu',
                 paymentMethod: 'tien_mat',
                 paymentStatus: 'Đã thu',
@@ -1334,7 +1341,7 @@ function ensurePaperDigitizeSamples() {
             paymentStatus: r[6],
             transactionType: r[7],
             subtype: r[8],
-            channel: idx % 2 ? 'Qua bưu chính' : 'Trực tiếp tại quầy',
+            channel: idx % 2 ? 'Qua dịch vụ bưu chính' : 'Trực tiếp',
             resultMethod: idx % 3 === 0 ? 'truc_tiep' : idx % 3 === 1 ? 'buu_chinh' : 'dien_tu',
             paymentMethod: r[5] === 0 ? 'mien_phi' : idx % 2 ? 'tien_mat' : 'chuyen_khoan',
             receipt: r[5] === 0 ? '-' : `BL-2026-${r[0].slice(-6)}`,
@@ -1661,7 +1668,8 @@ function toPdkPopupRecord(p) {
         submitter: p.requestor || p.customer,
         pin: ['Đăng ký lần đầu', 'Đăng ký lần đầu'].includes(p.type) ? p.pin : '',
         source: getRegSourceLabel(p.channel),
-        assetType: p.assetType
+        assetType: p.assetType,
+        noticeRequests: p.noticeRequests || (mockProfiles.find(m => m.id === p.id) || {}).noticeRequests || []
     };
 }
 
@@ -1669,7 +1677,7 @@ function applyPdkPopupResult(records, message) {
     records.forEach(r => {
         const p = r.ref || findProfileForAction(r.id);
         if (!p) return;
-        ['status', 'statusClass', 'pendingAction', 'rejectReason', 'rejectLeader', 'rejectedBy', 'rejectedAt', 'rejectDraftFile', 'signLeader', 'submittedBy', 'submittedAt', 'draftLocked', 'certificateDraftFile']
+        ['status', 'statusClass', 'pendingAction', 'rejectReason', 'rejectLeader', 'rejectedBy', 'rejectedAt', 'rejectDraftFile', 'signLeader', 'submittedBy', 'submittedAt', 'draftLocked', 'certificateDraftFile', 'noticeDrafts']
             .forEach(k => { if (r[k] !== undefined) p[k] = r[k]; });
         // Hồ sơ đã từng bị trả lại được trình ký lại: ghi nhận Thời điểm trình ký lại vào lịch sử trả lại
         if (r.status === 'Chờ ký' && Array.isArray(p.returnHistory) && p.returnHistory.length) {
@@ -1759,7 +1767,7 @@ function renderTable(resetPage = false) {
     else if (currentListTab === 'da_xu_ly') targetStatuses = ['Hoàn thành', 'Bị từ chối'];
 
     // 3. Filter the complete mock profiles array plus custom localStorage data
-    const currentVersion = 'v11';
+    const currentVersion = 'v12';
     const savedVersion = localStorage.getItem('mock_profiles_version');
     if (savedVersion !== currentVersion) {
         localStorage.removeItem('custom_mock_profiles');
@@ -2038,7 +2046,7 @@ function executeRender() {
                         ${isReturnedTab
                             ? `<button class="icon-btn edit" title="Cập nhật" onclick="startDigitize('${row.id}')"><i class="fa-solid fa-pen-to-square"></i></button>`
                             : `<button class="icon-btn edit" title="Tạo hồ sơ" onclick="startDigitize('${row.id}')"><i class="fa-solid fa-file-circle-plus"></i></button>`}
-                        <button class="icon-btn reject" title="Từ chối" onclick="openRejectSingle('${row.id}')"><i class="fa fa-times"></i></button>
+                        <button class="icon-btn reject" title="Từ chối" onclick="openRejectSingle('${row.id}')"><i class="fa-solid fa-ban"></i></button>
                     </td>
                 </tr>
             `;
@@ -2050,13 +2058,13 @@ function executeRender() {
             } else if (currentListTab === 'choduyet') {
                 // Thao tác trên dòng: Duyệt, Trình ký, Từ chối
                 const btnApprove = `<button class="icon-btn approve" title="Duyệt" onclick="event.stopPropagation(); approveDossierSingle('${row.id}')"><i class="fa fa-check"></i></button>`;
-                const btnSign = `<button class="icon-btn sign" title="Trình ký" onclick="event.stopPropagation(); openRegistrationSignSingle('${row.id}')"><i class="fa-solid fa-file-signature"></i></button>`;
-                const btnReject = `<button class="icon-btn reject" title="Từ chối" onclick="event.stopPropagation(); openRegistrationRejectSingle('${row.id}')"><i class="fa fa-times"></i></button>`;
+                const btnSign = `<button class="icon-btn submit" title="Trình ký" onclick="event.stopPropagation(); openRegistrationSignSingle('${row.id}')"><i class="fa-solid fa-paper-plane"></i></button>`;
+                const btnReject = `<button class="icon-btn reject" title="Từ chối" onclick="event.stopPropagation(); openRegistrationRejectSingle('${row.id}')"><i class="fa-solid fa-ban"></i></button>`;
                 actionsHtml = `${btnApprove}${btnSign}${btnReject}`;
             } else if (currentListTab === 'duyet-choky') {
-                const btnSign = `<button class="icon-btn sign" title="Trình ký" onclick="event.stopPropagation(); openRegistrationSignSingle('${row.id}')"><i class="fa-solid fa-file-signature"></i></button>`;
+                const btnSign = `<button class="icon-btn submit" title="Trình ký" onclick="event.stopPropagation(); openRegistrationSignSingle('${row.id}')"><i class="fa-solid fa-paper-plane"></i></button>`;
                 const btnCancelApprove = `<button class="icon-btn cancel-approve" title="Hủy duyệt" onclick="event.stopPropagation(); cancelApprovalSingle('${row.id}')"><i class="fa-solid fa-rotate-left"></i></button>`;
-                const btnReject = `<button class="icon-btn reject" title="Từ chối" onclick="event.stopPropagation(); openRegistrationRejectSingle('${row.id}')"><i class="fa fa-times"></i></button>`;
+                const btnReject = `<button class="icon-btn reject" title="Từ chối" onclick="event.stopPropagation(); openRegistrationRejectSingle('${row.id}')"><i class="fa-solid fa-ban"></i></button>`;
                 actionsHtml = `${btnSign}${btnCancelApprove}${btnReject}`;
             } else if (currentListTab === 'bitralai') {
                 const btnEdit = `<button class="icon-btn edit" title="Cập nhật thông tin" onclick="event.stopPropagation(); startDigitize('${row.id}')"><i class="fa-solid fa-pen-to-square"></i></button>`;
@@ -3642,9 +3650,9 @@ if (document.readyState === 'loading') {
 
 function initViewMode() {
     // Làm mới dữ liệu giả lập đã lưu khi thay đổi cấu trúc dữ liệu mẫu
-    if (localStorage.getItem('mock_profiles_version') !== 'v11') {
+    if (localStorage.getItem('mock_profiles_version') !== 'v12') {
         localStorage.removeItem('custom_mock_profiles');
-        localStorage.setItem('mock_profiles_version', 'v11');
+        localStorage.setItem('mock_profiles_version', 'v12');
     }
     const originalStaticProfiles = [...mockProfiles];
     const cachedProfiles = localStorage.getItem('custom_mock_profiles');
@@ -4645,7 +4653,7 @@ function renderCcttOfficerTable() {
         tbody.innerHTML = `<tr><td colspan="${isInputTab ? 11 : 12}" style="text-align:center;padding:30px;color:var(--text-muted);font-style:italic">Không tìm thấy dữ liệu phù hợp với điều kiện tìm kiếm.</td></tr>`;
     } else if (!isInputTab) {
         tbody.innerHTML = pageRows.map((row, idx) => `
-            <tr style="cursor:pointer" onclick="${currentListTab === 'choduyet' ? 'openCcttView' : 'openCcttApprovedView'}('${row.id}')">
+            <tr style="cursor:pointer" onclick="openCcttApprovedView('${row.id}')">
                 <td style="text-align:center">${paginationStartIndex + idx + 1}</td>
                 <td><span class="action-link"><b>${row.id}</b></span></td>
                 <td><code>${row.customerId || '-'}</code></td>
@@ -4663,7 +4671,7 @@ function renderCcttOfficerTable() {
         tbody.innerHTML = pageRows.map((row, idx) => {
             let actions = '';
             if (row.status === 'Chờ duyệt') {
-                actions += `<button class="icon-btn reject" title="Từ chối" onclick="alert('Mở popup nhập lý do từ chối cho ${row.id}')"><i class="fa fa-times"></i></button>`;
+                actions += `<button class="icon-btn reject" title="Từ chối" onclick="alert('Mở popup nhập lý do từ chối cho ${row.id}')"><i class="fa-solid fa-ban"></i></button>`;
             } else if (row.status === 'Bị trả lại') {
                 // Cập nhật: mở màn Nhập liệu, điền sẵn dữ liệu hồ sơ và hiển thị Khối Thông tin trả lại
                 actions += `<button class="icon-btn edit" title="Cập nhật" onclick="localStorage.setItem('selected_dossier_id','${row.id}'); window.location.href='nhap_lieu_ho_so_giay.html?id=${row.id}&type=cctt&returned=1'"><i class="fa-solid fa-pen-to-square"></i></button>`;
@@ -5112,13 +5120,13 @@ function mountRejectFile() {
         });
 }
 
+// Câu hỏi của Popup Xác nhận từ chối (nút Hủy bỏ / Đồng ý cho cả hai loại hồ sơ)
+let paperRejectConfirmText = '';
 function setRejectConfirm(kind) {
     paperRejectKind = kind;
-    document.getElementById('copyRejectConfirmText').textContent = kind === 'pdk'
+    paperRejectConfirmText = kind === 'pdk'
         ? 'Bạn có chắc chắn muốn từ chối hồ sơ này không?' // [MSG-CFM-DK-015]
         : 'Bạn có chắc chắn muốn từ chối yêu cầu cung cấp bản sao này không?'; // [MSG-CFM-BS-001]
-    document.getElementById('copyRejectConfirmYes').textContent = kind === 'pdk' ? 'Đồng ý' : 'Có';
-    document.getElementById('copyRejectConfirmNo').textContent = kind === 'pdk' ? 'Hủy' : 'Không';
 }
 
 function resetRejectReason() {
@@ -5183,18 +5191,13 @@ function submitCopyRejectList() {
         return;
     }
     if (!BPTL.validate('rejectListFile')) return;
-    // Hiển thị thông báo xác nhận [MSG-CFM-BS-001] (bản sao) / [MSG-CFM-DK-015] (Phiếu đăng ký)
-    closeModal('modalCopyRejectList');
-    openModal('modalCopyRejectConfirm');
-}
-
-function cancelCopyRejectConfirm() {
-    closeModal('modalCopyRejectConfirm');
-    openModal('modalCopyRejectList');
+    // Hiển thị Popup Xác nhận dùng chung [MSG-CFM-BS-001] (bản sao) / [MSG-CFM-DK-015] (Phiếu đăng ký) trên popup Từ chối:
+    // Hủy bỏ đóng popup xác nhận, giữ popup Từ chối và dữ liệu đã nhập; Đồng ý thực hiện từ chối
+    BpbdXacNhan.mo({ tieuDe: 'Xác nhận từ chối', noiDung: paperRejectConfirmText, xoa: false, dongY: executeCopyRejectList });
 }
 
 function executeCopyRejectList() {
-    closeModal('modalCopyRejectConfirm');
+    closeModal('modalCopyRejectList');
     const fileName = ((BPTL.get('rejectListFile')[0] || {}).file || {}).name || '';
     if (paperRejectKind === 'pdk') {
         const prof = findProfileForAction(copyRejectListId);
@@ -5367,7 +5370,7 @@ function renderCopyOfficerTable() {
                 `;
             } else {
                 const actions = getCopyRowActions(row);
-                const rowClick = currentListTab === 'choduyet' ? `openCopyView('${row.id}')` : `openCopyProcess('${row.id}')`;
+                const rowClick = `openCopyProcess('${row.id}')`;
                 return `
                     <tr style="cursor:pointer" onclick="${rowClick}">
                         <td style="text-align:center">${paginationStartIndex + idx + 1}</td>
@@ -5393,11 +5396,11 @@ function renderCopyOfficerTable() {
 function getCopyRowActions(row) {
     const btn = (cls, title, icon, fn) => `<button class="icon-btn ${cls}" title="${title}" onclick="event.stopPropagation(); ${fn}('${row.id}')"><i class="${icon}"></i></button>`;
     if (currentListTab === 'choduyet') {
-        // MH01: Xử lý hồ sơ, Từ chối
-        return btn('edit', 'Xử lý hồ sơ', 'fa-solid fa-pen-to-square', 'openCopyProcess') + btn('reject', 'Từ chối', 'fa-solid fa-ban', 'openCopyRejectModal');
+        // MH01: Duyệt, Trình ký, Từ chối (giống Phiếu đăng ký; kết quả tra cứu hồ sơ gốc đã được hệ thống lưu khi hồ sơ vào Chờ duyệt)
+        return btn('approve', 'Duyệt', 'fa fa-check', 'approveCopyFromList') + btn('submit', 'Trình ký', 'fa-solid fa-paper-plane', 'openCopySignFromList') + btn('reject', 'Từ chối', 'fa-solid fa-ban', 'openCopyRejectModal');
     }
     if (currentListTab === 'duyet-choky') {
-        return btn('sign', 'Trình ký', 'fa-solid fa-file-signature', 'openCopySignFromList') + btn('cancel-approve', 'Hủy duyệt', 'fa-solid fa-rotate-left', 'cancelCopyApproval') + btn('reject', 'Từ chối', 'fa-solid fa-ban', 'openCopyRejectModal');
+        return btn('submit', 'Trình ký', 'fa-solid fa-paper-plane', 'openCopySignFromList') + btn('cancel-approve', 'Hủy duyệt', 'fa-solid fa-rotate-left', 'cancelCopyApproval') + btn('reject', 'Từ chối', 'fa-solid fa-ban', 'openCopyRejectModal');
     }
     if (currentListTab === 'dang_xu_ly') {
         return btn('view', 'Xem chi tiết', 'fa-solid fa-eye', 'openCopyProcess');
@@ -5443,6 +5446,8 @@ function finishCopyAction(item, message) {
 
 // MH06 - Màn hình Xem chi tiết yêu cầu cung cấp bản sao (Tab Hồ sơ chờ duyệt): nút Xử lý hồ sơ, Từ chối, Đóng
 function openCopyView(id) {
+    // Không còn bước "Xử lý hồ sơ": mở thẳng màn Xem chi tiết có kết quả tra cứu đã lưu
+    return openCopyProcess(id);
     const item = officerCopyRequests.find(x => x.id === id);
     if (!item) return;
     selectedOfficerCopyId = id;
@@ -5522,7 +5527,7 @@ function openCopyProcess(id) {
 
     view.innerHTML = `
         <div class="card-section">
-            <div class="section-title"><span><i class="fa-solid fa-copy"></i> ${isReadOnlyCopy ? 'Xem chi tiết' : 'Xử lý'} hồ sơ yêu cầu cung cấp bản sao: ${item.id}</span><span class="badge ${getCopyBadgeClass(item.status)}">${item.status}</span></div>
+            <div class="section-title"><span><i class="fa-solid fa-copy"></i> Xem chi tiết hồ sơ yêu cầu cung cấp bản sao: ${item.id}</span><span class="badge ${getCopyBadgeClass(item.status)}">${item.status}</span></div>
             ${copyStatusBanner}
             <h3 class="section-title" style="font-size:15px">Thông tin yêu cầu cung cấp bản sao</h3>
             <div class="info-grid">
@@ -5540,8 +5545,9 @@ function openCopyProcess(id) {
             ${canReturnResult ? `<button class="btn btn-primary" onclick="confirmCopyPaperReturn('${item.id}');closeCopyProcess()"><i class="fa-solid fa-box-archive"></i> Xác nhận trả kết quả</button>` : ''}
             ${isReturnedCopy ? `<button class="btn btn-primary" onclick="saveCopyItemForNavigation(officerCopyRequests.find(x => x.id === '${item.id}')); startDigitize('${item.id}')"><i class="fa-solid fa-pen-to-square"></i> Cập nhật</button>
             <button class="btn btn-danger" onclick="openCopyRejectModal('${item.id}')"><i class="fa-solid fa-ban"></i> Từ chối</button>` : ''}
-            <button class="btn btn-outline-secondary" onclick="closeCopyProcess()">${isApprovedWaitSign || isReturnedCopy || isReadOnlyCopy ? 'Đóng' : 'Hủy bỏ'}</button>
-            ${canApprove ? `<button class="btn btn-success" onclick="approveCopyProcess('${item.id}')"><i class="fa-solid fa-check"></i> Duyệt chờ ký</button>` : ''}
+            <button class="btn btn-outline-secondary" onclick="closeCopyProcess()">Đóng</button>
+            ${item.status === 'Chờ duyệt' ? `<button class="btn btn-danger" onclick="openCopyRejectModal('${item.id}')"><i class="fa-solid fa-ban"></i> Từ chối</button>` : ''}
+            ${canApprove ? `<button class="btn btn-success" onclick="approveCopyProcess('${item.id}')"><i class="fa-solid fa-check"></i> Duyệt</button>` : ''}
             ${isApprovedWaitSign ? `<button class="btn btn-warning" style="background-color:#64748B;color:white" onclick="cancelCopyApproval('${item.id}');closeCopyProcess()"><i class="fa-solid fa-rotate-left"></i> Hủy duyệt</button>
             <button class="btn btn-danger" onclick="openCopyRejectModal('${item.id}')"><i class="fa-solid fa-ban"></i> Từ chối</button>` : ''}
             ${canSign ? `<button class="btn btn-primary" onclick="openCopySignFromList('${item.id}')"><i class="fa-solid fa-paper-plane"></i> Trình ký</button>` : ''}
@@ -5568,9 +5574,19 @@ function approveCopyProcess(id) {
     finishCopyAction(item, 'Duyệt yêu cầu cung cấp bản sao thành công.'); // [MSG-SUC-BS-001]
 }
 
+// Duyệt trên dòng (Tab Hồ sơ chờ duyệt): dùng kết quả tra cứu hồ sơ gốc đã lưu, không mở màn hình
+function approveCopyFromList(id) {
+    const item = officerCopyRequests.find(x => x.id === id);
+    if (!item) return;
+    if (item.status !== 'Chờ duyệt') { showListToast(COPY_MSG_ERR_DK_005, 'error'); return; }
+    if (!BsPopups.lookup(item.registrationNo)) { showListToast('Số đăng ký không tồn tại trên hệ thống. Vui lòng kiểm tra lại.', 'error'); return; } // [MSG-ERR-BS-010]
+    approveCopyProcess(id);
+}
+
 function openCopySignFromList(id) {
     const item = officerCopyRequests.find(x => x.id === id);
     if (!item) return;
+    if (!BsPopups.lookup(item.registrationNo)) { showListToast('Số đăng ký không tồn tại trên hệ thống. Vui lòng kiểm tra lại.', 'error'); return; } // [MSG-ERR-BS-010]
     BsPopups.openSign(item, (it, msg) => { it.officer = 'Nguyễn Văn Cán Bộ'; finishCopyAction(it, msg); });
 }
 
@@ -5906,8 +5922,9 @@ function searchCcttOfficerList() {
 
 function getCcttRowActions(row) {
     const btn = (cls, title, icon, fn) => `<button class="icon-btn ${cls}" title="${title}" onclick="event.stopPropagation(); ${fn}('${row.id}')"><i class="${icon}"></i></button>`;
-    if (currentListTab === 'choduyet') return btn('edit', 'Xử lý hồ sơ', 'fa-solid fa-pen-to-square', 'openCcttProcess') + btn('reject', 'Từ chối', 'fa-solid fa-ban', 'openCcttReject');
-    if (currentListTab === 'duyet-choky') return btn('sign', 'Trình ký', 'fa-solid fa-file-signature', 'openCcttSignFromList') + btn('cancel-approve', 'Hủy duyệt', 'fa-solid fa-rotate-left', 'cancelCcttApproval') + btn('reject', 'Từ chối', 'fa-solid fa-ban', 'openCcttReject');
+    // Tab Chờ duyệt: Duyệt, Trình ký, Từ chối (giống Phiếu đăng ký; hệ thống đã tự tra cứu và lưu kết quả khi hồ sơ vào Chờ duyệt)
+    if (currentListTab === 'choduyet') return btn('approve', 'Duyệt', 'fa fa-check', 'approveCcttFromList') + btn('submit', 'Trình ký', 'fa-solid fa-paper-plane', 'openCcttSignFromList') + btn('reject', 'Từ chối', 'fa-solid fa-ban', 'openCcttReject');
+    if (currentListTab === 'duyet-choky') return btn('submit', 'Trình ký', 'fa-solid fa-paper-plane', 'openCcttSignFromList') + btn('cancel-approve', 'Hủy duyệt', 'fa-solid fa-rotate-left', 'cancelCcttApproval') + btn('reject', 'Từ chối', 'fa-solid fa-ban', 'openCcttReject');
     if (currentListTab === 'dang_xu_ly' || currentListTab === 'da_xu_ly') return btn('view', 'Xem chi tiết', 'fa-solid fa-eye', 'openCcttApprovedView');
     return '';
 }
@@ -5967,6 +5984,8 @@ function finishCcttAction(item, message) {
 
 // MH03 - Xem chi tiết hồ sơ yêu cầu cung cấp thông tin chờ xử lý
 function openCcttView(id) {
+    // Không còn bước "Xử lý hồ sơ": mở thẳng màn Xem chi tiết có kết quả tra cứu đã lưu
+    return openCcttApprovedView(id);
     const item = ccttOfficerRequests.find(x => x.id === id);
     if (!item) return;
     selectedCcttOfficerId = id;
@@ -6116,11 +6135,15 @@ function openCcttApprovedView(id) {
         return;
     }
     const isApproved = item.status === 'Duyệt chờ ký';
+    const isPending = item.status === 'Chờ duyệt';
     renderCcttReadonlyDetail(item, `
             <button class="btn btn-outline-secondary" onclick="closeCcttView()">Đóng</button>
+            ${isPending ? `<button class="btn btn-danger" onclick="openCcttReject('${item.id}')"><i class="fa-solid fa-ban"></i> Từ chối</button>
+            <button class="btn btn-success" onclick="approveCcttFromList('${item.id}')"><i class="fa-solid fa-check"></i> Duyệt</button>
+            <button class="btn btn-primary" onclick="openCcttSignFromList('${item.id}')"><i class="fa-solid fa-paper-plane"></i> Trình ký</button>` : ''}
             ${isApproved ? `<button class="btn btn-warning" style="background-color:#64748B;color:white" onclick="cancelCcttApproval('${item.id}');closeCcttView()"><i class="fa-solid fa-rotate-left"></i> Hủy duyệt</button>
             <button class="btn btn-danger" onclick="openCcttReject('${item.id}')"><i class="fa-solid fa-ban"></i> Từ chối</button>
-            <button class="btn btn-primary" onclick="openCcttSignFromList('${item.id}')"><i class="fa-solid fa-file-signature"></i> Trình ký</button>` : ''}`);
+            <button class="btn btn-primary" onclick="openCcttSignFromList('${item.id}')"><i class="fa-solid fa-paper-plane"></i> Trình ký</button>` : ''}`);
 }
 
 // Tab Hồ sơ Bị trả lại: hiển thị giống Tab Hồ sơ duyệt chờ ký (Khối tra cứu + Kết quả tra cứu đã lưu, chỉ đọc), nút Cập nhật, Đóng
@@ -6184,6 +6207,19 @@ function openCcttSign(id) {
 }
 
 // Trình ký từ danh sách/xem chi tiết (hồ sơ đã có kết quả tra cứu tại bước Duyệt chờ ký)
+// Duyệt trên dòng / màn Xem chi tiết (Tab Hồ sơ chờ duyệt): dùng kết quả tra cứu đã lưu
+function approveCcttFromList(id) {
+    const item = ccttOfficerRequests.find(x => x.id === id);
+    if (!item) return;
+    if (item.status !== 'Chờ duyệt') { showListToast(CcttPopups.MSG_ERR_STATUS, 'error'); return; } // [MSG-ERR-CCTT-002]
+    if (!item.lookupResult) item.lookupResult = CcttPopups.runLookup(item);
+    if (!item.lookupResult) { showListToast('Chưa có kết quả tra cứu hợp lệ để thực hiện thao tác.', 'error'); return; } // [MSG-ERR-CCTT-005]
+    item.status = 'Duyệt chờ ký';
+    item.officer = 'Nguyễn Văn Cán Bộ';
+    item.processedAt = new Date().toLocaleString('vi-VN');
+    finishCcttAction(item, 'Duyệt yêu cầu cung cấp thông tin thành công.'); // [MSG-SUC-CCTT-005]
+}
+
 function openCcttSignFromList(id) {
     const item = ccttOfficerRequests.find(x => x.id === id);
     if (!item) return;

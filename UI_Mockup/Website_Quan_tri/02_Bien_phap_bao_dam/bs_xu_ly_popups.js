@@ -460,23 +460,18 @@
         };
     }
 
-    // Popup xác nhận trả kết quả bản sao giấy [MSG-CFM-BS-005]
+    // Popup xác nhận trả kết quả bản sao giấy [MSG-CFM-BS-005]: Popup Xác nhận dùng chung (bpbd_popup_xac_nhan.js), nút Hủy bỏ / Đồng ý
     function openConfirmReturn(item, onDone) {
-        const ov = open(`
-            <div class="pdk-box">
-                <div class="pdk-head"><h3>Xác nhận trả kết quả</h3><button class="pdk-close" data-act="no">&times;</button></div>
-                <div class="pdk-body"><p style="margin:0">Xác nhận đã trả kết quả bản sao giấy cho Khách hàng?</p><p style="color:#64748b;margin:6px 0 0">Hồ sơ: <b>${esc(item.id)}</b></p></div>
-                <div class="pdk-foot"><button class="pdk-btn" data-act="no">Không</button><button class="pdk-btn primary" data-act="yes">Có</button></div>
-            </div>`, 480);
-        ov.onclick = e => {
-            const act = e.target.closest('[data-act]')?.dataset.act;
-            if (act === 'no') PdkPopups.close();
-            if (act === 'yes') {
-                Object.assign(item, { status: 'Hoàn thành', returnedBy: 'Nguyễn Văn Cán Bộ', returnedResultAt: now() });
-                PdkPopups.close();
-                onDone(item, 'Xác nhận trả kết quả bản sao giấy thành công.'); // [MSG-SUC-BS-006]
-            }
+        const xong = () => {
+            Object.assign(item, { status: 'Hoàn thành', returnedBy: 'Nguyễn Văn Cán Bộ', returnedResultAt: now() });
+            onDone(item, 'Xác nhận trả kết quả bản sao giấy thành công.'); // [MSG-SUC-BS-006]
         };
+        if (window.BpbdXacNhan) {
+            BpbdXacNhan.mo({ tieuDe: 'Xác nhận trả kết quả', xoa: false, dongY: xong,
+                html: `<p>Xác nhận đã trả kết quả bản sao giấy cho Khách hàng?</p><p style="color:#64748b">Hồ sơ: <b>${esc(item.id)}</b></p>` });
+            return;
+        }
+        if (confirm('Xác nhận đã trả kết quả bản sao giấy cho Khách hàng?')) xong();
     }
 
     window.BsPopups = { lookup, renderStructure, renderRecord, buildDraftSheet, openSign, openReject, openConfirmReturn };

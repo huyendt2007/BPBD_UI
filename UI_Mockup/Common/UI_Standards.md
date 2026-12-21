@@ -15,12 +15,22 @@ Tài liệu này ghi nhận các quy tắc và lưu ý thiết kế giao diện 
 - **Logic hiển thị:** Tại các Form/Sub-form dùng để thêm mới các đối tượng bắt buộc (ví dụ: Thông tin Bên thế chấp, Bên nhận thế chấp), khi **bảng dữ liệu đang trống** (thêm mới dòng đầu tiên), form sẽ mở mặc định và **Nút HỦY phải bị ẩn**, chỉ hiển thị nút LƯU để bắt buộc người dùng hoàn thành nhập liệu.
 - Khi người dùng bấm **Sửa** một dòng dữ liệu đã có, hoặc bấm **+ Thêm** để nhập dữ liệu dòng thứ 2 trở đi, **Nút HỦY phải được hiển thị** để cho phép hủy thao tác đang thực hiện.
 
-## 4. Font chữ và Cỡ chữ (duyệt ngày 18/12/2026)
-- **Quy tắc đầy đủ:** `kg/ui-mau/QUY_TAC_FONT_CHU.md`. Bản máy chạy: `Common/quy_tac_font_chu.css` và `Common/quy_tac_font_chu.js`, nạp trước `</head>` ở mọi trang Website Quản trị.
+## 4. Font chữ và Cỡ chữ (duyệt ngày 18/12/2026, chuyển nền Ant Design ngày 21/12/2026)
+- **Nền thiết kế:** Ant Design v6, thư viện Dev dùng (`kg/ui-mau/NEN_ANT_DESIGN.md`). Mỗi thành phần mockup ứng với một thành phần Ant Design.
+- **Quy tắc đầy đủ:** `kg/ui-mau/QUY_TAC_FONT_CHU.md`. Bản máy chạy: `Common/quy_tac_font_chu.css` và `Common/quy_tac_font_chu.js`, nạp trước `</head>` ở mọi trang Website Quản trị và Website khách hàng (trừ trang xem trước bản sao văn bản có chữ ký).
 - **Một font:** Inter (`"Inter", "Segoe UI", Roboto, Arial, sans-serif`).
-- **Năm cỡ chữ:** 12px Chú thích (ghi chú, lỗi dưới ô, badge, tooltip, thời gian) · 14px Nội dung (nhãn, ô nhập, bảng, tiêu đề cột, nút, tab, menu, phân trang) · 16px Tiêu đề khối · 20px Tiêu đề trang (đậm 700), tiêu đề popup (đậm 600) · 28px Số liệu trên thẻ thống kê. 11px chỉ cho số đếm trong chấm tròn trên menu, chuông. Không dùng 13, 15, 18px và số lẻ.
-- **Bốn độ đậm:** 400, 500, 600, 700. Nhãn và tiêu đề cột phân biệt bằng độ đậm 600, không bằng cỡ nhỏ hơn.
+- **Năm cỡ chữ theo thang Ant Design:** 12px Chú thích (chỉ nhãn trạng thái, số đếm) · 14px Nội dung (mọi nội dung, nhãn, ô nhập, bảng, nút, tab, menu, phân trang, ghi chú và lỗi dưới ô, tooltip) · 16px Tiêu đề khối, tiêu đề popup · 20px Tiêu đề trang · 24px Số liệu thống kê. Không dùng 11, 13, 15, 18, 28px và số lẻ.
+- **Hai độ đậm:** 400 và 600. Đậm 600 chỉ cho tiêu đề, tiêu đề cột bảng, trang đang chọn, chữ nhấn mạnh. Nhãn trường, nút, tab, menu đậm 400; mục đang chọn phân biệt bằng màu.
+- **Ô nhập, ô chọn, nút** (từ 21/12/2026, theo `controlHeight` của Ant Design và số đo trên Dev): cao 32px, nút nhỏ 24px, nút chỉ có icon vuông 32px; ô nhập đệm 4px 11px, nút đệm 0 15px; bo góc 6px. Màu chủ đạo `#1E3A8A`; khoảng cách, khoảng đệm của trang mới chỉ dùng 8, 12, 16, 24px.
 - **Ngoại lệ:** xem trước văn bản, biểu mẫu giữ Times New Roman và cỡ của biểu mẫu; nội dung kỹ thuật dùng Consolas 14px; icon Font Awesome không tính độ đậm.
+
+## 5. Popup xác nhận (chốt 17/12/2026, áp cho Bồi thường nhà nước và Biện pháp bảo đảm)
+- **Một giao diện chung** cho mọi hộp hỏi Có / Không trước một thao tác, cả Website Quản trị và Website khách hàng. Không dùng `confirm()` của trình duyệt.
+- **Theo `Modal.confirm` của Ant Design:** tiêu đề 16px đậm 600, icon 22px, câu hỏi và nút 14px.
+- **Kiểu thường:** icon dấu hỏi xanh, tiêu đề chữ đen đậm, nút **Hủy bỏ** viền xanh bên trái, nút **Đồng ý** nền xanh bên phải, không có dấu ×.
+- **Kiểu xóa** (xóa, gỡ tệp): icon chấm than, tiêu đề và nút **Đồng ý** màu đỏ; nhãn nút vẫn là **Hủy bỏ** / **Đồng ý**.
+- Không dùng nhãn nút khác («Xác nhận», «Ban hành», «Hoàn thành», «Xóa», «Hủy», «Có», «Không», «OK»).
+- Quy tắc đầy đủ: quy tắc 25 của skill `/tao-ui`; mẫu `showConfirmModal` trong `Website_Quan_tri/03_Boi_thuong_nha_nuoc/quan_ly_boi_thuong.html`.
 
 ---
 *(Cập nhật liên tục khi có các phản hồi hoặc thay đổi về UI/UX từ khách hàng/BA)*

@@ -5,7 +5,6 @@ body.in-iframe .global-header,
 body.in-iframe .global-nav,
 body.in-iframe .page-header,
 body.in-iframe .breadcrumb,
-body.in-iframe .process-steps,
 body.in-iframe .sticky-header-container,
 body.in-iframe .main-footer {
     display: none !important;

@@ -139,13 +139,11 @@
         if (global.TRUNGLAP && TRUNGLAP.toast) return TRUNGLAP.toast(msg, loai === 'error' ? 'error' : 'success');
         alert(msg);
     }
-    // Hộp xác nhận [MSG-CFM-DK-019]
+    // Hộp xác nhận [MSG-CFM-DK-019]: Popup Xác nhận dùng chung (bpbd_popup_xac_nhan.js), nút Hủy bỏ / Đồng ý
     function hopXacNhan(dongCanhBao, tenThaoTac, onContinue) {
-        const noiDung = `<div style="margin-bottom:8px">Hồ sơ có cảnh báo:</div><ul style="margin:0 0 10px 18px;padding:0">${dongCanhBao.map(d => `<li style="margin-bottom:4px">${d}</li>`).join('')}</ul><div>Bạn có chắc chắn muốn tiếp tục ${esc(tenThaoTac.toLowerCase())} không?</div>`;
-        if (global.TRUNGLAP && TRUNGLAP.modal) {
-            const m = TRUNGLAP.modal('<i class="fa-solid fa-triangle-exclamation" style="color:#EA580C"></i> Cảnh báo hồ sơ', `<div class="tl-warn-ic"><i class="fa-solid fa-shield-halved"></i><div>${noiDung}</div></div>`,
-                '<button type="button" class="tl-btn" data-close>Hủy bỏ</button><button type="button" class="tl-btn tl-btn-primary" data-ok>Tiếp tục</button>');
-            m.el.querySelector('[data-ok]').onclick = () => { m.close(); onContinue(); };
+        const noiDung = `<p>Hồ sơ có cảnh báo:</p><ul>${dongCanhBao.map(d => `<li>${d}</li>`).join('')}</ul><p>Bạn có chắc chắn muốn tiếp tục ${esc(tenThaoTac.toLowerCase())} không?</p>`;
+        if (global.BpbdXacNhan) {
+            BpbdXacNhan.mo({ tieuDe: 'Cảnh báo hồ sơ', html: noiDung, xoa: false, rong: 520, dongY: onContinue });
             return;
         }
         if (confirm(noiDung.replace(/<[^>]+>/g, ' '))) onContinue();

@@ -455,15 +455,14 @@ document.addEventListener('DOMContentLoaded', function () {
             let bodyHtml = '';
             if (asset.type === 'quyen_ts') {
                 bodyHtml = `<div class="asset-readonly-grid">
-                    ${createReadonlyItem('Tên quyền', asset.name)}
+                    ${createReadonlyItem('Tên quyền tài sản được dùng để bảo đảm', asset.name)}
                     ${createReadonlyItem('Căn cứ phát sinh quyền', asset.brandColor)}
                 </div>`;
             } else if (asset.type === 'hang_hoa') {
                 bodyHtml = `<div class="asset-readonly-grid">
                     ${createReadonlyItem('Hàng hóa luân chuyển / Kho hàng', 'Kho hàng')}
-                    ${createReadonlyItem('Giá trị hàng hóa/Tên, loại hàng hóa', asset.name)}
-                    ${createReadonlyItem('Địa chỉ kho hàng', asset.brandColor)}
-                    ${createReadonlyItem('Số hiệu kho hàng/Dấu hiệu khác của vị trí kho hàng', asset.frameNo)}
+                    ${createReadonlyItem('Tên hàng hóa, giá trị hàng hóa hoặc loại hàng hóa', asset.name)}
+                    ${createReadonlyItem('Địa chỉ hoặc số hiệu kho hoặc dấu hiệu khác của vị trí kho hàng', [asset.brandColor, asset.frameNo].filter(Boolean).join(' - '))}
                 </div>`;
             } else {
                 const description = `${asset.name || ''}${asset.brandColor ? ' - ' + asset.brandColor : ''}`.trim();
@@ -562,7 +561,6 @@ document.addEventListener('DOMContentLoaded', function () {
                 uploadedFiles[fileKey] = file.name;
                 lblFileName.textContent = file.name;
                 
-                dropzone.style.display = 'none';
                 fileInfoPanel.style.display = 'flex';
                 
                 // Clear field error
@@ -611,8 +609,9 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     // 12. Button Actions
+    // Quay lại: Popup Xác nhận dùng chung (kh_popup_xac_nhan.js) - nút Hủy bỏ / Đồng ý, không dùng confirm() của trình duyệt
     btnBack.addEventListener('click', function () {
-        if (confirm("Bạn có chắc chắn muốn quay lại bước trước? Thông tin chưa nộp sẽ bị mất.")) {
+        khXacNhan("Bạn có chắc chắn muốn quay lại bước trước? Thông tin chưa nộp sẽ bị mất.", function () {
             if (sessionStorage.getItem('registeredActionReturnContext')
                 && window.top !== window.self
                 && typeof window.top.returnFromCustomerModule === 'function') {
@@ -620,7 +619,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 return;
             }
             window.location.href = 'tra_cuu_goc_xoa.html';
-        }
+        });
     });
 
     // Action Lưu nháp
@@ -856,13 +855,11 @@ document.addEventListener('DOMContentLoaded', function () {
                     if (savedDraft.uploadedFiles.representative) {
                         uploadedFiles.representative = savedDraft.uploadedFiles.representative;
                         lblRepresentativeFileName.textContent = savedDraft.uploadedFiles.representative;
-                        dropzoneRepresentative.style.display = 'none';
                         representativeFileInfo.style.display = 'flex';
                     }
                     if (savedDraft.uploadedFiles.exemption) {
                         uploadedFiles.exemption = savedDraft.uploadedFiles.exemption;
                         lblExemptionFileName.textContent = savedDraft.uploadedFiles.exemption;
-                        dropzoneExemption.style.display = 'none';
                         exemptionFileInfo.style.display = 'flex';
                     }
                 }

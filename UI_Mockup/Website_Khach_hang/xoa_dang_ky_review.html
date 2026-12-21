@@ -6,7 +6,7 @@
     <title>Xem trước Hồ sơ Xóa đăng ký - Biện pháp bảo đảm</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="../Common/style_iframe.css">
+    <link rel="stylesheet" href="../Common/style_iframe.css?v=20261211b">
     <script src="../Common/iframe_helper.js"></script>
     <style>
         :root {
@@ -610,6 +610,9 @@
             font-family: monospace;
         }
     </style>
+    <!-- Quy tắc Font chữ và Cỡ chữ chung (18/12/2026) - kg/ui-mau/QUY_TAC_FONT_CHU.md -->
+    <link rel="stylesheet" href="../Common/quy_tac_font_chu.css?v=20261221h">
+    <script src="../Common/quy_tac_font_chu.js?v=20261221h" defer></script>
 </head>
 <body>
 
@@ -682,7 +685,7 @@
                         <span class="review-label">Tài liệu chứng minh tư cách người yêu cầu đăng ký (pdf):</span>
                         <span class="review-val">
                             <span id="lblRepresentativeFileName" style="font-weight: 500;">ten_file.pdf</span>
-                            <a href="#" class="file-link" id="btnViewRepresentativeProof" onclick="alert('Đang xem tài liệu chứng minh tư cách đại diện'); return false;" style="margin-left: 8px;">[Xem file]</a>
+                            <a href="#" class="file-link" id="btnViewRepresentativeProof" onclick="alert('Đang xem tài liệu chứng minh tư cách đại diện'); return false;" style="margin-left: 8px; color: var(--secondary-color); font-weight: 600; text-decoration: none; font-size: 13px;">Xem file</a>
                         </span>
                     </div>
                 </div>
@@ -777,7 +780,7 @@
                         <span class="review-label">Tài liệu chứng minh miễn nộp phí (pdf):</span>
                         <span class="review-val">
                             <span id="lblExemptionFileName" style="font-weight: 500;">ten_file.pdf</span>
-                            <a href="#" class="file-link" id="btnViewExemptionProof" onclick="alert('Đang xem tài liệu chứng minh miễn nộp phí'); return false;" style="margin-left: 8px;">[Xem file]</a>
+                            <a href="#" class="file-link" id="btnViewExemptionProof" onclick="alert('Đang xem tài liệu chứng minh miễn nộp phí'); return false;" style="margin-left: 8px; color: var(--secondary-color); font-weight: 600; text-decoration: none; font-size: 13px;">Xem file</a>
                         </span>
                     </div>
                 </div>
@@ -1190,15 +1193,14 @@
                     let bodyHtml = '';
                     if (asset.type === 'quyen_ts') {
                         bodyHtml = `<div class="asset-readonly-grid">
-                            ${createReadonlyItem('Tên quyền', asset.name)}
+                            ${createReadonlyItem('Tên quyền tài sản được dùng để bảo đảm', asset.name)}
                             ${createReadonlyItem('Căn cứ phát sinh quyền', asset.brandColor)}
                         </div>`;
                     } else if (asset.type === 'hang_hoa') {
                         bodyHtml = `<div class="asset-readonly-grid">
                             ${createReadonlyItem('Hàng hóa luân chuyển / Kho hàng', 'Kho hàng')}
-                            ${createReadonlyItem('Giá trị hàng hóa/Tên, loại hàng hóa', asset.name)}
-                            ${createReadonlyItem('Địa chỉ kho hàng', asset.brandColor)}
-                            ${createReadonlyItem('Số hiệu kho hàng/Dấu hiệu khác của vị trí kho hàng', asset.frameNo)}
+                            ${createReadonlyItem('Tên hàng hóa, giá trị hàng hóa hoặc loại hàng hóa', asset.name)}
+                            ${createReadonlyItem('Địa chỉ hoặc số hiệu kho hoặc dấu hiệu khác của vị trí kho hàng', [asset.brandColor, asset.frameNo].filter(Boolean).join(' - '))}
                         </div>`;
                     } else {
                         const description = `${asset.name || ''}${asset.brandColor ? ' - ' + asset.brandColor : ''}`.trim();

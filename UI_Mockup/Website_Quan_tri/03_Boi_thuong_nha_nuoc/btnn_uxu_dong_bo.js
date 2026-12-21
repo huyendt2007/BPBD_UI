@@ -16,21 +16,21 @@
 
     var CSS = [
         /* 1. Tiêu đề trang */
-        'body [data-uxu-title] { font-size: 20px !important; font-weight: 700 !important; color: #1e3a8a !important; text-transform: none !important; letter-spacing: normal !important; line-height: 1.35 !important; margin: 0 !important; }',
+        'body [data-uxu-title] { font-size: 20px !important; font-weight: 600 !important; color: #1e3a8a !important; text-transform: none !important; letter-spacing: normal !important; line-height: 1.35 !important; margin: 0 !important; }',
         'body [data-uxu-title] > i:first-child { display: none !important; }',
         /* 2. Khối Bộ lọc tìm kiếm */
         'body [data-bpbd-filter]:not(.bpbd-filter-collapsed):not(.uxu-filter-flat) { padding: 12px 20px 16px !important; margin-bottom: 16px !important; }',
         'body [data-bpbd-filter] > .bpbd-filter-toggle-bar { margin: 0 0 2px 0 !important; }',
         'body [data-bpbd-filter] .grid-4-cols, body [data-bpbd-filter] .grid-4, body [data-bpbd-filter] .filter-grid { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 12px 16px !important; margin: 0 0 12px 0 !important; }',
         'body [data-bpbd-filter] .grid-4-cols > *, body [data-bpbd-filter] .grid-4 > *, body [data-bpbd-filter] .filter-grid > * { min-width: 0; margin-bottom: 0 !important; }',
-        'body [data-bpbd-filter] .form-label { display: block !important; font-size: 13px !important; font-weight: 600 !important; color: #334155 !important; margin: 0 0 6px 0 !important; line-height: 1.4 !important; }',
-        'body [data-bpbd-filter] input.form-control, body [data-bpbd-filter] select.form-control, body [data-bpbd-filter] .form-select { height: 38px !important; min-height: 38px !important; box-sizing: border-box !important; font-size: 13px !important; }',
+        'body [data-bpbd-filter] .form-label { display: block !important; font-size: 14px !important; font-weight: 400 !important; color: #334155 !important; margin: 0 0 6px 0 !important; line-height: 1.4 !important; }',
+        'body [data-bpbd-filter] input.form-control, body [data-bpbd-filter] select.form-control, body [data-bpbd-filter] .form-select { height: 32px !important; min-height: 32px !important; box-sizing: border-box !important; font-size: 14px !important; }',
         'body [data-bpbd-filter] .uxu-filter-actions { display: flex !important; justify-content: flex-end !important; align-items: center !important; gap: 8px !important; margin: 0 !important; padding: 12px 0 0 0 !important; border-top: 1px solid #E2E8F0 !important; border-bottom: 0 !important; grid-column: 1 / -1; }',
-        'body [data-bpbd-filter] .uxu-filter-actions > .btn { height: 36px !important; min-height: 36px !important; padding: 0 16px !important; font-size: 13px !important; }',
+        'body [data-bpbd-filter] .uxu-filter-actions > .btn { height: 32px !important; min-height: 32px !important; padding: 0 15px !important; font-size: 14px !important; }',
         '@media (max-width: 900px) { body [data-bpbd-filter] .grid-4-cols, body [data-bpbd-filter] .grid-4, body [data-bpbd-filter] .filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }',
         '@media (max-width: 560px) { body [data-bpbd-filter] .grid-4-cols, body [data-bpbd-filter] .grid-4, body [data-bpbd-filter] .filter-grid { grid-template-columns: minmax(0, 1fr) !important; } }',
         /* 3. Nút Kết xuất Excel + các nút cùng thanh công cụ */
-        'body .uxu-btn-tb { height: 36px !important; min-height: 36px !important; padding: 0 14px !important; font-size: 13px !important; font-weight: 600 !important; line-height: 1 !important; border-radius: 6px !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; gap: 6px !important; white-space: nowrap !important; }',
+        'body .uxu-btn-tb { height: 32px !important; min-height: 32px !important; padding: 0 15px !important; font-size: 14px !important; font-weight: 400 !important; line-height: 1 !important; border-radius: 6px !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; gap: 6px !important; white-space: nowrap !important; }',
         'body .uxu-btn-excel { background: #FFFFFF !important; color: #334155 !important; border: 1px solid #CBD5E1 !important; box-shadow: none !important; cursor: pointer !important; }',
         'body .uxu-btn-excel:hover { background: #F0FDF4 !important; border-color: #86EFAC !important; color: #166534 !important; }',
         'body .uxu-btn-excel > i { color: #16A34A !important; font-size: 14px !important; margin: 0 !important; }',

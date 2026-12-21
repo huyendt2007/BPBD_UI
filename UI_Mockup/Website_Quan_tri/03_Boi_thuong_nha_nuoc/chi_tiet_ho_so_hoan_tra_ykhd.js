@@ -907,7 +907,6 @@
         ykhdSetKienNghiError('');
         let first = null;
         if (!el('s2ConclusionDate').value.trim()) first = first || markErr('s2ConclusionDate');
-        if (!el('ht2YKienChung').value.trim()) first = first || markErr('ht2YKienChung');
         if (first) { first.focus(); first.scrollIntoView({ block: 'center' }); return; }
         if (typeof tlktValidate === 'function' && el('ht2Tlkt').dataset.ht2Mounted && !tlktValidate('ht2')) return;
         // Cán bộ đã đình chỉ tại Bước 2 (QĐ đình chỉ một phần cán bộ): không đưa vào phần tách đơn vị

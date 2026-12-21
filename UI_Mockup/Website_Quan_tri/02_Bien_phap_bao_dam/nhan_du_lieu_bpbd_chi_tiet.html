@@ -10,8 +10,10 @@
     <link rel="stylesheet" href="nhan_du_lieu_bpbd.css?v=20261007g">
     <script src="../../Common/iframe_helper.js"></script>
     <!-- Quy tắc Font chữ và Cỡ chữ chung (18/12/2026) - Tai_lieu_thiet_ke/De_xuat_Quy_tac_Font_chu.md -->
-    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261218f">
-    <script src="../../Common/quy_tac_font_chu.js?v=20261218f" defer></script>
+    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261221h">
+    <script src="../../Common/quy_tac_font_chu.js?v=20261221h" defer></script>
+<!-- Popup Xác nhận dùng chung của BPBĐ (nút Hủy bỏ / Đồng ý) -->
+<script src="bpbd_popup_xac_nhan.js?v=20261221a"></script>
 </head>
 <body>
 <div class="container">
@@ -30,17 +32,7 @@
     </div>
 </div>
 
-<!-- POPUP HỦY BẢN GHI -->
-<div class="modal-overlay" id="cancelModal">
-    <div class="modal-content small">
-        <div class="modal-header"><h3><i class="fa-solid fa-ban"></i> Hủy bản ghi</h3><button class="modal-close" onclick="closeModal('cancelModal')" aria-label="Đóng">&times;</button></div>
-        <div class="modal-body">
-            <p style="margin-top:0" id="cancelMsg"></p>
-            <div class="form-group"><label class="form-label" for="cancelReason">Lý do hủy <span class="req">*</span></label><textarea id="cancelReason" class="form-control" rows="3" maxlength="1000"></textarea><div class="err-text" id="cancelErr"></div></div>
-        </div>
-        <div class="modal-footer"><button class="btn btn-outline" onclick="closeModal('cancelModal')">Hủy</button><button class="btn btn-danger" onclick="doCancel()">Đồng ý</button></div>
-    </div>
-</div>
+<!-- POPUP HỦY BẢN GHI: Popup Xác nhận dùng chung bpbd_popup_xac_nhan.js (askCancel), kèm ô Lý do hủy -->
 
 
 <script src="nhan_du_lieu_bpbd_spec.js?v=20261007g"></script>
@@ -216,23 +208,30 @@ function askCancel() {
         const blk = NDL.chainRecords(st, rec).filter(r => r.id !== rec.id && r.trangThai === 'Hiệu lực');
         if (blk.length) { NDL.toast(`Không thể hủy do đã có bản ghi đăng ký thay đổi/xóa đăng ký còn hiệu lực liên kết (${blk.map(b => b.hs.soDK).join(', ')}). Vui lòng hủy các bản ghi đó trước.`, 'error'); return; }
     }
-    document.getElementById('cancelMsg').textContent = `Bản ghi ${rec.hs.soDK} sẽ chuyển sang trạng thái Đã hủy và không còn được sử dụng để tra cứu, báo cáo, cảnh báo trùng. Bạn có chắc chắn muốn hủy?`;
-    document.getElementById('cancelReason').value = ''; document.getElementById('cancelErr').textContent = '';
-    document.getElementById('cancelModal').classList.add('active');
+    // Popup Xác nhận dùng chung của BPBĐ (bpbd_popup_xac_nhan.js): nút Hủy bỏ / Đồng ý, kèm ô Lý do hủy bắt buộc
+    const lyDo = () => document.getElementById('cancelReason').value.trim();
+    BpbdXacNhan.mo({
+        tieuDe: 'Hủy bản ghi', xoa: false, rong: 480,
+        html: `<p>${e(`Bản ghi ${rec.hs.soDK} sẽ chuyển sang trạng thái Đã hủy và không còn được sử dụng để tra cứu, báo cáo, cảnh báo trùng. Bạn có chắc chắn muốn hủy?`)}</p>
+            <div class="form-group" style="margin:12px 0 0"><label class="form-label" for="cancelReason">Lý do hủy <span class="req">*</span></label><textarea id="cancelReason" class="form-control" rows="3" maxlength="1000"></textarea><div class="err-text" id="cancelErr"></div></div>`,
+        truocDongY: () => {
+            if (!lyDo()) { document.getElementById('cancelErr').textContent = 'Trường này bắt buộc nhập.'; document.getElementById('cancelReason').focus(); return false; }
+            return true;
+        },
+        dongY: () => doCancel(lyDo())
+    });
 }
-function doCancel() {
-    const reason = document.getElementById('cancelReason').value.trim();
-    if (!reason) { document.getElementById('cancelErr').textContent = 'Trường này bắt buộc nhập.'; return; }
+function doCancel(reason) {
     rec.trangThai = 'Đã hủy'; rec.lyDoHuy = reason;
     rec.history.push({ t: NDL.nowStr(), user: NDL.USER, action: 'Hủy bản ghi', reason });
-    NDL.save(st); closeModal('cancelModal'); render();
+    NDL.save(st); render();
     NDL.toast('Hủy bản ghi thành công.', 'success');
 }
 render();
 </script>
 
     <script src="../../Common/grid_align.js?v=20261030s2"></script>
-    <script src="bpbd_dong_bo_giao_dien.js?v=20261113f"></script>
+    <script src="bpbd_dong_bo_giao_dien.js?v=20261221e"></script>
     <script src="bpbd_bo_cuc_co_dinh.js?v=20261127bc5"></script>
 </body>
 </html>
