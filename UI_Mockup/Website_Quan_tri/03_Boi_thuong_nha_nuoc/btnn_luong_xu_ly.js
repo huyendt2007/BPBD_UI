@@ -258,6 +258,9 @@
         { id: 'STP-HP-HCTP', name: 'Phòng Hành chính tư pháp - Sở Tư pháp Thành phố Hải Phòng', parentId: 'STP-HP', loaiCoQuan: 'Phòng' },
         { id: 'THADS-HP', name: 'Cục Thi hành án dân sự Thành phố Hải Phòng', parentId: null, loaiCoQuan: 'Cục' },
         { id: 'UBND-LD', name: 'UBND tỉnh Lâm Đồng', parentId: null, loaiCoQuan: 'UBND cấp Tỉnh/Thành phố' },
+        // [pvx] 02 đơn vị cùng cấp cha UBND tỉnh Lâm Đồng: minh họa phạm vi xem chi tiết vụ việc (đơn vị tạo vụ việc / đơn vị khác cùng cấp cha)
+        { id: 'SXD-LD', name: 'Sở Xây dựng tỉnh Lâm Đồng', parentId: 'UBND-LD', loaiCoQuan: 'Sở' },
+        { id: 'SNNMT-LD', name: 'Sở Nông nghiệp và Môi trường tỉnh Lâm Đồng', parentId: 'UBND-LD', loaiCoQuan: 'Sở' },
         { id: 'UBND-DD', name: 'UBND phường Văn Miếu - Quốc Tử Giám, Thành phố Hà Nội', parentId: null, loaiCoQuan: 'UBND cấp Phường/Xã' },
         { id: 'THADS-HN', name: 'Cục Thi hành án dân sự Thành phố Hà Nội', parentId: null, loaiCoQuan: 'Cục' },
         { id: 'VKSNDTC', name: 'Viện kiểm sát nhân dân tối cao', parentId: null, loaiCoQuan: 'VKSND Tối cao' },
@@ -335,6 +338,8 @@
         { id: 'ct_ubndld', name: 'Kha Văn Sang', unitId: 'UBND-LD', title: 'Chủ tịch UBND', email: 'ct_ubndld@lamdong.gov.vn' },
         { id: 'cv_ubndld1', name: 'Ông Thị Thảo', unitId: 'UBND-LD', title: 'Chuyên viên', email: 'cv_ubndld1@lamdong.gov.vn' },
         { id: 'cv_ubndld2', name: 'Lò Văn Dũng', unitId: 'UBND-LD', title: 'Chuyên viên', email: 'cv_ubndld2@lamdong.gov.vn' },
+        { id: 'cv_sxd_ld1', name: 'Lương Quốc Hưng', unitId: 'SXD-LD', title: 'Chuyên viên Sở Xây dựng', email: 'cv_sxd_ld1@lamdong.gov.vn' },
+        { id: 'cv_snnmt_ld1', name: 'Bùi Thanh Thủy', unitId: 'SNNMT-LD', title: 'Chuyên viên Sở Nông nghiệp và Môi trường', email: 'cv_snnmt_ld1@lamdong.gov.vn' },
         { id: 'ct_dd', name: 'Thân Văn Quý', unitId: 'UBND-DD', title: 'Chủ tịch UBND', email: 'ct_dd@hanoi.gov.vn' },
         { id: 'cv_dd1', name: 'Khổng Thị Yến', unitId: 'UBND-DD', title: 'Công chức tư pháp', email: 'cv_dd1@hanoi.gov.vn' },
         { id: 'ct_thadshn', name: 'Giang Văn Phúc', unitId: 'THADS-HN', title: 'Cục trưởng', email: 'ct_thadshn@thads.moj.gov.vn' },
@@ -3008,8 +3013,33 @@
         if (AGENCY_ALIASES[key]) return AGENCY_ALIASES[key];
         const simplify = s => foldText(s).replace(/\btp\.\s*/g, 'thanh pho ').replace(/[,.]/g, ' ').replace(/\s+/g, ' ').trim();
         const target = simplify(name);
-        const u = getRootUnits().find(x => simplify(x.name) === target || simplify(x.name).startsWith(target + ' '));
+        const u = getRootUnits().find(x => simplify(x.name) === target || simplify(x.name).startsWith(target + ' ')) || ORG_UNITS.find(x => simplify(x.name) === target);
         return u ? u.id : '';
+    }
+    // ---------------- [pvx] Phạm vi xem chi tiết vụ việc (dùng chung Tra cứu vụ việc, Theo dõi vụ việc tại Tòa án, Kinh phí mở từ Tra cứu) ----------------
+    // Đơn vị của người dùng: Đơn vị của tài khoản; Đơn vị là Phòng hoặc Ban thì lấy đơn vị cấp cha gần nhất
+    function officeUnitId(unitId) {
+        const isPhongBan = id => { const u = getUnit(id); return !!u && /^(phòng|ban|phòng\s*\/\s*ban)$/i.test(String(u.loaiCoQuan || '').trim()); };
+        return getAncestors(unitId).find(id => !isPhongBan(id)) || unitId || '';
+    }
+    // Đơn vị tạo vụ việc: Đơn vị của cán bộ tạo; hồ sơ nguồn Dịch vụ công không có đơn vị tạo
+    function creatorUnitId(item) {
+        if (!item || item.nguonHoSo === 'Dịch vụ công') return '';
+        let user = item.createdBy ? getUser(item.createdBy) : null;
+        if (!user && item.code) {
+            const rec = getRecord(item.code);
+            if (rec && rec.nguonHoSo === 'Dịch vụ công') return '';
+            user = rec && rec.createdBy ? getUser(rec.createdBy) : null;
+        }
+        return user ? officeUnitId(user.unitId) : '';
+    }
+    // Đủ phạm vi khi: Cơ quan giải quyết là đơn vị của người dùng hoặc đơn vị cấp dưới của đơn vị đó; hoặc vụ việc do đơn vị của người dùng tạo.
+    // Đơn vị khác cùng cấp cha: không đủ. Quyền của Sở Tư pháp, Bộ Tư pháp, Cục kiểm tra riêng tại từng màn
+    function inViewScope(agencyUnitId, item) {
+        const user = getCurrentUser();
+        const mine = user ? officeUnitId(user.unitId) : '';
+        if (!mine) return false;
+        return (!!agencyUnitId && getAncestors(agencyUnitId).includes(mine)) || creatorUnitId(item) === mine;
     }
     // Thủ trưởng cơ quan giải quyết bồi thường của vụ việc (Mã vụ việc BT-): theo hồ sơ luồng, nếu chưa có thì theo tên cơ quan giải quyết
     function caseLeaders(code, agencyName) {
@@ -4463,7 +4493,7 @@
         KIND_CU_LAI, STATUS_CU_LAI, KIND_TB_PHDD, CU_LAI_OPTIONS, CU_LAI_SOURCE, applyPhddOfficers, phddOfficersOf, phddMemberIds, isPhddOfficer, cuLaiQdUnitOf, cuLaiOpen, hasOpenApproval,
         canCuNguoiLai, canAssignCuLai, cuLaiAssignersOf, cuLaiStage, canCuLaiSubmit, assignCuLaiToUnit, assignCuLaiToOfficer, cuLaiRecallInfo, applyCuLai, issueCuLaiOffline, CULAI_ASSIGN,
         KTL_TRANSFER_MODES, KTL_TRANSFER_LABELS, stpOfUnit, ktlTransferTarget, mountKtlTransfer, ktlTransferSentence,
-        WORK_TYPES, WORK_TYPE_ORDER, QD_KINDS, workTypeOfKind, resolveAgencyUnit, caseLeaders, loadKinhPhi, kpLeaders, decideKinhPhi, isAdvanceProposal, getLeaderWork,
+        WORK_TYPES, WORK_TYPE_ORDER, QD_KINDS, workTypeOfKind, resolveAgencyUnit, officeUnitId, inViewScope, caseLeaders, loadKinhPhi, kpLeaders, decideKinhPhi, isAdvanceProposal, getLeaderWork,
         statusBadge, routeText, routeStateText, renderRoutesHtml, renderHistoryHtml, renderApprovalHtml,
         docHeaderHtml, docPageHtml, openDocTab, downloadDocWord,
         draftDocName, draftBaseName, submittedDraftName, buildSupplementDraftHtml, previewDraftDoc, downloadDraftDoc, downloadSelectHtml, previewDraftDocByCode, downloadDraftDocByCode, renderDraftDocHtml, previewSubmittedDraft, downloadSubmittedDraft,

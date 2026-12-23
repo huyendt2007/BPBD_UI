@@ -682,10 +682,10 @@ function kpdtSanitize() {
 (function () {
     const q = new URLSearchParams(window.location.search);
     if (q.get('from') !== 'tcvv') return;
-    const MSG = 'Chỉ Cơ quan giải quyết, Sở Tư pháp cùng Tỉnh/Thành phố với Cơ quan giải quyết, Bộ Tư pháp và Cục Đăng ký giao dịch bảo đảm và Bồi thường nhà nước được xem chi tiết';
-    // Bản ghi của vụ việc tại Tòa án: quyền theo phạm vi xem vụ việc tại Tòa án của Tra cứu (BTNN_NTL.canViewCourtTraCuu: Cơ quan bị khởi kiện là đơn vị gốc của người dùng;
-    // Sở Tư pháp cùng Tỉnh/Thành phố với Cơ quan bị khởi kiện hoặc quản lý Cơ quan bị khởi kiện; Bộ Tư pháp, Cục: mọi vụ việc)
-    const MSG_TA = 'Chỉ Cơ quan bị khởi kiện của vụ việc tại Tòa án, Sở Tư pháp cùng Tỉnh/Thành phố với Cơ quan bị khởi kiện, Bộ Tư pháp và Cục Đăng ký giao dịch bảo đảm và Bồi thường nhà nước được xem chi tiết';
+    const MSG = 'Chỉ Cơ quan giải quyết, đơn vị tạo vụ việc, Sở Tư pháp cùng Tỉnh/Thành phố với Cơ quan giải quyết, Bộ Tư pháp và Cục Đăng ký giao dịch bảo đảm và Bồi thường nhà nước được xem chi tiết';
+    // Bản ghi của vụ việc tại Tòa án: quyền theo phạm vi xem vụ việc tại Tòa án của Tra cứu (BTNN_NTL.canViewCourtTraCuu: Cơ quan giải quyết bồi thường hoặc đơn vị tạo vụ việc;
+    // Sở Tư pháp cùng Tỉnh/Thành phố với Cơ quan giải quyết bồi thường hoặc quản lý cơ quan này; Bộ Tư pháp, Cục: mọi vụ việc)
+    const MSG_TA = 'Chỉ Cơ quan giải quyết bồi thường của vụ việc tại Tòa án, đơn vị tạo vụ việc, Sở Tư pháp cùng Tỉnh/Thành phố với Cơ quan giải quyết bồi thường, Bộ Tư pháp và Cục Đăng ký giao dịch bảo đảm và Bồi thường nhà nước được xem chi tiết';
     const isCourt = item => !!item && (typeof kpIsCourtItem === 'function' ? kpIsCourtItem(item) : (!!item.courtCaseId || item.origin === 'Theo dõi vụ việc tại Tòa án'));
     function canViewCourtItem(item) {
         const N = window.BTNN_NTL;
@@ -719,7 +719,7 @@ function kpdtSanitize() {
         let unit = '';
         try { unit = W.resolveAgencyUnit ? (W.resolveAgencyUnit(agency) || '') : ''; } catch (e) { unit = ''; }
         const agRoot = unit ? (W.getRootId(unit) || unit) : '';
-        if (agRoot && agRoot === root) return true;
+        if (W.inViewScope && W.inViewScope(unit, { code: item.ycbtCode, createdBy: c && c.createdBy, nguonHoSo: c && c.nguonHoSo })) return true;
         if (isStp(root) && agRoot && W.stpOfUnit && W.stpOfUnit(agRoot) === root) return true;
         if (isStp(root) && W.agencyAddress) {
             let a = '', s = '';

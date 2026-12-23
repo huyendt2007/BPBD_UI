@@ -4180,11 +4180,11 @@
     </div>
 
     <!-- Luồng phân công - phê duyệt dùng chung BTNN: nguồn hồ sơ YCBT nhận từ Xác định CQGQBT -->
-    <script src="btnn_luong_xu_ly.js?v=20261217cnl8"></script>
+    <script src="btnn_luong_xu_ly.js?v=20261223pvx"></script>
     <script>/* [cnl] Phạm vi Giải quyết YCBT, Ký duyệt: tài khoản luồng canbonv hiển thị theo cán bộ mẫu CB1 Nguyễn Văn Chuyên Viên */
     (function () { var W = window.BTNN_WF; var u = W && W.getUser ? W.getUser('canbonv') : null; if (u) u.name = 'Nguyễn Văn Chuyên Viên'; })();</script>
     <script src="btnn_dvc_sync.js?v=20261120dvc20"></script>
-    <script src="btnn_tim_kiem_vu_viec.js?v=20261216ctl"></script>
+    <script src="btnn_tim_kiem_vu_viec.js?v=20261223pvx"></script>
     <script src="btnn_tai_lieu_kem_theo.js?v=20261029stt48"></script>
     <script src="btnn_tab_xu_ly.js?v=20261026tab2"></script>
     <script src="../01_Quan_tri_he_thong/dm_loai_co_quan.js?v=20261214lcq2"></script>
@@ -10005,7 +10005,7 @@
 
         // [TC1] Mở Xem chi tiết hồ sơ bằng đường dẫn trực tiếp (?id=...): kiểm tra quyền xem trước khi hiển thị dữ liệu
         // - Mở từ phân hệ khác (Tra cứu, QĐ GQBT, Kinh phí, Tòa án, Hoàn trả, Việc chờ Lãnh đạo...: tham số readonly=1 / from=... / mode=view / returnUrl trang khác):
-        //   chế độ chỉ đọc, cùng điều kiện của Tra cứu (tcvvCanViewDetail): (1) Cơ quan giải quyết = đơn vị của người dùng;
+        //   chế độ chỉ đọc, cùng điều kiện của Tra cứu (tcvvCanViewDetail): (1) Cơ quan giải quyết là đơn vị của người dùng hoặc đơn vị cấp dưới, hoặc đơn vị của người dùng tạo vụ việc (BTNN_WF.inViewScope);
         //   (2) đơn vị của người dùng là Sở Tư pháp quản lý Cơ quan giải quyết, hoặc Sở Tư pháp cùng Tỉnh/Thành phố với Cơ quan giải quyết
         //   (BTNN_WF.agencyAddress, không phân biệt Cấp đơn vị, kể cả cơ quan Trung ương); (3) Bộ Tư pháp / Cục ĐKGDBĐ và BTNN. Không áp dụng quy tắc phân công.
         // - Mở từ chính màn Giải quyết YCBT / đường dẫn không có nguồn: theo quy tắc hiển thị hồ sơ của Giải quyết YCBT (tab Chờ xử lý / Đã xử lý của người dùng).
@@ -10014,7 +10014,7 @@
             const ret = q.get('returnUrl') || '';
             return q.get('readonly') === '1' || !!q.get('from') || q.get('mode') === 'view' || (!!ret && !/quan_ly_boi_thuong\.html/.test(ret));
         }
-        const GQ_NO_DETAIL_MSG = 'Chỉ Cơ quan giải quyết, Sở Tư pháp cùng Tỉnh/Thành phố với Cơ quan giải quyết, Bộ Tư pháp và Cục Đăng ký giao dịch bảo đảm và Bồi thường nhà nước được xem chi tiết';
+        const GQ_NO_DETAIL_MSG = 'Chỉ Cơ quan giải quyết, đơn vị tạo vụ việc, Sở Tư pháp cùng Tỉnh/Thành phố với Cơ quan giải quyết, Bộ Tư pháp và Cục Đăng ký giao dịch bảo đảm và Bồi thường nhà nước được xem chi tiết';
         // Sở Tư pháp: tên bắt đầu "Sở Tư pháp", kèm Loại cơ quan `Sở` (DM_57) khi dữ liệu có (như isStpUnitId - btnn_tim_kiem_vu_viec.js)
         function gqIsStpUnitId(id) { const W = window.BTNN_WF; if (W && W.isStpUnit) return W.isStpUnit(id); const un = W && W.getUnit ? W.getUnit(id) : null; return !!un && /^Sở Tư pháp/i.test(un.name) && (!un.loaiCoQuanName || un.loaiCoQuanName === 'Sở'); }
         function gqUrlCanView(claim, q) {
@@ -10029,7 +10029,7 @@
                 let unit = '';
                 try { unit = W.resolveAgencyUnit ? (W.resolveAgencyUnit(claim.agency) || '') : ''; } catch (e) { unit = ''; }
                 const agencyRoot = unit ? (W.getRootId(unit) || unit) : '';
-                if (agencyRoot && agencyRoot === root) return true;
+                if (W.inViewScope && W.inViewScope(unit, claim)) return true;
                 if (gqIsStpUnitId(root) && agencyRoot && W.stpOfUnit && W.stpOfUnit(agencyRoot) === root) return true;
                 // Sở Tư pháp cùng Tỉnh/Thành phố với Cơ quan giải quyết (cùng cột Tỉnh/Thành phố của Tra cứu vụ việc)
                 if (gqIsStpUnitId(root) && W.agencyAddress) {
@@ -25459,7 +25459,7 @@ Phục hồi danh dự: ${phddStatusLabel(claim.phddStatus)}`
     <script src="quan_ly_boi_thuong_seedxm.js?v=20261216ctxm1"></script>
     <script src="quan_ly_boi_thuong_seedgq.js?v=20261109sd1"></script>
     <!-- [tcvv] Xem chi tiết mở từ Tra cứu vụ việc (?readonly=1&returnUrl=tra_cuu...): tab mặc định, bỏ giới hạn cán bộ được cử; tcvvPreview=1: hồ sơ giả lập riêng của Tra cứu, không lưu vào claimsList -->
-    <script src="tra_cuu_seed_tcvv.js?v=20261216tcvvta2"></script>
+    <script src="tra_cuu_seed_tcvv.js?v=20261223pvx"></script>
     <!-- [lth][th2c] Thiệt hại 02 cấp (nhóm / mục chi tiết DM_27) tại Nhập liệu hồ sơ, Xác minh thiệt hại, Thương lượng, Xem chi tiết; tích bổ sung mục / Yêu cầu phục hồi danh dự; popup xác nhận Hoàn thành xác minh -->
     <script src="quan_ly_boi_thuong_lth.js?v=20261217luuds1"></script>
     <!-- [ktlc] Không thụ lý KTL_01: Chuyển hồ sơ cho theo cấp đơn vị / số lần chuyển, tự tạo hồ sơ Xác định CQGQBT -->
@@ -25470,8 +25470,8 @@ Phục hồi danh dự: ${phddStatusLabel(claim.phddStatus)}`
     <script src="quan_ly_boi_thuong_nbth.js?v=20261109sd1"></script>
     <!-- [kttr] Trước Popup Trình duyệt Thông báo thụ lý: Danh sách vụ việc của Người bị thiệt hại (chỉ khi có hồ sơ trùng; đặt sau nbth, trước cdpd) -->
     <!-- Nơi thụ lý (Thụ lý tại CQGQBT / Thụ lý tại Tòa án) + vụ việc tại Tòa án cho kiểm tra cùng số giấy tờ người bị thiệt hại (kttr) -->
-    <script src="btnn_noi_thu_ly.js?v=20261104ntl1"></script>
-    <script src="quan_ly_boi_thuong_kttr.js?v=20261216ctl"></script>
+    <script src="btnn_noi_thu_ly.js?v=20261223pvx"></script>
+    <script src="quan_ly_boi_thuong_kttr.js?v=20261223pvx"></script>
     <!-- [cdpd] Tạo yêu cầu - Cán bộ chủ động phục hồi danh dự: form tối thiểu, trình Thông báo tổ chức thực hiện phục hồi danh dự (chỉ Tải lên từ máy / Ký ngoài) -->
     <script src="btnn_lanh_dao_actions.js?v=20261217cfm2"></script>
     <script src="btnn_phan_cong_ky_duyet.js?v=20261203kn1"></script>

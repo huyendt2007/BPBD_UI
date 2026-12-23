@@ -453,10 +453,6 @@
                         <strong id="formCodeText" style="color:var(--primary-light);">Tự sinh sau khi lưu</strong>
                     </div>
                     <div class="meta-item">
-                        <label>Cơ quan bị khởi kiện</label>
-                        <strong id="formAgencyText">--</strong>
-                    </div>
-                    <div class="meta-item">
                         <label>Cán bộ tạo / Thời điểm tạo</label>
                         <strong id="formCreatedText">--</strong>
                     </div>
@@ -474,6 +470,12 @@
                 <!-- [ux] THÔNG TIN VỤ VIỆC TẠI TÒA ÁN: 01 khối; Nguồn phát sinh bản án | Trường hợp khởi kiện | Ngày thụ lý + Lĩnh vực | Trạng thái + Số / Ngày Bản án/QĐ -->
                 <div class="info-group-title">Thông tin vụ việc tại Tòa án</div>
                 <div class="tdta-sec">
+                    <!-- [pvx] Cơ quan giải quyết bồi thường: cùng quy tắc với Tiếp nhận hồ sơ; có vụ việc liên kết thì lấy Cơ quan giải quyết của vụ việc liên kết và khóa -->
+                    <div class="form-group">
+                        <label class="form-label" for="caseCqgq">Cơ quan giải quyết bồi thường<span class="required">*</span></label>
+                        <select class="form-control" id="caseCqgq"></select>
+                        <div class="error-message">Đây là trường bắt buộc</div>
+                    </div>
                     <div class="form-group">
                         <label class="form-label" for="caseVerdictSource">Nguồn phát sinh bản án<span class="required">*</span></label>
                         <select class="form-control" id="caseVerdictSource" onchange="tdtaSelectHint(this)"></select>
@@ -538,7 +540,7 @@
                             <div class="error-message" id="tdtaLinkCodeError">Đây là trường bắt buộc</div>
                         </div>
                         <div id="tdtaLinkInfo" style="display:none;">
-                            <div class="grid-4-cols tdta-link-ro" style="gap:16px; align-items:end;">
+                            <div class="grid-3-cols tdta-link-ro" style="gap:16px; align-items:end;">
                                 <div class="form-group" style="margin-bottom:0;">
                                     <label class="form-label" for="tdtaLinkVv">Mã vụ việc</label>
                                     <input type="text" class="form-control" id="tdtaLinkVv" readonly tabindex="-1">
@@ -550,10 +552,6 @@
                                 <div class="form-group" id="tdtaLinkStatusGroup" style="margin-bottom:0;">
                                     <label class="form-label" for="tdtaLinkStatus">Trạng thái vụ việc</label>
                                     <input type="text" class="form-control" id="tdtaLinkStatus" readonly tabindex="-1">
-                                </div>
-                                <div class="form-group" id="tdtaLinkAgencyGroup" style="margin-bottom:0;">
-                                    <label class="form-label" for="tdtaLinkAgency">Cơ quan giải quyết</label>
-                                    <input type="text" class="form-control" id="tdtaLinkAgency" readonly tabindex="-1">
                                 </div>
                             </div>
                             <div style="margin-top:12px;">
@@ -924,9 +922,9 @@
         </div>
     </div>
 
-    <script src="btnn_luong_xu_ly.js?v=20261214vt3"></script>
+    <script src="btnn_luong_xu_ly.js?v=20261223pvx"></script>
     <!-- Nơi thụ lý (Thụ lý tại Tòa án / Thụ lý tại CQGQBT): vụ việc của phân hệ được tự gán "Thụ lý tại Tòa án" -->
-    <script src="btnn_noi_thu_ly.js?v=20261216tcvvta"></script>
+    <script src="btnn_noi_thu_ly.js?v=20261223pvx"></script>
     <!-- [th2c] Danh mục / bảng thiệt hại 2 cấp dùng chung (window.BTNN_TH) -->
     <script src="btnn_thiet_hai.js?v=20261119xoa1"></script>
     <style>#damageTreeWrap.dmg-ro tr.bth-kadd, #damageTreeWrap.dmg-ro .bth-kdel { display: none !important; }</style>
@@ -1025,6 +1023,11 @@
                 // [hta] Mở từ Xem xét trách nhiệm hoàn trả (?id= dòng mẫu của ht_toa_an_mau.js): nạp tạm dòng để mở chi tiết, sau đó bỏ khỏi danh sách (không lưu lại)
                 const htTam = !rec && caseId && window.HT_TOA_AN ? HT_TOA_AN.banGhiToaAn(caseId) : null;
                 if (htTam) { cases.push(htTam); saveCases(); rec = htTam; }
+                // [pvx] Mở bằng đường dẫn khi không thuộc phạm vi xem: không mở chi tiết, báo ngay trên màn hình (from=tcvv: quyền theo Tra cứu vụ việc, tra_cuu_seed_tcvv.js)
+                if (rec && !htTam && !params.get("from") && !BTNN_NTL.canViewCourt(rec)) {
+                    notify("Chỉ Cơ quan giải quyết bồi thường, đơn vị tạo vụ việc và Bộ Tư pháp được xem chi tiết vụ việc tại Tòa án", "error");
+                    rec = null;
+                }
                 if (rec) openCaseForm(rec.id, true);
                 if (htTam) { cases = cases.filter(c => c.id !== htTam.id); saveCases(); }
                 // Mở từ Tra cứu vụ việc (readonly=1): chỉ xem, ẩn Cập nhật / Xóa; Quay lại: đóng tab (newtab=1) hoặc về Tra cứu vụ việc
@@ -1194,7 +1197,7 @@
                 status: FUNDING_STATUS_NEW,
                 source: "",
                 cqCap: "",
-                agency: BTNN_WF.unitName(rec.rootUnitId),
+                agency: caseAgency(rec).name,
                 notes: "",
                 baseDecisionNo: rec.verdictNo || "",
                 baseDecisionDate: rec.effectiveDate || "",
@@ -1206,7 +1209,7 @@
                 kptbDec: {
                     decId: rec.id, sourceLabel: "Bản án/Quyết định của Tòa án", claimCode: rec.code,
                     nycName: rec.nyc.name, nycAddress: [rec.nyc.address, rec.nyc.city].filter(Boolean).join(", "),
-                    unitId: rec.rootUnitId, unitName: BTNN_WF.unitName(rec.rootUnitId),
+                    unitId: caseAgency(rec).id, unitName: caseAgency(rec).name,
                     decNo: rec.verdictNo || "", issueDate: rec.effectiveDate || "", total: damageTotal(rec), advance: 0, net: damageTotal(rec),
                     recipient: { name: rec.nyc.name, idNo: rec.nyc.cardNo || "" }, payout: { method: "Nhận qua chuyển khoản" }, at: BTNN_WF.nowText()
                 },
@@ -1260,7 +1263,20 @@
             return !!rec && !rec.deleted && rec.status !== STATUS_BAN_AN;
         }
         function visibleCases() {
-            return cases.filter(r => !r.deleted && (VIEW_ALL || r.rootUnitId === CURRENT_ROOT_UNIT));
+            // [pvx] Cơ quan giải quyết bồi thường, đơn vị tạo vụ việc; Bộ Tư pháp, Cục: mọi vụ việc (BTNN_NTL.canViewCourt)
+            return cases.filter(r => !r.deleted && (VIEW_ALL || BTNN_NTL.canViewCourt(r)));
+        }
+        // ===== [pvx] Cơ quan giải quyết bồi thường =====
+        function caseAgency(rec) { return BTNN_NTL.courtAgency(rec); }
+        // Danh sách: Đơn vị của tài khoản (Phòng, Ban: từ đơn vị cấp cha gần nhất) và các đơn vị cấp trên tới đơn vị cấp cao nhất; giá trị đã lưu luôn có trong danh sách
+        function setCaseCqgq(ag) {
+            const el = document.getElementById("caseCqgq");
+            const opts = BTNN_WF.getAncestors(BTNN_WF.officeUnitId(CURRENT_USER.unitId)).map(id => ({ v: id, t: BTNN_WF.unitName(id) }));
+            // Cơ quan của vụ việc liên kết chưa có trên cơ cấu tổ chức giả lập: giữ theo tên
+            const cur = ag ? (ag.id || ("name:" + ag.name)) : (opts[0] || {}).v;
+            if (ag && !opts.some(o => o.v === cur)) opts.push({ v: cur, t: ag.name || BTNN_WF.unitName(ag.id) });
+            el.innerHTML = opts.map(o => `<option value="${escapeAttr(o.v)}">${escapeHtml(o.t)}</option>`).join("");
+            el.value = cur || "";
         }
 
         // ===== Danh sách =====
@@ -1311,7 +1327,7 @@
                             <td><span class="muted" style="font-size:12.5px; color:#334155;">${escapeHtml(r.verdictSource || "--")}</span></td>
                             <td style="text-align:center;">${escapeHtml(r.acceptDate || "--")}</td>
                             <td style="text-align:center;">${escapeHtml(r.effectiveDate || "--")}</td>
-                            <td>${escapeHtml(BTNN_WF.unitName(r.rootUnitId))}</td>
+                            <td>${escapeHtml(caseAgency(r).name)}</td>
                             <td style="text-align:center;">${statusBadge(r.status)}</td>
                             <td style="text-align:center;">
                                 <div class="action-flex">
@@ -1558,7 +1574,7 @@
 
             document.getElementById("formMetaGrid").style.display = rec ? "grid" : "none";
             setText("formCodeText", rec ? rec.code : "Tự sinh sau khi lưu");
-            setText("formAgencyText", BTNN_WF.unitName(rec ? rec.rootUnitId : CURRENT_ROOT_UNIT));
+            setCaseCqgq(rec ? caseAgency(rec) : null);
             setText("formCreatedText", rec ? `${rec.createdByName || "--"} - ${rec.createdAt || "--"}` : "--");
             document.getElementById("formStatusBadge").innerHTML = rec ? statusBadge(rec.status) : "--";
             // Chế độ cập nhật: không hiển thị badge Trạng thái trùng với combobox Trạng thái (chỉ giữ ở màn hình Xem chi tiết)
@@ -1685,7 +1701,7 @@
             const status = getValue("caseStatus");
             let firstInvalid = null;
             // [tdta] Trường bắt buộc khối Người yêu cầu theo Loại người yêu cầu (Cá nhân/Tổ chức), giống Giải quyết YCBT
-            const need = ["caseStatus", "caseVerdictSource", "caseLawsuitCase", "caseAcceptDate"].concat(typeof tdtaRequiredIds === "function" ? tdtaRequiredIds() : ["claimNYCName", "claimNYCPhone", "claimNYCAddress"]).concat(["claimHanhVi", "claimNhanQua"]);
+            const need = ["caseCqgq", "caseStatus", "caseVerdictSource", "caseLawsuitCase", "caseAcceptDate"].concat(typeof tdtaRequiredIds === "function" ? tdtaRequiredIds() : ["claimNYCName", "claimNYCPhone", "claimNYCAddress"]).concat(["claimHanhVi", "claimNhanQua"]);
             need.forEach(id => { if (!getValue(id)) { const el = markInvalid(id); if (!firstInvalid) firstInvalid = el; } });
 
             const today = new Date(); today.setHours(0, 0, 0, 0);
@@ -1767,6 +1783,10 @@
             };
             // [tdta] Vụ việc liên kết (Mã vụ việc, Mã hồ sơ, Cơ quan giải quyết, Trạng thái vụ việc)
             if (typeof tdtaLinkData === "function") Object.assign(common, tdtaLinkData());
+            // [pvx] Cơ quan giải quyết bồi thường (rootUnitId: mã đơn vị; agency: tên)
+            const cqgqEl = document.getElementById("caseCqgq");
+            if (!/^name:/.test(cqgqEl.value)) common.rootUnitId = cqgqEl.value;
+            common.agency = cqgqEl.options[cqgqEl.selectedIndex].text;
             const damages = readDamages();
             const honorForms = null; // Tòa án: không có Phục hồi danh dự
             const created = [];
@@ -1793,8 +1813,6 @@
                     noiThuLy: (window.BTNN_NTL && BTNN_NTL.TOA_AN) || "Thụ lý tại Tòa án",
                     requestKind: kind,
                     originalKind: kind,
-                    rootUnitId: CURRENT_ROOT_UNIT,
-                    agency: BTNN_WF.unitName(CURRENT_ROOT_UNIT),
                     createdAt: now,
                     createdBy: CURRENT_USER.id,
                     createdByName: CURRENT_USER.name,
@@ -2181,9 +2199,9 @@
     <!-- Bảng tài liệu chuẩn BTNN: STT | Tên tài liệu, văn bản | File đính kèm | Thao tác; nút Tải file / Thêm tài liệu cùng style -->
     <script src="btnn_tai_lieu_kem_theo.js?v=20261029stt48"></script>
     <!-- [tdta] Vụ việc liên kết (Tìm kiếm / Tìm kiếm nâng cao), khối Người yêu cầu Cá nhân/Tổ chức, lưới + bộ lọc theo cột -->
-    <script src="btnn_tim_kiem_vu_viec.js?v=20261216ctl"></script>
-    <script src="tra_cuu_seed_tcvv.js?v=20261216tcvvta2"></script>
-    <script src="theo_doi_vu_viec_toa_an_tdta.js?v=20261216ctl"></script>
+    <script src="btnn_tim_kiem_vu_viec.js?v=20261223pvx"></script>
+    <script src="tra_cuu_seed_tcvv.js?v=20261223pvx"></script>
+    <script src="theo_doi_vu_viec_toa_an_tdta.js?v=20261223pvx"></script>
     <!-- [hta] Dòng vụ việc tại Tòa án mẫu của Xem xét trách nhiệm hoàn trả (chỉ dùng khi mở bằng ?id=) -->
     <script src="ht_toa_an_mau.js?v=20261124hta3"></script>
     <script src="../../Common/grid_align.js?v=20261030s2"></script>

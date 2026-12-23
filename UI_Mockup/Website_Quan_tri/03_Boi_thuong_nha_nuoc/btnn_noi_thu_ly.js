@@ -13,6 +13,7 @@
     var COURT_KEY = 'btnn_court_cases_v1';
     var COURT_STATUSES = ['Đã thụ lý', 'Đang giải quyết', 'Đã có bản án/QĐ', 'Trả lại đơn khởi kiện'];
     var DEMO_ID = 'TA-NTL-001';
+    var DEMO_SCOPE_ID = 'TA-NTL-002';
     var R_NBTH = 'Người bị thiệt hại', T_TC = 'Tổ chức';
 
     function W() { return global.BTNN_WF || null; }
@@ -71,11 +72,39 @@
                 { at: '14:00 20/10/2026', userName: 'Đỗ Văn Chung', action: 'Cập nhật vụ việc', note: 'Chuyển trạng thái: Đã thụ lý → Đang giải quyết.' }]
         };
     }
+    // [pvx] Vụ việc mẫu phạm vi xem: Sở Xây dựng tỉnh Lâm Đồng tạo, Cơ quan giải quyết bồi thường là UBND tỉnh Lâm Đồng
+    // -> UBND tỉnh và Sở Xây dựng xem được; Sở Nông nghiệp và Môi trường (cùng cấp cha) không có dòng tại Theo dõi vụ việc tại Tòa án, tại Tra cứu có dòng nhưng không mở được
+    function demoScopeCase() {
+        var w = W();
+        return {
+            id: DEMO_SCOPE_ID, code: w && w.vuViecOf ? w.vuViecOf(DEMO_SCOPE_ID) : DEMO_SCOPE_ID, noiThuLy: TOA_AN, requestKind: 'money', originalKind: 'money', linkedCode: null, hoSoCode: '',
+            rootUnitId: 'UBND-LD', agency: w ? w.unitName('UBND-LD') : 'UBND tỉnh Lâm Đồng',
+            status: 'Đã có bản án/QĐ', fieldGroup: 'hành chính',
+            verdictSource: 'Khởi kiện yêu cầu bồi thường theo thủ tục tố tụng dân sự (Khoản 1 Điều 52)',
+            lawsuitCase: 'Khởi kiện thẳng ra Tòa án, chưa từng yêu cầu cơ quan giải quyết (điểm a khoản 1 Điều 52)',
+            acceptDate: '08/09/2026', verdictNo: '41/2026/DS-ST', effectiveDate: '10/12/2026',
+            nyc: {
+                type: 'Cá nhân', name: 'Trần Hữu Phước', role: R_NBTH, gender: 'Nam', birth: '19/06/1978', victimAlive: 'yes',
+                phone: '0918602602', email: '', cardType: 'CMND/CCCD/Chứng minh quân đội', cardNo: '068078006602', cardDate: '10/05/2021',
+                cardPlace: 'Cục Cảnh sát QLHC về trật tự xã hội', country: 'Việt Nam', city: 'Lâm Đồng', ward: '24784 - Xã Đức Trọng', address: 'Số 7 Quốc lộ 20'
+            },
+            nbth: null,
+            hanhVi: 'Thu hồi giấy phép xây dựng không đúng quy định, buộc dừng thi công công trình.',
+            nhanQua: 'Thiệt hại phát sinh trực tiếp từ hành vi trái pháp luật của người thi hành công vụ.',
+            damages: [{ key: 'thuNhap', calc: 'Thu nhập bị mất 05 tháng x 12.000.000 đồng', amount: 60000000 }],
+            honorForms: null, vanBanCanCu: [],
+            docs: [{ name: 'Bản án sơ thẩm có hiệu lực', file: 'Ban_an_41_2026_DS_ST.pdf' }],
+            createdAt: '08:40 10/09/2026', createdBy: 'cv_sxd_ld1', createdByName: 'Lương Quốc Hưng',
+            history: [{ at: '08:40 10/09/2026', userName: 'Lương Quốc Hưng', action: 'Thêm mới vụ việc', note: 'Trạng thái: Đã thụ lý.' },
+                { at: '09:20 14/12/2026', userName: 'Lương Quốc Hưng', action: 'Cập nhật vụ việc', note: 'Chuyển trạng thái: Đã thụ lý → Đã có bản án/QĐ.' }]
+        };
+    }
     // Bổ sung vụ việc mẫu khi danh sách chưa có (vụ việc đã xóa vẫn còn bản ghi deleted nên không thêm lại); gán Nơi thụ lý cho dữ liệu cũ
     function migrateCourtCases(list) {
         var changed = false;
         if (!Array.isArray(list)) return false;
         if (!list.some(function (r) { return r && r.id === DEMO_ID; })) { list.push(demoCourtCase()); changed = true; }
+        if (!list.some(function (r) { return r && r.id === DEMO_SCOPE_ID; })) { list.push(demoScopeCase()); changed = true; }
         list.forEach(function (r) { if (assign(r, true)) changed = true; });
         return changed;
     }
@@ -87,34 +116,36 @@
         return list.filter(function (r) { return r && !r.deleted; });
     }
 
-    // Phạm vi xem của Theo dõi vụ việc tại Tòa án: Cơ quan bị khởi kiện là đơn vị gốc của người dùng; Bộ Tư pháp: mọi vụ việc
+    // [pvx] Phạm vi xem của Theo dõi vụ việc tại Tòa án (danh sách và chi tiết): Cơ quan giải quyết bồi thường là đơn vị của người dùng hoặc đơn vị cấp dưới,
+    // hoặc vụ việc do đơn vị của người dùng tạo (BTNN_WF.inViewScope); đơn vị khác cùng cấp cha không có vụ việc; Bộ Tư pháp, Cục: mọi vụ việc
     function canViewCourt(rec) {
         var w = W(); if (!w || !rec) return false;
         var u = w.getCurrentUser ? w.getCurrentUser() : null; if (!u) return false;
-        var root = w.getRootId ? w.getRootId(u.unitId) : u.unitId;
-        return root === 'BTP-01' || rec.rootUnitId === root;
+        if ((w.getRootId ? w.getRootId(u.unitId) : u.unitId) === 'BTP-01') return true;
+        return !!w.inViewScope && w.inViewScope(courtAgency(rec).id, { createdBy: rec.createdBy });
     }
-    // Phạm vi xem vụ việc tại Tòa án CHỈ trong ngữ cảnh Tra cứu vụ việc (danh sách Tra cứu, MH03 mở từ Tra cứu ?from=tcvv, chi tiết kinh phí from=tcvv):
-    // phạm vi của Theo dõi vụ việc tại Tòa án (canViewCourt) cộng Sở Tư pháp chứa đơn vị công tác của người dùng khi
-    // (a) Tỉnh/Thành phố của Cơ quan bị khởi kiện (địa chỉ trên cây cơ cấu tổ chức - BTNN_WF.agencyAddress) trùng Tỉnh/Thành phố của Sở Tư pháp, mọi Cấp đơn vị (kể cả Trung ương); hoặc
-    // (b) Cơ quan bị khởi kiện do Sở Tư pháp quản lý (BTNN_WF.stpOfUnit).
-    // Menu Theo dõi vụ việc tại Tòa án (danh sách, nhập liệu) và popup kiểm tra hồ sơ cùng số giấy tờ vẫn dùng canViewCourt.
+    // Quyền xem chi tiết vụ việc tại Tòa án CHỈ trong ngữ cảnh Tra cứu vụ việc (mở dòng, MH03 mở từ Tra cứu ?from=tcvv, chi tiết kinh phí from=tcvv);
+    // danh sách Tra cứu gồm mọi vụ việc tại Tòa án. Quyền xem = canViewCourt cộng Sở Tư pháp chứa đơn vị công tác của người dùng khi
+    // (a) Tỉnh/Thành phố của Cơ quan giải quyết bồi thường (BTNN_WF.agencyAddress) trùng Tỉnh/Thành phố của Sở Tư pháp, mọi Cấp đơn vị (kể cả Trung ương); hoặc
+    // (b) Cơ quan giải quyết bồi thường do Sở Tư pháp quản lý (BTNN_WF.stpOfUnit).
+    // Menu Theo dõi vụ việc tại Tòa án và popup kiểm tra hồ sơ cùng số giấy tờ vẫn dùng canViewCourt.
     function canViewCourtTraCuu(rec) {
         if (canViewCourt(rec)) return true;
-        var w = W(); if (!w || !rec || !rec.rootUnitId) return false;
+        var w = W(); if (!w || !rec) return false;
         var u = w.getCurrentUser ? w.getCurrentUser() : null; if (!u) return false;
         var chain = (w.getAncestors && w.getAncestors(u.unitId)) || [u.unitId];
         var stp = '';
         for (var i = 0; i < chain.length; i++) { if (w.isStpUnit && w.isStpUnit(chain[i])) { stp = chain[i]; break; } }
         if (!stp) return false;
-        var ag = (w.getRootId && w.getRootId(rec.rootUnitId)) || rec.rootUnitId;
-        if (w.stpOfUnit && w.stpOfUnit(ag) === stp) return true;
+        var g = courtAgency(rec);
+        var ag = g.id ? ((w.getRootId && w.getRootId(g.id)) || g.id) : '';
+        if (ag && w.stpOfUnit && w.stpOfUnit(ag) === stp) return true;
         if (!w.agencyAddress) return false;
         var a = '', s = '';
-        try { a = (w.agencyAddress(rec.rootUnitId) || {}).tinh || ''; s = (w.agencyAddress(stp) || {}).tinh || ''; } catch (e) { a = ''; }
+        try { a = (w.agencyAddress(g.id || g.name) || {}).tinh || ''; s = (w.agencyAddress(stp) || {}).tinh || ''; } catch (e) { a = ''; }
         return !!a && a === s;
     }
-    // Cơ quan giải quyết (theo cột của Theo dõi vụ việc tại Tòa án): có vụ việc liên kết -> cơ quan của vụ việc liên kết; không có -> Cơ quan bị khởi kiện
+    // Cơ quan giải quyết (theo cột của Theo dõi vụ việc tại Tòa án): có vụ việc liên kết -> cơ quan của vụ việc liên kết; không có -> Cơ quan giải quyết bồi thường đã chọn
     function courtAgency(rec) {
         var w = W();
         var id = (rec.linkedVuViec && rec.linkedAgencyId) ? rec.linkedAgencyId : (rec.rootUnitId || '');

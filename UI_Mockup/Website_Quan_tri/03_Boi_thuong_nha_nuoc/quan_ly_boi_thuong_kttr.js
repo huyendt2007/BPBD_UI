@@ -18,9 +18,9 @@
     'use strict';
     var R_NBTH = 'Người bị thiệt hại', T_TC = 'Tổ chức', YCBT = 'Giải quyết yêu cầu bồi thường';
     var NTL_TOA_AN = 'Thụ lý tại Tòa án', NTL_CQGQBT = 'Thụ lý tại CQGQBT';
-    var NO_DETAIL_MSG = 'Chỉ Cơ quan giải quyết, Sở Tư pháp cùng Tỉnh/Thành phố với Cơ quan giải quyết, Bộ Tư pháp và Cục Đăng ký giao dịch bảo đảm và Bồi thường nhà nước được xem chi tiết';
+    var NO_DETAIL_MSG = 'Chỉ Cơ quan giải quyết, đơn vị tạo vụ việc, Sở Tư pháp cùng Tỉnh/Thành phố với Cơ quan giải quyết, Bộ Tư pháp và Cục Đăng ký giao dịch bảo đảm và Bồi thường nhà nước được xem chi tiết';
     var TN_NO_DETAIL_MSG = 'Hồ sơ đang ở bước Tiếp nhận hồ sơ, chỉ xem trên danh sách';
-    var TA_NO_DETAIL_MSG = 'Chỉ Cơ quan bị khởi kiện và Bộ Tư pháp được xem chi tiết vụ việc tại Tòa án';
+    var TA_NO_DETAIL_MSG = 'Chỉ Cơ quan giải quyết bồi thường, đơn vị tạo vụ việc và Bộ Tư pháp được xem chi tiết vụ việc tại Tòa án';
     var FIELD = { 'hành chính': 'Quản lý hành chính', 'hình sự': 'Tố tụng hình sự', 'dân sự': 'Tố tụng dân sự', 'tố tụng hành chính': 'Tố tụng hành chính', 'thi hành án hình sự': 'Thi hành án hình sự', 'thi hành án dân sự': 'Thi hành án dân sự' };
     var st = { rows: [], page: 1, size: 20, go: null };
 
@@ -91,7 +91,7 @@
         var w = W();
         var a = addrOf(uid || o.agency);
         return {
-            src: 'gq', preview: !!preview, code: o.code || '', maVuViec: vvOf(o), date: o.date || '',
+            src: 'gq', preview: !!preview, createdBy: o.createdBy || '', nguonHoSo: o.nguonHoSo || '', code: o.code || '', maVuViec: vvOf(o), date: o.date || '',
             nyc: o.nyc || o.nycName || '', nycDocNo: nycDocNo(o), victimName: victimName(o), victimDocNo: victimDocNo(o), vbcc: vbcc(o),
             field: FIELD[o.fieldGroup] || o.fieldGroup || '--', agencyUnitId: uid, agencyName: uid && w ? w.unitName(uid) : (o.agency || ''),
             agencyStp: uid && w && w.stpOfUnit ? (w.stpOfUnit(uid) || '') : '', tinh: a.tinh || '', phuong: String(a.phuong || '').replace(/^\d+\s*-\s*/, ''),
@@ -180,7 +180,7 @@
         if (row && row.src === 'ta') return !!window.BTNN_NTL && window.BTNN_NTL.canViewCourt(row.rec);
         if (!row || row.src !== 'gq' || !row.code) return false;
         var root = rootUnit(); if (!root) return false;
-        if (row.agencyUnitId && row.agencyUnitId === root) return true;
+        if (W().inViewScope && W().inViewScope(row.agencyUnitId, { code: row.code, createdBy: row.createdBy, nguonHoSo: row.nguonHoSo })) return true;
         if (isStp(root) && row.agencyStp === root) return true;
         // Sở Tư pháp cùng Tỉnh/Thành phố với Cơ quan giải quyết (như tcvvCanViewDetail của Tra cứu vụ việc)
         if (isStp(root) && row.tinh && row.tinh === (addrOf(root).tinh || '')) return true;

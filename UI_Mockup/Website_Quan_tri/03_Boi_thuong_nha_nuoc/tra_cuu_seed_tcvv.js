@@ -169,6 +169,10 @@
         return item;
     }
 
+    // [pvx] Vụ việc minh họa phạm vi xem chi tiết: createdBy = cán bộ tạo vụ việc
+    const SCOPE_ROWS = [
+        ['Lâm Đồng', 'UBND tỉnh Lâm Đồng', 'Công ty TNHH Xây dựng Đại Ngàn', 'TC', R_NBTH, '', HC, 'Xác minh thiệt hại', TN, 'money', 'Ông Thị Thảo', '', 'Thu hồi giấy phép xây dựng không đúng quy định.', 260000000, { createdBy: 'cv_sxd_ld1' }]
+    ];
     function extraClaims() {
         const today = new Date(); today.setHours(0, 0, 0, 0);
         const start = new Date(today.getFullYear(), today.getMonth() - 2, 1);
@@ -197,6 +201,12 @@
         KTTR_ROWS.forEach((r, k) => {
             const d = new Date(today.getTime()); d.setDate(d.getDate() - 20 - k * 15);
             list.push(build(r, base3 + k, d, base3 + k + 1));
+        });
+        // [pvx] Thêm sau KTTR_ROWS: vụ việc do Sở Xây dựng tỉnh Lâm Đồng tạo, Cơ quan giải quyết là UBND tỉnh Lâm Đồng (minh họa phạm vi xem chi tiết)
+        const base4 = base3 + KTTR_ROWS.length;
+        SCOPE_ROWS.forEach((r, k) => {
+            const d = new Date(today.getTime()); d.setDate(d.getDate() - 3 - k * 9);
+            list.push(build(r, base4 + k, d, base4 + k + 1));
         });
         return list;
     }
@@ -275,7 +285,7 @@
         }
         // Quyền xem MH03 mở từ Tra cứu: phạm vi xem vụ việc tại Tòa án của Tra cứu (BTNN_NTL.canViewCourtTraCuu); không đủ quyền (mở bằng đường dẫn): không mở chi tiết, hiển thị thông báo
         // Màn chặn (mở trên tab mới): chỉ hiển thị thông báo, không có nút
-        const MSG_TA = 'Chỉ Cơ quan bị khởi kiện của vụ việc tại Tòa án, Sở Tư pháp cùng Tỉnh/Thành phố với Cơ quan bị khởi kiện, Bộ Tư pháp và Cục Đăng ký giao dịch bảo đảm và Bồi thường nhà nước được xem chi tiết';
+        const MSG_TA = 'Chỉ Cơ quan giải quyết bồi thường của vụ việc tại Tòa án, đơn vị tạo vụ việc, Sở Tư pháp cùng Tỉnh/Thành phố với Cơ quan giải quyết bồi thường, Bộ Tư pháp và Cục Đăng ký giao dịch bảo đảm và Bồi thường nhà nước được xem chi tiết';
         function showBlocked() {
             if (document.getElementById('tdtaTcvvBlocked')) return;
             const lv = document.getElementById('listView');

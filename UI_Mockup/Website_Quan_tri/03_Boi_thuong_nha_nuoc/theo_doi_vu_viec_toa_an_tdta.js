@@ -253,15 +253,16 @@
         err.style.display = msg ? 'block' : 'none';
     }
     // [ux] Trước khi Chọn: ô nhập + Tìm kiếm / Tìm kiếm nâng cao; sau khi Chọn: ẩn ô nhập và 02 nút, hiện các trường chỉ đọc
-    // Mã vụ việc | Mã hồ sơ GQBT | Trạng thái vụ việc | Cơ quan giải quyết (02 trường sau chỉ hiện khi có dữ liệu) + Bỏ chọn
+    // Mã vụ việc | Mã hồ sơ GQBT | Trạng thái vụ việc (chỉ hiện khi có dữ liệu) + Bỏ chọn; Cơ quan giải quyết hiển thị tại trường Cơ quan giải quyết bồi thường
     function renderLink() {
         const has = !!link, ro = isFormReadOnly;
         setValue('tdtaLinkVv', has ? link.code : '');
         setValue('tdtaLinkHoSo', has ? (link.hoSoCode || '-') : '');
         setValue('tdtaLinkStatus', has ? link.status : '');
-        setValue('tdtaLinkAgency', has ? link.agency : '');
+        // [pvx] Cơ quan giải quyết bồi thường: theo vụ việc liên kết và khóa; bỏ chọn: mở lại, giữ giá trị đang hiển thị
+        if (has && (link.agencyId || link.agency)) setCaseCqgq({ id: link.agencyId || '', name: link.agency || unitName(link.agencyId) });
+        $('caseCqgq').disabled = ro || (has && !!(link.agencyId || link.agency));
         $('tdtaLinkStatusGroup').style.display = has && link.status ? '' : 'none';
-        $('tdtaLinkAgencyGroup').style.display = has && link.agency ? '' : 'none';
         $('tdtaLinkPick').style.display = has ? 'none' : '';
         $('tdtaLinkInfo').style.display = has ? '' : 'none';
         $('tdtaLinkCode').disabled = ro;
@@ -505,7 +506,7 @@
         if (role === ROLE_TC_KT) return (r.nbth && (r.nbth.orgName || r.nbth.name)) || '-';
         return (r.nbth && r.nbth.name) || '-';
     }
-    function agencyName(r) { return r.linkedAgency || unitName(r.rootUnitId); }
+    function agencyName(r) { return caseAgency(r).name; }
     global.tdtaGrid = { requesterName, victimName, agencyName };
     function dateRangeInvalid() {
         const from = parseDate(getValue('filterFromDate')), to = parseDate(getValue('filterToDate'));
