@@ -138,7 +138,7 @@
 | 3 | Hủy | Nút (Bước 1) | - Đóng popup, không lưu dữ liệu. |
 | 4 | Tải về | Nút (Khối File kết quả) | - Tải xuống File kết quả theo mục [Cấu trúc File kết quả](#tb-file-ket-qua).<br>- Người dùng sửa dữ liệu trực tiếp trên File kết quả và nhận lại bằng chức năng Nhận từ Excel; hệ thống bỏ qua cột "Mô tả lỗi" theo [BR-NDL-002]. |
 | 5 | Quay lại | Nút (Bước 2) | - Quay về Bước 1, giữ nguyên các thông tin đã chọn. |
-| 6 | Ghi nhận [N] hồ sơ | Nút (Bước 2) | - Nhãn nút hiển thị số hồ sơ sẽ ghi nhận (Tổng số hợp lệ).<br>- TH1 (Không có hồ sơ được ghi nhận): Hiển thị [MSG-ERR-NDL-003].<br>- TH Hợp lệ: Hiển thị popup xác nhận [MSG-CFM-NDL-001]:<br>+ Chọn "Hủy": Đóng popup xác nhận, giữ nguyên Bước 2.<br>+ Chọn "Đồng ý": Hệ thống thực hiện:<br>* Sinh Mã lô cho lần nhận (định dạng LO-[yyyy]-[Số thứ tự 4 chữ số]; Mã lô không có trong file Excel); lưu thông tin lần nhận gồm Cơ quan gửi dữ liệu (các Cơ quan đăng ký có trong tệp), Tệp dữ liệu, Tệp nén, Công văn tài liệu gửi kèm, Ghi chú, Người nhận, Thời điểm nhận, Tổng số bản ghi, Tổng số hợp lệ, Tổng số lỗi.<br>* Ghi nhận từng hồ sơ hợp lệ thành 01 bản ghi: Cơ quan đăng ký, Loại đăng ký theo dữ liệu, Nguồn nhận "Nhận từ file", Mã lô, Người nhận, Ngày nhận là thời điểm hiện tại, trạng thái "Hiệu lực"; lưu các tệp đã khai báo tại cột "Tên file đính kèm" theo [BR-NDL-008]; tệp trong tệp nén không được hồ sơ hợp lệ nào khai báo thì không lưu.<br>* Liên kết các lần đăng ký của hồ sơ theo [BR-NDL-005].<br>* Ghi lịch sử thao tác "Nhận từ file (lô [Mã lô])".<br>* Đóng popup, tải lại danh sách, hiển thị [MSG-SUC-NDL-001]. |
+| 6 | Ghi nhận [N] hồ sơ | Nút (Bước 2) | - Nhãn nút hiển thị số hồ sơ sẽ ghi nhận (Tổng số hợp lệ).<br>- TH1 (Không có hồ sơ được ghi nhận): Hiển thị [MSG-ERR-NDL-003].<br>- TH Hợp lệ: Hiển thị popup xác nhận [MSG-CFM-NDL-001]:<br>+ Chọn "Hủy bỏ": Đóng popup xác nhận, giữ nguyên Bước 2.<br>+ Chọn "Đồng ý": Hệ thống thực hiện:<br>* Sinh Mã lô cho lần nhận (định dạng LO-[yyyy]-[Số thứ tự 4 chữ số]; Mã lô không có trong file Excel); lưu thông tin lần nhận gồm Cơ quan gửi dữ liệu (các Cơ quan đăng ký có trong tệp), Tệp dữ liệu, Tệp nén, Công văn tài liệu gửi kèm, Ghi chú, Người nhận, Thời điểm nhận, Tổng số bản ghi, Tổng số hợp lệ, Tổng số lỗi.<br>* Ghi nhận từng hồ sơ hợp lệ thành 01 bản ghi: Cơ quan đăng ký, Loại đăng ký theo dữ liệu, Nguồn nhận "Nhận từ file", Mã lô, Người nhận, Ngày nhận là thời điểm hiện tại, trạng thái "Hiệu lực"; lưu các tệp đã khai báo tại cột "Tên file đính kèm" theo [BR-NDL-008]; tệp trong tệp nén không được hồ sơ hợp lệ nào khai báo thì không lưu.<br>* Liên kết các lần đăng ký của hồ sơ theo [BR-NDL-005].<br>* Ghi lịch sử thao tác "Nhận từ file (lô [Mã lô])".<br>* Đóng popup, tải lại danh sách, hiển thị [MSG-SUC-NDL-001]. |
 | 7 | Đóng (x) | Icon | - Đóng popup, không lưu dữ liệu. |
 
 <a id="tb-file-ket-qua"></a>
@@ -238,12 +238,11 @@
 | Thời điểm hình thành | - | - | Theo dữ liệu bản ghi | Định dạng dd/mm/yyyy. |
 | Ghi chú | - | - | Theo dữ liệu bản ghi | Control UI: Label. |
 | Tình trạng tài sản | - | - | Theo dữ liệu bản ghi | Control UI: Tag.<br>- Bản ghi "Đã hủy": hiển thị "-". |
-| **VII. Tài liệu đính kèm** | - | - | - | Control UI: Bảng chỉ đọc; góc phải tiêu đề khối hiển thị "[N] tệp".<br>- Chỉ hiển thị khi bản ghi có ít nhất 01 tệp; không có tệp thì ẩn toàn bộ khối.<br>- Không có chức năng đính kèm thêm tại màn hình này (đính kèm tại [MH04 - Màn hình Thêm mới/Sửa hồ sơ tàu bay](#tb-mh04)). |
-| STT | - | - | Theo dữ liệu bản ghi | Số thứ tự tăng dần. |
-| Tên tệp | - | - | Theo dữ liệu bản ghi | Control UI: Link, click mở tệp. |
-| Nguồn | - | - | Theo dữ liệu bản ghi | Control UI: Label. |
-| Người đính kèm | - | - | Theo dữ liệu bản ghi | Họ tên Người dùng đính kèm tệp. |
-| Thời điểm | - | - | Theo dữ liệu bản ghi | Định dạng dd/mm/yyyy hh:mm. |
+| **VII. Tài liệu đính kèm** | List(Object) | - | - | Control UI: Data grid (Read-only).<br>- Gồm 04 cột `STT`, `Tên tài liệu, văn bản`, `File đính kèm`, `Thao tác`; gồm tệp của bản ghi và công văn, tài liệu của lô (bản ghi nhận từ file).<br>- Chỉ hiển thị khi bản ghi có ít nhất 01 tệp; không có tệp thì ẩn toàn bộ khối.<br>- Không có chức năng đính kèm thêm tại màn hình này (đính kèm tại [MH04 - Màn hình Thêm mới/Sửa hồ sơ tàu bay](#tb-mh04)). |
+| STT | Integer(10) | - | Tự tăng | Control UI: Text (Read-only).<br>- Cột hẹp, căn giữa. |
+| Tên tài liệu, văn bản | String(500) | - | Theo dữ liệu bản ghi | Control UI: Text (Read-only).<br>- Tệp chưa có tên tài liệu (tệp trong tệp nén kèm file dữ liệu, công văn, tài liệu của lô): hiển thị tên tệp bỏ phần mở rộng. |
+| File đính kèm | File | - | Theo dữ liệu bản ghi | Control UI: Text (Read-only).<br>- Hiển thị biểu tượng loại tệp, tên tệp, dung lượng. |
+| Thao tác | Action | - | - | Control UI: Icon button có tooltip.<br>- Cột hẹp, căn giữa.<br>- `Xem file`: mở tệp trên tab mới của trình duyệt.<br>- `Tải file`: tải tệp về máy. |
 | **VIII. Thông tin nhận dữ liệu** | - | - | - | Control UI: Khối thông tin chỉ đọc.<br>- Luôn hiển thị; các thông tin hiển thị theo điều kiện dưới. |
 | Mã bản ghi | - | - | Theo dữ liệu bản ghi | Control UI: Label.<br>- Luôn hiển thị.<br>- Mã định danh bản ghi do hệ thống tự sinh khi ghi nhận, định dạng NDL-[Số thứ tự 6 chữ số]. |
 | Nguồn nhận | - | - | Theo dữ liệu bản ghi | Control UI: Label.<br>- Luôn hiển thị. |
@@ -367,24 +366,30 @@
 | Thời điểm hình thành | Date | Không | Trống | Control UI: Input text, định dạng dd/mm/yyyy. |
 | Ghi chú | Text(1000) | Không | Trống | Control UI: Input text. |
 | Xóa dòng | - | - | - | Control UI: Icon tại cột cố định cuối dòng; xóa dòng khỏi lưới. |
-| **VII. Tài liệu đính kèm** | File | Không | Chế độ Sửa: các tệp đã có | Control UI: Upload nhiều file.<br>- Danh sách tệp đã tải lên hiển thị phía trên, mỗi tệp 01 dòng gồm: icon loại tệp, Tên tệp, Dung lượng, link "Xem file", link "Xóa".<br>- Chưa có tệp: hiển thị "Chưa có tệp đính kèm.".<br>- Nút "Chọn tệp" đặt phía dưới danh sách tệp.<br>- Kiểm tra theo yêu cầu tại [BR-NDL-008]. |
+| **VII. Tài liệu đính kèm** | List(Object) | Không | Chế độ Thêm mới: 01 dòng trống; Chế độ Sửa: các tệp đã có | Control UI: Data grid nhiều dòng.<br>- Bảng rộng toàn bộ chiều ngang khối, gồm 04 cột `STT`, `Tên tài liệu, văn bản`, `File đính kèm`, `Thao tác`.<br>- Bảng chưa có dòng nào: có sẵn 01 dòng trống để tải tệp ngay.<br>- Nút `Thêm tài liệu` đặt dưới bảng.<br>- Dòng đã nhập phải đủ `Tên tài liệu, văn bản` và tệp; dòng trống không lưu.<br>- Không hiển thị dòng ghi chú định dạng, dung lượng tệp dưới bảng.<br>- Kiểm tra tệp theo yêu cầu tại [BR-NDL-008]. |
+| STT | Integer(10) | - | Tự tăng | Control UI: Text (Read-only).<br>- Cột hẹp, căn giữa. |
+| Tên tài liệu, văn bản | String(500) | Có khi dòng có dữ liệu | Trống | Control UI: Input text.<br>- `Placeholder: Nhập tên tài liệu, văn bản`.<br>- Tải tệp khi ô đang trống: hệ thống điền tên tệp (bỏ phần mở rộng).<br>- Chế độ Sửa: tệp đã có chưa có tên tài liệu hiển thị tên tệp bỏ phần mở rộng. |
+| File đính kèm | File | Có khi dòng có dữ liệu | Trống | Control UI: Nút `Tải file`.<br>- Nút `Tải file` căn giữa cột.<br>- Có tệp: hiển thị biểu tượng loại tệp, tên tệp, dung lượng thay cho nút `Tải file`; tên dài cắt bằng dấu `…`, rê chuột hiển thị đủ tên tệp và dung lượng.<br>- Định dạng `.pdf`, `.jpg`, `.jpeg`, `.png`; dung lượng tối đa 20MB/tệp. |
+| Thao tác | Action | - | - | Control UI: Icon button có tooltip.<br>- Cột hẹp, căn giữa.<br>- `Xem file`: khóa khi dòng chưa có tệp.<br>- `Xóa`. |
 | **VIII. Lý do sửa** | Text(1000) | Có (chế độ Sửa) | Trống | Control UI: Textarea, chỉ hiển thị ở chế độ Sửa. |
 
 ##### 4.3.2.26.5.3. Chức năng trên màn hình
 
 | STT | Tên chức năng | Định dạng | Mô tả |
 | :-- | :--- | :--- | :--- |
-| 1 | Lưu | Nút | - Kiểm tra theo yêu cầu tại [BR-NDL-003], [BR-NDL-004], [BR-NDL-005], [BR-NDL-007] và mục [Kiểm tra dữ liệu tàu bay](#kiem-tra-du-lieu-tau-bay) (chế độ Sửa thêm [BR-NDL-009]).<br>- TH1 (Dữ liệu chưa hợp lệ): Hiển thị Khối thông báo lỗi, tô viền đỏ các ô lỗi, cuộn lên đầu màn hình; không lưu. Gồm các lỗi:<br>+ Bỏ trống trường bắt buộc (gồm Cơ quan đăng ký): [MSG-ERR-VAL-001].<br>+ Đăng ký lần đầu thiếu chủ thể, tài sản: [MSG-ERR-NDL-005].<br>+ Trùng hồ sơ đã có: [MSG-ERR-NDL-004].<br>+ Hồ sơ gốc đã xóa đăng ký: [MSG-ERR-NDL-006].<br>+ Sai định dạng, vi phạm quy tắc tại mục [Kiểm tra dữ liệu tàu bay](#kiem-tra-du-lieu-tau-bay).<br>+ Chế độ Sửa bỏ trống Lý do sửa: [MSG-ERR-VAL-001] dưới trường Lý do sửa.<br>- TH2 (Có cảnh báo): Hiển thị popup [MSG-CFM-NDL-004] liệt kê cảnh báo [MSG-WRN-NDL-001], [MSG-WRN-NDL-002]:<br>+ Chọn "Hủy": Đóng popup, giữ nguyên màn hình.<br>+ Chọn "Đồng ý": Thực hiện như TH Hợp lệ.<br>- TH Hợp lệ:<br>+ Chế độ Thêm mới: Ghi nhận bản ghi với Cơ quan đăng ký, Loại đăng ký đã nhập/chọn, Nguồn nhận "Thêm mới thủ công", không có Mã lô, Người nhận, Ngày nhận là thời điểm hiện tại, trạng thái "Hiệu lực"; liên kết các lần đăng ký theo [BR-NDL-005]; ghi lịch sử thao tác "Thêm mới thủ công"; hiển thị [MSG-SUC-NDL-002].<br>+ Chế độ Sửa: Cập nhật bản ghi; ghi lịch sử thao tác "Sửa bản ghi" kèm Lý do và Nội dung thay đổi theo [BR-NDL-009]; hiển thị [MSG-SUC-NDL-003].<br>+ Chuyển sang [MH03 - Màn hình Xem chi tiết hồ sơ tàu bay đã nhận](#tb-mh03) của bản ghi. |
-| 2 | Hủy bỏ | Nút | - TH1 (Chưa nhập hoặc chưa thay đổi dữ liệu): Quay về màn hình trước (Thêm mới về MH01, Sửa về MH03), không hiển thị xác nhận.<br>- TH Hợp lệ (Có dữ liệu chưa lưu): Hiển thị [MSG-CFM-UCPS-001]; chọn "Đồng ý" quay về màn hình trước, không lưu; chọn "Hủy" đóng popup. |
+| 1 | Lưu | Nút | - Kiểm tra theo yêu cầu tại [BR-NDL-003], [BR-NDL-004], [BR-NDL-005], [BR-NDL-007] và mục [Kiểm tra dữ liệu tàu bay](#kiem-tra-du-lieu-tau-bay) (chế độ Sửa thêm [BR-NDL-009]).<br>- TH1 (Dữ liệu chưa hợp lệ): Hiển thị Khối thông báo lỗi, tô viền đỏ các ô lỗi, cuộn lên đầu màn hình; không lưu. Gồm các lỗi:<br>+ Bỏ trống trường bắt buộc (gồm Cơ quan đăng ký): [MSG-ERR-VAL-001].<br>+ Đăng ký lần đầu thiếu chủ thể, tài sản: [MSG-ERR-NDL-005].<br>+ Trùng hồ sơ đã có: [MSG-ERR-NDL-004].<br>+ Hồ sơ gốc đã xóa đăng ký: [MSG-ERR-NDL-006].<br>+ Sai định dạng, vi phạm quy tắc tại mục [Kiểm tra dữ liệu tàu bay](#kiem-tra-du-lieu-tau-bay).<br>+ Chế độ Sửa bỏ trống Lý do sửa: [MSG-ERR-VAL-001] dưới trường Lý do sửa.<br>+ Dòng Tài liệu đính kèm đã nhập nhưng thiếu `Tên tài liệu, văn bản` hoặc tệp: tô viền đỏ ô thiếu, hiển thị [MSG-ERR-VAL-001] dưới ô và focus ô lỗi đầu tiên.<br>- TH2 (Có cảnh báo): Hiển thị popup [MSG-CFM-NDL-004] liệt kê cảnh báo [MSG-WRN-NDL-001], [MSG-WRN-NDL-002]:<br>+ Chọn "Hủy bỏ": Đóng popup, giữ nguyên màn hình.<br>+ Chọn "Đồng ý": Thực hiện như TH Hợp lệ.<br>- TH Hợp lệ:<br>+ Chế độ Thêm mới: Ghi nhận bản ghi với Cơ quan đăng ký, Loại đăng ký đã nhập/chọn, Nguồn nhận "Thêm mới thủ công", không có Mã lô, Người nhận, Ngày nhận là thời điểm hiện tại, trạng thái "Hiệu lực"; liên kết các lần đăng ký theo [BR-NDL-005]; ghi lịch sử thao tác "Thêm mới thủ công"; hiển thị [MSG-SUC-NDL-002].<br>+ Chế độ Sửa: Cập nhật bản ghi; ghi lịch sử thao tác "Sửa bản ghi" kèm Lý do và Nội dung thay đổi theo [BR-NDL-009]; hiển thị [MSG-SUC-NDL-003].<br>+ Chuyển sang [MH03 - Màn hình Xem chi tiết hồ sơ tàu bay đã nhận](#tb-mh03) của bản ghi. |
+| 2 | Hủy bỏ | Nút | - TH1 (Chưa nhập hoặc chưa thay đổi dữ liệu): Quay về màn hình trước (Thêm mới về MH01, Sửa về MH03), không hiển thị xác nhận.<br>- TH Hợp lệ (Có dữ liệu chưa lưu): Hiển thị [MSG-CFM-UCPS-001]; chọn "Đồng ý" quay về màn hình trước, không lưu; chọn "Hủy bỏ" đóng popup. |
 | 3 | Thêm dòng / Xóa dòng | Nút / Icon | - Thêm hoặc xóa dòng tại lưới Bên bảo đảm, Bên nhận bảo đảm, Tài sản bảo đảm (chỉ có khi Loại đăng ký là Đăng ký lần đầu). |
-| 4 | Chọn tệp | Nút (Khối VII) | - Cho phép chọn nhiều tệp, kiểm tra theo [BR-NDL-008].<br>- TH1 (Tệp không hợp lệ): Hiển thị [MSG-ERR-FILE-003] hoặc [MSG-ERR-FILE-004], bỏ qua tệp đó.<br>- TH Hợp lệ: Thêm tệp vào danh sách, hiển thị link "Xem file", "Xóa" của tệp. |
-| 5 | Xem file | Link (Khối VII) | - Mở tệp trên tab mới của trình duyệt. |
-| 6 | Xóa | Link (Khối VII) | - Hiển thị popup xác nhận "Bạn có chắc chắn muốn xóa tệp [Tên tệp]?":<br>+ Chọn "Hủy": Đóng popup, giữ nguyên tệp.<br>+ Chọn "Đồng ý": Gỡ tệp khỏi danh sách (chỉ có hiệu lực khi Lưu). |
+| 4 | Tải file / Thêm tài liệu | Nút (Khối VII) | - `Thêm tài liệu`: thêm 01 dòng trống vào cuối bảng.<br>- `Tải file`: mở hộp thoại chọn tệp, kiểm tra theo [BR-NDL-008]:<br>+ TH1 (Tệp không hợp lệ): Hiển thị [MSG-ERR-FILE-003] hoặc [MSG-ERR-FILE-004] dưới ô, không tiếp nhận tệp.<br>+ TH Hợp lệ: Hiển thị biểu tượng loại tệp, tên tệp, dung lượng; `Tên tài liệu, văn bản` đang trống thì hệ thống điền theo tên tệp. |
+| 5 | Xem file | Icon button (Khối VII) | - Mở tệp trên tab mới của trình duyệt. |
+| 6 | Xóa | Icon button (Khối VII) | - Xóa dòng ngay, không hiển thị popup xác nhận (chỉ có hiệu lực khi Lưu).<br>- Xóa dòng duy nhất còn lại: bảng còn 01 dòng trống. |
 
 ---
 
 <a id="tb-mh05"></a>
 #### 4.3.2.26.6. MH05 - Popup Hủy bản ghi
+
+![Popup Hủy bản ghi tàu bay](images/NDL_TB_MH05_Popup_Huy_ban_ghi.png)
 
 | Trường thông tin | Kiểu dữ liệu | Bắt buộc | Mặc định | Mô tả |
 | :--- | :--- | :---: | :--- | :--- |
@@ -394,7 +399,7 @@
 | STT | Tên chức năng | Định dạng | Mô tả |
 | :-- | :--- | :--- | :--- |
 | 1 | Đồng ý | Nút | - TH1 (Bỏ trống Lý do hủy): Vi phạm [BR-VAL-001], hiển thị [MSG-ERR-VAL-001].<br>- TH Hợp lệ: Thực hiện theo [BR-NDL-010]:<br>+ Chuyển bản ghi (hoặc toàn bộ bản ghi đã chọn) sang "Đã hủy", lưu Lý do hủy, ghi lịch sử thao tác "Hủy bản ghi" cho từng bản ghi.<br>+ Tính lại Tình trạng hồ sơ, tài sản theo [BR-NDL-006]; tải lại màn hình, bỏ chọn các bản ghi đã chọn.<br>+ Hiển thị [MSG-SUC-NDL-004] (hủy 01 bản ghi) hoặc [MSG-SUC-NDL-005] (hủy bản ghi đã chọn). |
-| 2 | Hủy / Đóng (x) | Nút / Icon | - Đóng popup, không thay đổi dữ liệu. |
+| 2 | Hủy bỏ | Nút | - Đóng popup, không thay đổi dữ liệu. |
 
 ---
 

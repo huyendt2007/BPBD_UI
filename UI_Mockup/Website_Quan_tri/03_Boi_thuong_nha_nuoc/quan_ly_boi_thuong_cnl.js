@@ -21,7 +21,7 @@ var CNL_OPT1 = 'Giải quyết lại yêu cầu bồi thường';
 var CNL_OPT2 = 'Tiếp tục giải quyết yêu cầu bồi thường';
 var CNL_OPT_DESC = {};
 CNL_OPT_DESC[CNL_OPT1] = 'Cán bộ cũ dừng xử lý ngay; sau khi ban hành, vụ việc giải quyết lại từ Xác minh thiệt hại.';
-CNL_OPT_DESC[CNL_OPT2] = 'Cán bộ cũ cập nhật đến khi ban hành Quyết định cử lại; cán bộ mới tiếp tục từ bước kế tiếp.';
+CNL_OPT_DESC[CNL_OPT2] = 'Cán bộ được cử giải quyết lại sẽ tiếp tục từ bước đang xử lý.';
 var CNL_GQ_END = ['Hoàn thành', 'Đình chỉ giải quyết', 'Dừng giải quyết', 'Đã chuyển CQGQBT'];
 var CNL_PH_END = ['Hoàn thành', 'Từ chối phục hồi danh dự'];
 var CNL_CB1 = { id: 'canbonv', name: 'Nguyễn Văn Chuyên Viên' };
@@ -126,6 +126,9 @@ function cnlRoleOf(c, officer) {
     var inGq = cnlInList(cnlGqList(c), officer, c);
     var inPh = lists && cnlInList(phl, officer, c);
     var open = !!(cl && !cl.done);
+    // [cnlan2] Sau khi ban hành Quyết định cử lại: danh sách mới toàn bộ nhập tự do -> mọi cán bộ của cơ quan nhận hồ sơ, trừ cán bộ được cử trước khi cử lại
+    if (inGq && !open && hist.length && !cnlGqList(c).some(function (o) { return cnlRowIsMe(o, officer); })
+        && hist.some(function (h) { return (h.prevOfficers || []).some(function (o) { return cnlRowIsMe(o, officer); }); })) inGq = false;
     if (open) {
         var isNew = !!uid && cl.chuTri === uid;
         var isNewPh = !!uid && (cl.phoiHop || []).indexOf(uid) >= 0;
@@ -137,7 +140,9 @@ function cnlRoleOf(c, officer) {
         if (isNew) { r.pending = true; r.newChuTri = true; inGq = false; }
         else if (isNewPh) { r.pending = true; r.viewOnly = true; inGq = false; }
     }
-    if (!inGq && !r.pending && hist.some(function (h) { return h.option === CNL_OPT2 && cnlInList(h.prevOfficers, officer, c); })) { r.done = true; r.viewOnly = true; }
+    // [cnlan] Sau khi ban hành Quyết định cử lại (cả 02 Lựa chọn cử lại): cán bộ được cử trước khi cử lại không còn thấy vụ việc ở cả 02 tab,
+    // không mở được màn hình chi tiết (trước đây Lựa chọn Tiếp tục giải quyết yêu cầu bồi thường: tab Đã xử lý, chỉ xem).
+    // Cán bộ có tên trong Danh sách cán bộ thực hiện phục hồi danh dự vẫn thấy vụ việc theo nhánh Phục hồi danh dự (inPh bên dưới).
     if (inGq) { if (gqEnded) r.done = true; else { r.pending = true; r.gq = true; } }
     if (inPh) { if (cnlPhEnded(c)) r.done = true; else { r.pending = true; r.ph = true; } }
     if (r.pending) r.done = false;
@@ -1419,6 +1424,8 @@ window.cnlTnPhddHtml = function (c) {
             return cnlField('Cán bộ thực hiện phục hồi danh dự', cnlCapTable(list, c), true);
         }
         if (cnlKind(c) !== 'both') return '';
+        // [phds] Vụ việc bổ sung yêu cầu phục hồi danh dự tại Xác minh thiệt hại, Thương lượng: danh sách chỉ hiển thị tại khối của bước bổ sung
+        if (c.phddBs || rec.phddBs) return '';
         var l = cnlPhList(c);
         return l.length ? cnlField('Cán bộ thực hiện phục hồi danh dự', cnlCapTable(l, c), true) : '';
     } catch (e) { return ''; }

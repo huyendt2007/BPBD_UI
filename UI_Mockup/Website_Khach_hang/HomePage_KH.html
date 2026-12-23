@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Website Khách hàng - Hệ thống Đăng ký giao dịch bảo đảm và Bồi thường nhà nước</title>
+    <title>Website Khách hàng - Hệ thống thông tin về Đăng ký biện pháp bảo đảm và Bồi thường nhà nước</title>
     <script>
         (function suppressBenignMessageChannelErrors() {
             function getErrorMessage(value) {
@@ -2169,85 +2169,6 @@
             margin: 12px 0;
         }
 
-        .disposal-payment-methods-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 12px;
-            margin-bottom: 24px;
-        }
-
-        @media (max-width: 600px) {
-            .disposal-payment-methods-grid {
-                grid-template-columns: repeat(2, 1fr);
-            }
-        }
-
-        @media (max-width: 420px) {
-            .disposal-payment-methods-grid {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        .disposal-method-card {
-            border: 1px solid var(--border-color);
-            border-radius: 4px;
-            padding: 8px;
-            cursor: pointer;
-            text-align: center;
-            transition: all 0.2s ease;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            height: 60px;
-            background: #fff;
-        }
-
-        .disposal-method-card:hover {
-            border-color: #cbd5e1;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
-        }
-
-        .disposal-method-card.selected {
-            border-color: var(--primary-color);
-            background-color: #eff6ff;
-            box-shadow: 0 0 0 2px var(--primary-color);
-        }
-
-        .disposal-method-card img {
-            max-width: 100%;
-            max-height: 40px;
-            object-fit: contain;
-        }
-
-        .disposal-qr-section {
-            text-align: center;
-            padding: 32px 0;
-            animation: fadeIn 0.5s ease;
-        }
-
-        .disposal-qr-box {
-            background: #fff;
-            padding: 24px;
-            border-radius: 12px;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
-            display: inline-block;
-            margin-bottom: 24px;
-            border: 1px solid var(--border-color);
-            text-align: center;
-        }
-
-        .disposal-qr-box img {
-            width: 250px;
-            height: 250px;
-        }
-
-        .disposal-timer {
-            font-size: 24px;
-            font-weight: 700;
-            color: var(--danger-color);
-            margin: 16px 0;
-        }
-
         .disposal-success-icon {
             width: 80px;
             height: 80px;
@@ -3374,7 +3295,7 @@
                 </div>
                 <div class="header-titles">
                     <h1>Bộ Tư pháp | Cục Đăng ký giao dịch bảo đảm và Bồi thường nhà nước</h1>
-                    <h2>HỆ THỐNG ĐĂNG KÝ GIAO DỊCH BẢO ĐẢM VÀ BỒI THƯỜNG NHÀ NƯỚC</h2>
+                    <h2>HỆ THỐNG THÔNG TIN VỀ ĐĂNG KÝ BIỆN PHÁP BẢO ĐẢM VÀ BỒI THƯỜNG NHÀ NƯỚC</h2>
                 </div>
             </div>
         </header>
@@ -3600,7 +3521,7 @@
                         <div class="login-header-banner">
                             <i class="fa-solid fa-scale-balanced"
                                 style="font-size: 32px; color: var(--accent-color); margin-bottom: 8px;"></i>
-                            <h3>Đăng nhập Hệ thống Đăng ký biện pháp bảo đảm và Bồi thường nhà nước</h3>
+                            <h3>Đăng nhập Hệ thống thông tin về Đăng ký biện pháp bảo đảm và Bồi thường nhà nước</h3>
                         </div>
 
                         <!-- METHOD SELECTION GATEWAY GRID (Resembling Payment Gateway Options) -->
@@ -5388,14 +5309,14 @@
                     </div>
                 </div>
 
-                <!-- Phase 3.5: Cổng thanh toán trực tuyến Napas & Giả lập kịch bản -->
+                <!-- Phase 3.5: Thanh toán lệ phí (khối lệ phí, bấm Tiếp tục Thanh toán thì chuyển sang Cổng thanh toán) & Giả lập kịch bản -->
                 <div id="disposalPhasePayment" class="card-section hidden">
                     <!-- Redirecting overlay screen -->
                     <div id="disposalRedirectingScreen" class="disposal-redirect-overlay hidden">
                         <div class="disposal-redirect-content">
                             <div class="disposal-spinner"></div>
                             <div class="redirect-text">
-                                Đang chuyển hướng sang Trang cổng thanh toán...<br>
+                                Đang chuyển sang Cổng thanh toán...<br>
                                 <span style="font-size: 14px; color: #94a3b8; font-style: italic;">Vui lòng không tắt
                                     hoặc tải lại trang</span>
                             </div>
@@ -5419,75 +5340,13 @@
                                 phí quy định pháp luật</div>
                         </div>
 
-                        <h3 style="font-size: 15px; margin-bottom: 12px; font-weight: 600; color: #333;">Chọn Ngân hàng
-                            thanh toán</h3>
-                        <div class="disposal-payment-methods-grid">
-                            <div class="disposal-method-card" onclick="selectDisposalPaymentMethod(this, 'VCB')">
-                                <img src="https://img.vietqr.io/image/vietcombank/logo.png" alt="Vietcombank"
-                                    onerror="this.src='https://cdn.vietqr.io/img/VCB.png'">
-                            </div>
-                            <div class="disposal-method-card" onclick="selectDisposalPaymentMethod(this, 'BIDV')">
-                                <img src="https://img.vietqr.io/image/bidv/logo.png" alt="BIDV"
-                                    onerror="this.src='https://cdn.vietqr.io/img/BIDV.png'">
-                            </div>
-                            <div class="disposal-method-card" onclick="selectDisposalPaymentMethod(this, 'CTG')">
-                                <img src="https://img.vietqr.io/image/vietinbank/logo.png" alt="Vietinbank"
-                                    onerror="this.src='https://cdn.vietqr.io/img/ICB.png'">
-                            </div>
-                            <div class="disposal-method-card" onclick="selectDisposalPaymentMethod(this, 'AGR')">
-                                <img src="https://img.vietqr.io/image/agribank/logo.png" alt="Agribank"
-                                    onerror="this.src='https://cdn.vietqr.io/img/VBA.png'">
-                            </div>
-                            <div class="disposal-method-card" onclick="selectDisposalPaymentMethod(this, 'TCB')">
-                                <img src="https://img.vietqr.io/image/techcombank/logo.png" alt="Techcombank"
-                                    onerror="this.src='https://cdn.vietqr.io/img/TCB.png'">
-                            </div>
-                            <div class="disposal-method-card" onclick="selectDisposalPaymentMethod(this, 'MB')">
-                                <img src="https://img.vietqr.io/image/mb/logo.png" alt="MBBank"
-                                    onerror="this.src='https://cdn.vietqr.io/img/MB.png'">
-                            </div>
-                        </div>
-
-                        <h3
-                            style="font-size: 15px; margin-bottom: 12px; font-weight: 600; color: #333; margin-top: 16px;">
-                            Chọn Ví điện tử</h3>
-                        <div class="disposal-payment-methods-grid">
-                            <div class="disposal-method-card" onclick="selectDisposalPaymentMethod(this, 'VNPAY')">
-                                <img src="https://vnpay.vn/assets/images/logo-icon/logo-primary.svg" alt="VNPay">
-                            </div>
-                            <div class="disposal-method-card" onclick="selectDisposalPaymentMethod(this, 'MOMO')">
-                                <img src="https://cdn.vietqr.io/img/momo.png" alt="MoMo">
-                            </div>
-                            <div class="disposal-method-card" onclick="selectDisposalPaymentMethod(this, 'ZALOPAY')">
-                                <img src="https://cdn.vietqr.io/img/ZALOPAY.png"
-                                    alt="ZaloPay">
-                            </div>
-                        </div>
-
                         <div
                             style="justify-content: space-between; display: flex; margin-top: 32px; border-top: 1px solid var(--border-color); padding-top: 20px;">
                             <button type="button" class="btn btn-outline-primary" onclick="cancelDisposalPayment()">Hủy
                                 thanh toán</button>
                             <button type="button" id="btnDisposalPaySubmit" class="btn btn-primary"
-                                style="opacity: 0.5; pointer-events: none;" onclick="showDisposalQR()">Tiếp tục Thanh
+                                onclick="chuyenCongThanhToanDisposal()">Tiếp tục Thanh
                                 toán <i class="fa fa-arrow-right"></i></button>
-                        </div>
-                    </div>
-
-                    <div id="disposalPaymentQR" class="disposal-qr-section hidden">
-                        <h3 style="font-size: 18px; margin-bottom: 8px;">Quét mã QR để thực hiện chuyển khoản</h3>
-                        <p style="color: var(--text-muted); margin-bottom: 20px;">Mở ứng dụng Ngân hàng/Ví điện tử quét
-                            mã VietQR để thanh toán lệ phí hồ sơ.</p>
-                        <div class="disposal-qr-box">
-                            <img src="https://upload.wikimedia.org/wikipedia/commons/d/d0/QR_code_for_mobile_English_Wikipedia.svg"
-                                alt="QR VietQR">
-                            <div class="disposal-timer" id="disposalPaymentCountdown">15:00</div>
-                            <div style="font-size: 13px; color: var(--text-muted); font-weight: 500;"
-                                id="disposalQRStatus">Đang chờ cổng thanh toán phản hồi (Giao dịch đang chờ)...</div>
-                        </div>
-                        <div style="margin-top: 15px;">
-                            <button type="button" class="btn btn-outline-primary"
-                                onclick="backToDisposalPaymentSelection()">Quay lại chọn kênh</button>
                         </div>
                     </div>
 
@@ -12844,19 +12703,9 @@
                 document.getElementById('pm_disposalLoaiHinh').innerText = 'Loại đăng ký: ' + (disposalMode === 'first' ? 'Thông báo xử lý tài sản bảo đảm lần đầu' : (disposalMode === 'change' ? 'Thay đổi thông báo xử lý tài sản bảo đảm' : 'Xóa đăng ký thông báo xử lý tài sản bảo đảm'));
                 document.getElementById('pm_disposalAmount').innerText = amount.toLocaleString() + ' VNĐ';
 
-                selectedDisposalBank = null;
-                const cards = document.querySelectorAll('.disposal-method-card');
-                cards.forEach(c => c.classList.remove('active'));
-                const payBtn = document.getElementById('btnDisposalPaySubmit');
-                if (payBtn) {
-                    payBtn.style.opacity = '0.5';
-                    payBtn.style.pointerEvents = 'none';
-                }
-
                 document.getElementById('disposalPhaseReview').classList.add('hidden');
                 document.getElementById('disposalPhasePayment').classList.remove('hidden');
                 document.getElementById('disposalPaymentSelection').classList.remove('hidden');
-                document.getElementById('disposalPaymentQR').classList.add('hidden');
                 document.getElementById('disposalPaymentSimulator').style.display = 'block';
 
                 const redirectOverlay = document.getElementById('disposalRedirectingScreen');
@@ -12868,21 +12717,6 @@
             }, 1000);
         }
 
-        let selectedDisposalBank = null;
-        function selectDisposalPaymentMethod(element, bankCode) {
-            const cards = document.querySelectorAll('.disposal-method-card');
-            cards.forEach(c => c.classList.remove('active'));
-
-            element.classList.add('active');
-            selectedDisposalBank = bankCode;
-
-            const payBtn = document.getElementById('btnDisposalPaySubmit');
-            if (payBtn) {
-                payBtn.style.opacity = '1';
-                payBtn.style.pointerEvents = 'auto';
-            }
-        }
-
         function cancelDisposalPayment() {
             showToast('Hủy thanh toán hồ sơ. Quay về màn hình xem trước.', 'warning');
             document.getElementById('disposalPhasePayment').classList.add('hidden');
@@ -12890,70 +12724,36 @@
             document.getElementById('disposalPaymentSimulator').style.display = 'none'; // Hide simulator panel!
         }
 
-        function backToDisposalPaymentSelection() {
-            document.getElementById('disposalPaymentQR').classList.add('hidden');
+        function thanhToanLaiDisposal() {
+            // Thanh toán lại: tạo giao dịch mới cho cùng hồ sơ và chuyển sang Cổng thanh toán
+            document.getElementById('disposalPhaseSuccess').classList.add('hidden');
+            document.getElementById('disposalPhasePayment').classList.remove('hidden');
             document.getElementById('disposalPaymentSelection').classList.remove('hidden');
-
-            if (disposalTimerInterval) {
-                clearInterval(disposalTimerInterval);
-                disposalTimerInterval = null;
-            }
-            isDisposalSimulating = false;
+            currentDisposalScenario = 'TH1';
+            document.querySelectorAll('.disposal-btn-sim').forEach(btn => btn.classList.remove('active'));
+            const btnTH1 = document.getElementById('btnDisposalTH1');
+            if (btnTH1) btnTH1.classList.add('active');
+            chuyenCongThanhToanDisposal();
         }
 
-        let disposalTimerInterval = null;
         let isDisposalSimulating = false;
 
-        function showDisposalQR() {
-            if (!selectedDisposalBank) return;
-
-            // Show redirect overlay screen for 1.5 seconds to simulate redirecting to the payment gateway
+        function chuyenCongThanhToanDisposal() {
+            // Hệ thống tạo giao dịch thanh toán và chuyển người dùng sang Cổng thanh toán (MH01 - Thanh toán trực tuyến).
+            // Mô phỏng: hiển thị thông báo chuyển hướng, sau đó Cổng thanh toán trả kết quả theo kịch bản đang chọn ở bảng mô phỏng.
             const redirectOverlay = document.getElementById('disposalRedirectingScreen');
             if (redirectOverlay) {
                 redirectOverlay.classList.remove('hidden');
             }
-
+            isDisposalSimulating = true;
             setTimeout(() => {
                 if (redirectOverlay) {
                     redirectOverlay.classList.add('hidden');
                 }
-                document.getElementById('disposalPaymentSelection').classList.add('hidden');
-                document.getElementById('disposalPaymentQR').classList.remove('hidden');
-
-                startDisposalPaymentCountdown();
-
-                isDisposalSimulating = true;
-                setTimeout(() => {
-                    if (isDisposalSimulating) {
-                        executeDisposalSuccess(currentDisposalScenario);
-                    }
-                }, 4000);
-            }, 1500);
-        }
-
-        function startDisposalPaymentCountdown() {
-            let seconds = 15 * 60;
-            const timerEl = document.getElementById('disposalPaymentCountdown');
-            const statusEl = document.getElementById('disposalQRStatus');
-
-            if (disposalTimerInterval) clearInterval(disposalTimerInterval);
-
-            timerEl.innerText = '15:00';
-            statusEl.innerText = 'Đang chờ cổng thanh toán phản hồi (Giao dịch đang chờ)...';
-
-            disposalTimerInterval = setInterval(() => {
-                seconds--;
-                if (seconds <= 0) {
-                    clearInterval(disposalTimerInterval);
-                    timerEl.innerText = '00:00';
-                    statusEl.innerText = 'Giao dịch đã hết hạn thanh toán!';
-                    showToast('Đã hết thời gian thanh toán 15 phút!', 'error');
-                } else {
-                    const mins = Math.floor(seconds / 60);
-                    const secs = seconds % 60;
-                    timerEl.innerText = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+                if (isDisposalSimulating) {
+                    executeDisposalSuccess(currentDisposalScenario);
                 }
-            }, 1000);
+            }, 2500);
         }
 
         let currentDisposalScenario = 'TH1';
@@ -12966,10 +12766,6 @@
 
             showToast(`Mô phỏng kịch bản: ${scenario}`, 'info');
 
-            if (disposalTimerInterval) {
-                clearInterval(disposalTimerInterval);
-            }
-
             if (!document.getElementById('disposalPhaseSuccess').classList.contains('hidden') || isDisposalSimulating) {
                 executeDisposalSuccess(scenario);
             }
@@ -12978,7 +12774,6 @@
         function executeDisposalSuccess(scenario) {
             if (!scenario) scenario = 'TH1';
 
-            if (disposalTimerInterval) clearInterval(disposalTimerInterval);
             isDisposalSimulating = false;
 
             const now = new Date();
@@ -13216,7 +13011,7 @@
 
                     buttonsContainer.innerHTML = `
                         <button type="button" class="btn btn-outline-primary" onclick="cancelDisposalPayment()">Hủy giao dịch</button>
-                        <button type="button" class="btn btn-primary" onclick="backToDisposalPaymentSelection()">Thanh toán lại</button>
+                        <button type="button" class="btn btn-primary" onclick="thanhToanLaiDisposal()">Thanh toán lại</button>
                     `;
                     break;
 
@@ -13233,7 +13028,7 @@
 
                     buttonsContainer.innerHTML = `
                         <button type="button" class="btn btn-outline-primary" onclick="cancelDisposalPayment()">Hủy</button>
-                        <button type="button" class="btn btn-primary" onclick="backToDisposalPaymentSelection()">Thanh toán lại</button>
+                        <button type="button" class="btn btn-primary" onclick="thanhToanLaiDisposal()">Thanh toán lại</button>
                     `;
                     break;
 
@@ -18454,7 +18249,7 @@
             'Ngôn ngữ:': 'Language:',
             'Đường dây nóng: 024.62739677': 'Hotline: 024.62739677',
             'Bộ Tư pháp | Cục Đăng ký giao dịch bảo đảm và Bồi thường nhà nước': 'Ministry of Justice | National Agency for Secured Transactions Registration and State Compensation',
-            'HỆ THỐNG ĐĂNG KÝ GIAO DỊCH BẢO ĐẢM VÀ BỒI THƯỜNG NHÀ NƯỚC': 'SECURED TRANSACTIONS REGISTRATION AND STATE COMPENSATION SYSTEM',
+            'HỆ THỐNG THÔNG TIN VỀ ĐĂNG KÝ BIỆN PHÁP BẢO ĐẢM VÀ BỒI THƯỜNG NHÀ NƯỚC': 'INFORMATION SYSTEM ON REGISTRATION OF SECURITY INTERESTS AND STATE COMPENSATION',
             'Trang chủ': 'Home', 'Tra cứu thông tin': 'Search information', 'Tra cứu mã hồ sơ': 'Track application',
             'Hỗ trợ khách hàng': 'Customer support', 'Liên kết': 'Links',
             'Cổng thông tin điện tử Bộ Tư pháp': 'Ministry of Justice Portal',
@@ -18486,7 +18281,7 @@
             'Bản quyền © 2026 Bộ Tư pháp. Ghi rõ nguồn khi phát hành lại thông tin từ website này.': 'Copyright © 2026 Ministry of Justice. Please cite the source when republishing information from this website.',
             'Phát triển bởi Cục Đăng ký giao dịch bảo đảm và Bồi thường nhà nước.': 'Developed by the National Agency for Secured Transactions Registration and State Compensation.',
             'Về đầu trang': 'Back to top',
-            "Đăng nhập Hệ thống Đăng ký biện pháp bảo đảm và Bồi thường nhà nước": "Log in to the Security Interest Registration and State Compensation System",
+            "Đăng nhập Hệ thống thông tin về Đăng ký biện pháp bảo đảm và Bồi thường nhà nước": "Log in to the Information System on Registration of Security Interests and State Compensation",
             "CÔNG DÂN": "CITIZEN",
             "Tài khoản Định danh điện tử (VNeID)": "Electronic identification account (VNeID)",
             "TÀI KHOẢN ĐƯỢC CẤP": "ISSUED ACCOUNT",
@@ -18763,20 +18558,14 @@
             "Thời gian xử lý:": "Time of enforcement:",
             "Địa điểm xử lý:": "Place of enforcement:",
             "Gửi đăng ký": "Submit registration",
-            "Đang chuyển hướng sang Trang cổng thanh toán...": "Redirecting to the payment gateway...",
+            "Đang chuyển sang Cổng thanh toán...": "Redirecting to the payment gateway...",
             "Vui lòng không tắt hoặc tải lại trang": "Please do not close or reload the page",
             "Thanh toán lệ phí dịch vụ công": "Pay public service fee",
             "Mã hồ sơ:": "Application code:",
             "Loại hình giao dịch: Đăng ký thông báo xử lý tài sản": "Transaction type: Collateral enforcement notice registration",
             "Lệ phí nộp dịch vụ công theo biểu phí quy định pháp luật": "Public service fee according to the legal fee schedule",
-            "Chọn Ngân hàng thanh toán": "Select a bank",
-            "Chọn Ví điện tử": "Select an e-wallet",
             "Hủy thanh toán": "Cancel payment",
             "Tiếp tục Thanh toán": "Continue to payment",
-            "Quét mã QR để thực hiện chuyển khoản": "Scan the QR code to transfer",
-            "Mở ứng dụng Ngân hàng/Ví điện tử quét mã VietQR để thanh toán lệ phí hồ sơ.": "Open your banking or e-wallet app and scan the VietQR code to pay the fee.",
-            "Đang chờ cổng thanh toán phản hồi (Giao dịch đang chờ)...": "Waiting for the payment gateway (transaction pending)...",
-            "Quay lại chọn kênh": "Back to payment channels",
             "ĐĂNG KÝ THÔNG BÁO XỬ LÝ TÀI SẢN THÀNH CÔNG": "COLLATERAL ENFORCEMENT NOTICE REGISTERED SUCCESSFULLY",
             "Hệ thống Hoàn thành và tiếp nhận văn bản đăng ký của bạn. Thông tin đã được cập nhật và có hiệu lực trên hệ thống.": "The system has received and completed your registration. The information has been updated and is now effective.",
             "Số đăng ký thông báo:": "Notice registration no.:",

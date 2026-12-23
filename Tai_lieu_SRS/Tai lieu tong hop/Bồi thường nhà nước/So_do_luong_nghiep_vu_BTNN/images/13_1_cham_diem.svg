@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="1060" viewBox="0 0 980 1060" font-family="Arial, Helvetica, sans-serif">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2f6fb0"/></marker></defs>
+<rect x="0" y="0" width="980" height="1060" fill="#ffffff"/>
+<rect x="10" y="10" width="960" height="1040" fill="#fff" stroke="#333333" stroke-width="1.2"/>
+<line x1="10" y1="50" x2="970" y2="50" stroke="#333333"/>
+<text x="20" y="36" font-size="15" font-weight="bold" fill="#111">QT13.1. Quản lý chấm điểm công tác BTNN</text>
+<rect x="10" y="50" width="240" height="40" fill="#f3f6fa" stroke="#333333" stroke-width="0.8"/>
+<text x="130" y="74" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#111">Cán bộ Bộ Tư pháp</text>
+<rect x="250" y="50" width="240" height="40" fill="#f3f6fa" stroke="#333333" stroke-width="0.8"/>
+<text x="370" y="74" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#111">Cán bộ Sở Tư pháp</text>
+<line x1="250" y1="50" x2="250" y2="1050" stroke="#333333" stroke-width="0.8"/>
+<rect x="490" y="50" width="480" height="40" fill="#f3f6fa" stroke="#333333" stroke-width="0.8"/>
+<text x="730" y="74" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#111">Hệ thống</text>
+<line x1="490" y1="50" x2="490" y2="1050" stroke="#333333" stroke-width="0.8"/>
+<polyline points="210,270 530,270" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<polyline points="530,280 400,280 400,366.5" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<polyline points="450,390 530,390" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<polyline points="530,400 470,400 470,510 450,510" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<polyline points="450,520 520,520 520,510 540,510" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<polyline points="610,545 610,607" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<polyline points="680,510 770,510" fill="none" stroke="#2f6fb0" stroke-width="1.4" stroke-dasharray="5,4" marker-end="url(#ah)"/>
+<polyline points="530,630 160,630 160,718.75" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<polyline points="210,750 530,750" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<polyline points="610,773 610,847" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<polyline points="130,178 130,246.5" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<polyline points="850,533 850,602" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<polyline points="610,893 610,962" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<rect x="50" y="246.5" width="160" height="47" rx="1" fill="#ffffff" stroke="#333333" stroke-width="1"/>
+<text x="130" y="266" font-size="12.5" text-anchor="middle" fill="#111">1. Khởi tạo kỳ chấm điểm</text>
+<text x="130" y="281.5" font-size="12.5" text-anchor="middle" fill="#111">mới</text>
+<rect x="290" y="366.5" width="160" height="47" rx="1" fill="#ffffff" stroke="#333333" stroke-width="1"/>
+<text x="370" y="386" font-size="12.5" text-anchor="middle" fill="#111">2. Mở bảng tự chấm</text>
+<text x="370" y="401.5" font-size="12.5" text-anchor="middle" fill="#111">(MH02)</text>
+<rect x="290" y="486.5" width="160" height="47" rx="1" fill="#ffffff" stroke="#333333" stroke-width="1"/>
+<text x="370" y="506" font-size="12.5" text-anchor="middle" fill="#111">3. Tổng kết, cam đoan,</text>
+<text x="370" y="521.5" font-size="12.5" text-anchor="middle" fill="#111">Gửi Bộ Tư pháp duyệt</text>
+<rect x="50" y="718.75" width="160" height="62.5" rx="1" fill="#ffffff" stroke="#333333" stroke-width="1"/>
+<text x="130" y="738.25" font-size="12.5" text-anchor="middle" fill="#111">4. Đánh giá, Hoàn thành</text>
+<text x="130" y="753.75" font-size="12.5" text-anchor="middle" fill="#111">đánh giá và xếp loại</text>
+<text x="130" y="769.25" font-size="12.5" text-anchor="middle" fill="#111">(MH03)</text>
+<rect x="530" y="247" width="160" height="46" rx="1" fill="#c9f1f5" stroke="#333333" stroke-width="1"/>
+<text x="610" y="273.75" font-size="12.5" text-anchor="middle" fill="#111">Chưa bắt đầu</text>
+<rect x="530" y="366.5" width="160" height="47" rx="1" fill="#c9f1f5" stroke="#333333" stroke-width="1"/>
+<text x="610" y="386" font-size="12.5" text-anchor="middle" fill="#111">Đang tự chấm (chưa lưu</text>
+<text x="610" y="401.5" font-size="12.5" text-anchor="middle" fill="#111">dữ liệu)</text>
+<polygon points="610,475 680,510 610,545 540,510" fill="#ffffff" stroke="#333333" stroke-width="1"/>
+<text x="610" y="506" font-size="11.5" text-anchor="middle" fill="#111">Gửi trong thời</text>
+<text x="610" y="520" font-size="11.5" text-anchor="middle" fill="#111">hạn?</text>
+<rect x="530" y="607" width="160" height="46" rx="1" fill="#c9f1f5" stroke="#333333" stroke-width="1"/>
+<text x="610" y="633.75" font-size="12.5" text-anchor="middle" fill="#111">Đã gửi BTP</text>
+<rect x="770" y="487" width="160" height="46" rx="1" fill="#c9f1f5" stroke="#333333" stroke-width="1"/>
+<text x="850" y="513.75" font-size="12.5" text-anchor="middle" fill="#111">Không đánh giá</text>
+<rect x="530" y="727" width="160" height="46" rx="1" fill="#c9f1f5" stroke="#333333" stroke-width="1"/>
+<text x="610" y="753.75" font-size="12.5" text-anchor="middle" fill="#111">BTP đang đánh giá</text>
+<rect x="530" y="847" width="160" height="46" rx="1" fill="#c9f1f5" stroke="#333333" stroke-width="1"/>
+<text x="610" y="873.75" font-size="12.5" text-anchor="middle" fill="#111">Hoàn thành</text>
+<circle cx="130" cy="150" r="28" fill="#fff" stroke="#333333" stroke-width="1"/>
+<text x="130" y="153" font-size="11.5" text-anchor="middle" fill="#111">Bắt đầu</text>
+<circle cx="850" cy="630" r="28" fill="#fff" stroke="#333333" stroke-width="2.2"/>
+<text x="850" y="633" font-size="11.5" text-anchor="middle" fill="#111">Kết thúc</text>
+<circle cx="610" cy="990" r="28" fill="#fff" stroke="#333333" stroke-width="2.2"/>
+<text x="610" y="993" font-size="11.5" text-anchor="middle" fill="#111">Kết thúc</text>
+<rect x="613" y="568" width="20.0615234375" height="16" fill="#ffffff" opacity="0.92"/>
+<text x="623.03076171875" y="580" font-size="11" text-anchor="middle" fill="#1f4e79">Có</text>
+<rect x="706.09619140625" y="492" width="37.8076171875" height="16" fill="#ffffff" opacity="0.92"/>
+<text x="725" y="504" font-size="11" text-anchor="middle" fill="#1f4e79">Không</text>
+<rect x="336.1806640625" y="732" width="67.638671875" height="16" fill="#ffffff" opacity="0.92"/>
+<text x="370" y="744" font-size="11" text-anchor="middle" fill="#1f4e79">Mở đánh giá</text>
+<rect x="613" y="802" width="108.14208984375" height="16" fill="#ffffff" opacity="0.92"/>
+<text x="667.071044921875" y="814" font-size="11" text-anchor="middle" fill="#1f4e79">Hoàn thành đánh giá</text>
+</svg>

@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1220" height="1300" viewBox="0 0 1220 1300" font-family="Arial, Helvetica, sans-serif">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2f6fb0"/></marker></defs>
+<rect x="0" y="0" width="1220" height="1300" fill="#ffffff"/>
+<rect x="10" y="10" width="1200" height="1280" fill="#fff" stroke="#333333" stroke-width="1.2"/>
+<line x1="10" y1="50" x2="1210" y2="50" stroke="#333333"/>
+<text x="20" y="36" font-size="15" font-weight="bold" fill="#111">QT2.1. Xác định CQGQBT - tiếp nhận, tham mưu kết quả, chuyển CQGQBT</text>
+<rect x="10" y="50" width="720" height="40" fill="#f3f6fa" stroke="#333333" stroke-width="0.8"/>
+<text x="370" y="74" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#111">Cán bộ xử lý (Bộ Tư pháp / Sở Tư pháp)</text>
+<rect x="730" y="50" width="240" height="40" fill="#f3f6fa" stroke="#333333" stroke-width="0.8"/>
+<text x="850" y="74" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#111">Hệ thống</text>
+<line x1="730" y1="50" x2="730" y2="1290" stroke="#333333" stroke-width="0.8"/>
+<rect x="970" y="50" width="240" height="40" fill="#f3f6fa" stroke="#333333" stroke-width="0.8"/>
+<text x="1090" y="74" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#111">Luồng / phân hệ khác</text>
+<line x1="970" y1="50" x2="970" y2="1290" stroke="#333333" stroke-width="0.8"/>
+<polyline points="1090,178 1090,238.75" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<polyline points="1010,270 930,270" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<polyline points="770,270 370,270 370,355" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<polyline points="370,425 370,475" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<polyline points="300,390 210,390" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<polyline points="440,390 530,390" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<polyline points="370,545 370,591" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<polyline points="210,630 290,630" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<polyline points="370,669 370,718.75" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<polyline points="370,781.25 370,835" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<polyline points="300,870 160,870 160,947.25" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<polyline points="440,870 580,870 580,966.5" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<polyline points="130,1032.75 130,1087" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<polyline points="640,1013.5 640,1110 770,1110" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<polyline points="1010,990 880,990 880,1067.25" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<polyline points="930,1110 980,1110" fill="none" stroke="#2f6fb0" stroke-width="1.4" stroke-dasharray="5,4" marker-end="url(#ah)"/>
+<polyline points="850,1152.75 850,1187.25" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<polyline points="930,1230 1010,1230" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<polyline points="770,1230 638,1230" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<circle cx="1090" cy="150" r="28" fill="#fff" stroke="#333333" stroke-width="1"/>
+<text x="1090" y="153" font-size="11.5" text-anchor="middle" fill="#111">Bắt đầu</text>
+<polygon points="1010,238.75 1156,238.75 1170,270 1156,301.25 1010,301.25" fill="#ede7f6" stroke="#5e35b1" stroke-width="1.2"/>
+<text x="1084" y="258.25" font-size="12.5" text-anchor="middle" fill="#111">QT1.2. Nhận hồ sơ, Phân</text>
+<text x="1084" y="273.75" font-size="12.5" text-anchor="middle" fill="#111">công: Chuyển chuyên</text>
+<text x="1084" y="289.25" font-size="12.5" text-anchor="middle" fill="#111">viên phụ trách trực tiếp</text>
+<rect x="770" y="235" width="160" height="70" rx="1" fill="#c9f1f5" stroke="#333333" stroke-width="1"/>
+<text x="850" y="254.5" font-size="12.5" text-anchor="middle" fill="#111">Hồ sơ hiển thị tại tab Chờ</text>
+<text x="850" y="270" font-size="12.5" text-anchor="middle" fill="#111">xử lý của cán bộ xử lý</text>
+<rect x="809.203369140625" y="278" width="81.59326171875" height="19" rx="9" fill="#fff3c4" stroke="#c99a06" stroke-width="0.8"/>
+<text x="850" y="290" font-size="11" text-anchor="middle" fill="#6b4e00">Chờ tiếp nhận</text>
+<polygon points="370,355 440,390 370,425 300,390" fill="#ffffff" stroke="#333333" stroke-width="1"/>
+<text x="370" y="386" font-size="11.5" text-anchor="middle" fill="#111">Hướng xử lý hồ</text>
+<text x="370" y="400" font-size="11.5" text-anchor="middle" fill="#111">sơ?</text>
+<polygon points="50,366.5 196,366.5 210,390 196,413.5 50,413.5" fill="#ede7f6" stroke="#5e35b1" stroke-width="1.2"/>
+<text x="124" y="386" font-size="12.5" text-anchor="middle" fill="#111">QT2.3. Yêu cầu bổ sung</text>
+<text x="124" y="401.5" font-size="12.5" text-anchor="middle" fill="#111">hồ sơ</text>
+<polygon points="530,366.5 676,366.5 690,390 676,413.5 530,413.5" fill="#ede7f6" stroke="#5e35b1" stroke-width="1.2"/>
+<text x="604" y="386" font-size="12.5" text-anchor="middle" fill="#111">QT2.4. Không thụ lý hồ</text>
+<text x="604" y="401.5" font-size="12.5" text-anchor="middle" fill="#111">sơ</text>
+<rect x="290" y="475" width="160" height="70" rx="1" fill="#ffffff" stroke="#333333" stroke-width="1"/>
+<text x="370" y="494.5" font-size="12.5" text-anchor="middle" fill="#111">1. Tiếp nhận: mở MH02,</text>
+<text x="370" y="510" font-size="12.5" text-anchor="middle" fill="#111">nhập, kiểm tra hồ sơ, Lưu</text>
+<rect x="315.711181640625" y="518" width="108.57763671875" height="19" rx="9" fill="#fff3c4" stroke="#c99a06" stroke-width="0.8"/>
+<text x="370" y="530" font-size="11" text-anchor="middle" fill="#6b4e00">Xác minh CQGQBT</text>
+<polygon points="50,598.75 196,598.75 210,630 196,661.25 50,661.25" fill="#ede7f6" stroke="#5e35b1" stroke-width="1.2"/>
+<text x="124" y="618.25" font-size="12.5" text-anchor="middle" fill="#111">Từ QT2.3: đã tiếp nhận</text>
+<text x="124" y="633.75" font-size="12.5" text-anchor="middle" fill="#111">hồ sơ bổ sung (Xác minh</text>
+<text x="124" y="649.25" font-size="12.5" text-anchor="middle" fill="#111">CQGQBT)</text>
+<rect x="290" y="591" width="160" height="78" rx="1" fill="#ffffff" stroke="#333333" stroke-width="1"/>
+<text x="370" y="610.5" font-size="12.5" text-anchor="middle" fill="#111">2. Tham mưu kết quả</text>
+<text x="370" y="626" font-size="12.5" text-anchor="middle" fill="#111">(MH03): Căn cứ pháp lý,</text>
+<text x="370" y="641.5" font-size="12.5" text-anchor="middle" fill="#111">chọn CQGQBT, Nhận</text>
+<text x="370" y="657" font-size="12.5" text-anchor="middle" fill="#111">định, tài liệu</text>
+<rect x="290" y="718.75" width="160" height="62.5" rx="1" fill="#ffffff" stroke="#333333" stroke-width="1"/>
+<text x="370" y="738.25" font-size="12.5" text-anchor="middle" fill="#111">3. Lưu và trình ký: Popup</text>
+<text x="370" y="753.75" font-size="12.5" text-anchor="middle" fill="#111">Trình ký Kết quả xác định</text>
+<text x="370" y="769.25" font-size="12.5" text-anchor="middle" fill="#111">CQGQBT, tệp văn bản</text>
+<polygon points="370,835 440,870 370,905 300,870" fill="#ffffff" stroke="#333333" stroke-width="1"/>
+<text x="370" y="873" font-size="11.5" text-anchor="middle" fill="#111">Hình thức ký?</text>
+<rect x="50" y="947.25" width="160" height="85.5" rx="1" fill="#ffffff" stroke="#333333" stroke-width="1"/>
+<text x="130" y="966.75" font-size="12.5" text-anchor="middle" fill="#111">4. Bước 2: chọn 01 Lãnh</text>
+<text x="130" y="982.25" font-size="12.5" text-anchor="middle" fill="#111">đạo mỗi cấp, Trình Lãnh</text>
+<text x="130" y="997.75" font-size="12.5" text-anchor="middle" fill="#111">đạo</text>
+<rect x="98.3798828125" y="1005.75" width="63.240234375" height="19" rx="9" fill="#fff3c4" stroke="#c99a06" stroke-width="0.8"/>
+<text x="130" y="1017.75" font-size="11" text-anchor="middle" fill="#6b4e00">Chờ duyệt</text>
+<rect x="530" y="966.5" width="160" height="47" rx="1" fill="#ffffff" stroke="#333333" stroke-width="1"/>
+<text x="610" y="986" font-size="12.5" text-anchor="middle" fill="#111">5. Tải văn bản PDF đã</text>
+<text x="610" y="1001.5" font-size="12.5" text-anchor="middle" fill="#111">ký, Ban hành văn bản</text>
+<polygon points="50,1087 196,1087 210,1110 196,1133 50,1133" fill="#ede7f6" stroke="#5e35b1" stroke-width="1.2"/>
+<text x="124" y="1113.75" font-size="12.5" text-anchor="middle" fill="#111">QT2.2. Ký duyệt / Từ chối</text>
+<polygon points="1010,958.75 1156,958.75 1170,990 1156,1021.25 1010,1021.25" fill="#ede7f6" stroke="#5e35b1" stroke-width="1.2"/>
+<text x="1084" y="978.25" font-size="12.5" text-anchor="middle" fill="#111">Từ QT2.2: Kết quả xác</text>
+<text x="1084" y="993.75" font-size="12.5" text-anchor="middle" fill="#111">định CQGQBT được ban</text>
+<text x="1084" y="1009.25" font-size="12.5" text-anchor="middle" fill="#111">hành</text>
+<rect x="770" y="1067.25" width="160" height="85.5" rx="1" fill="#c9f1f5" stroke="#333333" stroke-width="1"/>
+<text x="850" y="1086.75" font-size="12.5" text-anchor="middle" fill="#111">Ban hành Kết quả xác</text>
+<text x="850" y="1102.25" font-size="12.5" text-anchor="middle" fill="#111">định CQGQBT; lưu kết</text>
+<text x="850" y="1117.75" font-size="12.5" text-anchor="middle" fill="#111">quả vào hồ sơ</text>
+<rect x="792.343505859375" y="1125.75" width="115.31298828125" height="19" rx="9" fill="#fff3c4" stroke="#c99a06" stroke-width="0.8"/>
+<text x="850" y="1137.75" font-size="11" text-anchor="middle" fill="#6b4e00">Đã chuyển CQGQBT</text>
+<polygon points="980,1063.25 1186,1063.25 1200,1110 1186,1156.75 980,1156.75" fill="#ede7f6" stroke="#5e35b1" stroke-width="1.2"/>
+<text x="1084" y="1082.75" font-size="12.5" text-anchor="middle" fill="#111">Hồ sơ có Mã hồ sơ DVC (Hình thức</text>
+<text x="1084" y="1098.25" font-size="12.5" text-anchor="middle" fill="#111">tiếp nhận DVC): mã 4, ghi CQGQBT</text>
+<text x="1084" y="1113.75" font-size="12.5" text-anchor="middle" fill="#111">đã xác định, kèm văn bản đã ký</text>
+<text x="1084" y="1129.25" font-size="12.5" text-anchor="middle" fill="#111">Đồng bộ trả kết quả về DVC</text>
+<text x="1084" y="1144.75" font-size="12.5" text-anchor="middle" fill="#111">(Bước 22)</text>
+<rect x="770" y="1187.25" width="160" height="85.5" rx="1" fill="#c9f1f5" stroke="#333333" stroke-width="1"/>
+<text x="850" y="1206.75" font-size="12.5" text-anchor="middle" fill="#111">Tạo hồ sơ BT- (cùng Mã</text>
+<text x="850" y="1222.25" font-size="12.5" text-anchor="middle" fill="#111">vụ việc) tại CQGQBT đã</text>
+<text x="850" y="1237.75" font-size="12.5" text-anchor="middle" fill="#111">chọn</text>
+<rect x="806.14453125" y="1245.75" width="87.7109375" height="19" rx="9" fill="#fff3c4" stroke="#c99a06" stroke-width="0.8"/>
+<text x="850" y="1257.75" font-size="11" text-anchor="middle" fill="#6b4e00">Chờ phân công</text>
+<polygon points="1010,1198.75 1156,1198.75 1170,1230 1156,1261.25 1010,1261.25" fill="#ede7f6" stroke="#5e35b1" stroke-width="1.2"/>
+<text x="1084" y="1218.25" font-size="12.5" text-anchor="middle" fill="#111">QT1.2 tại CQGQBT, sau</text>
+<text x="1084" y="1233.75" font-size="12.5" text-anchor="middle" fill="#111">đó QT3.1. Giải quyết</text>
+<text x="1084" y="1249.25" font-size="12.5" text-anchor="middle" fill="#111">YCBT</text>
+<circle cx="610" cy="1230" r="28" fill="#fff" stroke="#333333" stroke-width="2.2"/>
+<text x="610" y="1233" font-size="11.5" text-anchor="middle" fill="#111">Kết thúc</text>
+<rect x="373" y="442" width="35.95458984375" height="16" fill="#ffffff" opacity="0.92"/>
+<text x="390.977294921875" y="454" font-size="11" text-anchor="middle" fill="#1f4e79">Thụ lý</text>
+<rect x="224.17236328125" y="359" width="61.6552734375" height="29" fill="#ffffff" opacity="0.92"/>
+<text x="255" y="371" font-size="11" text-anchor="middle" fill="#1f4e79">Yêu cầu bổ</text>
+<text x="255" y="384" font-size="11" text-anchor="middle" fill="#1f4e79">sung</text>
+<rect x="451.42236328125" y="372" width="67.1552734375" height="16" fill="#ffffff" opacity="0.92"/>
+<text x="485" y="384" font-size="11" text-anchor="middle" fill="#1f4e79">Không thụ lý</text>
+<rect x="213.24462890625" y="852" width="33.5107421875" height="16" fill="#ffffff" opacity="0.92"/>
+<text x="230" y="864" font-size="11" text-anchor="middle" fill="#1f4e79">Ký số</text>
+<rect x="485.59619140625" y="852" width="48.8076171875" height="16" fill="#ffffff" opacity="0.92"/>
+<text x="510" y="864" font-size="11" text-anchor="middle" fill="#1f4e79">Ký ngoài</text>
+</svg>

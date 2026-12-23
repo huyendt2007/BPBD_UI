@@ -3,7 +3,7 @@
 #### 4.1.12.1. Mục đích
 
 - Cho phép Khách hàng quản lý, tra cứu và xử lý các Phiếu đăng ký BPBĐ/hợp đồng/thông báo xử lý tài sản bảo đảm đã đăng ký trên Website Khách hàng.
-- Tài liệu này chỉ mô tả Tab Phiếu đăng ký, gồm:<br>+ Tab Phiếu đăng ký.<br>+ Xem chi tiết Phiếu đăng ký.<br>+ Các thao tác nghiệp vụ phát sinh từ Phiếu đăng ký.
+- Tài liệu này chỉ mô tả Tab Phiếu đăng ký, gồm:<br>+ Tab Phiếu đăng ký.<br>+ Xem chi tiết Phiếu đăng ký.<br>+ Các thao tác nghiệp vụ phát sinh từ Phiếu đăng ký.<br>+ Thanh toán nhiều hồ sơ Chờ thanh toán trong một giao dịch.
 - Không mô tả Yêu cầu cung cấp bản sao và Yêu cầu cung cấp thông tin trong tài liệu này.
 
 *a. Phân quyền*
@@ -26,32 +26,33 @@
 
 ![Tab Phiếu đăng ký](images/MH01_Tab_Phieu_dang_ky.png)
 
+![Popup Xác nhận xóa hồ sơ nháp](images/MH01_Tab_Phieu_dang_ky_Popup_Xac_nhan_xoa.png)
+
 ##### 4.1.12.2.2. Mô tả thông tin trên màn hình
 
 | Trường thông tin | Kiểu dữ liệu | Bắt buộc | Mặc định | Mô tả |
 | :-- | :-- | :-- | :-- | :-- |
 | **I. Vùng tìm kiếm/lọc** | - | - | - | Bộ lọc áp dụng cho danh sách Phiếu đăng ký. |
-| Số đăng ký | String(50) | Không | Trống | Tìm kiếm theo số đăng ký gốc hoặc số đăng ký của phiên bản liên quan. |
-| Tên bên bảo đảm | String(255) | Không | Trống | Tìm kiếm gần đúng theo tên Bên bảo đảm. |
-| Người tạo | String(255) | Không | Trống | Tìm kiếm gần đúng theo tên người đang đăng nhập đã tạo hồ sơ/phiên bản. |
-| Từ ngày | Date | Không | Trống | Lọc theo `Thời điểm đăng ký`. |
-| Đến ngày | Date | Không | Trống | Lọc theo `Thời điểm đăng ký`. Nếu nhập cùng `Từ ngày`, áp dụng [BR-VAL-007]. |
+| Số đăng ký | String(50) | Không | Trống | Placeholder *"Nhập số đăng ký..."*. Tìm kiếm theo số đăng ký gốc hoặc số đăng ký của phiên bản liên quan. |
+| Tên bên bảo đảm | String(255) | Không | Trống | Placeholder *"Nhập tên bên bảo đảm..."*. Tìm kiếm gần đúng theo tên Bên bảo đảm. |
+| Người tạo | String(255) | Không | Trống | Placeholder *"Nhập tên người tạo..."*. Tìm kiếm gần đúng theo tên người đang đăng nhập đã tạo hồ sơ/phiên bản. |
+| Từ ngày | Date | Không | Trống | Control UI: Datepicker.<br>- Văn bản gợi ý hiển thị mờ "dd/mm/yyyy", có biểu tượng Lịch ở bên phải ô.<br>- Cho phép nhập trực tiếp theo định dạng dd/mm/yyyy hoặc chọn từ lịch (ô chọn Tháng, ô chọn Năm, nút "Hôm nay" điền ngày hiện tại, nút "Xóa" xóa ngày đã chọn).<br>- Lọc theo `Thời điểm đăng ký`. Không được lớn hơn ngày hiện tại. |
+| Đến ngày | Date | Không | Trống | Control UI: Datepicker.<br>- Văn bản gợi ý hiển thị mờ "dd/mm/yyyy", có biểu tượng Lịch ở bên phải ô.<br>- Cho phép nhập trực tiếp theo định dạng dd/mm/yyyy hoặc chọn từ lịch (ô chọn Tháng, ô chọn Năm, nút "Hôm nay" điền ngày hiện tại, nút "Xóa" xóa ngày đã chọn).<br>- Lọc theo `Thời điểm đăng ký`. Không được lớn hơn ngày hiện tại. Nếu nhập cùng `Từ ngày`, áp dụng [BR-VAL-007]. |
 | Trạng thái | Enum(String(50)) | Không | Tất cả | Control UI: Combobox.<br>Gồm:<br>+ Tất cả<br>+ Lưu nháp<br>+ Chờ thanh toán<br>+ Chờ duyệt<br>+ Chờ ký<br>+ Hoàn thành<br>+ Bị từ chối<br>+ Sai lệch thanh toán |
 | Loại đăng ký | Enum(String(100)) | Không | Tất cả | Control UI: Combobox.<br>- Lọc theo loại đăng ký của Phiếu đăng ký.<br>- Tham chiếu Danh mục Loại trường hợp đăng ký [DM_01]. |
 | Loại hình giao dịch | Enum(String(100)) | Không | Tất cả | Control UI: Combobox.<br>Gồm:<br>+ Tất cả<br>+ Biện pháp bảo đảm<br>+ Hợp đồng |
-| Loại biện pháp | Enum(String(100)) | Không | Tất cả | Control UI: Combobox.<br>- Lọc theo loại biện pháp bảo đảm.<br>- Chỉ hiển thị/cho phép chọn khi trường `Loại hình giao dịch` chọn "Biện pháp bảo đảm".<br>- Tham chiếu Danh mục Loại biện pháp bảo đảm [DM_04]. |
-| Loại hợp đồng | Enum(String(100)) | Không | Tất cả | Control UI: Combobox.<br>- Lọc theo loại hợp đồng.<br>- Chỉ hiển thị/cho phép chọn khi trường `Loại hình giao dịch` chọn "Hợp đồng".<br>- Tham chiếu Danh mục Loại hợp đồng [DM_03]. |
+| Loại Biện pháp/Loại HĐ | Enum(String(100)) | Không | Tất cả | Control UI: Combobox (một trường dùng chung cho Loại biện pháp và Loại hợp đồng).<br>- Danh sách giá trị phụ thuộc trường `Loại hình giao dịch`:<br>+ `Tất cả`: gồm toàn bộ Loại biện pháp bảo đảm [DM_04] và Loại hợp đồng [DM_03].<br>+ `Biện pháp bảo đảm`: chỉ gồm Loại biện pháp bảo đảm [DM_04] (Thế chấp, Bảo lưu quyền sở hữu, Cầm cố, Đặt cọc, Ký cược, Ký quỹ).<br>+ `Hợp đồng`: chỉ gồm Loại hợp đồng [DM_03] (Hợp đồng cho thuê tài chính; Hợp đồng thuê tài sản có thời hạn 1 năm trở lên; Hợp đồng chuyển giao quyền đòi nợ, khoản phải thu, quyền yêu cầu thanh toán khác; Hợp đồng ký gửi).<br>- Khi đổi `Loại hình giao dịch`, trường này được đặt lại về `Tất cả`. |
 | Loại tài sản | Enum(String(255)) | Không | Tất cả | Control UI: Combobox.<br>- Tham chiếu Danh mục Loại tài sản bảo đảm [DM_07].<br>- Nếu chọn một loại tài sản cụ thể, hệ thống hiển thị thêm các trường lọc đặc thù của loại tài sản đó. |
 | **Khối lọc động theo Loại tài sản** | - | Không | Ẩn | Chỉ hiển thị khi NSD chọn một giá trị cụ thể tại trường `Loại tài sản`. Các trường trong khối lọc động phải tương ứng với cấu trúc thông tin tài sản tại màn Đăng ký mới BPBĐ. |
 | Tên phương tiện | Enum(String(255)) | Không | Trống | Control UI: Combobox.<br>- Chỉ hiển thị khi `Loại tài sản` = `Phương tiện giao thông cơ giới đường bộ, xe máy chuyên dùng CÓ số khung (ô tô, mô tô, xe gắn máy...)`.<br>- Tham chiếu Danh mục Tên phương tiện giao thông [DM_41]. |
 | Số khung | String(50) | Không | Trống | Chỉ hiển thị khi `Loại tài sản` = `Phương tiện giao thông cơ giới đường bộ, xe máy chuyên dùng CÓ số khung (ô tô, mô tô, xe gắn máy...)`. |
 | Số máy | String(50) | Không | Trống | Chỉ hiển thị khi `Loại tài sản` = `Phương tiện giao thông cơ giới đường bộ, xe máy chuyên dùng CÓ số khung (ô tô, mô tô, xe gắn máy...)`. |
 | Biển số | String(50) | Không | Trống | Chỉ hiển thị khi `Loại tài sản` = `Phương tiện giao thông cơ giới đường bộ, xe máy chuyên dùng CÓ số khung (ô tô, mô tô, xe gắn máy...)`. |
-| Tên phương tiện, nhãn hiệu | String(255) | Không | Trống | Chỉ hiển thị khi `Loại tài sản` = `Tài sản bảo đảm là tàu cá; phương tiện giao thông đường thủy nội địa; phương tiện giao thông đường sắt, đường thủy, đường sắt`. |
-| Tên/Họ tên chủ phương tiện/Chủ sở hữu | String(255) | Không | Trống | Chỉ hiển thị khi `Loại tài sản` = `Tài sản bảo đảm là tàu cá; phương tiện giao thông đường thủy nội địa; phương tiện giao thông đường sắt, đường thủy, đường sắt`. |
-| Số đăng ký phương tiện | String(50) | Không | Trống | Chỉ hiển thị khi `Loại tài sản` = `Tài sản bảo đảm là tàu cá; phương tiện giao thông đường thủy nội địa; phương tiện giao thông đường sắt, đường thủy, đường sắt`. |
-| Cơ quan cấp giấy chứng nhận | String(255) | Không | Trống | Chỉ hiển thị khi `Loại tài sản` = `Tài sản bảo đảm là tàu cá; phương tiện giao thông đường thủy nội địa; phương tiện giao thông đường sắt, đường thủy, đường sắt`. |
-| Cấp phương tiện | String(100) | Không | Trống | Chỉ hiển thị khi `Loại tài sản` = `Tài sản bảo đảm là tàu cá; phương tiện giao thông đường thủy nội địa; phương tiện giao thông đường sắt, đường thủy, đường sắt`. |
+| Tên phương tiện, nhãn hiệu | String(255) | Không | Trống | Chỉ hiển thị khi `Loại tài sản` = `Tài sản bảo đảm là tàu cá; phương tiện giao thông đường thủy nội địa; phương tiện giao thông đường sắt; phương tiện chuyên dùng trên đường bộ, đường thủy, đường sắt`. |
+| Tên/Họ tên chủ phương tiện/Chủ sở hữu | String(255) | Không | Trống | Chỉ hiển thị khi `Loại tài sản` = `Tài sản bảo đảm là tàu cá; phương tiện giao thông đường thủy nội địa; phương tiện giao thông đường sắt; phương tiện chuyên dùng trên đường bộ, đường thủy, đường sắt`. |
+| Số đăng ký phương tiện | String(50) | Không | Trống | Chỉ hiển thị khi `Loại tài sản` = `Tài sản bảo đảm là tàu cá; phương tiện giao thông đường thủy nội địa; phương tiện giao thông đường sắt; phương tiện chuyên dùng trên đường bộ, đường thủy, đường sắt`. |
+| Cơ quan cấp giấy chứng nhận | String(255) | Không | Trống | Chỉ hiển thị khi `Loại tài sản` = `Tài sản bảo đảm là tàu cá; phương tiện giao thông đường thủy nội địa; phương tiện giao thông đường sắt; phương tiện chuyên dùng trên đường bộ, đường thủy, đường sắt`. |
+| Cấp phương tiện | String(100) | Không | Trống | Chỉ hiển thị khi `Loại tài sản` = `Tài sản bảo đảm là tàu cá; phương tiện giao thông đường thủy nội địa; phương tiện giao thông đường sắt; phương tiện chuyên dùng trên đường bộ, đường thủy, đường sắt`. |
 | Tên quyền | String(255) | Không | Trống | Chỉ hiển thị khi `Loại tài sản` = `Tài sản bảo đảm là quyền tài sản hoặc một phần quyền tài sản`. |
 | Căn cứ phát sinh quyền | Text(2000) | Không | Trống | Chỉ hiển thị khi `Loại tài sản` = `Tài sản bảo đảm là quyền tài sản hoặc một phần quyền tài sản`. |
 | Hàng hóa luân chuyển / Kho hàng | Enum(String(50)) | Không | Tất cả | Control UI: Combobox.<br>Chỉ hiển thị khi `Loại tài sản` = `Tài sản bảo đảm là hàng hóa luân chuyển trong quá trình sản xuất, kinh doanh, kho hàng không phải là phương tiện giao thông cơ giới đường bộ`.<br>Gồm:<br>+ Tất cả<br>+ Hàng hóa luân chuyển<br>+ Kho hàng |
@@ -60,16 +61,17 @@
 | Số hiệu kho hàng/Dấu hiệu khác của vị trí kho hàng | String(255) | Không | Trống | Chỉ hiển thị khi `Loại tài sản` = `Tài sản bảo đảm là hàng hóa luân chuyển trong quá trình sản xuất, kinh doanh, kho hàng không phải là phương tiện giao thông cơ giới đường bộ` và `Hàng hóa luân chuyển / Kho hàng` = `Kho hàng`. |
 | Thời điểm đăng ký tại VSDC | Datetime/String(16) | Không | Trống | Chỉ hiển thị khi `Loại tài sản` = `Chứng khoán đã đăng ký tập trung trở thành chứng khoán không đăng ký tập trung`.<br>- Control UI: Ô nhập/chọn thời điểm dạng `HH:mm dd/MM/yyyy`.<br>- Hệ thống sử dụng giá trị gộp này để tìm kiếm theo dữ liệu gốc gồm Giờ, Phút, Ngày, Tháng, Năm. |
 | Mô tả | Text(1000) | Không | Trống | Chỉ hiển thị khi `Loại tài sản` là một trong các giá trị có trường Mô tả tại màn Đăng ký mới BPBĐ, gồm:<br>+ `Cây hằng năm, công trình tạm`<br>+ `Các động sản khác (TIỀN VÀ GIẤY TỜ CÓ GIÁ, hàng tiêu dùng; kim khí quý, đá quý; NGUYÊN, NHIÊN VẬT LIỆU, NÔNG SẢN, MÁY MÓC THIẾT BỊ, CHỨNG KHOÁN KHÔNG ĐĂNG KÝ TẬP TRUNG...)` |
-| **II. Vùng kết quả hiển thị** | - | - | 10 hồ sơ gốc/trang | Control UI: Tree Grid.<br>- Khi người dùng truy cập màn hình, hệ thống tự động tải danh sách các hồ sơ gốc thuộc quyền tài khoản đang đăng nhập.<br>- Bộ lọc tìm kiếm mặc định ở trạng thái trống, các combobox ở giá trị `Tất cả`.<br>- Sắp xếp mặc định theo `Thời điểm đăng ký` giảm dần của hồ sơ gốc.<br>- Mặc định hiển thị 10 hồ sơ gốc/trang, kèm các dòng con thụt lề bên dưới từng hồ sơ gốc.<br>- Trạng thái có dữ liệu: Hiển thị danh sách các bản ghi kết quả theo cấu trúc các cột quy định.<br>- Trạng thái không có dữ liệu (Empty State): Khi không tìm thấy kết quả phù hợp với điều kiện tìm kiếm, bảng hiển thị duy nhất 01 dòng căn giữa trên toàn bộ chiều rộng bảng (`colspan`), in nghiêng với nội dung theo MessageList dùng chung [MSG-INF-SYS-001]. |
+| **Thanh thông tin thanh toán nhiều hồ sơ** | - | - | - | Control UI: Khung nền vàng nhạt, nằm giữa Vùng tìm kiếm/lọc và Vùng kết quả hiển thị.<br>- Luôn hiển thị.<br>- Nội dung bên trái: *"Có [n] hồ sơ ở trạng thái Chờ thanh toán. Có thể chọn nhiều hồ sơ để thanh toán trong một giao dịch."*; [n] là tổng số hồ sơ Phiếu đăng ký thuộc quyền tài khoản đang ở trạng thái `Chờ thanh toán`, không phụ thuộc bộ lọc.<br>- Bên phải: nút `Thanh toán nhiều hồ sơ`. |
+| Thanh toán nhiều hồ sơ | Button | - | - | Control UI: Button màu cam, biểu tượng thẻ thanh toán.<br>- Bấm được khi [n] từ 02 trở lên; [n] nhỏ hơn 02 thì nút mờ, tooltip *"Cần có từ 02 hồ sơ ở trạng thái Chờ thanh toán để thanh toán nhiều hồ sơ"*. |
+| **II. Vùng kết quả hiển thị** | - | - | 10 hồ sơ gốc/trang | Control UI: Tree Grid.<br>- Khi người dùng truy cập màn hình, hệ thống tự động tải danh sách các hồ sơ gốc thuộc quyền tài khoản đang đăng nhập.<br>- Bộ lọc tìm kiếm mặc định ở trạng thái trống, các combobox ở giá trị `Tất cả`.<br>- Sắp xếp mặc định theo `Thời điểm đăng ký` giảm dần của hồ sơ gốc.<br>- Mặc định hiển thị 10 hồ sơ gốc/trang (hộp chọn số bản ghi/trang: 10, 20, 50), kèm các dòng con thụt lề bên dưới từng hồ sơ gốc (ký hiệu nhánh `├──`, `└──`).<br>- Trạng thái có dữ liệu: Hiển thị danh sách các bản ghi kết quả theo cấu trúc các cột quy định.<br>- Trạng thái không có dữ liệu (Empty State): Khi không tìm thấy kết quả phù hợp với điều kiện tìm kiếm, bảng hiển thị duy nhất 01 dòng căn giữa trên toàn bộ chiều rộng bảng (`colspan`), in nghiêng với nội dung theo MessageList dùng chung [MSG-INF-SYS-001]. |
 | STT | Integer | - | - | Chỉ hiển thị STT ở dòng cha. |
 | Số đăng ký | String(50) | - | - | Dòng cha hiển thị số đăng ký gốc; dòng con hiển thị số đăng ký của phiên bản/hồ sơ liên quan. |
 | Số PIN | String(20) | - | - | Mã PIN chỉ được hệ thống cấp một lần duy nhất tại thời điểm Đăng ký mới. Do đó, cột này CHỈ hiển thị giá trị Số PIN đối với dòng có `Loại đăng ký` = "Đăng ký lần đầu" (hồ sơ gốc); các dòng con thuộc loại khác (Đăng ký thay đổi, Xóa đăng ký, Thông báo xử lý tài sản bảo đảm - lần đầu/thay đổi/xóa, Yêu cầu cung cấp bản sao, Yêu cầu cung cấp thông tin,...) không phát sinh PIN mới nên hiển thị trống/"-". |
 | Loại đăng ký | String(100) | - | - | Hiển thị trường hợp đăng ký của dòng dữ liệu. |
 | Tên bên bảo đảm | String(255) | - | - | Hiển thị tên Bên bảo đảm của phiên bản tương ứng. |
 | Tên bên nhận bảo đảm | String(255) | - | - | Hiển thị tên Bên nhận bảo đảm của phiên bản tương ứng. |
-| Loại hình giao dịch | String(100) | - | - | Hiển thị loại hình giao dịch. |
-| Loại biện pháp | String(100) | - | - | Hiển thị loại Biện pháp bảo đảm của phiên bản (nếu có). |
-| Loại hợp đồng | String(100) | - | - | Hiển thị loại Hợp đồng của phiên bản (nếu có). |
+| Loại hình GD | String(100) | - | - | Tiêu đề cột *"Loại hình GD"*. Hiển thị loại hình giao dịch (Biện pháp bảo đảm/Hợp đồng). |
+| Loại BP/HĐ | String(100) | - | - | Tiêu đề cột *"Loại BP/HĐ"*. Hiển thị loại Biện pháp bảo đảm hoặc loại Hợp đồng của phiên bản. |
 | Loại tài sản | String(2000) | - | - | Mỗi loại tài sản hiển thị trên một dòng riêng. Nếu quá dài, hiển thị rút gọn và tooltip. |
 | Cột mở rộng theo Loại tài sản | - | - | Ẩn | Chỉ hiển thị khi NSD chọn một loại tài sản cụ thể tại bộ lọc `Loại tài sản`. Các cột mở rộng trên lưới kết quả phải hiển thị đúng các trường đang hiển thị tại **Khối lọc động theo Loại tài sản**. |
 | Cột động: Tên phương tiện | String(255) | - | Theo hồ sơ | Hiển thị khi bộ lọc đang chọn loại tài sản phương tiện giao thông cơ giới đường bộ có số khung. |
@@ -102,16 +104,16 @@
 | STT | Tên chức năng | Định dạng | Mô tả |
 | :-- | :-- | :-- | :-- |
 | 1 | Tìm kiếm | Button | Khi NSD click nút `Tìm kiếm`, hệ thống thực hiện kiểm tra điều kiện và lọc tìm danh sách các bản ghi thỏa mãn đồng thời các tiêu chí đã nhập/chọn. |
-| | | | **TH1 - Điều kiện ngày không hợp lệ**: Nếu `Từ ngày` lớn hơn `Đến ngày`, vi phạm [BR-VAL-007], hệ thống hiển thị thông báo lỗi theo MessageList dùng chung. Không thực hiện tìm kiếm. |
-| | | | **TH Hợp lệ**: Hệ thống tải danh sách Phiếu đăng ký thỏa mãn đồng thời các điều kiện tìm kiếm, sắp xếp theo `Thời điểm đăng ký` giảm dần và hiển thị 10 hồ sơ gốc/trang. |
+| | | | **TH1 - Điều kiện ngày không hợp lệ**: Nếu `Từ ngày` lớn hơn `Đến ngày`, vi phạm [BR-VAL-007], hệ thống hiển thị thông báo lỗi [MSG-ERR-VAL-007] (*"Từ ngày không được lớn hơn Đến ngày"*); nếu `Từ ngày` hoặc `Đến ngày` lớn hơn ngày hiện tại, hiển thị *"Thời gian tìm kiếm không được lớn hơn ngày hiện tại"*. Không thực hiện tìm kiếm. |
+| | | | **TH Hợp lệ**: Hệ thống tải danh sách Phiếu đăng ký thỏa mãn đồng thời các điều kiện tìm kiếm, sắp xếp theo `Thời điểm đăng ký` giảm dần, hiển thị 10 hồ sơ gốc/trang và thông báo *"Tìm kiếm hoàn tất."*. |
 | | | | **TH Không có dữ liệu trả về**: Bảng kết quả hiển thị duy nhất 01 dòng căn giữa trên toàn bộ chiều rộng bảng (`colspan`), in nghiêng với nội dung theo MessageList dùng chung [MSG-INF-SYS-001]; thanh phân trang hiển thị *"Hiển thị 0-0 của 0 yêu cầu"* và các nút điều hướng trang ở trạng thái ẩn hoặc khóa mờ (Disabled); nút `Kết xuất Excel` nếu có được khóa mờ kèm tooltip *"Không có dữ liệu để kết xuất Excel"*. |
 | 2 | Xóa bộ lọc | Button | Đưa toàn bộ bộ lọc về mặc định: các ô nhập về trống, các combobox về `Tất cả`; tải lại danh sách hồ sơ gốc thuộc quyền tài khoản đang đăng nhập theo thứ tự mặc định. |
 | 3 | Rowclick | Row Click | Khi NSD click trực tiếp vào một dòng dữ liệu trên Tree Grid, hệ thống mở màn hình **Phiếu đăng ký - Xem chi tiết** và hiển thị đúng phiên bản tương ứng với dòng được click. |
-| 4 | Thanh toán | Button/Icon | Khi NSD click nút `Thanh toán`, hệ thống chuyển sang phân hệ Thanh toán trực tuyến. |
-| 5 | Cập nhật | Button/Icon | Khi NSD click nút `Cập nhật`, hệ thống chuyển sang màn hình cập nhật của nghiệp vụ tương ứng. |
-| 6 | Xóa | Button/Icon | Khi NSD click nút `Xóa`, hệ thống hiển thị popup xác nhận trước khi thực hiện xóa hồ sơ. |
-| | | | **TH1 - NSD hủy xác nhận xóa**: Hệ thống đóng popup xác nhận và giữ nguyên hồ sơ. |
-| | | | **TH Hợp lệ**: Sau khi NSD xác nhận, hệ thống xóa hồ sơ `Lưu nháp`, ghi Audit Log và tải lại danh sách. |
+| 4 | Thanh toán | Button/Icon | Khi NSD click nút `Thanh toán` (chỉ click được ở trạng thái `Chờ thanh toán`; trạng thái khác nút hiển thị mờ, tooltip *"Chỉ thanh toán được hồ sơ ở trạng thái Chờ thanh toán"*), hệ thống hiển thị thông báo *"Đang mở màn hình thanh toán cho hồ sơ [Số đăng ký]..."* và chuyển sang phân hệ Thanh toán trực tuyến. |
+| 5 | Cập nhật | Button/Icon | Khi NSD click nút `Cập nhật` (chỉ click được ở trạng thái `Lưu nháp`; trạng thái khác, gồm cả `Chờ duyệt`, `Chờ ký`, `Bị từ chối`, nút hiển thị mờ, tooltip *"Chỉ cập nhật được hồ sơ ở trạng thái Lưu nháp"*), hệ thống chuyển sang màn hình cập nhật của nghiệp vụ tương ứng. |
+| 6 | Xóa | Button/Icon | Khi NSD click nút `Xóa` (chỉ click được ở trạng thái `Lưu nháp`; trạng thái khác, gồm cả `Bị từ chối`, nút hiển thị mờ, tooltip *"Chỉ xóa được hồ sơ ở trạng thái Lưu nháp"*), hệ thống hiển thị popup xác nhận xóa trước khi thực hiện xóa hồ sơ:<br>- Tiêu đề popup: `Xác nhận xóa hồ sơ`.<br>- Nội dung: *"Bạn có chắc chắn muốn xóa hồ sơ nháp này?"*, dòng dưới ghi `Hồ sơ: [Số đăng ký]`.<br>- Cuối popup có 02 nút `Hủy bỏ` (bên trái) và `Đồng ý` (bên phải). |
+| | | | **TH1 - NSD chọn `Hủy bỏ` tại popup xác nhận**: Hệ thống đóng popup xác nhận và giữ nguyên hồ sơ. |
+| | | | **TH Hợp lệ**: Sau khi NSD chọn `Đồng ý` tại popup xác nhận, hệ thống xóa hồ sơ `Lưu nháp`, ghi Audit Log và tải lại danh sách. |
 | 7 | Thao tác khác | Dropdown | Khi NSD click chọn một thao tác trong Dropdown, hệ thống kiểm tra điều kiện nghiệp vụ của hồ sơ/phiên bản đang chọn và điều hướng sang màn hình nghiệp vụ tương ứng. |
 | | | | **TH Đăng ký thay đổi**: Hệ thống chuyển sang màn hình **Đăng ký thay đổi biện pháp bảo đảm**, kế thừa toàn bộ thông tin hồ sơ gốc gồm `Số đăng ký`, `Số PIN`, thông tin bên bảo đảm, bên nhận bảo đảm, tài sản bảo đảm và các thông tin liên quan; hệ thống đưa NSD tới bước nhập nội dung thay đổi mà không yêu cầu nhập lại số đăng ký/số PIN. |
 | | | | **TH Thông báo xử lý tài sản**: Hệ thống chuyển sang màn hình **Thông báo xử lý tài sản bảo đảm lần đầu**, kế thừa toàn bộ thông tin hồ sơ gốc gồm `Số đăng ký`, `Số PIN`, thông tin bên bảo đảm, bên nhận bảo đảm, tài sản bảo đảm và các thông tin liên quan; hệ thống mặc định `Nguồn tài sản thông báo xử lý` là `Từ hồ sơ BPBĐ đã đăng ký` và đưa NSD tới màn nhập liệu tương ứng để khai báo thông tin xử lý tài sản. |
@@ -120,6 +122,7 @@
 | | | | **TH Xóa thông báo**: Hệ thống chuyển sang màn hình **Xóa đăng ký thông báo xử lý tài sản bảo đảm**, kế thừa thông tin của thông báo xử lý tài sản bảo đảm đang có hiệu lực để NSD lập yêu cầu xóa thông báo. |
 | | | | **TH Yêu cầu cung cấp thông tin**: Hệ thống chuyển sang màn hình **Yêu cầu cung cấp thông tin**, tự động điền `Số đăng ký` và `Số PIN` của hồ sơ đang chọn vào tiêu chí tra cứu tương ứng để NSD tiếp tục gửi yêu cầu. |
 | | | | **TH Yêu cầu cung cấp bản sao**: Hệ thống chuyển sang màn hình **Yêu cầu cung cấp bản sao văn bản chứng nhận**, tự động điền `Số đăng ký` và `Số PIN` của hồ sơ gốc để NSD tiếp tục gửi yêu cầu. |
+| 8 | Thanh toán nhiều hồ sơ | Button | Khi NSD bấm nút `Thanh toán nhiều hồ sơ`, hệ thống mở [Popup Thanh toán nhiều hồ sơ](#41124-popup-thanh-toan-nhieu-ho-so).<br>- **TH1 - Có ít hơn 02 hồ sơ Chờ thanh toán**: Nút mờ, không bấm được. |
 
 <a id="41123-phieu-dang-ky---xem-chi-tiet"></a>
 #### 4.1.12.3. Phiếu đăng ký - Xem chi tiết
@@ -139,12 +142,12 @@
 | **I. Sidebar dòng thời gian lịch sử** | - | - | - | Chỉ hiển thị khi hồ sơ có từ 2 phiên bản trở lên. |
 | Số đăng ký | String(50) | Không | Trống | Control UI: Input text.<br>- Lọc danh sách phiên bản theo số đăng ký của phiên bản trong Sidebar dòng thời gian. |
 | Loại đăng ký | Enum(String(255)) | Không | Tất cả | Control UI: Combobox.<br>- Lọc danh sách phiên bản theo loại đăng ký.<br>Gồm:<br>+ Tất cả<br>+ Đăng ký lần đầu<br>+ Đăng ký thay đổi<br>+ Xóa đăng ký<br>+ Thông báo xử lý tài sản bảo đảm lần đầu<br>+ Thay đổi thông báo xử lý tài sản bảo đảm<br>+ Xóa đăng ký thông báo xử lý tài sản bảo đảm<br>+ Chỉnh lý thông tin<br>+ Hủy đăng ký<br>+ Khôi phục hủy đăng ký |
-| Từ ngày | Date | Không | Trống | Control UI: Datepicker.<br>- Lọc các phiên bản có `Thời điểm đăng ký` từ ngày này. |
-| Đến ngày | Date | Không | Trống | Control UI: Datepicker.<br>- Lọc các phiên bản có `Thời điểm đăng ký` đến ngày này.<br>- Nếu nhập cùng `Từ ngày`, áp dụng [BR-VAL-007]. |
+| Từ ngày | Date | Không | Trống | Control UI: Datepicker.<br>- Văn bản gợi ý hiển thị mờ "dd/mm/yyyy", có biểu tượng Lịch ở bên phải ô.<br>- Cho phép nhập trực tiếp theo định dạng dd/mm/yyyy hoặc chọn từ lịch (ô chọn Tháng, ô chọn Năm, nút "Hôm nay" điền ngày hiện tại, nút "Xóa" xóa ngày đã chọn).<br>- Lọc các phiên bản có `Thời điểm đăng ký` từ ngày này. |
+| Đến ngày | Date | Không | Trống | Control UI: Datepicker.<br>- Văn bản gợi ý hiển thị mờ "dd/mm/yyyy", có biểu tượng Lịch ở bên phải ô.<br>- Cho phép nhập trực tiếp theo định dạng dd/mm/yyyy hoặc chọn từ lịch (ô chọn Tháng, ô chọn Năm, nút "Hôm nay" điền ngày hiện tại, nút "Xóa" xóa ngày đã chọn).<br>- Lọc các phiên bản có `Thời điểm đăng ký` đến ngày này.<br>- Nếu nhập cùng `Từ ngày`, áp dụng [BR-VAL-007]. |
 | Tìm kiếm | - | - | - | Control UI: Button. |
 | Xóa lọc | - | - | - | Control UI: Button. |
 | Danh sách các phiên bản | Text(4000) | Không | 10 phiên bản gần nhất | Control UI: Danh sách node phiên bản.<br>- Khi mở màn hình, Sidebar bên trái hiển thị tối đa 10 phiên bản gần nhất, sắp xếp theo `Thời điểm đăng ký` giảm dần.<br>- Nếu người dùng mở từ màn hình danh sách, hệ thống chọn mặc định phiên bản được click; nếu mở trực tiếp từ hồ sơ, hệ thống chọn mặc định phiên bản mới nhất đang có hiệu lực.<br>- Mỗi node hiển thị từng thông tin trên một dòng riêng.<br>- Dòng đầu hiển thị trực tiếp giá trị `Loại đăng ký`: `Đăng ký lần đầu`, `Đăng ký thay đổi`, `Xóa đăng ký`, `Thông báo xử lý tài sản bảo đảm lần đầu`, `Thay đổi thông báo xử lý tài sản bảo đảm`, `Xóa đăng ký thông báo xử lý tài sản bảo đảm`, `Chỉnh lý thông tin`, `Hủy đăng ký` hoặc `Khôi phục hủy đăng ký`; góc phải dòng đầu hiển thị Badge `Trạng thái` của phiên bản.<br>- Số đăng ký.<br>- Thời điểm đăng ký theo định dạng `dd/mm/yyyy hh:mm:ss`.<br>- Người tạo.<br>- Nếu phiên bản có văn bản kết quả, trạng thái `Hoàn thành` và đã sinh/ký số file kết quả, hiển thị icon tải/xem PDF văn bản kết quả. |
-| **II. Vùng tiêu đề và thao tác** | - | - | - | Hiển thị phía trên vùng chi tiết phiên bản đang chọn. |
+| **II. Vùng tiêu đề** | - | - | - | Hiển thị phía trên vùng chi tiết phiên bản đang chọn. |
 | Tiêu đề phiên bản đang chọn | Text | Có | Theo phiên bản đang chọn | Control UI: Label / Header hiển thị thông tin phiên bản (Read-only). Gồm 2 dòng:<br>- Dòng 1: Chữ in đậm, hiển thị `[Loại đăng ký của phiên bản đang chọn] - Trạng thái: [Tên trạng thái]`. Ví dụ: "Đăng ký thay đổi - Trạng thái: Hoàn thành".<br>- Dòng 2: Chữ nhỏ hơn (muted), hiển thị: `Số đăng ký: [Số đăng ký] \| Thời điểm đăng ký: [dd/mm/yyyy hh:mm:ss]`. Ví dụ: "Số đăng ký: 1505156435-TĐ1 \| Thời điểm đăng ký: 05/06/2026 14:30:00". |
 | Chỉ hiển thị vùng dữ liệu có biến động | Boolean | Không | Tắt | Control UI: Checkbox/Toggle.<br>- Chỉ hiển thị khi `Loại đăng ký` là `Đăng ký thay đổi` hoặc `Thay đổi thông báo xử lý tài sản bảo đảm`.<br>- Khi bật, chỉ hiển thị các vùng/trường có thay đổi so với phiên bản gần nhất đã có hiệu lực.<br>- Khi tắt, hiển thị đầy đủ thông tin của phiên bản đang chọn. |
 | **III. Thông tin hồ sơ** | - | - | - | Khối thông tin tổng quan của phiên bản đang chọn, hiển thị Read-only. |
@@ -165,6 +168,7 @@
 | Thời điểm từ chối | Datetime | Không | Theo hồ sơ | Hiển thị thời điểm từ chối nếu hệ thống có ghi nhận. |
 | Người từ chối | String(255) | Không | Theo hồ sơ | Hiển thị người từ chối nếu hệ thống có ghi nhận. |
 | Văn bản từ chối | File/Link | Không | Theo hồ sơ | Hiển thị nếu hồ sơ có file thông báo từ chối đã sinh/đã ký số. |
+| **VI. Thanh nút chức năng** | - | - | - | Control UI: Thanh nút cố định (Sticky) ở cuối màn hình, luôn hiển thị kể cả khi nội dung ngắn hoặc khi cuộn trang.<br>- Gồm các nút theo phiên bản đang chọn: `Cập nhật`, `Thanh toán`, `Thao tác khác`; nút `Đóng` luôn hiển thị ở cuối thanh.<br>- Chi tiết nghiệp vụ xem ở bảng Chức năng trên màn hình. |
 
 <a id="411233-chuc-nang-tren-man-hinh"></a>
 ##### 4.1.12.3.3. Chức năng trên màn hình
@@ -187,8 +191,82 @@
 | 4 | Xóa lọc (trên Sidebar phiên bản) | Button | Xóa toàn bộ tiêu chí lọc tại Sidebar, đặt `Loại đăng ký` về `Tất cả`, xóa `Số đăng ký`, `Từ ngày`, `Đến ngày` và hiển thị lại tối đa 10 phiên bản gần nhất theo thứ tự mặc định. |
 | 5 | Xem thêm | Button | Hiển thị ở cuối danh sách khi còn phiên bản chưa hiển thị. Mỗi lần click, hệ thống tải thêm 10 phiên bản theo bộ lọc hiện tại. |
 | 6 | Thu gọn | Button | Chỉ hiển thị khi danh sách phiên bản đang hiển thị nhiều hơn 10 phiên bản. Khi NSD click, hệ thống thu gọn danh sách về 10 phiên bản đầu tiên theo bộ lọc hiện tại. |
-| 7 | Tải/Xem văn bản kết quả | Icon/Button | Khi NSD click, hệ thống mở xem trực tiếp file PDF văn bản kết quả trên tab mới hoặc tải file PDF xuống thiết bị. |
-| 8 | Cập nhật | Button | Khi NSD click nút `Cập nhật`, hệ thống chuyển sang màn hình cập nhật của nghiệp vụ tương ứng. |
+| 7 | Tải/Xem văn bản kết quả | Icon/Button | Nút nhãn *"Kết quả PDF"* tại từng node phiên bản trên Sidebar dòng thời gian. Khi NSD click, hệ thống mở xem trực tiếp file PDF văn bản kết quả trên tab mới hoặc tải file PDF xuống thiết bị. |
+| 8 | Cập nhật | Button | Chỉ hiển thị khi phiên bản đang chọn ở trạng thái `Lưu nháp`; phiên bản ở trạng thái `Chờ duyệt`, `Chờ ký`, `Bị từ chối` và các trạng thái khác không hiển thị nút này. Khi NSD click nút `Cập nhật`, hệ thống chuyển sang màn hình cập nhật của nghiệp vụ tương ứng. |
 | 9 | Thanh toán | Button | Khi NSD click nút `Thanh toán`, hệ thống chuyển sang phân hệ Thanh toán trực tuyến. |
 | 10 | Thao tác khác | Dropdown | Thực hiện theo chức năng `Thao tác khác` tại mục [4.1.12.2.3](#411223-chuc-nang-tren-man-hinh). |
 | 11 | Đóng | Button | Đóng màn hình và quay lại Tab Phiếu đăng ký. |
+
+---
+
+<a id="41124-popup-thanh-toan-nhieu-ho-so"></a>
+#### 4.1.12.4. Popup Thanh toán nhiều hồ sơ
+
+##### 4.1.12.4.1. Màn hình
+
+- Mở khi NSD bấm nút `Thanh toán nhiều hồ sơ` tại [Tab Phiếu đăng ký](#41122-tab-phieu-dang-ky).
+- Cho phép chọn từ 02 hồ sơ trở lên ở trạng thái `Chờ thanh toán` để thanh toán trong một giao dịch theo [BR-PAY-005](../Tai%20lieu%20tong%20hop/04_Danh_muc_va_Phu_luc.md#br-pay-005).
+
+![Popup Thanh toán nhiều hồ sơ](images/UC_QLYC_PDK_Popup_Thanh_toan_nhieu_ho_so.png)
+
+##### 4.1.12.4.2. Mô tả thông tin trên màn hình
+
+| Trường thông tin | Kiểu dữ liệu | Bắt buộc | Mặc định | Mô tả |
+| :-- | :-- | :-- | :-- | :-- |
+| Tiêu đề popup | - | - | `Thanh toán nhiều hồ sơ` | Control UI: Label. |
+| Hướng dẫn | Text(500) | - | - | Control UI: Label, chữ xám.<br>- Nội dung: *"Chọn từ 02 hồ sơ trở lên ở trạng thái Chờ thanh toán. Hệ thống tạo một giao dịch thanh toán cho tổng lệ phí của các hồ sơ đã chọn."* |
+| **I. Danh sách hồ sơ chờ thanh toán** | - | - | - | Control UI: Bảng, không phân trang.<br>- Hiển thị toàn bộ hồ sơ Phiếu đăng ký (hồ sơ gốc và phiên bản liên quan) thuộc quyền tài khoản đang đăng nhập, đang ở trạng thái `Chờ thanh toán`.<br>- Không phụ thuộc bộ lọc đang chọn tại Tab Phiếu đăng ký.<br>- Sắp xếp theo `Thời điểm đăng ký` tăng dần. |
+| Cột: Chọn | Boolean | Không | Không chọn | Control UI: Checkbox trên từng dòng; checkbox ở tiêu đề cột để chọn hoặc bỏ chọn tất cả.<br>- Bấm vào dòng cũng chọn hoặc bỏ chọn dòng đó. |
+| Cột: STT | Number | - | - | Số thứ tự dòng. |
+| Cột: Số đăng ký | String(50) | - | Theo hồ sơ | Số đăng ký của hồ sơ. |
+| Cột: Loại đăng ký | String(100) | - | Theo hồ sơ | Ví dụ: Đăng ký lần đầu, Đăng ký thay đổi, Thông báo xử lý tài sản bảo đảm lần đầu. |
+| Cột: Tên bên bảo đảm | String(255) | - | Theo hồ sơ | Tên Bên bảo đảm đầu tiên của hồ sơ. |
+| Cột: Thời điểm đăng ký | Datetime | - | Theo hồ sơ | Định dạng `dd/mm/yyyy HH:mm`. |
+| Cột: Lệ phí (VNĐ) | Decimal(18,0) | - | Theo biểu phí | Lệ phí của từng hồ sơ, hệ thống tính theo biểu phí hiện hành; số phân tách hàng nghìn. |
+| **II. Khối tổng hợp** | - | - | - | Control UI: Khung nền xám nhạt, dưới bảng, căn phải. Cập nhật ngay khi NSD chọn hoặc bỏ chọn hồ sơ. |
+| Đã chọn | Number | - | 0 | Số hồ sơ đang chọn, dạng *"Đã chọn: [n] hồ sơ"*. |
+| Tổng tiền thanh toán | Decimal(18,0) | - | 0 | Tổng lệ phí các hồ sơ đang chọn, dạng *"Tổng tiền thanh toán: [số tiền] VNĐ"*. |
+
+##### 4.1.12.4.3. Chức năng trên màn hình
+
+| STT | Tên chức năng | Định dạng | Mô tả |
+| :-- | :-- | :-- | :-- |
+| 1 | Hủy | Button | Button viền, cùng nút `X` ở góc phải tiêu đề. Đóng popup, không tạo giao dịch, giữ nguyên trạng thái các hồ sơ. |
+| 2 | Thanh toán | Button | Button chính màu cam. |
+| | | | **TH1 - Chọn ít hơn 02 hồ sơ**: Hệ thống hiển thị [MSG-ERR-PAY-006](../Tai%20lieu%20tong%20hop/04_Danh_muc_va_Phu_luc.md#msg-err-pay-006) *"Vui lòng chọn ít nhất 02 hồ sơ để thanh toán nhiều hồ sơ."*, giữ nguyên popup. |
+| | | | **TH2 - Có hồ sơ không còn ở trạng thái Chờ thanh toán** (ví dụ đã được thanh toán ở phiên khác hoặc tài khoản khác cùng tổ chức): Hệ thống hiển thị [MSG-ERR-PAY-007](../Tai%20lieu%20tong%20hop/04_Danh_muc_va_Phu_luc.md#msg-err-pay-007) *"Hồ sơ [Số đăng ký] không còn ở trạng thái Chờ thanh toán. Vui lòng tải lại danh sách."*, không tạo giao dịch. |
+| | | | **TH Hợp lệ**: Hệ thống đóng popup, hiển thị *"Đang chuyển sang Cổng thanh toán..."* và tạo một giao dịch thanh toán cho các hồ sơ đã chọn theo [Thanh toán nhiều hồ sơ trong một giao dịch](SRS_Thanh%20toan%20truc%20tuyen.md#417-thanh-toan-nhieu-ho-so-trong-mot-giao-dich). Sau khi Cổng thanh toán trả kết quả thành công, hệ thống quay về Tab Phiếu đăng ký, tải lại danh sách và mở [Popup Kết quả thanh toán nhiều hồ sơ](#41125-popup-ket-qua-thanh-toan-nhieu-ho-so). Kết quả không thành công hiển thị màn hình **Giao dịch thất bại** hoặc **Phiên giao dịch hết hạn** của Thanh toán trực tuyến. |
+
+---
+
+<a id="41125-popup-ket-qua-thanh-toan-nhieu-ho-so"></a>
+#### 4.1.12.5. Popup Kết quả thanh toán nhiều hồ sơ
+
+##### 4.1.12.5.1. Màn hình
+
+- Mở sau khi giao dịch thanh toán nhiều hồ sơ thành công.
+
+![Popup Kết quả thanh toán nhiều hồ sơ](images/UC_QLYC_PDK_Popup_Ket_qua_thanh_toan_nhieu_ho_so.png)
+
+##### 4.1.12.5.2. Mô tả thông tin trên màn hình
+
+| Trường thông tin | Kiểu dữ liệu | Bắt buộc | Mặc định | Mô tả |
+| :-- | :-- | :-- | :-- | :-- |
+| Tiêu đề popup | - | - | `THANH TOÁN THÀNH CÔNG` | Control UI: Label in hoa, màu xanh lá, có biểu tượng dấu tích. |
+| Nội dung thông báo | Text(1000) | - | - | Control UI: Label.<br>- Nội dung: *"Cảm ơn Quý khách đã sử dụng dịch vụ của Cục Đăng ký giao dịch bảo đảm và Bồi thường nhà nước. Các hồ sơ dưới đây đã được thanh toán và chuyển sang trạng thái Chờ duyệt. Biên lai điện tử và Mã PIN được gửi tới email của Quý khách."* |
+| Mã giao dịch | String(50) | - | Theo Cổng thanh toán | Mã giao dịch Cổng thanh toán trả về, dùng chung cho mọi hồ sơ trong giao dịch. |
+| Thời gian thanh toán | Datetime | - | Theo Cổng thanh toán | Định dạng `dd/mm/yyyy HH:mm:ss`. |
+| Tổng tiền | Decimal(18,0) | - | Theo giao dịch | Tổng số tiền đã thanh toán, đơn vị VNĐ. |
+| **I. Danh sách hồ sơ đã thanh toán** | - | - | - | Control UI: Bảng, không phân trang. |
+| Cột: STT, Số đăng ký, Loại đăng ký | - | - | Theo hồ sơ | Như Popup Thanh toán nhiều hồ sơ. |
+| Cột: Lệ phí (VNĐ) | Decimal(18,0) | - | Theo giao dịch | Số tiền đã thu của từng hồ sơ. |
+| Cột: Mã PIN | String(20) | - | Theo hệ thống | Mã PIN được cấp cho hồ sơ khi thanh toán thành công; chỉ có với Đăng ký lần đầu và Thông báo xử lý tài sản bảo đảm lần đầu cho tài sản chưa đăng ký; trường hợp khác hiển thị `—`. |
+| Cột: Trạng thái | Enum(String(50)) | - | `Chờ duyệt` | Control UI: Badge trạng thái. |
+| Cột: Biên lai | - | - | - | Control UI: Button viền `Xem biên lai` trên từng dòng. |
+
+##### 4.1.12.5.3. Chức năng trên màn hình
+
+| STT | Tên chức năng | Định dạng | Mô tả |
+| :-- | :-- | :-- | :-- |
+| 1 | Xem biên lai | Button | Mở biên lai điện tử của hồ sơ trên dòng, xử lý như chức năng `XEM BIÊN LAI` tại [MH02 - Màn hình Kết quả thanh toán thành công](SRS_Thanh%20toan%20truc%20tuyen.md#415-mh02---man-hinh-ket-qua-thanh-toan-thanh-cong); biên lai chưa phát hành thì hiển thị [MSG-WRN-PAY-001](../Tai%20lieu%20tong%20hop/04_Danh_muc_va_Phu_luc.md#msg-wrn-pay-001). |
+| 2 | Đóng | Button | Button chính, cùng nút `X` ở góc phải tiêu đề. Đóng popup, giữ nguyên Tab Phiếu đăng ký đã tải lại. |

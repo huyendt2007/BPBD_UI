@@ -34,6 +34,8 @@ Cho phép Cán bộ nghiệp vụ lập mới hoặc cập nhật thông tin chi
 ##### 4.3.2.11.2.2. UC260.MH01 - Màn hình Thêm mới / Cập nhật hồ sơ tiếp công dân
 Màn hình cung cấp biểu mẫu nhập thông tin tiếp công dân chia làm 4 khối nội dung (Khối A, B, C, D) giúp cán bộ nghiệp vụ nhập liệu và cập nhật hồ sơ vụ việc.
 
+![Màn hình Thêm mới / Cập nhật hồ sơ tiếp công dân](images/UC260_MH01_Them_moi_Cap_nhat_ho_so_tiep_cong_dan.png)
+
 ###### Mô tả thông tin trên màn hình:
 | Trường thông tin | Kiểu dữ liệu | Bắt buộc | Mặc định | Mô tả |
 | :--- | :--- | :--- | :--- | :--- |
@@ -123,17 +125,17 @@ Màn hình cung cấp biểu mẫu nhập thông tin tiếp công dân chia làm
 |  |  |  | - Xử lý: Hệ thống gỡ tệp khỏi danh sách đính kèm hiện tại của hồ sơ, cập nhật lại lưới hiển thị và hiển thị thông báo Toast: "Đã gỡ bỏ tệp đính kèm". |
 | 4 | Lưu nháp | Nút | - Thao tác: NSD click nút Lưu nháp. |
 |  |  |  | - Xử lý: Hệ thống kiểm tra dữ liệu bắt buộc tối thiểu: |
-|  |  |  | - TH1 (Bỏ trống họ tên): Trường Họ và tên công dân / Tên tổ chức bị bỏ trống. Hệ thống hiển thị thông báo lỗi: "Vui lòng nhập Họ tên công dân trước khi lưu nháp". Focus và highlight viền đỏ trường trống. Không thực hiện lưu. |
+|  |  |  | - TH1 (Bỏ trống họ tên): Trường Họ và tên công dân / Tên tổ chức bị bỏ trống. Hệ thống hiển thị thông báo lỗi: [MSG-ERR-VAL-001] dưới trường bỏ trống. Focus và highlight viền đỏ trường trống. Không thực hiện lưu. |
 |  |  |  | - TH Hợp lệ: Hệ thống lưu trữ hồ sơ tiếp công dân với trạng thái `Lưu nháp` (hoặc giữ nguyên trạng thái cũ nếu là hồ sơ chỉnh sửa), lưu trữ các file đã upload, ghi nhật ký hệ thống (Audit Log), hiển thị thông báo thành công: "Đã lưu nháp dữ liệu hồ sơ tiếp công dân thành công!" và đóng form quay lại màn hình Tra cứu (UC261.MH01). |
 | 5 | Hoàn thành giải quyết | Nút | - Thao tác: NSD click nút Hoàn thành giải quyết. |
 |  |  |  | - Xử lý: Hệ thống thực hiện kiểm tra tính hợp lệ toàn diện (Validate): |
-|  |  |  | - TH1 (Bỏ trống trường thông tin bắt buộc chung): Một trong các trường bắt buộc (`Ngày tiếp nhận`, `Hình thức tiếp nhận`, `Loại vụ việc`, `Họ và tên`, `Số điện thoại`, `Địa chỉ`, `Tỉnh/Thành phố`, `Tóm tắt nội dung`, `Nội dung chi tiết`, `Cán bộ xử lý`, `Trạng thái xử lý`, `Phân loại nội dung xử lý`) bị bỏ trống hoặc chưa chọn. Hệ thống hiển thị thông báo lỗi: "Vui lòng điền đầy đủ các thông tin bắt buộc (*)", highlight viền đỏ các trường bị lỗi và focus vào trường lỗi đầu tiên. Không thực hiện lưu. |
-|  |  |  | - TH2 (Bỏ trống số định danh Cá nhân): Loại đối tượng chọn là Cá nhân nhưng Số CMND/CCCD/Hộ chiếu bị bỏ trống. Hệ thống báo lỗi: "Vui lòng nhập Số CMND/CCCD/Hộ chiếu". Focus và highlight viền đỏ ô lỗi. |
-|  |  |  | - TH3 (Bỏ trống Mã số thuế Tổ chức): Loại đối tượng chọn là Tổ chức nhưng Mã số thuế bị bỏ trống. Hệ thống báo lỗi: "Vui lòng nhập Mã số thuế của tổ chức". Focus và highlight viền đỏ ô lỗi. |
-|  |  |  | - TH4 (Bỏ trống thông tin bổ sung): Trạng thái xử lý chọn là "Chờ bổ sung hồ sơ" nhưng Nội dung yêu cầu bổ sung chi tiết bị bỏ trống. Hệ thống báo lỗi: "Vui lòng điền nội dung yêu cầu bổ sung hồ sơ chi tiết". Focus và highlight viền đỏ ô lỗi. |
-|  |  |  | - TH5 (Bỏ trống kết quả giải quyết): Trạng thái chọn là "Đã trả lời" và Phân loại chọn là "Thuộc thẩm quyền giải quyết" nhưng một trong các trường kết quả (Kết luận giải quyết, Số văn bản kết quả, Tóm tắt kết luận trả lời, Tệp quyết định giải quyết) bị bỏ trống. Hệ thống báo lỗi: "Vui lòng điền kết luận giải quyết, số văn bản và nội dung tóm tắt kết quả". Focus và highlight viền đỏ ô lỗi. |
-|  |  |  | - TH6 (Bỏ trống thông tin chuyển đơn): Phân loại chọn là "Chuyển cơ quan khác" nhưng một trong các trường kết quả (Cơ quan được chuyển đến, Số văn bản chuyển đơn, Tệp công văn chuyển đơn) bị bỏ trống. Hệ thống báo lỗi: "Vui lòng nhập cơ quan nhận chuyển giao và số văn bản chuyển đơn". Focus và highlight viền đỏ ô lỗi. |
-|  |  |  | - TH7 (Bỏ trống thông tin từ chối): Phân loại chọn là "Không đủ điều kiện thụ lý" nhưng một trong các trường kết quả (Lý do từ chối, Tệp văn bản từ chối) bị bỏ trống. Hệ thống báo lỗi: "Vui lòng nhập lý do từ chối thụ lý". Focus và highlight viền đỏ ô lỗi. |
+|  |  |  | - TH1 (Bỏ trống trường thông tin bắt buộc chung): Một trong các trường bắt buộc (`Ngày tiếp nhận`, `Hình thức tiếp nhận`, `Loại vụ việc`, `Họ và tên`, `Số điện thoại`, `Địa chỉ`, `Tỉnh/Thành phố`, `Tóm tắt nội dung`, `Nội dung chi tiết`, `Cán bộ xử lý`, `Trạng thái xử lý`, `Phân loại nội dung xử lý`) bị bỏ trống hoặc chưa chọn. Hệ thống hiển thị thông báo lỗi: [MSG-ERR-VAL-001] dưới trường bỏ trống, highlight viền đỏ các trường bị lỗi và focus vào trường lỗi đầu tiên. Không thực hiện lưu. |
+|  |  |  | - TH2 (Bỏ trống số định danh Cá nhân): Loại đối tượng chọn là Cá nhân nhưng Số CMND/CCCD/Hộ chiếu bị bỏ trống. Hệ thống báo lỗi: [MSG-ERR-VAL-001] dưới trường bỏ trống. Focus và highlight viền đỏ ô lỗi. |
+|  |  |  | - TH3 (Bỏ trống Mã số thuế Tổ chức): Loại đối tượng chọn là Tổ chức nhưng Mã số thuế bị bỏ trống. Hệ thống báo lỗi: [MSG-ERR-VAL-001] dưới trường bỏ trống. Focus và highlight viền đỏ ô lỗi. |
+|  |  |  | - TH4 (Bỏ trống thông tin bổ sung): Trạng thái xử lý chọn là "Chờ bổ sung hồ sơ" nhưng Nội dung yêu cầu bổ sung chi tiết bị bỏ trống. Hệ thống báo lỗi: [MSG-ERR-VAL-001] dưới trường bỏ trống. Focus và highlight viền đỏ ô lỗi. |
+|  |  |  | - TH5 (Bỏ trống kết quả giải quyết): Trạng thái chọn là "Đã trả lời" và Phân loại chọn là "Thuộc thẩm quyền giải quyết" nhưng một trong các trường kết quả (Kết luận giải quyết, Số văn bản kết quả, Tóm tắt kết luận trả lời, Tệp quyết định giải quyết) bị bỏ trống. Hệ thống báo lỗi: [MSG-ERR-VAL-001] dưới trường bỏ trống. Focus và highlight viền đỏ ô lỗi. |
+|  |  |  | - TH6 (Bỏ trống thông tin chuyển đơn): Phân loại chọn là "Chuyển cơ quan khác" nhưng một trong các trường kết quả (Cơ quan được chuyển đến, Số văn bản chuyển đơn, Tệp công văn chuyển đơn) bị bỏ trống. Hệ thống báo lỗi: [MSG-ERR-VAL-001] dưới trường bỏ trống. Focus và highlight viền đỏ ô lỗi. |
+|  |  |  | - TH7 (Bỏ trống thông tin từ chối): Phân loại chọn là "Không đủ điều kiện thụ lý" nhưng một trong các trường kết quả (Lý do từ chối, Tệp văn bản từ chối) bị bỏ trống. Hệ thống báo lỗi: [MSG-ERR-VAL-001] dưới trường bỏ trống. Focus và highlight viền đỏ ô lỗi. |
 |  |  |  | - TH8 (Sai định dạng dữ liệu): Định dạng Số điện thoại hoặc Email hoặc Số định danh/MST nhập sai quy chuẩn. Hệ thống hiển thị cảnh báo lỗi định dạng tại trường tương ứng. Focus và highlight viền đỏ ô lỗi. |
 |  |  |  | - TH9 (Sai logic ngày): Ngày tiếp nhận hoặc Ngày ban hành lớn hơn ngày hiện tại, hoặc Ngày hoàn thành kết quả nhỏ hơn Ngày tiếp nhận. Hệ thống hiển thị thông báo lỗi logic ngày và chặn lưu. |
 |  |  |  | - TH Hợp lệ: Hệ thống tiến hành lưu thông tin hồ sơ và thực hiện các luồng phụ theo trạng thái:<br>\+ Nếu Trạng thái chọn là "Chờ bổ sung hồ sơ": Cập nhật trạng thái hồ sơ thành `Chờ bổ sung hồ sơ`. Nếu có check Gửi Email, hệ thống tự động đẩy email yêu cầu bổ sung chứa danh mục tài liệu thiếu vào hàng đợi gửi đi. Hiển thị thông báo Toast: "Hồ sơ đã chuyển trạng thái chờ bổ sung. Đã gửi Email tự động yêu cầu tài liệu đính kèm đến công dân thành công!" và đóng form quay lại danh sách.<br>\+ Nếu Trạng thái chọn là "Đã trả lời" và Phân loại chọn là "Thuộc thẩm quyền": Cập nhật trạng thái hồ sơ thành `Đã trả lời`. Nếu có check Gửi Email, tự động đẩy email thông báo kết quả kèm tệp quyết định giải quyết PDF vào hàng đợi gửi đi. Hiển thị thông báo Toast: "Ban hành quyết định giải quyết thành công! Đã gửi Email kết quả PDF tự động đến công dân." và đóng form quay lại danh sách.<br>\+ Nếu Phân loại chọn là "Chuyển cơ quan khác": Cập nhật trạng thái hồ sơ thành `Đã chuyển đơn`. Tự động đẩy email thông báo chuyển đơn thư kèm tệp công văn chuyển đơn PDF vào hàng đợi gửi đi. Hiển thị thông báo Toast: "Đã chuyển đơn thư đến cơ quan có thẩm quyền. Đã gửi Email thông báo kèm bản sao công văn." và đóng form quay lại danh sách.<br>\+ Nếu Phân loại chọn là "Không đủ điều kiện thụ lý": Cập nhật trạng thái hồ sơ thành `Không thụ lý`. Tự động đẩy email thông báo từ chối kèm tệp văn bản từ từ chối PDF vào hàng đợi gửi đi. Hiển thị thông báo Toast: "Từ chối thụ lý giải quyết hồ sơ thành công. Đã gửi Email thông báo kèm file PDF." và đóng form quay lại danh sách.<br>\+ Trường hợp hợp lệ khác: Lưu dữ liệu bình thường, hiển thị thông báo Toast: "Cập nhật tiến trình xử lý hồ sơ tiếp công dân thành công!" và đóng form quay lại danh sách. |
@@ -160,6 +162,8 @@ Cho phép Cán bộ nghiệp vụ và Lãnh đạo đơn vị NRAST thực hiệ
 
 ##### 4.3.2.11.3.2. UC261.MH01 - Màn hình Tra cứu danh sách tiếp công dân và giải quyết khiếu nại, tố cáo
 Màn hình cung cấp giao diện lọc tìm kiếm collapsible phía trên và Grid kết quả hiển thị danh sách hồ sơ tiếp công dân phía dưới.
+
+![Màn hình Tra cứu danh sách tiếp công dân và giải quyết khiếu nại, tố cáo](images/UC261_MH01_Tra_cuu_danh_sach_tiep_cong_dan.png)
 
 ###### Mô tả thông tin trên màn hình:
 | Trường thông tin | Kiểu dữ liệu | Bắt buộc | Mặc định | Mô tả |
@@ -214,6 +218,8 @@ Màn hình cung cấp giao diện lọc tìm kiếm collapsible phía trên và 
 ##### 4.3.2.11.4. UC260.MH02 - Màn hình Xem chi tiết hồ sơ tiếp công dân
 Màn hình cung cấp giao diện chỉ đọc (Read-only) hiển thị toàn bộ thông tin hồ sơ tiếp công dân và kết quả xử lý.
 
+![Màn hình Xem chi tiết hồ sơ tiếp công dân](images/UC260_MH02_Xem_chi_tiet_ho_so_tiep_cong_dan.png)
+
 ###### Mô tả thông tin trên màn hình:
 \-   Mọi thông tin giống như màn hình Nhập mới / Cập nhật (UC260.MH01) nhưng tất cả các trường dữ liệu đều hiển thị ở dạng **Label** chỉ đọc.
 \-   **Ràng buộc ẩn trường trống:** Đối với các trường không bắt buộc (như Số hợp đồng, số đăng ký BPBĐ liên kết...), nếu không có dữ liệu gốc (rỗng hoặc null), hệ thống sẽ tự động ẩn toàn bộ dòng/trường đó đi để tiết kiệm không gian và tối ưu hóa hiển thị.
@@ -231,6 +237,8 @@ Màn hình cung cấp giao diện chỉ đọc (Read-only) hiển thị toàn b�
 
 ##### 4.3.2.11.5. UC260.MH03 - Màn hình Xem trước tài liệu đính kèm (Preview Modal)
 Màn hình popup toàn màn hình mô phỏng nội dung chi tiết của tệp đính kèm (Đơn khiếu nại/tố cáo gốc) được hiển thị dưới dạng văn bản A4 chuẩn nhà nước.
+
+![Màn hình Xem trước tài liệu đính kèm (Preview Modal)](images/UC260_MH03_Xem_truoc_tai_lieu_dinh_kem.png)
 
 ###### Mô tả thông tin trên màn hình:
 \-   **Header:** Hiển thị Tên tệp đính kèm đang xem, nút **In tài liệu**, nút **Tải xuống**, và nút **Đóng** modal.
@@ -273,6 +281,8 @@ Cho phép Cán bộ nghiệp vụ thực hiện xóa hồ sơ tiếp công dân 
 ##### 4.3.2.11.6.2. UC262.MH01 - Modal Xác nhận xóa hồ sơ
 Modal dialog hiển thị đè lên màn hình Danh sách tra cứu (UC261.MH01) khi cán bộ click nút Xóa.
 
+![Modal Xác nhận xóa hồ sơ](images/UC262_MH01_Modal_Xac_nhan_xoa_ho_so.png)
+
 ###### Mô tả thông tin trên màn hình:
 \-   Mã hồ sơ tiếp công dân cần xóa (Label).
 \-   Trường nhập **Lý do xóa hồ sơ tiếp dân** (Textarea, Bắt buộc).
@@ -282,7 +292,7 @@ Modal dialog hiển thị đè lên màn hình Danh sách tra cứu (UC261.MH01)
 | :--- | :--- | :--- | :--- |
 | 1 | Xác nhận | Nút | - Thao tác: NSD click nút Xác nhận. |
 |  |  |  | - Xử lý: Hệ thống thực hiện kiểm tra lý do xóa: |
-|  |  |  | - TH1 (Bỏ trống lý do): Trường Lý do xóa bị bỏ trống. Hệ thống hiển thị thông báo lỗi: "Vui lòng nhập lý do xóa hồ sơ tiếp dân!". Không thực hiện xóa. |
+|  |  |  | - TH1 (Bỏ trống lý do): Trường Lý do xóa bị bỏ trống. Hệ thống hiển thị thông báo lỗi: [MSG-ERR-VAL-001] dưới trường bỏ trống. Không thực hiện xóa. |
 |  |  |  | - TH Hợp lệ: Hệ thống tiến hành cập nhật cờ xóa logic `IsDeleted = 1`, lưu trữ lý do xóa, tên người xóa, ngày xóa vào bảng CSDL, hiển thị thông báo Toast thành công: `Đã xóa hồ sơ [Mã hồ sơ] thành công!`, đóng modal và tải lại lưới danh sách kết quả. |
 | 2 | Hủy | Nút | - Thao tác: NSD click nút Hủy. |
 |  |  |  | - Xử lý: Đóng Modal cảnh báo xóa hồ sơ, giữ nguyên dữ liệu hồ sơ và trạng thái hiển thị. |

@@ -11,10 +11,10 @@ Cho phép quản lý hồ sơ tài khoản khách hàng (cá nhân, tổ chức 
 - Kết xuất danh sách tài khoản khách hàng ra tệp Excel phục vụ công tác quản lý và báo cáo.
 
 a. Phân quyền
-- Quản trị hệ thống (QTHT).
+- Người dùng được phân quyền thực hiện tính năng, theo [Quản lý tài khoản khách hàng - Phân quyền hệ thống Quản trị hệ thống - Tài liệu tổng hợp](../../Tai%20lieu%20tong%20hop/07_Phan_quyen_he_thong_QTHT.md#pqqt-tk-khach-hang).
 
 b. Điều kiện thực hiện
-- Cán bộ quản trị đã đăng nhập thành công vào Website Quản trị.
+- Người dùng đã đăng nhập Website Quản trị và có quyền truy cập menu `Quản trị hệ thống` > `Quản lý tài khoản khách hàng`.
 
 ---
 
@@ -22,7 +22,7 @@ b. Điều kiện thực hiện
 
 ###### 4.3.1.4.2.1. Màn hình
 
-![Màn hình Tra cứu tài khoản khách hàng](../../images/UC009/UC009_01_MH01_Tra_cuu_tai_khoan_khach_hang.png)
+![Màn hình Tra cứu tài khoản khách hàng](images/UC009_01_MH01_Tra_cuu_tai_khoan_khach_hang.png)
 
 ###### 4.3.1.4.2.2. Mô tả thông tin trên màn hình
 
@@ -38,8 +38,8 @@ b. Điều kiện thực hiện
 | Loại tài khoản | Enum(String(50)) | Không | Tất cả | Control UI: Combobox.<br>Gồm:<br>+ Tất cả<br>+ Tài khoản chính<br>+ Tài khoản phụ |
 | Nguồn xác thực | Enum(String(50)) | Không | Tất cả | Control UI: Combobox.<br>Gồm:<br>+ Tất cả<br>+ VNeID<br>+ Nội bộ<br>+ VNeID, Nội bộ<br>- Lọc chính xác theo (các) nguồn xác thực đang liên kết với hồ sơ tài khoản. |
 | Phân loại khách hàng | Enum(String(50)) | Không | Tất cả | Control UI: Combobox.<br>Gồm:<br>+ Tất cả<br>+ Trong nước<br>+ Nước ngoài |
-| Từ ngày | Date | Không | Ngày đầu tháng hiện tại | Control UI: Datepicker.<br>- Lọc theo ngày tạo hồ sơ tài khoản, định dạng nhập `dd/mm/yyyy`.<br>- Mặc định là ngày đầu tiên của tháng hiện tại.<br>- Rule so sánh khoảng ngày - **[BR-VAL-007]**. |
-| Đến ngày | Date | Không | Ngày hiện tại | Control UI: Datepicker.<br>- Lọc theo ngày tạo hồ sơ tài khoản, định dạng nhập `dd/mm/yyyy`.<br>- Mặc định là ngày hiện tại.<br>- Nếu Từ ngày lớn hơn Đến ngày, vi phạm **[BR-VAL-007]**, hiển thị **[MSG-ERR-VAL-007]**. |
+| Từ ngày | Date | Không | Trống | Control UI: Datepicker, placeholder "dd/mm/yyyy".<br>- Lọc theo ngày tạo hồ sơ tài khoản, định dạng nhập `dd/mm/yyyy`.<br>- Mặc định để trống: khi mở màn hình, danh sách không lọc theo ngày tạo.<br>- Rule so sánh khoảng ngày - **[BR-VAL-007]**. |
+| Đến ngày | Date | Không | Trống | Control UI: Datepicker, placeholder "dd/mm/yyyy".<br>- Lọc theo ngày tạo hồ sơ tài khoản, định dạng nhập `dd/mm/yyyy`.<br>- Mặc định để trống: khi mở màn hình, danh sách không lọc theo ngày tạo.<br>- Nếu Từ ngày lớn hơn Đến ngày, vi phạm **[BR-VAL-007]**, hiển thị **[MSG-ERR-VAL-007]**. |
 | Trạng thái | Enum(String(50)) | Không | Tất cả | Control UI: Combobox.<br>Gồm:<br>+ Tất cả<br>+ Đang hoạt động<br>+ Bị khóa<br>+ Đóng |
 | **II. Bảng danh sách kết quả** | - | - | 50 bản ghi/trang | Control UI: Bảng/Lưới hiển thị.<br>- Hiển thị danh sách tài khoản khách hàng chung.<br>- Sắp xếp mặc định theo Ngày tạo giảm dần.<br>- Hiển thị tổng số bản ghi phù hợp bộ lọc.<br>- Tùy chọn số bản ghi/trang: 10, 20, 50, 100, mặc định 50.<br>- Trạng thái có dữ liệu: Hiển thị danh sách các bản ghi kết quả theo cấu trúc các cột quy định.<br>- Trạng thái không có dữ liệu (Empty State): Khi không tìm thấy kết quả phù hợp với điều kiện tìm kiếm, bảng hiển thị duy nhất 01 dòng căn giữa trên toàn bộ chiều rộng bảng, in nghiêng với nội dung theo MessageList dùng chung [MSG-INF-SYS-001]. |
 | STT | Integer(10) | - | - | Control UI: Text hiển thị (Read-only).<br>- Số thứ tự tăng dần theo danh sách hiển thị. |
@@ -63,9 +63,9 @@ b. Điều kiện thực hiện
 | 1 | Tìm kiếm | Button | **TH1 (Tìm kiếm không hợp lệ)**: Nhập ngày sai định dạng `dd/mm/yyyy` hoặc Từ ngày lớn hơn Đến ngày. Vi phạm **[BR-VAL-007]**, hệ thống chặn tìm kiếm, cảnh báo đỏ viền ô nhập lỗi đầu tiên, hiển thị thông báo lỗi **[MSG-ERR-VAL-007]** ngay phía dưới ô nhập và tự động focus con trỏ vào ô lỗi đó. |
 | | | | **TH2 (Không có dữ liệu trả về)**:<br>+ Bảng kết quả: Hiển thị duy nhất 01 dòng căn giữa trên toàn bộ chiều rộng bảng, in nghiêng với nội dung theo MessageList dùng chung **[MSG-INF-SYS-001]**.<br>+ Thanh phân trang: Dòng số lượng hiển thị *"Hiển thị 0-0 của 0 bản ghi"*; các nút điều hướng trang (&#124;&lt;&lt;, &lt;, các số trang, &gt;, &gt;&gt;&#124;) ở trạng thái khóa mờ (Disabled).<br>+ Nút "Kết xuất Excel": Thiết lập ở trạng thái khóa mờ (Disabled) kèm tooltip: *"Không có dữ liệu để kết xuất Excel"*. |
 | | | | **TH3 (Có dữ liệu trả về)**:<br>+ Bảng kết quả: Hiển thị danh sách các bản ghi thỏa mãn điều kiện lọc theo đúng cấu trúc các cột quy định, sắp xếp mặc định theo Ngày tạo giảm dần.<br>+ Thanh phân trang: Hiển thị thông tin phân trang thực tế (ví dụ: *"Hiển thị 1-10 của 25 bản ghi"*), kích hoạt khả dụng các nút điều hướng trang tương ứng theo số lượng trang.<br>+ Nút "Kết xuất Excel": Thiết lập ở trạng thái khả dụng (Enabled) cho phép người dùng click để xuất dữ liệu. |
-| 2 | Xóa bộ lọc | Button/Link | Đặt lại toàn bộ tiêu chí Bộ lọc tìm kiếm về giá trị mặc định (Từ ngày trở về ngày đầu tháng hiện tại, Đến ngày trở về ngày hiện tại, các ô nhập về trống, combobox về Tất cả) và tải lại danh sách kết quả. |
+| 2 | Xóa bộ lọc | Button/Link | Đặt lại toàn bộ tiêu chí Bộ lọc tìm kiếm về giá trị mặc định (Từ ngày, Đến ngày và các ô nhập về trống, combobox về Tất cả) và tải lại danh sách kết quả. |
 | 3 | Thêm mới | Button | Mở **MH02 - Popup Thêm mới / Cập nhật tài khoản khách hàng** ở chế độ Thêm mới. |
-| 4 | Đặt lại mật khẩu | Icon | Khi click, hệ thống mở **MH06 - Popup Đặt lại mật khẩu** để cán bộ quản trị nhập mật khẩu mới cho nguồn xác thực Nội bộ của tài khoản. |
+| 4 | Đặt lại mật khẩu | Icon | Khi click, hệ thống mở **MH06 - Popup Đặt lại mật khẩu** để người dùng nhập mật khẩu mới cho nguồn xác thực Nội bộ của tài khoản. |
 | 5 | Cập nhật | Icon | Khi click, hệ thống mở **MH02 - Popup Thêm mới / Cập nhật tài khoản khách hàng** ở chế độ Cập nhật tương ứng theo Loại khách hàng (Cá nhân hoặc Tổ chức) của bản ghi được chọn. |
 | 6 | Khóa / Mở khóa | Icon | - Nếu trạng thái bản ghi là `Đang hoạt động`: Click mở **MH03 - Popup Xác nhận Khóa / Mở khóa / Đóng / Xóa tài khoản khách hàng** với loại thao tác là `Khóa` để thực hiện tạm khóa tài khoản (nếu khóa tài khoản chính tổ chức thì tự động khóa toàn bộ tài khoản phụ trực thuộc).<br>- Nếu trạng thái bản ghi là `Bị khóa`: Click mở **MH03 - Popup Xác nhận Khóa / Mở khóa / Đóng / Xóa tài khoản khách hàng** với loại thao tác là `Mở khóa` để khôi phục trạng thái hoạt động cho tài khoản. |
 | 7 | Đóng | Icon | Khi click, hệ thống mở **MH03 - Popup Xác nhận Khóa / Mở khóa / Đóng / Xóa tài khoản khách hàng** với loại thao tác là `Đóng` để xác nhận đóng vĩnh viễn tài khoản khách hàng (nếu đóng tài khoản chính tổ chức thì tự động đóng toàn bộ tài khoản phụ trực thuộc). |
@@ -79,9 +79,9 @@ b. Điều kiện thực hiện
 
 ###### 4.3.1.4.3.1. Màn hình
 
-![Màn hình Thêm mới tài khoản khách hàng](../../images/UC009/UC009_02_MH01_Them_moi_tai_khoan_khach_hang.png)
-![Màn hình Chỉnh sửa tài khoản khách hàng Cá nhân](../../images/UC009/UC009_03_UC1_Sua_tai_khoan_khach_hang_ca_nhan.png)
-![Màn hình Chỉnh sửa tài khoản khách hàng Tổ chức](../../images/UC009/UC009_03_UC2_Sua_tai_khoan_khach_hang_to_chuc.png)
+![Màn hình Thêm mới tài khoản khách hàng](images/UC009_02_MH01_Them_moi_tai_khoan_khach_hang.png)
+![Màn hình Chỉnh sửa tài khoản khách hàng Cá nhân](images/UC009_03_UC1_Sua_tai_khoan_khach_hang_ca_nhan.png)
+![Màn hình Chỉnh sửa tài khoản khách hàng Tổ chức](images/UC009_03_UC2_Sua_tai_khoan_khach_hang_to_chuc.png)
 
 ###### 4.3.1.4.3.2. Mô tả thông tin trên màn hình
 
@@ -186,7 +186,7 @@ b. Điều kiện thực hiện
 
 ###### 4.3.1.4.4.1. Màn hình
 
-![Popup Xác nhận Khóa / Mở khóa / Đóng / Xóa tài khoản khách hàng](../../images/UC009/UC009_04_MH01_Popup_xac_nhan_dong_xoa_tai_khoan_khach_hang.png)
+![Popup Xác nhận Khóa / Mở khóa / Đóng / Xóa tài khoản khách hàng](images/UC009_04_MH01_Popup_xac_nhan_dong_xoa_tai_khoan_khach_hang.png)
 
 ###### 4.3.1.4.4.2. Mô tả thông tin trên màn hình
 
@@ -209,7 +209,7 @@ b. Điều kiện thực hiện
 
 ###### 4.3.1.4.5.1. Màn hình
 
-![Màn hình Kết xuất Excel](../../images/UC009/UC009_07_MH01_Ket_xuat_excel.png)
+![Màn hình Kết xuất Excel](images/UC009_07_MH01_Ket_xuat_excel.png)
 
 ###### 4.3.1.4.5.2. Mô tả thông tin trên màn hình
 
@@ -229,9 +229,9 @@ b. Điều kiện thực hiện
 
 ###### 4.3.1.4.6.1. Màn hình
 
-![Màn hình Xem chi tiết tài khoản khách hàng Cá nhân](../../images/UC009/UC009_08_UC1_Xem_chi_tiet_tai_khoan_khach_hang_ca_nhan.png)
-![Màn hình Xem chi tiết tài khoản khách hàng Tổ chức](../../images/UC009/UC009_08_UC2_Xem_chi_tiet_tai_khoan_khach_hang_to_chuc.png)
-![Màn hình Xem chi tiết tài khoản phụ trực thuộc](../../images/UC009/UC009_08_UC2_Xem_chi_tiet_tai_khoan_phu_truc_thuoc.png)
+![Màn hình Xem chi tiết tài khoản khách hàng Cá nhân](images/UC009_08_UC1_Xem_chi_tiet_tai_khoan_khach_hang_ca_nhan.png)
+![Màn hình Xem chi tiết tài khoản khách hàng Tổ chức](images/UC009_08_UC2_Xem_chi_tiet_tai_khoan_khach_hang_to_chuc.png)
+![Màn hình Xem chi tiết tài khoản phụ trực thuộc](images/UC009_08_UC2_Xem_chi_tiet_tai_khoan_phu_truc_thuoc.png)
 
 ###### 4.3.1.4.6.2. Mô tả thông tin trên màn hình
 
@@ -318,14 +318,14 @@ b. Điều kiện thực hiện
 
 ###### 4.3.1.4.7.1. Màn hình
 
-![Màn hình Đặt lại mật khẩu](../../images/UC009/UC009_09_MH01_Dat_lai_mat_khau.png)
+![Màn hình Đặt lại mật khẩu](images/UC009_09_MH01_Dat_lai_mat_khau.png)
 
 ###### 4.3.1.4.7.2. Mô tả thông tin trên màn hình
 
 | Trường thông tin | Kiểu dữ liệu | Bắt buộc | Mặc định | Mô tả |
 | :--- | :--- | :--- | :--- | :--- |
 | Email (Tên đăng nhập) | String(255) | Không | Theo bản ghi | Control UI: Text hiển thị (Read-only).<br>- Email là Tên đăng nhập của nguồn xác thực Nội bộ. |
-| Mật khẩu mới | Password | Có | Trống | Control UI: Input password.<br>- Mật khẩu mới do quản trị viên nhập, tuân thủ quy tắc phức tạp mật khẩu hệ thống cấu hình tại UC561.<br>- Có biểu tượng con mắt để ẩn/hiện ký tự đã nhập. |
+| Mật khẩu mới | Password | Có | Trống | Control UI: Input password.<br>- Mật khẩu mới do người dùng nhập, tuân thủ quy tắc phức tạp mật khẩu hệ thống cấu hình tại UC561.<br>- Có biểu tượng con mắt để ẩn/hiện ký tự đã nhập. |
 | Nhập lại mật khẩu mới | Password | Có | Trống | Control UI: Input password.<br>- Nhập lại mật khẩu mới, bắt buộc phải trùng khớp với trường Mật khẩu mới.<br>- Có biểu tượng con mắt để ẩn/hiện ký tự đã nhập. |
 | Yêu cầu đổi mật khẩu khi đăng nhập lần tiếp theo | Boolean | Không | Có | Control UI: Checkbox.<br>- Mặc định được tích chọn. |
 

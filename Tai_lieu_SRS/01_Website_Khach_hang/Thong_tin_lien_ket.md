@@ -1,4 +1,4 @@
-﻿### 4.1.24. UCPS017 - Thông tin liên kết
+﻿### 4.1.24. UC018 - Thông tin liên kết
 
 #### 4.1.24.1. Mục đích
 
@@ -13,13 +13,19 @@
 
 \- Hệ thống hoạt động bình thường.
 
+*c. Quy tắc chung*
+
+\- Menu "Liên kết" trên thanh Top Navigation lấy danh sách Link theo cấu hình tại Website quản trị.
+
 ---
 
-#### 4.1.24.2. UCPS017.MH01 - Menu Thông tin liên kết
+#### 4.1.24.2. UC018.MH01 - Menu Thông tin liên kết
 
 ##### 4.1.24.2.1. Vị trí chức năng
 
 \- Menu dạng dropdown "Liên kết" nằm tại thanh Top Navigation của Website khách hàng, cạnh các mục "Trang chủ", "Tra cứu thông tin", "Tra cứu mã hồ sơ", "Hỗ trợ khách hàng".
+
+![Menu Thông tin liên kết](images/UC018_MH01_Menu_Thong_tin_lien_ket.png)
 
 ##### 4.1.24.2.2. Mô tả thông tin trên màn hình
 
@@ -46,5 +52,5 @@ Menu "Liên kết" chỉ hiển thị dữ liệu chỉ đọc, không phát sin
 
 | Mã tiêu chí | Nội dung nghiệm thu |
 | :--- | :--- |
-| AC-UCPS017-001 | Menu "Liên kết" hiển thị đúng danh sách Link đang ở trạng thái hiển thị theo thứ tự đã cấu hình tại UC540, không hard-code trên giao diện. |
-| AC-UCPS017-002 | Click vào Link mở đúng Đường dẫn (URL) đã cấu hình, đúng theo thiết lập Mở tab mới (tab mới hoặc tab hiện tại). |
+| AC-UC018-001 | Menu "Liên kết" hiển thị đúng danh sách Link đang ở trạng thái hiển thị theo thứ tự đã cấu hình tại UC540, không hard-code trên giao diện. |
+| AC-UC018-002 | Click vào Link mở đúng Đường dẫn (URL) đã cấu hình, đúng theo thiết lập Mở tab mới (tab mới hoặc tab hiện tại). |

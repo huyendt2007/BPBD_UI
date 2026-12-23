@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="1300" viewBox="0 0 980 1300" font-family="Arial, Helvetica, sans-serif">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2f6fb0"/></marker></defs>
+<rect x="0" y="0" width="980" height="1300" fill="#ffffff"/>
+<rect x="10" y="10" width="960" height="1280" fill="#fff" stroke="#333333" stroke-width="1.2"/>
+<line x1="10" y1="50" x2="970" y2="50" stroke="#333333"/>
+<text x="20" y="36" font-size="15" font-weight="bold" fill="#111">QT4.4. Quyết định GQBT - Sửa chữa, bổ sung QĐ (Mẫu 21/BTNN)</text>
+<rect x="10" y="50" width="480" height="40" fill="#f3f6fa" stroke="#333333" stroke-width="0.8"/>
+<text x="250" y="74" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#111">Cán bộ xử lý</text>
+<rect x="490" y="50" width="240" height="40" fill="#f3f6fa" stroke="#333333" stroke-width="0.8"/>
+<text x="610" y="74" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#111">Hệ thống</text>
+<line x1="490" y1="50" x2="490" y2="1290" stroke="#333333" stroke-width="0.8"/>
+<rect x="730" y="50" width="240" height="40" fill="#f3f6fa" stroke="#333333" stroke-width="0.8"/>
+<text x="850" y="74" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#111">Luồng / phân hệ khác</text>
+<line x1="730" y1="50" x2="730" y2="1290" stroke="#333333" stroke-width="0.8"/>
+<polyline points="850,178 850,246.5" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<polyline points="770,270 210,270" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<polyline points="130,301.25 130,358.75" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<polyline points="130,421.25 130,475" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<polyline points="130,545 130,587.25" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<polyline points="200,510 340,510 340,598.75" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<polyline points="130,672.75 130,726.5" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<polyline points="400,661.25 400,750 530,750" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<polyline points="820,661.25 820,680 640,680 640,707.25" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<polyline points="640,792.75 640,870 770,870" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<polyline points="770,990 690,990" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<polyline points="530,990 440,990" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<polyline points="300,990 30,990 30,270 50,270" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<polyline points="370,1025 370,1086.5" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<polyline points="450,1110 530,1110" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<polyline points="610,1145 610,1202" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<circle cx="850" cy="150" r="28" fill="#fff" stroke="#333333" stroke-width="1"/>
+<text x="850" y="153" font-size="11.5" text-anchor="middle" fill="#111">Bắt đầu</text>
+<polygon points="770,246.5 916,246.5 930,270 916,293.5 770,293.5" fill="#ede7f6" stroke="#5e35b1" stroke-width="1.2"/>
+<text x="844" y="266" font-size="12.5" text-anchor="middle" fill="#111">Từ QT4.1, QT4.2: QĐ Đã</text>
+<text x="844" y="281.5" font-size="12.5" text-anchor="middle" fill="#111">ban hành / Có hiệu lực</text>
+<rect x="50" y="238.75" width="160" height="62.5" rx="1" fill="#ffffff" stroke="#333333" stroke-width="1"/>
+<text x="130" y="258.25" font-size="12.5" text-anchor="middle" fill="#111">12. Sửa chữa, bổ sung</text>
+<text x="130" y="273.75" font-size="12.5" text-anchor="middle" fill="#111">QĐ (MH05c): sửa nội</text>
+<text x="130" y="289.25" font-size="12.5" text-anchor="middle" fill="#111">dung, Tiếp tục</text>
+<rect x="50" y="358.75" width="160" height="62.5" rx="1" fill="#ffffff" stroke="#333333" stroke-width="1"/>
+<text x="130" y="378.25" font-size="12.5" text-anchor="middle" fill="#111">13. MH05b: tệp Mẫu</text>
+<text x="130" y="393.75" font-size="12.5" text-anchor="middle" fill="#111">21/BTNN, tài liệu, chọn</text>
+<text x="130" y="409.25" font-size="12.5" text-anchor="middle" fill="#111">Hình thức ký</text>
+<polygon points="130,475 200,510 130,545 60,510" fill="#ffffff" stroke="#333333" stroke-width="1"/>
+<text x="130" y="513" font-size="11.5" text-anchor="middle" fill="#111">Hình thức ký?</text>
+<rect x="50" y="587.25" width="160" height="85.5" rx="1" fill="#ffffff" stroke="#333333" stroke-width="1"/>
+<text x="130" y="606.75" font-size="12.5" text-anchor="middle" fill="#111">14. Bước 2: Thiết lập các</text>
+<text x="130" y="622.25" font-size="12.5" text-anchor="middle" fill="#111">cấp trình ký, Trình Lãnh</text>
+<text x="130" y="637.75" font-size="12.5" text-anchor="middle" fill="#111">đạo</text>
+<rect x="98.3798828125" y="645.75" width="63.240234375" height="19" rx="9" fill="#fff3c4" stroke="#c99a06" stroke-width="0.8"/>
+<text x="130" y="657.75" font-size="11" text-anchor="middle" fill="#6b4e00">Chờ duyệt</text>
+<rect x="290" y="598.75" width="160" height="62.5" rx="1" fill="#ffffff" stroke="#333333" stroke-width="1"/>
+<text x="370" y="618.25" font-size="12.5" text-anchor="middle" fill="#111">15. Tải tệp PDF đã ký &amp;</text>
+<text x="370" y="633.75" font-size="12.5" text-anchor="middle" fill="#111">đóng dấu, Ban hành văn</text>
+<text x="370" y="649.25" font-size="12.5" text-anchor="middle" fill="#111">bản</text>
+<polygon points="50,726.5 196,726.5 210,750 196,773.5 50,773.5" fill="#ede7f6" stroke="#5e35b1" stroke-width="1.2"/>
+<text x="124" y="746" font-size="12.5" text-anchor="middle" fill="#111">QT4.1. Ký duyệt / Từ chối</text>
+<text x="124" y="761.5" font-size="12.5" text-anchor="middle" fill="#111">(bước 4)</text>
+<polygon points="770,598.75 916,598.75 930,630 916,661.25 770,661.25" fill="#ede7f6" stroke="#5e35b1" stroke-width="1.2"/>
+<text x="844" y="618.25" font-size="12.5" text-anchor="middle" fill="#111">Từ QT4.1: Quyết định</text>
+<text x="844" y="633.75" font-size="12.5" text-anchor="middle" fill="#111">sửa chữa, bổ sung được</text>
+<text x="844" y="649.25" font-size="12.5" text-anchor="middle" fill="#111">ban hành</text>
+<rect x="530" y="707.25" width="160" height="85.5" rx="1" fill="#c9f1f5" stroke="#333333" stroke-width="1"/>
+<text x="610" y="726.75" font-size="12.5" text-anchor="middle" fill="#111">Lưu 01 lần sửa chữa, bổ</text>
+<text x="610" y="742.25" font-size="12.5" text-anchor="middle" fill="#111">sung; chờ cập nhật hiệu</text>
+<text x="610" y="757.75" font-size="12.5" text-anchor="middle" fill="#111">lực, chưa tính kinh phí</text>
+<rect x="572.501220703125" y="765.75" width="74.99755859375" height="19" rx="9" fill="#fff3c4" stroke="#c99a06" stroke-width="0.8"/>
+<text x="610" y="777.75" font-size="11" text-anchor="middle" fill="#6b4e00">Đã ban hành</text>
+<polygon points="770,838.75 916,838.75 930,870 916,901.25 770,901.25" fill="#ede7f6" stroke="#5e35b1" stroke-width="1.2"/>
+<text x="844" y="858.25" font-size="12.5" text-anchor="middle" fill="#111">QT4.5. Cập nhật hiệu lực</text>
+<text x="844" y="873.75" font-size="12.5" text-anchor="middle" fill="#111">Quyết định sửa chữa, bổ</text>
+<text x="844" y="889.25" font-size="12.5" text-anchor="middle" fill="#111">sung</text>
+<rect x="290" y="351" width="160" height="78" rx="8" fill="#fafafa" stroke="#333333" stroke-width="1" stroke-dasharray="4,3"/>
+<text x="370" y="370.5" font-size="12.5" text-anchor="middle" fill="#111">Lần sửa chữa trước chưa</text>
+<text x="370" y="386" font-size="12.5" text-anchor="middle" fill="#111">cập nhật hiệu lực: không</text>
+<text x="370" y="401.5" font-size="12.5" text-anchor="middle" fill="#111">cho phép Sửa chữa, bổ</text>
+<text x="370" y="417" font-size="12.5" text-anchor="middle" fill="#111">sung QĐ tiếp</text>
+<polygon points="770,958.75 916,958.75 930,990 916,1021.25 770,1021.25" fill="#ede7f6" stroke="#5e35b1" stroke-width="1.2"/>
+<text x="844" y="978.25" font-size="12.5" text-anchor="middle" fill="#111">Từ QT4.1: Từ chối / Văn</text>
+<text x="844" y="993.75" font-size="12.5" text-anchor="middle" fill="#111">thư Trả lại Sửa chữa, bổ</text>
+<text x="844" y="1009.25" font-size="12.5" text-anchor="middle" fill="#111">sung QĐ</text>
+<rect x="530" y="947.25" width="160" height="85.5" rx="1" fill="#c9f1f5" stroke="#333333" stroke-width="1"/>
+<text x="610" y="966.75" font-size="12.5" text-anchor="middle" fill="#111">Quyết định gốc giữ hiệu</text>
+<text x="610" y="982.25" font-size="12.5" text-anchor="middle" fill="#111">lực; dòng phụ Sửa chữa,</text>
+<text x="610" y="997.75" font-size="12.5" text-anchor="middle" fill="#111">bổ sung QĐ</text>
+<rect x="584.13232421875" y="1005.75" width="51.7353515625" height="19" rx="9" fill="#fff3c4" stroke="#c99a06" stroke-width="0.8"/>
+<text x="610" y="1017.75" font-size="11" text-anchor="middle" fill="#6b4e00">Bị trả lại</text>
+<polygon points="370,955 440,990 370,1025 300,990" fill="#ffffff" stroke="#333333" stroke-width="1"/>
+<text x="370" y="993" font-size="11.5" text-anchor="middle" fill="#111">Thao tác?</text>
+<rect x="290" y="1086.5" width="160" height="47" rx="1" fill="#ffffff" stroke="#333333" stroke-width="1"/>
+<text x="370" y="1106" font-size="12.5" text-anchor="middle" fill="#111">16. Xóa (Rút yêu cầu),</text>
+<text x="370" y="1121.5" font-size="12.5" text-anchor="middle" fill="#111">xác nhận</text>
+<rect x="530" y="1075" width="160" height="70" rx="1" fill="#c9f1f5" stroke="#333333" stroke-width="1"/>
+<text x="610" y="1094.5" font-size="12.5" text-anchor="middle" fill="#111">Về trạng thái trước khi</text>
+<text x="610" y="1110" font-size="12.5" text-anchor="middle" fill="#111">trình; ghi Rút yêu cầu</text>
+<rect x="539.77783203125" y="1118" width="140.4443359375" height="19" rx="9" fill="#fff3c4" stroke="#c99a06" stroke-width="0.8"/>
+<text x="610" y="1130" font-size="11" text-anchor="middle" fill="#6b4e00">Đã ban hành / Có hiệu lực</text>
+<circle cx="610" cy="1230" r="28" fill="#fff" stroke="#333333" stroke-width="2.2"/>
+<text x="610" y="1233" font-size="11.5" text-anchor="middle" fill="#111">Kết thúc</text>
+<rect x="133" y="558.125" width="33.5107421875" height="16" fill="#ffffff" opacity="0.92"/>
+<text x="149.75537109375" y="570.125" font-size="11" text-anchor="middle" fill="#1f4e79">Ký số</text>
+<rect x="245.59619140625" y="492" width="48.8076171875" height="16" fill="#ffffff" opacity="0.92"/>
+<text x="270" y="504" font-size="11" text-anchor="middle" fill="#1f4e79">Ký ngoài</text>
+<rect x="106.954345703125" y="959" width="116.09130859375" height="29" fill="#ffffff" opacity="0.92"/>
+<text x="165" y="971" font-size="11" text-anchor="middle" fill="#1f4e79">Sửa: MH05c điền theo</text>
+<text x="165" y="984" font-size="11" text-anchor="middle" fill="#1f4e79">lần trình trước</text>
+<rect x="373" y="1047.75" width="25.572265625" height="16" fill="#ffffff" opacity="0.92"/>
+<text x="385.7861328125" y="1059.75" font-size="11" text-anchor="middle" fill="#1f4e79">Xóa</text>
+</svg>

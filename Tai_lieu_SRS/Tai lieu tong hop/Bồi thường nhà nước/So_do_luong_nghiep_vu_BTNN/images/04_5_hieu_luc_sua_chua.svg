@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="700" viewBox="0 0 980 700" font-family="Arial, Helvetica, sans-serif">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2f6fb0"/></marker></defs>
+<rect x="0" y="0" width="980" height="700" fill="#ffffff"/>
+<rect x="10" y="10" width="960" height="680" fill="#fff" stroke="#333333" stroke-width="1.2"/>
+<line x1="10" y1="50" x2="970" y2="50" stroke="#333333"/>
+<text x="20" y="36" font-size="15" font-weight="bold" fill="#111">QT4.5. Quyết định GQBT - cập nhật hiệu lực Quyết định sửa chữa, bổ sung</text>
+<rect x="10" y="50" width="240" height="40" fill="#f3f6fa" stroke="#333333" stroke-width="0.8"/>
+<text x="130" y="74" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#111">Cán bộ xử lý</text>
+<rect x="250" y="50" width="480" height="40" fill="#f3f6fa" stroke="#333333" stroke-width="0.8"/>
+<text x="490" y="74" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#111">Hệ thống</text>
+<line x1="250" y1="50" x2="250" y2="690" stroke="#333333" stroke-width="0.8"/>
+<rect x="730" y="50" width="240" height="40" fill="#f3f6fa" stroke="#333333" stroke-width="0.8"/>
+<text x="850" y="74" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#111">Phân hệ Kinh phí / luồng khác</text>
+<line x1="730" y1="50" x2="730" y2="690" stroke="#333333" stroke-width="0.8"/>
+<polyline points="850,178 850,238.75" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<polyline points="770,270 710,270" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<polyline points="580,312.75 580,390 210,390" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<polyline points="130,436.75 130,475" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<polyline points="200,510 270,510" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<polyline points="130,545 130,591" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<polyline points="470,510 770,510" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<polyline points="210,630 255,630" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<polyline points="485,630 582,630" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<circle cx="850" cy="150" r="28" fill="#fff" stroke="#333333" stroke-width="1"/>
+<text x="850" y="153" font-size="11.5" text-anchor="middle" fill="#111">Bắt đầu</text>
+<polygon points="770,238.75 916,238.75 930,270 916,301.25 770,301.25" fill="#ede7f6" stroke="#5e35b1" stroke-width="1.2"/>
+<text x="844" y="258.25" font-size="12.5" text-anchor="middle" fill="#111">Từ QT4.4: Quyết định</text>
+<text x="844" y="273.75" font-size="12.5" text-anchor="middle" fill="#111">sửa chữa, bổ sung được</text>
+<text x="844" y="289.25" font-size="12.5" text-anchor="middle" fill="#111">ban hành</text>
+<rect x="510" y="227.25" width="200" height="85.5" rx="1" fill="#c9f1f5" stroke="#333333" stroke-width="1"/>
+<text x="610" y="246.75" font-size="12.5" text-anchor="middle" fill="#111">Chờ cập nhật hiệu lực; dòng phụ</text>
+<text x="610" y="262.25" font-size="12.5" text-anchor="middle" fill="#111">Sửa chữa, bổ sung lần [n]: chờ</text>
+<text x="610" y="277.75" font-size="12.5" text-anchor="middle" fill="#111">cập nhật hiệu lực</text>
+<rect x="572.501220703125" y="285.75" width="74.99755859375" height="19" rx="9" fill="#fff3c4" stroke="#c99a06" stroke-width="0.8"/>
+<text x="610" y="297.75" font-size="11" text-anchor="middle" fill="#6b4e00">Đã ban hành</text>
+<rect x="270" y="223.25" width="200" height="93.5" rx="8" fill="#fafafa" stroke="#333333" stroke-width="1" stroke-dasharray="4,3"/>
+<text x="370" y="242.75" font-size="12.5" text-anchor="middle" fill="#111">Trong lúc chờ: không cho phép</text>
+<text x="370" y="258.25" font-size="12.5" text-anchor="middle" fill="#111">Sửa chữa, bổ sung QĐ tiếp;</text>
+<text x="370" y="273.75" font-size="12.5" text-anchor="middle" fill="#111">Kinh phí tạm chặn Trình thông</text>
+<text x="370" y="289.25" font-size="12.5" text-anchor="middle" fill="#111">báo chi trả, Cập nhật chi trả (thu</text>
+<text x="370" y="304.75" font-size="12.5" text-anchor="middle" fill="#111">hồi vẫn làm)</text>
+<rect x="50" y="343.25" width="160" height="93.5" rx="1" fill="#ffffff" stroke="#333333" stroke-width="1"/>
+<text x="130" y="362.75" font-size="12.5" text-anchor="middle" fill="#111">17. Cập nhật hiệu lực QĐ</text>
+<text x="130" y="378.25" font-size="12.5" text-anchor="middle" fill="#111">(MH06): xem khối QĐ</text>
+<text x="130" y="393.75" font-size="12.5" text-anchor="middle" fill="#111">sửa chữa, bổ sung chờ</text>
+<text x="130" y="409.25" font-size="12.5" text-anchor="middle" fill="#111">cập nhật hiệu lực, chọn</text>
+<text x="130" y="424.75" font-size="12.5" text-anchor="middle" fill="#111">Trạng thái cập nhật</text>
+<polygon points="130,475 200,510 130,545 60,510" fill="#ffffff" stroke="#333333" stroke-width="1"/>
+<text x="130" y="506" font-size="11.5" text-anchor="middle" fill="#111">Trạng thái cập</text>
+<text x="130" y="520" font-size="11.5" text-anchor="middle" fill="#111">nhật?</text>
+<rect x="270" y="467.25" width="200" height="85.5" rx="1" fill="#c9f1f5" stroke="#333333" stroke-width="1"/>
+<text x="370" y="486.75" font-size="12.5" text-anchor="middle" fill="#111">Lần sửa chữa, bổ sung Có hiệu</text>
+<text x="370" y="502.25" font-size="12.5" text-anchor="middle" fill="#111">lực; tính lại kinh phí theo Quyết</text>
+<text x="370" y="517.75" font-size="12.5" text-anchor="middle" fill="#111">định sau sửa chữa, bổ sung</text>
+<rect x="335.86083984375" y="525.75" width="68.2783203125" height="19" rx="9" fill="#fff3c4" stroke="#c99a06" stroke-width="0.8"/>
+<text x="370" y="537.75" font-size="11" text-anchor="middle" fill="#6b4e00">Có hiệu lực</text>
+<polygon points="770,478.75 916,478.75 930,510 916,541.25 770,541.25" fill="#ede7f6" stroke="#5e35b1" stroke-width="1.2"/>
+<text x="844" y="498.25" font-size="12.5" text-anchor="middle" fill="#111">QT5.4. Kinh phí theo</text>
+<text x="844" y="513.75" font-size="12.5" text-anchor="middle" fill="#111">Bảng A (bản ghi Tạm ứng</text>
+<text x="844" y="529.25" font-size="12.5" text-anchor="middle" fill="#111">giữ nguyên)</text>
+<rect x="50" y="591" width="160" height="78" rx="1" fill="#ffffff" stroke="#333333" stroke-width="1"/>
+<text x="130" y="610.5" font-size="12.5" text-anchor="middle" fill="#111">18. Không có hiệu lực:</text>
+<text x="130" y="626" font-size="12.5" text-anchor="middle" fill="#111">nhập Lý do cập nhật</text>
+<text x="130" y="641.5" font-size="12.5" text-anchor="middle" fill="#111">trạng thái, Tài liệu đính</text>
+<text x="130" y="657" font-size="12.5" text-anchor="middle" fill="#111">kèm, Lưu</text>
+<rect x="255" y="587.25" width="230" height="85.5" rx="1" fill="#c9f1f5" stroke="#333333" stroke-width="1"/>
+<text x="370" y="606.75" font-size="12.5" text-anchor="middle" fill="#111">Bỏ lần sửa chữa, bổ sung: QĐ về nội</text>
+<text x="370" y="622.25" font-size="12.5" text-anchor="middle" fill="#111">dung, trạng thái hiệu lực trước sửa</text>
+<text x="370" y="637.75" font-size="12.5" text-anchor="middle" fill="#111">chữa; kinh phí không đổi</text>
+<rect x="299.77783203125" y="645.75" width="140.4443359375" height="19" rx="9" fill="#fff3c4" stroke="#c99a06" stroke-width="0.8"/>
+<text x="370" y="657.75" font-size="11" text-anchor="middle" fill="#6b4e00">Đã ban hành / Có hiệu lực</text>
+<circle cx="610" cy="630" r="28" fill="#fff" stroke="#333333" stroke-width="2.2"/>
+<text x="610" y="633" font-size="11.5" text-anchor="middle" fill="#111">Kết thúc</text>
+<rect x="203.86083984375" y="492" width="62.2783203125" height="16" fill="#ffffff" opacity="0.92"/>
+<text x="235" y="504" font-size="11" text-anchor="middle" fill="#1f4e79">Có hiệu lực</text>
+<rect x="133" y="560" width="94.6982421875" height="16" fill="#ffffff" opacity="0.92"/>
+<text x="180.34912109375" y="572" font-size="11" text-anchor="middle" fill="#1f4e79">Không có hiệu lực</text>
+</svg>

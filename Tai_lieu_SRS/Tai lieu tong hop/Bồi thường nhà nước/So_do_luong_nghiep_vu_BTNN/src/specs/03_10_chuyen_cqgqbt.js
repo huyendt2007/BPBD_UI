@@ -1,0 +1,52 @@
+// 03_Giai_quyet_YCBT.md - QT3.10 (buoc 14, 47 - 49): Chuyen CQGQBT; so buoc khop cot STT cua Bang cac buoc
+// Chot 16/11/2026: tu lan chuyen thu 2 (Ma vu viec da chuyen do khong thuoc tham quyen) bat buoc Bo / So Tu phap, tao ho so XD-
+SPECS.push({
+  id: '03_10_chuyen_cqgqbt', title: 'QT3.10. Giải quyết YCBT - Chuyển CQGQBT',
+  lanes: [{ name: 'Cán bộ được cử (cán bộ chủ trì)', cols: 2 }, { name: 'Hệ thống', cols: 2 }, { name: 'Luồng / phân hệ khác', cols: 1 }],
+  nodes: [
+    { id: 'S', lane: 0, col: 0, row: 0, type: 'start', text: 'Bắt đầu' },
+    { id: 'a1', lane: 0, col: 0, row: 1, type: 'offpage', text: 'Từ QT3.2 - QT3.4: vụ việc đang giải quyết, Thao tác khác' },
+    { id: 'a3', lane: 0, col: 1, row: 1, type: 'offpage', text: 'Từ QT3.8: Cập nhật hồ sơ Bị trả lại (điền sẵn)' },
+    { id: 'n14', lane: 0, col: 0, row: 2, type: 'step', num: 14, text: 'Popup Chuyển CQGQBT: chọn Hình thức ký, Cơ quan tiếp nhận mới, nhập Nội dung/Căn cứ chuyển' },
+    { id: 'nF', lane: 1, col: 0, row: 2, type: 'note', w: 220, text: 'Từ lần chuyển thứ 2: Cơ quan tiếp nhận mới chọn sẵn Bộ / Sở Tư pháp theo Cấp đơn vị, chỉ đọc' },
+    { id: 'n47', lane: 0, col: 0, row: 3, type: 'step', num: 47, text: 'Tải tệp văn bản chuyển cơ quan, tài liệu kèm theo' },
+    { id: 'dH', lane: 0, col: 0, row: 4, type: 'decision', text: 'Hình thức ký?' },
+    { id: 'n48', lane: 0, col: 0, row: 5, type: 'step', num: 48, text: 'Bước 2: tự thiết lập các cấp trình ký, đặt chữ ký, Trình Lãnh đạo', status: 'Chờ duyệt' },
+    { id: 'n49', lane: 0, col: 1, row: 5, type: 'step', num: 49, text: 'Tải văn bản PDF đã ký, Ban hành văn bản' },
+    { id: 'a7', lane: 2, row: 4, type: 'offpage', text: 'Từ QT3.7: văn bản Chuyển CQGQBT được ban hành' },
+    { id: 'o7', lane: 0, col: 0, row: 6, type: 'offpage', text: 'QT3.7. Ký duyệt / Từ chối' },
+    { id: 'sB', lane: 1, col: 0, row: 6, type: 'step', text: 'Ban hành văn bản chuyển cơ quan; hồ sơ hiện tại kết thúc', status: 'Đã chuyển CQGQBT', hl: true },
+    { id: 'nT', lane: 1, col: 1, row: 5, type: 'note', w: 240, text: 'Chỉ chuyển tài liệu hồ sơ ban đầu, văn bản đã ký, Tài liệu ban hành kèm theo; không chuyển tài liệu phát sinh sau tiếp nhận, tài liệu PHDD; kế thừa Mã hồ sơ DVC' },
+    { id: 'nL', lane: 0, col: 0, row: 7, type: 'note', w: 200, text: 'Thêm cấp, chọn Lãnh đạo đích danh của đơn vị mình và cấp trên, Ký nháy / Ký số; cấp cuối bắt buộc Ký số' },
+    { id: 'sP', lane: 1, col: 0, row: 7, type: 'step', w: 210, text: 'Xác định Loại yêu cầu của hồ sơ mới theo Trạng thái Phục hồi danh dự' },
+    { id: 'nP', lane: 1, col: 1, row: 7, type: 'note', w: 240, text: 'Yêu cầu cả hai - PHDD Đang / Hoãn: chuyển cả 02 nhánh, PHDD làm lại từ đầu; PHDD Hoàn thành / Từ chối: chỉ chuyển phần tiền' },
+    { id: 'dL', lane: 1, col: 0, row: 8, type: 'decision', text: 'Lần chuyển thứ 2 trở đi?' },
+    { id: 'sT', lane: 1, col: 0, row: 9, type: 'step', w: 210, text: 'Tạo hồ sơ BT- mới tại cơ quan nhận, giữ Mã vụ việc', status: 'Chờ phân công', hl: true },
+    { id: 'sX', lane: 1, col: 1, row: 9, type: 'step', w: 210, text: 'Tự tạo hồ sơ XD- Xác định CQGQBT tại Bộ / Sở Tư pháp, giữ Mã vụ việc, lưu Loại yêu cầu', status: 'Chờ phân công', hl: true },
+    { id: 'dvc', lane: 2, row: 6, type: 'offpage', w: 200, text: 'Hồ sơ có Mã hồ sơ DVC: mã 4, ghi cơ quan tiếp nhận mới, kèm văn bản chuyển đã ký\nĐồng bộ trả kết quả về DVC\n(Bước 21)' },
+    { id: 'oX', lane: 2, row: 9, type: 'offpage', text: 'QT1.2 tại Bộ / Sở Tư pháp, sau đó QT2.1' },
+    { id: 'oT', lane: 2, row: 10, type: 'offpage', text: 'QT1.2 tại cơ quan tiếp nhận mới, sau đó QT3.1' }
+  ],
+  edges: [
+    { from: 'S', to: 'a1' },
+    { from: 'a1', to: 'n14', label: 'Chuyển CQGQBT' },
+    { from: 'a3', to: 'n14', label: 'Cập nhật', fs: 'B', ts: 'R' },
+    { from: 'n14', to: 'n47' },
+    { from: 'n14', to: 'nF', dashed: true },
+    { from: 'n47', to: 'dH' },
+    { from: 'dH', to: 'n48', label: 'Ký số', fs: 'B' },
+    { from: 'dH', to: 'n49', label: 'Ký ngoài', fs: 'R', ts: 'T' },
+    { from: 'n48', to: 'o7' },
+    { from: 'n49', to: 'sB', fs: 'B', ts: 'L' },
+    { from: 'a7', to: 'sB', fs: 'L', ts: 'T' },
+    { from: 'sB', to: 'nT', dashed: true },
+    { from: 'sB', to: 'dvc', dashed: true, fs: 'R', ts: 'L' },
+    { from: 'sB', to: 'sP' },
+    { from: 'sP', to: 'nP', dashed: true },
+    { from: 'sP', to: 'dL' },
+    { from: 'dL', to: 'sT', label: 'Không', fs: 'B' },
+    { from: 'dL', to: 'sX', label: 'Có', fs: 'R', ts: 'T' },
+    { from: 'sX', to: 'oX' },
+    { from: 'sT', to: 'oT', fs: 'B', ts: 'L' }
+  ]
+});

@@ -21,6 +21,8 @@
 
 \- Giao diện Form nhập liệu bao gồm 3 trường mật khẩu độc lập, có chức năng ẩn/hiện mật khẩu (icon Con mắt) để người dùng dễ dàng thao tác đối chiếu.  
 
+![Màn hình Đổi mật khẩu](images/UCPS006_MH01_Doi_mat_khau.png)
+
 ##### 4.1.9.2.2. Mô tả thông tin trên màn hình
 
 | Trường thông tin | Kiểu dữ liệu | Bắt buộc | Mặc định | Mô tả |
@@ -36,11 +38,11 @@
 | 1 | Lưu mật khẩu | Nút | \- Thao tác: NSD click nút Lưu mật khẩu. |
 | | | | \- Xử lý: Hệ thống kiểm tra dữ liệu đầu vào: |
 | | | | \- TH1 (Bỏ trống trường bắt buộc): Vi phạm quy tắc **[BR-VAL-001]**. Hệ thống focus và highlight viền đỏ trường trống đầu tiên và hiển thị cảnh báo lỗi **[MSG-ERR-VAL-001]**. Không cho phép lưu. |
-| | | | \- TH2 (Dữ liệu không hợp lệ): Kiểm tra các trường hợp dữ liệu sai định dạng, vượt quá độ dài, hoặc chứa ký tự đặc biệt (Chi tiết theo yêu cầu tại trường thông tin). Nếu vi phạm, hiển thị cảnh báo lỗi "[Tên trường] không hợp lệ" hoặc "[Tên trường] vượt quá độ dài cho phép". Focus và highlight viền đỏ ô lỗi. Không cho phép lưu. |
+| | | | \- TH2 (Dữ liệu không hợp lệ): Kiểm tra các trường hợp dữ liệu sai định dạng, vượt quá độ dài, hoặc chứa ký tự đặc biệt (Chi tiết theo yêu cầu tại trường thông tin). Nếu vi phạm, hiển thị cảnh báo lỗi [MSG-ERR-UC009-003] "[Tên trường] không hợp lệ" hoặc [MSG-ERR-UC009-004] "[Tên trường] vượt quá độ dài cho phép". Focus và highlight viền đỏ ô lỗi. Không cho phép lưu. |
 | | | | \- TH3 (Sai độ mạnh mật khẩu mới): Vi phạm quy tắc **[BR-VAL-006]**. Hệ thống hiển thị thông báo lỗi **[MSG-ERR-VAL-006]**. Focus và highlight viền đỏ ô lỗi. Không cho phép lưu. |
 | | | | \- TH4 (Xác nhận mật khẩu không trùng khớp): Hệ thống hiển thị thông báo lỗi **[MSG-ERR-VAL-011]**. Focus và highlight viền đỏ ô lỗi. Không cho phép lưu. |
 | | | | \- TH5 (Trùng mật khẩu cũ): Hệ thống hiển thị thông báo lỗi **[MSG-ERR-VAL-010]**. Focus và highlight viền đỏ ô lỗi. Không cho phép lưu. |
-| | | | \- TH6 (Mật khẩu hiện tại không đúng): Mật khẩu hiện tại nhập vào không khớp với mật khẩu đã lưu trong DB. Hệ thống báo lỗi: "Mật khẩu hiện tại không chính xác." Focus và highlight viền đỏ ô lỗi. Không cho phép lưu. |
+| | | | \- TH6 (Mật khẩu hiện tại không đúng): Mật khẩu hiện tại nhập vào không khớp với mật khẩu đã lưu trong DB. Hệ thống báo lỗi: [MSG-ERR-UC001-012] "Mật khẩu hiện tại không chính xác." Focus và highlight viền đỏ ô lỗi. Không cho phép lưu. |
 | | | | \- TH Hợp lệ: Hệ thống thực hiện băm mật khẩu mới, cập nhật mật khẩu mới vào cơ sở dữ liệu, ghi nhận nhật ký hệ thống (Audit Log), hiển thị Toast thông báo thành công **[MSG-SUC-SYS-004]** và tự động chuyển hướng người dùng. |
 | 2 | Hủy | Nút | \- Thao tác: NSD click nút Hủy. |
 | | | | \- Xử lý: Không lưu thay đổi, hệ thống chuyển hướng người dùng quay về màn hình Xem chi tiết thông tin tài khoản tương ứng (UC002.MH01 / UC002.MH02 / UC002.MH03). |

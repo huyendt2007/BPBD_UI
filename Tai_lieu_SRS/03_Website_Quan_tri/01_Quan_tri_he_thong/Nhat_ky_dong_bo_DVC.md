@@ -2,7 +2,7 @@
 
 ##### 4.3.1.15.1. Mục đích
 
-\- Theo dõi các bản tin hệ thống gửi kết quả xử lý hồ sơ về Dịch vụ công quốc gia theo [Gửi kết quả xử lý hồ sơ về Dịch vụ công - Tài liệu kết nối, chia sẻ dữ liệu với Dịch vụ công quốc gia - Tài liệu tích hợp](../../../Tai_lieu_tich_hop/1.%20Dịch%20vụ%20công/Ket_noi_chia_se_Dich_vu_cong_BTNN.md#dvc-gui-ket-qua) và [Gửi kết quả xử lý hồ sơ về Dịch vụ công - Tài liệu kết nối, chia sẻ dữ liệu với Dịch vụ công quốc gia - Tài liệu tích hợp](../../../Tai_lieu_tich_hop/1.%20Dịch%20vụ%20công/Ket_noi_chia_se_Dich_vu_cong_BTNN.md#dvc-gui-ket-qua).
+\- Theo dõi các bản tin hệ thống gửi kết quả xử lý hồ sơ về Dịch vụ công quốc gia theo [Gửi kết quả xử lý hồ sơ về Dịch vụ công - Tài liệu kết nối, chia sẻ dữ liệu với Dịch vụ công quốc gia - Tài liệu tích hợp](../../../Tai_lieu_tich_hop/1.%20Dịch%20vụ%20công/Ket_noi_chia_se_Dich_vu_cong_BTNN.md#dvc-gui-ket-qua) và [Bảng trạng thái liên thông - Tài liệu kết nối, chia sẻ dữ liệu với Dịch vụ công quốc gia - Tài liệu tích hợp](../../../Tai_lieu_tich_hop/1.%20Dịch%20vụ%20công/Ket_noi_chia_se_Dich_vu_cong_BTNN.md#dvc-bang-trang-thai-lien-thong).
 
 \- Màn hình phục vụ:
   + Tra cứu bản tin đã gửi
@@ -12,20 +12,27 @@
 
 \- Màn hình không có thao tác thêm mới, sửa, xóa bản tin.
 
+*a. Phân quyền*
+
+- Người dùng được phân quyền thực hiện tính năng, theo [Nhật ký đồng bộ Dịch vụ công - Phân quyền hệ thống Quản trị hệ thống - Tài liệu tổng hợp](../../Tai%20lieu%20tong%20hop/07_Phan_quyen_he_thong_QTHT.md#pqqt-nhat-ky-dvc).
+- Phạm vi dữ liệu (đề xuất): theo cơ quan giải quyết của hồ sơ, theo [Xem chi tiết - Phân quyền và phạm vi dữ liệu - Tra cứu vụ việc - Công tác bồi thường nhà nước (Website Quản trị)](../03_Cong_tac_boi_thuong/SRS_BTNN_GiaiQuyetBT_TraCuu_VuViec.md#tcvv-quyen-xem-chi-tiet).
+
+*b. Điều kiện thực hiện*
+
+- Người dùng đã đăng nhập Website quản trị và được cấp quyền `Xem Nhật ký đồng bộ Dịch vụ công`.
+
 <a id="nkdv-quy-tac-chung"></a>
-##### 4.3.1.15.2. Quy tắc nghiệp vụ
+##### 4.3.1.15.2. Quy tắc chung
 
 | STT | Quy tắc | Mô tả |
 | :--- | :--- | :--- |
-| 1 | Nguồn dữ liệu | - Mỗi bản tin là 01 lần phát sinh kết quả tại 16 bước theo [Gửi kết quả về Dịch vụ công quốc gia - Giải quyết yêu cầu bồi thường - Công tác bồi thường nhà nước (Website Quản trị)](../03_Cong_tac_boi_thuong/SRS_BTNN_GiaiQuyetBT_GiaiQuyet_YCBT.md#gq-gui-ket-qua-dvc).<br>- Chỉ áp dụng cho hồ sơ có `Nguồn hồ sơ` = `Dịch vụ công`; hồ sơ tại cơ quan nhận chuyển (`Nguồn hồ sơ` = `Chuyển CQGQBT`) không gửi.<br>- Mỗi bản tin có 01 `Mã giao dịch` (`transaction_id`) duy nhất.<br>- Bản tin gửi link tệp kết quả kèm mã băm, không gửi nội dung tệp. |
+| 1 | Nguồn dữ liệu | - Mỗi bản tin là 01 lần phát sinh kết quả tại 01 bước theo [Các bước cần gửi - Tài liệu kết nối, chia sẻ dữ liệu với Dịch vụ công quốc gia - Tài liệu tích hợp](../../../Tai_lieu_tich_hop/1.%20Dịch%20vụ%20công/Ket_noi_chia_se_Dich_vu_cong_BTNN.md#dvc-gui-ket-qua-buoc).<br>- Chỉ áp dụng cho hồ sơ có `Mã hồ sơ DVC`: hồ sơ `Nguồn hồ sơ` = `Dịch vụ công` và hồ sơ kế thừa `Mã hồ sơ DVC` khi chuyển cơ quan (`Chuyển CQGQBT`, `Không thụ lý` lý do không thuộc thẩm quyền, hồ sơ nhận từ Xác định CQGQBT), kể cả hồ sơ Xác định CQGQBT `XD-` tại Bộ Tư pháp / Sở Tư pháp có `Hình thức tiếp nhận` = `Dịch vụ công` và có `Mã hồ sơ DVC` (bước 22, 23, 24).<br>- 01 `Mã hồ sơ DVC` có thể có bản tin của nhiều cơ quan giải quyết bồi thường; mỗi bản tin gắn `Mã hồ sơ` của hồ sơ phát sinh bước.<br>- Mỗi bản tin có 01 `Mã giao dịch` (`transaction_id`) duy nhất.<br>- Bản tin gửi link tệp kết quả kèm mã băm, không gửi nội dung tệp. |
 | 2 | Kết quả | Gồm:<br>+ `Thành công`: Dịch vụ công trả HTTP 200, `code` = `SUCCESS` (kể cả `duplicate` = `true`).<br>+ `Đang gửi lại`: lần gửi gần nhất lỗi tạm thời (quá thời gian chờ, lỗi kết nối, HTTP 429, 5xx), hệ thống còn lượt tự gửi lại.<br>+ `Lỗi`: Dịch vụ công trả HTTP 400, 401, 403, 404, hoặc hết lượt tự gửi lại. |
 | 3 | Tự gửi lại | Theo cấu hình gửi lại của hệ thống; mỗi lần gửi ghi thêm 01 dòng vào Lịch sử các lần gửi. |
 | 4 | Gửi lại thủ công | - Chỉ áp dụng bản tin có Kết quả `Lỗi`.<br>- Giữ nguyên `transaction_id` và nội dung bản tin; chỉ đổi `sent_at`.<br>- Ghi thêm 01 dòng vào Lịch sử các lần gửi.<br>- Kết quả sau khi gửi lại:<br>+ Dịch vụ công trả thành công: `Thành công`.<br>+ Lỗi tạm thời (quá thời gian chờ, lỗi kết nối, HTTP 429, 5xx): `Đang gửi lại`; hệ thống tự gửi lại theo lịch tại quy tắc 3.<br>+ Lỗi không gửi lại được (HTTP 400, 401, 403, 404): giữ `Lỗi`. |
-| 5 | Phân quyền | - Chức năng `Nhật ký đồng bộ Dịch vụ công` thuộc nhóm `Quản trị hệ thống`, gồm các quyền:<br>+ `Xem Nhật ký đồng bộ Dịch vụ công`: mở màn hình, tìm kiếm, Xem chi tiết.<br>+ `Gửi lại bản tin đồng bộ Dịch vụ công`: thao tác `Gửi lại`.<br>+ `Kết xuất Excel Nhật ký đồng bộ Dịch vụ công`: thao tác `Kết xuất Excel`.<br>- Phạm vi dữ liệu (đề xuất): theo cơ quan giải quyết của hồ sơ, cùng quy tắc tại [Xem chi tiết - Phân quyền và phạm vi dữ liệu - Tra cứu vụ việc - Công tác bồi thường nhà nước (Website Quản trị)](../03_Cong_tac_boi_thuong/SRS_BTNN_GiaiQuyetBT_TraCuu_VuViec.md#tcvv-quyen-xem-chi-tiet): đơn vị của người dùng, Sở Tư pháp quản lý cơ quan giải quyết; Bộ Tư pháp, Cục Đăng ký giao dịch bảo đảm và Bồi thường nhà nước xem toàn bộ. |
-| 6 | Menu | `Quản trị hệ thống` > `Nhật ký đồng bộ Dịch vụ công`, đặt sau `Cấu hình luồng xử lý`. |
-| 7 | Thông báo | Hiển thị trực tiếp đầu danh sách hoặc đầu màn hình chi tiết; không dùng toast. |
-| 8 | Lưới | Theo [Quy chuẩn Hiển thị Lưới danh sách - Danh mục và Phụ lục - Tài liệu tổng hợp](../../Tai%20lieu%20tong%20hop/04_Danh_muc_va_Phu_luc.md#quy-chuan-hien-thi-luoi-danh-sach). |
-| 9 | Điều kiện thực hiện | Người dùng đã đăng nhập Website quản trị và được cấp quyền `Xem Nhật ký đồng bộ Dịch vụ công`. |
+| 5 | Menu | `Quản trị hệ thống` > `Tích hợp và đồng bộ` > `Nhật ký đồng bộ Dịch vụ công`. |
+| 6 | Thông báo | Hiển thị trực tiếp đầu danh sách hoặc đầu màn hình chi tiết; không dùng toast. |
+| 7 | Lưới | Theo [Quy chuẩn Hiển thị Lưới danh sách - Danh mục và Phụ lục - Tài liệu tổng hợp](../../Tai%20lieu%20tong%20hop/04_Danh_muc_va_Phu_luc.md#quy-chuan-hien-thi-luoi-danh-sach). |
 
 ---
 
@@ -44,7 +51,7 @@
 | Dải thông báo | String(500) | - | Ẩn | Control UI: Alert, đặt đầu màn hình.<br>- Hiển thị kết quả Gửi lại, Kết xuất Excel.<br>- Có nút đóng. |
 | **I. Khối Lọc, tìm kiếm thông tin** | Section | - | - | Control UI: Filter panel.<br>- Các tiêu chí có dữ liệu kết hợp theo điều kiện AND. |
 | Mã hồ sơ DVC / Mã vụ việc / Mã hồ sơ | String(100) | Không | Trống | Control UI: Input text.<br>- `Placeholder: Nhập mã hồ sơ DVC, mã vụ việc hoặc mã hồ sơ`.<br>- Tìm gần đúng, không phân biệt hoa thường, không phân biệt dấu theo `Mã hồ sơ DVC`, `Mã vụ việc`, `Mã hồ sơ`, `Mã giao dịch`. |
-| Bước | Enum(String(100)) | Không | `Tất cả` | Control UI: Combobox.<br>- Gồm `Tất cả` và 16 bước theo [Gửi kết quả về Dịch vụ công quốc gia - Giải quyết yêu cầu bồi thường - Công tác bồi thường nhà nước (Website Quản trị)](../03_Cong_tac_boi_thuong/SRS_BTNN_GiaiQuyetBT_GiaiQuyet_YCBT.md#gq-gui-ket-qua-dvc), hiển thị `[Số bước]. [Tên văn bản]`.<br>- Lọc chính xác. |
+| Bước | Enum(String(100)) | Không | `Tất cả` | Control UI: Combobox.<br>- Gồm `Tất cả` và 20 bước theo [Các bước cần gửi - Tài liệu kết nối, chia sẻ dữ liệu với Dịch vụ công quốc gia - Tài liệu tích hợp](../../../Tai_lieu_tich_hop/1.%20Dịch%20vụ%20công/Ket_noi_chia_se_Dich_vu_cong_BTNN.md#dvc-gui-ket-qua-buoc), hiển thị `[Số bước]. [Tên văn bản]`.<br>- Lọc chính xác. |
 | Kết quả | Enum(String(20)) | Không | `Tất cả` | Control UI: Combobox.<br>- Gồm:<br>+ Tất cả<br>+ Thành công<br>+ Lỗi<br>+ Đang gửi lại |
 | Thời điểm gửi từ ngày | Date | Không | Trống | Control UI: Datepicker.<br>- Placeholder: `dd/mm/yyyy`.<br>- Lọc bản tin có Thời điểm gửi gần nhất từ ngày này. |
 | Đến ngày | Date | Không | Trống | Control UI: Datepicker.<br>- Placeholder: `dd/mm/yyyy`.<br>- Lọc bản tin có Thời điểm gửi gần nhất đến hết ngày này. |
@@ -56,7 +63,7 @@
 | Thời điểm gửi | DateTime | - | Theo dữ liệu | Control UI: Text (Read-only).<br>- Thời điểm gửi gần nhất, định dạng `dd/mm/yyyy HH:mm:ss`. |
 | Mã hồ sơ DVC | String(100) | - | Theo dữ liệu | Control UI: Text (Read-only).<br>- `dvc_dossier_code`. |
 | Mã vụ việc | String(50) | - | Theo dữ liệu | Control UI: Text (Read-only).<br>- `Mã vụ việc` `VVBT-yyyy-xxx`. |
-| Mã hồ sơ | String(50) | - | Theo dữ liệu | Control UI: HyperLink.<br>- `Mã hồ sơ` `BT-yyyy-xxx`.<br>- Click: mở chi tiết hồ sơ tại tab mới theo [Mở bằng đường dẫn trực tiếp - MH04 - Màn hình Xem chi tiết hồ sơ yêu cầu bồi thường - Giải quyết yêu cầu bồi thường - Công tác bồi thường nhà nước (Website Quản trị)](../03_Cong_tac_boi_thuong/SRS_BTNN_GiaiQuyetBT_GiaiQuyet_YCBT.md#gq-mh05-duong-dan), theo quyền xem chi tiết của người dùng. |
+| Mã hồ sơ | String(50) | - | Theo dữ liệu | Control UI: HyperLink.<br>- `Mã hồ sơ` `BT-yyyy-xxx` hoặc `XD-yyyy-xxx` (bước 22, 23, 24).<br>- Click `BT-`: mở chi tiết hồ sơ tại tab mới theo [Chức năng Mở màn hình - MH04 - Màn hình Xem chi tiết hồ sơ yêu cầu bồi thường - Giải quyết yêu cầu bồi thường - Công tác bồi thường nhà nước (Website Quản trị)](../03_Cong_tac_boi_thuong/SRS_BTNN_GiaiQuyetBT_GiaiQuyet_YCBT.md#gq-mh05-duong-dan), theo quyền xem chi tiết của người dùng.<br>- Click `XD-`: mở [MH04 - Màn hình Chi tiết yêu cầu xác định cơ quan giải quyết bồi thường - Xác định cơ quan giải quyết bồi thường - Công tác bồi thường nhà nước (Website Quản trị)](../03_Cong_tac_boi_thuong/SRS_BTNN_GiaiQuyetBT__Xac%20định%20cơ%20quan%20GQBT.md#xd-mh04-chi-tiet) tại tab mới, theo quyền xem chi tiết của người dùng. |
 | Bước | String(255) | - | Theo dữ liệu | Control UI: Text (Read-only).<br>- `step_name`. |
 | Trạng thái vụ việc gửi | String(100) | - | Theo dữ liệu | Control UI: Text (Read-only).<br>- `case_status_name` đã gửi trong bản tin. |
 | Kết quả | Enum(String(20)) | - | Theo dữ liệu | Control UI: Badge (Read-only).<br>- `Thành công`: xanh lá; `Lỗi`: đỏ; `Đang gửi lại`: vàng. |
@@ -94,17 +101,18 @@
 | Dải thông báo | String(500) | - | Ẩn | Control UI: Alert, đặt đầu màn hình.<br>- Hiển thị kết quả Gửi lại. |
 | **1. Khối thông tin nhanh** | Section | - | - | Control UI: Card, lưới 04 cột (Read-only). |
 | Mã giao dịch | String(100) | - | Theo dữ liệu | Control UI: Text (Read-only), font monospace.<br>- `transaction_id`. |
-| Kết quả | Enum(String(20)) | - | Theo dữ liệu | Control UI: Badge, như cột Kết quả tại MH01. |
+| Kết quả | Enum(String(20)) | - | Theo dữ liệu | Control UI: Badge, như cột Kết quả tại [MH01 - Màn hình Danh sách bản tin](#nkdv-mh01). |
 | Số lần gửi | Integer(10) | - | Theo dữ liệu | Control UI: Text (Read-only). |
 | Thời điểm gửi gần nhất | DateTime | - | Theo dữ liệu | Control UI: Text (Read-only).<br>- Định dạng `dd/mm/yyyy HH:mm:ss`. |
 | **2. Khối Thông tin chung** | Section | - | - | Control UI: Card, lưới 04 cột (Read-only). |
 | Mã hồ sơ DVC | String(100) | - | Theo dữ liệu | `dvc_dossier_code`. |
 | Số tiếp nhận | String(50) | - | Theo dữ liệu | `receipt_no`. |
 | Mã vụ việc | String(50) | - | Theo dữ liệu | `case_code`. |
-| Mã hồ sơ | String(50) | - | Theo dữ liệu | Control UI: HyperLink.<br>- `dossier_code`; click như cột Mã hồ sơ tại MH01. |
+| Mã hồ sơ | String(50) | - | Theo dữ liệu | Control UI: HyperLink.<br>- `dossier_code`; click như cột Mã hồ sơ tại [MH01 - Màn hình Danh sách bản tin](#nkdv-mh01). |
 | Bước | String(255) | - | Theo dữ liệu | `step_name`; chiếm 02 cột. |
 | Trạng thái vụ việc gửi | String(150) | - | Theo dữ liệu | `case_status_name`, kèm nhãn mã `case_status`. |
-| Cơ quan giải quyết | String(255) | - | Theo dữ liệu | Cơ quan giải quyết bồi thường của hồ sơ. |
+| Trạng thái Dịch vụ công gửi | String(150) | - | Theo dữ liệu | Control UI: Text (Read-only).<br>- Tên trạng thái đã gửi (`dvc_status_name`, trường API `TenTrangThai`), kèm nhãn mã trạng thái đã gửi (`dvc_status_code`, trường API `MaTrangThai`).<br>- Mã 4: tên trạng thái của hồ sơ trên hệ thống sau bước (trùng `Trạng thái vụ việc gửi`), không hiển thị `Đang xử lý`.<br>- Mã khác 4: tên trạng thái Dịch vụ công của mã.<br>- Theo [Tên trạng thái gửi kèm mã trạng thái - Tài liệu kết nối, chia sẻ dữ liệu với Dịch vụ công quốc gia - Tài liệu tích hợp](../../../Tai_lieu_tich_hop/1.%20Dịch%20vụ%20công/Ket_noi_chia_se_Dich_vu_cong_BTNN.md#dvc-ten-trang-thai), [Bảng trạng thái liên thông - Tài liệu kết nối, chia sẻ dữ liệu với Dịch vụ công quốc gia - Tài liệu tích hợp](../../../Tai_lieu_tich_hop/1.%20Dịch%20vụ%20công/Ket_noi_chia_se_Dich_vu_cong_BTNN.md#dvc-bang-trang-thai-lien-thong). |
+| Cơ quan giải quyết | String(255) | - | Theo dữ liệu | Cơ quan giải quyết bồi thường gán với hồ sơ; hồ sơ `XD-`: Bộ Tư pháp / Sở Tư pháp đang xác định cơ quan giải quyết bồi thường. |
 | Thời điểm phát sinh kết quả | DateTime | - | Theo dữ liệu | `event_time`, định dạng `dd/mm/yyyy HH:mm:ss`. |
 | Lần gửi lại tiếp theo | DateTime | - | `---` | Chỉ có giá trị khi Kết quả = `Đang gửi lại`. |
 | **3. Khối Văn bản** | Section | - | - | Control UI: Card, lưới 04 cột (Read-only).<br>- Báo cáo xác minh thiệt hại, Biên bản kết quả thương lượng việc giải quyết bồi thường: hiển thị `Bước không có số, ký hiệu văn bản (tệp cán bộ tải lên tại dòng bắt buộc trong bảng Tài liệu đính kèm của bước).` |
@@ -127,7 +135,7 @@
 | STT | Tên chức năng | Định dạng | Mô tả |
 | :--- | :--- | :--- | :--- |
 | 1 | Gửi lại | Button | - Chỉ hiển thị khi Kết quả = `Lỗi` và người dùng có quyền `Gửi lại bản tin đồng bộ Dịch vụ công`.<br>- Mở [MH03 - Popup Xác nhận gửi lại - Nhật ký đồng bộ Dịch vụ công - Quản trị hệ thống (Website Quản trị)](#nkdv-mh03). |
-| 2 | Đóng | Button | Quay lại MH01, giữ bộ lọc, trang và số dòng hiển thị. |
+| 2 | Đóng | Button | Quay lại [MH01 - Màn hình Danh sách bản tin](#nkdv-mh01), giữ bộ lọc, trang và số dòng hiển thị. |
 | 3 | Sao chép | Button | Chép Mã băm vào bộ nhớ tạm; hiển thị `Đã sao chép` cạnh nút. |
 | 4 | Thu gọn / Mở rộng | Tiêu đề khối | Thu gọn hoặc mở rộng Khối Dữ liệu kỹ thuật (JSON). |
 
@@ -135,6 +143,8 @@
 
 <a id="nkdv-mh03"></a>
 ##### 4.3.1.15.5. MH03 - Popup Xác nhận gửi lại
+
+![Popup Xác nhận gửi lại - Nhật ký đồng bộ Dịch vụ công](images/MH_NhatKyDongBoDVC_03_Popup_xac_nhan_gui_lai.png)
 
 ###### 4.3.1.15.5.1. Mô tả thông tin trên popup
 
@@ -147,5 +157,5 @@
 
 | STT | Tên chức năng | Định dạng | Mô tả |
 | :--- | :--- | :--- | :--- |
-| 1 | Gửi lại | Button | Khi người dùng click nút, hệ thống gửi lại bản tin theo quy tắc 4 tại [Quy tắc nghiệp vụ - Nhật ký đồng bộ Dịch vụ công - Quản trị hệ thống (Website Quản trị)](#nkdv-quy-tac-chung) và xử lý theo các trường hợp:<br>- **TH1 - Bản tin không còn Kết quả `Lỗi`** (kiểm tra tại máy chủ): đóng popup, tải lại dữ liệu, hiển thị [MSG-ERR-BTNN-LXL-005] tại dải thông báo.<br>- **TH2 - Dịch vụ công trả thành công**: Kết quả chuyển `Thành công`; đóng popup; tải lại dữ liệu, giữ bộ lọc và trang; hiển thị `Đã gửi lại bản tin [Mã giao dịch] về Dịch vụ công quốc gia. Kết quả: Thành công.` tại dải thông báo của MH01 và MH02 (nếu đang mở).<br>- **TH3 - Lỗi tạm thời** (quá thời gian chờ, lỗi kết nối, HTTP 429, 5xx): Kết quả chuyển `Đang gửi lại`, hệ thống tự gửi lại theo lịch tại quy tắc 3; đóng popup; tải lại dữ liệu; hiển thị `Gửi lại bản tin [Mã giao dịch] không thành công: [thông báo lỗi]. Hệ thống tự gửi lại theo lịch.` tại dải thông báo.<br>- **TH4 - Lỗi không gửi lại được** (HTTP 400, 401, 403, 404): giữ `Lỗi`; đóng popup; tải lại dữ liệu; hiển thị `Gửi lại bản tin [Mã giao dịch] không thành công: [thông báo lỗi].` tại dải thông báo. |
+| 1 | Gửi lại | Button | Khi người dùng click nút, hệ thống gửi lại bản tin theo quy tắc 4 tại [Quy tắc chung - Nhật ký đồng bộ Dịch vụ công - Quản trị hệ thống (Website Quản trị)](#nkdv-quy-tac-chung) và xử lý theo các trường hợp:<br>- **TH1 - Bản tin không còn Kết quả `Lỗi`** (kiểm tra tại máy chủ): đóng popup, tải lại dữ liệu, hiển thị [MSG-ERR-BTNN-LXL-005] tại dải thông báo.<br>- **TH2 - Dịch vụ công trả thành công**: Kết quả chuyển `Thành công`; đóng popup; tải lại dữ liệu, giữ bộ lọc và trang; hiển thị `Đã gửi lại bản tin [Mã giao dịch] về Dịch vụ công quốc gia. Kết quả: Thành công.` tại dải thông báo của [MH01 - Màn hình Danh sách bản tin](#nkdv-mh01) và [MH02 - Màn hình Chi tiết bản tin](#nkdv-mh02) (nếu đang mở).<br>- **TH3 - Lỗi tạm thời** (quá thời gian chờ, lỗi kết nối, HTTP 429, 5xx): Kết quả chuyển `Đang gửi lại`, hệ thống tự gửi lại theo lịch tại quy tắc 3; đóng popup; tải lại dữ liệu; hiển thị `Gửi lại bản tin [Mã giao dịch] không thành công: [thông báo lỗi]. Hệ thống tự gửi lại theo lịch.` tại dải thông báo.<br>- **TH4 - Lỗi không gửi lại được** (HTTP 400, 401, 403, 404): giữ `Lỗi`; đóng popup; tải lại dữ liệu; hiển thị `Gửi lại bản tin [Mã giao dịch] không thành công: [thông báo lỗi].` tại dải thông báo. |
 | 2 | Hủy bỏ | Button / Icon | Đóng popup, không gửi lại. |

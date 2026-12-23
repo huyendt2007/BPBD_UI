@@ -1,0 +1,48 @@
+// 03_Giai_quyet_YCBT.md - QT3.9 (buoc 44 - 46): vu viec co Quyet dinh GQBT bi huy - Dinh chi giai quyet hoac Giai quyet lai; so buoc khop cot STT cua Bang cac buoc
+SPECS.push({
+  id: '03_9_giai_quyet_lai', title: 'QT3.9. Giải quyết YCBT - QĐ bị hủy: Đình chỉ giải quyết hoặc Giải quyết lại',
+  lanes: [{ name: 'Cán bộ nhận hồ sơ', cols: 1 }, { name: 'Hệ thống', cols: 2 }, { name: 'Luồng / phân hệ khác', cols: 1 }],
+  nodes: [
+    { id: 'S', lane: 2, row: 0, type: 'start', text: 'Bắt đầu' },
+    { id: 'a', lane: 2, row: 1, type: 'offpage', text: 'Từ QT4.3: QĐ Hủy quyết định, QĐ hủy tự Có hiệu lực; vụ việc giữ trạng thái' },
+    { id: 'sSub', lane: 1, col: 0, row: 1, type: 'step', text: 'Lưới MH01: dòng phụ QĐ đã bị hủy; MH04: khối cảnh báo QĐ đã bị hủy', hl: true },
+    { id: 'dH', lane: 0, row: 2, type: 'decision', text: 'Hướng xử lý?' },
+    { id: 'oDc', lane: 2, row: 2, type: 'offpage', text: 'QT3.3. Đình chỉ giải quyết (Thu hồi / Không thu hồi)' },
+    { id: 'n44', lane: 0, row: 3, type: 'step', num: 44, text: 'Giải quyết lại (vụ việc Chờ chi trả / Hoàn thành; MH01 / MH04)' },
+    { id: 'n45', lane: 0, row: 4, type: 'step', num: 45, text: 'Popup Giải quyết lại: chọn Bước giải quyết lại, nhập Lý do; Căn cứ tự điền' },
+    { id: 'n46', lane: 0, row: 5, type: 'step', num: 46, text: 'Lưu, xác nhận (không trình Lãnh đạo)' },
+    { id: 'sKeep', lane: 1, col: 0, row: 5, type: 'step', text: 'Giữ Mã hồ sơ, Mã vụ việc; lưu QĐ đã hủy; ghi Lịch sử xử lý Giải quyết lại', hl: true },
+    { id: 'dB', lane: 1, col: 0, row: 6, type: 'decision', text: 'Bước = Cử người?' },
+    { id: 'dB2', lane: 1, col: 0, row: 7, type: 'decision', text: 'Bước = Xác minh?' },
+    { id: 'dB3', lane: 1, col: 0, row: 8, type: 'decision', text: 'Bước = Thương lượng?' },
+    { id: 'sCn', lane: 1, col: 1, row: 6, type: 'step', w: 204, text: 'QĐ cử người, thương lượng cũ chỉ đọc; cán bộ được phân công cử người mới', status: 'Cử người giải quyết bồi thường', hl: true },
+    { id: 'sXm', lane: 1, col: 1, row: 7, type: 'step', w: 204, text: 'Thêm lần xác minh mới; thương lượng cũ chỉ đọc', status: 'Xác minh thiệt hại', hl: true },
+    { id: 'sTl', lane: 1, col: 1, row: 8, type: 'step', w: 204, text: 'Thêm lần thương lượng mới; lần cũ chỉ đọc', status: 'Thương lượng', hl: true },
+    { id: 'sQd', lane: 1, col: 1, row: 9, type: 'step', w: 204, text: 'Lập Quyết định GQBT mới', status: 'Chờ ban hành QĐ', hl: true },
+    { id: 'oCn', lane: 2, row: 6, type: 'offpage', text: 'QT3.2 bước 7 - 9: Cử người giải quyết bồi thường' },
+    { id: 'oXm', lane: 2, row: 7, type: 'offpage', text: 'QT3.2 bước 10: Cập nhật kết quả xác minh' },
+    { id: 'oTl', lane: 2, row: 8, type: 'offpage', text: 'QT3.2 bước 11: Cập nhật kết quả thương lượng' },
+    { id: 'o41', lane: 2, row: 9, type: 'offpage', text: 'QT3.2 bước 12, QT4.1: lập, trình ký QĐ mới; QT5.4 khi Có hiệu lực' }
+  ],
+  edges: [
+    { from: 'S', to: 'a' },
+    { from: 'a', to: 'sSub', fs: 'L', ts: 'R' },
+    { from: 'sSub', to: 'dH', fs: 'L', ts: 'T' },
+    { from: 'dH', to: 'oDc', label: 'Đình chỉ', fs: 'R' },
+    { from: 'dH', to: 'n44', label: 'Giải quyết lại', fs: 'B' },
+    { from: 'n44', to: 'n45' },
+    { from: 'n45', to: 'n46' },
+    { from: 'n46', to: 'sKeep' },
+    { from: 'sKeep', to: 'dB' },
+    { from: 'dB', to: 'sCn', label: 'Có', fs: 'R', ts: 'L' },
+    { from: 'dB', to: 'dB2', label: 'Không', fs: 'B' },
+    { from: 'dB2', to: 'sXm', label: 'Có', fs: 'R', ts: 'L' },
+    { from: 'dB2', to: 'dB3', label: 'Không', fs: 'B' },
+    { from: 'dB3', to: 'sTl', label: 'Có', fs: 'R', ts: 'L' },
+    { from: 'dB3', to: 'sQd', label: 'Không (Chờ ban hành QĐ)', fs: 'B', ts: 'L' },
+    { from: 'sCn', to: 'oCn' },
+    { from: 'sXm', to: 'oXm' },
+    { from: 'sTl', to: 'oTl' },
+    { from: 'sQd', to: 'o41' }
+  ]
+});

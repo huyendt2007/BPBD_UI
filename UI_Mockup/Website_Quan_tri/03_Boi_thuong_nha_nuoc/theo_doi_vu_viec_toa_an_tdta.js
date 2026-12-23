@@ -2,7 +2,7 @@
  * [tdta] Add-on màn hình Theo dõi vụ việc tại Tòa án (mockup).
  * - Khối "Thông tin vụ việc liên kết": hiển thị khi Trường hợp khởi kiện = "Đã yêu cầu cơ quan giải quyết trước khi khởi kiện..."
  *   hoặc Nguồn phát sinh bản án = "Khởi kiện theo thủ tục tố tụng dân sự sau khi giải quyết tại cơ quan trực tiếp quản lý...";
- *   Tìm kiếm theo Mã vụ việc / Tìm kiếm nâng cao (popup) trên toàn bộ vụ việc của toàn hệ thống, mọi trạng thái (BTNN_CASE.sys);
+ *   Tìm kiếm theo Mã vụ việc / Tìm kiếm nâng cao (popup) trên vụ việc có Cơ quan giải quyết là đơn vị của người dùng hoặc cấp trên, mọi trạng thái (BTNN_CASE.sys);
  *   quyền bấm Chọn theo tdtaCanChoose (TDTA_CHOOSE_STATUSES).
  * - Khối Người yêu cầu bồi thường tách Cá nhân / Tổ chức giống form tạo mới Giải quyết YCBT.
  * - Lưới: STT | Mã vụ việc | Mã hồ sơ | Tên cá nhân/Tổ chức yêu cầu | Tên cá nhân/Tổ chức bị thiệt hại | Lĩnh vực phát sinh thiệt hại |
@@ -231,12 +231,14 @@
     let link = null; // { code, hoSoCode, agencyId, agency, status, requester, victim }
     const fold = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().trim();
     function linkCondition() { return getValue('caseLawsuitCase') === LINK_LAWSUIT || getValue('caseVerdictSource') === LINK_SOURCE; }
-    // Kết quả tìm kiếm: toàn bộ vụ việc của toàn hệ thống, mọi trạng thái (cùng dữ liệu Tra cứu vụ việc);
-    // gồm cả vụ việc đã liên kết với vụ việc tại Tòa án khác (01 vụ việc được liên kết với nhiều vụ việc tại Tòa án)
+    // [tatl] Kết quả tìm kiếm: vụ việc có Cơ quan giải quyết là đơn vị của người dùng hoặc đơn vị cấp trên của đơn vị đó, mọi trạng thái
+    // (cùng dữ liệu Tra cứu vụ việc); gồm cả vụ việc đã liên kết với vụ việc tại Tòa án khác (01 vụ việc được liên kết với nhiều vụ việc tại Tòa án)
     function eligible() {
         const C = global.BTNN_CASE;
         if (!C || !C.sys) return [];
-        return C.sys.rows();
+        const anc = W.getAncestors(W.officeUnitId(CURRENT_USER.unitId));
+        const names = anc.map(id => unitName(id));
+        return C.sys.rows().filter(r => anc.includes(r.agencyId) || names.includes(r.agency || unitName(r.agencyId)));
     }
     // Quyền bấm Chọn vụ việc liên kết (V1 đã chốt: mọi trạng thái): null = mọi trạng thái; mảng = chỉ các trạng thái trong mảng
     const TDTA_CHOOSE_STATUSES = null;
@@ -262,6 +264,9 @@
         // [pvx] Cơ quan giải quyết bồi thường: theo vụ việc liên kết và khóa; bỏ chọn: mở lại, giữ giá trị đang hiển thị
         if (has && (link.agencyId || link.agency)) setCaseCqgq({ id: link.agencyId || '', name: link.agency || unitName(link.agencyId) });
         $('caseCqgq').disabled = ro || (has && !!(link.agencyId || link.agency));
+        // [tatl] Lĩnh vực phát sinh thiệt hại: theo vụ việc liên kết và khóa; bỏ chọn: mở lại, giữ giá trị đang hiển thị
+        if (has && link.fieldGroup) setValue('caseFieldGroup', link.fieldGroup);
+        $('caseFieldGroup').disabled = ro || (has && !!link.fieldGroup);
         $('tdtaLinkStatusGroup').style.display = has && link.status ? '' : 'none';
         $('tdtaLinkPick').style.display = has ? 'none' : '';
         $('tdtaLinkInfo').style.display = has ? '' : 'none';
@@ -323,7 +328,7 @@
         global.toggleNbthBlock(getValue('claimNYCRole'));
     }
     function choose(r) {
-        link = { code: r.code, hoSoCode: r.hoSoCode, agencyId: r.agencyId, agency: r.agency || unitName(r.agencyId), status: r.status, requester: r.requester, victim: r.victim };
+        link = { code: r.code, hoSoCode: r.hoSoCode, agencyId: r.agencyId, agency: r.agency || unitName(r.agencyId), status: r.status, requester: r.requester, victim: r.victim, fieldGroup: r.fieldGroup || '' };
         showLinkError('');
         renderLink();
         prefillFrom(r);
@@ -355,7 +360,8 @@
         return {
             linkedVuViec: on ? link.code : '', hoSoCode: on ? link.hoSoCode : '',
             linkedAgencyId: on ? link.agencyId || '' : '', linkedAgency: on ? link.agency : '', linkedStatus: on ? link.status : '',
-            linkedRequester: on ? link.requester || '' : '', linkedVictim: on ? link.victim || '' : ''
+            linkedRequester: on ? link.requester || '' : '', linkedVictim: on ? link.victim || '' : '',
+            linkedFieldGroup: on ? link.fieldGroup || '' : ''
         };
     };
     // Cập nhật: có liên kết -> Mã vụ việc theo vụ việc liên kết; bỏ liên kết với mã đang lấy từ vụ việc liên kết -> sinh mã mới; đã có bản ghi kinh phí: giữ mã
@@ -431,6 +437,9 @@
                 <div class="tdta-foot"><button type="button" class="btn btn-secondary" onclick="tdtaCloseLookup()">Hủy bỏ</button></div>
             </div>`;
         document.body.appendChild(box);
+        // [tatl] Bỏ trường lọc Phường/Xã của popup (chỉ lọc theo Tỉnh/Thành phố): ẩn ô do bộ lọc địa chỉ dùng chung sinh ra, giữ phần tử để addrInit vẫn nạp danh sách Tỉnh/Thành phố; ô luôn trống nên không lọc
+        const popWard = $('tdtaPopPhuong');
+        if (popWard && popWard.parentElement) popWard.parentElement.style.display = 'none';
         POP_FIELDS.slice(0, 5).forEach(id => $(id).addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); global.tdtaLookupSearch(); } }));
     }
     let popRows = [];
@@ -488,7 +497,7 @@
         if ($('formView').style.display === 'none') return;
         const rec = editingId ? cases.find(c => c.id === editingId) : null;
         openedLinkCode = rec && rec.linkedVuViec ? rec.linkedVuViec : '';
-        link = rec && rec.linkedVuViec ? { code: rec.linkedVuViec, hoSoCode: rec.hoSoCode || '', agencyId: rec.linkedAgencyId || '', agency: rec.linkedAgency || '', status: rec.linkedStatus || '', requester: rec.linkedRequester || (rec.nyc && rec.nyc.name) || '', victim: rec.linkedVictim || '' } : null;
+        link = rec && rec.linkedVuViec ? { code: rec.linkedVuViec, hoSoCode: rec.hoSoCode || '', agencyId: rec.linkedAgencyId || '', agency: rec.linkedAgency || '', status: rec.linkedStatus || '', requester: rec.linkedRequester || (rec.nyc && rec.nyc.name) || '', victim: rec.linkedVictim || '', fieldGroup: rec.linkedFieldGroup || rec.fieldGroup || '' } : null;
         setValue('tdtaLinkCode', '');
         showLinkError('');
         renderLink();
@@ -497,6 +506,118 @@
         global.toggleNbthBlock(getValue('claimNYCRole'));
         if (isFormReadOnly) document.getElementsByName('claimVictimAlive').forEach(x => { x.disabled = true; });
     };
+
+    // [cqms] Combobox chọn nhiều (bộ lọc Cơ quan giải quyết): ô hiển thị lựa chọn, danh sách thả xuống có ô tìm nhanh,
+    // Chọn tất cả / Bỏ chọn (áp cho các dòng đang hiện), mỗi giá trị 01 Checkbox. Chưa tích giá trị nào = Tất cả (không lọc).
+    function cqmsCreate(host, opt) {
+        opt = opt || {};
+        const unit = opt.unit || 'mục';
+        const fold = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().trim();
+        const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        host.classList.add('cqms');
+        host.innerHTML = '<button type="button" class="form-control cqms-nut" aria-haspopup="listbox" aria-expanded="false"><span class="cqms-chu">Tất cả</span><i class="fa-solid fa-chevron-down cqms-mui" aria-hidden="true"></i></button>'
+            + '<div class="cqms-khung" hidden>'
+            + '<div class="cqms-o"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input type="text" placeholder="' + esc(opt.placeholder || 'Nhập để tìm...') + '" aria-label="Tìm nhanh"></div>'
+            + '<div class="cqms-dau"><button type="button" data-cq="chon">Chọn tất cả</button><button type="button" data-cq="bo">Bỏ chọn</button></div>'
+            + '<div class="cqms-ds" role="listbox" aria-multiselectable="true"></div>'
+            + '<div class="cqms-rong" hidden>' + esc(opt.empty || 'Không tìm thấy giá trị phù hợp.') + '</div>'
+            + '</div>';
+        const nut = host.querySelector('.cqms-nut'), khung = host.querySelector('.cqms-khung'), o = host.querySelector('.cqms-o input');
+        const ds = host.querySelector('.cqms-ds'), rong = host.querySelector('.cqms-rong');
+        if (opt.buttonId) nut.id = opt.buttonId;
+        let items = [];
+        const chon = new Set();
+        function veChu() {
+            const ten = items.filter(it => chon.has(it.value)).map(it => it.label);
+            host.querySelector('.cqms-chu').textContent = !ten.length ? 'Tất cả' : (ten.length === 1 ? ten[0] : 'Đã chọn ' + ten.length + ' ' + unit);
+            nut.title = ten.length ? 'Đã chọn: ' + ten.join('; ') : 'Tất cả';
+        }
+        function loc() {
+            const q = fold(o.value);
+            let co = 0;
+            ds.querySelectorAll('.cqms-dong').forEach(d => { const hien = !q || fold(d.dataset.ten).includes(q); d.style.display = hien ? '' : 'none'; if (hien) co++; });
+            rong.hidden = co > 0;
+        }
+        function veDs() {
+            ds.innerHTML = items.map(it => '<label class="cqms-dong" data-ten="' + esc(it.label) + '"><input type="checkbox" value="' + esc(it.value) + '"' + (chon.has(it.value) ? ' checked' : '') + '><span>' + esc(it.label) + '</span></label>').join('');
+            loc();
+        }
+        function dong() { host.classList.remove('mo'); khung.hidden = true; nut.setAttribute('aria-expanded', 'false'); }
+        nut.addEventListener('click', () => {
+            if (!khung.hidden) { dong(); return; }
+            document.querySelectorAll('.cqms.mo').forEach(x => { if (x._cqmsDong) x._cqmsDong(); });
+            if (opt.onOpen) opt.onOpen();
+            host.classList.add('mo'); khung.hidden = false; nut.setAttribute('aria-expanded', 'true');
+            o.focus();
+        });
+        ds.addEventListener('change', e => {
+            const cb = e.target;
+            if (!cb.matches('input[type=checkbox]')) return;
+            if (cb.checked) chon.add(cb.value); else chon.delete(cb.value);
+            veChu();
+        });
+        host.querySelector('.cqms-dau').addEventListener('click', e => {
+            const b = e.target.closest('button[data-cq]');
+            if (!b) return;
+            ds.querySelectorAll('.cqms-dong').forEach(d => {
+                if (d.style.display === 'none') return;
+                const cb = d.querySelector('input');
+                cb.checked = b.dataset.cq === 'chon';
+                if (cb.checked) chon.add(cb.value); else chon.delete(cb.value);
+            });
+            veChu();
+        });
+        o.addEventListener('input', loc);
+        o.addEventListener('keydown', e => { if (e.key === 'Enter') e.preventDefault(); });
+        host.addEventListener('keydown', e => { if (e.key === 'Escape') { dong(); nut.focus(); } });
+        document.addEventListener('mousedown', e => { if (!host.contains(e.target)) dong(); });
+        host._cqmsDong = dong;
+        const api = {
+            // Nạp lại danh sách giá trị, giữ các giá trị đã tích còn trong danh sách
+            setOptions(list) {
+                items = (list || []).slice();
+                const co = new Set(items.map(it => it.value));
+                Array.from(chon).forEach(v => { if (!co.has(v)) chon.delete(v); });
+                veDs(); veChu();
+            },
+            get() { return Array.from(chon); },
+            getLabels() { return items.filter(it => chon.has(it.value)).map(it => it.label); },
+            set(arr) { chon.clear(); (arr || []).forEach(v => chon.add(v)); veDs(); veChu(); },
+            clear() { o.value = ''; api.set([]); dong(); }
+        };
+        veChu();
+        return api;
+    }
+
+    // [cqms] Danh sách Cơ quan giải quyết: hiển thị toàn bộ cơ quan, đơn vị trên cơ cấu tổ chức, kể cả cơ quan chưa có vụ việc
+    // (không gồm đơn vị là Phòng hoặc Ban: cùng quy tắc trường Cơ quan giải quyết bồi thường, đơn vị Phòng, Ban lấy đơn vị cấp cha gần nhất);
+    // cộng các cơ quan có trong dữ liệu vụ việc mà cơ cấu tổ chức giả lập chưa có. Sắp xếp tên A-Z.
+    function cqmsAgencyOptions(extra) {
+        const fold = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().trim();
+        const units = (window.BTNN_WF && window.BTNN_WF.ORG_UNITS) || [];
+        const map = new Map();
+        const laPhongBan = u => /^(phòng|ban|phòng\s*\/\s*ban)$/i.test(String(u.loaiCoQuan || '').trim()); // như isPhongBan của btnn_luong_xu_ly.js
+        const boQua = new Set(units.filter(u => u && u.name && laPhongBan(u)).map(u => fold(u.name)));
+        units.filter(u => u && u.name && !laPhongBan(u)).forEach(u => { if (!map.has(fold(u.name))) map.set(fold(u.name), { value: u.id, label: u.name }); });
+        (extra || []).forEach(o => { if (o && o.label && !boQua.has(fold(o.label)) && !map.has(fold(o.label))) map.set(fold(o.label), o); });
+        return Array.from(map.values()).sort((a, b) => a.label.localeCompare(b.label, 'vi'));
+    }
+    // [cqms] Bộ lọc Cơ quan giải quyết: danh sách như Tra cứu vụ việc (các cơ quan giải quyết, tên A-Z), tích chọn nhiều;
+    // lọc vụ việc có cột Cơ quan giải quyết trùng 01 trong các cơ quan đã tích; chưa tích cơ quan nào thì không lọc
+    function agencyKey(r) { const a = caseAgency(r); return a.id || ('name:' + fold(a.name)); }
+    function agencyOptions() {
+        const map = new Map();
+        (typeof cases !== 'undefined' ? cases : []).forEach(r => { const a = caseAgency(r); if (a.name && !map.has(agencyKey(r))) map.set(agencyKey(r), a.name); });
+        return cqmsAgencyOptions(Array.from(map.entries()).map(([value, label]) => ({ value, label })));
+    }
+    let agencyPicker = null;
+    function setupAgencyPicker() {
+        const host = $('filterAgency');
+        if (!host || agencyPicker) return;
+        agencyPicker = cqmsCreate(host, { buttonId: 'filterAgencyNut', unit: 'cơ quan', empty: 'Không tìm thấy cơ quan nào.', onOpen: () => agencyPicker.setOptions(agencyOptions()) });
+        agencyPicker.setOptions(agencyOptions());
+    }
+    global.tdtaAgencyPicker = () => agencyPicker;
 
     // ===================== Lưới danh sách + bộ lọc =====================
     function requesterName(r) { return (r.nyc && r.nyc.name) || '-'; }
@@ -516,9 +637,11 @@
     }
     global.getFilteredRows = function () {
         const v = id => fold(getValue(id));
-        const f = { code: v('filterCode'), hoSo: v('filterHoSo'), req: v('filterRequester'), victim: v('filterVictim'), agency: v('filterAgency') };
+        const f = { code: v('filterCode'), hoSo: v('filterHoSo'), req: v('filterRequester'), victim: v('filterVictim') };
         const field = getValue('filterFieldGroup'), status = getValue('filterStatus'), source = getValue('filterSource');
         const from = parseDate(getValue('filterFromDate')), to = parseDate(getValue('filterToDate'));
+        const agencySel = agencyPicker ? agencyPicker.get() : [];
+        const agencyTen = new Set((agencyPicker ? agencyPicker.getLabels() : []).map(fold));
         return visibleCases().filter(r => {
             if (f.code && !fold(r.code).includes(f.code)) return false;
             if (f.hoSo && !fold(r.hoSoCode).includes(f.hoSo)) return false;
@@ -527,8 +650,8 @@
             if (field && r.fieldGroup !== field) return false;
             if (source && r.verdictSource !== source) return false;
             if (status && r.status !== status) return false;
-            if (f.agency && !fold(agencyName(r)).includes(f.agency)) return false;
-            const d = parseDate(r.acceptDate);
+            if (agencySel.length && !agencySel.includes(agencyKey(r)) && !agencyTen.has(fold(agencyName(r)))) return false;
+            const d = parseDate(acceptDateOf(r)); // [tatl] Trả lại đơn khởi kiện: không có Ngày thụ lý
             if (from && (!d || d < from)) return false;
             if (to && (!d || d > to)) return false;
             return true;
@@ -572,7 +695,7 @@
                         <td>${escapeHtml(victimName(r))}</td>
                         <td>${escapeHtml(FIELD_GROUP_NAMES[r.fieldGroup] || r.fieldGroup || '-')}</td>
                         <td><span class="muted" style="font-size:12.5px; color:#334155;">${escapeHtml(r.verdictSource || '-')}</span></td>
-                        <td style="text-align:center;">${escapeHtml(r.acceptDate || '-')}</td>
+                        <td style="text-align:center;">${escapeHtml(acceptDateOf(r) || '-')}</td>
                         <td style="text-align:center;">${statusBadge(r.status)}</td>
                         <td>${escapeHtml(agencyName(r) || '-')}</td>
                         <td style="text-align:center;">
@@ -590,7 +713,8 @@
         renderPagination(totalPages);
     };
     global.resetFilters = function () {
-        ['filterCode', 'filterHoSo', 'filterRequester', 'filterVictim', 'filterFieldGroup', 'filterSource', 'filterStatus', 'filterAgency'].forEach(id => setValue(id, ''));
+        ['filterCode', 'filterHoSo', 'filterRequester', 'filterVictim', 'filterFieldGroup', 'filterSource', 'filterStatus'].forEach(id => setValue(id, ''));
+        if (agencyPicker) agencyPicker.clear();
         ['filterFromDate', 'filterToDate'].forEach(id => setDate(id, ''));
         currentPage = 1;
         global.renderTable();
@@ -655,6 +779,36 @@
                 repName: 'Lê Minh Phát', repPosition: 'Giám đốc', country: 'Việt Nam', city: 'Lâm Đồng', ward: 'Phường Xuân Hương - Đà Lạt', address: 'Số 25 Trần Phú'
             };
         }
+        // [tatl] Tòa án thụ lý giải quyết, Cấp giải quyết/xét xử, Nội dung diễn giải, Văn bản làm căn cứ yêu cầu bồi thường
+        const court = id => unitName(id);
+        const SEED_TATL = {
+            'TA-BT-2026-301': { toaAn: court('TAND-HK'), capXetXu: 'Sơ thẩm', vb: ['Quyết định hủy Quyết định cưỡng chế tháo dỡ công trình', 'QD_huy_cuong_che_BT-2026-301.pdf'] },
+            'TA-BT-2026-302': {
+                toaAn: court('TAND-HN'), capXetXu: 'Sơ thẩm', vb: ['Quyết định giải quyết bồi thường của Công an phường Bạch Mai', 'QD_giai_quyet_boi_thuong_BT-2026-030.pdf'],
+                noiDungDienGiai: 'Người yêu cầu không đồng ý với mức bồi thường trong Quyết định giải quyết bồi thường nên khởi kiện ra Tòa án.'
+            },
+            'TA-BT-2026-304': {
+                toaAn: court('TAND-LD'), capXetXu: 'Sơ thẩm', vb: ['Quyết định hủy kết quả kê biên, bán đấu giá tài sản', 'QD_huy_ke_bien_BT-2026-304.pdf'],
+                noiDungDienGiai: 'Bản án sơ thẩm số 25/2026/DS-ST đã có hiệu lực pháp luật, không có kháng cáo, kháng nghị.'
+            },
+            'TA-BT-2026-305': { toaAn: court('TAND-HK'), capXetXu: 'Sơ thẩm' },
+            'TA-BT-2026-306': {
+                toaAn: court('TAND-HN'), capXetXu: 'Sơ thẩm', vb: ['Quyết định thu hồi văn bản từ chối cấp giấy phép hành nghề', 'QD_thu_hoi_van_ban_BT-2026-306.pdf'],
+                ngayTraLai: '20/08/2026', lyDoTraLai: 'Người khởi kiện không nộp biên lai thu tiền tạm ứng án phí trong thời hạn Tòa án thông báo.'
+            },
+            'TA-BT-2026-307': { toaAn: court('TAND-HN'), capXetXu: 'Phúc thẩm', noiDungDienGiai: 'Yêu cầu bồi thường được giải quyết cùng vụ án hình sự tại phiên tòa phúc thẩm.' },
+            'TA-BT-2026-308': { toaAn: court('TAND-HN'), capXetXu: 'Sơ thẩm', vb: ['Văn bản giải quyết bồi thường của cơ quan giải quyết bồi thường', 'Van_ban_giai_quyet_BT-2026-052.pdf'] }
+        };
+        list.forEach(r => {
+            const s = SEED_TATL[r.id];
+            if (!s) return;
+            r.toaAn = s.toaAn;
+            r.capXetXu = s.capXetXu;
+            r.noiDungDienGiai = s.noiDungDienGiai || '';
+            if (s.vb && !(r.vanBanCanCu || []).length) r.vanBanCanCu = [{ name: s.vb[0], file: s.vb[1] }];
+            // Trả lại đơn khởi kiện: không có Ngày thụ lý; có Ngày trả lại đơn, Lý do trả lại đơn
+            if (r.status === STATUS_TRA_LAI) Object.assign(r, { acceptDate: '', ngayTraLai: s.ngayTraLai || '', lyDoTraLai: s.lyDoTraLai || '' });
+        });
         // Vụ việc không liên kết: Mã vụ việc VVBT- gắn với Id vụ việc tại Tòa án qua sổ đăng ký chung (ổn định khi nạp lại dữ liệu mẫu)
         list.forEach(r => { if (W && !W.isVuViecCode(r.code)) r.code = W.vuViecOf(r.id); });
         return list;
@@ -686,7 +840,7 @@
     };
     global.notify = function (msg, type) { (formOpen() ? global.formNotice : global.listNotice)(msg, type); };
 
-    // ---- Khung báo lỗi đầu form: "Còn [n] trường chưa hợp lệ" + danh sách nhãn trường; bấm nhãn: nhảy tới trường ----
+    // ---- Danh sách trường đang lỗi theo thứ tự trên màn hình (Lưu thông tin: cuộn tới và focus trường lỗi đầu tiên) ----
     let errItems = [];
     function labelOf(el) {
         if (/^dmgName_/.test(el.id || '')) return 'Thiệt hại khác - Tên / nội dung thiệt hại';
@@ -707,30 +861,21 @@
         if (docsErr && docsErr.style.display === 'block') out.push({ el: $('docsTableWrap') || docsErr, label: 'Tài liệu đính kèm - Vui lòng đính kèm ít nhất 01 tài liệu' });
         const dmgErr = $('damageError');
         if (dmgErr && dmgErr.style.display === 'block') out.push({ el: $('damageTreeWrap') || dmgErr, label: 'Thiệt hại yêu cầu bồi thường - ' + dmgErr.textContent.trim() });
+        const basisErr = $('basisError');
+        if (basisErr && basisErr.style.display === 'block') out.push({ el: $('basisTableWrap') || basisErr, label: 'Văn bản làm căn cứ yêu cầu bồi thường - ' + basisErr.textContent.trim() });
         body.querySelectorAll('.tdta-row-err').forEach(e => {
             const tb = e.closest('tbody');
             out.push({ el: e.closest('tr') || e, label: (tb && tb.id === 'basisTableBody' ? 'Văn bản làm căn cứ yêu cầu bồi thường' : 'Tài liệu đính kèm') + ' - ' + e.textContent.trim() });
         });
         return out.sort((a, b) => (a.el.compareDocumentPosition(b.el) & Node.DOCUMENT_POSITION_FOLLOWING) ? -1 : 1);
     }
+    // [tatl] Bỏ khung báo lỗi đầu form: chỉ trả về trường lỗi đầu tiên theo thứ tự trên màn hình để cuộn tới và focus
     global.tdtaErrSummary = function (show) {
-        const box = $('formErrSummary');
-        if (!box) return null;
-        if (!show) { errItems = []; box.style.display = 'none'; box.innerHTML = ''; return null; }
+        if (!show) { errItems = []; return null; }
         errItems = collectErrors();
-        if (!errItems.length) { box.style.display = 'none'; box.innerHTML = ''; return null; }
-        box.innerHTML = `<div class="tdta-err-head"><i class="fa-solid fa-circle-exclamation"></i> Còn ${errItems.length} trường chưa hợp lệ</div>`
-            + `<ul>${errItems.map((it, i) => `<li><a href="javascript:void(0)" onclick="tdtaGoErr(${i})">${esc(it.label)}</a></li>`).join('')}</ul>`;
-        box.style.display = 'block';
-        return errItems[0].el;
+        return errItems.length ? errItems[0].el : null;
     };
-    global.tdtaGoErr = function (i) {
-        const it = errItems[i];
-        if (!it) return;
-        it.el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        if (typeof it.el.focus === 'function' && /^(INPUT|SELECT|TEXTAREA)$/.test(it.el.tagName)) it.el.focus({ preventScroll: true });
-    };
-    // Sửa trường đang lỗi: xóa lỗi của trường ngay, cập nhật khung báo lỗi
+    // Sửa trường đang lỗi: xóa lỗi của trường ngay
     function clearFieldError(t) {
         if (!t || !t.classList || !t.classList.contains('is-invalid')) return;
         if (t.type === 'radio' || t.type === 'checkbox') return;
@@ -740,8 +885,6 @@
         const g = t.closest('.form-group');
         const err = g && g.querySelector('.error-message');
         if (err && !err.classList.contains('tdta-row-err')) err.style.display = 'none';
-        const box = $('formErrSummary');
-        if (box && box.style.display !== 'none') global.tdtaErrSummary(true);
     }
 
     // ---- Hủy bỏ: form có thay đổi chưa lưu thì hỏi xác nhận (cùng popup Cảnh báo thay đổi chưa lưu của Giải quyết YCBT) ----
@@ -776,9 +919,10 @@
         caseVerdictNo: 100, claimNYCName: 255, claimNYCOrgCode: 50, claimNYCRepName: 100, claimNYCRepPosition: 100, claimNYCPhone: 20, claimNYCEmail: 255,
         claimNYCOrgDocNo: 50, claimNYCOrgDocPlace: 255, claimNYCCardNo: 20, claimNYCCardPlace: 255, claimNYCCityText: 100, claimNYCWard: 100, claimNYCAddress: 1000,
         claimNbthOrgName: 255, claimNbthOrgCode: 50, claimNbthName: 100, claimNbthPhone: 20, claimNbthEmail: 255, claimNbthCardNo: 20, claimNbthCardPlace: 255,
-        claimNbthCityText: 100, claimNbthWard: 100, claimNbthAddress: 1000, claimHanhVi: 2000, claimNhanQua: 4000
+        claimNbthCityText: 100, claimNbthWard: 100, claimNbthAddress: 1000, claimHanhVi: 2000,
+        caseCourt: 255, caseReturnReason: 2000, caseExplain: 2000
     };
-    const COUNTERS = ['claimHanhVi', 'claimNhanQua', 'claimNYCAddress', 'claimNbthAddress'];
+    const COUNTERS = ['claimHanhVi', 'caseReturnReason', 'caseExplain', 'claimNYCAddress', 'claimNbthAddress'];
     function updateCounter(id) {
         const el = $(id), c = $('cnt_' + id);
         if (el && c) c.textContent = `${el.value.length}/${el.maxLength}`;
@@ -829,8 +973,6 @@
         global[fn] = function () {
             const res = base.apply(this, arguments);
             document.querySelectorAll(`#${fn === 'renderBasisRows' ? 'basisTableBody' : 'docsTableBody'} input.form-control`).forEach(el => { el.maxLength = 255; });
-            const box = $('formErrSummary');
-            if (box && box.style.display !== 'none') global.tdtaErrSummary(true);
             return res;
         };
     });
@@ -893,10 +1035,6 @@
             '.tdta-notice.error { background:#fef2f2; border-color:#fca5a5; color:#7f1d1d; }',
             '.tdta-notice.info, .tdta-notice.warning { background:#eff6ff; border-color:#93c5fd; color:#1e3a8a; }',
             '.tdta-notice-x { background:none; border:0; cursor:pointer; color:inherit; padding:0 2px; }',
-            '.tdta-err-summary { background:#fef2f2; border:1px solid #fca5a5; border-left:4px solid #dc2626; border-radius:8px; padding:12px 16px; margin-bottom:16px; color:#7f1d1d; font-size:14px; }',
-            '.tdta-err-head { font-weight:700; margin-bottom:6px; }',
-            '.tdta-err-summary ul { margin:0; padding-left:20px; columns:3 260px; column-gap:24px; }',
-            '.tdta-err-summary a { color:#991b1b; text-decoration:underline; }',
             '#tdtaLinkedBlock input[readonly] { background:#f1f5f9; color:#334155; cursor:default; }',
             '#formView.readonly-mode .inline-form-footer > div { align-items:center; }',
             // Form dạng trang: tiêu đề màn giữ nguyên, thân form không cuộn riêng; viền trên xanh như btnn_form_trang.js
@@ -914,10 +1052,73 @@
             '.tdta-table td:last-child { background:#fff; }',
             '.tdta-table tbody tr.tdta-pick:hover td { background:#eff6ff; }',
             '.tdta-table td.tdta-ell { max-width:160px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }',
-            '.tdta-table td.tdta-lv { min-width:150px; }'
+            '.tdta-table td.tdta-lv { min-width:150px; }',
+            // [tatl] Bảng Văn bản làm căn cứ, bảng Tài liệu đính kèm: giãn khoảng cách dòng định dạng tệp, nút Thêm tài liệu và khối tiếp theo
+            '#formView .tdta-file-hint { margin-top:8px !important; }',
+            '#addBasisBtnWrapper, #addDocBtnWrapper { margin-top:10px !important; margin-bottom:28px !important; }',
+            // [tatl] Combobox có tìm kiếm (Tòa án thụ lý giải quyết), theo mẫu .combo của bộ thành phần
+            '#formView .combo { position:relative; }',
+            '#formView .input-icon { display:flex; align-items:center; }',
+            '#formView .input-icon > .form-control { padding-right:34px; }',
+            '#formView .input-icon > i { position:absolute; right:11px; color:#64748b; font-size:12px; pointer-events:none; }',
+            '#formView .combo-list { position:absolute; left:0; right:0; top:calc(100% + 4px); z-index:50; display:none; max-height:240px; overflow-y:auto; background:#fff; border:1px solid #cbd5e1; border-radius:8px; box-shadow:0 8px 24px rgba(15,23,42,.12); }',
+            '#formView .combo.open .combo-list { display:block; }',
+            '#formView .combo-list div { padding:8px 12px; font-size:14px; cursor:pointer; }',
+            '#formView .combo-list div:hover { background:#eff6ff; color:#1d4ed8; }',
+            '#formView .combo-list .combo-empty { color:#64748b; cursor:default; }',
+            '#formView .combo-list .combo-empty:hover { background:#fff; color:#64748b; }'
         ].join('\n');
         document.head.appendChild(st);
     })();
+
+    // ===================== [tatl] Tòa án thụ lý giải quyết: Combobox có tìm kiếm (mẫu UI.combo của bộ thành phần) =====================
+    // Danh sách: các Tòa án trên toàn quốc = đơn vị trên cơ cấu tổ chức có Loại cơ quan thuộc khối Hệ thống Tòa án nhân dân (DM_57),
+    // trừ "Tòa chuyên trách"; không giới hạn theo đơn vị của người dùng. Lọc gần đúng theo Tên đơn vị, không phân biệt hoa thường, dấu.
+    function courtList() {
+        return ((W && W.ORG_UNITS) || [])
+            .filter(u => /^(TAND|Tòa án)/i.test(u.loaiCoQuan || '') && u.loaiCoQuan !== 'Tòa chuyên trách')
+            .map(u => u.name);
+    }
+    function setupCourtCombo() {
+        const el = $('caseCourt');
+        if (!el || el.closest('.combo')) return;
+        const box = document.createElement('div');
+        box.className = 'combo input-icon';
+        el.parentNode.insertBefore(box, el);
+        box.appendChild(el);
+        box.insertAdjacentHTML('beforeend', '<i class="fa-solid fa-chevron-down"></i><div class="combo-list" role="listbox" id="caseCourtList"></div>');
+        const list = box.querySelector('.combo-list');
+        el.setAttribute('role', 'combobox');
+        el.setAttribute('aria-controls', 'caseCourtList');
+        const draw = () => {
+            const q = fold(el.value);
+            const items = courtList().filter(n => fold(n).includes(q));
+            list.innerHTML = items.length ? items.map(n => `<div role="option" data-v="${escapeAttr(n)}">${esc(n)}</div>`).join('') : '<div class="combo-empty">Không tìm thấy kết quả</div>';
+        };
+        const open = () => { if (el.disabled) return; draw(); box.classList.add('open'); };
+        el.addEventListener('focus', open);
+        el.addEventListener('click', open);
+        el.addEventListener('input', open);
+        el.addEventListener('blur', () => setTimeout(() => { box.classList.remove('open'); global.tdtaCourtCheck(); }, 150));
+        el.addEventListener('keydown', e => { if (e.key === 'Escape') box.classList.remove('open'); });
+        list.addEventListener('mousedown', e => {
+            const d = e.target.closest('[data-v]');
+            if (!d) return;
+            e.preventDefault();
+            el.value = d.dataset.v;
+            box.classList.remove('open');
+            el.dispatchEvent(new Event('change', { bubbles: true }));
+        });
+    }
+    // Chữ gõ vào không khớp tên Tòa án nào: khớp đúng (không phân biệt hoa thường, dấu) thì đưa về tên chuẩn, không thì xóa để báo bắt buộc
+    global.tdtaCourtCheck = function () {
+        const el = $('caseCourt');
+        if (!el || el.disabled) return;
+        const v = fold(el.value);
+        if (!v) return;
+        const hit = courtList().find(n => fold(n) === v);
+        el.value = hit || '';
+    };
 
     // ===================== Khởi tạo =====================
     (function () {
@@ -929,6 +1130,8 @@
         W.fillPersonalDocTypeSelect('claimNYCCardType', '-- Chọn loại giấy tờ --');
         W.fillPersonalDocTypeSelect('claimNbthCardType', '-- Chọn loại giấy tờ --');
     }
+    setupCourtCombo();
+    setupAgencyPicker();
     fillCountrySelect('claimNYCCountry');
     fillCountrySelect('claimNbthCountry');
     fillRoles(ROLE_NBTH);

@@ -3000,12 +3000,15 @@
             const c = Array.isArray(claims) ? claims.find(x => x && x.code === code) : null;
             // Sau khi ban hành Quyết định cử lại: appointedOfficers của vụ việc là danh sách mới (cùng quy tắc có tài khoản / nhập tự do)
             const named = c && Array.isArray(c.appointedOfficers) ? c.appointedOfficers.filter(o => o && !o.freeText && (o.userId || o.name)) : [];
-            if (named.length) return named.some(o => (o.userId && W.getUser(o.userId)) ? o.userId === me : o.name === u.name);
+            const laToi = o => o && !o.freeText && ((o.userId && W.getUser(o.userId)) ? o.userId === me : o.name === u.name);
+            if (named.length) return named.some(laToi);
+            // [cnlan2] Danh sách mới toàn bộ nhập tự do: cán bộ được cử trước khi cử lại không còn là người được thao tác
+            if (rec && (rec.cuLaiHistory || []).some(h => (h.prevOfficers || []).some(laToi))) return false;
             return !(W.isNhomLanhDaoUser && W.isNhomLanhDaoUser(me));
         }
         // [cnl] Cán bộ được cử trước khi cử lại (SRS Quyết định GQBT - Cán bộ được cử trước khi cử lại):
         // Lựa chọn "Tiếp tục giải quyết yêu cầu bồi thường" -> xem mọi quyết định của vụ việc ở tab Đã xử lý, chỉ xem,
-        // từ khi Lãnh đạo xác nhận Cử lại người giải quyết bồi thường; Lựa chọn "Giải quyết lại yêu cầu bồi thường" -> không thấy. Cán bộ đang là người được thao tác theo quy tắc chung.
+        // từ khi Lãnh đạo xác nhận Cử lại người giải quyết bồi thường tới khi Quyết định cử lại được ban hành (sau đó không thấy); Lựa chọn "Giải quyết lại yêu cầu bồi thường" -> không thấy. Cán bộ đang là người được thao tác theo quy tắc chung.
         const QD_CNL_OPT2 = 'Tiếp tục giải quyết yêu cầu bồi thường';
         function qdCuLaiCuXem(d, me) {
             me = me || W.getCurrentUserId();
@@ -3019,8 +3022,8 @@
             const rec = W.getRecord(d.claimCode);
             if (!rec) return false;
             const lists = [];
+            // [cnlan] Chỉ trong thời gian chờ ban hành Quyết định cử lại; sau khi ban hành: cán bộ trước khi cử lại không thấy quyết định của vụ việc
             if (rec.cuLai && !rec.cuLai.done && rec.cuLai.option === QD_CNL_OPT2) lists.push(rec.cuLai.prevOfficers || []);
-            (rec.cuLaiHistory || []).forEach(h => { if (h && h.option === QD_CNL_OPT2) lists.push(h.prevOfficers || []); });
             return lists.some(l => l.some(o => o && !o.freeText && ((o.userId && W.getUser(o.userId)) ? o.userId === me : o.name === u.name)));
         }
         function qdInMyScope(d) {

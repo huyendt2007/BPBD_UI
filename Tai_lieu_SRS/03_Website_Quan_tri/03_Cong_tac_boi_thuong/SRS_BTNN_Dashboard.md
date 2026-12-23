@@ -1,356 +1,398 @@
-### 4.3.3.28. Dashboard trực quan thông tin về tình hình quản lý công tác bồi thường nhà nước
+#### 4.3.3.28. Dashboard trực quan thông tin về tình hình quản lý công tác bồi thường nhà nước
 
-#### 4.3.3.28.1. Mục đích
+##### 4.3.3.28.1. Mục đích
 
-\- Cung cấp cho Quản trị hệ thống (QTHT) và cán bộ quản lý màn hình trực quan về tình hình quản lý công tác bồi thường nhà nước (BTNN): tổng quan chung, phân tích kết quả đánh giá công tác BTNN và tình hình giải quyết vụ việc trên phạm vi cả nước.
+Chức năng giúp Người dùng nắm tình hình công tác bồi thường nhà nước trên phạm vi cả nước qua các màn hình trực quan, và giúp Lãnh đạo xem nhanh các công việc đang chờ mình xử lý. Gồm:
 
-\- Gồm 08 chức năng:
-
-\+ Xem màn hình trực quan thông tin chung về tình hình quản lý công tác BTNN.
-
-\+ Cấu hình lựa chọn hình thức hiển thị thông tin về tình hình quản lý công tác BTNN (tra cứu, cập nhật).
-
-\+ Phân tích tình hình kết quả đánh giá công tác BTNN theo thời gian.
-
-\+ Phân tích tình hình kết quả đánh giá công tác BTNN theo địa phương.
-
-\+ Phân tích tình hình kết quả đánh giá công tác BTNN theo phạm vi trách nhiệm bồi thường của Nhà nước.
-
-\+ Phân tích tình hình kết quả đánh giá công tác BTNN theo cơ quan giải quyết bồi thường.
-
-\+ Phân tích tình hình kết quả đánh giá công tác BTNN theo cấp thực hiện.
-
-\+ Phân tích tình hình giải quyết vụ việc trong phạm vi cả nước.
-
-\- Dashboard chỉ đọc, tổng hợp từ dữ liệu đã có trên hệ thống; không phát sinh nhập liệu mới (trừ chức năng Cấu hình).
-
-\- Màn hình công việc chờ xử lý của Lãnh đạo, mục đầu tiên của nhóm menu "Bồi thường nhà nước": xem [Bàn làm việc Lãnh đạo - Dashboard - Công tác bồi thường nhà nước (Website Quản trị)](#db-lanh-dao).
+- Xem [MH01 - Màn hình trực quan thông tin chung về tình hình quản lý công tác BTNN - Dashboard BTNN - Công tác bồi thường nhà nước (Website Quản trị)](#dbtt-mh01):
+  - Lọc theo năm và theo một hoặc nhiều tỉnh, thành phố.
+  - Xem 04 thẻ số liệu: tổng số vụ việc thụ lý, số vụ việc đã có văn bản giải quyết, số vụ việc đang giải quyết, số tiền đã chi trả.
+  - Xem 07 khối biểu đồ: diễn biến thụ lý và giải quyết 05 năm, vụ việc theo lĩnh vực hoạt động, kết quả xếp loại các Sở Tư pháp, bản đồ theo tỉnh, thành phố, tình hình xem xét trách nhiệm hoàn trả, vụ việc theo cấp, chi trả tiền bồi thường 05 năm.
+  - Mở trang chi tiết của từng khối bằng nút `Xem chi tiết`.
+- Xem [MH02 - Màn hình Phân tích tình hình BTNN - Dashboard BTNN - Công tác bồi thường nhà nước (Website Quản trị)](#dbtt-mh02):
+  - Chọn 01 trong 05 chiều phân tích: `Thời gian`, `Địa phương`, `Lĩnh vực hoạt động`, `Cơ quan giải quyết bồi thường`, `Cấp`.
+  - Xem 03 nhóm chỉ tiêu ở 03 tab: `Thụ lý và giải quyết`, `Chi trả tiền bồi thường`, `Trách nhiệm hoàn trả`. Chỉ tiêu lấy theo cột của biểu mẫu báo cáo [Mẫu 43/BTNN - Tổng hợp tình hình yêu cầu bồi thường, giải quyết bồi thường và chi trả tiền bồi thường - Bảng mapping trường dữ liệu biểu mẫu BTNN - Công tác bồi thường nhà nước](../../../Bieu_mau/Boi_thuong_nha_nuoc/Bang_mapping_truong_du_lieu_bieu_mau_BTNN.md#mau-43) và [Mẫu số 04 (TT 08/2019) - Tình hình thực hiện trách nhiệm hoàn trả - Bảng mapping trường dữ liệu biểu mẫu BTNN - Công tác bồi thường nhà nước](../../../Bieu_mau/Boi_thuong_nha_nuoc/Bang_mapping_truong_du_lieu_bieu_mau_BTNN.md#mau-04-tt08).
+  - Xem biểu đồ cột, tròn hoặc hình sin và Bảng số liệu, kết xuất Bảng số liệu ra tệp Excel.
+- Xem [MH03 - Màn hình Phân tích tình hình giải quyết vụ việc trong phạm vi cả nước - Dashboard BTNN - Công tác bồi thường nhà nước (Website Quản trị)](#dbtt-mh03):
+  - Lọc theo năm, theo một hoặc nhiều tỉnh, thành phố và theo cấp của cơ quan giải quyết bồi thường.
+  - Xem 04 thẻ số liệu, biểu đồ cột theo tỉnh, thành phố (hoặc biểu đồ tròn, biểu đồ hình sin), bản đồ 34 tỉnh, thành phố và Bảng số liệu theo tỉnh, thành phố.
+  - Kết xuất Bảng số liệu ra tệp Excel. Mở MH02 - Màn hình Phân tích tình hình BTNN của một tỉnh, thành phố khi Click trên bản đồ.
+- Xem [MH04 - Màn hình Bàn làm việc Lãnh đạo - Dashboard BTNN - Công tác bồi thường nhà nước (Website Quản trị)](#dbtt-mh04): tổng hợp công việc chờ xử lý của người dùng đang đăng nhập tại các phân hệ giải quyết bồi thường, phân hệ [Hỏi đáp nghiệp vụ - Công tác bồi thường nhà nước (Website Quản trị)](SRS_BTNN_HoiDap_NghiepVu.md) và phân hệ [Báo cáo công tác BTNN - Công tác bồi thường nhà nước (Website Quản trị)](SRS_BTNN_BaoCao_CongTacBTNN.md). Người dùng chọn khối để mở tab `Chờ xử lý` của phân hệ tương ứng.
+- Các màn hình chỉ hiển thị số liệu. Hệ thống tự tổng hợp số liệu từ dữ liệu đã có, Người dùng không nhập liệu.
 
 *a. Phân quyền*
 
-\- Menu "Dashboard trực quan về quản lý BTNN", mỗi chức năng là 01 quyền riêng.
-
-\- Vai trò thực hiện: Quản trị hệ thống (QTHT).
+- Quản trị hệ thống: được xem [MH01 - Màn hình trực quan thông tin chung về tình hình quản lý công tác BTNN - Dashboard BTNN - Công tác bồi thường nhà nước (Website Quản trị)](#dbtt-mh01) khi được cấp quyền `Xem màn hình trực quan thông tin chung BTNN`.
+- Quản trị hệ thống: được xem [MH02 - Màn hình Phân tích tình hình BTNN - Dashboard BTNN - Công tác bồi thường nhà nước (Website Quản trị)](#dbtt-mh02) và dùng chức năng `Kết xuất Excel` của màn hình này khi được cấp quyền `Xem Phân tích tình hình BTNN`.
+- Quản trị hệ thống: được xem [MH03 - Màn hình Phân tích tình hình giải quyết vụ việc trong phạm vi cả nước - Dashboard BTNN - Công tác bồi thường nhà nước (Website Quản trị)](#dbtt-mh03) và dùng chức năng `Kết xuất Excel` của màn hình này khi được cấp quyền `Xem Phân tích tình hình giải quyết vụ việc trong phạm vi cả nước`.
+- Lãnh đạo Phòng và Lãnh đạo đơn vị của Sở Tư pháp, Lãnh đạo Phòng và Lãnh đạo Cục của Cục Đăng ký giao dịch bảo đảm và Bồi thường nhà nước, Lãnh đạo Phòng và Lãnh đạo đơn vị của cơ quan giải quyết bồi thường: được xem [MH04 - Màn hình Bàn làm việc Lãnh đạo - Dashboard BTNN - Công tác bồi thường nhà nước (Website Quản trị)](#dbtt-mh04) khi được cấp quyền `Xem Bàn làm việc Lãnh đạo`.
+- Lãnh đạo đơn vị của Bộ Tư pháp và Lãnh đạo đơn vị của UBND cấp tỉnh: được xem MH04 khi được cấp quyền `Xem Bàn làm việc Lãnh đạo`.
+- Lãnh đạo Phòng của Bộ Tư pháp và Lãnh đạo Phòng của UBND cấp tỉnh: được xem MH04 khi được cấp quyền `Xem Bàn làm việc Lãnh đạo`. Các khối chỉ tính hồ sơ mà cơ quan, đơn vị của người dùng là cơ quan giải quyết bồi thường, theo ký hiệu `◐` của [Phân quyền hệ thống BTNN - Tài liệu tổng hợp](../../Tai%20lieu%20tong%20hop/Bồi%20thường%20nhà%20nước/05_Phan_quyen_he_thong_BTNN.md).
+- Cán bộ của mọi cơ quan, đơn vị: không được xem MH04, không thấy mục menu `Bàn làm việc Lãnh đạo`.
+- Quyền `Xem Bàn làm việc Lãnh đạo` thuộc chức năng Bàn làm việc Lãnh đạo. Vai trò theo [Phân quyền hệ thống BTNN - Tài liệu tổng hợp](../../Tai%20lieu%20tong%20hop/Bồi%20thường%20nhà%20nước/05_Phan_quyen_he_thong_BTNN.md).
+- Mỗi quyền trên là 01 quyền riêng.
+- Phạm vi dữ liệu của MH01, MH02 và MH03 là toàn quốc. Hệ thống không giới hạn số liệu theo đơn vị công tác của Người dùng. MH04 chỉ tính công việc đang chờ chính Người dùng đang đăng nhập xử lý, theo [quy tắc 13](#dbtt-ld-so-luong).
+- Tại MH01, nút `Xem chi tiết` của một khối chỉ hiện khi Người dùng cũng có quyền xem trang chi tiết của khối đó.
+- Tại MH01 và MH03, Người dùng chỉ Click được tỉnh, thành phố trên bản đồ để mở MH02 khi có thêm quyền `Xem Phân tích tình hình BTNN`.
 
 *b. Điều kiện thực hiện*
 
-\- Người dùng đã đăng nhập Website Quản trị và được phân quyền chức năng tương ứng.
+- Người dùng đã đăng nhập Website Quản trị và được cấp quyền của màn hình theo mục a.
+- MH01, MH02 và MH03 nằm trong nhóm menu `Dashboard trực quan về quản lý BTNN`, theo thứ tự:
+  - MH01: mục menu `Xem màn hình trực quan thông tin chung BTNN`, mục đầu tiên của nhóm.
+  - MH02: mục menu `Phân tích tình hình BTNN`, ngay dưới mục `Xem màn hình trực quan thông tin chung BTNN`.
+  - MH03: mục menu `Phân tích tình hình giải quyết vụ việc cả nước`.
+- MH04: mục menu `Bàn làm việc Lãnh đạo`, mục đầu tiên của nhóm menu `Bồi thường nhà nước`, trước mục `Tiếp nhận hồ sơ`. Mục menu hiển thị tại LeftMenu của Trang chủ Bồi thường nhà nước và Trang chủ Website Quản trị. Breadcrumb: `Trang chủ / Bồi thường nhà nước / Bàn làm việc Lãnh đạo`.
+
+<a id="dbtt-quy-tac"></a>
+*c. Quy tắc chung*
+
+Quy tắc 1 đến 12 áp dụng cho MH01, MH02 và MH03. Quy tắc 13 và 14 áp dụng cho MH04.
+
+<a id="dbtt-nguon"></a>
+1. Nguồn số liệu. Hệ thống tự tính số liệu từ dữ liệu trên hệ thống, không lấy từ báo cáo các Sở Tư pháp đã gửi Bộ Tư pháp.
+   - Số liệu thụ lý, giải quyết và chi trả tiền bồi thường: Hệ thống tính theo [Quy tắc tổng hợp số liệu Mẫu 43/BTNN - Báo cáo công tác BTNN - Công tác bồi thường nhà nước (Website Quản trị)](SRS_BTNN_BaoCao_CongTacBTNN.md#bctt-m43-tong-hop), gồm cả cách xác định nơi thụ lý cuối cùng, Ngày thụ lý và vụ việc kỳ trước chuyển sang. Số liệu này dùng cho tab `Thụ lý và giải quyết` và tab `Chi trả tiền bồi thường` của MH02, thẻ số liệu và các khối 1, 2, 4, 6, 7 của MH01, và toàn bộ MH03.
+   - Số liệu trách nhiệm hoàn trả: Hệ thống tính theo [Quy tắc lấy dữ liệu Mẫu số 04 (TT 08/2019) - Báo cáo công tác BTNN - Công tác bồi thường nhà nước (Website Quản trị)](SRS_BTNN_BaoCao_CongTacBTNN.md#bctt-m04-cap-nhat). Nguồn là hồ sơ tại [Quản lý xem xét trách nhiệm hoàn trả - Xem xét trách nhiệm hoàn trả - Công tác bồi thường nhà nước (Website Quản trị)](SRS_BTNN_GiaiQuyetBT_Xem%20xét%20Hoàn%20trả.md). Số liệu này dùng cho tab `Trách nhiệm hoàn trả` của MH02 và khối 5 của MH01.
+   - Khối 3 `Kết quả xếp loại công tác BTNN của các Sở Tư pháp` của MH01 lấy dữ liệu chấm điểm theo [quy tắc 7](#dbtt-xep-loai).
+   - Hệ thống chỉ thống kê vụ việc thuộc [Phạm vi thống kê vụ việc - Báo cáo công tác BTNN - Công tác bồi thường nhà nước (Website Quản trị)](SRS_BTNN_BaoCao_CongTacBTNN.md#bctt-pham-vi-thong-ke). Vụ việc chỉ có yêu cầu phục hồi danh dự và vụ việc tại Tòa án ở trạng thái `Trả lại đơn khởi kiện` không được tính.
+   - Mẫu 43/BTNN là biểu mẫu kèm theo dự thảo Nghị định thay thế Nghị định số 68/2018/NĐ-CP, chưa có hiệu lực. Mẫu số 04 kèm theo Thông tư số 08/2019/TT-BTP đang có hiệu lực. Khi Nghị định được ban hành, BA phải đối chiếu lại các chỉ tiêu theo Mẫu 43/BTNN với mẫu chính thức.
+   - Khác với báo cáo, Hệ thống không giới hạn theo một tỉnh, thành phố. Hệ thống lấy vụ việc của mọi cơ quan giải quyết bồi thường trên cả nước, kể cả cơ quan có `Cấp đơn vị` là `Trung ương`.
+   - Vì vậy, cùng năm và cùng các tỉnh, thành phố, cùng một chỉ tiêu có số liệu bằng nhau trên MH01, MH02 và MH03.
+
+<a id="dbtt-ky"></a>
+2. Kỳ số liệu. Mỗi năm là một kỳ số liệu, từ ngày 01/01 đến hết ngày 31/12 của năm đó.
+   - Với năm hiện tại, ngày cuối kỳ là ngày hiện tại.
+   - Mọi chỗ trong quy tắc của Mẫu 43/BTNN và Mẫu số 04 nói tới «ngày đầu kỳ», «ngày cuối kỳ», «trong kỳ số liệu» được hiểu theo kỳ này.
+   - MH01, MH02 và MH03 không có trường `Loại kỳ báo cáo`.
+
+<a id="dbtt-chieu"></a>
+3. Cách xếp số liệu vào từng chiều phân tích. Mỗi vụ việc, mỗi hồ sơ hoàn trả chỉ được xếp vào 01 mục của chiều đang xem. MH02 dùng cả 05 chiều trong bảng dưới. MH01 và MH03 dùng cùng cách xếp này khi lọc theo tỉnh, thành phố, theo cấp và khi vẽ khối theo lĩnh vực hoạt động, theo cấp.
+
+| Chiều | Mục của chiều | Cách xác định |
+| :--- | :--- | :--- |
+| `Thời gian` | Từng năm | Theo kỳ số liệu ở quy tắc 2. Một vụ việc được tính ở năm nào thì theo quy tắc của từng cột biểu mẫu tại năm đó. Vụ việc chưa giải quyết xong có thể được tính ở nhiều năm liền nhau, ví dụ là vụ việc thụ lý mới ở năm trước và là vụ việc kỳ trước chuyển sang ở năm sau. |
+| `Địa phương` | 34 tỉnh, thành phố theo Danh mục địa bàn (cấp Tỉnh/Thành phố) | Tỉnh, thành phố nơi cơ quan giải quyết bồi thường của vụ việc đóng trụ sở, theo trường `Tỉnh/Thành phố` của cơ quan đó tại [Quản lý cơ cấu tổ chức - Quản trị hệ thống (Website Quản trị)](../01_Quan_tri_he_thong/Quan_ly_co_cau_to_chuc.md). Cơ quan có `Cấp đơn vị` là `Trung ương` được tính vào tỉnh, thành phố nơi cơ quan đó đóng trụ sở. |
+| `Lĩnh vực hoạt động` | 06 lĩnh vực theo [Danh mục Lĩnh vực phát sinh thiệt hại - Danh mục dữ liệu dùng chung - Tổng quan và quy tắc chung](../../Tai%20lieu%20tong%20hop/00_Tong_quan_va_Quy_tac_chung.md#dm-22) [DM_22] | Trường `Lĩnh vực phát sinh thiệt hại` của vụ việc. Với hồ sơ hoàn trả, Hệ thống lấy lĩnh vực của vụ việc bồi thường gốc. |
+| `Cơ quan giải quyết bồi thường` | Từng cơ quan giải quyết bồi thường | Cơ quan giải quyết bồi thường của vụ việc, xác định như mục «Phạm vi đơn vị» của [Quy tắc tổng hợp số liệu Mẫu 43/BTNN - Báo cáo công tác BTNN - Công tác bồi thường nhà nước (Website Quản trị)](SRS_BTNN_BaoCao_CongTacBTNN.md#bctt-m43-tong-hop). Với vụ việc tại Tòa án có vụ việc liên kết, Hệ thống lấy cơ quan của vụ việc liên kết. Với vụ việc tại Tòa án không có vụ việc liên kết, Hệ thống lấy `Cơ quan giải quyết` của vụ việc tại Tòa án. Với hồ sơ hoàn trả, Hệ thống lấy cơ quan giải quyết bồi thường của vụ việc bồi thường gốc. |
+| `Cấp` | `Trung ương`, `Địa phương` | Trường [Cấp đơn vị - Quản lý cơ cấu tổ chức - Quản trị hệ thống (Website Quản trị)](../01_Quan_tri_he_thong/Quan_ly_co_cau_to_chuc.md#cctc-cap-don-vi) của cơ quan giải quyết bồi thường. Cơ quan, đơn vị trực thuộc dùng `Cấp đơn vị` của cơ quan, đơn vị gốc. |
+
+<a id="dbtt-tien"></a>
+4. Số tiền. Mọi số tiền trên MH01, MH02, MH03 và trong tệp Excel tính theo đồng, ký hiệu đơn vị là `đ`.
+   - Với mỗi mục, Hệ thống cộng số tiền theo đồng của mọi vụ việc hoặc lần chi thuộc mục. Hệ thống không quy đổi và không làm tròn.
+   - Số hiển thị có dấu chấm phân cách hàng nghìn, ví dụ `201.888.000.000`.
+   - Tên chỉ tiêu tiền và tiêu đề cột tiền có hậu tố `(đ)`, ví dụ `Phải hoàn trả (đ)`. Thẻ số liệu tiền ghi đơn vị `đ` ngay sau số trên cùng dòng, ví dụ `171.488.000.000 đ`.
+   - Biểu mẫu báo cáo Mẫu 43/BTNN và Mẫu số 04 ghi tiền theo nghìn đồng, đã làm tròn. Vì vậy số tiền trên các màn hình này bằng số trên biểu mẫu nhân 1.000, có thể chênh lệch dưới 1.000 đ do biểu mẫu làm tròn.
+
+<a id="dbtt-ty-le"></a>
+5. Tỷ lệ phần trăm. Hệ thống tính tỷ lệ bằng tử số chia mẫu số, nhân 100.
+   - Kết quả có tối đa 01 chữ số thập phân, dùng dấu phẩy, không ghi số 0 thừa ở cuối. Ví dụ: `80,7%`, `53%`.
+   - Khi mẫu số bằng 0, Hệ thống hiển thị `-`.
+
+<a id="dbtt-loc"></a>
+6. Lọc theo tỉnh, thành phố và theo cấp tại MH01 và MH03. Thẻ số liệu, các khối, biểu đồ, bản đồ và Bảng số liệu chỉ tính vụ việc, hồ sơ hoàn trả có cơ quan giải quyết bồi thường đóng trụ sở tại các tỉnh, thành phố đang chọn ở trường `Tỉnh/Thành phố`.
+   - Tại MH03, khi trường `Cấp` khác `Tất cả`, Hệ thống chỉ tính vụ việc có cơ quan giải quyết bồi thường thuộc cấp đó.
+   - Tại MH01, khối `Kết quả xếp loại công tác BTNN của các Sở Tư pháp` chỉ tính Sở Tư pháp của các tỉnh, thành phố đang chọn.
+   - Các trường lọc của MH02 thay đổi theo chiều đang xem, mô tả tại [MH02 - Màn hình Phân tích tình hình BTNN - Dashboard BTNN - Công tác bồi thường nhà nước (Website Quản trị)](#dbtt-mh02).
+
+<a id="dbtt-xep-loai"></a>
+7. Kết quả xếp loại. Khối `Kết quả xếp loại công tác BTNN của các Sở Tư pháp` của MH01 lấy dữ liệu tại [Quản lý chấm điểm công tác BTNN](SRS_BTNN_Cham_Diem.md).
+   - Hệ thống chỉ lấy kỳ chấm điểm ở trạng thái `Hoàn thành`, tức là đã được Bộ Tư pháp đánh giá, xếp loại. Xếp loại theo [BR-BTNN-CD-003].
+   - Hệ thống lấy năm đánh giá gần nhất đã có kết quả xếp loại. Năm này không phụ thuộc trường `Năm` của bộ lọc, vì kết quả chấm điểm của một năm thường có vào năm sau.
+
+<a id="dbtt-ap-dung"></a>
+8. Điều kiện đang áp dụng. Thẻ số liệu, các khối, biểu đồ, bản đồ và Bảng số liệu của MH01, MH02 và MH03 luôn tính theo điều kiện lọc của lần Click `Tìm kiếm` hoặc `Xóa bộ lọc` gần nhất trên màn hình đó.
+   - Khi Người dùng đổi một trường trong khối `Lọc, tìm kiếm thông tin` mà chưa Click `Tìm kiếm`, các phần trên giữ nguyên.
+   - Tại MH02, chuyển tab, đổi `Chỉ tiêu`, `Sắp xếp`, `Số mục hiển thị` hoặc loại biểu đồ có hiệu lực ngay, không cần Click `Tìm kiếm`, và vẫn dùng điều kiện lọc đang áp dụng. Tại MH03, đổi `Chỉ tiêu`, `Sắp xếp`, `Số mục hiển thị` hoặc loại biểu đồ cũng có hiệu lực ngay theo cách này.
+   - Tại MH03, `Chỉ tiêu`, `Sắp xếp`, `Số mục hiển thị` và loại biểu đồ giữ nguyên khi Người dùng Click `Tìm kiếm` hoặc `Xóa bộ lọc`, trong lúc Người dùng ở màn hình.
+
+<a id="dbtt-bo-cuc"></a>
+9. Bố cục cố định của MH01. MH01 luôn có đủ 04 thẻ số liệu và 07 khối theo thứ tự và loại biểu đồ ở mục «Mô tả thông tin trên màn hình» của MH01. Người dùng không cấu hình ẩn, hiện, đổi thứ tự hay đổi loại biểu đồ của khối. MH01 không có nút chọn loại biểu đồ.
+
+<a id="dbtt-khong-du-lieu"></a>
+10. Không có dữ liệu. Khi điều kiện đang áp dụng không có số liệu, Hệ thống hiển thị như sau:
+    - MH01: thẻ số liệu hiển thị `0`, riêng thẻ tiền hiển thị `0 đ`. Biểu đồ cột và biểu đồ hình sin vẽ giá trị 0. Biểu đồ tròn không vẽ lát nào.
+    - MH02: khi không có mục nào để hiển thị, vùng biểu đồ và Bảng số liệu đều hiển thị [MSG-INF-SYS-001](../../Tai%20lieu%20tong%20hop/04_Danh_muc_va_Phu_luc.md#msg-inf-sys-001) dạng Inline.
+    - MH03: thẻ số liệu hiển thị `0`, riêng thẻ tiền hiển thị `0 đ`. Biểu đồ cột và biểu đồ hình sin vẽ giá trị 0, biểu đồ tròn không vẽ lát nào. Bảng số liệu vẫn có đủ dòng của các tỉnh, thành phố đang chọn, mọi ô số bằng `0`, ô tỷ lệ là `-`.
+
+<a id="dbtt-trinh-bay"></a>
+11. Trình bày. Màu biểu đồ dùng bảng màu chuẩn gồm 08 màu của hệ thống, nhận diện được với người mù màu. Nhãn và giá trị dùng màu chữ, không dùng màu của biểu đồ. Số có dấu chấm phân cách hàng nghìn.
+
+<a id="dbtt-chi-tieu"></a>
+12. Chỉ tiêu. MH02 có 03 tab, mỗi tab có danh sách chỉ tiêu riêng. MH01 và MH03 dùng đúng tên và cách tính của các chỉ tiêu này. Cột «Tên chỉ tiêu» là chữ hiển thị trong trường `Chỉ tiêu` và trong tiêu đề biểu đồ. Cột «Tiêu đề cột trên Bảng số liệu» là chữ trên dòng tiêu đề của Bảng số liệu. Cột «Cột biểu mẫu» là cột tương ứng của biểu mẫu báo cáo, Hệ thống tính đúng theo quy tắc của cột đó.
+
+Tab `Thụ lý và giải quyết`, theo Mẫu 43/BTNN (biểu mẫu kèm dự thảo Nghị định, xem [quy tắc 1](#dbtt-nguon)):
+
+| STT | Tên chỉ tiêu | Tiêu đề cột trên Bảng số liệu | Cột biểu mẫu | Đơn vị |
+| :-- | :--- | :--- | :--- | :--- |
+| 1 | `Tổng số vụ việc thụ lý` | `Tổng thụ lý` | Cột 2, bằng tổng Cột 3 đến Cột 10 | Vụ việc |
+| 2 | `Số vụ việc thụ lý mới` | `Thụ lý mới` | Tổng Cột 3, 4, 5, 6 | Vụ việc |
+| 3 | `Số vụ việc kỳ trước chuyển sang` | `Kỳ trước chuyển sang` | Tổng Cột 7, 8, 9, 10 | Vụ việc |
+| 4 | `Số vụ việc thụ lý tại cơ quan trực tiếp quản lý người thi hành công vụ` | `Thụ lý tại cơ quan` | Tổng Cột 3 và Cột 7 | Vụ việc |
+| 5 | `Số vụ việc thụ lý tại Tòa án` | `Thụ lý tại Tòa án` | Tổng Cột 4, 5, 6, 8, 9, 10 | Vụ việc |
+| 6 | `Số vụ việc đã có văn bản giải quyết bồi thường có hiệu lực pháp luật` | `Đã có văn bản giải quyết` | Cột 11, bằng tổng Cột 12 đến Cột 15 | Vụ việc |
+| 7 | `Số vụ việc đang giải quyết` | `Đang giải quyết` | Cột 17, bằng tổng Cột 18 đến Cột 21 | Vụ việc |
+| 8 | `Số vụ việc đình chỉ` | `Đình chỉ` | Cột 22 | Vụ việc |
+| 9 | `Số tiền bồi thường theo văn bản giải quyết (đ)` | `Số tiền bồi thường (đ)` | Cột 16 | đ |
+| - | Không chọn được ở trường `Chỉ tiêu` | `Tỷ lệ giải quyết` | Chỉ tiêu 6 chia chỉ tiêu 1, nhân 100 | % |
+
+- Cột 23, 24 «Đưa ra khỏi danh sách» của Mẫu 43/BTNN do Cán bộ tự nhập trên báo cáo nên không có trên màn hình. Vì vậy chỉ tiêu 1 có thể khác tổng các chỉ tiêu 6, 7, 8.
+
+Tab `Chi trả tiền bồi thường`, theo Mẫu 43/BTNN (biểu mẫu kèm dự thảo Nghị định, xem [quy tắc 1](#dbtt-nguon)):
+
+| STT | Tên chỉ tiêu | Tiêu đề cột trên Bảng số liệu | Cột biểu mẫu | Đơn vị |
+| :-- | :--- | :--- | :--- | :--- |
+| 1 | `Số vụ việc đã chi trả` | `Số vụ việc đã chi trả` | Cột 25 | Vụ việc |
+| 2 | `Số tiền đã chi trả theo quyết định của cơ quan trực tiếp quản lý (đ)` | `Chi trả theo quyết định (đ)` | Cột 26 | đ |
+| 3 | `Số tiền đã chi trả theo bản án, quyết định của Tòa án (đ)` | `Chi trả theo bản án (đ)` | Cột 27 | đ |
+
+- Cột 25 đến Cột 27 không phụ thuộc Ngày thụ lý. Hệ thống tính các lần chi có Ngày chi trong kỳ số liệu.
+
+Tab `Trách nhiệm hoàn trả`, theo Mẫu số 04 kèm theo Thông tư số 08/2019/TT-BTP (đang có hiệu lực):
+
+| STT | Tên chỉ tiêu | Tiêu đề cột trên Bảng số liệu | Cột biểu mẫu | Đơn vị |
+| :-- | :--- | :--- | :--- | :--- |
+| 1 | `Tổng số vụ việc xem xét hoàn trả` | `Tổng số vụ việc xem xét` | Cột 3, bằng Cột 4 cộng Cột 6 | Vụ việc |
+| 2 | `Số vụ việc có quyết định hoàn trả có hiệu lực và đã thực hiện` | `Đã có quyết định hoàn trả` | Cột 4 | Vụ việc |
+| 3 | `Số tiền phải hoàn trả (đ)` | `Phải hoàn trả (đ)` | Cột 5. Số tiền đã trừ phần được giảm và phần được miễn đến ngày cuối kỳ. | đ |
+| 4 | `Số vụ việc đang xem xét` | `Đang xem xét` | Cột 6 | Vụ việc |
+| 5 | `Số vụ việc không xem xét do người thi hành công vụ không có lỗi` | `Không xem xét - không có lỗi` | Cột 7 | Vụ việc |
+| 6 | `Số vụ việc không xem xét do người thi hành công vụ chết` | `Không xem xét - đã chết` | Cột 8 | Vụ việc |
+| 7 | `Số vụ việc giảm mức hoàn trả` | `Giảm mức hoàn trả` | Cột 9 | Vụ việc |
+| 8 | `Số tiền được giảm (đ)` | `Số tiền được giảm (đ)` | Cột 10 | đ |
+| 9 | `Số vụ việc hoãn hoàn trả` | `Hoãn hoàn trả` | Cột 11 | Vụ việc |
+| 10 | `Số tiền đã hoàn trả (đ)` | `Đã hoàn trả (đ)` | Cột 12, bằng Cột 13 cộng Cột 14 | đ |
+| 11 | `Số tiền còn phải hoàn trả (đ)` | `Còn phải hoàn trả (đ)` | Cột 15 | đ |
+| - | Không chọn được ở trường `Chỉ tiêu` | `Tỷ lệ đã hoàn trả` | Chỉ tiêu 10 chia tổng chỉ tiêu 10 và chỉ tiêu 11, nhân 100 | % |
+
+- Mẫu số 04 đếm theo hồ sơ hoàn trả, mỗi hồ sơ được tính 01 lần ở mỗi cột. Tên chỉ tiêu giữ chữ «vụ việc» theo tiêu đề cột của biểu mẫu.
+- Cột 2 «Số tiền đã chi trả xong cho người yêu cầu bồi thường» của Mẫu số 04 không có trên tab này, vì số tiền chi trả đã có ở tab `Chi trả tiền bồi thường`.
+
+<a id="dbtt-chi-tieu-mh03"></a>
+MH03 dùng 05 chỉ tiêu sau, tên và cách tính theo các bảng trên:
+
+| STT | Tên chỉ tiêu | Tiêu đề cột trên Bảng số liệu | Cách tính |
+| :-- | :--- | :--- | :--- |
+| 1 | `Tổng số vụ việc thụ lý` | `Tổng thụ lý` | Cột 2 của Mẫu 43/BTNN |
+| 2 | `Số vụ việc đã có văn bản giải quyết bồi thường có hiệu lực pháp luật` | `Đã có văn bản giải quyết` | Cột 11 của Mẫu 43/BTNN |
+| 3 | `Số vụ việc đang giải quyết` | `Đang giải quyết` | Cột 17 của Mẫu 43/BTNN |
+| 4 | `Số vụ việc đình chỉ` | `Đình chỉ` | Cột 22 của Mẫu 43/BTNN |
+| 5 | `Số tiền đã chi trả (đ)` | `Số tiền đã chi trả (đ)` | Cột 26 cộng Cột 27 của Mẫu 43/BTNN |
+| - | Không chọn được ở trường `Chỉ tiêu` | `Tỷ lệ giải quyết` | Chỉ tiêu 2 chia chỉ tiêu 1, nhân 100 |
+
+- Cột 23, 24 «Đưa ra khỏi danh sách» của Mẫu 43/BTNN do Cán bộ tự nhập trên báo cáo nên không có trên màn hình. Vì vậy chỉ tiêu 1 có thể khác tổng các chỉ tiêu 2, 3, 4.
+
+<a id="dbtt-ld-so-luong"></a>
+13. Số lượng công việc tại MH04. Số lượng của khối bằng số công việc đang chờ chính người dùng đang đăng nhập xử lý. Danh sách công việc của khối lấy từ cùng danh sách này.
+    - Chờ phân công, duyệt Phiếu tiếp nhận: bằng số bản ghi tab `Chờ xử lý` của người dùng tại [Tab danh sách - MH01 - Màn hình Danh sách hồ sơ tiếp nhận - Tiếp nhận hồ sơ - Công tác bồi thường nhà nước (Website Quản trị)](SRS_BTNN_GiaiQuyetBT_TiepNhan_YCBT.md#tn-tab-xu-ly), gồm hồ sơ `Chờ phân công` / `Đang phân công` người dùng là người được giao phân công và hồ sơ `Chờ duyệt tiếp nhận` người dùng được giao ở cấp đang ký duyệt Phiếu tiếp nhận.
+    - Chờ duyệt Xác định CQGQBT, Chờ duyệt Giải quyết YCBT, Chờ duyệt QĐ Giải quyết YCBT: hồ sơ `Chờ duyệt` người dùng được giao ở cấp ký duyệt hiện hành. Khối Chờ duyệt Giải quyết YCBT gồm cả hồ sơ `Cử người phục hồi danh dự` người dùng là người được giao cử người phục hồi danh dự. Số lượng bằng số bản ghi tab `Chờ xử lý` của người dùng tại phân hệ tương ứng.
+    - Chờ duyệt QĐ tạm ứng, Chờ duyệt Thông báo chi trả: đề nghị `Chờ duyệt` của menu con trình người dùng ký duyệt.
+    - Chờ duyệt Xem xét hoàn trả: hồ sơ `Chờ duyệt` người dùng được giao ở cấp ký duyệt hiện hành.
+    - Chờ duyệt [Hỏi đáp nghiệp vụ - Công tác bồi thường nhà nước (Website Quản trị)](SRS_BTNN_HoiDap_NghiepVu.md): câu hỏi nghiệp vụ đang chờ người dùng duyệt hoặc phân công, theo quy tắc Người xử lý hiện tại tại [Hỏi đáp nghiệp vụ - Công tác bồi thường nhà nước (Website Quản trị)](SRS_BTNN_HoiDap_NghiepVu.md#hdnv-quy-tac-chung).
+    - Chờ duyệt Báo cáo công tác BTNN: số lượng bằng số báo cáo đang nằm ở tab `Chờ xử lý` của chính người dùng tại màn hình báo cáo người dùng được phân quyền:
+      - Màn hình `Báo cáo công tác BTNN`: theo [Phạm vi xem và tab Chờ xử lý - Báo cáo công tác BTNN - Công tác bồi thường nhà nước (Website Quản trị)](SRS_BTNN_BaoCao_CongTacBTNN.md#bctt-tab-xu-ly). Khối chỉ gồm báo cáo `Chờ duyệt` đang chờ chính Lãnh đạo đó ký ở cấp hiện hành. Khi Lãnh đạo ở bất kỳ cấp nào Từ chối, hoặc Văn thư trả lại, báo cáo chuyển `Bị trả lại` và được trả cho Cán bộ đã trình, nên báo cáo không còn được tính vào khối của Lãnh đạo nào.
+      - Màn hình `Tổng hợp báo cáo Công tác BTNN`: theo [Mục đích - Tổng hợp báo cáo Công tác BTNN - Công tác bồi thường nhà nước (Website Quản trị)](SRS_BTNN_TongHop_BaoCao_CongTacBTNN.md#thbc-muc-dich). Báo cáo tổng hợp của Bộ Tư pháp không trình ký và không có trạng thái. Người dùng của Bộ Tư pháp cũng không ký báo cáo của các đơn vị. Vì vậy, với người dùng có quyền menu này, số lượng của khối luôn bằng 0.
+    - Hồ sơ `Chờ duyệt` đang ở bước Văn thư ban hành (Lãnh đạo cấp cuối đã Ký duyệt, chờ Văn thư đóng dấu) không tính vào khối nào, theo [Ký duyệt cấp cuối có Đóng dấu cơ quan - Màn hình Ký duyệt / Từ chối - Trình ký - Phê duyệt - Công tác bồi thường nhà nước (Website Quản trị)](SRS_BTNN_TrinhKy_PheDuyet.md#tk-van-thu-ban-hanh).
+    - Người dùng không có công việc chờ xử lý: số lượng các khối bằng 0.
+    - Tổng công việc chờ xử lý bằng tổng số lượng 09 khối.
+
+<a id="dbtt-ld-moi-nhat"></a>
+14. Công việc mới nhất tại MH04. Công việc của khối sắp xếp theo thời điểm trình/giao giảm dần (mới nhất trước).
+    - Khối Chờ duyệt Xem xét hoàn trả: sắp xếp theo thời điểm cập nhật trạng thái gần nhất của hồ sơ (trình, ký, ban hành); chưa có thì lấy mốc thời gian cuối cùng trong lịch sử xử lý của hồ sơ.
+    - Khối Chờ duyệt [Hỏi đáp nghiệp vụ - Công tác bồi thường nhà nước (Website Quản trị)](SRS_BTNN_HoiDap_NghiepVu.md): sắp xếp theo thời điểm thao tác gần nhất trong lịch sử xử lý của câu hỏi.
+    - Khối Chờ duyệt Báo cáo công tác BTNN: sắp xếp theo thời điểm báo cáo đến lượt người dùng ký, mới nhất trước. Thời điểm đó là lúc Lãnh đạo ở cấp ký liền trước Ký duyệt. Với cấp ký đầu tiên, thời điểm đó là lúc Cán bộ trình.
 
 ---
 
-#### 4.3.3.28.2. Quy tắc chung
-
-| STT | Nội dung | Quy tắc |
-| :-- | :--- | :--- |
-| 1 | Nguồn dữ liệu kết quả đánh giá | Dữ liệu tại Quản lý chấm điểm công tác BTNN: điểm tự chấm, điểm Bộ Tư pháp đánh giá, xếp loại [DM_33].<br>- Phạm vi: theo từng Sở Tư pháp (01 Sở Tư pháp/01 tỉnh, thành phố).<br>- Chỉ lấy kỳ chấm điểm đã được Bộ Tư pháp đánh giá, xếp loại; xếp loại theo [BR-BTNN-CD-003].<br>- Áp dụng cho: Phân tích theo thời gian, Phân tích theo địa phương, thẻ và biểu đồ xếp loại tại màn hình tổng quan. |
-| 2 | Nguồn dữ liệu vụ việc | Dữ liệu vụ việc yêu cầu bồi thường (YCBT) trên hệ thống, dùng chung bộ chỉ tiêu với Báo cáo Mẫu số 03-TT08: Số vụ việc thụ lý, Số vụ việc đã giải quyết, Số tiền đã chi trả.<br>- Số tiền đã chi trả: theo Số tiền đã chi thực tế; vụ việc trả lại ngân sách nhà nước một phần vẫn tính là đã chi trả; không gồm Số tiền trả lại ngân sách nhà nước.<br>- Phạm vi: theo địa phương (tỉnh, thành phố nơi cơ quan giải quyết bồi thường đóng trụ sở).<br>- Áp dụng cho: Phân tích theo phạm vi trách nhiệm, theo cơ quan giải quyết, theo cấp thực hiện, Phân tích trong phạm vi cả nước và các thẻ, biểu đồ vụ việc tại màn hình tổng quan.<br>- Một vụ việc chỉ được tính một lần trong cùng kỳ, cùng chỉ tiêu.<br>- Gồm cả vụ việc tại [Theo dõi vụ việc tại Tòa án - Theo dõi vụ việc tại Tòa án - Công tác bồi thường nhà nước (Website Quản trị)](SRS_BTNN_TheoDoiVuViecToaAn.md); vụ việc tại Tòa án ở trạng thái `Trả lại đơn khởi kiện` không được tính vào số liệu thống kê (thẻ số liệu, biểu đồ, bản đồ và Bảng số liệu).<br>- Vụ việc đếm theo Mã vụ việc và Trạng thái vụ việc (vụ việc `Yêu cầu cả hai` tính 01 vụ việc; `Đang phục hồi danh dự` chưa tính là đã giải quyết xong).<br>- Hệ thống không thống kê vụ việc chỉ có yêu cầu phục hồi danh dự (vụ việc chỉ có hồ sơ `Chỉ yêu cầu phục hồi danh dự` hoặc hồ sơ cán bộ chủ động phục hồi danh dự, không có yêu cầu bồi thường thiệt hại bằng tiền) theo [Phạm vi thống kê vụ việc - Báo cáo Công tác BTNN - Công tác bồi thường nhà nước (Website Quản trị)](SRS_BTNN_BaoCao_CongTacBTNN.md#bctt-pham-vi-thong-ke). |
-| 3 | Chiều phân tích | Thời gian: năm đánh giá.<br>- Địa phương: Sở Tư pháp/tỉnh, thành phố theo Danh mục địa bàn (cấp Tỉnh/Thành phố).<br>- Phạm vi trách nhiệm bồi thường: Lĩnh vực phát sinh thiệt hại [DM_22].<br>- Cơ quan giải quyết bồi thường: Đơn vị giải quyết của vụ việc [DM_DON_VI].<br>- Cấp thực hiện: Loại cơ quan báo cáo [DM_43]. |
-| 4 | Kỳ số liệu | Loại kỳ báo cáo [DM_44]: Báo cáo năm số liệu thực tế (01/01 - 31/10); Số liệu thống kê năm chính thức (01/01 - 31/12). |
-| 5 | Tham số mặc định | Khi mở màn hình, bộ lọc, loại biểu đồ, chỉ tiêu lấy theo cấu hình đang "Áp dụng" tại [MH02 - Cấu hình lựa chọn hình thức hiển thị](#db-mh02); chưa có cấu hình: Biểu đồ cột, chỉ tiêu đầu tiên của màn hình.<br>- Năm mặc định: năm hiện tại đối với dữ liệu vụ việc; năm đánh giá gần nhất đã có kết quả đối với dữ liệu chấm điểm. |
-| 6 | Loại biểu đồ | Mỗi màn hình phân tích có 03 loại: Biểu đồ cột, Biểu đồ tròn, Biểu đồ hình sin (đường cong dạng sóng đi qua đúng các điểm số liệu, thể hiện xu hướng theo thời gian).<br>- Chuyển loại biểu đồ bằng nhóm nút "Cột / Tròn / Hình sin" tại góc phải khối biểu đồ, áp dụng ngay, không cần Tìm kiếm.<br>- Biểu đồ tròn thể hiện cơ cấu (tỷ trọng); chú giải hiển thị giá trị và tỷ lệ %.<br>- Di chuột vào biểu đồ hiển thị giá trị chi tiết. |
-| 7 | Bản đồ tỉnh, thành phố | Bản đồ hành chính Việt Nam gồm 34 tỉnh, thành phố sau sắp xếp đơn vị hành chính năm 2025, vẽ theo ranh giới tỉnh, thành phố.<br>- Thể hiện quần đảo Hoàng Sa (thành phố Đà Nẵng) và quần đảo Trường Sa (tỉnh Khánh Hòa); số liệu của quần đảo tính chung vào thành phố, tỉnh tương ứng.<br>- Màu tỉnh, thành phố theo giá trị: 06 mức từ nhạt đến đậm (cùng một màu xanh); xếp loại theo 04 mức Tốt, Khá, Trung bình, Yếu; không có dữ liệu màu xám.<br>- Di chuột vào tỉnh, thành phố hiển thị số liệu; click tỉnh, thành phố mở màn hình phân tích liên quan, lọc theo tỉnh, thành phố đó.<br>- Dữ liệu ranh giới lưu sẵn trên hệ thống, không phụ thuộc kết nối mạng. |
-| 8 | Bảng số liệu | Dưới biểu đồ của màn hình phân tích luôn có Bảng số liệu tương ứng (đối chiếu với biểu đồ), dòng Tổng cộng với chỉ tiêu cộng được.<br>- Nút "Kết xuất Excel" xuất bảng số liệu theo điều kiện lọc hiện hành. |
-| 9 | Không có dữ liệu | Biểu đồ không hiển thị; Bảng số liệu hiển thị [MSG-INF-SYS-001]. |
-| 10 | Trình bày | Trên giao diện không đánh số La Mã, không có dòng mô tả dưới tiêu đề, không có nút Quay lại; màu biểu đồ dùng bảng màu chuẩn của hệ thống, nhận diện được với người mù màu; nhãn, giá trị dùng màu chữ, không dùng màu của biểu đồ. |
-
----
-
+<a id="dbtt-mh01"></a>
 <a id="db-mh01"></a>
-#### 4.3.3.28.3. MH01 - Màn hình trực quan thông tin chung về tình hình quản lý công tác BTNN
+##### 4.3.3.28.2. MH01 - Màn hình trực quan thông tin chung về tình hình quản lý công tác BTNN
 
-##### 4.3.3.28.3.1. Màn hình
+###### 4.3.3.28.2.1. Màn hình
 
-![MH01 - Màn hình trực quan thông tin chung](images/DB_MH01_Tong_quan.png)
+![MH01 - Màn hình trực quan thông tin chung về tình hình quản lý công tác BTNN](images/DBTT_MH01_Tong_quan.png)
 
-##### 4.3.3.28.3.2. Mô tả thông tin trên màn hình
+###### 4.3.3.28.2.2. Mô tả thông tin trên màn hình
 
 | Trường thông tin | Kiểu dữ liệu | Bắt buộc | Mặc định | Mô tả |
 | :--- | :--- | :--- | :--- | :--- |
-| **I. Lọc, tìm kiếm thông tin** | - | - | - | Control UI: Khối thu gọn/mở rộng, mặc định mở rộng. |
-| Năm | Enum(Integer(4)) | Có | Năm hiện tại | Control UI: Hộp chọn, 05 năm gần nhất. |
-| Loại kỳ báo cáo | Enum(String(100)) | Có | Báo cáo năm số liệu thực tế (01/01 - 31/10) | Control UI: Hộp chọn.<br>- Tham chiếu [DM_44]. |
-| Tỉnh/Thành phố | Enum(String(100)) | Không | Toàn quốc | Control UI: Hộp chọn.<br>- Gồm: Toàn quốc và các tỉnh, thành phố theo Danh mục địa bàn (cấp Tỉnh/Thành phố). |
-| **II. Thẻ số liệu** | - | - | - | Control UI: Hàng thẻ số liệu. |
-| Vụ việc thụ lý | Integer(10) | - | Theo dữ liệu | Số vụ việc thụ lý trong kỳ. |
-| Đã giải quyết | Integer(10) | - | Theo dữ liệu | Số vụ việc đã giải quyết; dòng phụ "Tỷ lệ [x]%" = Đã giải quyết / Thụ lý. |
-| Đang giải quyết | Integer(10) | - | Theo dữ liệu | Thụ lý trừ Đã giải quyết. |
-| Số tiền đã chi trả | Decimal(18,1) | - | Theo dữ liệu | Đơn vị tỷ đồng. |
-| Điểm bình quân các Sở Tư pháp | Decimal(5,1) | - | Theo dữ liệu | Điểm Bộ Tư pháp đánh giá bình quân của các Sở Tư pháp, năm đánh giá gần nhất không lớn hơn Năm đã chọn.<br>- Chọn Tỉnh/Thành phố: thay bằng thẻ "Xếp loại Sở Tư pháp [Tên]" hiển thị xếp loại và điểm. |
-| **III. Thành phần biểu đồ** | - | - | Theo cấu hình | Control UI: Lưới 02 cột.<br>- Chỉ hiển thị thành phần có cấu hình "Áp dụng" tại "Màn hình tổng quan", sắp xếp theo Thứ tự hiển thị; loại biểu đồ theo cấu hình.<br>- Mỗi thành phần có link "Xem chi tiết" mở màn hình phân tích tương ứng, giữ nguyên Năm, Loại kỳ báo cáo, Tỉnh/Thành phố.<br>- Không có thành phần nào: hiển thị "Chưa có thành phần nào được cấu hình hiển thị trên màn hình tổng quan." |
-| Diễn biến thụ lý, giải quyết vụ việc 05 năm | - | - | Biểu đồ hình sin | Số vụ việc thụ lý và đã giải quyết của 05 năm gần nhất.<br>- Xem chi tiết: [MH08](#db-mh08). |
-| Vụ việc theo phạm vi trách nhiệm bồi thường | - | - | Biểu đồ cột | Số vụ việc thụ lý theo 06 lĩnh vực [DM_22].<br>- Xem chi tiết: [MH05](#db-mh05). |
-| Kết quả xếp loại công tác BTNN của các Sở Tư pháp | - | - | Biểu đồ tròn | Số Sở Tư pháp theo xếp loại, toàn quốc, năm đánh giá gần nhất.<br>- Xem chi tiết: [MH04](#db-mh04). |
-| Bản đồ vụ việc thụ lý theo tỉnh, thành phố | - | - | Bản đồ | Số vụ việc thụ lý của từng tỉnh, thành phố.<br>- Click tỉnh, thành phố: mở [MH08](#db-mh08) đánh dấu tỉnh, thành phố đó. |
-| Vụ việc theo cấp thực hiện | - | - | Biểu đồ tròn | Số vụ việc thụ lý theo [DM_43].<br>- Xem chi tiết: [MH07](#db-mh07). |
-| Cơ quan giải quyết bồi thường có nhiều vụ việc nhất | - | - | Biểu đồ cột | 06 cơ quan có số vụ việc thụ lý lớn nhất.<br>- Xem chi tiết: [MH06](#db-mh06). |
+| Màn hình trực quan thông tin chung về tình hình quản lý công tác BTNN | - | - | - | Control UI: Page Header.<br>- Tiêu đề màn hình. |
+| **I. Lọc, tìm kiếm thông tin** | - | - | - | Control UI: Section.<br>- Khối nằm dưới tiêu đề màn hình.<br>- Nhãn của trường bắt buộc có dấu `*` màu đỏ ở cuối.<br>- Dưới các trường, góc phải có 02 nút `Xóa bộ lọc` và `Tìm kiếm`.<br>- Khi kiểm tra không đạt, Hệ thống tô viền đỏ trường bị lỗi và hiển thị thông điệp dạng Inline ngay dưới trường đó. Thông điệp mất khi Người dùng đổi giá trị của trường. |
+| Năm | Enum(Integer(4)) | Có | Năm hiện tại | Control UI: Combobox.<br>- Gồm các năm từ năm sớm nhất có số liệu trên hệ thống tới năm hiện tại. Năm mới nhất ở đầu danh sách.<br>- Mỗi giá trị chỉ ghi số năm, ví dụ `2026`, không ghi chữ «Năm».<br>- Thẻ số liệu và các khối lấy số liệu của năm này. Hai khối 05 năm vẽ năm này và tối đa 04 năm liền trước có số liệu. |
+| Tỉnh/Thành phố | List(Enum(String(100))) | Có | `Tất cả` | Control UI: Combobox chọn nhiều.<br>- Nguồn dữ liệu: 34 tỉnh, thành phố theo Danh mục địa bàn (cấp Tỉnh/Thành phố), theo thứ tự của danh mục. Mỗi giá trị ghi tên đầy đủ, ví dụ `Thành phố Hà Nội`.<br>- Cách chọn giống ô chọn nhiều tại [MH02 - Màn hình Phân tích tình hình BTNN - Dashboard BTNN - Công tác bồi thường nhà nước (Website Quản trị)](#dbtt-mh02):<br>+ Dòng đầu danh sách là Checkbox `Tất cả`. Tích `Tất cả` thì mọi tỉnh, thành phố được tích. Bỏ tích `Tất cả` thì mọi tỉnh, thành phố bị bỏ tích.<br>+ Bỏ tích một tỉnh, thành phố thì `Tất cả` tự bỏ tích. Tích đủ mọi tỉnh, thành phố thì `Tất cả` tự được tích.<br>+ Đầu danh sách có ô tìm kiếm, Placeholder: `Nhập để tìm…`, tìm gần đúng, không phân biệt hoa thường và có dấu hay không dấu.<br>+ Chữ trong ô là `Tất cả`, tên tỉnh, thành phố khi chỉ chọn 01 giá trị, `Đã chọn [n] mục` khi chọn từ 02 giá trị nhưng chưa đủ, hoặc `Chưa chọn mục nào`.<br>- Phạm vi áp dụng theo [quy tắc 6](#dbtt-loc). |
+| **II. Thẻ số liệu** | - | - | - | Control UI: Section.<br>- Hàng 04 thẻ nằm ngang, ngay dưới khối `Lọc, tìm kiếm thông tin`, chia đều chiều rộng.<br>- Mỗi thẻ gồm 02 dòng: dòng nhãn có biểu tượng, và dòng số lớn in đậm. Thẻ không có dòng ghi chú bên dưới số.<br>- Số liệu tính cho năm và các tỉnh, thành phố đang áp dụng. Tên chỉ tiêu, cột biểu mẫu theo [quy tắc 12 - Dashboard BTNN - Công tác bồi thường nhà nước (Website Quản trị)](#dbtt-chi-tieu). |
+| Tổng số vụ việc thụ lý | Integer(10) | - | Hệ thống tự sinh | Control UI: Thẻ số liệu.<br>- Số lớn: chỉ tiêu `Tổng số vụ việc thụ lý`, Cột 2 của Mẫu 43/BTNN. |
+| Đã có văn bản giải quyết | Integer(10) | - | Hệ thống tự sinh | Control UI: Thẻ số liệu.<br>- Số lớn: chỉ tiêu `Số vụ việc đã có văn bản giải quyết bồi thường có hiệu lực pháp luật`, Cột 11 của Mẫu 43/BTNN. |
+| Đang giải quyết | Integer(10) | - | Hệ thống tự sinh | Control UI: Thẻ số liệu.<br>- Số lớn: chỉ tiêu `Số vụ việc đang giải quyết`, Cột 17 của Mẫu 43/BTNN. |
+| Số tiền đã chi trả | Decimal(18,0) | - | Hệ thống tự sinh | Control UI: Thẻ số liệu.<br>- Số lớn: tổng chỉ tiêu `Số tiền đã chi trả theo quyết định của cơ quan trực tiếp quản lý (đ)` và chỉ tiêu `Số tiền đã chi trả theo bản án, quyết định của Tòa án (đ)`, tức Cột 26 cộng Cột 27 của Mẫu 43/BTNN. Ghi đủ số kèm đơn vị `đ` trên cùng dòng, ví dụ `171.488.000.000 đ`. |
+| **III. Các khối biểu đồ** | - | - | - | Control UI: Section.<br>- 07 khối nằm dưới hàng thẻ số liệu, xếp thành 02 cột bằng nhau. Khối thứ 1, 3, 5, 7 nằm ở cột trái từ trên xuống. Khối thứ 2, 4, 6 nằm ở cột phải từ trên xuống. Mỗi khối nằm ngay dưới khối phía trên cùng cột, không để khoảng trống.<br>- Màn hình rộng dưới 1100 px thì các khối xếp thành 01 cột, theo thứ tự từ khối 1 tới khối 7.<br>- Dòng đầu mỗi khối: bên trái là tên khối, bên phải là nút `Xem chi tiết` (chữ xanh, có mũi tên sang phải).<br>- Biểu đồ tròn có chú giải bên phải, mỗi lát ghi `[Tên]: [Giá trị] ([Tỷ lệ]%)`. Biểu đồ cột và hình sin có nhiều chỉ tiêu thì chú giải nằm dưới biểu đồ.<br>- Khi Người dùng rê chuột vào biểu đồ, Tooltip hiện tên và giá trị. Biểu đồ hình sin và biểu đồ cột nhóm theo năm hiện giá trị của mọi chỉ tiêu tại năm đang rê chuột.<br>- Click tên mục trong chú giải thì ẩn hoặc hiện mục đó trên biểu đồ. |
+| 1. Diễn biến thụ lý, giải quyết vụ việc 05 năm | - | - | - | Control UI: Chart.<br>- Biểu đồ hình sin, 02 đường: `Tổng số vụ việc thụ lý` và `Đã có văn bản giải quyết`.<br>- Trục ngang: năm đã chọn ở trường `Năm` và tối đa 04 năm liền trước có số liệu, năm tăng dần. Trục dọc: số vụ việc, tên trục `Vụ việc`. |
+| 2. Vụ việc thụ lý theo lĩnh vực hoạt động | - | - | - | Control UI: Chart.<br>- Biểu đồ cột nằm ngang, mỗi lĩnh vực 01 cột, theo thứ tự của [Danh mục Lĩnh vực phát sinh thiệt hại - Danh mục dữ liệu dùng chung - Tổng quan và quy tắc chung](../../Tai%20lieu%20tong%20hop/00_Tong_quan_va_Quy_tac_chung.md#dm-22) [DM_22]. Giá trị là chỉ tiêu `Tổng số vụ việc thụ lý` của năm đã chọn.<br>- Trục giá trị có tên `Vụ việc`. |
+| 3. Kết quả xếp loại công tác BTNN của các Sở Tư pháp | - | - | - | Control UI: Chart.<br>- Biểu đồ tròn, 04 lát theo xếp loại `Tốt`, `Khá`, `Trung bình`, `Yếu`. Giá trị là số Sở Tư pháp có xếp loại đó, theo [quy tắc 7](#dbtt-xep-loai).<br>- Bốn lát dùng 04 sắc độ của cùng một màu xanh, đậm nhất là `Tốt`. |
+| 4. Bản đồ vụ việc thụ lý theo tỉnh, thành phố | - | - | - | Control UI: Chart.<br>- Bản đồ hành chính 34 tỉnh, thành phố sau sắp xếp năm 2025, có quần đảo Hoàng Sa (thành phố Đà Nẵng) và quần đảo Trường Sa (tỉnh Khánh Hòa). Số liệu của quần đảo tính vào thành phố, tỉnh tương ứng.<br>- Màu mỗi tỉnh, thành phố theo chỉ tiêu `Tổng số vụ việc thụ lý` của năm đã chọn, chia 06 mức cùng một màu xanh, từ nhạt đến đậm. Độ rộng mỗi mức bằng giá trị lớn nhất chia 6, làm tròn lên. Tỉnh, thành phố không thuộc điều kiện lọc có màu xám.<br>- Dưới bản đồ có chú thích 06 mức, dạng `[Từ] - [Đến]`, và ô màu xám `Không thuộc điều kiện lọc`.<br>- Khi Người dùng rê chuột vào tỉnh, thành phố, Tooltip hiện tên và `Tổng số vụ việc thụ lý`. Tỉnh, thành phố không thuộc điều kiện lọc hiện `-`. |
+| 5. Tình hình xem xét trách nhiệm hoàn trả | - | - | - | Control UI: Chart.<br>- Biểu đồ tròn, 04 lát theo Mẫu số 04 kèm Thông tư số 08/2019/TT-BTP:<br>+ `Đã có quyết định hoàn trả`: Cột 4.<br>+ `Đang xem xét`: Cột 6.<br>+ `Không xem xét - không có lỗi`: Cột 7.<br>+ `Không xem xét - đã chết`: Cột 8.<br>- Cách tính từng cột theo tab `Trách nhiệm hoàn trả` tại [quy tắc 12 - Dashboard BTNN - Công tác bồi thường nhà nước (Website Quản trị)](#dbtt-chi-tieu). |
+| 6. Vụ việc thụ lý theo cấp | - | - | - | Control UI: Chart.<br>- Biểu đồ tròn, 02 lát `Trung ương` và `Địa phương`, theo `Cấp đơn vị` của cơ quan giải quyết bồi thường. Giá trị là chỉ tiêu `Tổng số vụ việc thụ lý` của năm đã chọn. |
+| 7. Chi trả tiền bồi thường 05 năm | - | - | - | Control UI: Chart.<br>- Biểu đồ cột đứng nhóm theo năm. Mỗi năm có 02 cột: `Chi trả theo quyết định` (Cột 26 của Mẫu 43/BTNN) và `Chi trả theo bản án` (Cột 27 của Mẫu 43/BTNN).<br>- Trục ngang giống khối 1. Trục dọc: số tiền theo đồng, tên trục `đ`. |
 
-##### 4.3.3.28.3.3. Chức năng trên màn hình
+###### 4.3.3.28.2.3. Chức năng trên màn hình
 
 | STT | Tên chức năng | Định dạng | Mô tả |
 | :-- | :--- | :--- | :--- |
-| 1 | Tìm kiếm | Nút | - Tính lại thẻ số liệu, thành phần biểu đồ theo điều kiện lọc. |
-| 2 | Xóa bộ lọc | Nút | - Đưa bộ lọc về giá trị mặc định và tải lại màn hình. |
-| 3 | Xem chi tiết | Link | - Mở màn hình phân tích tương ứng của thành phần, giữ nguyên điều kiện lọc. |
+| 1 | Tìm kiếm | Button | **TH1 - Bỏ trống trường bắt buộc**: trường `Tỉnh/Thành phố` không có giá trị nào được tích. Hệ thống tô viền đỏ trường này và hiển thị [MSG-ERR-VAL-001](../../Tai%20lieu%20tong%20hop/04_Danh_muc_va_Phu_luc.md#msg-err-val-001) dạng Inline dưới trường. Không tính lại thẻ số liệu và các khối.<br>**TH Hợp lệ**: Hệ thống thực hiện:<br>- Lưu `Năm` và `Tỉnh/Thành phố` thành điều kiện đang áp dụng theo [quy tắc 8](#dbtt-ap-dung).<br>- Tính lại 04 thẻ số liệu và vẽ lại 07 khối theo điều kiện mới. |
+| 2 | Xóa bộ lọc | Button | Hệ thống thực hiện:<br>- Đưa `Năm` về năm hiện tại và `Tỉnh/Thành phố` về `Tất cả`. Xóa thông điệp lỗi Inline, nếu có.<br>- Lưu các giá trị trên thành điều kiện đang áp dụng, tính lại thẻ số liệu và vẽ lại các khối. |
+| 3 | Xem chi tiết | Button | **TH1 - Không có quyền thực hiện**: Người dùng không có quyền xem trang mở của khối, theo danh sách ở TH Hợp lệ. Hệ thống ẩn nút `Xem chi tiết` của khối đó. Khối vẫn hiển thị biểu đồ bình thường.<br>**TH Hợp lệ**: Người dùng Click nút `Xem chi tiết` của một khối. Hệ thống mở trang của khối và đặt sẵn các trường của trang đó theo điều kiện đang áp dụng, như sau:<br>- Trang mở của từng khối, với [Y] là năm đang áp dụng và MH02 là [MH02 - Màn hình Phân tích tình hình BTNN - Dashboard BTNN - Công tác bồi thường nhà nước (Website Quản trị)](#dbtt-mh02):<br>+ Khối `Diễn biến thụ lý, giải quyết vụ việc 05 năm`: mở MH02 với `Xem theo`: `Thời gian`. `Từ năm`: [Y - 4]. `Đến năm`: [Y]. Tab: `Thụ lý và giải quyết`. `Chỉ tiêu`: `Tổng số vụ việc thụ lý`. Loại biểu đồ: `Hình sin`.<br>+ Khối `Vụ việc thụ lý theo lĩnh vực hoạt động`: mở MH02 với `Xem theo`: `Lĩnh vực hoạt động`. `Năm`: [Y]. `Lĩnh vực hoạt động`: `Tất cả`. Tab: `Thụ lý và giải quyết`. `Chỉ tiêu`: `Tổng số vụ việc thụ lý`. Loại biểu đồ: `Cột`.<br>+ Khối `Kết quả xếp loại công tác BTNN của các Sở Tư pháp`: mở [MH01 - Màn hình Danh sách kỳ chấm điểm công tác BTNN - Quản lý chấm điểm công tác BTNN - Công tác bồi thường nhà nước (Website Quản trị)](SRS_BTNN_Cham_Diem.md#cdbt-mh01). Không đặt sẵn giá trị. Các trường lọc của trang đó theo mặc định của chính trang đó.<br>+ Khối `Bản đồ vụ việc thụ lý theo tỉnh, thành phố`: mở MH02 với `Xem theo`: `Địa phương`. `Năm`: [Y]. `Tỉnh/Thành phố`: các tỉnh, thành phố đang áp dụng. Tab: `Thụ lý và giải quyết`. `Chỉ tiêu`: `Tổng số vụ việc thụ lý`. Loại biểu đồ: `Cột`.<br>+ Khối `Tình hình xem xét trách nhiệm hoàn trả`: mở MH02 với `Xem theo`: `Địa phương`. `Năm`: [Y]. `Tỉnh/Thành phố`: các tỉnh, thành phố đang áp dụng. Tab: `Trách nhiệm hoàn trả`. `Chỉ tiêu`: `Tổng số vụ việc xem xét hoàn trả`. Loại biểu đồ: `Cột`.<br>+ Khối `Vụ việc thụ lý theo cấp`: mở MH02 với `Xem theo`: `Cấp`. `Năm`: [Y]. `Cấp`: `Tất cả`. Tab: `Thụ lý và giải quyết`. `Chỉ tiêu`: `Tổng số vụ việc thụ lý`. Loại biểu đồ: `Tròn`.<br>+ Khối `Chi trả tiền bồi thường 05 năm`: mở MH02 với `Xem theo`: `Thời gian`. `Từ năm`: [Y - 4]. `Đến năm`: [Y]. Tab: `Chi trả tiền bồi thường`. `Chỉ tiêu`: `Số tiền đã chi trả theo quyết định của cơ quan trực tiếp quản lý (đ)`. Loại biểu đồ: `Cột`.<br>- Năm bắt đầu [Y - 4] không nhỏ hơn năm sớm nhất có số liệu. `Sắp xếp`, `Số mục hiển thị` của MH02 theo mặc định của MH02.<br>- Với khối 1, 2, 6 và 7, trang chi tiết xem theo chiều không có trường `Tỉnh/Thành phố`. Vì vậy trang chi tiết tính trên cả nước, kể cả khi màn hình này đang lọc một số tỉnh, thành phố.<br>- Các giá trị đặt sẵn chỉ dùng cho lần mở này. Khi Người dùng Click `Xóa bộ lọc` trên trang được mở, trang đó về giá trị mặc định của chính nó. |
+| 4 | Click tỉnh, thành phố trên bản đồ | Link | **TH1 - Không có quyền thực hiện**: Người dùng không có quyền `Xem Phân tích tình hình BTNN`. Hệ thống không mở trang khi Người dùng Click tỉnh, thành phố, và con trỏ chuột trên bản đồ không đổi thành hình bàn tay. Tooltip vẫn hiện số liệu.<br>**TH Hợp lệ**: Người dùng Click một tỉnh, thành phố trên khối `Bản đồ vụ việc thụ lý theo tỉnh, thành phố`. Hệ thống mở [MH02 - Màn hình Phân tích tình hình BTNN - Dashboard BTNN - Công tác bồi thường nhà nước (Website Quản trị)](#dbtt-mh02) với `Xem theo` là `Địa phương`, `Năm` là năm đang áp dụng, `Tỉnh/Thành phố` chỉ tích tỉnh, thành phố vừa Click. Tab, `Chỉ tiêu` và loại biểu đồ theo mặc định của trang đó.<br>- Click được cả tỉnh, thành phố không thuộc điều kiện lọc. |
+| 5 | Ẩn hoặc hiện một mục trên biểu đồ | Button | Người dùng Click tên một mục trong chú giải của khối. Hệ thống ẩn mục đó nếu đang hiện, hiện lại nếu đang ẩn. Biểu đồ tròn tính lại tỷ lệ trên các lát đang hiện. Mọi mục hiện lại khi Hệ thống vẽ lại các khối ở chức năng 1 và 2. |
 
 ---
 
-<a id="db-mh02"></a>
-#### 4.3.3.28.4. MH02 - Cấu hình lựa chọn hình thức hiển thị thông tin về tình hình quản lý công tác BTNN
+<a id="dbtt-mh02"></a>
+##### 4.3.3.28.3. MH02 - Màn hình Phân tích tình hình BTNN
 
-##### 4.3.3.28.4.1. Màn hình
+###### 4.3.3.28.3.1. Màn hình
 
-![MH02 - Cấu hình lựa chọn hình thức hiển thị](images/DB_MH02_Cau_hinh_hien_thi.png)
+Màn hình khi xem theo chiều `Thời gian`, từ năm 2022 đến năm 2026, tab `Thụ lý và giải quyết`, biểu đồ cột:
 
-![MH02 - Popup Cập nhật cấu hình hiển thị](images/DB_MH02_Popup_Cap_nhat_cau_hinh.png)
+![MH02 - Màn hình Phân tích tình hình BTNN, xem theo Thời gian](images/DBTT_MH02_Theo_thoi_gian.png)
 
-##### 4.3.3.28.4.2. Mô tả thông tin trên màn hình
+Màn hình khi xem theo chiều `Địa phương`, biểu đồ cột vẽ 10 tỉnh, thành phố có giá trị lớn nhất:
 
-\- Cấu hình áp dụng chung cho toàn hệ thống. Hệ thống có sẵn 01 cấu hình cho mỗi thành phần hiển thị (06 màn hình phân tích, 06 thành phần của màn hình tổng quan); người dùng chỉ Tra cứu và Cập nhật, không Thêm mới, không Xóa.
+![MH02 - Màn hình Phân tích tình hình BTNN, xem theo Địa phương](images/DBTT_MH02_Theo_dia_phuong.png)
+
+Màn hình khi xem theo chiều `Cơ quan giải quyết bồi thường`, tab `Trách nhiệm hoàn trả`, biểu đồ hình sin với `Số mục hiển thị` là `Tất cả`. Vì có hơn 12 mục, chú giải nằm trong khung riêng dưới biểu đồ:
+
+![MH02 - Màn hình Phân tích tình hình BTNN, chú giải khi có nhiều mục](images/DBTT_MH02_Chu_giai_nhieu_muc.png)
+
+###### 4.3.3.28.3.2. Mô tả thông tin trên màn hình
 
 | Trường thông tin | Kiểu dữ liệu | Bắt buộc | Mặc định | Mô tả |
 | :--- | :--- | :--- | :--- | :--- |
-| **I. Lọc, tìm kiếm thông tin** | - | - | - | Control UI: Khối thu gọn/mở rộng. |
-| Áp dụng tại | Enum(String(50)) | Không | Tất cả | Control UI: Hộp chọn.<br>- Gồm: Tất cả, Màn hình tổng quan, Màn hình phân tích. |
-| Thành phần hiển thị | Enum(String(255)) | Không | Tất cả | Control UI: Hộp chọn, gồm 06 màn hình phân tích và 06 thành phần của màn hình tổng quan. |
-| Loại biểu đồ mặc định | Enum(String(50)) | Không | Tất cả | Control UI: Hộp chọn.<br>- Gồm: Tất cả, Biểu đồ cột, Biểu đồ tròn, Biểu đồ hình sin, Bản đồ. |
-| Trạng thái | Enum(String(50)) | Không | Tất cả | Control UI: Hộp chọn.<br>- Gồm: Tất cả, Áp dụng, Không áp dụng. |
-| **II. Danh sách cấu hình hiển thị** | - | - | - | Control UI: Bảng.<br>- Không hiển thị tiêu đề phía trên bảng.<br>- Không phân trang; dưới bảng hiển thị `Tổng số: [n] bản ghi`.<br>- Sắp xếp theo Áp dụng tại, sau đó Thứ tự hiển thị. |
-| STT | Integer(10) | - | Tự sinh | |
-| Thành phần hiển thị | String(255) | - | Theo dữ liệu | |
-| Áp dụng tại | String(50) | - | Theo dữ liệu | |
-| Loại biểu đồ mặc định | String(50) | - | Theo dữ liệu | |
-| Chỉ tiêu mặc định | String(255) | - | Theo dữ liệu | Chỉ có với màn hình phân tích; thành phần màn hình tổng quan hiển thị "-". |
-| Thứ tự hiển thị | Integer(2) | - | Theo dữ liệu | |
-| Trạng thái | String(50) | - | Theo dữ liệu | Control UI: Tag (Áp dụng, Không áp dụng). |
-| Người cập nhật | String(255) | - | Theo dữ liệu | |
-| Thời điểm cập nhật | DateTime | - | Theo dữ liệu | Định dạng dd/mm/yyyy hh:mm. |
-| Thao tác | - | - | - | Control UI: Icon "Cập nhật".<br>- Cột cố định bên phải lưới khi cuộn ngang. |
-| **III. Popup Cập nhật cấu hình hiển thị** | - | - | - | Control UI: Popup. |
-| Thành phần hiển thị | String(255) | - | Theo bản ghi | Control UI: Label, chỉ đọc. |
-| Áp dụng tại | String(50) | - | Theo thành phần | Chỉ đọc. |
-| Loại biểu đồ mặc định | Enum(String(50)) | Có | Biểu đồ cột | Control UI: Hộp chọn: Biểu đồ cột, Biểu đồ tròn, Biểu đồ hình sin.<br>- Thành phần Bản đồ: cố định "Bản đồ", chỉ đọc. |
-| Chỉ tiêu mặc định | Enum(String(255)) | Có (màn hình phân tích) | Chỉ tiêu đầu tiên | Control UI: Hộp chọn theo danh sách Chỉ tiêu của màn hình phân tích.<br>- Ẩn với thành phần màn hình tổng quan. |
-| Thứ tự hiển thị | Integer(2) | Có | Theo bản ghi | Control UI: Input number, 1 - 99. |
-| Trạng thái | Enum(String(50)) | Có | Áp dụng | Control UI: Hộp chọn: Áp dụng, Không áp dụng.<br>- Không áp dụng: thành phần không hiển thị trên màn hình tổng quan; màn hình phân tích dùng giá trị mặc định của hệ thống. |
+| Phân tích tình hình BTNN | - | - | - | Control UI: Page Header.<br>- Tiêu đề màn hình, trùng tên mục menu. |
+| **I. Lọc, tìm kiếm thông tin** | - | - | - | Control UI: Section.<br>- Khối nằm dưới tiêu đề màn hình.<br>- Khối luôn có trường `Xem theo`. Các trường còn lại hiện theo chiều đang chọn ở trường `Xem theo`, theo cột "Mô tả" của từng trường.<br>- Nhãn của trường có cột "Bắt buộc" là «Có» có dấu `*` màu đỏ ở cuối.<br>- Khi kiểm tra không đạt, Hệ thống tô viền đỏ trường bị lỗi và hiển thị thông điệp dạng Inline ngay dưới trường đó. Thông điệp mất khi Người dùng đổi giá trị của trường.<br>- Dưới các trường, góc phải có 02 nút `Xóa bộ lọc` và `Tìm kiếm`. |
+| Xem theo | Enum(String(50)) | Có | `Thời gian` | Control UI: Combobox.<br>- Gồm:<br>+ `Thời gian`<br>+ `Địa phương`<br>+ `Lĩnh vực hoạt động`<br>+ `Cơ quan giải quyết bồi thường`<br>+ `Cấp`<br>- Khi Người dùng chọn giá trị khác, Hệ thống đổi ngay các trường lọc hiện trong khối theo chiều mới. Biểu đồ và Bảng số liệu chỉ đổi khi Người dùng Click `Tìm kiếm`, theo [quy tắc 8](#dbtt-ap-dung). |
+| Từ năm | Enum(Integer(4)) | Có | Năm hiện tại | Control UI: Combobox.<br>- Chỉ hiện khi `Xem theo` là `Thời gian`.<br>- Gồm các năm từ năm sớm nhất có số liệu trên hệ thống tới năm hiện tại. Năm mới nhất ở đầu danh sách.<br>- Mỗi giá trị chỉ ghi số năm, ví dụ `2026`, không ghi chữ «Năm». |
+| Đến năm | Enum(Integer(4)) | Có | Năm hiện tại | Control UI: Combobox.<br>- Chỉ hiện khi `Xem theo` là `Thời gian`.<br>- Danh sách và cách ghi giống trường `Từ năm`.<br>- `Từ năm` không được lớn hơn `Đến năm`. Hệ thống kiểm tra khi Người dùng Click `Tìm kiếm` và báo lỗi dưới trường `Đến năm`. |
+| Năm | Enum(Integer(4)) | Có | Năm hiện tại | Control UI: Combobox.<br>- Chỉ hiện khi `Xem theo` khác `Thời gian`.<br>- Danh sách và cách ghi giống trường `Từ năm`.<br>- Biểu đồ cột, biểu đồ tròn và Bảng số liệu lấy số liệu của năm này. Biểu đồ hình sin vẽ năm này và các năm trước đó, theo mục III. |
+| Tỉnh/Thành phố | List(Enum(String(100))) | Có | `Tất cả` | Control UI: Combobox chọn nhiều.<br>- Chỉ hiện khi `Xem theo` là `Địa phương`.<br>- Nguồn dữ liệu: 34 tỉnh, thành phố theo Danh mục địa bàn (cấp Tỉnh/Thành phố), theo thứ tự của danh mục. Mỗi giá trị ghi tên đầy đủ, ví dụ `Thành phố Hà Nội`.<br>- Cách chọn theo mục «Ô chọn nhiều giá trị» ở cuối bảng này. |
+| Lĩnh vực hoạt động | List(Enum(String(100))) | Có | `Tất cả` | Control UI: Combobox chọn nhiều.<br>- Chỉ hiện khi `Xem theo` là `Lĩnh vực hoạt động`.<br>- Nguồn dữ liệu: [Danh mục Lĩnh vực phát sinh thiệt hại - Danh mục dữ liệu dùng chung - Tổng quan và quy tắc chung](../../Tai%20lieu%20tong%20hop/00_Tong_quan_va_Quy_tac_chung.md#dm-22) [DM_22], theo thứ tự của danh mục.<br>- Cách chọn theo mục «Ô chọn nhiều giá trị» ở cuối bảng này. |
+| Cơ quan giải quyết bồi thường | List(Enum(String(255))) | Có | `Tất cả` | Control UI: Combobox chọn nhiều.<br>- Chỉ hiện khi `Xem theo` là `Cơ quan giải quyết bồi thường`.<br>- Nguồn dữ liệu: các cơ quan giải quyết bồi thường có ít nhất 01 vụ việc trên hệ thống, xác định theo [quy tắc 3](#dbtt-chieu). Cơ quan có `Cấp đơn vị` là `Trung ương` đứng trước, cơ quan có `Cấp đơn vị` là `Địa phương` đứng sau. Trong mỗi nhóm, cơ quan xếp theo thứ tự chữ cái tiếng Việt của tên.<br>- Cách chọn theo mục «Ô chọn nhiều giá trị» ở cuối bảng này. |
+| Cấp | Enum(String(50)) | Không | `Tất cả` | Control UI: Combobox.<br>- Chỉ hiện khi `Xem theo` là `Cấp`.<br>- Gồm:<br>+ `Tất cả`<br>+ `Trung ương`<br>+ `Địa phương`<br>- Người dùng chỉ chọn được 01 giá trị. `Tất cả` có nghĩa là xem cả hai cấp. |
+| Ô chọn nhiều giá trị (áp dụng cho trường `Tỉnh/Thành phố`, `Lĩnh vực hoạt động`, `Cơ quan giải quyết bồi thường`) | - | - | - | Control UI: Combobox chọn nhiều.<br>- Khi Người dùng Click vào ô, Hệ thống mở danh sách thả xuống ngay dưới ô. Dòng đầu là Checkbox `Tất cả`, in đậm, có đường kẻ ngăn với các dòng sau. Mỗi giá trị của danh sách là 01 dòng có Checkbox.<br>- Khi danh sách có hơn 08 giá trị, đầu danh sách có ô tìm kiếm, Placeholder: `Nhập để tìm…`. Hệ thống lọc các dòng theo tên, tìm gần đúng, không phân biệt hoa thường và không phân biệt có dấu hay không dấu.<br>- Khi Người dùng tích `Tất cả`, Hệ thống tích mọi giá trị, kể cả giá trị đang bị ẩn do tìm kiếm. Khi Người dùng bỏ tích `Tất cả`, Hệ thống bỏ tích mọi giá trị.<br>- Khi Người dùng bỏ tích một giá trị, Hệ thống tự bỏ tích `Tất cả`. Khi mọi giá trị đều được tích, Hệ thống tự tích `Tất cả`.<br>- Chữ trong ô cho biết lựa chọn hiện tại:<br>+ `Tất cả` khi mọi giá trị được tích.<br>+ Tên giá trị khi chỉ 01 giá trị được tích.<br>+ `Đã chọn [n] mục` khi từ 02 giá trị trở lên được tích nhưng chưa đủ mọi giá trị. [n] là số giá trị được tích.<br>+ `Chưa chọn mục nào` khi không có giá trị nào được tích.<br>- Khi Người dùng rê chuột vào ô, Tooltip liệt kê tên các giá trị đang được tích.<br>- Danh sách đóng khi Người dùng Click ra ngoài danh sách hoặc dùng phím Esc. |
+| **II. Thanh tab Nhóm chỉ tiêu** | - | - | Tab `Thụ lý và giải quyết` | Control UI: Tab.<br>- Thanh tab nằm ngay dưới khối `Lọc, tìm kiếm thông tin`, phía trên khối biểu đồ.<br>- Gồm 03 tab, theo thứ tự: `Thụ lý và giải quyết`, `Chi trả tiền bồi thường`, `Trách nhiệm hoàn trả`. Tên tab không ghi tên biểu mẫu.<br>- Tab đang chọn có chữ màu xanh và gạch chân dưới tên tab.<br>- Tab đang chọn quyết định danh sách của trường `Chỉ tiêu` ở khối biểu đồ và các cột của Bảng số liệu, theo [quy tắc 12](#dbtt-chi-tieu). |
+| **III. Khối biểu đồ** | - | - | - | Control UI: Section.<br>- Dòng đầu khối: bên trái là tiêu đề biểu đồ, góc phải là nhóm nút chọn loại biểu đồ. Nhóm nút này luôn cố định ở góc phải trên của khối.<br>- Dòng thứ hai, ngay dưới tiêu đề biểu đồ: các trường `Chỉ tiêu`, `Sắp xếp`, `Số mục hiển thị`.<br>- Bên dưới là biểu đồ. Khi biểu đồ có hơn 12 mục, dưới biểu đồ có thêm khung chú giải. |
+| Tiêu đề biểu đồ | String(255) | - | Hệ thống tự sinh | Control UI: Heading text.<br>- Hệ thống ghép tiêu đề từ tên chỉ tiêu đang chọn, chiều đang xem và loại biểu đồ. Tên chỉ tiêu bỏ phần `(đ)` ở cuối.<br>- Tiêu đề không ghi năm.<br>- Khi chiều là `Thời gian`:<br>+ Biểu đồ cột: `[Tên chỉ tiêu] theo năm`.<br>+ Biểu đồ tròn: `Cơ cấu [tên chỉ tiêu] theo năm`.<br>+ Biểu đồ hình sin: `Diễn biến [tên chỉ tiêu]`.<br>- Khi chiều khác `Thời gian`:<br>+ Biểu đồ cột: `[Tên chỉ tiêu] theo [tên chiều]`.<br>+ Biểu đồ tròn: `Cơ cấu [tên chỉ tiêu] theo [tên chiều]`.<br>+ Biểu đồ hình sin: `Diễn biến [tên chỉ tiêu] theo [tên chiều] qua các năm`.<br>- [Tên chỉ tiêu] viết hoa chữ đầu như trong danh sách `Chỉ tiêu`. [tên chỉ tiêu] viết thường chữ đầu. [tên chiều] là tên chiều viết thường: `địa phương`, `lĩnh vực hoạt động`, `cơ quan giải quyết bồi thường`, `cấp`.<br>- Ví dụ: `Tổng số vụ việc thụ lý theo địa phương`, `Diễn biến tổng số vụ việc thụ lý theo cấp qua các năm`. |
+| Chỉ tiêu | Enum(String(255)) | Có | Chỉ tiêu đầu tiên của tab | Control UI: Combobox.<br>- Nằm ngay dưới tiêu đề biểu đồ, có nhãn `Chỉ tiêu` bên trái.<br>- Nguồn dữ liệu: các chỉ tiêu của tab đang chọn, theo cột "Tên chỉ tiêu" ở [quy tắc 12](#dbtt-chi-tieu). Tỷ lệ phần trăm không có trong danh sách.<br>- Chỉ tiêu đang chọn quyết định giá trị vẽ trên biểu đồ. Bảng số liệu luôn có đủ mọi chỉ tiêu của tab.<br>- Khi Người dùng chuyển tab, Hệ thống đặt lại trường này về chỉ tiêu đầu tiên của tab mới. |
+| Sắp xếp | Enum(String(50)) | Có | `Lớn nhất` | Control UI: Combobox.<br>- Nằm bên phải trường `Chỉ tiêu`.<br>- Gồm:<br>+ `Lớn nhất`: Hệ thống chọn các mục có giá trị chỉ tiêu lớn nhất và xếp từ lớn đến nhỏ.<br>+ `Nhỏ nhất`: Hệ thống chọn các mục có giá trị chỉ tiêu nhỏ nhất và xếp từ nhỏ đến lớn.<br>- Áp dụng cho cả 03 loại biểu đồ. Không áp dụng cho Bảng số liệu.<br>- Ẩn khi chiều là `Thời gian` và loại biểu đồ là `Hình sin`. |
+| Số mục hiển thị | Enum(String(20)) | Có | `10` với biểu đồ cột và tròn, `5` với biểu đồ hình sin | Control UI: Combobox.<br>- Nằm bên phải trường `Sắp xếp`.<br>- Gồm:<br>+ `3`<br>+ `5`<br>+ `10`<br>+ `15`<br>+ `20`<br>+ `Tất cả`<br>- Là số mục tối đa Hệ thống vẽ trên biểu đồ, chọn theo trường `Sắp xếp`. Giá trị `Tất cả` nghĩa là Hệ thống vẽ mọi mục của chiều. Không áp dụng cho Bảng số liệu.<br>- Hệ thống nhớ giá trị riêng cho từng loại biểu đồ trong lúc Người dùng ở màn hình. Khi Người dùng đổi loại biểu đồ, trường hiện giá trị đã chọn trước đó của loại biểu đồ mới.<br>- Ẩn khi chiều là `Thời gian` và loại biểu đồ là `Hình sin`. |
+| Cột / Tròn / Hình sin | Enum(String(20)) | Có | `Cột` | Control UI: Segmented control.<br>- Gồm 03 nút liền nhau, theo thứ tự: `Cột`, `Tròn`, `Hình sin`. Nút đang chọn có nền xanh, chữ trắng.<br>- Luôn cố định ở góc phải trên của khối biểu đồ. |
+| Biểu đồ | - | - | - | Control UI: Chart.<br>- Mỗi mục của chiều đang xem là 01 cột, 01 lát hoặc 01 đường.<br>- Mục vẽ trên biểu đồ được chọn như sau. Hệ thống xếp mọi mục của chiều theo giá trị của `Chỉ tiêu` đang chọn, theo trường `Sắp xếp`. Các mục bằng giá trị giữ thứ tự mặc định của Bảng số liệu. Sau đó Hệ thống lấy [N] mục đầu, với [N] là giá trị của trường `Số mục hiển thị`. Khi `Số mục hiển thị` là `Tất cả`, Hệ thống lấy mọi mục.<br>- Biểu đồ cột:<br>+ Chiều `Thời gian`: Cột nằm ngang, mỗi năm 01 cột, xếp theo trường `Sắp xếp` từ trên xuống. Nhãn trục dọc là số năm.<br>+ Các chiều khác: Cột nằm ngang, mỗi mục 01 cột, xếp theo trường `Sắp xếp` từ trên xuống. Chiều `Địa phương` ghi tên ngắn của tỉnh, thành phố trên trục dọc, ví dụ `Hà Nội`, bỏ chữ `Tỉnh` hoặc `Thành phố`. Các chiều khác ghi tên đầy đủ.<br>+ Biểu đồ cột cao thêm theo số cột: mỗi cột 22 px, tối thiểu 300 px.<br>- Biểu đồ tròn:<br>+ Chiều `Thời gian`: Mỗi năm 01 lát. Khi khoảng năm có nhiều năm hơn [N], Hệ thống thêm 01 lát màu xám tên `Các năm khác`, cộng giá trị của mọi năm còn lại.<br>+ Các chiều khác: Mỗi mục 01 lát. Khi chiều có nhiều mục hơn [N], Hệ thống thêm 01 lát màu xám, cộng giá trị của mọi mục còn lại. Tên lát là `Các tỉnh, thành phố khác`, `Các lĩnh vực khác`, `Các cơ quan khác` hoặc `Khác` (chiều `Cấp`).<br>- Biểu đồ hình sin:<br>+ Chiều `Thời gian`: 01 đường nối giá trị của các năm từ `Từ năm` đến `Đến năm`, trục ngang là năm tăng dần. Trường `Sắp xếp` và `Số mục hiển thị` bị ẩn.<br>+ Các chiều khác: Mỗi mục 01 đường. Trục ngang gồm năm đã chọn ở trường `Năm` và tối đa 04 năm liền trước có số liệu, năm tăng dần. Các mục được chọn theo giá trị của năm đã chọn ở trường `Năm`.<br>+ Biểu đồ hình sin vẽ đường cong đi qua đúng các điểm số liệu.<br>- Trục giá trị của biểu đồ cột và biểu đồ hình sin chỉ ghi số nguyên, có dấu chấm phân cách hàng nghìn. Tên trục giá trị là `Vụ việc` hoặc `đ`, theo đơn vị của chỉ tiêu.<br>- Chú giải và Tooltip:<br>+ Biểu đồ tròn và biểu đồ hình sin có từ 12 mục trở xuống: chú giải vẽ trong biểu đồ. Chú giải biểu đồ tròn ghi `[Tên mục]: [Giá trị] ([Tỷ lệ]%)`. Tooltip của biểu đồ hình sin liệt kê giá trị của mọi đường tại năm đang rê chuột.<br>+ Biểu đồ tròn và biểu đồ hình sin có hơn 12 mục: chú giải nằm trong khung chú giải dưới biểu đồ. Tooltip của biểu đồ hình sin chỉ hiện đường gần con trỏ chuột nhất, gồm năm, tên mục và giá trị, để Tooltip không quá dài.<br>- Khi Người dùng rê chuột vào biểu đồ, Tooltip hiện tên mục và giá trị. Biểu đồ tròn có thêm tỷ lệ phần trăm của lát.<br>- Màu của mục theo thứ tự trong bảng màu chuẩn gồm 08 màu. Từ mục thứ 09, màu lặp lại từ đầu. |
+| Khung chú giải | - | - | - | Control UI: Section.<br>- Chỉ hiện khi biểu đồ tròn hoặc biểu đồ hình sin có hơn 12 mục. Khi đó biểu đồ không vẽ chú giải bên trong.<br>- Khung nằm ngay dưới biểu đồ, có viền mảnh, cao tối đa 190 px, có thanh cuộn dọc. Các mục xếp thành nhiều cột, mỗi cột rộng tối thiểu 260 px.<br>- Mỗi mục gồm ô màu của mục và tên mục. Với biểu đồ tròn, tên mục kèm giá trị, dạng `[Tên mục]: [Giá trị]`. Tên dài quá chỗ thì cắt kèm dấu «…», tên đầy đủ ở Tooltip.<br>- Khung không có dòng tiêu đề và không có nút ẩn hoặc hiện tất cả. |
+| **IV. Bảng số liệu** | - | - | - | Control UI: Section.<br>- Khối nằm dưới khối biểu đồ. Dòng đầu khối: bên trái là tiêu đề `Bảng số liệu`, bên phải là nút `Kết xuất Excel`. |
+| Bảng số liệu | - | - | - | Control UI: Data grid.<br>- Mỗi mục của chiều đang xem là 01 dòng. Bảng có mọi mục của chiều, không giới hạn theo `Số mục hiển thị`.<br>- Các cột, theo thứ tự:<br>+ `STT`.<br>+ Cột tên mục: tiêu đề là `Năm` khi chiều là `Thời gian`, các chiều khác lấy tên chiều làm tiêu đề, ví dụ `Địa phương`, `Cấp`. Chiều `Địa phương` ghi tên tỉnh, thành phố đầy đủ.<br>+ Mỗi chỉ tiêu của tab đang chọn là 01 cột, theo thứ tự và tiêu đề ở cột "Tiêu đề cột trên Bảng số liệu" của [quy tắc 12](#dbtt-chi-tieu).<br>+ Tab `Thụ lý và giải quyết` có thêm cột cuối `Tỷ lệ giải quyết`. Tab `Trách nhiệm hoàn trả` có thêm cột cuối `Tỷ lệ đã hoàn trả`.<br>- Cột số căn phải.<br>- Tiêu đề cột chỉ trên 01 dòng. Bảng rộng hơn khung thì có thanh cuộn ngang.<br>- Mọi tiêu đề cột trừ `STT` Click được để sắp xếp. Tiêu đề cột chưa sắp xếp không có biểu tượng. Chỉ cột đang được sắp xếp có mũi tên ở cuối tiêu đề, chỉ chiều tăng hoặc giảm.<br>- Thứ tự mặc định của dòng:<br>+ `Thời gian`: năm tăng dần.<br>+ `Địa phương`, `Cơ quan giải quyết bồi thường`: giá trị của `Chỉ tiêu` đang chọn giảm dần. Các mục bằng giá trị giữ thứ tự của danh sách ở trường lọc.<br>+ `Lĩnh vực hoạt động`: theo thứ tự của [DM_22].<br>+ `Cấp`: `Trung ương` trước, `Địa phương` sau.<br>- Chiều `Cơ quan giải quyết bồi thường` chỉ có cơ quan có ít nhất 01 chỉ tiêu khác 0 trong năm đã chọn, xét chỉ tiêu của cả 03 tab.<br>- Dòng cuối là dòng `Tổng cộng`, in đậm, không có STT. Dòng này cộng mọi dòng của bảng, kể cả dòng ở trang khác. Cột tỷ lệ của dòng `Tổng cộng` tính từ các giá trị tổng, không cộng các tỷ lệ. Dòng `Tổng cộng` hiện ở cuối mọi trang.<br>- Không có dòng `Tổng cộng` khi chiều là `Thời gian`, vì một vụ việc có thể được tính ở nhiều năm. Không có dòng `Tổng cộng` khi bảng chỉ có 01 dòng.<br>- Không có dữ liệu: hiển thị [MSG-INF-SYS-001](../../Tai%20lieu%20tong%20hop/04_Danh_muc_va_Phu_luc.md#msg-inf-sys-001) dạng Inline. |
+| Thanh phân trang | - | - | 10 dòng mỗi trang | Control UI: Pagination.<br>- Nằm dưới Bảng số liệu. Bên trái là `Số dòng hiển thị`, Combobox gồm `10`, `20`, `50`, `100`. Giữa là dòng chữ `Hiển thị [a]-[b] trong tổng số [n] bản ghi`. Bên phải là các nút trang đầu, trang trước, số trang, trang sau, trang cuối.<br>- Nút số trang hiện trang đầu, trang cuối, trang đang xem và 01 trang liền trước, 01 trang liền sau. Giữa các số trang không liền nhau có dấu `…`.<br>- Nút trang đang xem có nền xanh, chữ trắng. Nút trang đầu và trang trước bị Disabled khi đang ở trang 1. Nút trang sau và trang cuối bị Disabled khi đang ở trang cuối.<br>- [n] không tính dòng `Tổng cộng`. |
+| Kết xuất Excel | - | - | - | Control UI: Button.<br>- Nút ở góc phải dòng đầu khối `Bảng số liệu`. |
 
-##### 4.3.3.28.4.3. Chức năng trên màn hình
+###### 4.3.3.28.3.3. Chức năng trên màn hình
 
 | STT | Tên chức năng | Định dạng | Mô tả |
 | :-- | :--- | :--- | :--- |
-| 1 | Tìm kiếm | Nút | - Lọc danh sách theo đồng thời các điều kiện. |
-| 2 | Xóa bộ lọc | Nút | - Đưa bộ lọc về "Tất cả" và tải lại danh sách. |
-| 3 | Cập nhật | Icon | - Mở Popup ở chế độ Cập nhật với thông tin hiện tại. |
-| 4 | Lưu | Nút (Popup) | - TH1 (Bỏ trống trường bắt buộc): Hiển thị [MSG-ERR-VAL-001] dưới trường.<br>- TH Hợp lệ: Lưu cấu hình, ghi Người cập nhật, Thời điểm cập nhật; đóng popup, tải lại danh sách; hiển thị "Cập nhật cấu hình thành công.".<br>- Cấu hình có hiệu lực ngay ở lần mở tiếp theo của màn hình tổng quan, màn hình phân tích. |
-| 5 | Hủy bỏ / Đóng (x) | Nút / Icon | - Đóng popup, không lưu. |
+| 1 | Chọn chiều phân tích | Combobox | Người dùng chọn giá trị ở trường `Xem theo`. Hệ thống thực hiện:<br>- Xóa thông điệp lỗi Inline đang hiển thị, nếu có.<br>- Ẩn các trường lọc của chiều cũ, hiện các trường lọc của chiều mới, theo cột "Mô tả" ở bảng mô tả thông tin.<br>- Giữ nguyên giá trị đã chọn của các trường `Từ năm`, `Đến năm`, `Năm` và lựa chọn đã có của từng chiều.<br>- Không vẽ lại biểu đồ và Bảng số liệu cho tới khi Người dùng Click `Tìm kiếm`. |
+| 2 | Tìm kiếm | Button | **TH1 - Khoảng năm không hợp lệ**: `Xem theo` là `Thời gian` và `Từ năm` lớn hơn `Đến năm`. Hệ thống tô viền đỏ trường `Đến năm` và hiển thị [MSG-ERR-BTNN-DB-001] dạng Inline dưới trường này. Không vẽ lại biểu đồ và Bảng số liệu.<br>**TH2 - Bỏ trống trường bắt buộc**: `Xem theo` là `Địa phương`, `Lĩnh vực hoạt động` hoặc `Cơ quan giải quyết bồi thường`, và ô chọn nhiều của chiều đó không có giá trị nào được tích. Hệ thống tô viền đỏ ô chọn nhiều đó và hiển thị [MSG-ERR-VAL-001](../../Tai%20lieu%20tong%20hop/04_Danh_muc_va_Phu_luc.md#msg-err-val-001) dạng Inline dưới ô. Không vẽ lại biểu đồ và Bảng số liệu.<br>**TH Hợp lệ**: Hệ thống thực hiện:<br>- Lưu các trường lọc hiện tại thành điều kiện đang áp dụng theo [quy tắc 8](#dbtt-ap-dung).<br>- Tính lại số liệu theo [Quy tắc chung](#dbtt-quy-tac) và [quy tắc 12](#dbtt-chi-tieu).<br>- Vẽ lại biểu đồ theo tab, `Chỉ tiêu`, `Sắp xếp`, `Số mục hiển thị` và loại biểu đồ đang chọn.<br>- Vẽ lại Bảng số liệu theo thứ tự mặc định, về trang 1. |
+| 3 | Xóa bộ lọc | Button | Hệ thống thực hiện:<br>- Đưa `Xem theo` về `Thời gian`, `Từ năm`, `Đến năm`, `Năm` về năm hiện tại, `Cấp` về `Tất cả`, mọi ô chọn nhiều về `Tất cả`.<br>- Đưa tab về `Thụ lý và giải quyết` và `Chỉ tiêu` về chỉ tiêu đầu tiên của tab.<br>- Giữ nguyên loại biểu đồ, `Sắp xếp` và `Số mục hiển thị`.<br>- Lưu các giá trị trên thành điều kiện đang áp dụng, vẽ lại biểu đồ và Bảng số liệu. |
+| 4 | Chuyển tab | Tab | Người dùng Click tên tab. Hệ thống thực hiện:<br>- Đổi danh sách `Chỉ tiêu` theo tab mới và chọn chỉ tiêu đầu tiên.<br>- Vẽ lại biểu đồ và Bảng số liệu theo điều kiện đang áp dụng, không cần Click `Tìm kiếm`.<br>- Bảng số liệu về thứ tự mặc định, về trang 1. |
+| 5 | Đổi chỉ tiêu | Combobox | Người dùng chọn giá trị ở trường `Chỉ tiêu`. Hệ thống vẽ lại biểu đồ và tiêu đề biểu đồ theo chỉ tiêu mới. Bảng số liệu về thứ tự mặc định của chỉ tiêu mới, về trang 1. |
+| 6 | Đổi sắp xếp | Combobox | Người dùng chọn giá trị ở trường `Sắp xếp`. Hệ thống chọn lại và xếp lại các mục trên biểu đồ theo mô tả dòng `Biểu đồ` ở mục «Mô tả thông tin trên màn hình» của MH02. Bảng số liệu không đổi. |
+| 7 | Đổi số mục hiển thị | Combobox | Người dùng chọn giá trị ở trường `Số mục hiển thị`. Hệ thống vẽ lại biểu đồ với số mục mới và nhớ giá trị này cho loại biểu đồ đang chọn. Bảng số liệu không đổi. |
+| 8 | Đổi loại biểu đồ | Segmented control | Người dùng Click `Cột`, `Tròn` hoặc `Hình sin`. Hệ thống thực hiện:<br>- Vẽ lại biểu đồ theo loại mới, giữ nguyên điều kiện đang áp dụng, tab và `Chỉ tiêu`.<br>- Đổi tiêu đề biểu đồ theo loại mới.<br>- Hiện giá trị `Số mục hiển thị` đã nhớ của loại biểu đồ mới. Ẩn `Sắp xếp` và `Số mục hiển thị` khi chiều là `Thời gian` và loại mới là `Hình sin`. |
+| 9 | Ẩn hoặc hiện một mục trên biểu đồ | Button | Người dùng Click tên một mục trong chú giải, gồm chú giải trong biểu đồ và khung chú giải. Hệ thống thực hiện:<br>- Khi mục đang hiện: ẩn lát hoặc đường của mục đó. Trong khung chú giải, tên mục bị gạch ngang, chữ và ô màu mờ đi.<br>- Khi mục đang ẩn: hiện lại mục đó và bỏ gạch ngang.<br>- Biểu đồ tròn tính lại tỷ lệ phần trăm trên các lát đang hiện.<br>- Bảng số liệu không đổi.<br>- Mọi mục hiện lại khi Hệ thống vẽ lại biểu đồ ở chức năng 2 đến 8. |
+| 10 | Sắp xếp Bảng số liệu | Header cột | Người dùng Click tiêu đề một cột, trừ cột `STT`. Hệ thống thực hiện:<br>- Mỗi cột có 03 trạng thái, đổi lần lượt sau mỗi lần Click trên cùng cột:<br>+ Click lần 1: sắp xếp tăng dần.<br>+ Click lần 2: sắp xếp giảm dần.<br>+ Click lần 3: bỏ sắp xếp, bảng về thứ tự mặc định theo chiều đang xem, tiêu đề cột không còn mũi tên.<br>- Khi Người dùng Click một cột khác, Hệ thống bỏ sắp xếp của cột cũ và sắp xếp tăng dần theo cột mới.<br>- Cột tên mục sắp xếp theo thứ tự chữ cái tiếng Việt. Các cột số và cột tỷ lệ sắp xếp theo giá trị số. Ô tỷ lệ `-` được xếp như giá trị nhỏ nhất.<br>- Sắp xếp mọi dòng của bảng, không chỉ trang đang xem. Dòng `Tổng cộng` luôn ở cuối.<br>- Đánh lại `STT` theo thứ tự mới và về trang 1. |
+| 11 | Phân trang | Button | Người dùng Click nút trang hoặc đổi `Số dòng hiển thị`. Hệ thống hiển thị trang tương ứng. Khi đổi `Số dòng hiển thị`, Hệ thống về trang 1. `STT` nối tiếp qua các trang. |
+| 12 | Kết xuất Excel | Button | Theo [Quy chuẩn Kết xuất Excel dùng chung - Danh mục và Phụ lục - Tài liệu tổng hợp](../../Tai%20lieu%20tong%20hop/04_Danh_muc_va_Phu_luc.md#quy-chuan-ket-xuat-excel) và [BR-EXP-040].<br>**TH1 - Không có dữ liệu trả về**: Bảng số liệu không có dòng nào. Hệ thống hiển thị [MSG-WRN-SYS-001] dạng Toast. Không tạo tệp.<br>**TH Hợp lệ**: Hệ thống tải xuống tệp `.xlsx`:<br>- Tên tệp: `yyyyMMdd_Phan_tich_tinh_hinh_BTNN.xlsx`, với `yyyyMMdd` là ngày kết xuất.<br>- Dòng 1: `PHÂN TÍCH TÌNH HÌNH BTNN`.<br>- Dòng 2: điều kiện đang áp dụng, dạng `[Tên trường]: [Giá trị]`, phân tách bằng dấu `;`. Thứ tự: `Xem theo`, rồi `Từ năm` và `Đến năm` hoặc `Năm`, rồi tham số của chiều, cuối cùng là `Nhóm chỉ tiêu` (tên tab đang chọn). Ô chọn nhiều đang tích đủ ghi `Tất cả`. Ô chọn nhiều tích một phần ghi tên các giá trị, phân tách bằng dấu phẩy. Ví dụ: `Xem theo: Địa phương; Năm: 2026; Tỉnh/Thành phố: Thành phố Hà Nội, Tỉnh Bắc Ninh; Nhóm chỉ tiêu: Chi trả tiền bồi thường`.<br>- Các dòng sau: đúng các cột và mọi dòng của Bảng số liệu, theo thứ tự sắp xếp đang hiện, kể cả dòng `Tổng cộng`. Số tiền ghi theo đồng như trên màn hình. |
 
 ---
 
-<a id="db-phan-tich"></a>
-#### 4.3.3.28.5. Bố cục chung của màn hình phân tích (MH03 - MH08)
-
-| Trường thông tin | Kiểu dữ liệu | Bắt buộc | Mặc định | Mô tả |
-| :--- | :--- | :--- | :--- | :--- |
-| **I. Lọc, tìm kiếm thông tin** | - | - | Theo cấu hình | Control UI: Khối thu gọn/mở rộng; các trường lọc theo từng màn hình (mô tả tại từng màn hình). |
-| Chỉ tiêu | Enum(String(255)) | Có | Theo cấu hình | Control UI: Hộp chọn; danh sách theo từng màn hình. |
-| **II. Thẻ số liệu** | - | - | - | Chỉ có tại [MH08](#db-mh08). |
-| **III. Khối biểu đồ** | - | - | - | Control UI: Tiêu đề động theo Chỉ tiêu, điều kiện lọc và loại biểu đồ.<br>- Góc phải: nhóm nút Cột / Tròn / Hình sin; mặc định theo cấu hình. |
-| **IV. Bản đồ theo tỉnh, thành phố** | - | - | - | Chỉ có tại [MH04](#db-mh04), [MH08](#db-mh08); đặt bên phải khối biểu đồ. |
-| **V. Bảng số liệu** | - | - | - | Control UI: Bảng; góc phải có nút "Kết xuất Excel". |
-
-| STT | Tên chức năng | Định dạng | Mô tả |
-| :-- | :--- | :--- | :--- |
-| 1 | Tìm kiếm | Nút | - Tổng hợp lại số liệu, vẽ lại biểu đồ, bản đồ, bảng theo điều kiện lọc. |
-| 2 | Xóa bộ lọc | Nút | - Đưa bộ lọc về giá trị mặc định theo cấu hình và tải lại. |
-| 3 | Cột / Tròn / Hình sin | Nhóm nút | - Đổi loại biểu đồ theo quy tắc của từng màn hình; giữ nguyên điều kiện lọc. |
-| 4 | Kết xuất Excel | Nút | - Theo [Quy chuẩn Kết xuất Excel dùng chung - Danh mục và Phụ lục - Tài liệu tổng hợp](../../Tai%20lieu%20tong%20hop/04_Danh_muc_va_Phu_luc.md#quy-chuan-ket-xuat-excel): định dạng tệp, font chữ, căn lề, dòng tiêu đề, dòng thông tin, footer, ghi nhật ký.<br>- Bảng số liệu rỗng: không kết xuất, hiển thị [MSG-WRN-SYS-001].<br>- Có dữ liệu: tải tệp `.xlsx` gồm Bảng số liệu theo điều kiện lọc hiện hành, kể cả dòng Tổng cộng.<br>- Tên tệp: `yyyyMMdd_[Tên màn hình phân tích].xlsx`; tên màn hình viết không dấu, nối bằng `_`.<br>- Dòng 1 (tiêu đề): tên màn hình phân tích, in hoa.<br>- Dòng 2 (thông tin): điều kiện lọc hiện hành, dạng `[Tên trường lọc]: [Giá trị]`, phân tách bằng dấu `;`.<br>- Cột xuất: đúng các cột của Bảng số liệu. |
-| 5 | Click tỉnh, thành phố trên bản đồ | Bản đồ | - Mở màn hình phân tích liên quan, lọc theo tỉnh, thành phố được chọn. |
-
----
-
-<a id="db-mh03"></a>
-#### 4.3.3.28.6. MH03 - Phân tích tình hình kết quả đánh giá công tác BTNN theo thời gian
-
-![MH03 - Phân tích theo thời gian](images/DB_MH03_PT_theo_thoi_gian.png)
-
-\- Nguồn dữ liệu: kết quả chấm điểm theo Sở Tư pháp.
-
-| Trường thông tin | Kiểu dữ liệu | Bắt buộc | Mặc định | Mô tả |
-| :--- | :--- | :--- | :--- | :--- |
-| Từ năm đánh giá | Enum(Integer(4)) | Có | Năm đánh giá sớm nhất có dữ liệu | Control UI: Hộp chọn. |
-| Đến năm đánh giá | Enum(Integer(4)) | Có | Năm đánh giá gần nhất | Control UI: Hộp chọn.<br>- Từ năm lớn hơn Đến năm: hiển thị "Từ năm đánh giá không được lớn hơn Đến năm đánh giá.", không tìm kiếm. |
-| Sở Tư pháp | Enum(String(255)) | Không | Tất cả | Control UI: Hộp chọn. |
-| Chỉ tiêu | Enum(String(255)) | Có | Phân bố xếp loại | Gồm: Phân bố xếp loại; Điểm bình quân do Bộ Tư pháp đánh giá. |
-
-| Loại biểu đồ | Cách thể hiện |
-| :--- | :--- |
-| Biểu đồ cột | Trục ngang là năm đánh giá.<br>- Phân bố xếp loại: cột chồng số Sở Tư pháp theo 04 mức Tốt, Khá, Trung bình, Yếu.<br>- Điểm bình quân: 01 cột/năm, trục dọc 0 - 100. |
-| Biểu đồ tròn | Cơ cấu xếp loại cộng dồn các năm đã chọn. |
-| Biểu đồ hình sin | Phân bố xếp loại: 01 đường/mức xếp loại.<br>- Điểm bình quân: 01 đường. |
-
-\- Bảng số liệu: Năm đánh giá; Số Sở Tư pháp được xếp loại; Tốt; Khá; Trung bình; Yếu; Điểm bình quân.
-
----
-
-<a id="db-mh04"></a>
-#### 4.3.3.28.7. MH04 - Phân tích tình hình kết quả đánh giá công tác BTNN theo địa phương
-
-![MH04 - Phân tích theo địa phương](images/DB_MH04_PT_theo_dia_phuong.png)
-
-\- Nguồn dữ liệu: kết quả chấm điểm theo Sở Tư pháp.
-
-| Trường thông tin | Kiểu dữ liệu | Bắt buộc | Mặc định | Mô tả |
-| :--- | :--- | :--- | :--- | :--- |
-| Năm đánh giá | Enum(Integer(4)) | Có | Năm đánh giá gần nhất | Control UI: Hộp chọn. |
-| Sở Tư pháp | Enum(String(255)) | Không | Tất cả | Control UI: Hộp chọn. |
-| Xếp loại | Enum(String(50)) | Không | Tất cả | Control UI: Hộp chọn, tham chiếu [DM_33]. |
-| Chỉ tiêu | Enum(String(255)) | Có | Điểm do Bộ Tư pháp đánh giá | Gồm: Điểm do Bộ Tư pháp đánh giá; Điểm tự chấm. |
-
-| Loại biểu đồ | Cách thể hiện |
-| :--- | :--- |
-| Biểu đồ cột | Cột ngang, 01 cột/Sở Tư pháp, sắp xếp điểm giảm dần; màu cột theo xếp loại; trục 0 - 100. |
-| Biểu đồ tròn | Cơ cấu số Sở Tư pháp theo xếp loại trong năm. |
-| Biểu đồ hình sin | Diễn biến điểm qua các năm đánh giá của 05 Sở Tư pháp có điểm cao nhất trong danh sách đang lọc (chọn 01 Sở Tư pháp: hiển thị Sở Tư pháp đó). |
-
-\- Bản đồ: màu tỉnh, thành phố theo xếp loại; tỉnh, thành phố không thuộc điều kiện lọc màu xám; di chuột hiển thị Điểm tự chấm, Điểm Bộ Tư pháp đánh giá, Xếp loại.
-
-\- Bảng số liệu: STT; Sở Tư pháp; Điểm tự chấm; Điểm Bộ Tư pháp đánh giá; Xếp loại.
-
----
-
-<a id="db-mh05"></a>
-#### 4.3.3.28.8. MH05 - Phân tích tình hình kết quả đánh giá công tác BTNN theo phạm vi trách nhiệm bồi thường của Nhà nước
-
-![MH05 - Phân tích theo phạm vi trách nhiệm bồi thường](images/DB_MH05_PT_theo_pham_vi.png)
-
-\- Nguồn dữ liệu: vụ việc YCBT theo địa phương.
-
-| Trường thông tin | Kiểu dữ liệu | Bắt buộc | Mặc định | Mô tả |
-| :--- | :--- | :--- | :--- | :--- |
-| Năm | Enum(Integer(4)) | Có | Năm hiện tại | Control UI: Hộp chọn. |
-| Loại kỳ báo cáo | Enum(String(100)) | Có | Báo cáo năm số liệu thực tế (01/01 - 31/10) | Tham chiếu [DM_44]. |
-| Tỉnh/Thành phố | Enum(String(100)) | Không | Toàn quốc | Tham chiếu Danh mục địa bàn (cấp Tỉnh/Thành phố). |
-| Cấp thực hiện | Enum(String(100)) | Không | Tất cả | Tham chiếu [DM_43]. |
-| Chỉ tiêu | Enum(String(255)) | Có | Số vụ việc thụ lý | Gồm: Số vụ việc thụ lý; Số vụ việc đã giải quyết; Số tiền đã chi trả (triệu đồng). |
-
-| Loại biểu đồ | Cách thể hiện |
-| :--- | :--- |
-| Biểu đồ cột | 01 cột/lĩnh vực [DM_22]. |
-| Biểu đồ tròn | Cơ cấu theo 06 lĩnh vực. |
-| Biểu đồ hình sin | Diễn biến 05 năm, 01 đường/lĩnh vực. |
-
-\- Bảng số liệu: STT; Phạm vi trách nhiệm bồi thường; Số vụ việc thụ lý; Số vụ việc đã giải quyết; Tỷ lệ giải quyết; Số tiền đã chi trả (triệu đồng); dòng Tổng cộng.
-
----
-
-<a id="db-mh06"></a>
-#### 4.3.3.28.9. MH06 - Phân tích tình hình kết quả đánh giá công tác BTNN theo cơ quan giải quyết bồi thường
-
-![MH06 - Phân tích theo cơ quan giải quyết bồi thường](images/DB_MH06_PT_theo_co_quan.png)
-
-\- Nguồn dữ liệu: vụ việc YCBT theo địa phương.
-
-| Trường thông tin | Kiểu dữ liệu | Bắt buộc | Mặc định | Mô tả |
-| :--- | :--- | :--- | :--- | :--- |
-| Năm | Enum(Integer(4)) | Có | Năm hiện tại | Control UI: Hộp chọn. |
-| Loại kỳ báo cáo | Enum(String(100)) | Có | Báo cáo năm số liệu thực tế (01/01 - 31/10) | Tham chiếu [DM_44]. |
-| Tỉnh/Thành phố | Enum(String(100)) | Không | Toàn quốc | Tham chiếu Danh mục địa bàn (cấp Tỉnh/Thành phố). |
-| Phạm vi trách nhiệm bồi thường | Enum(String(100)) | Không | Tất cả | Tham chiếu [DM_22]. |
-| Chỉ tiêu | Enum(String(255)) | Có | Số vụ việc thụ lý | Như [MH05](#db-mh05). |
-
-| Loại biểu đồ | Cách thể hiện |
-| :--- | :--- |
-| Biểu đồ cột | Cột ngang, 10 cơ quan có giá trị lớn nhất, sắp xếp giảm dần. |
-| Biểu đồ tròn | 05 cơ quan có giá trị lớn nhất và nhóm "Các cơ quan khác" (màu xám). |
-| Biểu đồ hình sin | Diễn biến 05 năm của 05 cơ quan có giá trị lớn nhất. |
-
-\- Bảng số liệu: toàn bộ cơ quan có số liệu, sắp xếp giảm dần; các cột như [MH05](#db-mh05).
-
----
-
-<a id="db-mh07"></a>
-#### 4.3.3.28.10. MH07 - Phân tích tình hình kết quả đánh giá công tác BTNN theo cấp thực hiện
-
-![MH07 - Phân tích theo cấp thực hiện](images/DB_MH07_PT_theo_cap.png)
-
-\- Nguồn dữ liệu: vụ việc YCBT theo địa phương.
-
-| Trường thông tin | Kiểu dữ liệu | Bắt buộc | Mặc định | Mô tả |
-| :--- | :--- | :--- | :--- | :--- |
-| Năm, Loại kỳ báo cáo, Tỉnh/Thành phố, Phạm vi trách nhiệm bồi thường, Chỉ tiêu | - | - | - | Như [MH06](#db-mh06). |
-
-| Loại biểu đồ | Cách thể hiện |
-| :--- | :--- |
-| Biểu đồ cột | 01 cột/cấp thực hiện [DM_43]. |
-| Biểu đồ tròn | Cơ cấu theo 04 cấp thực hiện. |
-| Biểu đồ hình sin | Diễn biến 05 năm, 01 đường/cấp thực hiện. |
-
-\- Bảng số liệu: STT; Cấp thực hiện; các cột như [MH05](#db-mh05).
-
----
-
+<a id="dbtt-mh03"></a>
 <a id="db-mh08"></a>
-#### 4.3.3.28.11. MH08 - Phân tích tình hình giải quyết vụ việc trong phạm vi cả nước
+##### 4.3.3.28.4. MH03 - Màn hình Phân tích tình hình giải quyết vụ việc trong phạm vi cả nước
 
-![MH08 - Phân tích trong phạm vi cả nước](images/DB_MH08_PT_ca_nuoc.png)
+###### 4.3.3.28.4.1. Màn hình
 
-\- Nguồn dữ liệu: vụ việc YCBT của toàn bộ tỉnh, thành phố.
+Màn hình mặc định, biểu đồ cột vẽ 10 tỉnh, thành phố có tổng số vụ việc thụ lý lớn nhất:
 
-| Trường thông tin | Kiểu dữ liệu | Bắt buộc | Mặc định | Mô tả |
-| :--- | :--- | :--- | :--- | :--- |
-| Năm | Enum(Integer(4)) | Có | Năm hiện tại | Control UI: Hộp chọn. |
-| Loại kỳ báo cáo | Enum(String(100)) | Có | Báo cáo năm số liệu thực tế (01/01 - 31/10) | Tham chiếu [DM_44]. |
-| Phạm vi trách nhiệm bồi thường | Enum(String(100)) | Không | Tất cả | Tham chiếu [DM_22]. |
-| Cấp thực hiện | Enum(String(100)) | Không | Tất cả | Tham chiếu [DM_43]. |
-| Chỉ tiêu | Enum(String(255)) | Có | Số vụ việc thụ lý | Như [MH05](#db-mh05). |
-| Thẻ số liệu | - | - | Theo dữ liệu | Vụ việc thụ lý; Đã giải quyết (kèm tỷ lệ); Đang giải quyết; Số tiền đã chi trả (tỷ đồng) - cả nước. |
+![MH03 - Màn hình Phân tích tình hình giải quyết vụ việc trong phạm vi cả nước, biểu đồ cột](images/DBTT_MH03_Bieu_do_cot.png)
 
-| Loại biểu đồ | Cách thể hiện |
-| :--- | :--- |
-| Biểu đồ cột | Cột ngang, 01 cột/tỉnh, thành phố, sắp xếp giảm dần theo Chỉ tiêu; tỉnh được chọn từ bản đồ màn hình tổng quan tô màu nổi bật. |
-| Biểu đồ tròn | Cơ cấu tình trạng giải quyết: Đã giải quyết, Đang giải quyết. |
-| Biểu đồ hình sin | Diễn biến 05 năm: Số vụ việc thụ lý, Số vụ việc đã giải quyết. |
+Màn hình khi chọn biểu đồ tròn:
 
-\- Bản đồ: màu tỉnh, thành phố theo Chỉ tiêu đang chọn (06 mức); di chuột hiển thị Số vụ việc thụ lý, Số vụ việc đã giải quyết, Tỷ lệ giải quyết, Số tiền đã chi trả; click tỉnh, thành phố mở [MH05](#db-mh05) lọc theo tỉnh, thành phố.
+![MH03 - Màn hình Phân tích tình hình giải quyết vụ việc trong phạm vi cả nước, biểu đồ tròn](images/DBTT_MH03_Bieu_do_tron.png)
 
-\- Bảng số liệu: STT; Tỉnh/Thành phố; Số vụ việc thụ lý; Số vụ việc đã giải quyết; Tỷ lệ giải quyết; Số tiền đã chi trả (triệu đồng); dòng Tổng cộng.
-
----
-
-<a id="db-lanh-dao"></a>
-#### 4.3.3.28.12. Bàn làm việc Lãnh đạo
-
-\- Tổng hợp công việc chờ xử lý của người dùng đang đăng nhập tại các phân hệ giải quyết bồi thường; chọn khối để mở tab `Chờ xử lý` của phân hệ tương ứng.
-
-\- Màn hình chỉ đọc, không phát sinh nhập liệu.
-
-| STT | Nội dung | Quy tắc |
-| :-- | :--- | :--- |
-| 1 | Vị trí menu | Mục đầu tiên của nhóm menu "Bồi thường nhà nước", trước mục "Tiếp nhận hồ sơ".<br>- Hiển thị tại LeftMenu của Trang chủ Bồi thường nhà nước và Trang chủ Website Quản trị.<br>- Breadcrumb: `Trang chủ / Bồi thường nhà nước / Bàn làm việc Lãnh đạo`. |
-| 2 | Phân quyền | Quyền "Xem Bàn làm việc Lãnh đạo" thuộc chức năng Bàn làm việc Lãnh đạo. |
-| 3 | Số lượng | Số lượng của khối bằng số công việc đang chờ chính người dùng đang đăng nhập xử lý; danh sách công việc của khối lấy từ cùng danh sách này.<br>- Chờ phân công, Chờ duyệt Xác định CQGQBT, Chờ duyệt Giải quyết YCBT, Chờ duyệt QĐ Giải quyết YCBT: hồ sơ người dùng thuộc Nhóm lãnh đạo của đơn vị đang phân công hoặc cấp ký duyệt hiện hành.<br>- Chờ duyệt QĐ tạm ứng, Chờ duyệt Thông báo chi trả: đề nghị `Chờ duyệt` của menu con trình người dùng ký duyệt.<br>- Chờ duyệt Xem xét hoàn trả: hồ sơ chờ Lãnh đạo duyệt, người dùng thuộc Nhóm lãnh đạo của cơ quan giải quyết bồi thường của vụ việc.<br>- Người dùng không có công việc chờ xử lý: số lượng các khối bằng 0.<br>- Tổng công việc chờ xử lý bằng tổng số lượng 07 khối. |
-| 4 | Công việc mới nhất | Công việc của khối sắp xếp theo thời điểm trình/giao giảm dần (mới nhất trước).<br>- Khối Chờ duyệt Xem xét hoàn trả: sắp xếp theo thời điểm cập nhật trạng thái gần nhất của hồ sơ (trình, ký, ban hành); chưa có thì lấy mốc thời gian cuối cùng trong lịch sử xử lý của hồ sơ. |
-
-##### 4.3.3.28.12.1. Màn hình
-
-![Bàn làm việc Lãnh đạo](images/VCLD_MH01_Dashboard_Lanh_dao.png)
-
-##### 4.3.3.28.12.2. Mô tả thông tin trên màn hình
+###### 4.3.3.28.4.2. Mô tả thông tin trên màn hình
 
 | Trường thông tin | Kiểu dữ liệu | Bắt buộc | Mặc định | Mô tả |
 | :--- | :--- | :--- | :--- | :--- |
-| Tiêu đề màn hình | String(255) | - | `Bàn làm việc Lãnh đạo` | Control UI: Text heading (Read-only).<br>- Hiển thị đúng tên mục Menu `Bàn làm việc Lãnh đạo`. |
-| Tổng công việc chờ xử lý | Integer(10) | - | Theo dữ liệu | Control UI: Label.<br>- Hiển thị bên phải tiêu đề màn hình, nội dung "Tổng công việc chờ xử lý: [N]".<br>- N theo quy tắc 3. |
-| **Khối công việc chờ xử lý** | Section | - | - | Control UI: Card grid.<br>- 07 khối theo thứ tự (Tên khối - Tên phân hệ):<br>+ Chờ phân công - Tiếp nhận hồ sơ<br>+ Chờ duyệt Xác định CQGQBT - Xác định cơ quan giải quyết bồi thường<br>+ Chờ duyệt Giải quyết YCBT - Giải quyết yêu cầu bồi thường<br>+ Chờ duyệt QĐ Giải quyết YCBT - Quyết định giải quyết bồi thường<br>+ Chờ duyệt QĐ tạm ứng - Kinh phí - Tạm ứng kinh phí<br>+ Chờ duyệt Thông báo chi trả - Kinh phí - Chi trả tiền bồi thường<br>+ Chờ duyệt Xem xét hoàn trả - Xem xét trách nhiệm hoàn trả<br>- Mỗi khối gồm 03 phần:<br>+ Phần đầu: Icon, Tên khối, Tên phân hệ, Số lượng<br>+ Danh sách công việc<br>+ Phần cuối: Số công việc còn lại, Mở danh sách Chờ xử lý |
-| Icon | Icon | - | Theo khối | Control UI: Icon. |
-| Tên khối | String(255) | - | Theo khối | Control UI: Label. |
-| Tên phân hệ | String(255) | - | Theo khối | Control UI: Label. |
-| Số lượng | Integer(10) | - | Theo dữ liệu | Control UI: Label.<br>- Hiển thị bên phải phần đầu khối.<br>- Theo quy tắc 3. |
-| Danh sách công việc | List | - | Theo dữ liệu | Control UI: List (Read-only).<br>- Tối đa 03 công việc mới nhất (quy tắc 4).<br>- Mỗi dòng: `Mã hồ sơ` và "[Nội dung tóm tắt] - [Mã vụ việc]".<br>- Mã hồ sơ trùng Mã vụ việc: không hiển thị lại Mã vụ việc.<br>- Nội dung tóm tắt theo khối:<br>+ Chờ phân công: "Chờ phân công xử lý"<br>+ Chờ duyệt Xác định CQGQBT, Chờ duyệt Giải quyết YCBT, Chờ duyệt QĐ Giải quyết YCBT: "Chờ duyệt [Nội dung trình]"<br>+ Việc chờ Cử người phục hồi danh dự (hồ sơ cán bộ chủ động phục hồi danh dự ở trạng thái `Cử người phục hồi danh dự`, người dùng thuộc Nhóm lãnh đạo của đơn vị đang phân công): thuộc khối Chờ duyệt Giải quyết YCBT, nội dung "Chờ cử người phục hồi danh dự"<br>+ Chờ duyệt QĐ tạm ứng: "Chờ duyệt QĐ tạm ứng kinh phí"<br>+ Chờ duyệt Thông báo chi trả: "Chờ duyệt Thông báo chi trả"<br>+ Chờ duyệt Xem xét hoàn trả: "[Trạng thái hồ sơ hoàn trả]"<br>- Số lượng bằng 0: hiển thị "Không có công việc chờ xử lý." |
-| Số công việc còn lại | String(100) | - | Ẩn | Control UI: Label.<br>- Hiển thị bên trái phần cuối khối, nội dung "và [X] công việc khác".<br>- X = Số lượng - số công việc đã hiển thị.<br>- Chỉ hiển thị khi X lớn hơn 0. |
-| Mở danh sách Chờ xử lý | HyperLink | - | - | Control UI: HyperLink.<br>- Hiển thị bên phải phần cuối khối, nội dung "Mở danh sách Chờ xử lý →". |
+| Phân tích tình hình giải quyết vụ việc trong phạm vi cả nước | - | - | - | Control UI: Page Header.<br>- Tiêu đề màn hình. |
+| **I. Lọc, tìm kiếm thông tin** | - | - | - | Control UI: Section.<br>- Khối nằm dưới tiêu đề màn hình, gồm 03 trường theo thứ tự `Năm`, `Tỉnh/Thành phố`, `Cấp`.<br>- Nhãn của trường bắt buộc có dấu `*` màu đỏ ở cuối.<br>- Dưới các trường, góc phải có 02 nút `Xóa bộ lọc` và `Tìm kiếm`.<br>- Khi kiểm tra không đạt, Hệ thống tô viền đỏ trường bị lỗi và hiển thị thông điệp dạng Inline ngay dưới trường đó. Thông điệp mất khi Người dùng đổi giá trị của trường. |
+| Năm | Enum(Integer(4)) | Có | Năm hiện tại | Control UI: Combobox.<br>- Gồm các năm từ năm sớm nhất có số liệu trên hệ thống tới năm hiện tại. Năm mới nhất ở đầu danh sách.<br>- Mỗi giá trị chỉ ghi số năm, ví dụ `2026`, không ghi chữ «Năm».<br>- Thẻ số liệu, biểu đồ cột, biểu đồ tròn, bản đồ và Bảng số liệu lấy số liệu của năm này. Biểu đồ hình sin vẽ năm này và tối đa 04 năm liền trước có số liệu. |
+| Tỉnh/Thành phố | List(Enum(String(100))) | Có | `Tất cả` | Control UI: Combobox chọn nhiều.<br>- Nguồn dữ liệu: 34 tỉnh, thành phố theo Danh mục địa bàn (cấp Tỉnh/Thành phố), theo thứ tự của danh mục. Mỗi giá trị ghi tên đầy đủ, ví dụ `Thành phố Hà Nội`.<br>- Cách chọn giống ô chọn nhiều tại [MH02 - Màn hình Phân tích tình hình BTNN - Dashboard BTNN - Công tác bồi thường nhà nước (Website Quản trị)](#dbtt-mh02):<br>+ Dòng đầu danh sách là Checkbox `Tất cả`. Tích `Tất cả` thì mọi tỉnh, thành phố được tích. Bỏ tích `Tất cả` thì mọi tỉnh, thành phố bị bỏ tích.<br>+ Bỏ tích một tỉnh, thành phố thì `Tất cả` tự bỏ tích. Tích đủ mọi tỉnh, thành phố thì `Tất cả` tự được tích.<br>+ Đầu danh sách có ô tìm kiếm, Placeholder: `Nhập để tìm…`, tìm gần đúng, không phân biệt hoa thường và có dấu hay không dấu.<br>+ Chữ trong ô là `Tất cả`, tên tỉnh, thành phố khi chỉ chọn 01 giá trị, `Đã chọn [n] mục` khi chọn từ 02 giá trị nhưng chưa đủ, hoặc `Chưa chọn mục nào`.<br>- Phạm vi áp dụng theo [quy tắc 6](#dbtt-loc). |
+| Cấp | Enum(String(50)) | Không | `Tất cả` | Control UI: Combobox.<br>- Gồm:<br>+ `Tất cả`<br>+ `Trung ương`<br>+ `Địa phương`<br>- Người dùng chỉ chọn được 01 giá trị. `Tất cả` có nghĩa là tính cả hai cấp. |
+| **II. Thẻ số liệu** | - | - | - | Control UI: Section.<br>- Hàng 04 thẻ nằm ngang, ngay dưới khối `Lọc, tìm kiếm thông tin`, chia đều chiều rộng.<br>- Mỗi thẻ gồm 02 dòng: dòng nhãn có biểu tượng, và dòng số lớn in đậm. Thẻ không có dòng ghi chú bên dưới số.<br>- Số liệu là tổng của các tỉnh, thành phố đang chọn, trong năm và cấp đang áp dụng. |
+| Tổng số vụ việc thụ lý | Integer(10) | - | Hệ thống tự sinh | Control UI: Thẻ số liệu.<br>- Chỉ tiêu 1 ở [chỉ tiêu của MH03](#dbtt-chi-tieu-mh03). |
+| Đã có văn bản giải quyết | Integer(10) | - | Hệ thống tự sinh | Control UI: Thẻ số liệu.<br>- Chỉ tiêu 2 ở [chỉ tiêu của MH03](#dbtt-chi-tieu-mh03). |
+| Đang giải quyết | Integer(10) | - | Hệ thống tự sinh | Control UI: Thẻ số liệu.<br>- Chỉ tiêu 3 ở [chỉ tiêu của MH03](#dbtt-chi-tieu-mh03). |
+| Số tiền đã chi trả | Decimal(18,0) | - | Hệ thống tự sinh | Control UI: Thẻ số liệu.<br>- Chỉ tiêu 5 ở [chỉ tiêu của MH03](#dbtt-chi-tieu-mh03). Ghi đủ số kèm đơn vị `đ` trên cùng dòng, ví dụ `171.488.000.000 đ`. |
+| **III. Khối biểu đồ** | - | - | - | Control UI: Section.<br>- Khối nằm dưới hàng thẻ số liệu, bên trái. Khối `Bản đồ theo tỉnh, thành phố` nằm bên phải, rộng 420 px. Màn hình rộng dưới 1280 px thì bản đồ xuống dưới khối biểu đồ.<br>- Dòng đầu khối: bên trái là tiêu đề biểu đồ, góc phải là nhóm nút chọn loại biểu đồ. Nhóm nút này luôn cố định ở góc phải trên của khối.<br>- Dòng thứ hai, ngay dưới tiêu đề biểu đồ: trường `Chỉ tiêu`, và hai trường `Sắp xếp`, `Số mục hiển thị` khi loại biểu đồ là `Cột`.<br>- Bên dưới là biểu đồ. |
+| Tiêu đề biểu đồ | String(255) | - | Hệ thống tự sinh | Control UI: Heading text.<br>- Biểu đồ cột: `[Tên chỉ tiêu] theo tỉnh, thành phố`. [Tên chỉ tiêu] là tên chỉ tiêu đang chọn ở trường `Chỉ tiêu`, bỏ phần `(đ)` ở cuối. Ví dụ: `Tổng số vụ việc thụ lý theo tỉnh, thành phố`, `Số tiền đã chi trả theo tỉnh, thành phố`.<br>- Biểu đồ tròn: `Tình trạng giải quyết vụ việc`.<br>- Biểu đồ hình sin: `Diễn biến thụ lý, giải quyết vụ việc qua các năm`.<br>- Tiêu đề không ghi năm. |
+| Chỉ tiêu | Enum(String(255)) | Có | `Tổng số vụ việc thụ lý` | Control UI: Combobox.<br>- Nằm ngay dưới tiêu đề biểu đồ, có nhãn `Chỉ tiêu` bên trái. Luôn hiển thị với cả 03 loại biểu đồ.<br>- Gồm 05 chỉ tiêu 1 đến 5 ở [chỉ tiêu của MH03](#dbtt-chi-tieu-mh03), theo thứ tự đó.<br>- Chỉ tiêu đang chọn quyết định giá trị trên biểu đồ cột, màu trên bản đồ và thứ tự mặc định của Bảng số liệu. Biểu đồ tròn và biểu đồ hình sin không đổi theo trường này. |
+| Sắp xếp | Enum(String(50)) | Có | `Lớn nhất` | Control UI: Combobox.<br>- Chỉ hiện khi loại biểu đồ là `Cột`, nằm bên phải trường `Chỉ tiêu`.<br>- Gồm:<br>+ `Lớn nhất`: Hệ thống chọn các tỉnh, thành phố có giá trị chỉ tiêu lớn nhất và xếp từ lớn đến nhỏ.<br>+ `Nhỏ nhất`: Hệ thống chọn các tỉnh, thành phố có giá trị chỉ tiêu nhỏ nhất và xếp từ nhỏ đến lớn.<br>- Các tỉnh, thành phố bằng giá trị giữ thứ tự của Danh mục địa bàn.<br>- Không áp dụng cho Bảng số liệu. |
+| Số mục hiển thị | Enum(String(20)) | Có | `10` | Control UI: Combobox.<br>- Chỉ hiện khi loại biểu đồ là `Cột`, nằm bên phải trường `Sắp xếp`.<br>- Gồm:<br>+ `3`<br>+ `5`<br>+ `10`<br>+ `15`<br>+ `20`<br>+ `Tất cả`<br>- Là số tỉnh, thành phố tối đa Hệ thống vẽ trên biểu đồ cột, chọn theo trường `Sắp xếp`. Giá trị `Tất cả` nghĩa là vẽ mọi tỉnh, thành phố đang chọn.<br>- Không áp dụng cho Bảng số liệu. |
+| Cột / Tròn / Hình sin | Enum(String(20)) | Có | `Cột` | Control UI: Segmented control.<br>- Gồm 03 nút liền nhau, theo thứ tự `Cột`, `Tròn`, `Hình sin`. Nút đang chọn có nền xanh, chữ trắng.<br>- Luôn cố định ở góc phải trên của khối biểu đồ. |
+| Biểu đồ | - | - | - | Control UI: Chart.<br>- Biểu đồ cột: cột nằm ngang, mỗi tỉnh, thành phố được chọn theo `Sắp xếp` và `Số mục hiển thị` là 01 cột, xếp từ trên xuống theo trường `Sắp xếp`. Trục dọc ghi tên ngắn của tỉnh, thành phố, ví dụ `Hà Nội`, bỏ chữ `Tỉnh` hoặc `Thành phố`. Trục giá trị có tên `Vụ việc`, hoặc `đ` khi chỉ tiêu là tiền. Biểu đồ cao thêm theo số cột: mỗi cột 22 px, tối thiểu 300 px. Không có chú giải.<br>- Biểu đồ tròn: 03 lát `Đã có văn bản giải quyết` (chỉ tiêu 2), `Đang giải quyết` (chỉ tiêu 3), `Đình chỉ` (chỉ tiêu 4), là tổng của các tỉnh, thành phố đang chọn. Chú giải bên phải, mỗi lát ghi `[Tên]: [Giá trị] ([Tỷ lệ]%)`.<br>- Biểu đồ hình sin: 02 đường `Tổng số vụ việc thụ lý` và `Đã có văn bản giải quyết`, là tổng của các tỉnh, thành phố đang chọn. Trục ngang gồm năm đã chọn ở trường `Năm` và tối đa 04 năm liền trước có số liệu, năm tăng dần. Trục dọc có tên `Vụ việc`. Chú giải dưới biểu đồ.<br>- Trục giá trị chỉ ghi số nguyên, có dấu chấm phân cách hàng nghìn.<br>- Khi Người dùng rê chuột vào biểu đồ, Tooltip hiện tên và giá trị. Tooltip của biểu đồ hình sin hiện giá trị của cả 02 đường tại năm đang rê chuột.<br>- Click tên mục trong chú giải thì ẩn hoặc hiện mục đó trên biểu đồ. |
+| **IV. Bản đồ theo tỉnh, thành phố** | - | - | - | Control UI: Chart.<br>- Bản đồ hành chính 34 tỉnh, thành phố sau sắp xếp năm 2025, có quần đảo Hoàng Sa (thành phố Đà Nẵng) và quần đảo Trường Sa (tỉnh Khánh Hòa). Số liệu của quần đảo tính vào thành phố, tỉnh tương ứng.<br>- Màu mỗi tỉnh, thành phố theo chỉ tiêu đang chọn ở trường `Chỉ tiêu`, chia 06 mức cùng một màu xanh, từ nhạt đến đậm. Độ rộng mỗi mức bằng giá trị lớn nhất trong các tỉnh, thành phố đang chọn chia 6, làm tròn lên. Tỉnh, thành phố không thuộc điều kiện lọc có màu xám.<br>- Dưới bản đồ có chú thích 06 mức, dạng `[Từ] - [Đến]`, ô màu xám `Không thuộc điều kiện lọc`, và dòng chữ `Bản đồ hành chính 34 tỉnh, thành phố (sau sắp xếp năm 2025); di chuột vào tỉnh, thành phố để xem số liệu.`<br>- Khi Người dùng rê chuột vào tỉnh, thành phố đang chọn, Tooltip hiện tên và 05 dòng: `Tổng số vụ việc thụ lý`, `Đã có văn bản giải quyết`, `Đang giải quyết`, `Tỷ lệ giải quyết`, `Số tiền đã chi trả (đ)`. Tỉnh, thành phố không thuộc điều kiện lọc hiện tên và 01 dòng `Không thuộc điều kiện lọc`, giá trị `-`. |
+| **V. Bảng số liệu** | - | - | - | Control UI: Section.<br>- Khối nằm dưới khối biểu đồ và bản đồ. Dòng đầu khối: bên trái là tiêu đề `Bảng số liệu`, bên phải là nút `Kết xuất Excel`. |
+| Bảng số liệu | - | - | - | Control UI: Data grid.<br>- Mỗi tỉnh, thành phố đang chọn là 01 dòng.<br>- Các cột, theo thứ tự: `STT`, `Tỉnh/Thành phố` (tên đầy đủ), `Tổng thụ lý`, `Đã có văn bản giải quyết`, `Đang giải quyết`, `Đình chỉ`, `Tỷ lệ giải quyết`, `Số tiền đã chi trả (đ)`. Cách tính từng cột theo [chỉ tiêu của MH03](#dbtt-chi-tieu-mh03).<br>- Cột số căn phải. Tiêu đề cột chỉ trên 01 dòng. Bảng rộng hơn khung thì có thanh cuộn ngang.<br>- Thứ tự mặc định: giá trị của `Chỉ tiêu` đang chọn giảm dần. Các tỉnh, thành phố bằng giá trị giữ thứ tự của Danh mục địa bàn.<br>- Sắp xếp theo tiêu đề cột giống Bảng số liệu tại [MH02 - Màn hình Phân tích tình hình BTNN - Dashboard BTNN - Công tác bồi thường nhà nước (Website Quản trị)](#dbtt-mh02), theo chức năng 7 ở mục «Chức năng trên màn hình». Tiêu đề cột chưa sắp xếp không có biểu tượng. Chỉ cột đang sắp xếp có mũi tên ở cuối tiêu đề, chỉ chiều tăng hoặc giảm.<br>- Dòng cuối là dòng `Tổng cộng`, in đậm, không có STT. Dòng này cộng mọi dòng của bảng, kể cả dòng ở trang khác. Cột `Tỷ lệ giải quyết` của dòng này tính từ các giá trị tổng, không cộng các tỷ lệ. Dòng `Tổng cộng` hiện ở cuối mọi trang. Không có dòng `Tổng cộng` khi bảng chỉ có 01 dòng. |
+| Thanh phân trang | - | - | 10 dòng mỗi trang | Control UI: Pagination.<br>- Giống thanh phân trang của Bảng số liệu tại [MH02 - Màn hình Phân tích tình hình BTNN - Dashboard BTNN - Công tác bồi thường nhà nước (Website Quản trị)](#dbtt-mh02): `Số dòng hiển thị` gồm `10`, `20`, `50`, `100`; dòng chữ `Hiển thị [a]-[b] trong tổng số [n] bản ghi`; nút trang đầu, trang trước, số trang, trang sau, trang cuối.<br>- [n] không tính dòng `Tổng cộng`. `STT` nối tiếp qua các trang. |
+| Kết xuất Excel | - | - | - | Control UI: Button.<br>- Nút ở góc phải dòng đầu khối `Bảng số liệu`. |
 
-##### 4.3.3.28.12.3. Chức năng trên màn hình
+###### 4.3.3.28.4.3. Chức năng trên màn hình
 
 | STT | Tên chức năng | Định dạng | Mô tả |
 | :-- | :--- | :--- | :--- |
-| 1 | Mở phân hệ | Card click | Chọn khối (click hoặc phím Enter/Space): mở phân hệ tương ứng tại tab `Chờ xử lý`, đồng thời chọn mục menu của phân hệ trên LeftMenu. |
+| 1 | Tìm kiếm | Button | **TH1 - Bỏ trống trường bắt buộc**: trường `Tỉnh/Thành phố` không có giá trị nào được tích. Hệ thống tô viền đỏ trường này và hiển thị [MSG-ERR-VAL-001](../../Tai%20lieu%20tong%20hop/04_Danh_muc_va_Phu_luc.md#msg-err-val-001) dạng Inline dưới trường. Không tính lại thẻ số liệu, biểu đồ, bản đồ và Bảng số liệu.<br>**TH Hợp lệ**: Hệ thống thực hiện:<br>- Lưu `Năm`, `Tỉnh/Thành phố`, `Cấp` thành điều kiện đang áp dụng theo [quy tắc 8](#dbtt-ap-dung).<br>- Tính lại 04 thẻ số liệu, vẽ lại biểu đồ và bản đồ theo `Chỉ tiêu`, `Sắp xếp`, `Số mục hiển thị` và loại biểu đồ đang chọn.<br>- Vẽ lại Bảng số liệu theo thứ tự mặc định, về trang 1. |
+| 2 | Xóa bộ lọc | Button | Hệ thống thực hiện:<br>- Đưa `Năm` về năm hiện tại, `Tỉnh/Thành phố` về `Tất cả`, `Cấp` về `Tất cả`. Xóa thông điệp lỗi Inline, nếu có.<br>- Giữ nguyên `Chỉ tiêu`, `Sắp xếp`, `Số mục hiển thị` và loại biểu đồ.<br>- Lưu các giá trị trên thành điều kiện đang áp dụng, tính lại thẻ số liệu, vẽ lại biểu đồ, bản đồ và Bảng số liệu. |
+| 3 | Đổi chỉ tiêu | Combobox | Người dùng chọn giá trị ở trường `Chỉ tiêu`. Hệ thống thực hiện:<br>- Vẽ lại biểu đồ cột và tiêu đề biểu đồ cột theo chỉ tiêu mới.<br>- Tô lại màu bản đồ và chú thích 06 mức theo chỉ tiêu mới.<br>- Vẽ lại Bảng số liệu theo thứ tự mặc định của chỉ tiêu mới, bỏ sắp xếp theo tiêu đề cột nếu có, về trang 1. |
+| 4 | Đổi sắp xếp, số mục hiển thị | Combobox | Người dùng chọn giá trị ở trường `Sắp xếp` hoặc `Số mục hiển thị`. Hệ thống chọn lại, xếp lại các cột trên biểu đồ cột theo giá trị mới. Hệ thống cũng vẽ lại bản đồ và Bảng số liệu theo thứ tự mặc định, về trang 1. |
+| 5 | Đổi loại biểu đồ | Segmented control | Người dùng Click `Cột`, `Tròn` hoặc `Hình sin`. Hệ thống thực hiện:<br>- Vẽ lại biểu đồ và tiêu đề biểu đồ theo loại mới, giữ nguyên điều kiện đang áp dụng và `Chỉ tiêu`.<br>- Hiện trường `Sắp xếp`, `Số mục hiển thị` khi loại mới là `Cột`, ẩn hai trường này với loại khác.<br>- Vẽ lại bản đồ và Bảng số liệu theo thứ tự mặc định, về trang 1. |
+| 6 | Ẩn hoặc hiện một mục trên biểu đồ | Button | Người dùng Click tên một mục trong chú giải của biểu đồ tròn hoặc biểu đồ hình sin. Hệ thống ẩn mục đó nếu đang hiện, hiện lại nếu đang ẩn. Biểu đồ tròn tính lại tỷ lệ trên các lát đang hiện. Mọi mục hiện lại khi Hệ thống vẽ lại biểu đồ ở chức năng 1 đến 5. |
+| 7 | Sắp xếp Bảng số liệu | Header cột | Người dùng Click tiêu đề một cột, trừ cột `STT`. Hệ thống thực hiện:<br>- Mỗi cột có 03 trạng thái, đổi lần lượt sau mỗi lần Click trên cùng cột:<br>+ Click lần 1: sắp xếp tăng dần.<br>+ Click lần 2: sắp xếp giảm dần.<br>+ Click lần 3: bỏ sắp xếp, bảng về thứ tự mặc định, tiêu đề cột không còn mũi tên.<br>- Khi Người dùng Click một cột khác, Hệ thống bỏ sắp xếp của cột cũ và sắp xếp tăng dần theo cột mới.<br>- Cột `Tỉnh/Thành phố` sắp xếp theo thứ tự chữ cái tiếng Việt. Các cột số và cột tỷ lệ sắp xếp theo giá trị số. Ô tỷ lệ `-` được xếp như giá trị nhỏ nhất.<br>- Sắp xếp mọi dòng của bảng, không chỉ trang đang xem. Dòng `Tổng cộng` luôn ở cuối.<br>- Đánh lại `STT` theo thứ tự mới và về trang 1. |
+| 8 | Phân trang | Button | Người dùng Click nút trang hoặc đổi `Số dòng hiển thị`. Hệ thống hiển thị trang tương ứng. Khi đổi `Số dòng hiển thị`, Hệ thống về trang 1. |
+| 9 | Kết xuất Excel | Button | Theo [Quy chuẩn Kết xuất Excel dùng chung - Danh mục và Phụ lục - Tài liệu tổng hợp](../../Tai%20lieu%20tong%20hop/04_Danh_muc_va_Phu_luc.md#quy-chuan-ket-xuat-excel) và [BR-EXP-040].<br>**TH1 - Không có dữ liệu trả về**: Bảng số liệu không có dòng nào. Hệ thống hiển thị [MSG-WRN-SYS-001] dạng Toast. Không tạo tệp.<br>**TH Hợp lệ**: Hệ thống tải xuống tệp `.xlsx`:<br>- Tên tệp: `yyyyMMdd_Phan_tich_tinh_hinh_giai_quyet_vu_viec_trong_pham_vi_ca_nuoc.xlsx`, với `yyyyMMdd` là ngày kết xuất.<br>- Dòng 1: `PHÂN TÍCH TÌNH HÌNH GIẢI QUYẾT VỤ VIỆC TRONG PHẠM VI CẢ NƯỚC`.<br>- Dòng 2: điều kiện đang áp dụng, dạng `Năm: [Năm]; Tỉnh/Thành phố: [Giá trị]; Cấp: [Giá trị]`. Khi mọi tỉnh, thành phố được tích thì ghi `Tất cả`. Khi tích một phần thì ghi tên các tỉnh, thành phố, phân tách bằng dấu phẩy. Ví dụ: `Năm: 2026; Tỉnh/Thành phố: Thành phố Hà Nội, Tỉnh Bắc Ninh; Cấp: Địa phương`.<br>- Các dòng sau: đúng các cột và mọi dòng của Bảng số liệu, theo thứ tự sắp xếp đang hiện, kể cả dòng `Tổng cộng`. Số tiền ghi theo đồng như trên màn hình. |
+| 10 | Click tỉnh, thành phố trên bản đồ | Link | **TH1 - Không có quyền thực hiện**: Người dùng không có quyền `Xem Phân tích tình hình BTNN`. Hệ thống không mở trang khi Người dùng Click tỉnh, thành phố, và con trỏ chuột trên bản đồ không đổi thành hình bàn tay. Tooltip vẫn hiện số liệu.<br>**TH Hợp lệ**: Người dùng Click một tỉnh, thành phố trên bản đồ, kể cả tỉnh, thành phố không thuộc điều kiện lọc. Hệ thống mở [MH02 - Màn hình Phân tích tình hình BTNN - Dashboard BTNN - Công tác bồi thường nhà nước (Website Quản trị)](#dbtt-mh02) với `Xem theo` là `Địa phương`, `Năm` là năm đang áp dụng, `Tỉnh/Thành phố` chỉ tích tỉnh, thành phố vừa Click. Tab, `Chỉ tiêu` và loại biểu đồ theo mặc định của trang đó. Các giá trị đặt sẵn chỉ dùng cho lần mở này. |
+
+---
+
+<a id="dbtt-mh04"></a>
+<a id="db-lanh-dao"></a>
+##### 4.3.3.28.5. MH04 - Màn hình Bàn làm việc Lãnh đạo
+
+###### 4.3.3.28.5.1. Màn hình
+
+![MH04 - Màn hình Bàn làm việc Lãnh đạo](images/DBTT_MH04_Ban_lam_viec_Lanh_dao.png)
+
+###### 4.3.3.28.5.2. Mô tả thông tin trên màn hình
+
+| Trường thông tin | Kiểu dữ liệu | Bắt buộc | Mặc định | Mô tả |
+| :--- | :--- | :--- | :--- | :--- |
+| Tiêu đề màn hình | - | - | `Bàn làm việc Lãnh đạo` | Control UI: Page Header.<br>- Hiển thị đúng tên mục Menu `Bàn làm việc Lãnh đạo`. |
+| Tổng công việc chờ xử lý | Integer(10) | - | Theo dữ liệu | Control UI: Label.<br>- Hiển thị bên phải tiêu đề màn hình, nội dung "Tổng công việc chờ xử lý: [N]".<br>- N theo [quy tắc 13](#dbtt-ld-so-luong). |
+| **Khối công việc chờ xử lý** | - | - | - | Control UI: Danh sách thẻ.<br>- 09 khối theo thứ tự. Mỗi ý ghi tên khối, chữ ở dòng `Tên phân hệ` và SRS của phân hệ:<br>+ `Chờ phân công, duyệt Phiếu tiếp nhận`, `Tiếp nhận hồ sơ`, theo [Tiếp nhận hồ sơ - Công tác bồi thường nhà nước (Website Quản trị)](SRS_BTNN_GiaiQuyetBT_TiepNhan_YCBT.md).<br>+ `Chờ duyệt Xác định CQGQBT`, `Xác định cơ quan giải quyết bồi thường`, theo [Xác định cơ quan giải quyết bồi thường - Công tác bồi thường nhà nước (Website Quản trị)](SRS_BTNN_GiaiQuyetBT__Xac%20định%20cơ%20quan%20GQBT.md).<br>+ `Chờ duyệt Giải quyết YCBT`, `Giải quyết yêu cầu bồi thường`, theo [Giải quyết yêu cầu bồi thường - Công tác bồi thường nhà nước (Website Quản trị)](SRS_BTNN_GiaiQuyetBT_GiaiQuyet_YCBT.md).<br>+ `Chờ duyệt QĐ Giải quyết YCBT`, `Quyết định giải quyết bồi thường`, theo [Quyết định giải quyết bồi thường - Công tác bồi thường nhà nước (Website Quản trị)](SRS_BTNN_GiaiQuyetBT_QuyetDinh_GQBT.md).<br>+ `Chờ duyệt QĐ tạm ứng`, `Kinh phí - Tạm ứng kinh phí`, theo [Tạm ứng kinh phí bồi thường/Chi trả tiền bồi thường - Công tác bồi thường nhà nước (Website Quản trị)](SRS_BTNN_GiaiQuyetBT_KinhPhi_BT.md).<br>+ `Chờ duyệt Thông báo chi trả`, `Kinh phí - Chi trả tiền bồi thường`, theo [Tạm ứng kinh phí bồi thường/Chi trả tiền bồi thường - Công tác bồi thường nhà nước (Website Quản trị)](SRS_BTNN_GiaiQuyetBT_KinhPhi_BT.md).<br>+ `Chờ duyệt Xem xét hoàn trả`, `Xem xét trách nhiệm hoàn trả`, theo [Xem xét trách nhiệm hoàn trả - Công tác bồi thường nhà nước (Website Quản trị)](SRS_BTNN_GiaiQuyetBT_Xem%20xét%20Hoàn%20trả.md).<br>+ `Chờ duyệt Hỏi đáp nghiệp vụ`, `Hỏi đáp nghiệp vụ`, theo [Hỏi đáp nghiệp vụ - Công tác bồi thường nhà nước (Website Quản trị)](SRS_BTNN_HoiDap_NghiepVu.md).<br>+ `Chờ duyệt Báo cáo công tác BTNN`, `Báo cáo công tác BTNN` với người dùng có quyền menu `Báo cáo công tác BTNN`, theo [Báo cáo công tác BTNN - Công tác bồi thường nhà nước (Website Quản trị)](SRS_BTNN_BaoCao_CongTacBTNN.md), hoặc `Tổng hợp báo cáo Công tác BTNN` với người dùng có quyền menu `Tổng hợp báo cáo Công tác BTNN`, theo [Tổng hợp báo cáo Công tác BTNN - Công tác bồi thường nhà nước (Website Quản trị)](SRS_BTNN_TongHop_BaoCao_CongTacBTNN.md).<br>- Mỗi khối gồm 03 phần:<br>+ Phần đầu: Icon, Tên khối, Tên phân hệ, Số lượng<br>+ Danh sách công việc<br>+ Phần cuối: Số công việc còn lại, Mở danh sách Chờ xử lý |
+| Icon | - | - | Theo khối | Control UI: Icon.<br>- Biểu tượng minh họa của khối, không Click được. |
+| Tên khối | String(255) | - | Theo khối | Control UI: Label. |
+| Tên phân hệ | String(255) | - | Theo khối | Control UI: Label.<br>- Nằm dưới tên khối, chữ nhỏ hơn.<br>- Chữ của từng khối theo danh sách ở dòng **Khối công việc chờ xử lý**. Khối `Chờ duyệt Báo cáo công tác BTNN` ghi `Báo cáo công tác BTNN` hoặc `Tổng hợp báo cáo Công tác BTNN` theo quyền menu của người dùng. |
+| Số lượng | Integer(10) | - | Theo dữ liệu | Control UI: Label.<br>- Hiển thị bên phải phần đầu khối.<br>- Theo [quy tắc 13](#dbtt-ld-so-luong). |
+| Danh sách công việc | List(Object) | - | Theo dữ liệu | Control UI: Label.<br>- Danh sách Read-only, mỗi công việc một dòng.<br>- Tối đa 03 công việc mới nhất ([quy tắc 14](#dbtt-ld-moi-nhat)).<br>- Mỗi dòng: `Mã hồ sơ` và "[Nội dung tóm tắt] - [Mã vụ việc]".<br>- Mã hồ sơ trùng Mã vụ việc: không hiển thị lại Mã vụ việc.<br>- Nội dung tóm tắt theo khối:<br>+ Chờ phân công, duyệt Phiếu tiếp nhận: "Chờ phân công xử lý" với hồ sơ chờ Phân công, hoặc "Chờ duyệt Phiếu tiếp nhận" với Phiếu tiếp nhận chờ người dùng Ký duyệt<br>+ Chờ duyệt Xác định CQGQBT, Chờ duyệt Giải quyết YCBT, Chờ duyệt QĐ Giải quyết YCBT: "Chờ duyệt [Loại trình]", với [Loại trình] lấy theo dòng phụ cột `Trạng thái` của phân hệ<br>+ Việc chờ Cử người phục hồi danh dự (hồ sơ cán bộ chủ động phục hồi danh dự ở trạng thái `Cử người phục hồi danh dự`, người dùng là người được giao cử người phục hồi danh dự): thuộc khối Chờ duyệt Giải quyết YCBT, nội dung "Chờ cử người phục hồi danh dự"<br>+ Chờ duyệt QĐ tạm ứng: "Chờ duyệt QĐ tạm ứng kinh phí"<br>+ Chờ duyệt Thông báo chi trả: "Chờ duyệt Thông báo chi trả"<br>+ Chờ duyệt Xem xét hoàn trả: "[Trạng thái hồ sơ hoàn trả]"<br>- Khối Chờ duyệt [Hỏi đáp nghiệp vụ - Công tác bồi thường nhà nước (Website Quản trị)](SRS_BTNN_HoiDap_NghiepVu.md): mỗi dòng gồm `Mã câu hỏi` và "Chờ duyệt: [Tiêu đề câu hỏi]" (trạng thái `Chờ Lãnh đạo Phòng duyệt`, `Chờ Lãnh đạo Sở duyệt`) hoặc "Chờ phân công: [Tiêu đề câu hỏi]" (trạng thái `Chờ Lãnh đạo Cục phân công`, `Chờ Lãnh đạo Phòng phân công`). Khi rê chuột vào dòng, Tooltip hiện nội dung dòng và tên Sở Tư pháp gửi câu hỏi.<br>- Khối Chờ duyệt Báo cáo công tác BTNN: mỗi dòng là một báo cáo `Chờ duyệt` đang chờ người dùng ký, gồm `Năm [Năm báo cáo]` và "Chờ ký duyệt (Cấp [n]) - [Loại kỳ báo cáo]", với [n] là cấp ký hiện hành. Ví dụ: `Năm 2026` và "Chờ ký duyệt (Cấp 1) - Báo cáo năm số liệu thực tế".<br>- Người dùng có quyền menu `Tổng hợp báo cáo Công tác BTNN` không có dòng nào trong khối này, theo [quy tắc 13](#dbtt-ld-so-luong).<br>- Khối Chờ duyệt Báo cáo công tác BTNN: khi rê chuột vào dòng, Tooltip hiện câu mô tả đầy đủ công việc, gồm năm báo cáo, loại kỳ báo cáo và việc người dùng cần làm.<br>- Số lượng bằng 0: hiển thị "Không có công việc chờ xử lý." |
+| Số công việc còn lại | String(100) | - | Ẩn | Control UI: Label.<br>- Hiển thị bên trái phần cuối khối, nội dung "và [X] công việc khác".<br>- X = Số lượng - số công việc đã hiển thị.<br>- Chỉ hiển thị khi X lớn hơn 0. |
+| Mở danh sách Chờ xử lý | - | - | - | Control UI: Link.<br>- Hiển thị bên phải phần cuối khối, nội dung "Mở danh sách Chờ xử lý →". |
+
+###### 4.3.3.28.5.3. Chức năng trên màn hình
+
+| STT | Tên chức năng | Định dạng | Mô tả |
+| :-- | :--- | :--- | :--- |
+| 1 | Mở phân hệ | Link | **TH1 - Không có quyền thực hiện**: Người dùng không có quyền menu của phân hệ ứng với khối. Hệ thống vẫn hiển thị khối, số lượng và danh sách công việc, nhưng ẩn liên kết `Mở danh sách Chờ xử lý` của khối đó. Click khối hoặc dùng phím Enter, phím cách trên khối đều không mở trang nào, và con trỏ chuột trên khối không đổi thành hình bàn tay.<br>**TH Hợp lệ**: Người dùng mở phân hệ bằng một trong ba cách: Click vào khối, Click liên kết `Mở danh sách Chờ xử lý`, hoặc dùng phím Enter hay phím cách khi khối đang được chọn. Hệ thống thực hiện:<br>- Mở phân hệ tương ứng tại tab `Chờ xử lý`, đồng thời chọn mục menu của phân hệ trên LeftMenu.<br>- Khối Chờ duyệt Hỏi đáp nghiệp vụ: mở màn hình [Hỏi đáp nghiệp vụ - Công tác bồi thường nhà nước (Website Quản trị)](SRS_BTNN_HoiDap_NghiepVu.md) tại tab `Chờ xử lý` (tab mặc định của màn hình).<br>- Khối Chờ duyệt Báo cáo công tác BTNN: người dùng có quyền menu `Báo cáo công tác BTNN` mở màn hình [Báo cáo công tác BTNN - Công tác bồi thường nhà nước (Website Quản trị)](SRS_BTNN_BaoCao_CongTacBTNN.md) tại tab `Chờ xử lý`. Người dùng có quyền menu `Tổng hợp báo cáo Công tác BTNN` mở màn hình [Tổng hợp báo cáo Công tác BTNN - Công tác bồi thường nhà nước (Website Quản trị)](SRS_BTNN_TongHop_BaoCao_CongTacBTNN.md) tại tab mặc định `Tổng hợp báo cáo`. |

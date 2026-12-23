@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ứng dụng Mobile Khách hàng - Đăng ký biện pháp bảo đảm (bản dựng thử)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script>
+/* Số phiên bản tự đổi theo từng phút để trình duyệt luôn lấy tệp mới. BA không phải sửa số phiên bản sau khi sửa phần. */
+var PB = '?v=' + Math.floor(Date.now() / 60000);
+function nap(t) { document.write(/\.css$/.test(t) ? '<link rel="stylesheet" href="' + t + PB + '">' : '<script src="' + t + PB + '"><\/script>'); }
+nap('../dung_chung/mobile.css');
+nap('../dung_chung/phong_cach.css');
+</script>
+</head>
+<body>
+<header class="top">
+  <h1>Ứng dụng Khách hàng - Đăng ký biện pháp bảo đảm<small>Bản dựng thử ngày 22/12/2026 · Người dùng: cá nhân, tổ chức có tài khoản Website khách hàng · Một bộ thiết kế cho iOS và Android</small></h1>
+  <a class="ve" href="../index.html"><i class="fa-solid fa-arrow-left"></i> Hai ứng dụng</a>
+  <div class="ctl">Nền tảng <div class="sw"><button data-nen="ios" onclick="mbDoiNen('ios')">iOS</button><button data-nen="and" onclick="mbDoiNen('and')">Android</button></div></div>
+  <div class="ctl">Giao diện <div class="sw"><button onclick="mbDoiChe('sang')">Sáng</button><button onclick="mbDoiChe('toi')">Tối</button></div></div>
+  <div class="ctl">Thu phóng <select id="zoom" onchange="mbDoiZoom(this.value)"><option value=".6">60%</option><option value=".75" selected>75%</option><option value=".9">90%</option><option value="1">100%</option></select></div>
+  <div class="ctl"><div class="sw"><button onclick="mbKiem()"><i class="fa-solid fa-list-check"></i> Kiểm tra</button></div></div>
+  <div class="ctl"><div class="sw"><button class="on" onclick="mbMoDemo()"><i class="fa-solid fa-hand-pointer"></i> Bấm thử từ đầu</button></div></div>
+</header>
+<div class="khung-trang">
+  <nav class="menu-phan" id="menuPhan" aria-label="Các phần của ứng dụng"></nav>
+  <main id="noiDung"></main>
+</div>
+
+<script>nap('../dung_chung/thanh_phan.js');</script>
+<script>nap('../dung_chung/trinh_dien.js');</script>
+<script>
+MB.ungDung({
+  ma: 'kh', ten: 'Ứng dụng Khách hàng', dau: 'II.01-01', thongBao: 'II.03-03',
+  tab: [['fa-house', 'Trang chủ', 'II.03-01'], ['fa-file-circle-plus', 'Đăng ký', 'II.04-01'], ['fa-folder-open', 'Hồ sơ', 'II.10-01'], ['fa-magnifying-glass', 'Tra cứu', 'II.11-01'], ['fa-user', 'Cá nhân', 'II.02-01']],
+  thuTu: ['II.01', 'II.03', 'II.02', 'II.04', 'II.05', 'II.06', 'II.07', 'II.08', 'II.09', 'TT', 'II.10', 'II.11', 'II.20', 'II.22', 'II.23']
+});
+</script>
+<!-- Mỗi phần một tệp, mỗi tệp một dòng. BA chỉ sửa tệp của phần mình. Thêm phần mới: thêm một dòng ở đây và mã phần vào thuTu ở trên. -->
+<script>nap('phan/II.01_Xac_thuc.js');</script>
+<script>nap('phan/II.02_Tai_khoan.js');</script>
+<script>nap('phan/II.03_Trang_chu.js');</script>
+<script>nap('phan/II.04_Dang_ky_BPBD.js');</script>
+<script>nap('phan/II.05_Dang_ky_thay_doi.js');</script>
+<script>nap('phan/II.06_Xoa_dang_ky.js');</script>
+<script>nap('phan/II.07_YC_cung_cap_thong_tin.js');</script>
+<script>nap('phan/II.08_YC_ban_sao.js');</script>
+<script>nap('phan/II.09_Thong_bao_xu_ly_tai_san.js');</script>
+<script>nap('phan/TT_Thanh_toan.js');</script>
+<script>nap('phan/II.10_Ho_so_da_thuc_hien.js');</script>
+<script>nap('phan/II.11_Tra_cuu.js');</script>
+<script>nap('phan/II.20_Yeu_cau_ho_tro.js');</script>
+<script>nap('phan/II.22_Hoi_dap.js');</script>
+<script>nap('phan/II.23_Van_ban_QPPL.js');</script>
+<script>MB.chay();</script>
+</body>
+</html>

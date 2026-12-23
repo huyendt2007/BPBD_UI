@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="1300" viewBox="0 0 980 1300" font-family="Arial, Helvetica, sans-serif">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2f6fb0"/></marker></defs>
+<rect x="0" y="0" width="980" height="1300" fill="#ffffff"/>
+<rect x="10" y="10" width="960" height="1280" fill="#fff" stroke="#333333" stroke-width="1.2"/>
+<line x1="10" y1="50" x2="970" y2="50" stroke="#333333"/>
+<text x="20" y="36" font-size="15" font-weight="bold" fill="#111">QT3.9. Giải quyết YCBT - QĐ bị hủy: Đình chỉ giải quyết hoặc Giải quyết lại</text>
+<rect x="10" y="50" width="240" height="40" fill="#f3f6fa" stroke="#333333" stroke-width="0.8"/>
+<text x="130" y="74" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#111">Cán bộ nhận hồ sơ</text>
+<rect x="250" y="50" width="480" height="40" fill="#f3f6fa" stroke="#333333" stroke-width="0.8"/>
+<text x="490" y="74" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#111">Hệ thống</text>
+<line x1="250" y1="50" x2="250" y2="1290" stroke="#333333" stroke-width="0.8"/>
+<rect x="730" y="50" width="240" height="40" fill="#f3f6fa" stroke="#333333" stroke-width="0.8"/>
+<text x="850" y="74" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#111">Luồng / phân hệ khác</text>
+<line x1="730" y1="50" x2="730" y2="1290" stroke="#333333" stroke-width="0.8"/>
+<polyline points="850,178 850,238.75" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<polyline points="770,270 450,270" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<polyline points="290,270 130,270 130,355" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<polyline points="200,390 770,390" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<polyline points="130,425 130,478.75" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<polyline points="130,541.25 130,591" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<polyline points="130,669 130,726.5" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<polyline points="210,750 290,750" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<polyline points="370,789 370,835" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<polyline points="440,870 508,870" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<polyline points="370,905 370,955" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<polyline points="440,990 508,990" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<polyline points="370,1025 370,1075" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<polyline points="468,1110 508,1110" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<polyline points="370,1145 370,1230 508,1230" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<polyline points="712,870 770,870" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<polyline points="712,990 770,990" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<polyline points="712,1110 770,1110" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<polyline points="712,1230 770,1230" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<circle cx="850" cy="150" r="28" fill="#fff" stroke="#333333" stroke-width="1"/>
+<text x="850" y="153" font-size="11.5" text-anchor="middle" fill="#111">Bắt đầu</text>
+<polygon points="770,238.75 916,238.75 930,270 916,301.25 770,301.25" fill="#ede7f6" stroke="#5e35b1" stroke-width="1.2"/>
+<text x="844" y="258.25" font-size="12.5" text-anchor="middle" fill="#111">Từ QT4.3: QĐ Hủy quyết</text>
+<text x="844" y="273.75" font-size="12.5" text-anchor="middle" fill="#111">định, QĐ hủy tự Có hiệu</text>
+<text x="844" y="289.25" font-size="12.5" text-anchor="middle" fill="#111">lực; vụ việc giữ trạng thái</text>
+<rect x="290" y="238.75" width="160" height="62.5" rx="1" fill="#c9f1f5" stroke="#333333" stroke-width="1"/>
+<text x="370" y="258.25" font-size="12.5" text-anchor="middle" fill="#111">Lưới MH01: dòng phụ</text>
+<text x="370" y="273.75" font-size="12.5" text-anchor="middle" fill="#111">QĐ đã bị hủy; MH04: khối</text>
+<text x="370" y="289.25" font-size="12.5" text-anchor="middle" fill="#111">cảnh báo QĐ đã bị hủy</text>
+<polygon points="130,355 200,390 130,425 60,390" fill="#ffffff" stroke="#333333" stroke-width="1"/>
+<text x="130" y="393" font-size="11.5" text-anchor="middle" fill="#111">Hướng xử lý?</text>
+<polygon points="770,358.75 916,358.75 930,390 916,421.25 770,421.25" fill="#ede7f6" stroke="#5e35b1" stroke-width="1.2"/>
+<text x="844" y="378.25" font-size="12.5" text-anchor="middle" fill="#111">QT3.3. Đình chỉ giải</text>
+<text x="844" y="393.75" font-size="12.5" text-anchor="middle" fill="#111">quyết (Thu hồi / Không</text>
+<text x="844" y="409.25" font-size="12.5" text-anchor="middle" fill="#111">thu hồi)</text>
+<rect x="50" y="478.75" width="160" height="62.5" rx="1" fill="#ffffff" stroke="#333333" stroke-width="1"/>
+<text x="130" y="498.25" font-size="12.5" text-anchor="middle" fill="#111">44. Giải quyết lại (vụ việc</text>
+<text x="130" y="513.75" font-size="12.5" text-anchor="middle" fill="#111">Chờ chi trả / Hoàn thành;</text>
+<text x="130" y="529.25" font-size="12.5" text-anchor="middle" fill="#111">MH01 / MH04)</text>
+<rect x="50" y="591" width="160" height="78" rx="1" fill="#ffffff" stroke="#333333" stroke-width="1"/>
+<text x="130" y="610.5" font-size="12.5" text-anchor="middle" fill="#111">45. Popup Giải quyết lại:</text>
+<text x="130" y="626" font-size="12.5" text-anchor="middle" fill="#111">chọn Bước giải quyết lại,</text>
+<text x="130" y="641.5" font-size="12.5" text-anchor="middle" fill="#111">nhập Lý do; Căn cứ tự</text>
+<text x="130" y="657" font-size="12.5" text-anchor="middle" fill="#111">điền</text>
+<rect x="50" y="726.5" width="160" height="47" rx="1" fill="#ffffff" stroke="#333333" stroke-width="1"/>
+<text x="130" y="746" font-size="12.5" text-anchor="middle" fill="#111">46. Lưu, xác nhận (không</text>
+<text x="130" y="761.5" font-size="12.5" text-anchor="middle" fill="#111">trình Lãnh đạo)</text>
+<rect x="290" y="711" width="160" height="78" rx="1" fill="#c9f1f5" stroke="#333333" stroke-width="1"/>
+<text x="370" y="730.5" font-size="12.5" text-anchor="middle" fill="#111">Giữ Mã hồ sơ, Mã vụ</text>
+<text x="370" y="746" font-size="12.5" text-anchor="middle" fill="#111">việc; lưu QĐ đã hủy; ghi</text>
+<text x="370" y="761.5" font-size="12.5" text-anchor="middle" fill="#111">Lịch sử xử lý Giải quyết</text>
+<text x="370" y="777" font-size="12.5" text-anchor="middle" fill="#111">lại</text>
+<polygon points="370,835 440,870 370,905 300,870" fill="#ffffff" stroke="#333333" stroke-width="1"/>
+<text x="370" y="866" font-size="11.5" text-anchor="middle" fill="#111">Bước = Cử</text>
+<text x="370" y="880" font-size="11.5" text-anchor="middle" fill="#111">người?</text>
+<polygon points="370,955 440,990 370,1025 300,990" fill="#ffffff" stroke="#333333" stroke-width="1"/>
+<text x="370" y="986" font-size="11.5" text-anchor="middle" fill="#111">Bước = Xác</text>
+<text x="370" y="1000" font-size="11.5" text-anchor="middle" fill="#111">minh?</text>
+<polygon points="370,1075 468,1110 370,1145 272,1110" fill="#ffffff" stroke="#333333" stroke-width="1"/>
+<text x="370" y="1106" font-size="11.5" text-anchor="middle" fill="#111">Bước = Thương</text>
+<text x="370" y="1120" font-size="11.5" text-anchor="middle" fill="#111">lượng?</text>
+<rect x="508" y="827.25" width="204" height="85.5" rx="1" fill="#c9f1f5" stroke="#333333" stroke-width="1"/>
+<text x="610" y="846.75" font-size="12.5" text-anchor="middle" fill="#111">QĐ cử người, thương lượng cũ</text>
+<text x="610" y="862.25" font-size="12.5" text-anchor="middle" fill="#111">chỉ đọc; cán bộ được phân công</text>
+<text x="610" y="877.75" font-size="12.5" text-anchor="middle" fill="#111">cử người mới</text>
+<rect x="526.728759765625" y="885.75" width="166.54248046875" height="19" rx="9" fill="#fff3c4" stroke="#c99a06" stroke-width="0.8"/>
+<text x="610" y="897.75" font-size="11" text-anchor="middle" fill="#6b4e00">Cử người giải quyết bồi thường</text>
+<rect x="508" y="955" width="204" height="70" rx="1" fill="#c9f1f5" stroke="#333333" stroke-width="1"/>
+<text x="610" y="974.5" font-size="12.5" text-anchor="middle" fill="#111">Thêm lần xác minh mới; thương</text>
+<text x="610" y="990" font-size="12.5" text-anchor="middle" fill="#111">lượng cũ chỉ đọc</text>
+<rect x="560.281982421875" y="998" width="99.43603515625" height="19" rx="9" fill="#fff3c4" stroke="#c99a06" stroke-width="0.8"/>
+<text x="610" y="1010" font-size="11" text-anchor="middle" fill="#6b4e00">Xác minh thiệt hại</text>
+<rect x="508" y="1075" width="204" height="70" rx="1" fill="#c9f1f5" stroke="#333333" stroke-width="1"/>
+<text x="610" y="1094.5" font-size="12.5" text-anchor="middle" fill="#111">Thêm lần thương lượng mới; lần</text>
+<text x="610" y="1110" font-size="12.5" text-anchor="middle" fill="#111">cũ chỉ đọc</text>
+<rect x="568.01904296875" y="1118" width="83.9619140625" height="19" rx="9" fill="#fff3c4" stroke="#c99a06" stroke-width="0.8"/>
+<text x="610" y="1130" font-size="11" text-anchor="middle" fill="#6b4e00">Thương lượng</text>
+<rect x="508" y="1202.75" width="204" height="54.5" rx="1" fill="#c9f1f5" stroke="#333333" stroke-width="1"/>
+<text x="610" y="1222.25" font-size="12.5" text-anchor="middle" fill="#111">Lập Quyết định GQBT mới</text>
+<rect x="559.116455078125" y="1230.25" width="101.76708984375" height="19" rx="9" fill="#fff3c4" stroke="#c99a06" stroke-width="0.8"/>
+<text x="610" y="1242.25" font-size="11" text-anchor="middle" fill="#6b4e00">Chờ ban hành QĐ</text>
+<polygon points="770,838.75 916,838.75 930,870 916,901.25 770,901.25" fill="#ede7f6" stroke="#5e35b1" stroke-width="1.2"/>
+<text x="844" y="858.25" font-size="12.5" text-anchor="middle" fill="#111">QT3.2 bước 7 - 9: Cử</text>
+<text x="844" y="873.75" font-size="12.5" text-anchor="middle" fill="#111">người giải quyết bồi</text>
+<text x="844" y="889.25" font-size="12.5" text-anchor="middle" fill="#111">thường</text>
+<polygon points="770,966.5 916,966.5 930,990 916,1013.5 770,1013.5" fill="#ede7f6" stroke="#5e35b1" stroke-width="1.2"/>
+<text x="844" y="986" font-size="12.5" text-anchor="middle" fill="#111">QT3.2 bước 10: Cập nhật</text>
+<text x="844" y="1001.5" font-size="12.5" text-anchor="middle" fill="#111">kết quả xác minh</text>
+<polygon points="770,1086.5 916,1086.5 930,1110 916,1133.5 770,1133.5" fill="#ede7f6" stroke="#5e35b1" stroke-width="1.2"/>
+<text x="844" y="1106" font-size="12.5" text-anchor="middle" fill="#111">QT3.2 bước 11: Cập nhật</text>
+<text x="844" y="1121.5" font-size="12.5" text-anchor="middle" fill="#111">kết quả thương lượng</text>
+<polygon points="770,1198.75 916,1198.75 930,1230 916,1261.25 770,1261.25" fill="#ede7f6" stroke="#5e35b1" stroke-width="1.2"/>
+<text x="844" y="1218.25" font-size="12.5" text-anchor="middle" fill="#111">QT3.2 bước 12, QT4.1:</text>
+<text x="844" y="1233.75" font-size="12.5" text-anchor="middle" fill="#111">lập, trình ký QĐ mới;</text>
+<text x="844" y="1249.25" font-size="12.5" text-anchor="middle" fill="#111">QT5.4 khi Có hiệu lực</text>
+<rect x="461.823486328125" y="372" width="46.35302734375" height="16" fill="#ffffff" opacity="0.92"/>
+<text x="485" y="384" font-size="11" text-anchor="middle" fill="#1f4e79">Đình chỉ</text>
+<rect x="133" y="443.875" width="69.58837890625" height="16" fill="#ffffff" opacity="0.92"/>
+<text x="167.794189453125" y="455.875" font-size="11" text-anchor="middle" fill="#1f4e79">Giải quyết lại</text>
+<rect x="463.96923828125" y="852" width="20.0615234375" height="16" fill="#ffffff" opacity="0.92"/>
+<text x="474" y="864" font-size="11" text-anchor="middle" fill="#1f4e79">Có</text>
+<rect x="373" y="922" width="37.8076171875" height="16" fill="#ffffff" opacity="0.92"/>
+<text x="391.90380859375" y="934" font-size="11" text-anchor="middle" fill="#1f4e79">Không</text>
+<rect x="463.96923828125" y="972" width="20.0615234375" height="16" fill="#ffffff" opacity="0.92"/>
+<text x="474" y="984" font-size="11" text-anchor="middle" fill="#1f4e79">Có</text>
+<rect x="373" y="1042" width="37.8076171875" height="16" fill="#ffffff" opacity="0.92"/>
+<text x="391.90380859375" y="1054" font-size="11" text-anchor="middle" fill="#1f4e79">Không</text>
+<rect x="477.96923828125" y="1092" width="20.0615234375" height="16" fill="#ffffff" opacity="0.92"/>
+<text x="488" y="1104" font-size="11" text-anchor="middle" fill="#1f4e79">Có</text>
+<rect x="373" y="1173" width="114.73779296875" height="29" fill="#ffffff" opacity="0.92"/>
+<text x="430.368896484375" y="1185" font-size="11" text-anchor="middle" fill="#1f4e79">Không (Chờ ban hành</text>
+<text x="430.368896484375" y="1198" font-size="11" text-anchor="middle" fill="#1f4e79">QĐ)</text>
+</svg>

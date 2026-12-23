@@ -32,7 +32,7 @@
 
 \- Tab "Đăng ký mới" chỉ hiển thị với Người dùng được phân quyền "Lọc các phiếu trùng lặp đăng ký mới"; Tab "Đăng ký thay đổi" chỉ hiển thị với Người dùng được phân quyền "Lọc các phiếu trùng lặp đăng ký thay đổi".
 
-\- Cán bộ xử lý hồ sơ và Lãnh đạo có thẩm quyền ký đều được thực hiện "Đánh dấu đã rà soát" theo [BR-DK-038].
+\- Chỉ Người dùng được phân quyền chức năng Lọc phiếu trùng lặp theo [Lọc phiếu trùng lặp - Phân quyền hệ thống - Biện pháp bảo đảm](../../Tai%20lieu%20tong%20hop/Biện%20pháp%20bảo%20đảm/05_Phan_quyen_he_thong_BPBD.md#pqbp-loc-phieu) được thực hiện "Đánh dấu đã rà soát" theo [BR-DK-038], tại màn hình này và tại khối Hồ sơ trùng lặp của màn hình Xem chi tiết hồ sơ dành cho Cán bộ. Cán bộ xử lý hồ sơ hoặc người ký Phiếu đăng ký cần được cấp quyền này để đánh dấu.
 
 \- Phạm vi đối chiếu trùng lặp là toàn hệ thống. Danh sách chỉ hiển thị các nhóm trùng lặp có ít nhất 01 phiếu thuộc đơn vị quản lý của Người dùng đăng nhập; các phiếu thuộc đơn vị khác trong cùng nhóm vẫn hiển thị để đối chiếu.
 

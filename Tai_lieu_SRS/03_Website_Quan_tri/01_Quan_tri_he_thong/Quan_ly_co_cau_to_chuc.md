@@ -5,15 +5,16 @@ Cho phép quản lý và tra cứu cơ cấu tổ chức các cơ quan, đơn v�
 - Quản lý sơ đồ cơ cấu tổ chức của Bộ Tư pháp và các cơ quan có thẩm quyền ngoài ngành.
 - Thêm cơ quan, đơn vị; thêm cơ quan, đơn vị trực thuộc; sửa và xóa cơ quan, đơn vị.
 - Mỗi cơ quan, đơn vị thuộc 01 Loại cơ quan theo [Danh sách Loại cơ quan - Danh mục Loại cơ quan và Danh mục Chức vụ - Quản trị hệ thống (Website Quản trị)](Danh%20m%E1%BB%A5c%20Lo%E1%BA%A1i%20c%C6%A1%20quan%20v%C3%A0%20Danh%20m%E1%BB%A5c%20Ch%E1%BB%A9c%20v%E1%BB%A5.md#ldv-danh-sach-loai-don-vi).
-- Mỗi cơ quan, đơn vị gốc (không có cơ quan, đơn vị cha) có `Cấp đơn vị` (`Trung ương` / `Địa phương`); cơ quan, đơn vị trực thuộc dùng `Cấp đơn vị` của cơ quan, đơn vị gốc. `Cấp đơn vị` dùng để xác định lựa chọn `Chuyển hồ sơ cho` tại [Quy tắc Chuyển hồ sơ cho - Giải quyết yêu cầu bồi thường - Công tác bồi thường nhà nước (Website Quản trị)](../03_Cong_tac_boi_thuong/SRS_BTNN_GiaiQuyetBT_GiaiQuyet_YCBT.md#gq-ktl-quy-tac-chuyen).
+- Mỗi cơ quan, đơn vị có `Cấp đơn vị` (`Trung ương` / `Tỉnh` / `Khu vực` / `Xã`). `Cấp đơn vị` dùng để xác định lựa chọn `Chuyển hồ sơ cho` tại [Chuyển hồ sơ cho - Popup Không thụ lý hồ sơ - Giải quyết yêu cầu bồi thường - Công tác bồi thường nhà nước (Website Quản trị)](../03_Cong_tac_boi_thuong/SRS_BTNN_GiaiQuyetBT_GiaiQuyet_YCBT.md#gq-ktl-quy-tac-chuyen).
 - Loại cơ quan của cơ quan, đơn vị quyết định danh sách Chức vụ của cán bộ thuộc cơ quan, đơn vị đó tại [MH02 - Popup Thêm mới / Sửa tài khoản cán bộ - Quản lý tài khoản cán bộ - Quản trị hệ thống (Website Quản trị)](Quan_ly_tai_khoan_can_bo.md#tkcb-mh02).
+- Mỗi cơ quan, đơn vị có `Chức vụ người đứng đầu`. Biểu mẫu cần chức vụ người đứng đầu của cơ quan, đơn vị thì lấy giá trị này, theo [Chức vụ người đứng đầu - MH02 - Popup Thêm mới / Sửa cơ quan, đơn vị - Quản lý cơ cấu tổ chức - Quản trị hệ thống (Website Quản trị)](#cctc-chuc-vu-nguoi-dung-dau).
 - Nhận file Excel để thêm mới, cập nhật danh sách cơ quan, đơn vị hàng loạt theo [Biểu mẫu nhận file cơ quan, đơn vị - Quản lý cơ cấu tổ chức - Quản trị hệ thống (Website Quản trị)](#cctc-bieu-mau).
 
 *a. Phân quyền*
-- Quản trị hệ thống (QTHT).
+- Người dùng được phân quyền thực hiện tính năng, theo [Quản lý cơ cấu tổ chức - Phân quyền hệ thống Quản trị hệ thống - Tài liệu tổng hợp](../../Tai%20lieu%20tong%20hop/07_Phan_quyen_he_thong_QTHT.md#pqqt-co-cau-to-chuc).
 
 *b. Điều kiện thực hiện*
-- Cán bộ quản trị đã đăng nhập thành công vào Website quản trị.
+- Người dùng đã đăng nhập Website Quản trị và có quyền truy cập menu `Quản trị hệ thống` > `Quản lý cơ cấu tổ chức`.
 - Hệ thống hoạt động bình thường.
 
 ---
@@ -30,8 +31,8 @@ Cho phép quản lý và tra cứu cơ cấu tổ chức các cơ quan, đơn v�
 | Trường thông tin | Kiểu dữ liệu | Bắt buộc | Mặc định | Mô tả |
 | :--- | :--- | :--- | :--- | :--- |
 | **I. Thanh công cụ** | - | - | - | - Khối nút thao tác tại header màn hình. |
-| Nhận file Excel | String(50) | - | - | - Control UI: Button.<br>- Luôn hiển thị. |
-| Thêm cơ quan, đơn vị | String(50) | - | - | - Control UI: Button.<br>- Luôn hiển thị. |
+| Nhận file Excel | String(50) | - | - | - Control UI: Button.<br>- Hiển thị khi người dùng được phân quyền `Nhận file Excel`. |
+| Thêm cơ quan, đơn vị | String(50) | - | - | - Control UI: Button.<br>- Hiển thị khi người dùng được phân quyền `Thêm cơ quan, đơn vị`. |
 | **II. Panel bên trái: Sơ đồ tổ chức** | - | - | - | - Khối tìm kiếm và cây cơ cấu tổ chức. |
 | Tìm kiếm | String(255) | Không | Trống | - Control UI: Input text.<br>- Placeholder: "Nhập mã hoặc tên cơ quan, đơn vị".<br>- Tìm kiếm gần đúng theo Mã cơ quan, đơn vị hoặc Tên cơ quan, đơn vị.<br>- Không phân biệt hoa thường. |
 | Cây cơ cấu tổ chức | Tree | - | - | - Control UI: Cây phân cấp đa cội (Multi-root).<br>- Hiển thị cơ quan, đơn vị cha và các cơ quan, đơn vị trực thuộc.<br>- Cho phép thu gọn, mở rộng từng node.<br>- Click 01 node để xem chi tiết ở Panel bên phải. |
@@ -41,7 +42,7 @@ Cho phép quản lý và tra cứu cơ cấu tổ chức các cơ quan, đơn v�
 | Trạng thái | Enum(String(50)) | - | Theo node chọn | - Control UI: Badge/Tag hiển thị.<br>- Gồm:<br>+ Đang hoạt động<br>+ Ngừng hoạt động |
 | Tab Thông tin chung | Tab | - | Mặc định chọn | - Control UI: Tab điều hướng.<br>- Hiển thị chỉ đọc các trường tại [Thông tin chung của cơ quan, đơn vị - Quản lý cơ cấu tổ chức - Quản trị hệ thống (Website Quản trị)](#cctc-thong-tin-chung). |
 | Tab Cán bộ trực thuộc | Tab | - | - | - Control UI: Tab điều hướng.<br>- Nhãn tab: "Cán bộ trực thuộc ([Số cán bộ])".<br>- Hiển thị danh sách cán bộ thuộc cơ quan, đơn vị. |
-| Bảng danh sách cán bộ | Table | - | 20 bản ghi/trang | - Control UI: Bảng/Lưới dữ liệu.<br>- Gồm các cột: STT, Họ và tên, Tên đăng nhập, Email, Số điện thoại, Vai trò, Trạng thái.<br>- Không có dữ liệu: bảng hiển thị duy nhất 01 dòng căn giữa trên toàn bộ chiều rộng bảng, in nghiêng, nội dung "Không tìm thấy dữ liệu phù hợp với điều kiện tìm kiếm.". |
+| Bảng danh sách cán bộ | Table | - | 20 bản ghi/trang | - Control UI: Bảng/Lưới dữ liệu.<br>- Gồm các cột: STT, Họ và tên, Tên đăng nhập, Email, Số điện thoại, Vai trò, Trạng thái.<br>- Không có dữ liệu: bảng hiển thị duy nhất 01 dòng căn giữa trên toàn bộ chiều rộng bảng, in nghiêng, nội dung [MSG-INF-SYS-001] "Không tìm thấy dữ liệu phù hợp với điều kiện tìm kiếm.". |
 | Xóa | String(50) | - | - | - Control UI: Button.<br>- Chỉ hiển thị khi đã chọn 01 node trên cây. |
 | Sửa | String(50) | - | - | - Control UI: Button.<br>- Chỉ hiển thị khi đã chọn 01 node trên cây. |
 | Thêm cơ quan, đơn vị trực thuộc | String(50) | - | - | - Control UI: Button.<br>- Chỉ hiển thị khi đã chọn 01 node trên cây. |
@@ -56,7 +57,8 @@ Cho phép quản lý và tra cứu cơ cấu tổ chức các cơ quan, đơn v�
 | Tên cơ quan, đơn vị | String(255) | - | Theo bản ghi | - Control UI: Text hiển thị (Read-only). |
 | Tên cơ quan, đơn vị viết tắt | String(100) | - | Theo bản ghi | - Control UI: Text hiển thị (Read-only).<br>- Không có giá trị: hiển thị `-`. |
 | Loại cơ quan, đơn vị | String(255) | - | Theo bản ghi | - Control UI: Text hiển thị (Read-only).<br>- Hiển thị Tên loại cơ quan.<br>- Không có giá trị: hiển thị `-`. |
-| Cấp đơn vị | String(50) | - | Theo bản ghi | - Control UI: Text hiển thị (Read-only).<br>- Cơ quan, đơn vị trực thuộc: hiển thị `Cấp đơn vị` của cơ quan, đơn vị gốc.<br>- Không có giá trị: hiển thị `-`. |
+| Chức vụ người đứng đầu | String(100) | - | Theo bản ghi | - Control UI: Text hiển thị (Read-only).<br>- Không có giá trị: hiển thị `-`. |
+| Cấp đơn vị | String(50) | - | Theo bản ghi | - Control UI: Text hiển thị (Read-only).<br>- Không có giá trị: hiển thị `-`. |
 | Email | String(100) | - | Theo bản ghi | - Control UI: Text hiển thị (Read-only).<br>- Không có giá trị: hiển thị `-`. |
 | Số điện thoại | String(10) | - | Theo bản ghi | - Control UI: Text hiển thị (Read-only).<br>- Không có giá trị: hiển thị `-`. |
 | Tỉnh/Thành phố | String(100) | - | Theo bản ghi | - Control UI: Text hiển thị (Read-only).<br>- Không có giá trị: hiển thị `-`. |
@@ -68,13 +70,13 @@ Cho phép quản lý và tra cứu cơ cấu tổ chức các cơ quan, đơn v�
 
 | STT | Tên chức năng | Định dạng | Mô tả |
 | :--- | :--- | :--- | :--- |
-| 1 | Tìm kiếm | Input text | Khi người dùng nhập từ khóa:<br>- **TH Không có dữ liệu**: Cây cơ cấu tổ chức hiển thị "Không tìm thấy dữ liệu phù hợp với điều kiện tìm kiếm.".<br>- **TH Có dữ liệu**: Cây hiển thị các node khớp từ khóa kèm đường dẫn cơ quan, đơn vị cha. |
+| 1 | Tìm kiếm | Input text | Khi người dùng nhập từ khóa:<br>- **TH Không có dữ liệu**: Cây cơ cấu tổ chức hiển thị [MSG-INF-SYS-001] "Không tìm thấy dữ liệu phù hợp với điều kiện tìm kiếm.".<br>- **TH Có dữ liệu**: Cây hiển thị các node khớp từ khóa kèm đường dẫn cơ quan, đơn vị cha. |
 | 2 | Chọn node cây | Click Node | Tải thông tin chi tiết của cơ quan, đơn vị được chọn sang Panel bên phải (Tab Thông tin chung và Tab Cán bộ trực thuộc). |
 | 3 | Nhận file Excel | Button | Mở [MH03 - Popup Nhận file cơ quan, đơn vị - Quản lý cơ cấu tổ chức - Quản trị hệ thống (Website Quản trị)](#cctc-mh03). |
 | 4 | Thêm cơ quan, đơn vị | Button | Mở [MH02 - Popup Thêm mới / Sửa cơ quan, đơn vị - Quản lý cơ cấu tổ chức - Quản trị hệ thống (Website Quản trị)](#cctc-mh02) ở chế độ Thêm mới:<br>- Tiêu đề: "Thêm cơ quan, đơn vị".<br>- `Mã cơ quan, đơn vị cha`: "Không có". |
 | 5 | Thêm cơ quan, đơn vị trực thuộc | Button | Mở [MH02 - Popup Thêm mới / Sửa cơ quan, đơn vị - Quản lý cơ cấu tổ chức - Quản trị hệ thống (Website Quản trị)](#cctc-mh02) ở chế độ Thêm mới:<br>- Tiêu đề: "Thêm cơ quan, đơn vị trực thuộc".<br>- `Mã cơ quan, đơn vị cha`: tự động điền theo node đang chọn. |
 | 6 | Sửa | Button | Mở [MH02 - Popup Thêm mới / Sửa cơ quan, đơn vị - Quản lý cơ cấu tổ chức - Quản trị hệ thống (Website Quản trị)](#cctc-mh02) ở chế độ Sửa cho cơ quan, đơn vị đang chọn:<br>- Tiêu đề: "Sửa cơ quan, đơn vị". |
-| 7 | Xóa | Button | Mở [POPUP-CFM-001 - Popup Xác nhận Dùng chung - Danh mục và Phụ lục - Tài liệu tổng hợp](../../Tai%20lieu%20tong%20hop/04_Danh_muc_va_Phu_luc.md#541-popup-cfm-001---popup-xác-nhận-dùng-chung-common-confirmation-modal) với `Loại thao tác` là `Xóa`:<br>- Nội dung: "Bạn có chắc chắn muốn xóa cơ quan, đơn vị [Tên cơ quan, đơn vị] ra khỏi sơ đồ cơ cấu tổ chức không?".<br>- **TH1 (Có cơ quan, đơn vị trực thuộc)**: Hệ thống chặn xóa, hiển thị thông báo lỗi "Không thể xóa do cơ quan, đơn vị này đang có cơ quan, đơn vị trực thuộc".<br>- **TH2 (Có cán bộ trực thuộc)**: Hệ thống chặn xóa, hiển thị thông báo lỗi "Không thể xóa do cơ quan, đơn vị này đang có tài khoản cán bộ trực thuộc. Vui lòng thuyên chuyển cán bộ trước.".<br>- **TH Hợp lệ**: Khi người dùng chọn "Xác nhận", hệ thống xóa cơ quan, đơn vị khỏi CSDL, ghi Audit Log, hiển thị thông báo "Xóa cơ quan, đơn vị thành công" và làm mới cây cơ cấu tổ chức. |
+| 7 | Xóa | Button | Mở [Popup Xác nhận dùng chung - Danh mục và Phụ lục - Tài liệu tổng hợp](../../Tai%20lieu%20tong%20hop/04_Danh_muc_va_Phu_luc.md#popup-cfm-001) với `Loại thao tác` là `Xóa`:<br>- Nội dung: "Bạn có chắc chắn muốn xóa cơ quan, đơn vị [Tên cơ quan, đơn vị] ra khỏi sơ đồ cơ cấu tổ chức không?".<br>- **TH1 (Có cơ quan, đơn vị trực thuộc)**: Hệ thống chặn xóa, hiển thị thông báo lỗi "Không thể xóa do cơ quan, đơn vị này đang có cơ quan, đơn vị trực thuộc".<br>- **TH2 (Có cán bộ trực thuộc)**: Hệ thống chặn xóa, hiển thị thông báo lỗi "Không thể xóa do cơ quan, đơn vị này đang có tài khoản cán bộ trực thuộc. Vui lòng thuyên chuyển cán bộ trước.".<br>- **TH Hợp lệ**: Khi người dùng chọn "Xác nhận", hệ thống xóa cơ quan, đơn vị khỏi CSDL, ghi Audit Log, hiển thị thông báo "Xóa cơ quan, đơn vị thành công" và làm mới cây cơ cấu tổ chức. |
 
 ---
 
@@ -95,7 +97,8 @@ Cho phép quản lý và tra cứu cơ cấu tổ chức các cơ quan, đơn v�
 | Tên cơ quan, đơn vị | String(255) | Có | Trống (Thêm mới) / Theo bản ghi (Sửa) | - Control UI: Input text.<br>- Placeholder: "Nhập tên cơ quan, đơn vị".<br>- Không được trùng với Tên cơ quan, đơn vị khác trong cùng cơ quan, đơn vị cha. |
 | Tên cơ quan, đơn vị viết tắt | String(100) | Không | Trống (Thêm mới) / Theo bản ghi (Sửa) | - Control UI: Input text.<br>- Placeholder: "Nhập tên viết tắt". |
 | Loại cơ quan, đơn vị | String(50) | Có | Trống (Thêm mới) / Theo bản ghi (Sửa) | - Control UI: Ô nhập có gợi ý (Autocomplete).<br>- Placeholder: "Nhập tên loại cơ quan".<br>- Danh sách gợi ý gồm các giá trị đang hoạt động của Danh mục Loại cơ quan [DM_57] có tên chứa nội dung đã gõ.<br>- Tìm gần đúng, không phân biệt hoa thường, nhập có dấu hoặc không dấu.<br>- Không có giá trị phù hợp: hiển thị "Không tìm thấy loại cơ quan phù hợp".<br>- Người dùng phải chọn 01 giá trị trong danh sách gợi ý.<br>- Sửa nội dung đã chọn thì bỏ giá trị đã chọn. |
-| Cấp đơn vị | Enum(String(50)) | Có (cơ quan, đơn vị gốc) | `-- Chọn Cấp đơn vị --` (Thêm cơ quan, đơn vị) / Theo cơ quan, đơn vị gốc (Thêm cơ quan, đơn vị trực thuộc) / Theo bản ghi (Sửa) | <a id="cctc-cap-don-vi"></a>- Control UI: Combobox.<br>- Gồm:<br>+ Trung ương<br>+ Địa phương<br>- Cơ quan, đơn vị gốc (không có cơ quan, đơn vị cha): bắt buộc chọn.<br>- Cơ quan, đơn vị trực thuộc: khóa chỉ đọc, hiển thị `Cấp đơn vị` của cơ quan, đơn vị gốc; không lưu riêng.<br>- `Trung ương`: Bộ, cơ quan ngang Bộ, cơ quan thuộc Chính phủ, Tòa án nhân dân tối cao, Viện kiểm sát nhân dân tối cao.<br>- `Địa phương`: các cơ quan, đơn vị còn lại, gồm cả Tòa án nhân dân, Viện kiểm sát nhân dân cấp tỉnh.<br>- Dùng tại [Quy tắc Chuyển hồ sơ cho - Giải quyết yêu cầu bồi thường - Công tác bồi thường nhà nước (Website Quản trị)](../03_Cong_tac_boi_thuong/SRS_BTNN_GiaiQuyetBT_GiaiQuyet_YCBT.md#gq-ktl-quy-tac-chuyen). |
+| <a id="cctc-chuc-vu-nguoi-dung-dau"></a>Chức vụ người đứng đầu | Enum(String(50)) | Có (khi danh sách có giá trị) | Chức vụ người đứng đầu mặc định của Loại cơ quan (Thêm mới) / Theo bản ghi (Sửa) | - Control UI: Combobox.<br>- Danh sách gồm các giá trị đang hoạt động của Danh mục Chức vụ [DM_58] thuộc `Loại cơ quan, đơn vị` đã chọn và có `Nhóm Lãnh đạo` là `Có`.<br>- Chưa chọn `Loại cơ quan, đơn vị`: trường bị khóa.<br>- Khi chọn hoặc đổi `Loại cơ quan, đơn vị`: tải lại danh sách và chọn sẵn Chức vụ người đứng đầu mặc định của Loại cơ quan, theo [Chức vụ người đứng đầu mặc định của Loại cơ quan - Danh mục Loại cơ quan và Danh mục Chức vụ - Quản trị hệ thống (Website Quản trị)](Danh%20m%E1%BB%A5c%20Lo%E1%BA%A1i%20c%C6%A1%20quan%20v%C3%A0%20Danh%20m%E1%BB%A5c%20Ch%E1%BB%A9c%20v%E1%BB%A5.md#cv-nguoi-dung-dau).<br>- Loại cơ quan có nhiều chức vụ người đứng đầu thì người dùng chọn lại cho đúng cơ quan, đơn vị. Ví dụ: Loại cơ quan `Cơ quan ngang Bộ` chọn sẵn `Bộ trưởng`, Thanh tra Chính phủ chọn `Tổng Thanh tra`, Ngân hàng Nhà nước Việt Nam chọn `Thống đốc`.<br>- Loại cơ quan chưa có Chức vụ thuộc Nhóm Lãnh đạo: danh sách trống và trường không bắt buộc. |
+| Cấp đơn vị | Enum(String(50)) | Có | `-- Chọn Cấp đơn vị --` (Thêm cơ quan, đơn vị) / Theo cơ quan, đơn vị cha (Thêm cơ quan, đơn vị trực thuộc) / Theo bản ghi (Sửa) | <a id="cctc-cap-don-vi"></a>- Control UI: Combobox.<br>- Gồm:<br>+ Trung ương<br>+ Tỉnh<br>+ Khu vực<br>+ Xã<br>- Thêm cơ quan, đơn vị trực thuộc: tự điền `Cấp đơn vị` của cơ quan, đơn vị cha; người dùng được chọn lại.<br>- `Trung ương`: cơ quan, đơn vị ở trung ương, gồm Bộ, cơ quan ngang Bộ, cơ quan thuộc Chính phủ, Tòa án nhân dân tối cao, Viện kiểm sát nhân dân tối cao.<br>- `Tỉnh`: cơ quan, đơn vị cấp tỉnh, gồm cả Tòa án nhân dân, Viện kiểm sát nhân dân cấp tỉnh.<br>- `Khu vực`: cơ quan, đơn vị cấp khu vực, gồm Tòa án nhân dân khu vực, Viện kiểm sát nhân dân khu vực.<br>- `Xã`: cơ quan, đơn vị cấp xã, gồm Ủy ban nhân dân cấp phường, xã và đơn vị trực thuộc.<br>- Dùng tại [Chuyển hồ sơ cho - Popup Không thụ lý hồ sơ - Giải quyết yêu cầu bồi thường - Công tác bồi thường nhà nước (Website Quản trị)](../03_Cong_tac_boi_thuong/SRS_BTNN_GiaiQuyetBT_GiaiQuyet_YCBT.md#gq-ktl-quy-tac-chuyen). |
 | Email | String(100) | Không | Trống (Thêm mới) / Theo bản ghi (Sửa) | - Control UI: Input text.<br>- Placeholder: "Nhập email".<br>- Nếu có nhập: phải đúng định dạng email. |
 | Số điện thoại | String(10) | Không | Trống (Thêm mới) / Theo bản ghi (Sửa) | - Control UI: Input text.<br>- Placeholder: "Nhập số điện thoại".<br>- Nếu có nhập: phải gồm đúng 10 chữ số. |
 | Tỉnh/Thành phố | Enum(String(100)) | Có | `-- Chọn Tỉnh/Thành phố --` (Thêm mới) / Theo bản ghi (Sửa) | - Control UI: Combobox.<br>- Danh sách lấy theo Danh mục địa bàn (cấp Tỉnh/Thành phố), chỉ gồm giá trị đang hoạt động.<br>- Khi thay đổi: tải lại danh sách `Phường/Xã` và đưa `Phường/Xã` về `-- Chọn Phường/Xã --`. |
@@ -109,7 +112,7 @@ Cho phép quản lý và tra cứu cơ cấu tổ chức các cơ quan, đơn v�
 
 | STT | Tên chức năng | Định dạng | Mô tả |
 | :--- | :--- | :--- | :--- |
-| 1 | Lưu | Button | Kiểm tra dữ liệu trên form:<br>- **TH1 (Bỏ trống trường bắt buộc)**: Bỏ trống `Mã cơ quan, đơn vị`, `Tên cơ quan, đơn vị`, `Loại cơ quan, đơn vị`, `Tỉnh/Thành phố` hoặc `Cấp đơn vị` (cơ quan, đơn vị gốc) $\rightarrow$ Đánh dấu ô lỗi, hiển thị dưới ô lỗi "Đây là trường bắt buộc", focus con trỏ vào ô lỗi đầu tiên và không lưu.<br>- **TH2 (Sai định dạng)**: `Email` có nhập nhưng sai định dạng $\rightarrow$ hiển thị "Địa chỉ email không đúng định dạng (ví dụ: abc@domain.com)"; `Số điện thoại` có nhập nhưng không đủ 10 chữ số $\rightarrow$ hiển thị "Số điện thoại không hợp lệ (yêu cầu 10 chữ số)"; không lưu.<br>- **TH3 (Trùng lặp dữ liệu)**: Thêm mới có `Mã cơ quan, đơn vị` đã tồn tại trên hệ thống, hoặc `Tên cơ quan, đơn vị` trùng với cơ quan, đơn vị khác trong cùng cơ quan, đơn vị cha (khi Sửa thì loại trừ chính bản ghi đang xử lý) $\rightarrow$ Hiển thị "Dữ liệu [Tên trường] '[Giá trị]' đã tồn tại trên hệ thống. Vui lòng kiểm tra lại." và không lưu.<br>- **TH Hợp lệ**: Lưu thông tin vào CSDL, ghi Audit Log, hiển thị thông báo "Thêm cơ quan, đơn vị thành công" (Thêm mới) hoặc "Sửa cơ quan, đơn vị thành công" (Sửa), đóng popup, làm mới cây cơ cấu tổ chức và chọn cơ quan, đơn vị vừa lưu tại [MH01 - Màn hình Quản lý cơ cấu tổ chức - Quản lý cơ cấu tổ chức - Quản trị hệ thống (Website Quản trị)](#cctc-mh01). |
+| 1 | Lưu | Button | Kiểm tra dữ liệu trên form:<br>- **TH1 (Bỏ trống trường bắt buộc)**: Bỏ trống `Mã cơ quan, đơn vị`, `Tên cơ quan, đơn vị`, `Loại cơ quan, đơn vị`, `Chức vụ người đứng đầu` (khi danh sách có giá trị), `Tỉnh/Thành phố` hoặc `Cấp đơn vị` $\rightarrow$ Đánh dấu ô lỗi, hiển thị dưới ô lỗi [MSG-ERR-VAL-001] "Đây là trường bắt buộc", focus con trỏ vào ô lỗi đầu tiên và không lưu.<br>- **TH2 (Sai định dạng)**: `Email` có nhập nhưng sai định dạng $\rightarrow$ hiển thị "Địa chỉ email không đúng định dạng (ví dụ: abc@domain.com)"; `Số điện thoại` có nhập nhưng không đủ 10 chữ số $\rightarrow$ hiển thị "Số điện thoại không hợp lệ (yêu cầu 10 chữ số)"; không lưu.<br>- **TH3 (Trùng lặp dữ liệu)**: Thêm mới có `Mã cơ quan, đơn vị` đã tồn tại trên hệ thống, hoặc `Tên cơ quan, đơn vị` trùng với cơ quan, đơn vị khác trong cùng cơ quan, đơn vị cha (khi Sửa thì loại trừ chính bản ghi đang xử lý) $\rightarrow$ Hiển thị [MSG-ERR-VAL-009] "Dữ liệu [Tên trường] '[Giá trị]' đã tồn tại trên hệ thống. Vui lòng kiểm tra lại." và không lưu.<br>- **TH Hợp lệ**: Lưu thông tin vào CSDL, ghi Audit Log, hiển thị thông báo "Thêm cơ quan, đơn vị thành công" (Thêm mới) hoặc "Sửa cơ quan, đơn vị thành công" (Sửa), đóng popup, làm mới cây cơ cấu tổ chức và chọn cơ quan, đơn vị vừa lưu tại [MH01 - Màn hình Quản lý cơ cấu tổ chức - Quản lý cơ cấu tổ chức - Quản trị hệ thống (Website Quản trị)](#cctc-mh01). |
 | 2 | Hủy | Button | Đóng popup, hủy bỏ các thay đổi và quay lại màn hình chính. |
 
 ---
@@ -178,7 +181,7 @@ Cho phép quản lý và tra cứu cơ cấu tổ chức các cơ quan, đơn v�
 <a id="cctc-bieu-mau"></a>
 ##### 4.3.1.7.6. Biểu mẫu nhận file cơ quan, đơn vị
 
-- Tệp biểu mẫu: [Bieu_mau_nhan_file_co_quan_don_vi.xlsx](../../../../Tai%20lieu%20he%20thong/Bieu%20mau/Bieu_mau_nhan_file_co_quan_don_vi.xlsx).
+- Tệp biểu mẫu: [Bieu_mau_nhan_file_co_quan_don_vi.xlsx](../../../Bieu_mau/Quan_tri_he_thong/Bieu_mau_nhan_file_co_quan_don_vi.xlsx).
 - Phông chữ toàn bộ tệp: Times New Roman, cỡ chữ 13.
 - Tệp gồm các sheet:
 
@@ -187,7 +190,7 @@ Cho phép quản lý và tra cứu cơ cấu tổ chức các cơ quan, đơn v�
 | 1 | `Huong_dan` | Hướng dẫn nhập liệu, mô tả từng cột, quy tắc từng chế độ nhận dữ liệu, danh sách lỗi và cấu trúc file chi tiết lỗi. |
 | 2 | `Du_lieu` | Sheet nhập dữ liệu. Hệ thống chỉ đọc sheet này. |
 | 3 | `Vi_du` | Dữ liệu ví dụ đúng định dạng; hệ thống không đọc sheet này. |
-| 4 | `Danh_muc` | Danh sách giá trị hợp lệ của `Loại cơ quan, đơn vị`, `Trạng thái` và `Cấp đơn vị`; dùng cho danh sách chọn tại sheet `Du_lieu`. |
+| 4 | `Danh_muc` | Danh sách giá trị hợp lệ của `Loại cơ quan, đơn vị`, `Trạng thái` và `Cấp đơn vị` (`Trung ương`, `Tỉnh`, `Khu vực`, `Xã`); dùng cho danh sách chọn tại sheet `Du_lieu`. |
 
 - Cấu trúc sheet `Du_lieu`:
   + Dòng 1: tiêu đề cột, gồm đúng 13 cột theo thứ tự tại bảng dưới; cột bắt buộc có ký hiệu `(*)`.
@@ -208,19 +211,21 @@ Cho phép quản lý và tra cứu cơ cấu tổ chức các cơ quan, đơn v�
 | 10 | J | Phường/Xã | Text(100) | Không | - Nếu có nhập: phải là tên Phường/Xã trong Danh mục địa bàn (cấp Phường/Xã), đang hoạt động và thuộc `Tỉnh/Thành phố` tại cột I. |
 | 11 | K | Địa chỉ chi tiết | Text(500) | Không | - Tối đa 500 ký tự. |
 | 12 | L | Trạng thái | Text(50) | Không | - Chỉ nhận `Đang hoạt động` hoặc `Ngừng hoạt động`; chọn từ danh sách thả xuống.<br>- Bỏ trống: Thêm mới thì ghi nhận `Đang hoạt động`; cập nhật thì giữ nguyên trạng thái hiện tại. |
-| 13 | M | Cấp đơn vị | Text(50) | Có với cơ quan, đơn vị gốc | - Chỉ nhận `Trung ương` hoặc `Địa phương`; chọn từ danh sách thả xuống.<br>- Cơ quan, đơn vị gốc (cột B bỏ trống): bắt buộc khi thêm mới; cập nhật mà bỏ trống thì giữ nguyên giá trị hiện tại.<br>- Đơn vị trực thuộc (cột B có nhập): hệ thống bỏ qua giá trị, lấy theo Cấp đơn vị của cơ quan, đơn vị gốc theo [Cấp đơn vị - Quản lý cơ cấu tổ chức - Quản trị hệ thống (Website Quản trị)](#cctc-cap-don-vi). |
+| 13 | M | Cấp đơn vị | Text(50) | Có (thêm mới) | - Chỉ nhận `Trung ương`, `Tỉnh`, `Khu vực` hoặc `Xã`; chọn từ danh sách thả xuống.<br>- Thêm mới: bắt buộc nhập.<br>- Cập nhật bản ghi đã có mà bỏ trống: giữ nguyên giá trị hiện tại.<br>- Ý nghĩa giá trị theo [Cấp đơn vị - Quản lý cơ cấu tổ chức - Quản trị hệ thống (Website Quản trị)](#cctc-cap-don-vi). |
+
+- Tệp không có cột `Chức vụ người đứng đầu`. Dòng thêm mới, hoặc dòng cập nhật làm đổi `Loại cơ quan, đơn vị`, nhận Chức vụ người đứng đầu mặc định của Loại cơ quan theo [Chức vụ người đứng đầu - MH02 - Popup Thêm mới / Sửa cơ quan, đơn vị - Quản lý cơ cấu tổ chức - Quản trị hệ thống (Website Quản trị)](#cctc-chuc-vu-nguoi-dung-dau). Dòng cập nhật không đổi `Loại cơ quan, đơn vị` thì giữ nguyên `Chức vụ người đứng đầu` đang có.
 
 <a id="cctc-quy-tac-nhan-file"></a>
 ##### 4.3.1.7.7. Quy tắc kiểm tra tệp và dữ liệu nhận file
 
-Áp dụng theo [Quy chuẩn Xử lý Tính năng Nhận file - Danh mục và Phụ lục - Tài liệu tổng hợp](../../Tai%20lieu%20tong%20hop/04_Danh_muc_va_Phu_luc.md#56-quy-chuẩn-xử-lý-tính-năng-nhận-file-import-file--tải-lên-danh-sách), chi tiết như sau.
+Áp dụng theo [Quy chuẩn xử lý nhận file - Danh mục và Phụ lục - Tài liệu tổng hợp](../../Tai%20lieu%20tong%20hop/04_Danh_muc_va_Phu_luc.md#quy-chuan-nhan-file), chi tiết như sau.
 
 **1. Kiểm tra tệp** (khi chọn tệp; vi phạm thì dừng, không đọc dữ liệu):
 
 | STT | Quy tắc | Thông báo lỗi tệp |
 | :-- | :--- | :--- |
 | 1 | Tệp phải có định dạng `.xls` hoặc `.xlsx`. | "Định dạng tệp tin không hợp lệ. Chỉ chấp nhận tệp tin định dạng .xls, .xlsx." |
-| 2 | Dung lượng tệp tối đa 20MB. | "Dung lượng tệp tin vượt quá 20MB. Vui lòng kiểm tra lại." |
+| 2 | Dung lượng tệp tối đa 20MB. | [MSG-ERR-FILE-002] "Dung lượng tệp tin vượt quá 20MB. Vui lòng kiểm tra lại." |
 | 3 | Tệp phải có sheet `Du_lieu`; dòng 1 của sheet `Du_lieu` phải có đúng 13 cột, đúng tên và thứ tự cột theo biểu mẫu. | "Tệp không đúng cấu trúc biểu mẫu. Vui lòng tải file mẫu và nhập lại." |
 | 4 | Sheet `Du_lieu` phải có ít nhất 01 dòng dữ liệu từ dòng 3. | "Tệp không có dữ liệu. Vui lòng nhập dữ liệu từ dòng 3 của sheet Du_lieu." |
 
@@ -266,8 +271,8 @@ Cho phép quản lý và tra cứu cơ cấu tổ chức các cơ quan, đơn v�
 | 21 | Phường/Xã | Có nhập nhưng không có trong Danh mục địa bàn (cấp Phường/Xã), đã ngừng hoạt động hoặc không thuộc Tỉnh/Thành phố đã nhập | Phường/Xã không tồn tại hoặc không thuộc Tỉnh/Thành phố đã nhập |
 | 22 | Địa chỉ chi tiết | Vượt quá 500 ký tự | Địa chỉ chi tiết vượt quá 500 ký tự |
 | 23 | Trạng thái | Có nhập nhưng khác `Đang hoạt động`, `Ngừng hoạt động` | Trạng thái không hợp lệ (chỉ nhận Đang hoạt động hoặc Ngừng hoạt động) |
-| 24 | Cấp đơn vị | Cơ quan, đơn vị gốc, thêm mới, bỏ trống | Cấp đơn vị không được để trống với cơ quan, đơn vị gốc |
-| 25 | Cấp đơn vị | Cơ quan, đơn vị gốc, có nhập nhưng khác `Trung ương`, `Địa phương` | Cấp đơn vị không hợp lệ (chỉ nhận Trung ương hoặc Địa phương) |
+| 24 | Cấp đơn vị | Thêm mới, bỏ trống | Cấp đơn vị không được để trống |
+| 25 | Cấp đơn vị | Có nhập nhưng khác `Trung ương`, `Tỉnh`, `Khu vực`, `Xã` | Cấp đơn vị không hợp lệ (chỉ nhận Trung ương, Tỉnh, Khu vực hoặc Xã) |
 
 <a id="cctc-file-loi"></a>
 **5. File chi tiết lỗi:**

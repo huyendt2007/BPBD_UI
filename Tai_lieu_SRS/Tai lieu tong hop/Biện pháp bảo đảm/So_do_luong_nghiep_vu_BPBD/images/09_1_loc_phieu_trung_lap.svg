@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="820" viewBox="0 0 980 820" font-family="Arial, Helvetica, sans-serif">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2f6fb0"/></marker></defs>
+<rect x="0" y="0" width="980" height="820" fill="#ffffff"/>
+<rect x="10" y="10" width="960" height="800" fill="#fff" stroke="#333333" stroke-width="1.2"/>
+<line x1="10" y1="50" x2="970" y2="50" stroke="#333333"/>
+<text x="20" y="36" font-size="15" font-weight="bold" fill="#111">QT9.1. Lọc phiếu trùng lặp - rà soát nhóm phiếu</text>
+<rect x="10" y="50" width="240" height="40" fill="#f3f6fa" stroke="#333333" stroke-width="0.8"/>
+<text x="130" y="74" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#111">Hệ thống</text>
+<rect x="250" y="50" width="480" height="40" fill="#f3f6fa" stroke="#333333" stroke-width="0.8"/>
+<text x="490" y="74" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#111">Cán bộ xử lý / Lãnh đạo ký đã chọn</text>
+<line x1="250" y1="50" x2="250" y2="810" stroke="#333333" stroke-width="0.8"/>
+<rect x="730" y="50" width="240" height="40" fill="#f3f6fa" stroke="#333333" stroke-width="0.8"/>
+<text x="850" y="74" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#111">Luồng / phân hệ khác</text>
+<line x1="730" y1="50" x2="730" y2="810" stroke="#333333" stroke-width="0.8"/>
+<polyline points="130,178 130,235" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<polyline points="230,270 370,270 370,358.75" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<polyline points="370,421.25 370,475" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<polyline points="370,545 370,587.25" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<polyline points="440,510 530,510" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<polyline points="690,510 770,510" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<polyline points="290,630 210,630" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<polyline points="130,661.25 130,722" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<circle cx="130" cy="150" r="28" fill="#fff" stroke="#333333" stroke-width="1"/>
+<text x="130" y="153" font-size="11.5" text-anchor="middle" fill="#111">Bắt đầu</text>
+<rect x="30" y="235" width="200" height="70" rx="1" fill="#c9f1f5" stroke="#333333" stroke-width="1"/>
+<text x="130" y="254.5" font-size="12.5" text-anchor="middle" fill="#111">Phiếu sang Chờ duyệt: đối chiếu</text>
+<text x="130" y="270" font-size="12.5" text-anchor="middle" fill="#111">tài sản, tạo hoặc bổ sung nhóm</text>
+<rect x="91.88623046875" y="278" width="76.2275390625" height="19" rx="9" fill="#fff3c4" stroke="#c99a06" stroke-width="0.8"/>
+<text x="130" y="290" font-size="11" text-anchor="middle" fill="#6b4e00">Chưa rà soát</text>
+<rect x="290" y="358.75" width="160" height="62.5" rx="1" fill="#ffffff" stroke="#333333" stroke-width="1"/>
+<text x="370" y="378.25" font-size="12.5" text-anchor="middle" fill="#111">1. Xem nhóm trùng lặp</text>
+<text x="370" y="393.75" font-size="12.5" text-anchor="middle" fill="#111">(MH01, MH02), Xem so</text>
+<text x="370" y="409.25" font-size="12.5" text-anchor="middle" fill="#111">sánh</text>
+<polygon points="370,475 440,510 370,545 300,510" fill="#ffffff" stroke="#333333" stroke-width="1"/>
+<text x="370" y="506" font-size="11.5" text-anchor="middle" fill="#111">Kết quả rà</text>
+<text x="370" y="520" font-size="11.5" text-anchor="middle" fill="#111">soát?</text>
+<rect x="290" y="587.25" width="160" height="85.5" rx="1" fill="#ffffff" stroke="#333333" stroke-width="1"/>
+<text x="370" y="606.75" font-size="12.5" text-anchor="middle" fill="#111">2. Đánh dấu đã rà soát</text>
+<text x="370" y="622.25" font-size="12.5" text-anchor="middle" fill="#111">(MH03): Kết quả rà soát,</text>
+<text x="370" y="637.75" font-size="12.5" text-anchor="middle" fill="#111">Ghi chú rà soát</text>
+<rect x="338.626953125" y="645.75" width="62.74609375" height="19" rx="9" fill="#fff3c4" stroke="#c99a06" stroke-width="0.8"/>
+<text x="370" y="657.75" font-size="11" text-anchor="middle" fill="#6b4e00">Đã rà soát</text>
+<rect x="530" y="486.5" width="160" height="47" rx="1" fill="#ffffff" stroke="#333333" stroke-width="1"/>
+<text x="610" y="506" font-size="12.5" text-anchor="middle" fill="#111">3. Lập đề nghị Hủy đăng</text>
+<text x="610" y="521.5" font-size="12.5" text-anchor="middle" fill="#111">ký (phiếu Hoàn thành)</text>
+<polygon points="770,486.5 916,486.5 930,510 916,533.5 770,533.5" fill="#ede7f6" stroke="#5e35b1" stroke-width="1.2"/>
+<text x="844" y="506" font-size="12.5" text-anchor="middle" fill="#111">QT5.1. Lập, duyệt đề</text>
+<text x="844" y="521.5" font-size="12.5" text-anchor="middle" fill="#111">nghị</text>
+<rect x="50" y="598.75" width="160" height="62.5" rx="1" fill="#c9f1f5" stroke="#333333" stroke-width="1"/>
+<text x="130" y="618.25" font-size="12.5" text-anchor="middle" fill="#111">Không hiển thị nhãn Có</text>
+<text x="130" y="633.75" font-size="12.5" text-anchor="middle" fill="#111">hồ sơ trùng, không cảnh</text>
+<text x="130" y="649.25" font-size="12.5" text-anchor="middle" fill="#111">báo khi Duyệt / Trình ký</text>
+<circle cx="130" cy="750" r="28" fill="#fff" stroke="#333333" stroke-width="2.2"/>
+<text x="130" y="753" font-size="11.5" text-anchor="middle" fill="#111">Kết thúc</text>
+<rect x="530" y="711" width="160" height="78" rx="8" fill="#fafafa" stroke="#333333" stroke-width="1" stroke-dasharray="4,3"/>
+<text x="610" y="730.5" font-size="12.5" text-anchor="middle" fill="#111">Nhóm có phiếu mới: tự</text>
+<text x="610" y="746" font-size="12.5" text-anchor="middle" fill="#111">về Chưa rà soát. Nhóm</text>
+<text x="610" y="761.5" font-size="12.5" text-anchor="middle" fill="#111">còn dưới 02 phiếu: đóng</text>
+<text x="610" y="777" font-size="12.5" text-anchor="middle" fill="#111">nhóm, giữ lịch sử</text>
+<rect x="373" y="558.125" width="56.74609375" height="16" fill="#ffffff" opacity="0.92"/>
+<text x="401.373046875" y="570.125" font-size="11" text-anchor="middle" fill="#1f4e79">Đã rà soát</text>
+<rect x="447.751220703125" y="479" width="74.49755859375" height="29" fill="#ffffff" opacity="0.92"/>
+<text x="485" y="491" font-size="11" text-anchor="middle" fill="#1f4e79">Cần hủy đăng</text>
+<text x="485" y="504" font-size="11" text-anchor="middle" fill="#1f4e79">ký</text>
+</svg>

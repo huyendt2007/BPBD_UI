@@ -246,7 +246,7 @@ let cmsComponents = [
 // ===== Đầu trang / Chân trang =====
 let cmsHeader = [
     { id: 'H01', field: 'Tên cơ quan chủ quản', vi: 'Bộ Tư pháp | Cục Đăng ký giao dịch bảo đảm và Bồi thường nhà nước', en: 'Ministry of Justice | Department of Registration and State Compensation' },
-    { id: 'H02', field: 'Tên hệ thống', vi: 'HỆ THỐNG ĐĂNG KÝ GIAO DỊCH BẢO ĐẢM VÀ BỒI THƯỜNG NHÀ NƯỚC', en: 'SECURED TRANSACTION REGISTRATION AND STATE COMPENSATION SYSTEM' },
+    { id: 'H02', field: 'Tên hệ thống', vi: 'HỆ THỐNG THÔNG TIN VỀ ĐĂNG KÝ BIỆN PHÁP BẢO ĐẢM VÀ BỒI THƯỜNG NHÀ NƯỚC', en: 'INFORMATION SYSTEM ON REGISTRATION OF SECURITY INTERESTS AND STATE COMPENSATION' },
     { id: 'H03', field: 'Đường dây nóng', vi: '024.62739677', en: '024.62739677' },
     { id: 'H04', field: 'Email liên hệ', vi: 'dangky@moj.gov.vn; tt_csdl@moj.gov.vn', en: 'dangky@moj.gov.vn; tt_csdl@moj.gov.vn' }
 ];

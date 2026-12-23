@@ -304,6 +304,26 @@
                 grid-template-columns: 1fr;
             }
         }
+        /* [cqms] Combobox chọn nhiều (bộ lọc Cơ quan giải quyết) */
+        .cqms { position: relative; }
+        .cqms .cqms-nut { display: flex !important; align-items: center; justify-content: space-between !important; gap: 8px; width: 100%; text-align: left !important; cursor: pointer; background: #fff !important; color: #1E293B !important; font-weight: 400 !important; white-space: nowrap; overflow: hidden; }
+        .cqms-chu { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; text-align: left; }
+        .cqms-mui { flex: 0 0 auto; font-size: 11px; color: #64748B; transition: transform .15s; }
+        .cqms.mo .cqms-mui { transform: rotate(180deg); }
+        .cqms.mo .cqms-nut { border-color: #2563EB !important; box-shadow: 0 0 0 3px rgba(37, 99, 235, .12); }
+        .cqms-khung { position: absolute; top: calc(100% + 4px); left: 0; right: 0; min-width: 280px; z-index: 60; background: #fff; border: 1px solid #E2E8F0; border-radius: 8px; box-shadow: 0 10px 24px rgba(15, 23, 42, .14); padding: 8px; }
+        .cqms-o { position: relative; }
+        .cqms-o i { position: absolute; z-index: 1; left: 11px; top: 50%; transform: translateY(-50%); color: #94A3B8; font-size: 12px; }
+        .cqms .cqms-o input { width: 100%; height: 34px !important; min-height: 34px !important; padding: 4px 10px 4px 32px !important; border: 1px solid #E2E8F0; border-radius: 6px; font-size: 13px; outline: none; box-sizing: border-box; }
+        .cqms .cqms-o input:focus { border-color: #2563EB; }
+        .cqms-dau { display: flex; justify-content: space-between; padding: 6px 2px 4px; border-bottom: 1px solid #F1F5F9; margin-bottom: 4px; }
+        .cqms .cqms-dau button { background: none !important; border: 0 !important; box-shadow: none !important; padding: 2px 4px !important; min-height: 0 !important; height: auto !important; font-weight: 500 !important; color: #2563EB !important; font-size: 12px !important; cursor: pointer; }
+        .cqms .cqms-dau button:hover { text-decoration: underline; }
+        .cqms-ds { max-height: 240px; overflow-y: auto; }
+        .cqms .cqms-dong { display: flex; align-items: flex-start; gap: 8px; padding: 6px 8px; margin: 0; font-size: 13px; font-weight: 400; line-height: 1.4; color: #1E293B; cursor: pointer; border-radius: 4px; text-transform: none; letter-spacing: normal; }
+        .cqms .cqms-dong:hover { background: #F1F5F9; }
+        .cqms .cqms-dong input { flex: 0 0 auto; width: 14px; height: 14px; min-height: 0; margin: 2px 0 0; padding: 0; accent-color: #2563EB; }
+        .cqms-rong { padding: 10px 8px; color: #94A3B8; font-size: 13px; font-style: italic; text-align: center; }
     </style>
     <!-- Quy tắc Font chữ và Cỡ chữ chung (18/12/2026) - Tai_lieu_thiet_ke/De_xuat_Quy_tac_Font_chu.md -->
     <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261221h">
@@ -375,7 +395,8 @@
                     </div>
                     <div class="form-group">
                         <span class="form-label">Cơ quan giải quyết</span>
-                        <input id="filterAgency" class="form-control" placeholder="Nhập cơ quan giải quyết...">
+                        <!-- [cqms] Combobox chọn nhiều: danh sách cơ quan giải quyết như Tra cứu vụ việc, tích chọn nhiều, có ô tìm nhanh -->
+                        <div id="filterAgency"></div>
                     </div>
                     <div class="form-group">
                         <span class="form-label">Ngày thụ lý từ ngày</span>
@@ -462,9 +483,8 @@
                     </div>
                 </div>
 
-                <!-- [ux] Thông báo trực tiếp của form (thay toast) + khung tổng hợp lỗi khi Lưu -->
+                <!-- [ux] Thông báo trực tiếp của form (thay toast); [tatl] không có khung tổng hợp lỗi khi Lưu -->
                 <div id="formNotice" class="tdta-notice" role="status" style="display:none;"></div>
-                <div id="formErrSummary" class="tdta-err-summary" role="alert" tabindex="-1" style="display:none;"></div>
                 <div id="fundingInfoBox" class="linked-box" style="display:none; background:#faf5ff; border-color:#e9d5ff;"></div>
 
                 <!-- [ux] THÔNG TIN VỤ VIỆC TẠI TÒA ÁN: 01 khối; Nguồn phát sinh bản án | Trường hợp khởi kiện | Ngày thụ lý + Lĩnh vực | Trạng thái + Số / Ngày Bản án/QĐ -->
@@ -483,11 +503,31 @@
                     </div>
                     <div class="form-group">
                         <label class="form-label" for="caseLawsuitCase">Trường hợp khởi kiện<span class="required">*</span></label>
-                        <select class="form-control" id="caseLawsuitCase" onchange="tdtaSelectHint(this)"></select>
+                        <select class="form-control" id="caseLawsuitCase" onchange="tdtaSelectHint(this); applyBasisVisibility()"></select>
                         <div class="error-message">Đây là trường bắt buộc</div>
                     </div>
+                    <!-- [tatl] Hàng 4: Tòa án thụ lý giải quyết (Combobox có tìm kiếm, Tòa án toàn quốc trừ Tòa chuyên trách) | Cấp giải quyết/xét xử -->
                     <div class="grid-2" style="gap:16px;">
                         <div class="form-group">
+                            <label class="form-label" for="caseCourt">Tòa án thụ lý giải quyết<span class="required">*</span></label>
+                            <input type="text" class="form-control" id="caseCourt" placeholder="Chọn Tòa án thụ lý giải quyết..." autocomplete="off">
+                            <div class="error-message">Đây là trường bắt buộc</div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="caseLevel">Cấp giải quyết/xét xử<span class="required">*</span></label>
+                            <select class="form-control" id="caseLevel">
+                                <option value="">Chọn cấp giải quyết/xét xử...</option>
+                                <option value="Sơ thẩm">Sơ thẩm</option>
+                                <option value="Phúc thẩm">Phúc thẩm</option>
+                                <option value="Giám đốc thẩm">Giám đốc thẩm</option>
+                                <option value="Tái thẩm">Tái thẩm</option>
+                            </select>
+                            <div class="error-message">Đây là trường bắt buộc</div>
+                        </div>
+                    </div>
+                    <div class="grid-2" style="gap:16px;">
+                        <!-- [tatl] Ngày thụ lý: ẩn và không lưu khi Trạng thái = Trả lại đơn khởi kiện -->
+                        <div class="form-group" id="caseAcceptDateGroup">
                             <label class="form-label" for="caseAcceptDate">Ngày thụ lý<span class="required">*</span></label>
                             <input type="text" class="form-control" id="caseAcceptDate" placeholder="dd/mm/yyyy" autocomplete="off">
                             <div class="error-message">Đây là trường bắt buộc</div>
@@ -520,6 +560,20 @@
                             <input type="text" class="form-control" id="caseEffectiveDate" placeholder="dd/mm/yyyy" autocomplete="off">
                             <div class="error-message">Đây là trường bắt buộc</div>
                         </div>
+                        <!-- [tatl] Trả lại đơn khởi kiện: Ngày trả lại đơn cùng hàng với Trạng thái, hàng chia 02 cột đều (handleStatusChange đổi lớp grid-2 / grid-3-cols) -->
+                        <div class="form-group tralai-field" style="margin-bottom:0;">
+                            <label class="form-label" for="caseReturnDate">Ngày trả lại đơn<span class="required">*</span></label>
+                            <input type="text" class="form-control" id="caseReturnDate" placeholder="dd/mm/yyyy" autocomplete="off">
+                            <div class="error-message">Đây là trường bắt buộc</div>
+                        </div>
+                    </div>
+                    <div class="form-group tralai-field" style="margin-top:14px;">
+                        <label class="form-label" for="caseReturnReason">Lý do trả lại đơn</label>
+                        <textarea class="form-control" id="caseReturnReason" rows="2" maxlength="2000" placeholder="Nhập lý do Tòa án trả lại đơn khởi kiện..."></textarea>
+                    </div>
+                    <div class="form-group" style="margin-top:14px; margin-bottom:0;">
+                        <label class="form-label" for="caseExplain">Nội dung diễn giải</label>
+                        <textarea class="form-control" id="caseExplain" rows="2" maxlength="2000" placeholder="Nhập nội dung diễn giải..."></textarea>
                     </div>
                 </div>
 
@@ -817,9 +871,11 @@
                     </div>
                 </div>
 
-                <!-- [ux] NỘI DUNG YÊU CẦU BỒI THƯỜNG: Văn bản làm căn cứ + Hành vi gây thiệt hại + Mối quan hệ nhân quả -->
+                <!-- [ux] NỘI DUNG YÊU CẦU BỒI THƯỜNG: Văn bản làm căn cứ + Hành vi gây thiệt hại
+                     [tatl] Bảng Văn bản làm căn cứ: chỉ hiển thị và bắt buộc (>= 01 dòng có tệp) khi Trường hợp khởi kiện là 01 trong 02 giá trị đầu; Kết hợp hoặc chưa chọn: ẩn, không lưu -->
                 <div class="info-group-title">Nội dung yêu cầu bồi thường</div>
-                <div class="form-label" style="margin-bottom:6px;">Văn bản làm căn cứ yêu cầu bồi thường</div>
+                <div id="basisBlock" style="display:none;">
+                <div class="form-label" style="margin-bottom:6px;">Văn bản làm căn cứ yêu cầu bồi thường<span class="required">*</span></div>
                 <div class="table-container" id="basisTableWrap" style="margin-bottom:6px;">
                     <table class="custom-table" style="min-width:760px;">
                         <thead>
@@ -833,19 +889,16 @@
                         <tbody id="basisTableBody"></tbody>
                     </table>
                 </div>
+                <div id="basisError" class="error-message" style="margin-bottom:6px;">Vui lòng đính kèm ít nhất 01 văn bản làm căn cứ yêu cầu bồi thường</div>
                 <div class="form-hint tdta-edit-only tdta-file-hint">Định dạng .pdf, .jpg, .jpeg, .png; dung lượng tối đa 50MB/tệp.</div>
                 <div id="addBasisBtnWrapper" style="margin-bottom:20px;">
                     <button type="button" class="tlkt-btn-add" onclick="addBasisRow()"><i class="fa-solid fa-plus"></i> Thêm tài liệu</button>
+                </div>
                 </div>
 
                 <div class="form-group">
                     <label class="form-label" for="claimHanhVi">Hành vi gây thiệt hại của người thi hành công vụ<span class="required">*</span></label>
                     <textarea class="form-control" id="claimHanhVi" rows="2" maxlength="2000" placeholder="Tóm tắt hành vi gây thiệt hại của người thi hành công vụ"></textarea>
-                    <div class="error-message">Đây là trường bắt buộc</div>
-                </div>
-                <div class="form-group">
-                    <label class="form-label" for="claimNhanQua">Mối quan hệ nhân quả giữa thiệt hại thực tế xảy ra và hành vi gây thiệt hại<span class="required">*</span></label>
-                    <textarea class="form-control" id="claimNhanQua" rows="2" maxlength="4000" placeholder="Nhập mối quan hệ nhân quả giữa thiệt hại và hành vi gây thiệt hại..."></textarea>
                     <div class="error-message">Đây là trường bắt buộc</div>
                 </div>
 
@@ -932,7 +985,7 @@
         // ===== Cấu hình =====
         const STORE_KEY = "btnn_court_cases_v1";
         const SEED_KEY = "btnn_court_cases_seed";
-        const SEED_VERSION = "v9s3";
+        const SEED_VERSION = "v9s4"; // [tatl] v9s4: Tòa án thụ lý giải quyết, Cấp giải quyết/xét xử, Ngày trả lại đơn
         const FUNDING_KEY = "proposalsList";
         const REQUEST_TYPE_YCBT = BTNN_WF.REQUEST_TYPE_YCBT || "Giải quyết yêu cầu bồi thường";
         const NBTH_ROLE = "Người bị thiệt hại";
@@ -1051,7 +1104,7 @@
         function initDatePickers() {
             if (typeof flatpickr === "undefined") return;
             const vi = { firstDayOfWeek: 1, weekdays: { shorthand: ["CN", "T2", "T3", "T4", "T5", "T6", "T7"], longhand: ["Chủ nhật", "Thứ hai", "Thứ ba", "Thứ tư", "Thứ năm", "Thứ sáu", "Thứ bảy"] }, months: { shorthand: ["Th1", "Th2", "Th3", "Th4", "Th5", "Th6", "Th7", "Th8", "Th9", "Th10", "Th11", "Th12"], longhand: ["Tháng 1", "Tháng 2", "Tháng 3", "Tháng 4", "Tháng 5", "Tháng 6", "Tháng 7", "Tháng 8", "Tháng 9", "Tháng 10", "Tháng 11", "Tháng 12"] } };
-            ["#filterFromDate", "#filterToDate", "#caseAcceptDate", "#caseEffectiveDate", "#claimNYCBirth", "#claimNYCCardDate", "#claimNbthBirth", "#claimNbthCardDate"].forEach(sel => {
+            ["#filterFromDate", "#filterToDate", "#caseAcceptDate", "#caseEffectiveDate", "#caseReturnDate", "#claimNYCBirth", "#claimNYCCardDate", "#claimNbthBirth", "#claimNbthCardDate"].forEach(sel => {
                 flatpickr(sel, { dateFormat: "d/m/Y", allowInput: true, locale: vi });
             });
         }
@@ -1430,7 +1483,7 @@
             document.getElementById("damageTotalText").textContent = `${total.toLocaleString("vi-VN")} đồng`;
             document.getElementById("damageTotalWord").textContent = `Viết bằng chữ: ${numberToVietnameseWords(total)} đồng`;
             const de = document.getElementById("damageError");
-            if (de && total > 0 && de.style.display === "block") { de.style.display = "none"; if (typeof tdtaErrSummary === "function" && document.getElementById("formErrSummary").style.display !== "none") tdtaErrSummary(true); }
+            if (de && total > 0 && de.style.display === "block") de.style.display = "none";
         }
         function readDamages() {
             const out = [];
@@ -1457,11 +1510,34 @@
         // Đã có bản án/QĐ: hiện Số / Ngày Bản án/QĐ cạnh Trạng thái, gợi ý đính kèm bản án; người dùng vừa chọn thì focus ô Số Bản án/QĐ
         function handleStatusChange(byUser) {
             const isVerdict = getValue("caseStatus") === STATUS_BAN_AN;
+            const isTraLai = getValue("caseStatus") === STATUS_TRA_LAI;
             document.querySelectorAll(".verdict-field").forEach(el => { el.style.display = isVerdict ? "" : "none"; });
+            // [tatl] Trả lại đơn khởi kiện: ẩn Ngày thụ lý; hiện Ngày trả lại đơn (cùng hàng Trạng thái) và Lý do trả lại đơn (hàng ngay dưới)
+            document.querySelectorAll(".tralai-field").forEach(el => { el.style.display = isTraLai ? "" : "none"; });
+            // [tatl] Hàng Trạng thái chia đều như các hàng khác: "Đã có bản án/QĐ" có 03 trường nên 03 cột; trạng thái khác 02 cột (Trả lại: Trạng thái | Ngày trả lại đơn)
+            const statusRow = document.querySelector(".tdta-status-row");
+            if (statusRow) { statusRow.classList.toggle("grid-3-cols", isVerdict); statusRow.classList.toggle("grid-2", !isVerdict); }
+            const acc = document.getElementById("caseAcceptDateGroup");
+            if (acc) acc.style.display = isTraLai ? "none" : "";
             const hint = document.getElementById("docsVerdictHint");
             if (hint) hint.style.display = isVerdict && !isFormReadOnly ? "" : "none";
             if (isVerdict && byUser === true) { const n = document.getElementById("caseVerdictNo"); if (n) n.focus(); }
+            if (isTraLai && byUser === true) { const n = document.getElementById("caseReturnDate"); if (n) n.focus(); }
         }
+        // [tatl] Bảng Văn bản làm căn cứ yêu cầu bồi thường: hiển thị theo Trường hợp khởi kiện (02 giá trị đầu); Kết hợp hoặc chưa chọn: ẩn
+        function basisVisible() {
+            const v = getValue("caseLawsuitCase");
+            return v === LAWSUIT_CASES[0] || v === LAWSUIT_CASES[1];
+        }
+        function applyBasisVisibility() {
+            const b = document.getElementById("basisBlock");
+            if (!b) return;
+            const show = basisVisible();
+            b.style.display = show ? "" : "none";
+            if (!show) { const e = document.getElementById("basisError"); if (e) e.style.display = "none"; }
+        }
+        // [tatl] Vụ việc Trả lại đơn khởi kiện không có Ngày thụ lý (dữ liệu cũ còn lưu thì coi như không có)
+        function acceptDateOf(r) { return r && r.status !== STATUS_TRA_LAI ? (r.acceptDate || "") : ""; }
         function applyVictimAliveRoleConstraint(role) {
             const r = role || getValue("claimNYCRole") || NBTH_ROLE;
             const isHeir = r === 'Người thừa kế của người bị thiệt hại' || 
@@ -1602,16 +1678,22 @@
             setValue("caseFieldGroup", rec ? rec.fieldGroup || "hành chính" : "hành chính");
             setValue("caseVerdictSource", rec ? rec.verdictSource || "" : "");
             setValue("caseLawsuitCase", rec ? rec.lawsuitCase || "" : "");
-            setDate("caseAcceptDate", rec ? rec.acceptDate || "" : "");
+            setDate("caseAcceptDate", acceptDateOf(rec));
             setValue("caseVerdictNo", rec ? rec.verdictNo || "" : "");
             setDate("caseEffectiveDate", rec ? rec.effectiveDate || "" : "");
+            // [tatl] Tòa án thụ lý giải quyết, Cấp giải quyết/xét xử (vụ việc cũ: trống), Ngày trả lại đơn, Lý do trả lại đơn, Nội dung diễn giải
+            setValue("caseCourt", rec ? rec.toaAn || "" : "");
+            setValue("caseLevel", rec ? rec.capXetXu || "" : "");
+            setDate("caseReturnDate", rec ? rec.ngayTraLai || "" : "");
+            setValue("caseReturnReason", rec ? rec.lyDoTraLai || "" : "");
+            setValue("caseExplain", rec ? rec.noiDungDienGiai || "" : "");
             handleStatusChange();
+            applyBasisVisibility();
 
             fillRequester(rec ? rec.nyc : null);
             fillNbth(rec ? rec.nbth : null);
             toggleNbthBlock(rec ? rec.nyc.role : NBTH_ROLE);
             setValue("claimHanhVi", rec ? rec.hanhVi || "" : "");
-            setValue("claimNhanQua", rec ? rec.nhanQua || "" : "");
             fillDamages(rec ? rec.damages : []);
 
             basisRows = rec ? (rec.vanBanCanCu || []).map(d => ({ name: d.name || "", file: d.file || "" })) : [];
@@ -1689,7 +1771,7 @@
         function clearValidation() {
             document.querySelectorAll("#formView .is-invalid").forEach(el => el.classList.remove("is-invalid"));
             document.querySelectorAll("#formView [aria-invalid]").forEach(el => el.removeAttribute("aria-invalid"));
-            document.querySelectorAll("#formView .error-message").forEach(el => { el.style.display = "none"; if (el.id !== "docsError" && el.id !== "damageError") el.textContent = "Đây là trường bắt buộc"; });
+            document.querySelectorAll("#formView .error-message").forEach(el => { el.style.display = "none"; if (el.id !== "docsError" && el.id !== "damageError" && el.id !== "basisError") el.textContent = "Đây là trường bắt buộc"; });
             if (typeof tdtaErrSummary === "function") tdtaErrSummary(null);
             if (typeof formNotice === "function") formNotice("");
         }
@@ -1701,13 +1783,21 @@
             const status = getValue("caseStatus");
             let firstInvalid = null;
             // [tdta] Trường bắt buộc khối Người yêu cầu theo Loại người yêu cầu (Cá nhân/Tổ chức), giống Giải quyết YCBT
-            const need = ["caseCqgq", "caseStatus", "caseVerdictSource", "caseLawsuitCase", "caseAcceptDate"].concat(typeof tdtaRequiredIds === "function" ? tdtaRequiredIds() : ["claimNYCName", "claimNYCPhone", "claimNYCAddress"]).concat(["claimHanhVi", "claimNhanQua"]);
+            // [tatl] Tòa án thụ lý giải quyết, Cấp giải quyết/xét xử bắt buộc; Ngày thụ lý khi Trạng thái khác Trả lại đơn khởi kiện; Ngày trả lại đơn khi Trả lại đơn khởi kiện
+            const isTraLai = status === STATUS_TRA_LAI;
+            if (typeof tdtaCourtCheck === "function") tdtaCourtCheck();
+            const need = ["caseCqgq", "caseVerdictSource", "caseLawsuitCase", "caseCourt", "caseLevel", isTraLai ? "caseReturnDate" : "caseAcceptDate", "caseStatus"].concat(typeof tdtaRequiredIds === "function" ? tdtaRequiredIds() : ["claimNYCName", "claimNYCPhone", "claimNYCAddress"]).concat(["claimHanhVi"]);
             need.forEach(id => { if (!getValue(id)) { const el = markInvalid(id); if (!firstInvalid) firstInvalid = el; } });
 
             const today = new Date(); today.setHours(0, 0, 0, 0);
-            const acc = parseDate(getValue("caseAcceptDate"));
-            if (getValue("caseAcceptDate") && !acc) { const el = setFieldError("caseAcceptDate", "Ngày không hợp lệ (dd/mm/yyyy)"); if (!firstInvalid) firstInvalid = el; }
+            const acc = isTraLai ? null : parseDate(getValue("caseAcceptDate"));
+            if (!isTraLai && getValue("caseAcceptDate") && !acc) { const el = setFieldError("caseAcceptDate", "Ngày không hợp lệ (dd/mm/yyyy)"); if (!firstInvalid) firstInvalid = el; }
             else if (acc && acc > today) { const el = setFieldError("caseAcceptDate", "Ngày thụ lý không được lớn hơn ngày hiện tại"); if (!firstInvalid) firstInvalid = el; }
+            if (isTraLai && getValue("caseReturnDate")) {
+                const rd = parseDate(getValue("caseReturnDate"));
+                if (!rd) { const el = setFieldError("caseReturnDate", "Ngày không hợp lệ (dd/mm/yyyy)"); if (!firstInvalid) firstInvalid = el; }
+                else if (rd > today) { const el = setFieldError("caseReturnDate", "Ngày trả lại đơn không được lớn hơn ngày hiện tại"); if (!firstInvalid) firstInvalid = el; }
+            }
 
             let effMissing = false;
             if (status === STATUS_BAN_AN) {
@@ -1722,6 +1812,10 @@
             const cleanDocs = docRows.filter(d => (d.name || "").trim() || d.file).map(d => ({ name: (d.name || "").trim() || d.file.replace(/\.[^.]+$/, ""), file: d.file || "" }));
             const docsOk = cleanDocs.some(d => d.file);
             if (!docsOk) document.getElementById("docsError").style.display = "block";
+            // [tatl] Bảng Văn bản làm căn cứ đang hiển thị: bắt buộc ít nhất 01 dòng có tệp; bảng ẩn: không kiểm tra
+            const basisOn = basisVisible();
+            const basisOk = !basisOn || basisRows.some(d => d && d.file && !d.err);
+            if (!basisOk) document.getElementById("basisError").style.display = "block";
             // [th2c] Dòng VII. Các thiệt hại khác đang chọn: bắt buộc nhập Tên / nội dung thiệt hại
             if (document.getElementById("claimMoneySection").style.display !== "none") {
                 const k = BTNN_TH.validateKhac(DAMAGE_TID);
@@ -1734,8 +1828,8 @@
             }
 
             // Dòng tài liệu có lỗi định dạng / dung lượng tệp: không lưu
-            const fileErr = basisRows.concat(docRows).some(d => d && d.err);
-            if (firstInvalid || !docsOk || fileErr || dmgZero) {
+            const fileErr = (basisOn ? basisRows : []).concat(docRows).some(d => d && d.err);
+            if (firstInvalid || !docsOk || !basisOk || fileErr || dmgZero) {
                 // [ux] Không dùng toast: khung báo lỗi đầu form liệt kê các trường chưa hợp lệ, cuộn tới lỗi đầu tiên (theo thứ tự trên màn hình)
                 const first = tdtaErrSummary(true);
                 if (first) { first.scrollIntoView({ behavior: "smooth", block: "center" }); if (first.focus) first.focus({ preventScroll: true }); }
@@ -1768,15 +1862,20 @@
                 fieldGroup: getValue("caseFieldGroup"),
                 verdictSource: getValue("caseVerdictSource"),
                 lawsuitCase: getValue("caseLawsuitCase"),
-                acceptDate: getValue("caseAcceptDate"),
+                // [tatl] Trường đang ẩn không lưu, xóa giá trị đã lưu (quy tắc 18, 19)
+                acceptDate: status === STATUS_TRA_LAI ? "" : getValue("caseAcceptDate"),
+                ngayTraLai: status === STATUS_TRA_LAI ? getValue("caseReturnDate") : "",
+                lyDoTraLai: status === STATUS_TRA_LAI ? getValue("caseReturnReason") : "",
+                toaAn: getValue("caseCourt"),
+                capXetXu: getValue("caseLevel"),
+                noiDungDienGiai: getValue("caseExplain"),
                 verdictNo: status === STATUS_BAN_AN ? getValue("caseVerdictNo") : "",
                 effectiveDate: status === STATUS_BAN_AN ? getValue("caseEffectiveDate") : "",
                 nyc: readRequester(),
                 nbth: readNbth(role),
                 hanhVi: getValue("claimHanhVi"),
-                nhanQua: getValue("claimNhanQua"),
                 docs: cleanDocs,
-                vanBanCanCu: basisRows.filter(d => (d.name || "").trim() || d.file).map(d => ({ name: (d.name || "").trim(), file: d.file || "" })),
+                vanBanCanCu: basisVisible() ? basisRows.filter(d => (d.name || "").trim() || d.file).map(d => ({ name: (d.name || "").trim(), file: d.file || "" })) : [],
                 updatedAt: BTNN_WF.nowText(),
                 updatedBy: CURRENT_USER.id,
                 updatedByName: CURRENT_USER.name
@@ -2104,8 +2203,7 @@
             const doc = (name, file) => ({ name, file });
             const base = (code, extra) => Object.assign({
                 id: "TA-" + code, code, originalKind: extra.requestKind, linkedCode: null, fieldGroup: "hành chính",
-                verdictNo: "", effectiveDate: "", nbth: null, damages: [], honorForms: null, history: [],
-                nhanQua: "Thiệt hại phát sinh trực tiếp từ hành vi trái pháp luật của người thi hành công vụ."
+                verdictNo: "", effectiveDate: "", nbth: null, damages: [], honorForms: null, history: []
             }, extra, { agency: BTNN_WF.unitName(extra.rootUnitId) });
             // [th2c] Thiệt hại 2 cấp: mã mục chi tiết DM_27 (TH_xx_nn) hoặc dòng VII. Các thiệt hại khác (TH_KHAC_xx, tên tự nhập);
             // mã loại cũ (taiSan, thuNhap...) giữ nguyên để minh họa quy đổi khi tải trang (normDamages)
@@ -2201,7 +2299,7 @@
     <!-- [tdta] Vụ việc liên kết (Tìm kiếm / Tìm kiếm nâng cao), khối Người yêu cầu Cá nhân/Tổ chức, lưới + bộ lọc theo cột -->
     <script src="btnn_tim_kiem_vu_viec.js?v=20261223pvx"></script>
     <script src="tra_cuu_seed_tcvv.js?v=20261223pvx"></script>
-    <script src="theo_doi_vu_viec_toa_an_tdta.js?v=20261223pvx"></script>
+    <script src="theo_doi_vu_viec_toa_an_tdta.js?v=20261223tatl8"></script>
     <!-- [hta] Dòng vụ việc tại Tòa án mẫu của Xem xét trách nhiệm hoàn trả (chỉ dùng khi mở bằng ?id=) -->
     <script src="ht_toa_an_mau.js?v=20261124hta3"></script>
     <script src="../../Common/grid_align.js?v=20261030s2"></script>

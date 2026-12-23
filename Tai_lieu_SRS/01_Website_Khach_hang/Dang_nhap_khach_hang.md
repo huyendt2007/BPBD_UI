@@ -30,10 +30,10 @@
 ##### 4.1.5.2.2. Mô tả thông tin trên màn hình
 | Trường thông tin | Kiểu dữ liệu | Bắt buộc | Mặc định | Mô tả |
 | :--- | :--- | :---: | :--- | :--- |
-| **Tiêu đề màn hình** | String(255) | - | "ĐĂNG NHẬP HỆ THỐNG ĐĂNG KÝ BIỆN PHÁP BẢO ĐẢM VÀ BỒI THƯỜNG NHÀ NƯỚC" | Control UI: Banner tiêu đề chính có biểu tượng cán cân công lý, đặt ở phần trên cùng của màn hình/popup. |
+| **Tiêu đề màn hình** | String(255) | - | "ĐĂNG NHẬP HỆ THỐNG THÔNG TIN VỀ ĐĂNG KÝ BIỆN PHÁP BẢO ĐẢM VÀ BỒI THƯỜNG NHÀ NƯỚC" | Control UI: Banner tiêu đề chính, đặt ở phần trên cùng của màn hình/popup. |
 | **Thẻ "Tài khoản Định danh điện tử (VNeID)"** | String(255) | - | - | Control UI: Thẻ chọn (Card) dành cho công dân đăng nhập bằng VNeID, bao gồm:<br>- Tiêu đề nhóm: **CÔNG DÂN**.<br>- Hình ảnh đại diện (Icon/Logo): Logo VNeID của Bộ Công An (nguồn: `https://xacthuc.dichvucong.gov.vn/authenticationendpoint/images/logo_bca.png`).<br>- Văn bản nhãn thẻ: **Tài khoản Định danh điện tử (VNeID)**. |
 | **Thẻ "Tài khoản cấp bởi Hệ thống đăng ký trực tuyến"** | String(255) | - | - | Control UI: Thẻ chọn (Card) dành cho người dùng đăng nhập bằng tài khoản được cấp, bao gồm:<br>- Tiêu đề nhóm: **TÀI KHOẢN ĐƯỢC CẤP**.<br>- Hình ảnh đại diện (Icon/Logo): Logo Cục Đăng ký quốc gia giao dịch bảo đảm (nguồn: `https://dktructuyen.moj.gov.vn/skin/frontend/rwd/default/images/logo_cucdangky.png`).<br>- Văn bản nhãn thẻ: **Tài khoản cấp bởi Hệ thống đăng ký trực tuyến**. |
-| **Quay lại trang chủ** | Link/Button | - | - | Control UI: Nút bấm có icon mũi tên quay lại (`fa-arrow-left`), nhãn văn bản: **Quay lại trang chủ**, đặt ở phía dưới cùng căn giữa màn hình. |
+| **Quay lại trang chủ** | Link/Button | - | - | Control UI: Nút bấm, nhãn văn bản: **Quay lại trang chủ**, đặt ở phía dưới cùng căn giữa màn hình. |
 
 ##### 4.1.5.2.3. Chức năng trên màn hình
 <table>
@@ -99,7 +99,7 @@
 | Trường thông tin | Kiểu dữ liệu | Bắt buộc | Mặc định | Mô tả |
 | :--- | :--- | :---: | :--- | :--- |
 | Tên đăng nhập | String(255) | Có | Trống | Control UI: Ô nhập văn bản (Input text).<br>- Nhập Tên đăng nhập, Email hoặc Mã số thuế doanh nghiệp được cấp. |
-| Mật khẩu tài khoản | String(20) | Có | Trống | Control UI: Ô nhập mật khẩu (Password).<br>- Có biểu tượng con mắt để ẩn/hiện ký tự đã nhập. |
+| Mật khẩu tài khoản | String(20) | Có | Trống | Control UI: Ô nhập mật khẩu (Password).<br>- Có nút ẩn/hiện ký tự đã nhập. |
 | Ghi nhớ đăng nhập | Boolean | Không | Uncheck | Control UI: Hộp kiểm (Checkbox).<br>- Cho phép lựa chọn ghi nhớ phiên đăng nhập (30 ngày) trên trình duyệt hiện tại. |
 | Quên mật khẩu? | Link | - | - | Control UI: Liên kết văn bản (Link), đặt cùng hàng với checkbox "Ghi nhớ đăng nhập". |
 
@@ -163,7 +163,7 @@
       <td style="text-align: center; vertical-align: middle;">5</td>
       <td style="vertical-align: middle;">Ẩn/hiện mật khẩu</td>
       <td style="text-align: center; vertical-align: middle;">Icon</td>
-      <td>Khi click icon con mắt tại trường Mật khẩu tài khoản, hệ thống chuyển đổi hiển thị giữa che ký tự và hiện ký tự đã nhập. Thao tác này không làm thay đổi giá trị mật khẩu và không kích hoạt validate/đăng nhập.</td>
+      <td>Khi click nút ẩn/hiện ký tự tại trường Mật khẩu tài khoản, hệ thống chuyển đổi hiển thị giữa che ký tự và hiện ký tự đã nhập. Thao tác này không làm thay đổi giá trị mật khẩu và không kích hoạt validate/đăng nhập.</td>
     </tr>
   </tbody>
 </table>
@@ -174,10 +174,12 @@
 - Giao diện dạng Popup Modal hiển thị đè lên màn hình MH02 khi người dùng click vào liên kết "Quên mật khẩu?". Thiết kế Header và Footer cố định, lề trong đạt chuẩn 24px, chiều cao tối đa không vượt quá 90vh (`max-height: 90vh`).  
 - Tiêu đề popup: **Quên mật khẩu**, góc trên bên phải có nút Đóng [X].  
 
+![Popup Quên mật khẩu](images/UC001_Popup_Quen_mat_khau.png)
+
 ###### 4.1.5.3.4.2. Mô tả thông tin trên Popup
 | Trường thông tin | Kiểu dữ liệu | Bắt buộc | Mặc định | Mô tả |
 | :--- | :--- | :---: | :--- | :--- |
-| **Tiêu đề Popup** | String(100) | - | "Quên mật khẩu" | Control UI: Tiêu đề hộp thoại kèm icon chìa khóa/khóa bảo mật, đặt tại phần header của popup kèm nút Đóng [X]. |
+| **Tiêu đề Popup** | String(100) | - | "Quên mật khẩu" | Control UI: Tiêu đề hộp thoại, đặt tại phần header của popup kèm nút Đóng [X]. |
 | **Tên đăng nhập (Email)** | String(255) | Có | Lấy từ MH02 nếu có | Control UI: Ô nhập văn bản (Input text).<br>- Tự động điền giá trị từ ô "Tên đăng nhập" của màn hình MH02 sang nếu người dùng đã nhập trước đó.<br>- Cho phép người dùng nhập Email đã đăng ký với hệ thống để nhận mật khẩu tạm thời. Gợi ý placeholder: *"Nhập email đã đăng ký"*.<br>- Áp dụng quy tắc bắt buộc [BR-VAL-001] và quy tắc định dạng Email [BR-VAL-002]. |
 
 ###### 4.1.5.3.4.3. Chức năng trên Popup
@@ -213,7 +215,7 @@
       <td style="text-align: center; vertical-align: middle;">2</td>
       <td style="vertical-align: middle;">Hủy</td>
       <td style="text-align: center; vertical-align: middle;">Button/Icon</td>
-      <td>Đóng Popup Quên mật khẩu và quay về màn hình Đăng nhập MH02 (giữ nguyên dữ liệu hiện có trên MH02). Thao tác này có thể thực hiện bằng cách click nút "Hủy", click icon [X] ở góc trên bên phải hoặc nhấn phím ESC.</td>
+      <td>Đóng Popup Quên mật khẩu và quay về màn hình Đăng nhập MH02 (giữ nguyên dữ liệu hiện có trên MH02). Thao tác này có thể thực hiện bằng cách click nút "Hủy", click nút Đóng [X] ở góc trên bên phải hoặc nhấn phím ESC.</td>
     </tr>
   </tbody>
 </table>
@@ -235,8 +237,8 @@
 | **II. Thông tin Cá nhân** | | | | Chỉ hiển thị khi loại chủ thể là Cá nhân. |
 | Loại tài khoản | Enum(String(50)) | Có | Cá nhân | Chỉ đọc. |
 | Email (Tên đăng nhập) | String(255) | Có điều kiện | Theo Email VNeID nếu có | Chỉ hiển thị và bắt buộc khi chọn "Thiết lập đăng nhập bằng Email/Mật khẩu". Áp dụng [BR-VAL-002] và [BR-VAL-009]. |
-| Mật khẩu đăng nhập | Password | Có điều kiện | Trống | Control UI: Ô nhập mật khẩu.<br>- Chỉ hiển thị và bắt buộc khi chọn "Thiết lập đăng nhập bằng Email/Mật khẩu". Áp dụng [BR-VAL-006].<br>- Có biểu tượng con mắt để ẩn/hiện ký tự đã nhập. |
-| Nhập lại mật khẩu | Password | Có điều kiện | Trống | Control UI: Ô nhập lại mật khẩu.<br>- Chỉ hiển thị và bắt buộc khi chọn "Thiết lập đăng nhập bằng Email/Mật khẩu".<br>- Có biểu tượng con mắt để ẩn/hiện ký tự đã nhập. |
+| Mật khẩu đăng nhập | Password | Có điều kiện | Trống | Control UI: Ô nhập mật khẩu.<br>- Chỉ hiển thị và bắt buộc khi chọn "Thiết lập đăng nhập bằng Email/Mật khẩu". Áp dụng [BR-VAL-006].<br>- Có nút ẩn/hiện ký tự đã nhập. |
+| Nhập lại mật khẩu | Password | Có điều kiện | Trống | Control UI: Ô nhập lại mật khẩu.<br>- Chỉ hiển thị và bắt buộc khi chọn "Thiết lập đăng nhập bằng Email/Mật khẩu".<br>- Có nút ẩn/hiện ký tự đã nhập. |
 | Loại giấy tờ | Enum(String(50)) | Có | Lấy từ VNeID | Chỉ đọc. |
 | Số giấy tờ | String(255) | Có | Lấy từ VNeID | Chỉ đọc. |
 | Họ và tên | String(255) | Có | Lấy từ VNeID | Chỉ đọc. |
@@ -257,8 +259,8 @@
 | Mã số thuế/Số giấy phép | String(100) | Có | Lấy từ VNeID nếu có | Cho phép nhập nếu VNeID không trả về. |
 | Tên tổ chức | String(255) | Có | Lấy từ VNeID | Chỉ đọc. |
 | Email tổ chức (Tên đăng nhập) | String(255) | Có điều kiện | Theo Email VNeID nếu có | Áp dụng [BR-VAL-002] và [BR-VAL-009]. |
-| Mật khẩu đăng nhập | Password | Có điều kiện | Trống | Control UI: Ô nhập mật khẩu.<br>- Áp dụng [BR-VAL-006].<br>- Có biểu tượng con mắt để ẩn/hiện ký tự đã nhập. |
-| Nhập lại mật khẩu | Password | Có điều kiện | Trống | Control UI: Ô nhập lại mật khẩu.<br>- Phải trùng khớp với Mật khẩu đăng nhập.<br>- Có biểu tượng con mắt để ẩn/hiện ký tự đã nhập. |
+| Mật khẩu đăng nhập | Password | Có điều kiện | Trống | Control UI: Ô nhập mật khẩu.<br>- Áp dụng [BR-VAL-006].<br>- Có nút ẩn/hiện ký tự đã nhập. |
+| Nhập lại mật khẩu | Password | Có điều kiện | Trống | Control UI: Ô nhập lại mật khẩu.<br>- Phải trùng khớp với Mật khẩu đăng nhập.<br>- Có nút ẩn/hiện ký tự đã nhập. |
 | Quốc gia đăng ký | Enum(String(100)) | Có | Lấy từ VNeID | Control UI: Hộp chọn.<br>- Tham chiếu Danh mục Quốc tịch / Quốc gia [DM_09]. |
 | Phân loại khách hàng | Enum(String(50)) | Có | Theo Quốc gia đăng ký | Gồm `Trong nước` hoặc `Nước ngoài`. |
 | Tỉnh/Thành phố | Enum(String(100)) | Có | Lấy từ VNeID nếu có | Tham chiếu Danh mục địa bàn (cấp Tỉnh/Thành phố). |
@@ -328,7 +330,7 @@
       <td style="text-align: center; vertical-align: middle;">5</td>
       <td style="vertical-align: middle;">Ẩn/hiện mật khẩu</td>
       <td style="text-align: center; vertical-align: middle;">Icon</td>
-      <td>Khi click icon con mắt tại các trường mật khẩu, hệ thống chuyển đổi hiển thị giữa che ký tự và hiện ký tự đã nhập. Thao tác này không làm thay đổi giá trị mật khẩu và không kích hoạt validate/lưu dữ liệu.</td>
+      <td>Khi click nút ẩn/hiện ký tự tại các trường mật khẩu, hệ thống chuyển đổi hiển thị giữa che ký tự và hiện ký tự đã nhập. Thao tác này không làm thay đổi giá trị mật khẩu và không kích hoạt validate/lưu dữ liệu.</td>
     </tr>
   </tbody>
 </table>
@@ -343,9 +345,9 @@
 ##### 4.1.5.5.2. Mô tả thông tin trên màn hình
 | Trường thông tin | Kiểu dữ liệu | Bắt buộc | Mặc định | Mô tả |
 | :--- | :--- | :---: | :--- | :--- |
-| Mật khẩu hiện tại | String(20) | Có | Trống | Control UI: Ô nhập mật khẩu hiện tại.<br>- Có biểu tượng con mắt để ẩn/hiện ký tự đã nhập. |
-| Mật khẩu mới | String(20) | Có | Trống | Control UI: Ô nhập mật khẩu mới. Áp dụng quy tắc phức tạp [BR-VAL-006].<br>- Có biểu tượng con mắt để ẩn/hiện ký tự đã nhập. |
-| Xác nhận mật khẩu mới | String(20) | Có | Trống | Control UI: Ô nhập lại mật khẩu mới.<br>- Có biểu tượng con mắt để ẩn/hiện ký tự đã nhập. |
+| Mật khẩu hiện tại | String(20) | Có | Trống | Control UI: Ô nhập mật khẩu hiện tại.<br>- Có nút ẩn/hiện ký tự đã nhập. |
+| Mật khẩu mới | String(20) | Có | Trống | Control UI: Ô nhập mật khẩu mới. Áp dụng quy tắc phức tạp [BR-VAL-006].<br>- Có nút ẩn/hiện ký tự đã nhập. |
+| Xác nhận mật khẩu mới | String(20) | Có | Trống | Control UI: Ô nhập lại mật khẩu mới.<br>- Có nút ẩn/hiện ký tự đã nhập. |
 
 ##### 4.1.5.5.3. Chức năng trên màn hình
 <table>
@@ -374,7 +376,7 @@
       <td><b>TH4 (Xác nhận mật khẩu mới không khớp)</b>: Hiển thị thông báo lỗi <b>[MSG-ERR-VAL-011]</b> tại ô Nhập lại mật khẩu mới.</td>
     </tr>
     <tr>
-      <td><b>TH5 (Mật khẩu mới trùng mật khẩu cũ)</b>: Vi phạm quy tắc không được đặt trùng mật khẩu hiện tại <b>[BR-VAL-010]</b>, hiển thị thông báo lỗi <b>[MSG-ERR-VAL-010]</b>.</td>
+      <td><b>TH5 (Mật khẩu mới trùng mật khẩu cũ)</b>: Mật khẩu mới trùng mật khẩu hiện tại, hiển thị thông báo lỗi <b>[MSG-ERR-VAL-010]</b>.</td>
     </tr>
     <tr>
       <td><b>TH6 (Mật khẩu hiện tại không chính xác)</b>: Nếu Mật khẩu hiện tại nhập vào không khớp với mật khẩu đang lưu trong hệ thống, hiển thị thông báo lỗi <b>[MSG-ERR-UC001-012]</b>.</td>
@@ -392,7 +394,7 @@
       <td style="text-align: center; vertical-align: middle;">3</td>
       <td style="vertical-align: middle;">Ẩn/hiện mật khẩu</td>
       <td style="text-align: center; vertical-align: middle;">Icon</td>
-      <td>Khi click icon con mắt tại từng trường mật khẩu, hệ thống chuyển đổi hiển thị giữa che ký tự và hiện ký tự đã nhập. Thao tác này không làm thay đổi giá trị mật khẩu và không kích hoạt validate/lưu dữ liệu.</td>
+      <td>Khi click nút ẩn/hiện ký tự tại từng trường mật khẩu, hệ thống chuyển đổi hiển thị giữa che ký tự và hiện ký tự đã nhập. Thao tác này không làm thay đổi giá trị mật khẩu và không kích hoạt validate/lưu dữ liệu.</td>
     </tr>
   </tbody>
 </table>
@@ -428,7 +430,7 @@
       <td><b>TH1 (Bỏ trống mã OTP)</b>: Vi phạm [BR-VAL-001], highlight viền đỏ ô nhập OTP và hiển thị [MSG-ERR-VAL-001].</td>
     </tr>
     <tr>
-      <td><b>TH2 (Sai định dạng mã OTP)</b>: Nếu mã OTP không đủ 6 chữ số hoặc chứa ký tự khác số, hiển thị thông báo lỗi [MSG-ERR-SEC-004].</td>
+      <td><b>TH2 (Sai định dạng mã OTP)</b>: Nếu mã OTP không đủ 6 chữ số hoặc chứa ký tự khác số, hiển thị thông báo lỗi [MSG-ERR-UC001-009].</td>
     </tr>
     <tr>
       <td><b>TH3 (Mã OTP đã hết hiệu lực)</b>: Nếu thời gian nhập vượt quá 120 giây của đồng hồ đếm ngược, hiển thị thông báo lỗi <b>[MSG-ERR-SEC-003]</b>.</td>

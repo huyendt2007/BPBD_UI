@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="700" viewBox="0 0 980 700" font-family="Arial, Helvetica, sans-serif">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2f6fb0"/></marker></defs>
+<rect x="0" y="0" width="980" height="700" fill="#ffffff"/>
+<rect x="10" y="10" width="960" height="680" fill="#fff" stroke="#333333" stroke-width="1.2"/>
+<line x1="10" y1="50" x2="970" y2="50" stroke="#333333"/>
+<text x="20" y="36" font-size="15" font-weight="bold" fill="#111">QT7.2. Nhận dữ liệu BPBĐ từ cơ quan đăng ký khác - sửa, hủy bản ghi</text>
+<rect x="10" y="50" width="480" height="40" fill="#f3f6fa" stroke="#333333" stroke-width="0.8"/>
+<text x="250" y="74" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#111">Người dùng nhận dữ liệu</text>
+<rect x="490" y="50" width="480" height="40" fill="#f3f6fa" stroke="#333333" stroke-width="0.8"/>
+<text x="730" y="74" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#111">Hệ thống</text>
+<line x1="490" y1="50" x2="490" y2="690" stroke="#333333" stroke-width="0.8"/>
+<polyline points="130,178 130,235" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<polyline points="130,305 130,355" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<polyline points="228,270 340,270 340,358.75" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<polyline points="450,390 752,390" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<polyline points="850,437 850,487" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<polyline points="752,390 740,390 740,460 640,460 640,482.75" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<polyline points="160,425 160,630 530,630" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<polyline points="610,537.25 610,598.75" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<polyline points="690,630 822,630" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<polyline points="850,533 850,602" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<circle cx="130" cy="150" r="28" fill="#fff" stroke="#333333" stroke-width="1"/>
+<text x="130" y="153" font-size="11.5" text-anchor="middle" fill="#111">Bắt đầu</text>
+<polygon points="130,235 228,270 130,305 32,270" fill="#ffffff" stroke="#333333" stroke-width="1"/>
+<text x="130" y="266" font-size="11.5" text-anchor="middle" fill="#111">Thao tác với bản</text>
+<text x="130" y="280" font-size="11.5" text-anchor="middle" fill="#111">ghi Hiệu lực?</text>
+<rect x="50" y="355" width="160" height="70" rx="1" fill="#ffffff" stroke="#333333" stroke-width="1"/>
+<text x="130" y="374.5" font-size="12.5" text-anchor="middle" fill="#111">5. Sửa (MH04): Lý do</text>
+<text x="130" y="390" font-size="12.5" text-anchor="middle" fill="#111">sửa, Lưu</text>
+<rect x="103.506591796875" y="398" width="52.98681640625" height="19" rx="9" fill="#fff3c4" stroke="#c99a06" stroke-width="0.8"/>
+<text x="130" y="410" font-size="11" text-anchor="middle" fill="#6b4e00">Hiệu lực</text>
+<rect x="290" y="358.75" width="160" height="62.5" rx="1" fill="#ffffff" stroke="#333333" stroke-width="1"/>
+<text x="370" y="378.25" font-size="12.5" text-anchor="middle" fill="#111">6. Hủy bản ghi / Hủy bản</text>
+<text x="370" y="393.75" font-size="12.5" text-anchor="middle" fill="#111">ghi đã chọn (MH05): Lý</text>
+<text x="370" y="409.25" font-size="12.5" text-anchor="middle" fill="#111">do hủy</text>
+<polygon points="850,343 948,390 850,437 752,390" fill="#ffffff" stroke="#333333" stroke-width="1"/>
+<text x="850" y="379" font-size="11.5" text-anchor="middle" fill="#111">Đăng ký lần đầu</text>
+<text x="850" y="393" font-size="11.5" text-anchor="middle" fill="#111">còn bản ghi Hiệu</text>
+<text x="850" y="407" font-size="11.5" text-anchor="middle" fill="#111">lực khác?</text>
+<rect x="770" y="487" width="160" height="46" rx="1" fill="#c9f1f5" stroke="#333333" stroke-width="1"/>
+<text x="850" y="513.75" font-size="12.5" text-anchor="middle" fill="#111">Báo lỗi, không hủy</text>
+<rect x="530" y="482.75" width="160" height="54.5" rx="1" fill="#c9f1f5" stroke="#333333" stroke-width="1"/>
+<text x="610" y="502.25" font-size="12.5" text-anchor="middle" fill="#111">Lưu Lý do hủy</text>
+<rect x="586.573486328125" y="510.25" width="46.85302734375" height="19" rx="9" fill="#fff3c4" stroke="#c99a06" stroke-width="0.8"/>
+<text x="610" y="522.25" font-size="11" text-anchor="middle" fill="#6b4e00">Đã hủy</text>
+<rect x="530" y="598.75" width="160" height="62.5" rx="1" fill="#c9f1f5" stroke="#333333" stroke-width="1"/>
+<text x="610" y="618.25" font-size="12.5" text-anchor="middle" fill="#111">Ghi lịch sử Sửa bản ghi</text>
+<text x="610" y="633.75" font-size="12.5" text-anchor="middle" fill="#111">hoặc Hủy bản ghi; tính lại</text>
+<text x="610" y="649.25" font-size="12.5" text-anchor="middle" fill="#111">tình trạng hồ sơ, tài sản</text>
+<circle cx="850" cy="630" r="28" fill="#fff" stroke="#333333" stroke-width="2.2"/>
+<text x="850" y="633" font-size="11.5" text-anchor="middle" fill="#111">Kết thúc</text>
+<rect x="133" y="322" width="26.818359375" height="16" fill="#ffffff" opacity="0.92"/>
+<text x="146.4091796875" y="334" font-size="11" text-anchor="middle" fill="#1f4e79">Sửa</text>
+<rect x="271.21923828125" y="252" width="25.5615234375" height="16" fill="#ffffff" opacity="0.92"/>
+<text x="284" y="264" font-size="11" text-anchor="middle" fill="#1f4e79">Hủy</text>
+<rect x="853" y="454" width="20.0615234375" height="16" fill="#ffffff" opacity="0.92"/>
+<text x="863.03076171875" y="466" font-size="11" text-anchor="middle" fill="#1f4e79">Có</text>
+<rect x="699.1923828125" y="417" width="37.8076171875" height="16" fill="#ffffff" opacity="0.92"/>
+<text x="718.09619140625" y="429" font-size="11" text-anchor="middle" fill="#1f4e79">Không</text>
+</svg>

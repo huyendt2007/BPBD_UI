@@ -302,6 +302,26 @@
                 justify-content: center;
             }
         }
+        /* [cqms] Combobox chọn nhiều (bộ lọc Cơ quan giải quyết) */
+        .cqms { position: relative; }
+        .cqms .cqms-nut { display: flex !important; align-items: center; justify-content: space-between !important; gap: 8px; width: 100%; text-align: left !important; cursor: pointer; background: #fff !important; color: #1E293B !important; font-weight: 400 !important; white-space: nowrap; overflow: hidden; }
+        .cqms-chu { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; text-align: left; }
+        .cqms-mui { flex: 0 0 auto; font-size: 11px; color: #64748B; transition: transform .15s; }
+        .cqms.mo .cqms-mui { transform: rotate(180deg); }
+        .cqms.mo .cqms-nut { border-color: #2563EB !important; box-shadow: 0 0 0 3px rgba(37, 99, 235, .12); }
+        .cqms-khung { position: absolute; top: calc(100% + 4px); left: 0; right: 0; min-width: 280px; z-index: 60; background: #fff; border: 1px solid #E2E8F0; border-radius: 8px; box-shadow: 0 10px 24px rgba(15, 23, 42, .14); padding: 8px; }
+        .cqms-o { position: relative; }
+        .cqms-o i { position: absolute; z-index: 1; left: 11px; top: 50%; transform: translateY(-50%); color: #94A3B8; font-size: 12px; }
+        .cqms .cqms-o input { width: 100%; height: 34px !important; min-height: 34px !important; padding: 4px 10px 4px 32px !important; border: 1px solid #E2E8F0; border-radius: 6px; font-size: 13px; outline: none; box-sizing: border-box; }
+        .cqms .cqms-o input:focus { border-color: #2563EB; }
+        .cqms-dau { display: flex; justify-content: space-between; padding: 6px 2px 4px; border-bottom: 1px solid #F1F5F9; margin-bottom: 4px; }
+        .cqms .cqms-dau button { background: none !important; border: 0 !important; box-shadow: none !important; padding: 2px 4px !important; min-height: 0 !important; height: auto !important; font-weight: 500 !important; color: #2563EB !important; font-size: 12px !important; cursor: pointer; }
+        .cqms .cqms-dau button:hover { text-decoration: underline; }
+        .cqms-ds { max-height: 240px; overflow-y: auto; }
+        .cqms .cqms-dong { display: flex; align-items: flex-start; gap: 8px; padding: 6px 8px; margin: 0; font-size: 13px; font-weight: 400; line-height: 1.4; color: #1E293B; cursor: pointer; border-radius: 4px; text-transform: none; letter-spacing: normal; }
+        .cqms .cqms-dong:hover { background: #F1F5F9; }
+        .cqms .cqms-dong input { flex: 0 0 auto; width: 14px; height: 14px; min-height: 0; margin: 2px 0 0; padding: 0; accent-color: #2563EB; }
+        .cqms-rong { padding: 10px 8px; color: #94A3B8; font-size: 13px; font-style: italic; text-align: center; }
     </style>
     <!-- Quy tắc Font chữ và Cỡ chữ chung (18/12/2026) - Tai_lieu_thiet_ke/De_xuat_Quy_tac_Font_chu.md -->
     <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261221h">
@@ -361,8 +381,9 @@
                         </select>
                     </div>
                     <div class="form-block">
-                        <label class="form-label" for="tcvvAgency">Cơ quan giải quyết</label>
-                        <select class="form-control" id="tcvvAgency"></select>
+                        <label class="form-label" for="tcvvAgencyNut">Cơ quan giải quyết</label>
+                        <!-- [cqms] Combobox chọn nhiều: tích chọn nhiều Cơ quan giải quyết, có ô tìm nhanh -->
+                        <div id="tcvvAgency"></div>
                     </div>
                     <div class="form-block">
                         <label class="form-label" for="tcvvTinh">Tỉnh/Thành phố</label>
@@ -516,13 +537,114 @@
         let tcvvPageSize = 20;
 
         // Đổi khoá khi thay đổi bộ tiêu chí, để bộ lọc cũ đã lưu trong phiên không làm danh sách rỗng khi mở lại màn hình.
-        const FILTER_STORAGE_KEY = 'traCuuVuViec_filterState_v6';
-        const tcvvFilterFields = ['tcvvCode', 'tcvvHoSoCode', 'tcvvNyc', 'tcvvNycDoc', 'tcvvVictim', 'tcvvVictimDoc', 'tcvvVbcc', 'tcvvFieldGroup', 'tcvvAgency', 'tcvvTinh', 'tcvvPhdd', 'tcvvNoiThuLy', 'tcvvStatus'];
+        const FILTER_STORAGE_KEY = 'traCuuVuViec_filterState_v7';
+        const tcvvFilterFields = ['tcvvCode', 'tcvvHoSoCode', 'tcvvNyc', 'tcvvNycDoc', 'tcvvVictim', 'tcvvVictimDoc', 'tcvvVbcc', 'tcvvFieldGroup', 'tcvvTinh', 'tcvvPhdd', 'tcvvNoiThuLy', 'tcvvStatus'];
         // Nơi thụ lý (hệ thống tự gán): hồ sơ Giải quyết YCBT -> Thụ lý tại CQGQBT; vụ việc tại Tòa án -> Thụ lý tại Tòa án
         const NTL_TOA_AN = (window.BTNN_NTL && BTNN_NTL.TOA_AN) || 'Thụ lý tại Tòa án';
         const NTL_CQGQBT = (window.BTNN_NTL && BTNN_NTL.CQGQBT) || 'Thụ lý tại CQGQBT';
         // Trạng thái vụ việc tại Tòa án (Theo dõi vụ việc tại Tòa án)
         const TCVV_COURT_STATUSES = (window.BTNN_NTL && BTNN_NTL.COURT_STATUSES) || ['Đã thụ lý', 'Đang giải quyết', 'Đã có bản án/QĐ', 'Trả lại đơn khởi kiện'];
+
+        // [cqms] Combobox chọn nhiều (bộ lọc Cơ quan giải quyết): ô hiển thị lựa chọn, danh sách thả xuống có ô tìm nhanh,
+        // Chọn tất cả / Bỏ chọn (áp cho các dòng đang hiện), mỗi giá trị 01 Checkbox. Chưa tích giá trị nào = Tất cả (không lọc).
+        function cqmsCreate(host, opt) {
+            opt = opt || {};
+            const unit = opt.unit || 'mục';
+            const fold = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().trim();
+            const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+            host.classList.add('cqms');
+            host.innerHTML = '<button type="button" class="form-control cqms-nut" aria-haspopup="listbox" aria-expanded="false"><span class="cqms-chu">Tất cả</span><i class="fa-solid fa-chevron-down cqms-mui" aria-hidden="true"></i></button>'
+                + '<div class="cqms-khung" hidden>'
+                + '<div class="cqms-o"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input type="text" placeholder="' + esc(opt.placeholder || 'Nhập để tìm...') + '" aria-label="Tìm nhanh"></div>'
+                + '<div class="cqms-dau"><button type="button" data-cq="chon">Chọn tất cả</button><button type="button" data-cq="bo">Bỏ chọn</button></div>'
+                + '<div class="cqms-ds" role="listbox" aria-multiselectable="true"></div>'
+                + '<div class="cqms-rong" hidden>' + esc(opt.empty || 'Không tìm thấy giá trị phù hợp.') + '</div>'
+                + '</div>';
+            const nut = host.querySelector('.cqms-nut'), khung = host.querySelector('.cqms-khung'), o = host.querySelector('.cqms-o input');
+            const ds = host.querySelector('.cqms-ds'), rong = host.querySelector('.cqms-rong');
+            if (opt.buttonId) nut.id = opt.buttonId;
+            let items = [];
+            const chon = new Set();
+            function veChu() {
+                const ten = items.filter(it => chon.has(it.value)).map(it => it.label);
+                host.querySelector('.cqms-chu').textContent = !ten.length ? 'Tất cả' : (ten.length === 1 ? ten[0] : 'Đã chọn ' + ten.length + ' ' + unit);
+                nut.title = ten.length ? 'Đã chọn: ' + ten.join('; ') : 'Tất cả';
+            }
+            function loc() {
+                const q = fold(o.value);
+                let co = 0;
+                ds.querySelectorAll('.cqms-dong').forEach(d => { const hien = !q || fold(d.dataset.ten).includes(q); d.style.display = hien ? '' : 'none'; if (hien) co++; });
+                rong.hidden = co > 0;
+            }
+            function veDs() {
+                ds.innerHTML = items.map(it => '<label class="cqms-dong" data-ten="' + esc(it.label) + '"><input type="checkbox" value="' + esc(it.value) + '"' + (chon.has(it.value) ? ' checked' : '') + '><span>' + esc(it.label) + '</span></label>').join('');
+                loc();
+            }
+            function dong() { host.classList.remove('mo'); khung.hidden = true; nut.setAttribute('aria-expanded', 'false'); }
+            nut.addEventListener('click', () => {
+                if (!khung.hidden) { dong(); return; }
+                document.querySelectorAll('.cqms.mo').forEach(x => { if (x._cqmsDong) x._cqmsDong(); });
+                if (opt.onOpen) opt.onOpen();
+                host.classList.add('mo'); khung.hidden = false; nut.setAttribute('aria-expanded', 'true');
+                o.focus();
+            });
+            ds.addEventListener('change', e => {
+                const cb = e.target;
+                if (!cb.matches('input[type=checkbox]')) return;
+                if (cb.checked) chon.add(cb.value); else chon.delete(cb.value);
+                veChu();
+            });
+            host.querySelector('.cqms-dau').addEventListener('click', e => {
+                const b = e.target.closest('button[data-cq]');
+                if (!b) return;
+                ds.querySelectorAll('.cqms-dong').forEach(d => {
+                    if (d.style.display === 'none') return;
+                    const cb = d.querySelector('input');
+                    cb.checked = b.dataset.cq === 'chon';
+                    if (cb.checked) chon.add(cb.value); else chon.delete(cb.value);
+                });
+                veChu();
+            });
+            o.addEventListener('input', loc);
+            o.addEventListener('keydown', e => { if (e.key === 'Enter') e.preventDefault(); });
+            host.addEventListener('keydown', e => { if (e.key === 'Escape') { dong(); nut.focus(); } });
+            document.addEventListener('mousedown', e => { if (!host.contains(e.target)) dong(); });
+            host._cqmsDong = dong;
+            const api = {
+                // Nạp lại danh sách giá trị, giữ các giá trị đã tích còn trong danh sách
+                setOptions(list) {
+                    items = (list || []).slice();
+                    const co = new Set(items.map(it => it.value));
+                    Array.from(chon).forEach(v => { if (!co.has(v)) chon.delete(v); });
+                    veDs(); veChu();
+                },
+                get() { return Array.from(chon); },
+                getLabels() { return items.filter(it => chon.has(it.value)).map(it => it.label); },
+                set(arr) { chon.clear(); (arr || []).forEach(v => chon.add(v)); veDs(); veChu(); },
+                clear() { o.value = ''; api.set([]); dong(); }
+            };
+            veChu();
+            return api;
+        }
+        // [cqms] Danh sách Cơ quan giải quyết: hiển thị toàn bộ cơ quan, đơn vị trên cơ cấu tổ chức, kể cả cơ quan chưa có vụ việc
+        // (không gồm đơn vị là Phòng hoặc Ban: cùng quy tắc trường Cơ quan giải quyết bồi thường, đơn vị Phòng, Ban lấy đơn vị cấp cha gần nhất);
+        // cộng các cơ quan có trong dữ liệu vụ việc mà cơ cấu tổ chức giả lập chưa có. Sắp xếp tên A-Z.
+        function cqmsAgencyOptions(extra) {
+            const fold = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().trim();
+            const units = (window.BTNN_WF && window.BTNN_WF.ORG_UNITS) || [];
+            const map = new Map();
+            const laPhongBan = u => /^(phòng|ban|phòng\s*\/\s*ban)$/i.test(String(u.loaiCoQuan || '').trim()); // như isPhongBan của btnn_luong_xu_ly.js
+            const boQua = new Set(units.filter(u => u && u.name && laPhongBan(u)).map(u => fold(u.name)));
+            units.filter(u => u && u.name && !laPhongBan(u)).forEach(u => { if (!map.has(fold(u.name))) map.set(fold(u.name), { value: u.id, label: u.name }); });
+            (extra || []).forEach(o => { if (o && o.label && !boQua.has(fold(o.label)) && !map.has(fold(o.label))) map.set(fold(o.label), o); });
+            return Array.from(map.values()).sort((a, b) => a.label.localeCompare(b.label, 'vi'));
+        }
+        let tcvvAgencyMs = null;
+        // Bộ lọc Cơ quan giải quyết (Combobox chọn nhiều): lọc vụ việc có Cơ quan giải quyết trùng 01 trong các cơ quan đã tích
+        function tcvvAgencyPicker() {
+            if (!tcvvAgencyMs) tcvvAgencyMs = cqmsCreate(document.getElementById('tcvvAgency'), { buttonId: 'tcvvAgencyNut', unit: 'cơ quan', empty: 'Không tìm thấy cơ quan nào.' });
+            return tcvvAgencyMs;
+        }
 
         document.addEventListener('DOMContentLoaded', () => {
             populateStatusSelects();
@@ -533,7 +655,7 @@
             restoreFilterState();
             tcvvSearch();
             // Người dùng giả lập (chuẩn Xác định CQGQBT): đổi người dùng -> đổi đơn vị đang đăng nhập -> quyền xem chi tiết, phạm vi vụ việc tại Tòa án đổi theo
-            if (window.BTNN_WF && BTNN_WF.mountUserSwitcher) BTNN_WF.mountUserSwitcher({ onChange: () => { const a = document.getElementById('tcvvAgency').value; tcvvBuildList(); document.getElementById('tcvvAgency').value = a; tcvvSearch(); } });
+            if (window.BTNN_WF && BTNN_WF.mountUserSwitcher) BTNN_WF.mountUserSwitcher({ onChange: () => { tcvvBuildList(); tcvvSearch(); } });
         });
 
         // Danh sách tra cứu: hồ sơ Giải quyết YCBT của toàn hệ thống (từ Chờ tiếp nhận trở đi) + mọi vụ việc tại Tòa án;
@@ -562,6 +684,7 @@
         function saveFilterState() {
             const state = {};
             tcvvFilterFields.forEach(id => { state[id] = document.getElementById(id).value; });
+            state.tcvvAgency = tcvvAgencyPicker().get();
             try {
                 sessionStorage.setItem(FILTER_STORAGE_KEY, JSON.stringify(state));
             } catch (err) {
@@ -576,6 +699,7 @@
                 if (id === 'tcvvStatus') populateStatusSelects(false);
                 if (Object.prototype.hasOwnProperty.call(saved, id)) document.getElementById(id).value = saved[id];
             });
+            if (Array.isArray(saved.tcvvAgency)) tcvvAgencyPicker().set(saved.tcvvAgency);
             return true;
         }
 
@@ -671,8 +795,7 @@
             const map = new Map();
             tcvvList.forEach(r => { if (r.agencyName && !map.has(tcvvAgencyKey(r))) map.set(tcvvAgencyKey(r), r.agencyName); });
             const opts = Array.from(map.entries()).sort((a, b) => a[1].localeCompare(b[1], 'vi'));
-            document.getElementById('tcvvAgency').innerHTML = '<option value="">Tất cả</option>'
-                + opts.map(([k, name]) => `<option value="${escapeHtml(k)}">${escapeHtml(name)}</option>`).join('');
+            tcvvAgencyPicker().setOptions(cqmsAgencyOptions(opts.map(([value, label]) => ({ value, label })))); // toàn bộ cơ quan; giữ các cơ quan đã tích
         }
 
         function loadClaims() {
@@ -964,7 +1087,8 @@
             const victimDoc = txt('tcvvVictimDoc');
             const vbcc = txt('tcvvVbcc');
             const fieldGroup = val('tcvvFieldGroup');
-            const agency = val('tcvvAgency');
+            const agencySel = tcvvAgencyPicker().get();
+            const agencyTen = new Set(tcvvAgencyPicker().getLabels().map(normalizeText));
             const tinh = val('tcvvTinh');
             const phdd = val('tcvvPhdd');
             const noiThuLy = val('tcvvNoiThuLy');
@@ -979,7 +1103,7 @@
                 if (victimDoc && !has(item.victimDocNo, victimDoc)) return false;
                 if (vbcc && !item.vbccNames.some(n => has(n, vbcc))) return false;
                 if (fieldGroup && item.fieldGroup !== fieldGroup) return false;
-                if (agency && tcvvAgencyKey(item) !== agency) return false;
+                if (agencySel.length && !agencySel.includes(tcvvAgencyKey(item)) && !agencyTen.has(normalizeText(item.agencyName))) return false;
                 if (tinh && item.agencyTinh !== tinh) return false;
                 // Vụ việc tại Tòa án không có thông tin Yêu cầu phục hồi danh dự: không thỏa khi lọc Có / Không
                 if (phdd && (item.hasPhdd === null || (phdd === 'yes') !== !!item.hasPhdd)) return false;
@@ -999,6 +1123,7 @@
 
         function tcvvResetFilters() {
             tcvvFilterFields.forEach(id => { document.getElementById(id).value = ''; });
+            tcvvAgencyPicker().clear();
             populateStatusSelects(false);
             tcvvSearch();
             showToast('Đã xóa bộ lọc');

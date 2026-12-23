@@ -1,0 +1,45 @@
+// 00_Tong_quan_luong_BTNN.md - QT0.4 (buoc 1 - 5): Dong dau co quan, Van thu ban hanh van ban, dung chung cac phan he co trinh ky (12/11/2026)
+SPECS.push({
+  id: '00_4_van_thu_ban_hanh', title: 'QT0.4. Đóng dấu cơ quan, Văn thư ban hành văn bản (dùng chung các phân hệ có trình ký)',
+  lanes: [{ name: 'Cán bộ trình', cols: 1 }, { name: 'Lãnh đạo cấp cuối', cols: 1 }, { name: 'Hệ thống', cols: 1 }, { name: 'Văn thư của Đơn vị ban hành', cols: 2 }],
+  nodes: [
+    { id: 'S', lane: 0, row: 0, type: 'start', text: 'Bắt đầu' },
+    { id: 'n1', lane: 0, row: 1, type: 'step', num: 1, w: 220, text: 'Bước 2 popup trình: tích Đóng dấu cơ quan, chọn Đơn vị ban hành, Trình Lãnh đạo', status: 'Chờ duyệt' },
+    { id: 'nT', lane: 0, row: 3, type: 'note', w: 200, text: 'Đơn vị ban hành: đơn vị của Lãnh đạo cấp cuối hoặc cấp trên có con dấu Hoạt động; không có: ô tích khóa, không tích' },
+    { id: 'nS', lane: 0, row: 4, type: 'note', w: 200, text: 'Số, ký hiệu, Ngày văn bản nhập tại Bước 2, không bắt buộc; không tự động cấp số' },
+    { id: 'n2', lane: 1, row: 1, type: 'step', num: 2, text: 'Ký duyệt ở cấp cuối (các cấp trước: theo sơ đồ phân hệ)' },
+    { id: 'dD', lane: 2, row: 1, type: 'decision', text: 'Đóng dấu cơ quan?' },
+    { id: 'sK', lane: 2, row: 0, type: 'step', text: 'Chèn Số, Ngày (nếu có), ký số: văn bản được ban hành', hl: true },
+    { id: 'oK', lane: 3, col: 1, row: 0, type: 'offpage', text: 'Trạng thái đích theo Loại trình (sơ đồ phân hệ)' },
+    { id: 'sV', lane: 2, row: 2, type: 'step', w: 200, text: 'Ký số văn bản chưa có số, ngày, dấu; dòng phụ [Loại trình] - Chờ Văn thư ban hành', status: 'Chờ duyệt', hl: true },
+    { id: 'n3', lane: 3, col: 1, row: 2, type: 'step', num: 3, text: 'Mở văn bản tại tab Chờ xử lý (Ban hành văn bản, MH01)' },
+    { id: 'dT', lane: 3, col: 1, row: 3, type: 'decision', text: 'Thao tác?' },
+    { id: 'n4', lane: 3, col: 0, row: 4, type: 'step', num: 4, text: 'Đóng dấu, ban hành (MH02): chọn Con dấu, sửa Số, Ngày, kéo ô Dấu' },
+    { id: 'n5', lane: 3, col: 1, row: 4, type: 'step', num: 5, text: 'Trả lại (MH02): nhập Lý do trả lại' },
+    { id: 'sL', lane: 2, row: 3, type: 'step', text: 'Không đạt: báo lỗi theo phân hệ, không ban hành', status: 'Chờ duyệt', hl: true },
+    { id: 'dK', lane: 2, row: 4, type: 'decision', text: 'Đạt điều kiện nghiệp vụ của phân hệ?' },
+    { id: 'sB', lane: 2, row: 5, type: 'step', w: 200, text: 'Chèn Số, Ngày, dấu; ký số chứng thư đơn vị: văn bản được ban hành', hl: true },
+    { id: 'oB', lane: 3, col: 0, row: 5, type: 'offpage', text: 'Trạng thái đích theo Loại trình; xử lý khi ban hành (sơ đồ phân hệ)' },
+    { id: 'sR', lane: 2, row: 6, type: 'step', w: 200, text: 'Giữ Loại trình; Người trả lại là Văn thư; kết quả ký các cấp mất hiệu lực', status: 'Bị trả lại', hl: true },
+    { id: 'oR', lane: 0, row: 6, type: 'offpage', text: 'Cập nhật hồ sơ Bị trả lại, trình lại từ Cấp 1 (sơ đồ phân hệ)' }
+  ],
+  edges: [
+    { from: 'S', to: 'n1' },
+    { from: 'n1', to: 'n2' },
+    { from: 'n2', to: 'dD' },
+    { from: 'dD', to: 'sK', label: 'Không', fs: 'T' },
+    { from: 'sK', to: 'oK' },
+    { from: 'dD', to: 'sV', label: 'Có', fs: 'B' },
+    { from: 'sV', to: 'n3' },
+    { from: 'n3', to: 'dT' },
+    { from: 'dT', to: 'n4', label: 'Đóng dấu, ban hành', fs: 'B', ts: 'T' },
+    { from: 'dT', to: 'n5', label: 'Trả lại', fs: 'R', ts: 'R' },
+    { from: 'n4', to: 'dK', fs: 'L', ts: 'R' },
+    { from: 'dK', to: 'sB', label: 'Có', fs: 'B' },
+    { from: 'dK', to: 'sL', label: 'Không', fs: 'T' },
+    { from: 'sL', to: 'dT', label: 'Xử lý lại / Trả lại', dashed: true, fs: 'R', ts: 'L' },
+    { from: 'sB', to: 'oB' },
+    { from: 'n5', to: 'sR', fs: 'B', ts: 'R' },
+    { from: 'sR', to: 'oR' }
+  ]
+});

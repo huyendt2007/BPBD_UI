@@ -1,239 +1,210 @@
-#### 4.3.3.19. UC501-502 - Quản lý thông tin đầu mối Lãnh đạo, công chức thực hiện công tác BTNN tại địa phương
+#### 4.3.3.19. UC501-502 - Thông tin đầu mối thực hiện công tác BTNN
 
 ##### 4.3.3.19.1. Mục đích
 
-\- Cho phép cán bộ nghiệp vụ BTNN (Bộ Tư pháp) ghi nhận, quản lý và tra cứu danh sách đầu mối Lãnh đạo và công chức trực tiếp thực hiện công tác bồi thường nhà nước (BTNN) tại các Sở Tư pháp địa phương, phục vụ liên hệ, phối hợp công tác và theo dõi công tác BTNN theo Điều 8 đến Điều 15 Thông tư 08/2019/TT-BTP.
+\- Cho phép Sở Tư pháp tự cập nhật thông tin đầu mối thực hiện công tác bồi thường nhà nước (BTNN) của Tỉnh/Thành phố mình; Bộ Tư pháp theo dõi, tra cứu và kết xuất thông tin đầu mối của 34 Tỉnh/Thành phố, phục vụ liên hệ, phối hợp công tác theo Điều 8 đến Điều 15 Thông tư 08/2019/TT-BTP.
 
-\- Mỗi Tỉnh/Thành phố có thể có nhiều đầu mối (01 Lãnh đạo phụ trách và một hoặc nhiều Công chức đầu mối).
+\- Đường dẫn menu: `Bồi thường nhà nước` > `Nghiệp vụ quản lý nhà nước về công tác BTNN` > `Thông tin đầu mối thực hiện công tác BTNN`.
 
 \- Nội dung chỉ phục vụ nội bộ cán bộ quản lý, không công khai ra Website khách hàng.
 
-*a. Phân quyền*
+*a. Phân quyền và phạm vi dữ liệu*
 
-\- Cán bộ nghiệp vụ BTNN (Bộ Tư pháp): được tra cứu, xem chi tiết, thêm mới, sửa, xóa bản ghi.
+\- Quyền truy cập, quyền cập nhật và phạm vi Tỉnh/Thành phố hiển thị của người dùng theo [Nghiệp vụ quản lý nhà nước về công tác BTNN - Phân quyền hệ thống BTNN - Tài liệu tổng hợp](../../Tai%20lieu%20tong%20hop/Bồi%20thường%20nhà%20nước/05_Phan_quyen_he_thong_BTNN.md#pq-nghiep-vu-qlnn).
+
+\- Đơn vị của người dùng không thuộc phạm vi dữ liệu: bảng danh sách hiển thị 01 dòng căn giữa, in nghiêng: "Đơn vị của người dùng không thuộc phạm vi dữ liệu của chức năng này."; ẩn thanh phân trang.
 
 *b. Điều kiện thực hiện*
 
-\- Người dùng đã đăng nhập thành công vào Website quản trị.
+\- Người dùng đã đăng nhập thành công vào Website quản trị và được [phân quyền - Nghiệp vụ quản lý nhà nước về công tác BTNN - Phân quyền hệ thống BTNN - Tài liệu tổng hợp](../../Tai%20lieu%20tong%20hop/Bồi%20thường%20nhà%20nước/05_Phan_quyen_he_thong_BTNN.md#pq-nghiep-vu-qlnn) truy cập chức năng `Thông tin đầu mối thực hiện công tác BTNN`.
 
-\- Người dùng được phân quyền truy cập màn hình `Quản lý thông tin đầu mối Lãnh đạo, công chức thực hiện công tác BTNN tại địa phương`.
+\- Danh sách Tỉnh/Thành phố: 34 Tỉnh/Thành phố sau sắp xếp đơn vị hành chính năm 2025, tham chiếu Danh mục địa bàn (cấp Tỉnh/Thành phố). Sở Tư pháp của tỉnh xác định theo Danh mục các đơn vị trên hệ thống [DM_DON_VI - Quản lý cơ cấu tổ chức - Quản trị hệ thống (Website Quản trị)](../01_Quan_tri_he_thong/Quan_ly_co_cau_to_chuc.md#cctc-mh01).
 
-\- Phạm vi dữ liệu toàn quốc: cán bộ Bộ Tư pháp quản lý đầu mối của tất cả Tỉnh/Thành phố; Tỉnh/Thành phố và Đơn vị không phụ thuộc đơn vị của người dùng đăng nhập.
+*c. Quy tắc chung*
 
-\- Tỉnh/Thành phố tham chiếu Danh mục địa bàn (cấp Tỉnh/Thành phố). Đơn vị tham chiếu Danh mục các đơn vị trên hệ thống `[DM_DON_VI]` (màn hình Quản lý cơ cấu tổ chức), lọc theo Tỉnh/Thành phố đã chọn.
-
----
-
-##### 4.3.3.19.2. Sơ đồ luồng nghiệp vụ theo giao diện
-- Sơ đồ luồng các bước cho kiểm thử: [Nghiệp vụ dùng cho Bộ Tư pháp - Sơ đồ luồng nghiệp vụ BTNN - Tài liệu tổng hợp](../../Tai%20lieu%20tong%20hop/So_do_luong_nghiep_vu_BTNN/11_Nghiep_vu_BTP.md)
-
-```mermaid
-flowchart TD
-    A[Danh sách đầu mối Lãnh đạo, công chức BTNN] --> B[Tìm kiếm / Xóa bộ lọc / Sắp xếp / Phân trang / Kết xuất Excel]
-    A --> G[Row click] --> K[Xem chi tiết]
-    K --> E
-    K --> F
-    A --> C[Thêm mới] --> D[Lưu thông tin]
-    A --> E[Sửa] --> D
-    D --> W{Trùng Số điện thoại?}
-    W -->|Có| P[Popup Cảnh báo trùng số điện thoại]
-    W -->|Không| S[Lưu và hiển thị trên danh sách]
-    P -->|Tiếp tục lưu| S
-    A --> F[Xóa] --> X[Popup Xác nhận xóa]
-```
+<a id="dm-quy-tac"></a>
+| Mã | Tên quy tắc | Mô tả |
+| :--- | :--- | :--- |
+| **[BR-DM-001]** | Quyền cập nhật | - Người dùng có quyền cập nhật theo [Nghiệp vụ quản lý nhà nước về công tác BTNN - Phân quyền hệ thống BTNN - Tài liệu tổng hợp](../../Tai%20lieu%20tong%20hop/Bồi%20thường%20nhà%20nước/05_Phan_quyen_he_thong_BTNN.md#pq-nghiep-vu-qlnn) chỉ cập nhật Tỉnh/Thành phố của đơn vị mình.<br>- Người dùng khác chỉ xem, xem lịch sử, kết xuất Excel. |
+| **[BR-DM-002]** | Không xóa đầu mối đã lưu | - Người đã có trong phiên bản đã lưu không được xóa; khi thôi làm đầu mối chuyển `Ngừng phụ trách` (ghi nhận ngày ngừng), có thể `Phụ trách lại`.<br>- Chỉ dòng mới thêm chưa lưu được `Xóa dòng`. |
+| **[BR-DM-003]** | Định dạng Số điện thoại đầu mối | - Bắt đầu bằng số 0, gồm 10 hoặc 11 chữ số (Regex `^0\d{9,10}$`). |
+| **[BR-DM-004]** | Phiên bản và lịch sử thay đổi | - Mỗi lần `Lưu thông tin` có thay đổi tạo 01 phiên bản gồm: Lần (tăng dần), Thời điểm, Người cập nhật, Nội dung thay đổi, Ghi chú và toàn bộ danh sách đầu mối tại thời điểm lưu (gồm cả người `Ngừng phụ trách`).<br>- Nội dung thay đổi do hệ thống tự sinh bằng cách so sánh với phiên bản trước theo từng người: thêm người, thay đổi thông tin (`Họ và tên`, `Chức vụ`, `Số điện thoại`, `Email`, `Ngày bắt đầu`), ngừng phụ trách, phụ trách lại.<br>- Phiên bản đã lưu không sửa, không xóa.<br>- Danh sách [MH01 - Màn hình Danh sách đầu mối theo Tỉnh/Thành phố - Thông tin đầu mối thực hiện công tác BTNN - Công tác bồi thường nhà nước (Website Quản trị)](#dmcb-mh01), chi tiết [MH02 - Màn hình Chi tiết đầu mối của Tỉnh/Thành phố - Thông tin đầu mối thực hiện công tác BTNN - Công tác bồi thường nhà nước (Website Quản trị)](#dmcb-mh02) và Kết xuất Excel lấy theo phiên bản mới nhất. |
+| **[BR-DM-005]** | Tình trạng cập nhật | - `Đã cập nhật`: Tỉnh/Thành phố có ít nhất 01 phiên bản; `Chưa cập nhật`: chưa có phiên bản nào. |
 
 ---
 
-##### 4.3.3.19.3. MH01 - Màn hình Danh sách đầu mối Lãnh đạo, công chức BTNN
+<a id="dmcb-mh01"></a>
+##### 4.3.3.19.2. MH01 - Màn hình Danh sách đầu mối theo Tỉnh/Thành phố
+
+###### 4.3.3.19.2.1. Màn hình
+
+![MH01 - Màn hình Danh sách đầu mối theo Tỉnh/Thành phố](images/UC501_502_MH01_Danh_sach_dau_moi_btnn.png)
+
+###### 4.3.3.19.2.2. Mô tả thông tin trên màn hình
+
+| Trường thông tin | Kiểu dữ liệu | Bắt buộc | Mặc định | Mô tả |
+| :--- | :--- | :--- | :--- | :--- |
+| Tiêu đề màn hình | - | - | - | Control UI: Label<br>Hiển thị "Thông tin đầu mối thực hiện công tác BTNN"; dòng mô tả "Đầu mối Lãnh đạo Sở, Lãnh đạo Phòng, Chuyên viên thực hiện công tác bồi thường nhà nước của 34 Tỉnh/Thành phố". |
+| **I. Bộ lọc tìm kiếm** | - | - | - | Control UI: Khối thu gọn/mở rộng (Accordion) theo quy tắc chung. |
+| Tỉnh/Thành phố | Enum(String(100)) | Không | Tất cả | Control UI: Combobox.<br>- Gồm "Tất cả" và các Tỉnh/Thành phố trong [phạm vi dữ liệu Bộ Tư pháp - Sở Tư pháp - Danh mục và Phụ lục - Tài liệu tổng hợp](../../Tai%20lieu%20tong%20hop/04_Danh_muc_va_Phu_luc.md#quy-tac-pham-vi-du-lieu-btp-stp) của người dùng (mục a). |
+| Họ tên, số điện thoại đầu mối | String(255) | Không | Trống | Control UI: Text input.<br>- Placeholder: "Nhập họ tên hoặc số điện thoại...".<br>- Lấy các Tỉnh/Thành phố có ít nhất 01 người `Đang phụ trách` (phiên bản mới nhất) có Họ và tên chứa từ khóa (không phân biệt hoa thường, có dấu/không dấu) hoặc Số điện thoại chứa từ khóa. |
+| Tình trạng cập nhật | Enum(String(50)) | Không | Tất cả | Control UI: Combobox.<br>Gồm:<br>+ Tất cả<br>+ Đã cập nhật<br>+ Chưa cập nhật |
+| **II. Lọc nhanh tình trạng** | - | - | Tất cả | Control UI: Nhóm nút (Badge button) kèm số lượng: `Tất cả`, `Đã cập nhật`, `Chưa cập nhật`.<br>- Số lượng tính trên kết quả của bộ lọc tìm kiếm.<br>- Nút đang chọn hiển thị nổi bật. |
+| **III. Bảng danh sách kết quả** | - | - | 20 bản ghi/trang | Control UI: Data grid.<br>- Mỗi Tỉnh/Thành phố trong [phạm vi dữ liệu Bộ Tư pháp - Sở Tư pháp - Danh mục và Phụ lục - Tài liệu tổng hợp](../../Tai%20lieu%20tong%20hop/04_Danh_muc_va_Phu_luc.md#quy-tac-pham-vi-du-lieu-btp-stp) là 01 dòng (Bộ Tư pháp: 34 dòng), kể cả tỉnh chưa cập nhật.<br>- Thứ tự dòng theo thứ tự Danh mục Tỉnh/Thành phố.<br>- Thông tin đầu mối lấy theo phiên bản mới nhất, chỉ gồm người `Đang phụ trách`.<br>- Empty State: 01 dòng căn giữa (`colspan`), in nghiêng [MSG-INF-SYS-001]; ẩn thanh phân trang. |
+| STT | Integer(10) | Không | Theo trang hiện tại | Chỉ đọc. |
+| Tỉnh/Thành phố | String(100) | Không | Theo dữ liệu hệ thống | Chỉ đọc.<br>- Dòng 1 (in đậm): tên Tỉnh/Thành phố.<br>- Dòng 2: "Sở Tư pháp [Tỉnh/Thành phố]". |
+| Lãnh đạo Sở | List | Không | Theo dữ liệu hệ thống | Chỉ đọc.<br>- Mỗi người `Đang phụ trách` ở vị trí Lãnh đạo Sở hiển thị: Họ và tên; dòng phụ "[Chức vụ] - [Số điện thoại]".<br>- Hiển thị `—` nếu không có. |
+| Lãnh đạo Phòng | List | Không | Theo dữ liệu hệ thống | Như cột `Lãnh đạo Sở`, áp dụng cho vị trí Lãnh đạo Phòng. |
+| Chuyên viên | List | Không | Theo dữ liệu hệ thống | Như cột `Lãnh đạo Sở`, áp dụng cho vị trí Chuyên viên. |
+| Cập nhật lần cuối | String | Không | Theo dữ liệu hệ thống | Chỉ đọc.<br>- Dòng 1: thời điểm lưu phiên bản mới nhất, định dạng `HH:mm dd/mm/yyyy`.<br>- Dòng 2: "[Người cập nhật] (lần [Số thứ tự phiên bản])".<br>- Hiển thị `—` nếu chưa cập nhật. |
+| Tình trạng | Enum(String(50)) | Không | Theo dữ liệu hệ thống | Control UI: Badge.<br>+ `Đã cập nhật` (màu xanh): tỉnh đã có ít nhất 01 phiên bản.<br>+ `Chưa cập nhật` (màu vàng): tỉnh chưa có phiên bản nào. |
+| Thao tác | - | - | - | Control UI: Icon<br>+ Cập nhật: chỉ cho phép thao tác khi người dùng có quyền cập nhật Tỉnh/Thành phố trên dòng [BR-DM-001]; trường hợp khác hiển thị mờ, tooltip "Chỉ Sở Tư pháp của tỉnh được cập nhật".<br>+ Lịch sử thay đổi: chỉ cho phép thao tác khi tỉnh `Đã cập nhật` (có ít nhất 01 phiên bản); trường hợp khác hiển thị mờ, tooltip "Chưa có lịch sử thay đổi". |
+| Phân trang | - | - | 20 bản ghi/trang | Hiển thị "Hiển thị [từ] - [đến] của [tổng] bản ghi"; số bản ghi/trang: 10, 20, 50, 100; theo [Quy chuẩn Phân trang Danh sách - Danh mục và Phụ lục - Tài liệu tổng hợp](../../Tai%20lieu%20tong%20hop/04_Danh_muc_va_Phu_luc.md#quy-chuan-phan-trang). |
+
+###### 4.3.3.19.2.3. Chức năng trên màn hình
+
+| STT | Tên chức năng | Định dạng | Mô tả |
+| :--- | :--- | :--- | :--- |
+| 1 | Tìm kiếm | Button | Hệ thống lọc danh sách Tỉnh/Thành phố thỏa mãn đồng thời các tiêu chí đã nhập/chọn, cập nhật số lượng tại Lọc nhanh tình trạng và đưa về Trang 1. |
+|  |  |  | **TH1 - Có dữ liệu phù hợp**: Hiển thị danh sách kết quả. |
+|  |  |  | **TH2 - Không có dữ liệu**: Hiển thị Empty State [MSG-INF-SYS-001]. |
+| 2 | Xóa bộ lọc | Button | Hệ thống đưa các ô lọc về giá trị mặc định, chọn lại `Tất cả` tại Lọc nhanh tình trạng và tải lại danh sách từ Trang 1. |
+| 3 | Lọc nhanh tình trạng | Badge button | Hệ thống lọc danh sách theo tình trạng được chọn (kết hợp với bộ lọc tìm kiếm) và đưa về Trang 1. |
+| 4 | Kết xuất Excel | Button | Kết xuất bảng tổng hợp đầu mối theo [Quy chuẩn Kết xuất Excel dùng chung - Danh mục và Phụ lục - Tài liệu tổng hợp](../../Tai%20lieu%20tong%20hop/04_Danh_muc_va_Phu_luc.md#quy-chuan-ket-xuat-excel):<br>- Phạm vi: các Tỉnh/Thành phố thỏa mãn bộ lọc tìm kiếm và Lọc nhanh tình trạng hiện hành, không giới hạn theo trang.<br>- Tiêu đề: "BẢNG TỔNG HỢP ĐẦU MỐI THỰC HIỆN CÔNG TÁC BỒI THƯỜNG NHÀ NƯỚC"; dòng phụ "Số Tỉnh/Thành phố: [n]; thời điểm xuất: [HH:mm dd/mm/yyyy]"; chân bảng "Xuất ngày [HH:mm dd/mm/yyyy] bởi [Người dùng]".<br>- Mỗi người `Đang phụ trách` là 01 dòng, nhóm theo Tỉnh/Thành phố, trong mỗi tỉnh sắp theo vị trí Lãnh đạo Sở, Lãnh đạo Phòng, Chuyên viên. Tỉnh chưa có người đang phụ trách xuất 01 dòng với `Họ và tên` = "Chưa cập nhật".<br>- Cột: STT, Tỉnh/Thành phố, Sở Tư pháp, Vị trí, Họ và tên, Chức vụ, Số điện thoại, Email, Ngày bắt đầu phụ trách.<br>- Tên tệp: `yyyyMMdd_Tong_hop_dau_moi_cong_tac_BTNN.xlsx`. |
+|  |  |  | **TH1 - Không có dữ liệu**: Hệ thống hiển thị [MSG-WRN-SYS-001] và không tải tệp. |
+|  |  |  | **TH2 - Có dữ liệu**: Hệ thống tải tệp và hiển thị "Đã kết xuất [số dòng] dòng của [số tỉnh] Tỉnh/Thành phố." |
+| 5 | Row click | Row click | Click vào dòng (trừ các nút thao tác), hệ thống mở [MH02 - Màn hình Chi tiết đầu mối của Tỉnh/Thành phố - Thông tin đầu mối thực hiện công tác BTNN - Công tác bồi thường nhà nước (Website Quản trị)](#dmcb-mh02). |
+| 6 | Cập nhật | Icon button | Chỉ cho phép thao tác khi người dùng có quyền cập nhật Tỉnh/Thành phố trên dòng [BR-DM-001]; trường hợp khác hiển thị mờ.<br>- Hệ thống mở [MH03 - Màn hình Cập nhật đầu mối của Tỉnh/Thành phố - Thông tin đầu mối thực hiện công tác BTNN - Công tác bồi thường nhà nước (Website Quản trị)](#dmcb-mh03). |
+| 7 | Lịch sử thay đổi | Icon button | Chỉ cho phép thao tác khi tỉnh `Đã cập nhật`; trường hợp khác hiển thị mờ.<br>- Hệ thống mở [MH04 - Màn hình Lịch sử thay đổi đầu mối - Thông tin đầu mối thực hiện công tác BTNN - Công tác bồi thường nhà nước (Website Quản trị)](#dmcb-mh04). |
+| 8 | Phân trang & chuyển trang | Pagination | Theo [Quy chuẩn Phân trang Danh sách - Danh mục và Phụ lục - Tài liệu tổng hợp](../../Tai%20lieu%20tong%20hop/04_Danh_muc_va_Phu_luc.md#quy-chuan-phan-trang). |
+
+---
+
+<a id="dmcb-mh02"></a>
+##### 4.3.3.19.3. MH02 - Màn hình Chi tiết đầu mối của Tỉnh/Thành phố
 
 ###### 4.3.3.19.3.1. Màn hình
 
-![MH01 - Màn hình Danh sách đầu mối Lãnh đạo, công chức BTNN](images/UC501_502_MH01_Danh_sach_dau_moi_btnn.png)
+![MH02 - Màn hình Chi tiết đầu mối của Tỉnh/Thành phố](images/UC501_502_MH02_Chi_tiet_dau_moi_btnn.png)
 
 ###### 4.3.3.19.3.2. Mô tả thông tin trên màn hình
 
 | Trường thông tin | Kiểu dữ liệu | Bắt buộc | Mặc định | Mô tả |
 | :--- | :--- | :--- | :--- | :--- |
-| **I. Bộ lọc tìm kiếm** | - | - | - | Control UI: Khối thu gọn/mở rộng (Accordion).<br>- Không hiển thị tiêu đề khối.<br>- Mặc định hiển thị dạng mở rộng.<br>- Cho phép thu gọn/mở rộng khi click vào nút "Thu gọn"/"Mở rộng" ở góc phải khối; khi thu gọn, các giá trị lọc đã nhập được giữ nguyên. |
-| Họ và tên | String(255) | Không | Trống | Control UI: Text input.<br>- Placeholder: "Nhập họ và tên...".<br>- Tìm gần đúng; không phân biệt hoa thường, có dấu/không dấu. |
-| Số điện thoại | String(50) | Không | Trống | Control UI: Text input.<br>- Placeholder: "Nhập số điện thoại...".<br>- Tìm gần đúng; không phân biệt hoa thường, có dấu/không dấu. |
-| Tỉnh/Thành phố | Enum(String(100)) | Không | Tất cả | Control UI: Combobox.<br>- Tham chiếu Danh mục địa bàn (cấp Tỉnh/Thành phố). |
-| Vai trò phụ trách | Enum(String(50)) | Không | Tất cả | Control UI: Combobox.<br>Gồm:<br>+ Tất cả<br>+ Lãnh đạo phụ trách công tác BTNN<br>+ Công chức đầu mối |
-| Trạng thái | Enum(String(50)) | Không | Tất cả | Control UI: Combobox.<br>Gồm:<br>+ Tất cả<br>+ Đang phụ trách<br>+ Đã ngừng phụ trách |
-| **II. Bảng danh sách kết quả** | - | - | 20 bản ghi/trang | Control UI: Data grid.<br>- Không hiển thị tiêu đề và số lượng bản ghi phía trên bảng; tổng số bản ghi hiển thị tại thanh phân trang.<br>- Khi người dùng truy cập màn hình, hệ thống tự động tải Trang 1.<br>- Sắp xếp mặc định: theo "Ngày tạo" giảm dần.<br>- Trạng thái không có dữ liệu (Empty State): bảng hiển thị duy nhất 01 dòng căn giữa trên toàn bộ chiều rộng bảng (`colspan`), in nghiêng với nội dung theo MessageList dùng chung [MSG-INF-SYS-001]. |
-| STT | Integer(10) | Không | Theo trang hiện tại | - Chỉ đọc.<br>- Theo dữ liệu bản ghi. |
-| Tỉnh/Thành phố | Enum(String(100)) | Không | Theo dữ liệu hệ thống | - Chỉ đọc.<br>- Theo dữ liệu bản ghi. |
-| Đơn vị | String(255) | Không | Theo dữ liệu hệ thống | - Chỉ đọc.<br>- Theo dữ liệu bản ghi. |
-| Họ và tên | String(100) | Không | Theo dữ liệu hệ thống | - Chỉ đọc.<br>- Theo dữ liệu bản ghi. |
-| Chức vụ | String(100) | Không | Theo dữ liệu hệ thống | - Chỉ đọc.<br>- Theo dữ liệu bản ghi. |
-| Vai trò phụ trách | Enum(String(50)) | Không | Theo dữ liệu hệ thống | - Chỉ đọc.<br>- Theo dữ liệu bản ghi. |
-| Số điện thoại | String(20) | Không | Theo dữ liệu hệ thống | - Chỉ đọc.<br>- Theo dữ liệu bản ghi. |
-| Email | String(255) | Không | Theo dữ liệu hệ thống | - Chỉ đọc.<br>- Theo dữ liệu bản ghi.<br>- Hiển thị `-` nếu chưa nhập. |
-| Cán bộ xử lý | String(100) | Không | Theo dữ liệu hệ thống | Control UI: Text (Read-only).<br>- Họ và tên cán bộ đã nhập bản ghi (người tạo). |
-| Trạng thái | Enum(String(50)) | Không | Theo dữ liệu hệ thống | Control UI: Badge.<br>- Chỉ đọc.<br>- Theo dữ liệu bản ghi. |
-| Thao tác | - | - | - | Control UI: Icon<br>+ Sửa<br>+ Xóa<br>- Cột cố định bên phải lưới khi cuộn ngang. |
-| Phân trang | - | - | 20 bản ghi/trang | Phân trang, chuyển trang và cấu hình số dòng hiển thị theo quy tắc chung của hệ thống. |
+| Tiêu đề màn hình | - | - | - | Control UI: Label (dạng trang)<br>- MH02 hiển thị dạng trang toàn chiều rộng dưới tiêu đề màn hình, ẩn danh sách [MH01 - Màn hình Danh sách đầu mối theo Tỉnh/Thành phố - Thông tin đầu mối thực hiện công tác BTNN - Công tác bồi thường nhà nước (Website Quản trị)](#dmcb-mh01); đóng màn hình quay về MH01.<br>- Hiển thị "Thông tin đầu mối - [Tỉnh/Thành phố]". |
+| **I. Thông tin chung** |  |  |  |  |
+| Tỉnh/Thành phố | - | - | - | Control UI: Label. |
+| Sở Tư pháp | - | - | - | Control UI: Label<br>"Sở Tư pháp [Tỉnh/Thành phố]". |
+| Tình trạng | - | - | - | Control UI: Badge<br>`Đã cập nhật` / `Chưa cập nhật`. |
+| Cập nhật lần cuối | - | - | - | Control UI: Label<br>"[HH:mm dd/mm/yyyy] - [Người cập nhật] (lần [n])"; `—` nếu chưa cập nhật. |
+| Hiển thị cả người đã ngừng phụ trách | Boolean | Không | Không chọn | Control UI: Checkbox.<br>- Chỉ hiển thị khi tỉnh `Đã cập nhật`.<br>- Không chọn: chỉ hiển thị người `Đang phụ trách`; chọn: hiển thị cả người `Ngừng phụ trách`. |
+| **II. Danh sách đầu mối theo vị trí** |  |  |  | - Gồm 03 khối theo thứ tự: `Lãnh đạo Sở`, `Lãnh đạo Phòng`, `Chuyên viên`; tiêu đề khối kèm "([n] người đang phụ trách)".<br>- Dữ liệu theo phiên bản mới nhất.<br>- Khối không có người hiển thị in nghiêng "Chưa có đầu mối."<br>- Tỉnh `Chưa cập nhật`: thay toàn bộ phần này bằng dòng in nghiêng "Sở Tư pháp chưa cập nhật thông tin đầu mối." |
+| STT | Integer | - | - | Control UI: Label. |
+| Họ và tên | String(100) | - | - | Control UI: Label. |
+| Chức vụ | String(100) | - | - | Control UI: Label. |
+| Số điện thoại | String(20) | - | - | Control UI: Label. |
+| Email | String(255) | - | - | Control UI: Label; `-` nếu chưa nhập. |
+| Ngày bắt đầu | Date | - | - | Control UI: Label; định dạng `dd/mm/yyyy`. |
+| Trạng thái | Enum(String(50)) | - | - | Control UI: Badge<br>+ `Đang phụ trách` (màu xanh).<br>+ `Ngừng phụ trách` (màu xám), kèm dòng "từ [dd/mm/yyyy]"; cả dòng hiển thị màu xám. |
 
 ###### 4.3.3.19.3.3. Chức năng trên màn hình
 
 | STT | Tên chức năng | Định dạng | Mô tả |
 | :--- | :--- | :--- | :--- |
-| 1 | Tìm kiếm | Button | Khi người dùng click nút, hệ thống kiểm tra điều kiện dữ liệu và thực hiện tìm kiếm theo các trường hợp bên dưới: |
-|  |  |  | **TH1 - Hợp lệ (Có dữ liệu phù hợp)**: Hệ thống hiển thị danh sách các bản ghi thỏa mãn đồng thời các tiêu chí đã nhập/chọn và đưa về Trang 1. |
-|  |  |  | **TH2 - Không có dữ liệu trả về**: Bảng kết quả hiển thị duy nhất 01 dòng căn giữa (`colspan`), in nghiêng với nội dung [MSG-INF-SYS-001]; thanh phân trang hiển thị *"Hiển thị 0-0 trong tổng số 0 bản ghi"*, các nút điều hướng trang ở trạng thái khóa mờ. |
-| 2 | Xóa bộ lọc | Button | Hệ thống xóa toàn bộ tiêu chí tìm kiếm đã nhập/chọn, thiết lập các ô lọc về giá trị mặc định. |
-| 3 | Thêm mới | Button | Hệ thống mở [MH03 - Màn hình Thêm mới/Sửa đầu mối Lãnh đạo, công chức BTNN](#433195-mh03---màn-hình-thêm-mớisửa-đầu-mối-lãnh-đạo-công-chức-btnn) ở chế độ Thêm mới với form thông tin để trống. |
-| 4 | Kết xuất Excel | Button | Kết xuất danh sách ra tệp Excel theo [Quy chuẩn Kết xuất Excel dùng chung - Danh mục và Phụ lục - Tài liệu tổng hợp](../../Tai%20lieu%20tong%20hop/04_Danh_muc_va_Phu_luc.md#quy-chuan-ket-xuat-excel):<br>- Phạm vi: toàn bộ bản ghi thỏa mãn điều kiện tìm kiếm hiện hành, không giới hạn theo trang.<br>- Cột xuất theo thứ tự lưới, không gồm cột Thao tác: STT, Tỉnh/Thành phố, Đơn vị, Họ và tên, Chức vụ, Vai trò phụ trách, Số điện thoại, Email, Trạng thái.<br>- Tên tệp: `yyyyMMdd_Danh_sach_dau_moi_cong_tac_BTNN.xlsx`. |
-|  |  |  | **TH1 - Không có dữ liệu**: Hệ thống hiển thị [MSG-WRN-SYS-001] và không tải tệp. |
-|  |  |  | **TH2 - Có dữ liệu**: Hệ thống tải tệp Excel về máy người dùng. |
-| 5 | Sắp xếp cột | Header cột | Áp dụng trên các cột:<br>+ Tỉnh/Thành phố<br>+ Đơn vị<br>+ Họ và tên |
-|  |  |  | **TH1 - Chọn lại cột đang sắp xếp**: Hệ thống đảo chiều sắp xếp tăng dần/giảm dần và cập nhật icon mũi tên trên tiêu đề cột. |
-|  |  |  | **TH2 - Chọn cột khác**: Hệ thống sắp xếp danh sách theo cột được chọn. |
-| 6 | Row click | Row click | Khi người dùng click vào bất kỳ vị trí nào trên dòng dữ liệu (trừ các nút thao tác), hệ thống mở [MH02 - Màn hình Chi tiết đầu mối Lãnh đạo, công chức BTNN](#433194-mh02---màn-hình-chi-tiết-đầu-mối-lãnh-đạo-công-chức-btnn). |
-| 7 | Sửa | Icon button | Hệ thống mở [MH03 - Màn hình Thêm mới/Sửa đầu mối Lãnh đạo, công chức BTNN](#433195-mh03---màn-hình-thêm-mớisửa-đầu-mối-lãnh-đạo-công-chức-btnn) ở chế độ Sửa với dữ liệu hiện tại của bản ghi được điền sẵn. |
-| 8 | Xóa | Icon button | Hệ thống mở [Popup Xác nhận xóa](#433196-popup-xác-nhận-xóa). |
-| 9 | Phân trang & chuyển trang | Pagination | Phân trang, chuyển trang và cấu hình số dòng hiển thị theo quy tắc chung của hệ thống. |
+| 1 | Hiển thị cả người đã ngừng phụ trách | Checkbox | Hệ thống hiển thị lại danh sách đầu mối theo lựa chọn. |
+| 2 | Đóng | Button | Control UI: Button, nút đầu tiên của chân màn hình.<br>- Luôn hiển thị.<br>- Hệ thống đóng màn hình và quay lại [MH01 - Màn hình Danh sách đầu mối theo Tỉnh/Thành phố - Thông tin đầu mối thực hiện công tác BTNN - Công tác bồi thường nhà nước (Website Quản trị)](#dmcb-mh01).<br>- Chân màn hình hiển thị đúng các thao tác đang sáng trên lưới của tỉnh, theo thứ tự icon: `Cập nhật`, `Lịch sử thay đổi`. |
+| 3 | Cập nhật | Button | Chỉ hiển thị khi người dùng có quyền cập nhật Tỉnh/Thành phố đang xem [BR-DM-001].<br>- Hệ thống chuyển sang [MH03 - Màn hình Cập nhật đầu mối của Tỉnh/Thành phố - Thông tin đầu mối thực hiện công tác BTNN - Công tác bồi thường nhà nước (Website Quản trị)](#dmcb-mh03). |
+| 4 | Lịch sử thay đổi | Button | Chỉ hiển thị khi tỉnh `Đã cập nhật`.<br>- Hệ thống mở [MH04 - Màn hình Lịch sử thay đổi đầu mối - Thông tin đầu mối thực hiện công tác BTNN - Công tác bồi thường nhà nước (Website Quản trị)](#dmcb-mh04). |
 
 ---
 
-##### 4.3.3.19.4. MH02 - Màn hình Chi tiết đầu mối Lãnh đạo, công chức BTNN
+<a id="dmcb-mh03"></a>
+##### 4.3.3.19.4. MH03 - Màn hình Cập nhật đầu mối của Tỉnh/Thành phố
 
 ###### 4.3.3.19.4.1. Màn hình
 
-![MH02 - Màn hình Chi tiết đầu mối Lãnh đạo, công chức BTNN](images/UC501_502_MH02_Chi_tiet_dau_moi_btnn.png)
+![MH03 - Màn hình Cập nhật đầu mối của Tỉnh/Thành phố](images/UC501_502_MH03_Them_moi_sua_dau_moi_btnn.png)
 
 ###### 4.3.3.19.4.2. Mô tả thông tin trên màn hình
 
 | Trường thông tin | Kiểu dữ liệu | Bắt buộc | Mặc định | Mô tả |
 | :--- | :--- | :--- | :--- | :--- |
-| Tiêu đề màn hình | - | - | - | Control UI: Label<br>Hiển thị "Xem chi tiết thông tin đầu mối Lãnh đạo, công chức thực hiện công tác BTNN tại địa phương". |
-| **I. Thông tin chung** |  |  |  |  |
-| Trạng thái | - | - | - | Control UI: Label<br>Theo dữ liệu bản ghi (giá trị `Trạng thái`). |
-| Cán bộ xử lý | - | - | - | Control UI: Label<br>Theo dữ liệu bản ghi. |
-| Ngày tạo/cập nhật | - | - | - | Control UI: Label<br>Theo dữ liệu bản ghi. |
-| Chế độ | - | - | - | Control UI: Label<br>Hiển thị "Chỉ xem". |
-| **II. Thông tin đầu mối** |  |  |  |  |
-| Tỉnh/Thành phố | - | - | - | Control UI: Label<br>Theo dữ liệu bản ghi. |
-| Đơn vị | - | - | - | Control UI: Label<br>Theo dữ liệu bản ghi. |
-| Họ và tên | - | - | - | Control UI: Label<br>Theo dữ liệu bản ghi. |
-| Chức vụ | - | - | - | Control UI: Label<br>Theo dữ liệu bản ghi. |
-| Vai trò phụ trách | - | - | - | Control UI: Label<br>Theo dữ liệu bản ghi. |
-| Số điện thoại liên hệ | - | - | - | Control UI: Label<br>Theo dữ liệu bản ghi. |
-| Email | - | - | - | Control UI: Label<br>Theo dữ liệu bản ghi. |
-| Ngày bắt đầu phụ trách | - | - | - | Control UI: Label<br>Theo dữ liệu bản ghi. |
-| Trạng thái | - | - | - | Control UI: Label<br>Theo dữ liệu bản ghi. |
-| Ghi chú | - | - | - | Control UI: Label<br>Theo dữ liệu bản ghi. |
-| **III. Tài liệu đính kèm** |  |  |  |  |
-| Tài liệu đính kèm | - | - | - | Control UI: File link<br>Theo dữ liệu bản ghi. |
+| Tiêu đề màn hình | - | - | - | Control UI: Label (dạng trang)<br>- MH03 hiển thị dạng trang toàn chiều rộng dưới tiêu đề màn hình (cùng vùng hiển thị [MH02 - Màn hình Chi tiết đầu mối của Tỉnh/Thành phố - Thông tin đầu mối thực hiện công tác BTNN - Công tác bồi thường nhà nước (Website Quản trị)](#dmcb-mh02)), ẩn danh sách [MH01 - Màn hình Danh sách đầu mối theo Tỉnh/Thành phố - Thông tin đầu mối thực hiện công tác BTNN - Công tác bồi thường nhà nước (Website Quản trị)](#dmcb-mh01); đóng màn hình quay về MH01.<br>- Hiển thị "Cập nhật thông tin đầu mối - [Tỉnh/Thành phố]". |
+| Hướng dẫn | - | - | - | Control UI: Label<br>"Người thôi làm đầu mối: chọn "Ngừng phụ trách" (không xóa) để giữ lịch sử. Mỗi lần lưu, hệ thống ghi nhận 01 phiên bản trong Lịch sử thay đổi." |
+| **I. Danh sách đầu mối theo vị trí** |  |  |  | - Gồm 03 khối: `Lãnh đạo Sở`, `Lãnh đạo Phòng`, `Chuyên viên`; mỗi khối có nút `Thêm [Tên vị trí]` ở góc phải tiêu đề.<br>- Dữ liệu điền sẵn theo phiên bản mới nhất, gồm cả người `Ngừng phụ trách`; tỉnh chưa cập nhật thì để trống.<br>- Khối không có người hiển thị in nghiêng "Chưa có đầu mối. Bấm "Thêm" để bổ sung."<br>- Dòng mới thêm có nền xanh nhạt; dòng `Ngừng phụ trách` có nền xám và khóa các ô nhập.<br>- Không giới hạn số người mỗi vị trí. |
+| STT | Integer | - | Tự động | Control UI: Label. |
+| Họ và tên | String(100) | Có | Trống | Control UI: Text input.<br>- Placeholder: "Họ và tên *". |
+| Chức vụ | String(100) | Có | Trống | Control UI: Text input.<br>- Placeholder: "Chức vụ *". |
+| Số điện thoại | String(20) | Có | Trống | Control UI: Text input.<br>- Placeholder: "Số điện thoại *"; tối đa 11 ký tự.<br>- Áp dụng [BR-DM-003]. |
+| Email | String(255) | Không | Trống | Control UI: Text input.<br>- Placeholder: "Email".<br>- Áp dụng [BR-VAL-002] khi có dữ liệu. |
+| Ngày bắt đầu | Date | Có | Ngày hiện tại (dòng mới thêm) | Control UI: Date input.<br>- Tối đa 10 ký tự.<br>- Phải là ngày hợp lệ, không lớn hơn ngày hiện tại. |
+| Thao tác | - | - | - | Control UI: Button theo trạng thái dòng:<br>+ Dòng mới thêm (chưa lưu): `Xóa dòng`.<br>+ Dòng đã lưu, `Đang phụ trách`: `Ngừng phụ trách`.<br>+ Dòng đã lưu, `Ngừng phụ trách`: `Phụ trách lại`. |
+| **II. Nội dung thay đổi / ghi chú** |  |  |  |  |
+| Nội dung thay đổi / ghi chú | Text(1000) | Không | Trống | Control UI: Textarea.<br>- Placeholder: "Ví dụ: Ông A chuyển công tác, bổ sung Bà B làm chuyên viên đầu mối".<br>- Lưu vào phiên bản mới, hiển thị tại [MH04 - Màn hình Lịch sử thay đổi đầu mối - Thông tin đầu mối thực hiện công tác BTNN - Công tác bồi thường nhà nước (Website Quản trị)](#dmcb-mh04). |
 
 ###### 4.3.3.19.4.3. Chức năng trên màn hình
 
 | STT | Tên chức năng | Định dạng | Mô tả |
 | :--- | :--- | :--- | :--- |
-| 1 | Xem file | Link | Khi click vào liên kết "Xem file" của tài liệu đính kèm, hệ thống mở nội dung file tại một tab trình duyệt mới. |
-| 2 | Sửa | Button | Hệ thống mở [MH03 - Màn hình Thêm mới/Sửa đầu mối Lãnh đạo, công chức BTNN](#433195-mh03---màn-hình-thêm-mớisửa-đầu-mối-lãnh-đạo-công-chức-btnn) ở chế độ Sửa với dữ liệu hiện tại của bản ghi được điền sẵn. |
-| 3 | Xóa | Button | Hệ thống mở [Popup Xác nhận xóa](#433196-popup-xác-nhận-xóa); nếu người dùng chọn `Đồng ý`, hệ thống xóa bản ghi, đóng màn hình chi tiết và quay lại [MH01 - Màn hình Danh sách đầu mối Lãnh đạo, công chức BTNN](#433193-mh01---màn-hình-danh-sách-đầu-mối-lãnh-đạo-công-chức-btnn). |
-| 4 | Đóng | Button | Khi người dùng click nút "Đóng" ở góc phải tiêu đề hoặc ở chân màn hình, hệ thống đóng màn hình chi tiết và quay lại [MH01 - Màn hình Danh sách đầu mối Lãnh đạo, công chức BTNN](#433193-mh01---màn-hình-danh-sách-đầu-mối-lãnh-đạo-công-chức-btnn). |
+| 1 | Thêm [Tên vị trí] | Button | Hệ thống thêm 01 dòng trống vào cuối khối vị trí tương ứng, `Ngày bắt đầu` mặc định ngày hiện tại, trạng thái `Đang phụ trách`. Nội dung ghi chú đang nhập được giữ nguyên. |
+| 2 | Xóa dòng | Button | Chỉ áp dụng dòng mới thêm chưa lưu. Hệ thống xóa dòng ngay, không hiển thị popup xác nhận. |
+| 3 | Ngừng phụ trách | Button | Hệ thống mở [Popup Xác nhận ngừng phụ trách - Thông tin đầu mối thực hiện công tác BTNN - Công tác bồi thường nhà nước (Website Quản trị)](#dmcb-popup-ngung-phu-trach). Khi người dùng chọn `Đồng ý`, dòng chuyển trạng thái `Ngừng phụ trách`, ngày ngừng phụ trách = ngày hiện tại, khóa các ô nhập. Thay đổi chỉ ghi nhận khi `Lưu thông tin`. Áp dụng [BR-DM-002]. |
+| 4 | Phụ trách lại | Button | Hệ thống chuyển dòng về `Đang phụ trách`, xóa ngày ngừng phụ trách, mở khóa các ô nhập; không hiển thị popup xác nhận. |
+| 5 | Lưu thông tin | Button | Hệ thống kiểm tra dữ liệu các dòng `Đang phụ trách` (bỏ khoảng trắng thừa đầu cuối) và xử lý theo các trường hợp bên dưới. Dòng `Ngừng phụ trách` không kiểm tra. |
+|  |  |  | **TH1 - Bỏ trống trường bắt buộc**: Vi phạm [BR-VAL-001] (`Họ và tên`, `Chức vụ`, `Số điện thoại`, `Ngày bắt đầu`). Hệ thống viền đỏ ô lỗi, hiển thị [MSG-ERR-VAL-001] "Đây là trường bắt buộc" dưới ô và focus vào ô lỗi đầu tiên. |
+|  |  |  | **TH2 - Dữ liệu không đúng định dạng**: `Số điện thoại` vi phạm [BR-DM-003], hiển thị "Số điện thoại không đúng định dạng"; `Email` có dữ liệu nhưng sai định dạng [BR-VAL-002], hiển thị "Email không đúng định dạng"; `Ngày bắt đầu` không phải ngày hợp lệ `dd/mm/yyyy` hoặc lớn hơn ngày hiện tại, hiển thị "Ngày không hợp lệ hoặc lớn hơn ngày hiện tại". Hệ thống không cho phép lưu. |
+|  |  |  | **TH3 - Không có thay đổi**: Dữ liệu hợp lệ nhưng không khác phiên bản mới nhất. Hệ thống hiển thị "Không có thay đổi để lưu.", không tạo phiên bản mới và giữ nguyên màn hình. |
+|  |  |  | **TH4 - Hợp lệ**: Hệ thống ghi nhận 01 phiên bản mới theo [BR-DM-004], đóng màn hình, tải lại danh sách [MH01 - Màn hình Danh sách đầu mối theo Tỉnh/Thành phố - Thông tin đầu mối thực hiện công tác BTNN - Công tác bồi thường nhà nước (Website Quản trị)](#dmcb-mh01) và hiển thị "Đã lưu thông tin đầu mối [Tỉnh/Thành phố] (lần [n])" [MSG-SUC-SYS-002]. |
+| 6 | Hủy bỏ | Button | Hệ thống đóng màn hình, không lưu dữ liệu và quay lại [MH01 - Màn hình Danh sách đầu mối theo Tỉnh/Thành phố - Thông tin đầu mối thực hiện công tác BTNN - Công tác bồi thường nhà nước (Website Quản trị)](#dmcb-mh01). |
 
 ---
 
-##### 4.3.3.19.5. MH03 - Màn hình Thêm mới/Sửa đầu mối Lãnh đạo, công chức BTNN
+<a id="dmcb-mh04"></a>
+##### 4.3.3.19.5. MH04 - Màn hình Lịch sử thay đổi đầu mối
 
 ###### 4.3.3.19.5.1. Màn hình
 
-![MH03 - Màn hình Thêm mới/Sửa đầu mối Lãnh đạo, công chức BTNN](images/UC501_502_MH03_Them_moi_sua_dau_moi_btnn.png)
+![MH04 - Màn hình Lịch sử thay đổi đầu mối](images/UC501_502_MH04_Lich_su_thay_doi_dau_moi_btnn.png)
 
 ###### 4.3.3.19.5.2. Mô tả thông tin trên màn hình
 
 | Trường thông tin | Kiểu dữ liệu | Bắt buộc | Mặc định | Mô tả |
 | :--- | :--- | :--- | :--- | :--- |
-| Tiêu đề màn hình | - | - | Theo ngữ cảnh | Control UI: Label<br>Hiển thị "Thêm mới thông tin đầu mối Lãnh đạo, công chức thực hiện công tác BTNN tại địa phương" hoặc "Sửa thông tin đầu mối Lãnh đạo, công chức thực hiện công tác BTNN tại địa phương". |
-| **I. Thông tin chung** |  |  |  |  |
-| Trạng thái | - | - | Theo ngữ cảnh | Control UI: Label<br>Thêm mới hiển thị "Đang nhập"; Sửa hiển thị theo dữ liệu bản ghi. |
-| Cán bộ xử lý | - | - | Theo tài khoản đăng nhập | Control UI: Label<br>Theo dữ liệu bản ghi. |
-| Ngày tạo/cập nhật | - | - | Theo dữ liệu hệ thống | Control UI: Label<br>Định dạng `dd/mm/yyyy`. |
-| Chế độ | - | - | Theo ngữ cảnh | Control UI: Label<br>Hiển thị "Thêm mới" hoặc "Sửa". |
-| **II. Thông tin đầu mối** |  |  |  |  |
-| Tỉnh/Thành phố | Enum(String(100)) | Có | Trống | Control UI: Combobox.<br>- Tham chiếu Danh mục địa bàn (cấp Tỉnh/Thành phố), hiển thị toàn bộ Tỉnh/Thành phố trên toàn quốc.<br>- Không lấy theo đơn vị của người dùng đăng nhập; cán bộ Bộ Tư pháp chọn Tỉnh/Thành phố nơi đầu mối công tác. |
-| Đơn vị | Enum(String(255)) | Có | Sở Tư pháp của Tỉnh/Thành phố đã chọn | Control UI: Combobox.<br>- Tham chiếu Danh mục các đơn vị trên hệ thống [DM_DON_VI], lọc theo quy tắc chọn Đơn vị bên dưới.<br>- Khóa, hiển thị "-- Chọn Tỉnh/Thành phố trước --" khi chưa chọn `Tỉnh/Thành phố`. |
-| Họ và tên | String(100) | Có | Trống | Control UI: Text input.<br>- Placeholder: "Nhập họ và tên...". |
-| Chức vụ | String(100) | Có | Trống | Control UI: Text input.<br>- Placeholder: "Nhập chức vụ...". |
-| Vai trò phụ trách | Enum(String(50)) | Có | Lãnh đạo phụ trách công tác BTNN | Control UI: Combobox.<br>Gồm:<br>+ Lãnh đạo phụ trách công tác BTNN<br>+ Công chức đầu mối |
-| Số điện thoại liên hệ | String(20) | Có | Trống | Control UI: Text input.<br>- Placeholder: "Nhập số điện thoại liên hệ...".<br>- Áp dụng rule số điện thoại [BR-VAL-003]. |
-| Email | String(255) | Không | Trống | Control UI: Text input.<br>- Placeholder: "Nhập email...".<br>- Áp dụng rule Email [BR-VAL-002] khi có dữ liệu. |
-| Ngày bắt đầu phụ trách | Date | Có | Trống | Control UI: Date input.<br>- Placeholder: "dd/mm/yyyy".<br>- Không lớn hơn ngày hiện tại theo [BR-VAL-008]. |
-| Trạng thái | Enum(String(50)) | Có | Đang phụ trách | Control UI: Combobox.<br>Gồm:<br>+ Đang phụ trách<br>+ Đã ngừng phụ trách |
-| Ghi chú | Text(500) | Không | Trống | Control UI: Textarea.<br>- Placeholder: "Nhập ghi chú...". |
-| **III. Tài liệu đính kèm** |  |  |  |  |
-| Tài liệu đính kèm | List(File) | Không | Trống | Control UI: Bảng tài liệu đính kèm gồm các cột `STT`, `Tên tài liệu, văn bản`, `File đính kèm`, `Thao tác`; nút `Thêm tài liệu` dưới bảng.<br>- Cột `Tên tài liệu, văn bản`: Text input. Placeholder: "Nhập tên tài liệu, văn bản".<br>- Cột `File đính kèm`: khi dòng chưa có file hiển thị nút `Tải file`; khi đã có file hiển thị tên file.<br>- Cột `Thao tác` gồm:<br>+ Xem file (khóa mờ khi dòng chưa có file)<br>+ Xóa<br>- Áp dụng [BR-FILE-010]. |
-
-**Quy tắc chọn Đơn vị theo Tỉnh/Thành phố**
-
-\- Danh sách `Đơn vị` chỉ gồm các đơn vị trong Cơ cấu tổ chức [DM_DON_VI] có `Tỉnh/Thành phố` trùng với `Tỉnh/Thành phố` đã chọn và `Cấp đơn vị` là `Cấp Tỉnh/Thành phố` hoặc `Đơn vị trực thuộc/Phòng ban` thuộc các đơn vị cấp tỉnh đó.
-
-\- Khi người dùng chọn hoặc đổi `Tỉnh/Thành phố`, hệ thống tải lại danh sách `Đơn vị` và tự chọn Sở Tư pháp của Tỉnh/Thành phố mới; người dùng được chọn lại đơn vị khác trong danh sách.
-
-\- Khi người dùng xóa giá trị `Tỉnh/Thành phố`, hệ thống xóa giá trị `Đơn vị` và khóa ô `Đơn vị`.
-
-\- Ở chế độ Sửa, hệ thống giữ nguyên `Đơn vị` đã lưu nếu đơn vị đó thuộc `Tỉnh/Thành phố` của bản ghi.
+| Tiêu đề màn hình | - | - | - | Control UI: Label (Popup; giữ dạng popup, hiển thị trên [MH01 - Màn hình Danh sách đầu mối theo Tỉnh/Thành phố - Thông tin đầu mối thực hiện công tác BTNN - Công tác bồi thường nhà nước (Website Quản trị)](#dmcb-mh01) hoặc [MH02 - Màn hình Chi tiết đầu mối của Tỉnh/Thành phố - Thông tin đầu mối thực hiện công tác BTNN - Công tác bồi thường nhà nước (Website Quản trị)](#dmcb-mh02))<br>Hiển thị "Lịch sử thay đổi đầu mối - [Tỉnh/Thành phố]". |
+| **I. Danh sách phiên bản** | - | - | - | Control UI: Data grid, không phân trang.<br>- Mỗi lần lưu là 01 dòng; sắp xếp theo `Lần` giảm dần (mới nhất trên cùng). |
+| Lần | Integer | - | - | Control UI: Label<br>- Căn giữa.<br>- Số thứ tự phiên bản, tăng dần từ 1 theo từng Tỉnh/Thành phố. |
+| Thời gian | DateTime | - | - | Control UI: Label; định dạng `HH:mm dd/mm/yyyy`. |
+| Người cập nhật | String(100) | - | - | Control UI: Label<br>Họ và tên người dùng đã lưu phiên bản. |
+| Nội dung thay đổi | Text | - | - | Control UI: Danh sách gạch đầu dòng, mỗi thay đổi 01 dòng, phân màu theo loại:<br>+ Thêm người (màu xanh lá): "Thêm [Vị trí]: [Họ và tên]"; "Phụ trách lại [Vị trí]: [Họ và tên]".<br>+ Thay đổi thông tin (màu cam): "[Họ và tên cũ] ([Vị trí]): [Trường] [Giá trị cũ] → [Giá trị mới]; ..."; giá trị rỗng hiển thị "(trống)".<br>+ Ngừng phụ trách (màu đỏ): "Ngừng phụ trách [Vị trí]: [Họ và tên]".<br>- Có ghi chú thì hiển thị thêm dòng "Ghi chú: [Nội dung]". |
+| Đầu mối hiện tại | - | - | - | Control UI: Link "Xem danh sách". |
 
 ###### 4.3.3.19.5.3. Chức năng trên màn hình
 
 | STT | Tên chức năng | Định dạng | Mô tả |
 | :--- | :--- | :--- | :--- |
-| 1 | Lưu thông tin | Button | Khi người dùng click nút, hệ thống kiểm tra dữ liệu và xử lý theo các trường hợp bên dưới: |
-|  |  |  | **TH1 - Bỏ trống trường bắt buộc**: Vi phạm [BR-VAL-001] (chưa nhập/chọn các trường có dấu `*`). Hệ thống viền đỏ các ô lỗi, hiển thị "Đây là trường bắt buộc" ngay dưới từng ô và focus vào ô lỗi đầu tiên. |
-|  |  |  | **TH2 - Dữ liệu không đúng định dạng**: `Số điện thoại liên hệ` sai định dạng vi phạm [BR-VAL-003], hiển thị [MSG-ERR-VAL-003]; `Email` có dữ liệu nhưng sai định dạng vi phạm [BR-VAL-002], hiển thị [MSG-ERR-VAL-002]; `Ngày bắt đầu phụ trách` lớn hơn ngày hiện tại vi phạm [BR-VAL-008], hiển thị [MSG-ERR-VAL-008]. Hệ thống không cho phép lưu. |
-|  |  |  | **TH3 - Trùng bản ghi**: Bản ghi được xác định bởi các thông tin `Họ và tên`, `Đơn vị`, `Vai trò phụ trách`. Nếu các thông tin này trùng với một bản ghi khác đang tồn tại, hệ thống viền đỏ các ô tương ứng, hiển thị cảnh báo "Đầu mối đã tồn tại trong hệ thống (trùng Họ và tên, Đơn vị và Vai trò phụ trách)" dưới ô `Họ và tên` và không cho phép lưu.<br>- So sánh sau khi bỏ khoảng trắng thừa, không phân biệt hoa thường.<br>- Ở chế độ Sửa, hệ thống bỏ qua chính bản ghi đang sửa. |
-|  |  |  | **TH4 - Trùng Số điện thoại liên hệ**: Dữ liệu hợp lệ, không trùng đủ thông tin xác định nhưng `Số điện thoại liên hệ` trùng với một hoặc nhiều bản ghi khác (so sánh sau khi bỏ khoảng trắng thừa, không phân biệt hoa thường). Hệ thống không chặn lưu, mở [Popup Cảnh báo trùng số điện thoại](#433197-popup-cảnh-báo-trùng-số-điện-thoại) để người dùng quyết định:<br>+ Tiếp tục lưu: hệ thống lưu như trường hợp Hợp lệ.<br>+ Hủy bỏ: hệ thống đóng popup, giữ nguyên dữ liệu đang nhập để người dùng sửa. |
-|  |  |  | **TH5 - Hợp lệ - Thêm mới**: Hệ thống lưu bản ghi, đóng màn hình, tải lại danh sách và hiển thị [MSG-SUC-SYS-003]. |
-|  |  |  | **TH6 - Hợp lệ - Sửa**: Hệ thống cập nhật bản ghi, đóng màn hình, tải lại danh sách và hiển thị [MSG-SUC-SYS-002]. |
-| 2 | Tải lên | Button | Hệ thống mở trình chọn file cho dòng tài liệu tương ứng; sau khi chọn, hiển thị tên file tại cột `File đính kèm`. |
-| 3 | Xem file | Link | Hệ thống mở file của dòng tài liệu tại một tab trình duyệt mới. |
-| 4 | Xóa | Icon button | Hệ thống xóa dòng tài liệu khỏi bảng ngay, không hiển thị popup xác nhận. |
-| 5 | Thêm tài liệu | Button | Hệ thống thêm 01 dòng tài liệu trống vào cuối bảng tài liệu đính kèm. |
-| 6 | Hủy bỏ | Button | Khi người dùng click nút "Hủy bỏ" ở chân màn hình hoặc nút "Đóng" ở góc phải tiêu đề, hệ thống đóng màn hình, không lưu dữ liệu và quay lại [MH01 - Màn hình Danh sách đầu mối Lãnh đạo, công chức BTNN](#433193-mh01---màn-hình-danh-sách-đầu-mối-lãnh-đạo-công-chức-btnn). |
+| 1 | Xem danh sách | Link | Hệ thống hiển thị danh sách đầu mối của phiên bản được chọn trong cùng popup:<br>- Tiêu đề: "Đầu mối [Tỉnh/Thành phố] - lần cập nhật [n] ([HH:mm dd/mm/yyyy])".<br>- Dòng thông tin: "Người cập nhật: [Họ và tên] - Ghi chú: [Nội dung]".<br>- Danh sách 03 khối vị trí như [MH02 - Màn hình Chi tiết đầu mối của Tỉnh/Thành phố - Thông tin đầu mối thực hiện công tác BTNN - Công tác bồi thường nhà nước (Website Quản trị)](#dmcb-mh02), luôn gồm cả người `Ngừng phụ trách`, chỉ đọc. |
+| 2 | Quay lại lịch sử | Button | Hiển thị khi đang xem danh sách đầu mối của một lần cập nhật (link `Xem danh sách` tại cột `Đầu mối hiện tại`). Hệ thống quay lại danh sách phiên bản. |
+| 3 | Đóng | Button | Click nút "Đóng" hoặc biểu tượng đóng ở góc phải tiêu đề, hệ thống đóng popup và quay lại màn hình trước đó ([MH01 - Màn hình Danh sách đầu mối theo Tỉnh/Thành phố - Thông tin đầu mối thực hiện công tác BTNN - Công tác bồi thường nhà nước (Website Quản trị)](#dmcb-mh01) hoặc [MH02 - Màn hình Chi tiết đầu mối của Tỉnh/Thành phố - Thông tin đầu mối thực hiện công tác BTNN - Công tác bồi thường nhà nước (Website Quản trị)](#dmcb-mh02)). |
 
 ---
 
-##### 4.3.3.19.6. Popup Xác nhận xóa
+<a id="dmcb-popup-ngung-phu-trach"></a>
+##### 4.3.3.19.6. Popup Xác nhận ngừng phụ trách
 
 ###### 4.3.3.19.6.1. Màn hình
 
-![Popup Xác nhận xóa](images/UC501_502_POPUP_Xac_nhan.png)
+![Popup Xác nhận ngừng phụ trách](images/UC501_502_POPUP_Xac_nhan.png)
 
 ###### 4.3.3.19.6.2. Mô tả thông tin trên màn hình
 
 | Trường thông tin | Kiểu dữ liệu | Bắt buộc | Mặc định | Mô tả |
 | :--- | :--- | :--- | :--- | :--- |
-| Tiêu đề popup | - | - | - | Control UI: Label<br>Hiển thị "Xác nhận". |
-| Nội dung xác nhận | - | - | - | Control UI: Label<br>Áp dụng message xác nhận [MSG-CFM-SYS-001]. |
+| Tiêu đề popup | - | - | - | Control UI: Label<br>Hiển thị "Xác nhận ngừng phụ trách". |
+| Nội dung xác nhận | - | - | - | Control UI: Label<br>Hiển thị "Chuyển "[Họ và tên]" ([Vị trí]) sang Ngừng phụ trách?". |
 
 ###### 4.3.3.19.6.3. Chức năng trên màn hình
 
 | STT | Tên chức năng | Định dạng | Mô tả |
 | :--- | :--- | :--- | :--- |
-| 1 | Đồng ý | Button | Hệ thống đóng popup và thực hiện xóa:<br>+ Xóa bản ghi: xóa vĩnh viễn bản ghi khỏi hệ thống, tải lại danh sách và hiển thị [MSG-SUC-SYS-002].<br>+ Xóa tài liệu đính kèm: xóa dòng tài liệu khỏi bảng. |
-| 2 | Hủy bỏ | Button | Khi người dùng click nút "Hủy bỏ" hoặc biểu tượng đóng ở góc phải tiêu đề popup, hệ thống đóng popup và không thực hiện thao tác. |
-
----
-
-##### 4.3.3.19.7. Popup Cảnh báo trùng số điện thoại
-
-###### 4.3.3.19.7.1. Màn hình
-
-![Popup Cảnh báo trùng số điện thoại](images/UC501_502_POPUP_Canh_bao_trung_so_dien_thoai.png)
-
-###### 4.3.3.19.7.2. Mô tả thông tin trên màn hình
-
-| Trường thông tin | Kiểu dữ liệu | Bắt buộc | Mặc định | Mô tả |
-| :--- | :--- | :--- | :--- | :--- |
-| Tiêu đề popup | - | - | - | Control UI: Label<br>Hiển thị "Cảnh báo trùng số điện thoại". |
-| Nội dung cảnh báo | - | - | - | Control UI: Label<br>Hiển thị "Số điện thoại "[Số điện thoại đang nhập]" đã tồn tại ở:", tiếp theo mỗi bản ghi trùng hiển thị 01 dòng dạng "- [Họ và tên] ([Đơn vị], [Vai trò phụ trách])", cuối cùng là câu hỏi "Bạn có muốn tiếp tục lưu không?". |
-
-###### 4.3.3.19.7.3. Chức năng trên màn hình
-
-| STT | Tên chức năng | Định dạng | Mô tả |
-| :--- | :--- | :--- | :--- |
-| 1 | Tiếp tục lưu | Button | Hệ thống đóng popup cảnh báo và lưu bản ghi theo trường hợp Hợp lệ - Thêm mới hoặc Hợp lệ - Sửa của chức năng `Lưu thông tin` tại [MH03 - Màn hình Thêm mới/Sửa đầu mối Lãnh đạo, công chức BTNN](#433195-mh03---màn-hình-thêm-mớisửa-đầu-mối-lãnh-đạo-công-chức-btnn). |
-| 2 | Hủy bỏ | Button | Khi người dùng click nút "Hủy bỏ" hoặc biểu tượng đóng ở góc phải tiêu đề popup, hệ thống đóng popup cảnh báo, không lưu và giữ nguyên dữ liệu đang nhập tại [MH03 - Màn hình Thêm mới/Sửa đầu mối Lãnh đạo, công chức BTNN](#433195-mh03---màn-hình-thêm-mớisửa-đầu-mối-lãnh-đạo-công-chức-btnn). |
+| 1 | Đồng ý | Button | Hệ thống đóng popup và chuyển dòng tương ứng tại [MH03 - Màn hình Cập nhật đầu mối của Tỉnh/Thành phố - Thông tin đầu mối thực hiện công tác BTNN - Công tác bồi thường nhà nước (Website Quản trị)](#dmcb-mh03) sang `Ngừng phụ trách` (chưa lưu). |
+| 2 | Hủy | Button | Click nút "Hủy" hoặc biểu tượng đóng ở góc phải tiêu đề popup, hệ thống đóng popup và không thay đổi. |

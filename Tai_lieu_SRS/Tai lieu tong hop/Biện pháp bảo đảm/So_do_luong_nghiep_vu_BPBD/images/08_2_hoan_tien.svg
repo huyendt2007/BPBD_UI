@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="940" viewBox="0 0 980 940" font-family="Arial, Helvetica, sans-serif">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2f6fb0"/></marker></defs>
+<rect x="0" y="0" width="980" height="940" fill="#ffffff"/>
+<rect x="10" y="10" width="960" height="920" fill="#fff" stroke="#333333" stroke-width="1.2"/>
+<line x1="10" y1="50" x2="970" y2="50" stroke="#333333"/>
+<text x="20" y="36" font-size="15" font-weight="bold" fill="#111">QT8.2. Hoàn tiền hồ sơ trực tuyến bị từ chối</text>
+<rect x="10" y="50" width="240" height="40" fill="#f3f6fa" stroke="#333333" stroke-width="0.8"/>
+<text x="130" y="74" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#111">Luồng / phân hệ khác</text>
+<rect x="250" y="50" width="480" height="40" fill="#f3f6fa" stroke="#333333" stroke-width="0.8"/>
+<text x="490" y="74" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#111">Hệ thống</text>
+<line x1="250" y1="50" x2="250" y2="930" stroke="#333333" stroke-width="0.8"/>
+<rect x="730" y="50" width="240" height="40" fill="#f3f6fa" stroke="#333333" stroke-width="0.8"/>
+<text x="850" y="74" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#111">Cán bộ thu phí</text>
+<line x1="730" y1="50" x2="730" y2="930" stroke="#333333" stroke-width="0.8"/>
+<polyline points="130,178 130,238.75" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<polyline points="210,270 290,270" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<polyline points="370,297.25 370,355" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<polyline points="370,425 370,475" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<polyline points="440,390 530,390" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<polyline points="370,545 370,595" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<polyline points="370,665 370,722.75" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<polyline points="440,630 530,630" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<polyline points="370,777.25 370,842" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<polyline points="690,630 770,630" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<polyline points="690,390 770,390" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<polyline points="850,358.75 850,298" fill="none" stroke="#2f6fb0" stroke-width="1.4" marker-end="url(#ah)"/>
+<polyline points="820,661.25 820,670 700,670 700,510 450,510" fill="none" stroke="#2f6fb0" stroke-width="1.4" stroke-dasharray="5,4" marker-end="url(#ah)"/>
+<polyline points="640,432.75 640,500 820,500 820,598.75" fill="none" stroke="#2f6fb0" stroke-width="1.4" stroke-dasharray="5,4" marker-end="url(#ah)"/>
+<circle cx="130" cy="150" r="28" fill="#fff" stroke="#333333" stroke-width="1"/>
+<text x="130" y="153" font-size="11.5" text-anchor="middle" fill="#111">Bắt đầu</text>
+<polygon points="50,238.75 196,238.75 210,270 196,301.25 50,301.25" fill="#ede7f6" stroke="#5e35b1" stroke-width="1.2"/>
+<text x="124" y="258.25" font-size="12.5" text-anchor="middle" fill="#111">Từ QT3.2, QT4.1: từ chối</text>
+<text x="124" y="273.75" font-size="12.5" text-anchor="middle" fill="#111">hồ sơ trực tuyến đã thanh</text>
+<text x="124" y="289.25" font-size="12.5" text-anchor="middle" fill="#111">toán</text>
+<rect x="290" y="242.75" width="160" height="54.5" rx="1" fill="#c9f1f5" stroke="#333333" stroke-width="1"/>
+<text x="370" y="262.25" font-size="12.5" text-anchor="middle" fill="#111">Tạo yêu cầu hoàn tiền</text>
+<rect x="298.921142578125" y="270.25" width="142.15771484375" height="19" rx="9" fill="#fff3c4" stroke="#c99a06" stroke-width="0.8"/>
+<text x="370" y="282.25" font-size="11" text-anchor="middle" fill="#6b4e00">Chờ gửi yêu cầu hoàn tiền</text>
+<polygon points="370,355 440,390 370,425 300,390" fill="#ffffff" stroke="#333333" stroke-width="1"/>
+<text x="370" y="386" font-size="11.5" text-anchor="middle" fill="#111">Gửi được theo</text>
+<text x="370" y="400" font-size="11.5" text-anchor="middle" fill="#111">giao dịch gốc?</text>
+<rect x="290" y="475" width="160" height="70" rx="1" fill="#c9f1f5" stroke="#333333" stroke-width="1"/>
+<text x="370" y="494.5" font-size="12.5" text-anchor="middle" fill="#111">Gửi yêu cầu sang Cổng</text>
+<text x="370" y="510" font-size="12.5" text-anchor="middle" fill="#111">thanh toán</text>
+<rect x="302.52783203125" y="518" width="134.9443359375" height="19" rx="9" fill="#fff3c4" stroke="#c99a06" stroke-width="0.8"/>
+<text x="370" y="530" font-size="11" text-anchor="middle" fill="#6b4e00">Đã gửi yêu cầu hoàn tiền</text>
+<polygon points="370,595 440,630 370,665 300,630" fill="#ffffff" stroke="#333333" stroke-width="1"/>
+<text x="370" y="626" font-size="11.5" text-anchor="middle" fill="#111">Cổng phản</text>
+<text x="370" y="640" font-size="11.5" text-anchor="middle" fill="#111">hồi?</text>
+<rect x="290" y="722.75" width="160" height="54.5" rx="1" fill="#c9f1f5" stroke="#333333" stroke-width="1"/>
+<text x="370" y="742.25" font-size="12.5" text-anchor="middle" fill="#111">Hoàn tiền xong</text>
+<rect x="311.709716796875" y="750.25" width="116.58056640625" height="19" rx="9" fill="#fff3c4" stroke="#c99a06" stroke-width="0.8"/>
+<text x="370" y="762.25" font-size="11" text-anchor="middle" fill="#6b4e00">Hoàn tiền thành công</text>
+<rect x="530" y="595" width="160" height="70" rx="1" fill="#c9f1f5" stroke="#333333" stroke-width="1"/>
+<text x="610" y="614.5" font-size="12.5" text-anchor="middle" fill="#111">Hoàn tiền không thành</text>
+<text x="610" y="630" font-size="12.5" text-anchor="middle" fill="#111">công</text>
+<rect x="560.88623046875" y="638" width="98.2275390625" height="19" rx="9" fill="#fff3c4" stroke="#c99a06" stroke-width="0.8"/>
+<text x="610" y="650" font-size="11" text-anchor="middle" fill="#6b4e00">Hoàn tiền thất bại</text>
+<rect x="530" y="347.25" width="160" height="85.5" rx="1" fill="#c9f1f5" stroke="#333333" stroke-width="1"/>
+<text x="610" y="366.75" font-size="12.5" text-anchor="middle" fill="#111">Không tìm thấy giao dịch</text>
+<text x="610" y="382.25" font-size="12.5" text-anchor="middle" fill="#111">gốc / Cổng không hỗ trợ /</text>
+<text x="610" y="397.75" font-size="12.5" text-anchor="middle" fill="#111">lỗi</text>
+<rect x="557.822021484375" y="405.75" width="104.35595703125" height="19" rx="9" fill="#fff3c4" stroke="#c99a06" stroke-width="0.8"/>
+<text x="610" y="417.75" font-size="11" text-anchor="middle" fill="#6b4e00">Cần xử lý thủ công</text>
+<rect x="770" y="598.75" width="160" height="62.5" rx="1" fill="#ffffff" stroke="#333333" stroke-width="1"/>
+<text x="850" y="618.25" font-size="12.5" text-anchor="middle" fill="#111">3. Gửi lại yêu cầu hoàn</text>
+<text x="850" y="633.75" font-size="12.5" text-anchor="middle" fill="#111">tiền (Quản lý đối soát</text>
+<text x="850" y="649.25" font-size="12.5" text-anchor="middle" fill="#111">thanh toán)</text>
+<rect x="770" y="358.75" width="160" height="62.5" rx="1" fill="#ffffff" stroke="#333333" stroke-width="1"/>
+<text x="850" y="378.25" font-size="12.5" text-anchor="middle" fill="#111">4. Cập nhật xử lý thủ</text>
+<text x="850" y="393.75" font-size="12.5" text-anchor="middle" fill="#111">công, đính kèm chứng từ,</text>
+<text x="850" y="409.25" font-size="12.5" text-anchor="middle" fill="#111">Đóng xử lý</text>
+<circle cx="370" cy="870" r="28" fill="#fff" stroke="#333333" stroke-width="2.2"/>
+<text x="370" y="873" font-size="11.5" text-anchor="middle" fill="#111">Kết thúc</text>
+<circle cx="850" cy="270" r="28" fill="#fff" stroke="#333333" stroke-width="2.2"/>
+<text x="850" y="273" font-size="11.5" text-anchor="middle" fill="#111">Kết thúc</text>
+<rect x="373" y="442" width="20.0615234375" height="16" fill="#ffffff" opacity="0.92"/>
+<text x="383.03076171875" y="454" font-size="11" text-anchor="middle" fill="#1f4e79">Có</text>
+<rect x="466.09619140625" y="372" width="37.8076171875" height="16" fill="#ffffff" opacity="0.92"/>
+<text x="485" y="384" font-size="11" text-anchor="middle" fill="#1f4e79">Không</text>
+<rect x="373" y="685.875" width="64.09912109375" height="16" fill="#ffffff" opacity="0.92"/>
+<text x="405.049560546875" y="697.875" font-size="11" text-anchor="middle" fill="#1f4e79">Thành công</text>
+<rect x="462.126953125" y="612" width="45.74609375" height="16" fill="#ffffff" opacity="0.92"/>
+<text x="485" y="624" font-size="11" text-anchor="middle" fill="#1f4e79">Thất bại</text>
+<rect x="643" y="458.375" width="38.42529296875" height="16" fill="#ffffff" opacity="0.92"/>
+<text x="662.212646484375" y="470.375" font-size="11" text-anchor="middle" fill="#1f4e79">Gửi lại</text>
+</svg>

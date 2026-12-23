@@ -19,3 +19,19 @@ Website_Quan_tri/UC*/
 Ung_dung_Mobile/
 **/bieu_mau_nhan_du_lieu/
 Day_Len_Git_FIS.bat
+
+# Knowledge Graph (kg/, .claude/, CLAUDE.md) nằm lại trong repo từ 05/11/2026: bỏ qua phần dựng tự động (python kg/tools/kg.py build)
+/kg/build/
+/kg/trang-chu.html
+/kg/onboarding.html
+/kg/duyet.html
+/kg/cap-nhat.html
+/kg/kiem-thu.html
+/kg/changes/de-xuat/tien_trinh.js
+/kg/changes/de-xuat/*/Danh_gia_tac_dong_*.docx
+/kg/changes/de-xuat/*/Danh_gia_tac_dong_*.xlsx
+*.lnk
+*.log
+__pycache__/
+*.pyc
+.claude/settings.local.json

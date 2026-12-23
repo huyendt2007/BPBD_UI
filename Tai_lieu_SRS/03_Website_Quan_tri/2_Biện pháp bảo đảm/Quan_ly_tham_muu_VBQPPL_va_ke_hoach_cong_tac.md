@@ -43,6 +43,8 @@ Cho phép Cán bộ nghiệp vụ khởi tạo mới, cập nhật thông tin, x
 ##### 4.3.2.10.2.2. UC231.MH01 - Màn hình Nhập mới hồ sơ tham mưu xây dựng VBQPPL
 Màn hình cung cấp biểu mẫu nhập dữ liệu trực quan để khởi tạo hồ sơ tham mưu.
 
+![Màn hình Nhập mới hồ sơ tham mưu xây dựng VBQPPL](images/UC231_MH01_Nhap_moi_ho_so_tham_muu_VBQPPL.png)
+
 ###### Mô tả thông tin trên màn hình:
 | Trường thông tin | Kiểu dữ liệu | Bắt buộc | Mặc định | Mô tả |
 | :--- | :--- | :--- | :--- | :--- |
@@ -85,6 +87,8 @@ Màn hình cung cấp biểu mẫu nhập dữ liệu trực quan để khởi t
 
 ##### 4.3.2.10.2.3. UC231.MH02 - Màn hình Cập nhật hồ sơ tham mưu xây dựng VBQPPL
 Màn hình cho phép Cán bộ nghiệp vụ điều chỉnh thông tin hồ sơ tham mưu đã được tạo lập.
+
+![Màn hình Cập nhật hồ sơ tham mưu xây dựng VBQPPL](images/UC231_MH02_Cap_nhat_ho_so_tham_muu_VBQPPL.png)
 
 ###### Mô tả thông tin trên màn hình:
 | Trường thông tin | Kiểu dữ liệu | Bắt buộc | Mặc định | Mô tả |
@@ -129,6 +133,8 @@ Màn hình cho phép Cán bộ nghiệp vụ điều chỉnh thông tin hồ sơ
 ##### 4.3.2.10.2.4. UC231.MH03 - Màn hình Xem chi tiết hồ sơ tham mưu xây dựng VBQPPL
 Màn hình cung cấp giao diện chỉ đọc để người dùng xem thông tin chi tiết và tiến trình của một hồ sơ tham mưu cụ thể.
 
+![Màn hình Xem chi tiết hồ sơ tham mưu xây dựng VBQPPL](images/UC231_MH03_Xem_chi_tiet_ho_so_tham_muu_VBQPPL.png)
+
 ###### Mô tả thông tin trên màn hình:
 | Trường thông tin | Kiểu dữ liệu | Bắt buộc | Mặc định | Mô tả |
 | :--- | :--- | :--- | :--- | :--- |
@@ -161,6 +167,8 @@ Màn hình cung cấp giao diện chỉ đọc để người dùng xem thông t
 
 ##### 4.3.2.10.2.5. UC231.MH04 - Màn hình Xóa hồ sơ tham mưu xây dựng VBQPPL
 Màn hình hiển thị thông tin hồ sơ và yêu cầu người dùng xác nhận trước khi thực hiện xóa.
+
+![Màn hình Xóa hồ sơ tham mưu xây dựng VBQPPL](images/UC231_MH04_Xoa_ho_so_tham_muu_VBQPPL.png)
 
 ###### Mô tả thông tin trên màn hình:
 | Trường thông tin | Kiểu dữ liệu | Bắt buộc | Mặc định | Mô tả |
@@ -198,6 +206,8 @@ Cho phép Cán bộ nghiệp vụ và Lãnh đạo thực hiện tìm kiếm, th
 \- Hệ thống hoạt động bình thường.
 
 ##### 4.3.2.10.3.2. UC232.MH01 - Màn hình Tra cứu danh sách văn bản QPPL đang xây dựng
+
+![Màn hình Tra cứu danh sách văn bản QPPL đang xây dựng](images/UC232_MH01_Tra_cuu_danh_sach_VBQPPL_dang_xay_dung.png)
 
 ###### Mô tả thông tin trên màn hình:
 | Trường thông tin | Kiểu dữ liệu | Bắt buộc | Mặc định | Mô tả |
@@ -264,6 +274,8 @@ Hỗ trợ Cán bộ nghiệp vụ thực hiện lập mới, cập nhật, xem 
 ##### 4.3.2.10.4.2. UC233.MH01 - Màn hình Nhập mới chương trình, kế hoạch công tác
 Màn hình cung cấp biểu mẫu nhập dữ liệu để khởi tạo một kế hoạch công tác mới.
 
+![Màn hình Nhập mới chương trình, kế hoạch công tác](images/UC233_MH01_Nhap_moi_chuong_trinh_ke_hoach_cong_tac.png)
+
 ###### Mô tả thông tin trên màn hình:
 | Trường thông tin | Kiểu dữ liệu | Bắt buộc | Mặc định | Mô tả |
 | :--- | :--- | :--- | :--- | :--- |
@@ -309,6 +321,8 @@ Màn hình cung cấp biểu mẫu nhập dữ liệu để khởi tạo một k
 ##### 4.3.2.10.4.3. UC233.MH02 - Màn hình Cập nhật chương trình, kế hoạch công tác
 Màn hình cho phép Cán bộ nghiệp vụ điều chỉnh tiến độ, nội dung hoặc trạng thái của kế hoạch công tác đã tạo.
 
+![Màn hình Cập nhật chương trình, kế hoạch công tác](images/UC233_MH02_Cap_nhat_chuong_trinh_ke_hoach_cong_tac.png)
+
 ###### Mô tả thông tin trên màn hình:
 | Trường thông tin | Kiểu dữ liệu | Bắt buộc | Mặc định | Mô tả |
 | :--- | :--- | :--- | :--- | :--- |
@@ -351,6 +365,8 @@ Màn hình cho phép Cán bộ nghiệp vụ điều chỉnh tiến độ, nội
 ##### 4.3.2.10.4.4. UC233.MH03 - Màn hình Xem chi tiết chương trình, kế hoạch công tác
 Màn hình hiển thị đầy đủ thông tin chi tiết của một chương trình, kế hoạch công tác dưới dạng chỉ đọc.
 
+![Màn hình Xem chi tiết chương trình, kế hoạch công tác](images/UC233_MH03_Xem_chi_tiet_chuong_trinh_ke_hoach_cong_tac.png)
+
 ###### Mô tả thông tin trên màn hình:
 | Trường thông tin | Kiểu dữ liệu | Bắt buộc | Mặc định | Mô tả |
 | :--- | :--- | :--- | :--- | :--- |
@@ -383,6 +399,8 @@ Màn hình hiển thị đầy đủ thông tin chi tiết của một chương 
 
 ##### 4.3.2.10.4.5. UC233.MH04 - Màn hình Xóa chương trình, kế hoạch công tác
 Màn hình hiển thị thông tin tóm tắt của chương trình, kế hoạch công tác và yêu cầu người dùng nhập lý do xác nhận trước khi thực hiện xóa.
+
+![Màn hình Xóa chương trình, kế hoạch công tác](images/UC233_MH04_Xoa_chuong_trinh_ke_hoach_cong_tac.png)
 
 ###### Mô tả thông tin trên màn hình:
 | Trường thông tin | Kiểu dữ liệu | Bắt buộc | Mặc định | Mô tả |
@@ -420,6 +438,8 @@ Cho phép cán bộ nghiệp vụ theo dõi tiến độ hoàn thành các mốc
 \- Hệ thống hoạt động bình thường.
 
 ##### 4.3.2.10.5.2. UC234.MH01 - Màn hình Tra cứu chương trình, kế hoạch công tác
+
+![Màn hình Tra cứu chương trình, kế hoạch công tác](images/UC234_MH01_Tra_cuu_chuong_trinh_ke_hoach_cong_tac.png)
 
 ###### Mô tả thông tin trên màn hình:
 | Trường thông tin | Kiểu dữ liệu | Bắt buộc | Mặc định | Mô tả |
@@ -572,12 +592,12 @@ Cho phép Cán bộ nghiệp vụ lập mới hồ sơ, cập nhật tiến đ�
 **4.3.2.10.6.2.3. Chức năng trên màn hình**
 | STT | Tên chức năng | Định dạng | Mô tả |
 | :--- | :--- | :--- | :--- |
-| 1 | Tiếp tục | Nút | - Thao tác: NSD click nút Tiếp tục.<br>- Xử lý: Hệ thống thực hiện các bước kiểm tra dữ liệu:<br>+ TH1 (Bỏ trống trường bắt buộc): Một trong các trường bắt buộc của bước hiện tại bị bỏ trống hoặc chưa chọn. Hệ thống hiển thị thông báo lỗi: "Vui lòng nhập đầy đủ các trường thông tin bắt buộc." Focus và highlight viền đỏ trường trống đầu tiên. Không chuyển bước. |
+| 1 | Tiếp tục | Nút | - Thao tác: NSD click nút Tiếp tục.<br>- Xử lý: Hệ thống thực hiện các bước kiểm tra dữ liệu:<br>+ TH1 (Bỏ trống trường bắt buộc): Một trong các trường bắt buộc của bước hiện tại bị bỏ trống hoặc chưa chọn. Hệ thống hiển thị thông báo lỗi: [MSG-ERR-VAL-001] dưới trường bỏ trống Focus và highlight viền đỏ trường trống đầu tiên. Không chuyển bước. |
 |  |  |  | - TH2 (Sai định dạng/logic ngày ở bước hiện tại): Các trường hợp vi phạm quy tắc định dạng (Email, SĐT, Định dạng năm) hoặc logic ngày: Ngày có hiệu lực nhỏ hơn Ngày ban hành; Ngày ban hành lớn hơn ngày hiện tại; Ngày hết hiệu lực nhỏ hơn Ngày có hiệu lực. Hệ thống hiển thị thông báo lỗi tại trường tương ứng: "Dữ liệu nhập vào không hợp lệ. Vui lòng kiểm tra lại." Focus và highlight viền đỏ ô lỗi. |
 |  |  |  | - TH Hợp lệ: Hệ thống chuyển sang bước tiếp theo trong Stepper. |
 | 2 | Quay lại | Nút | - Thao tác: NSD click nút Quay lại.<br>- Xử lý: Hệ thống chuyển về bước trước đó trong Stepper, giữ nguyên dữ liệu đã nhập. |
 | 3 | Lưu nháp | Nút | - Thao tác: NSD click nút Lưu nháp.<br>- Xử lý: Hệ thống kiểm tra dữ liệu:<br>+ TH1 (Bỏ trống các trường định danh cơ bản): Bỏ trống các trường Số hiệu hồ sơ, Ngày lập hồ sơ hoặc Loại tham mưu. Hệ thống hiển thị lỗi: "Thông tin định danh hồ sơ không được để trống." Focus và highlight viền đỏ. Không lưu nháp. |
-|  |  |  | - TH Hợp lệ: Hệ thống lưu tạm các thông tin đã nhập vào CSDL dưới dạng bản nháp (Trạng thái hồ sơ giữ nguyên: Mới tạo, Giai đoạn: bước hiện tại), hiển thị thông báo thành công: "Lưu nháp hồ sơ thành công" và quay lại màn hình Tra cứu (UC236.MH01). |
+|  |  |  | - TH Hợp lệ: Hệ thống lưu tạm các thông tin đã nhập vào CSDL dưới dạng bản nháp (Trạng thái hồ sơ giữ nguyên: Mới tạo, Giai đoạn: bước hiện tại), hiển thị thông báo thành công: [MSG-SUC-SYS-001] "Lưu nháp hồ sơ thành công" và quay lại màn hình Tra cứu (UC236.MH01). |
 | 4 | Lưu | Nút | - Thao tác: NSD click nút Lưu ở bước 6.<br>- Xử lý: Hệ thống thực hiện kiểm tra dữ liệu trên cả 6 bước:<br>+ TH1 (Bỏ trống trường bắt buộc): Một trong các trường bắt buộc ở bất kỳ bước nào bị bỏ trống. Hệ thống tự động chuyển Stepper về bước chứa trường lỗi đầu tiên, highlight viền đỏ và hiển thị cảnh báo: "Vui lòng hoàn thiện đầy đủ thông tin bắt buộc tại các bước trước khi Lưu." |
 |  |  |  | - TH2 (Sai logic ngày hoàn thành dự kiến): Ngày hoàn thành dự kiến nhỏ hơn Ngày bắt đầu rà soát. Hệ thống báo lỗi tại trường: "Ngày hoàn thành dự kiến phải lớn hơn hoặc bằng Ngày bắt đầu rà soát." Focus và highlight viền đỏ. |
 |  |  |  | - TH3 (Sai logic ngày hoàn thành thực tế): Trạng thái hồ sơ chọn là "Hoàn thành" nhưng Ngày hoàn thành thực tế bị trống hoặc nhỏ hơn Ngày bắt đầu rà soát hoặc lớn hơn ngày hiện tại. Hệ thống hiển thị thông báo lỗi: "Ngày hoàn thành thực tế bắt buộc nhập, phải lớn hơn hoặc bằng Ngày bắt đầu rà soát và nhỏ hơn hoặc bằng ngày hiện tại." Focus và highlight viền đỏ. |
@@ -673,7 +693,7 @@ Màn hình cập nhật tải toàn bộ thông tin hiện tại của hồ sơ 
 | 1 | Tiếp tục | Nút | - Thao tác: NSD click nút Tiếp tục.<br>- Xử lý: Hệ thống thực hiện kiểm tra dữ liệu tương tự MH01. Nếu không có lỗi, chuyển bước. |
 |  |  |  | - TH Hợp lệ: Hệ thống chuyển sang bước tiếp theo trong Stepper. |
 | 2 | Quay lại | Nút | - Thao tác: NSD click nút Quay lại.<br>- Xử lý: Hệ thống chuyển về bước trước đó trong Stepper, giữ nguyên dữ liệu đã nhập. |
-| 3 | Lưu nháp | Nút | - Thao tác: NSD click nút Lưu nháp.<br>- Xử lý: Hệ thống kiểm tra và thực hiện cập nhật các thông tin tạm thời của hồ sơ (không validate bắt buộc toàn bộ). Lưu nháp với trạng thái "Mới tạo". Hiển thị thông báo thành công: "Lưu nháp hồ sơ thành công" và quay lại màn hình Tra cứu (UC236.MH01). |
+| 3 | Lưu nháp | Nút | - Thao tác: NSD click nút Lưu nháp.<br>- Xử lý: Hệ thống kiểm tra và thực hiện cập nhật các thông tin tạm thời của hồ sơ (không validate bắt buộc toàn bộ). Lưu nháp với trạng thái "Mới tạo". Hiển thị thông báo thành công: [MSG-SUC-SYS-001] "Lưu nháp hồ sơ thành công" và quay lại màn hình Tra cứu (UC236.MH01). |
 | 4 | Lưu | Nút | - Thao tác: NSD click nút Lưu ở bước 6.<br>- Xử lý: Hệ thống thực hiện kiểm tra dữ liệu toàn bộ 6 bước:<br>+ TH1 (Bỏ trống trường bắt buộc): Có trường bắt buộc bị bỏ trống. Hệ thống tự động chuyển Stepper về bước chứa trường lỗi đầu tiên, highlight viền đỏ và hiển thị cảnh báo: "Vui lòng hoàn thiện đầy đủ thông tin bắt buộc tại các bước trước khi Lưu." |
 |  |  |  | - TH2 (Sai logic ngày hoàn thành dự kiến): Ngày hoàn thành dự kiến nhỏ hơn Ngày bắt đầu rà soát. Hệ thống báo lỗi tại trường: "Ngày hoàn thành dự kiến phải lớn hơn hoặc bằng Ngày bắt đầu rà soát." Focus và highlight viền đỏ. |
 |  |  |  | - TH3 (Sai logic ngày hoàn thành thực tế): Trạng thái hồ sơ chọn là "Hoàn thành" nhưng Ngày hoàn thành thực tế bị trống hoặc nhỏ hơn Ngày bắt đầu rà soát hoặc lớn hơn ngày hiện tại. Hệ thống hiển thị thông báo lỗi: "Ngày hoàn thành thực tế bắt buộc nhập, phải lớn hơn hoặc bằng Ngày bắt đầu rà soát và nhỏ hơn hoặc bằng ngày hiện tại." Focus và highlight viền đỏ. |
@@ -829,7 +849,7 @@ Cho phép Cán bộ nghiệp vụ và Lãnh đạo Cục thực hiện tìm ki�
 |  |  |  | - TH Hợp lệ: Hệ thống điều hướng sang màn hình Cập nhật hồ sơ tham mưu (UC235.MH02). |
 | 5 | Tải file | Biểu tượng | - Thao tác: NSD click biểu tượng Tải file trên dòng kết quả.<br>- Xử lý: Hệ thống kiểm tra tệp đính kèm đầu ra của hồ sơ:<br>+ TH1 (Không có tệp đầu ra): Hồ sơ chưa tải lên văn bản hợp nhất, kết quả pháp điển hoặc báo cáo rà soát đầu ra. Hệ thống hiển thị thông báo lỗi: "Hồ sơ chưa có tệp đính kèm kết quả đầu ra để tải xuống." |
 |  |  |  | - TH Hợp lệ: Kích hoạt tính năng tải xuống tệp kết quả đầu ra chính của hồ sơ (file văn bản hợp nhất hoặc file kết quả pháp điển hoặc báo cáo rà soát). |
-| 6 | Xuất Excel | Nút | - Thao tác: NSD click nút Xuất Excel.<br>- Xử lý: Hệ thống kiểm tra danh sách kết quả tìm kiếm:<br>+ TH1 (Danh sách rỗng): Không có dữ liệu trên bảng kết quả. Hệ thống hiển thị thông báo lỗi: "Không có dữ liệu để xuất Excel." |
+| 6 | Xuất Excel | Nút | - Thao tác: NSD click nút Xuất Excel.<br>- Xử lý: Hệ thống kiểm tra danh sách kết quả tìm kiếm:<br>+ TH1 (Danh sách rỗng): Không có dữ liệu trên bảng kết quả. Hệ thống hiển thị thông báo lỗi: [MSG-WRN-SYS-001] "Không có dữ liệu để xuất Excel." |
 |  |  |  | - TH Hợp lệ: Hệ thống kết xuất toàn bộ danh sách kết quả tìm kiếm hiện tại ra file Excel (.xlsx) theo cấu trúc báo cáo của Bộ Tư pháp và tải xuống máy. |
 | 7 | Xuất Word | Nút | - Thao tác: NSD click nút Xuất Word.<br>- Xử lý: Hệ thống kiểm tra các hồ sơ được chọn:<br>+ TH1 (Chưa chọn hồ sơ): Chưa tích chọn bất kỳ checkbox nào trên lưới. Hệ thống hiển thị thông báo lỗi: "Vui lòng chọn ít nhất một hồ sơ để kết xuất Word." |
 |  |  |  | - TH Hợp lệ: Hệ thống kết xuất báo cáo tổng hợp theo biểu mẫu của các hồ sơ được chọn ra file Word (.docx) và tự động tải xuống. |

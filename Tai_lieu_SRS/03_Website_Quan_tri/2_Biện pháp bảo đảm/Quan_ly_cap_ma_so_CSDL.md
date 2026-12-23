@@ -49,7 +49,7 @@ Cho phép Cán bộ nghiệp vụ quản lý tập trung toàn bộ danh sách c
 | Mã số sử dụng CSDL | String(50) | Không | Trống | Control UI: Input text.<br>- Tìm kiếm chính xác hoặc gần đúng (không phân biệt chữ hoa, chữ thường; tự động cắt khoảng trắng thừa đầu và cuối chuỗi - Trim space) theo Mã số sử dụng CSDL. |
 | Tên đối tượng đề nghị | String(255) | Không | Trống | Control UI: Input text.<br>- Tìm kiếm gần đúng (không phân biệt chữ hoa, chữ thường; tự động cắt khoảng trắng thừa đầu và cuối chuỗi - Trim space) theo Tên đối tượng đăng ký/đề nghị cấp mã. |
 | Loại đối tượng | Enum(String(50)) | Không | Tất cả | Control UI: Combobox.<br>- Tham chiếu Danh mục Loại đối tượng đề nghị cấp mã số sử dụng CSDL [DM_37]. |
-| Loại mã số CSDL | Enum(String(50)) | Không | Tất cả | Control UI: Combobox.<br>- Tham chiếu Danh mục Loại mã số sử dụng CSDL [DM_38]. |
+| Loại mã số CSDL | Enum(String(50)) | Không | Tất cả | Control UI: Combobox.<br>- Giá trị cố định, không lấy từ danh mục: `Tất cả`, `Sử dụng thường xuyên`, `Sử dụng một lần`. |
 | Phương thức thanh toán | Enum(String(50)) | Không | Tất cả | Control UI: Combobox.<br>- Tham chiếu Danh mục Phương thức thanh toán cấp mã số sử dụng CSDL [DM_40]. |
 | Trạng thái | Enum(String(50)) | Không | Tất cả | Control UI: Combobox.<br>Gồm:<br>+ Tất cả<br>+ Lưu nháp<br>+ Chờ thanh toán<br>+ Hoạt động<br>+ Hết hạn<br>+ Khóa<br>+ Ngưng sử dụng<br>+ Bị từ chối |
 | Từ ngày | Date | Không | Ngày hiện tại trừ 3 tháng | Control UI: Datepicker.<br>- Lọc theo Ngày tạo yêu cầu, định dạng nhập `dd/mm/yyyy`.<br>- Rule so sánh khoảng ngày - **[BR-VAL-007]**. |
@@ -61,7 +61,7 @@ Cho phép Cán bộ nghiệp vụ quản lý tập trung toàn bộ danh sách c
 | Tên đối tượng đề nghị | String(255) | - | - | Control UI: Text hiển thị (Read-only).<br>- Tên đối tượng đăng ký cấp mã theo dữ liệu hồ sơ. |
 | Mã tài khoản trực tuyến | String(255) | - | - | Control UI: Text hiển thị (Read-only).<br>- Chỉ hiển thị đối với khách hàng có liên kết Tài khoản trực tuyến (quản lý tại Module Quản lý tài khoản khách hàng), theo đúng giá trị Mã Tài khoản trực tuyến (Tên đăng nhập) đã liên kết.<br>- Hiển thị `"—"` đối với các bản ghi không liên kết tài khoản trực tuyến. |
 | Loại đối tượng | Enum(String(50)) | - | - | Control UI: Text hiển thị (Read-only).<br>- Tham chiếu Danh mục Loại đối tượng đề nghị cấp mã số sử dụng CSDL [DM_37]. |
-| Loại mã số CSDL | Enum(String(50)) | - | - | Control UI: Text hiển thị (Read-only).<br>- Tham chiếu Danh mục Loại mã số sử dụng CSDL [DM_38]. |
+| Loại mã số CSDL | Enum(String(50)) | - | - | Control UI: Text hiển thị (Read-only).<br>- Giá trị: `Sử dụng thường xuyên` hoặc `Sử dụng một lần`. |
 | Phương thức thanh toán | Enum(String(50)) | - | - | Control UI: Text hiển thị (Read-only).<br>- Tham chiếu Danh mục Phương thức thanh toán cấp mã số sử dụng CSDL [DM_40]. |
 | Ngày tạo | Date | - | - | Control UI: Text hiển thị (Read-only).<br>- Ngày tạo yêu cầu, định dạng hiển thị: `dd/mm/yyyy`. |
 | Trạng thái | Enum(String(50)) | - | - | Control UI: Badge/Tag trạng thái.<br>- Hiển thị badge theo trạng thái hồ sơ: `Lưu nháp`, `Chờ thanh toán`, `Hoạt động`, `Hết hạn`, `Khóa`, `Ngưng sử dụng`, `Bị từ chối`.<br>- Riêng trạng thái `Bị từ chối` hiển thị thêm biểu tượng gợi ý (tooltip), di chuột vào hiển thị Lý do từ chối theo dữ liệu hồ sơ. |
@@ -97,7 +97,7 @@ Cho phép Cán bộ nghiệp vụ quản lý tập trung toàn bộ danh sách c
 | Trường thông tin | Kiểu dữ liệu | Bắt buộc | Mặc định | Mô tả |
 | :--- | :--- | :--- | :--- | :--- |
 | Loại đối tượng | Enum(String(50)) | Có | Trống | Control UI: Combobox.<br>- Tham chiếu Danh mục Loại đối tượng đề nghị cấp mã số sử dụng CSDL [DM_37].<br>- Rule bắt buộc nhập - **[BR-VAL-001]**.<br>- Khi chọn "Cơ quan có thẩm quyền": ẩn trường Loại mã số sử dụng CSDL (mặc định luôn là "Sử dụng thường xuyên", Vô thời hạn) và mức phí luôn là Miễn phí. |
-| Loại mã số sử dụng CSDL | Enum(String(50)) | Có | Sử dụng thường xuyên | Control UI: Combobox.<br>- Tham chiếu Danh mục Loại mã số sử dụng CSDL [DM_38].<br>- Chỉ hiển thị khi Loại đối tượng là "Cá nhân" hoặc "Tổ chức". |
+| Loại mã số sử dụng CSDL | Enum(String(50)) | Có | Sử dụng thường xuyên | Control UI: Combobox.<br>- Giá trị cố định, không lấy từ danh mục: `Sử dụng thường xuyên`, `Sử dụng một lần`.<br>- Chỉ hiển thị khi Loại đối tượng là "Cá nhân" hoặc "Tổ chức". |
 | Mã Tài khoản trực tuyến (Tên đăng nhập) | String(255) | Có* | Trống | Control UI: Input text kèm nút Tìm kiếm.<br>- (*) Bắt buộc và hiển thị khi: Loại đối tượng là "Cá nhân"/"Tổ chức" và Loại mã số là "Sử dụng thường xuyên", hoặc Loại đối tượng là "Cơ quan có thẩm quyền". Ẩn hoàn toàn với trường hợp "Cá nhân"/"Tổ chức" chọn "Sử dụng một lần".<br>- Nhập tên đăng nhập để tìm và liên kết tài khoản khách hàng quản lý tại Module Quản lý tài khoản khách hàng.<br>- Nếu tìm thấy: Hệ thống tự động điền và chuyển các trường Tên đối tượng đề nghị, Số CCCD/MST, Email, Số điện thoại, Địa chỉ liên hệ sang chế độ Chỉ đọc theo đúng dữ liệu tài khoản.<br>- Nếu không tìm thấy: Hiển thị trạng thái không tìm thấy, giữ nguyên các trường thông tin ở chế độ nhập tay. |
 | Tên đối tượng đề nghị | String(255) | Có | Trống | Control UI: Input text.<br>- Rule bắt buộc nhập - **[BR-VAL-001]**.<br>- Tự động điền và Chỉ đọc nếu đã liên kết Tài khoản trực tuyến hợp lệ; ngược lại cho phép nhập tay. |
 | Số CCCD/MST | String(50) | Không | Trống | Control UI: Input text.<br>- Tự động điền và Chỉ đọc nếu đã liên kết Tài khoản trực tuyến hợp lệ; ngược lại cho phép nhập tay.<br>- Nếu nhập CCCD: Rule định dạng CCCD - **[BR-VAL-004]**.<br>- Nếu nhập Mã số thuế: Rule định dạng MST - **[BR-VAL-005]**. |
@@ -135,7 +135,7 @@ Cho phép Cán bộ nghiệp vụ quản lý tập trung toàn bộ danh sách c
 | Trường thông tin | Kiểu dữ liệu | Bắt buộc | Mặc định | Mô tả |
 | :--- | :--- | :--- | :--- | :--- |
 | Mã yêu cầu | String(50) | - | Theo bản ghi | Control UI: Text hiển thị (Read-only).<br>- Hiển thị theo dữ liệu hồ sơ, không cho phép chỉnh sửa. |
-| Loại mã số sử dụng CSDL | Enum(String(50)) | - | Theo bản ghi | Control UI: Text hiển thị (Read-only).<br>- Tham chiếu Danh mục Loại mã số sử dụng CSDL [DM_38]. Hiển thị theo dữ liệu hồ sơ, không cho phép chỉnh sửa. |
+| Loại mã số sử dụng CSDL | Enum(String(50)) | - | Theo bản ghi | Control UI: Text hiển thị (Read-only).<br>- Giá trị: `Sử dụng thường xuyên` hoặc `Sử dụng một lần`. Hiển thị theo dữ liệu hồ sơ, không cho phép chỉnh sửa. |
 | Tên đối tượng đề nghị | String(255) | - | Theo bản ghi | Control UI: Text hiển thị (Read-only).<br>- Hiển thị theo dữ liệu hồ sơ, không cho phép chỉnh sửa. |
 | Loại đối tượng | Enum(String(50)) | - | Theo bản ghi | Control UI: Text hiển thị (Read-only).<br>- Tham chiếu Danh mục Loại đối tượng đề nghị cấp mã số sử dụng CSDL [DM_37]. Hiển thị theo dữ liệu hồ sơ, không cho phép chỉnh sửa. |
 | Mức phí cần thanh toán | Decimal(18,0) | - | Theo bản ghi | Control UI: Text hiển thị (Read-only).<br>- Hiển thị theo dữ liệu hồ sơ, không cho phép chỉnh sửa. |
@@ -250,7 +250,7 @@ Cho phép Cán bộ nghiệp vụ quản lý tập trung toàn bộ danh sách c
 | :--- | :--- | :--- | :--- | :--- |
 | **I. Thông tin chung** | - | - | - | Nhóm thông tin định danh yêu cầu và đối tượng đăng ký. |
 | Mã yêu cầu | String(50) | - | Theo bản ghi | Control UI: Text hiển thị (Read-only). |
-| Loại mã số sử dụng CSDL | Enum(String(50)) | - | Theo bản ghi | Control UI: Text hiển thị (Read-only).<br>- Tham chiếu Danh mục Loại mã số sử dụng CSDL [DM_38]. |
+| Loại mã số sử dụng CSDL | Enum(String(50)) | - | Theo bản ghi | Control UI: Text hiển thị (Read-only).<br>- Giá trị: `Sử dụng thường xuyên` hoặc `Sử dụng một lần`. |
 | Ngày yêu cầu | Datetime | - | Theo bản ghi | Control UI: Text hiển thị (Read-only).<br>- Định dạng hiển thị: `dd/mm/yyyy`. |
 | Trạng thái | Enum(String(50)) | - | Theo bản ghi | Control UI: Badge/Tag trạng thái.<br>- Hiển thị trạng thái của yêu cầu / mã số. |
 | Lý do từ chối | Text(2000) | - | Theo bản ghi | Control UI: Text hiển thị (Read-only).<br>- Chỉ hiển thị khi yêu cầu ở trạng thái "Bị từ chối" và có dữ liệu. |

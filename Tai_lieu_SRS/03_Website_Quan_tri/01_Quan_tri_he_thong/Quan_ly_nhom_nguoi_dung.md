@@ -8,10 +8,10 @@ Cho phép quản lý danh mục nhóm người dùng và cơ chế phân quyền
 - Quản lý danh sách tài khoản người dùng được gán vào nhóm và gán bổ sung tài khoản.
 
 *a. Phân quyền*
-- Quản trị hệ thống (QTHT).
+- Người dùng được phân quyền thực hiện tính năng, theo [Quản lý nhóm người dùng - Phân quyền hệ thống Quản trị hệ thống - Tài liệu tổng hợp](../../Tai%20lieu%20tong%20hop/07_Phan_quyen_he_thong_QTHT.md#pqqt-nhom-nguoi-dung).
 
 *b. Điều kiện thực hiện*
-- Cán bộ quản trị đã đăng nhập thành công vào Website quản trị.
+- Người dùng đã đăng nhập Website Quản trị và có quyền truy cập menu `Quản trị hệ thống` > `Quản lý nhóm người dùng`.
 - Hệ thống hoạt động bình thường.
 
 <a id="nnd-pham-vi-don-vi"></a>
@@ -47,7 +47,7 @@ Cho phép quản lý danh mục nhóm người dùng và cơ chế phân quyền
 | Danh sách vai trò đã gán | List Tag | - | Theo nhóm chọn | Control UI: Danh sách thẻ nhãn (Tags) hiển thị tên các vai trò được gán cho nhóm.<br>- **Tiêu đề khối**: `Vai trò đã gán ([Tổng số vai trò])`. |
 | Thanh thống kê số lượng chức năng | Badge | - | Tự động đếm | Control UI: Nhóm Badge hiển thị tổng số lượng chức năng kế thừa từ các vai trò trong nhóm (Union) theo thời gian thực.<br>- **Các chỉ số thống kê**:<br>  + **Tổng số**: `Tổng số: X / Y chức năng`.<br>  + **Website Cán bộ**: `Website Cán bộ: X_cb / Y_cb`.<br>  + **Website Khách hàng**: `Website Khách hàng: X_kh / Y_kh`.<br>  + **Mobile App**: `Mobile App: X_app / Y_app`. |
 | Tìm kiếm | String(255) | Không | Trống | Control UI: Input text, placeholder "Nhập tên tính năng".<br>- Cho phép tìm kiếm gần đúng theo tên tính năng, không phân biệt hoa thường; lọc trực tiếp trên Cây chức năng phân quyền. |
-| Cây chức năng phân quyền | Tree | - | Theo nhóm chọn | Control UI: Cây phân cấp đa cấp ở chế độ chỉ đọc (Read-only), hiển thị danh sách các chức năng kế thừa cộng dồn (Union) từ tất cả các vai trò đã gán cho nhóm.<br>- **Quy tắc hiển thị**: Chỉ hiển thị các chức năng được tích chọn, cộng dồn theo các vai trò đã gán cho nhóm. Không hiển thị các chức năng không được chọn. Các phân hệ hoặc nhóm chức năng không có chức năng nào được chọn cũng được ẩn đi.<br>- **Thông tin hiển thị**: Cấu trúc phân cấp 3 cấp giống Cây chức năng phân quyền tại [MH01 - Màn hình Thiết lập Vai trò & Phân quyền - Thiết lập Vai trò & Phân quyền - Quản trị hệ thống (Website Quản trị)](Quan_ly_vai_tro.md#vt-mh01), ở chế độ chỉ đọc, không có Checkbox chọn quyền trực tiếp.<br>- **Cơ chế hoạt động & tương tác**:<br>  + Hỗ trợ đóng/mở từng nhánh cây (Accordion / Collapse).<br>  + Tìm kiếm: hệ thống chỉ hiển thị các node có tên tính năng chứa từ khóa và các node cha của chúng, tự động mở rộng nhánh cây chứa kết quả. |
+| Cây chức năng phân quyền | Tree | - | Theo nhóm chọn | Control UI: Cây phân cấp đa cấp ở chế độ chỉ đọc (Read-only), hiển thị danh sách các chức năng kế thừa cộng dồn (Union) từ tất cả các vai trò đã gán cho nhóm.<br>- **Quy tắc hiển thị**: Chỉ hiển thị các chức năng được tích chọn, cộng dồn theo các vai trò đã gán cho nhóm. Không hiển thị các chức năng không được chọn. Các phân hệ hoặc nhóm chức năng không có chức năng nào được chọn cũng được ẩn đi.<br>- **Thông tin hiển thị**: Cấu trúc phân cấp 4 cấp (Phân hệ, Nhóm chức năng, Chức năng, Thao tác) giống Cây chức năng phân quyền tại [MH01 - Màn hình Thiết lập Vai trò & Phân quyền - Thiết lập Vai trò & Phân quyền - Quản trị hệ thống (Website Quản trị)](Quan_ly_vai_tro.md#vt-mh01), ở chế độ chỉ đọc, không có Checkbox chọn quyền trực tiếp; cấp Thao tác là đề xuất, chờ đối chiếu Dev.<br>- Node Thao tác chỉ hiển thị khi được tích chọn ở ít nhất 01 vai trò đã gán cho nhóm.<br>- **Cơ chế hoạt động & tương tác**:<br>  + Hỗ trợ đóng/mở từng nhánh cây (Accordion / Collapse).<br>  + Tìm kiếm: hệ thống chỉ hiển thị các node có tên tính năng chứa từ khóa và các node cha của chúng, tự động mở rộng nhánh cây chứa kết quả. |
 | **II.2. Tab Người dùng được gán** | - | - | - | Khối quản lý danh sách người dùng thuộc nhóm. Tiêu đề Tab hiển thị tổng số người dùng đang thuộc nhóm: `Người dùng được gán ([Tổng số])`.<br>- Bộ lọc tìm kiếm người dùng (Mã tài khoản, Tên tài khoản, Email (Tên đăng nhập) và placeholder tương ứng), bảng người dùng được gán và các thao tác: giống Tab Người dùng được gán tại [MH01 - Màn hình Thiết lập Vai trò & Phân quyền - Thiết lập Vai trò & Phân quyền - Quản trị hệ thống (Website Quản trị)](Quan_ly_vai_tro.md#vt-mh01), áp dụng cho nhóm đang chọn.<br>- Nút `Gán người dùng` mở [MH03 - Popup Gán người dùng vào nhóm - Quản lý nhóm người dùng - Quản trị hệ thống (Website Quản trị)](#nnd-mh03). |
 
 ###### 4.3.1.2.2.3. Chức năng trên màn hình
@@ -83,7 +83,7 @@ Cho phép quản lý danh mục nhóm người dùng và cơ chế phân quyền
 | Loại tài khoản áp dụng | Enum(String(50)) | Có | `-- Chọn loại tài khoản áp dụng --` (Thêm mới) / Theo bản ghi (Sửa) | Control UI: Combobox.<br>- Thêm mới: hiển thị giá trị mặc định `-- Chọn loại tài khoản áp dụng --` (chưa chọn), người dùng bắt buộc chọn 01 giá trị.<br>Gồm:<br>+ Cán bộ<br>+ Khách hàng<br>+ Cơ quan có thẩm quyền<br>- Khi thay đổi Loại tài khoản, danh sách Vai trò bên dưới tự động lọc hiển thị các vai trò thuộc Loại tài khoản tương ứng. |
 | Danh sách Vai trò | List Checkbox | Không | Trống (Thêm mới) / Theo bản ghi (Sửa) | Control UI: Khối danh sách các vai trò kèm Checkbox.<br>- **Phần đầu khối (Header)**: Hiển thị dòng thống kê số lượng: `Đã chọn: X / Y vai trò` (X là số vai trò đang được tích chọn, Y là tổng số vai trò khả dụng theo Loại tài khoản) kèm ô tìm kiếm vai trò, placeholder "Tìm kiếm vai trò theo tên/mã...", tìm kiếm gần đúng theo Tên hoặc Mã vai trò.<br>- **Mỗi dòng vai trò trong danh sách hiển thị**:<br>  + Checkbox chọn/bỏ chọn vai trò.<br>  + Mã vai trò.<br>  + Tên vai trò.<br>  + Số lượng chức năng của vai trò: `(X chức năng)`<br>- **Cơ chế cập nhật**:<br>  + Khi tích chọn hoặc bỏ chọn một vai trò: Hệ thống tự động cập nhật số lượng trên dòng thống kê `Đã chọn: X / Y vai trò`, đồng thời tự động cộng dồn/hợp nhất quyền (Union) và cập nhật ngay lên Cây chức năng phân quyền bên cạnh theo thời gian thực (Real-time). |
 | Tìm kiếm | String(255) | Không | Trống | Control UI: Input text, placeholder "Nhập tên tính năng".<br>- Cho phép tìm kiếm gần đúng theo tên tính năng, không phân biệt hoa thường; lọc các chức năng trên Cây chức năng phân quyền. |
-| Cây chức năng phân quyền | Tree | - | Tự động cộng dồn | Control UI: Cây phân cấp hiển thị xem trước (Preview) toàn bộ chức năng kế thừa cộng dồn (Union) từ các vai trò đang được tích chọn ở chế độ chỉ đọc.<br>- **Phía trên cây**: Có Thanh thống kê số lượng chức năng kế thừa (`Tổng số: X / Y chức năng`, `Website Cán bộ: X_cb / Y_cb`, `Website Khách hàng: X_kh / Y_kh`, `Mobile App: X_app / Y_app`).<br>- **Quy tắc hiển thị**: Chỉ hiển thị các chức năng được tích chọn, cộng dồn theo các vai trò đang chọn (không hiển thị các chức năng không được chọn). Khi tích chọn hoặc bỏ chọn vai trò bên Danh sách vai trò, cây tự động cập nhật danh sách chức năng hiển thị theo thời gian thực (Real-time). Các phân hệ hoặc nhóm chức năng không có chức năng nào được chọn cũng được ẩn đi.<br>- **Thông tin hiển thị**: Cấu trúc phân cấp 3 cấp giống Cây chức năng phân quyền tại [MH01 - Màn hình Thiết lập Vai trò & Phân quyền - Thiết lập Vai trò & Phân quyền - Quản trị hệ thống (Website Quản trị)](Quan_ly_vai_tro.md#vt-mh01), hiển thị ở chế độ chỉ đọc (Read-only).<br>- **Cơ chế hoạt động**:<br>  + Tự động cộng dồn và cập nhật theo thời gian thực (Real-time) mỗi khi tích chọn hoặc bỏ chọn vai trò ở Danh sách vai trò.<br>  + Hỗ trợ đóng/mở từng nhánh cây và lọc tìm kiếm theo tên tính năng. |
+| Cây chức năng phân quyền | Tree | - | Tự động cộng dồn | Control UI: Cây phân cấp hiển thị xem trước (Preview) toàn bộ chức năng kế thừa cộng dồn (Union) từ các vai trò đang được tích chọn ở chế độ chỉ đọc.<br>- **Phía trên cây**: Có Thanh thống kê số lượng chức năng kế thừa (`Tổng số: X / Y chức năng`, `Website Cán bộ: X_cb / Y_cb`, `Website Khách hàng: X_kh / Y_kh`, `Mobile App: X_app / Y_app`).<br>- **Quy tắc hiển thị**: Chỉ hiển thị các chức năng được tích chọn, cộng dồn theo các vai trò đang chọn (không hiển thị các chức năng không được chọn). Khi tích chọn hoặc bỏ chọn vai trò bên Danh sách vai trò, cây tự động cập nhật danh sách chức năng hiển thị theo thời gian thực (Real-time). Các phân hệ hoặc nhóm chức năng không có chức năng nào được chọn cũng được ẩn đi.<br>- **Thông tin hiển thị**: Cấu trúc phân cấp 4 cấp (Phân hệ, Nhóm chức năng, Chức năng, Thao tác) giống Cây chức năng phân quyền tại [MH01 - Màn hình Thiết lập Vai trò & Phân quyền - Thiết lập Vai trò & Phân quyền - Quản trị hệ thống (Website Quản trị)](Quan_ly_vai_tro.md#vt-mh01), hiển thị ở chế độ chỉ đọc (Read-only); cấp Thao tác là đề xuất, chờ đối chiếu Dev.<br>- **Cơ chế hoạt động**:<br>  + Tự động cộng dồn và cập nhật theo thời gian thực (Real-time) mỗi khi tích chọn hoặc bỏ chọn vai trò ở Danh sách vai trò.<br>  + Hỗ trợ đóng/mở từng nhánh cây và lọc tìm kiếm theo tên tính năng. |
 
 ###### 4.3.1.2.3.3. Chức năng trên màn hình
 
@@ -97,14 +97,18 @@ Cho phép quản lý danh mục nhóm người dùng và cơ chế phân quyền
 <a id="nnd-popup-xoa"></a>
 ##### 4.3.1.2.4. [POPUP-CFM-001] - Popup Xác nhận xóa nhóm người dùng
 
-###### 4.3.1.2.4.1. Mô tả thông tin trên màn hình
+###### 4.3.1.2.4.1. Màn hình
+
+![Popup Xác nhận xóa nhóm người dùng](images/UC603.CFM001_Xac_nhan_xoa_nhom.png)
+
+###### 4.3.1.2.4.2. Mô tả thông tin trên màn hình
 
 | Trường thông tin | Kiểu dữ liệu | Bắt buộc | Mặc định | Mô tả |
 | :--- | :--- | :--- | :--- | :--- |
 | Tiêu đề popup | String(100) | - | Xác nhận xóa | Control UI: Text hiển thị (Header). |
 | Nội dung cảnh báo | String(500) | - | Theo bản ghi | Control UI: Text hiển thị.<br>- Hiển thị nội dung: *"Bạn có chắc chắn muốn xóa nhóm [Tên nhóm]?"* kèm dòng cảnh báo: *"Hành động này không thể hoàn tác."*. |
 
-###### 4.3.1.2.4.2. Chức năng trên màn hình
+###### 4.3.1.2.4.3. Chức năng trên màn hình
 
 | STT | Tên chức năng | Định dạng | Mô tả |
 | :--- | :--- | :--- | :--- |
@@ -117,6 +121,8 @@ Cho phép quản lý danh mục nhóm người dùng và cơ chế phân quyền
 ##### 4.3.1.2.5. MH03 - Popup Gán người dùng vào nhóm
 
 ###### 4.3.1.2.5.1. Màn hình
+
+![Popup Gán người dùng vào nhóm](images/UC603.03.MH01.png)
 
 Hiển thị dưới dạng Modal Popup "Gán người dùng vào nhóm: [Tên nhóm]".
 

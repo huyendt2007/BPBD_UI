@@ -2,25 +2,29 @@
 
 #### 4.3.2.8.1. Mục đích
 
-\- Cho phép Lãnh đạo xem chi tiết, ký số (đối với Loại cung cấp bản sao là "Bản sao điện tử"), ký duyệt (đối với Loại cung cấp bản sao là "Bản sao giấy"), từ chối hoặc trả lại (đối với hồ sơ có Nguồn tiếp nhận là "Trực tiếp") hồ sơ Yêu cầu cung cấp bản sao văn bản chứng nhận đã được Cán bộ trình ký ở trạng thái **"Chờ ký"**.
+\- Cho phép người ký ở cấp hiện hành xem chi tiết, `Ký duyệt` hoặc `Từ chối` hồ sơ Yêu cầu cung cấp bản sao văn bản chứng nhận đã được trình ký ở trạng thái **"Chờ ký"**:
 
-\+ Loại "Bản sao điện tử": Lãnh đạo **Ký số** file bản sao điện tử; ký số thành công chuyển hồ sơ sang trạng thái "Hoàn thành".
+\+ Loại "Bản sao điện tử": cấp bật `Ký số` ký số file bản sao điện tử; người ký ở cấp cuối `Ký duyệt` thành công thì hồ sơ chuyển sang trạng thái "Hoàn thành".
 
-\+ Loại "Bản sao giấy": Lãnh đạo **Ký duyệt**, là xác nhận đồng ý cấp bản sao giấy, không ký số trên file và không dùng chứng thư số; ký duyệt thành công chuyển hồ sơ sang trạng thái "Đã duyệt - chờ trả kết quả" để Cán bộ trả kết quả cho người yêu cầu.
+\+ Loại "Bản sao giấy": các cấp `Ký duyệt` là xác nhận đồng ý cấp bản sao giấy, không ký số và không dùng chứng thư số; người ký ở cấp cuối `Ký duyệt` thành công thì hồ sơ chuyển sang trạng thái "Đã duyệt - chờ trả kết quả" để Cán bộ trả kết quả cho người yêu cầu.
+
+\- Luồng trình ký nhiều cấp, Ký duyệt, Từ chối theo [Quy tắc chung - Ký duyệt hồ sơ - Module Biện pháp bảo đảm (Website Quản trị)](SRS_Ky_duyet_ho_so_Lanh_dao.md#kd-quy-tac).
 
 *a. Phân quyền*
 
-\- Lãnh đạo được phân quyền ký duyệt Yêu cầu cung cấp bản sao: Được phép xem, ký số/ký duyệt, từ chối và trả lại (chỉ với hồ sơ có Nguồn tiếp nhận là "Trực tiếp") các hồ sơ thuộc đơn vị quản lý, thuộc phạm vi thẩm quyền và được Cán bộ trình tới đúng Lãnh đạo đó.
+\- Người dùng được phân quyền thực hiện tính năng.
 
-\- Lãnh đạo không được sửa Số đăng ký, Loại cung cấp bản sao, Số lượng bản sao, dữ liệu hồ sơ gốc và không được thay thế file bản sao điện tử đã được Cán bộ trình ký.
+\- Quyền của từng thao tác theo [Ký duyệt yêu cầu cung cấp bản sao văn bản chứng nhận - Phân quyền hệ thống - Biện pháp bảo đảm (Website Quản trị)](../../Tai%20lieu%20tong%20hop/Biện%20pháp%20bảo%20đảm/05_Phan_quyen_he_thong_BPBD.md#pqbp-ky-duyet-bs).
+
+\- Người ký không sửa Số đăng ký, Loại cung cấp bản sao, Số lượng bản sao, dữ liệu hồ sơ gốc và không thay thế file bản sao điện tử đã trình ký.
 
 *b. Điều kiện thực hiện*
 
-\- Lãnh đạo đã đăng nhập thành công vào Website Quản trị.
+\- Người dùng đã đăng nhập thành công vào Website Quản trị.
 
-\- Hồ sơ đang ở trạng thái "Chờ ký". Với Loại "Bản sao điện tử", hồ sơ đã có file bản sao điện tử được Cán bộ trình ký.
+\- Hồ sơ đang ở trạng thái "Chờ ký" và người dùng là người ký ở cấp hiện hành của lượt trình. Với Loại "Bản sao điện tử", hồ sơ đã có file bản sao điện tử được trình ký.
 
-\- Với Loại "Bản sao điện tử": Lãnh đạo có chứng thư số hợp lệ theo Hình thức ký số sử dụng (USB Token Ban Cơ yếu Chính phủ, SIM ký số hoặc Ký số từ xa). Với Hình thức ký số là USB Token, máy trạm của Lãnh đạo đã cài đặt thành phần ký số cục bộ.
+\- Loại "Bản sao điện tử", cấp hiện hành bật `Ký số`: người dùng có chứng thư số hợp lệ theo Hình thức ký số sử dụng (USB Token Ban Cơ yếu Chính phủ, SIM ký số hoặc Ký số từ xa); với USB Token, máy trạm đã cài đặt thành phần ký số cục bộ.
 
 ---
 
@@ -41,14 +45,14 @@
 | Số đăng ký | String(50) | Không | Trống | Control UI: Input text.<br>- Placeholder: "Nhập số đăng ký...".<br>- Tìm kiếm gần đúng, không phân biệt hoa thường, tự động trim space theo Số đăng ký của hồ sơ gốc gắn với yêu cầu. |
 | Mã khách hàng | String(50) | Không | Trống | Control UI: Input text.<br>- Placeholder: "Nhập mã khách hàng...".<br>- Tìm kiếm gần đúng, không phân biệt hoa thường, tự động trim space theo Mã khách hàng nộp yêu cầu. |
 | Nguồn tiếp nhận | Enum(String(50)) | Không | Tất cả | Control UI: Combobox.<br>Gồm:<br>+ Tất cả<br>+ Dịch vụ công<br>+ Trực tuyến<br>+ Trực tiếp |
-| Cán bộ xử lý | Enum(String(255)) | Không | Tất cả | Control UI: Combobox.<br>Gồm:<br>+ Tất cả<br>+ Danh sách Cán bộ đã trình ký hồ sơ tới Lãnh đạo đăng nhập, thuộc đơn vị quản lý của Lãnh đạo.<br>- Lọc chính xác theo Cán bộ đã trình ký hồ sơ. |
-| Loại cung cấp bản sao | Enum(String(50)) | Không | Tất cả | Control UI: Combobox.<br>Gồm:<br>+ Tất cả<br>+ Bản sao điện tử<br>+ Bản sao giấy |
+| Cán bộ xử lý | Enum(String(255)) | Không | Tất cả | Control UI: Combobox.<br>Gồm:<br>+ Tất cả<br>+ Danh sách Cán bộ đã trình ký hồ sơ mà người dùng đăng nhập là người ký ở cấp hiện hành.<br>- Lọc chính xác theo Cán bộ đã trình ký hồ sơ. |
 | Từ ngày | Date | Không | Ngày 01 của tháng hiện tại | Control UI: Datepicker.<br>- Lọc theo Thời điểm đăng ký.<br>- Định dạng hiển thị: dd/mm/yyyy.<br>- Từ ngày phải nhỏ hơn hoặc bằng Đến ngày. |
 | Đến ngày | Date | Không | Ngày hiện tại | Control UI: Datepicker.<br>- Lọc theo Thời điểm đăng ký.<br>- Định dạng hiển thị: dd/mm/yyyy.<br>- Đến ngày phải lớn hơn hoặc bằng Từ ngày. |
+| Loại cung cấp bản sao | Enum(String(50)) | Không | Tất cả | Control UI: Combobox.<br>Gồm:<br>+ Tất cả<br>+ Bản sao điện tử<br>+ Bản sao giấy |
 | **II. Bảng danh sách yêu cầu cung cấp bản sao chờ ký** | - | - | - | |
-| Bảng danh sách hồ sơ | Text(1000) | Không | 20 bản ghi/trang | Control UI: Bảng dữ liệu (Grid) kèm thanh phân trang.<br>- Chỉ hiển thị hồ sơ Yêu cầu cung cấp bản sao ở trạng thái "Chờ ký" được Cán bộ trình tới Lãnh đạo đang đăng nhập, gồm cả hồ sơ trực tuyến và hồ sơ trực tiếp.<br>- **Mặc định khi mở màn hình**: Thời điểm đăng ký từ ngày 01 của tháng hiện tại đến ngày hiện tại, các bộ lọc còn lại là "Tất cả"/Trống, 20 bản ghi/trang.<br>- Sắp xếp mặc định theo Thời điểm trình ký tăng dần để ưu tiên hồ sơ được trình trước.<br>- Cho phép sắp xếp khi click tiêu đề tại 02 cột: Thời điểm đăng ký, Thời điểm trình ký. Các cột còn lại không hỗ trợ sắp xếp.<br>- Trạng thái không có dữ liệu (Empty State): bảng hiển thị duy nhất 01 dòng căn giữa trên toàn bộ chiều rộng bảng (`colspan`), in nghiêng với nội dung theo [MSG-INF-SYS-001]; thanh phân trang hiển thị *"Hiển thị 0-0 trong tổng số 0 bản ghi"* và các nút điều hướng trang ở trạng thái khóa mờ (Disabled). |
-| Thanh công cụ (Toolbar) | - | - | - | Control UI: Nhóm nút phía trên Bảng danh sách, dùng cho thao tác lô trên các hồ sơ đã tích chọn.<br>Gồm:<br>+ Ký số: chỉ áp dụng cho hồ sơ Loại "Bản sao điện tử".<br>- Chi tiết nghiệp vụ xem ở bảng Chức năng trên màn hình. |
-| Checkbox | Boolean | Không | Không tích | Control UI: Checkbox chọn dòng / Chọn tất cả.<br>- Cho phép chọn một hoặc nhiều hồ sơ Loại "Bản sao điện tử" để thực hiện Ký số trên thanh công cụ.<br>- Hồ sơ Loại "Bản sao giấy": checkbox ở trạng thái khóa mờ (Disabled) kèm tooltip "Hồ sơ bản sao giấy thực hiện Ký duyệt trên từng dòng".<br>- Checkbox chọn tất cả tại tiêu đề bảng chỉ chọn các hồ sơ đủ điều kiện đang hiển thị trên trang hiện tại.<br>- Khi Lãnh đạo đổi bộ lọc tìm kiếm, trang dữ liệu hoặc số bản ghi/trang, hệ thống xóa danh sách hồ sơ đã chọn. |
+| Bảng danh sách hồ sơ | Text(1000) | Không | 20 bản ghi/trang | Control UI: Bảng dữ liệu (Grid) kèm thanh phân trang.<br>- Chỉ hiển thị hồ sơ Yêu cầu cung cấp bản sao ở trạng thái "Chờ ký" mà người dùng đăng nhập là người ký ở cấp hiện hành theo [Quy tắc chung - Ký duyệt hồ sơ - Module Biện pháp bảo đảm (Website Quản trị)](SRS_Ky_duyet_ho_so_Lanh_dao.md#kd-quy-tac), gồm cả hồ sơ trực tuyến và hồ sơ trực tiếp.<br>- **Mặc định khi mở màn hình**: Thời điểm đăng ký từ ngày 01 của tháng hiện tại đến ngày hiện tại, các bộ lọc còn lại là "Tất cả"/Trống, 20 bản ghi/trang.<br>- Sắp xếp mặc định theo Thời điểm trình ký tăng dần để ưu tiên hồ sơ được trình trước.<br>- Cho phép sắp xếp khi click tiêu đề tại 02 cột: Thời điểm đăng ký, Thời điểm trình ký. Các cột còn lại không hỗ trợ sắp xếp.<br>- Trạng thái không có dữ liệu (Empty State): bảng hiển thị duy nhất 01 dòng căn giữa trên toàn bộ chiều rộng bảng (`colspan`), in nghiêng với nội dung theo [MSG-INF-SYS-001]; thanh phân trang hiển thị *"Hiển thị 0-0 trong tổng số 0 bản ghi"* và các nút điều hướng trang ở trạng thái khóa mờ (Disabled). |
+| Thanh công cụ (Toolbar) | - | - | - | Control UI: Nhóm nút phía trên Bảng danh sách, dùng cho thao tác lô trên các hồ sơ đã tích chọn.<br>Gồm:<br>+ Ký duyệt<br>- Chi tiết nghiệp vụ xem ở bảng Chức năng trên màn hình. |
+| Checkbox | Boolean | Không | Không tích | Control UI: Checkbox chọn dòng / Chọn tất cả.<br>- Cho phép chọn một hoặc nhiều hồ sơ Loại "Bản sao điện tử" để thực hiện Ký duyệt trên thanh công cụ.<br>- Hồ sơ Loại "Bản sao giấy": checkbox ở trạng thái khóa mờ (Disabled) kèm tooltip "Hồ sơ bản sao giấy thực hiện Ký duyệt trên từng dòng".<br>- Checkbox chọn tất cả tại tiêu đề bảng chỉ chọn các hồ sơ đủ điều kiện đang hiển thị trên trang hiện tại.<br>- Khi người dùng đổi bộ lọc tìm kiếm, trang dữ liệu hoặc số bản ghi/trang, hệ thống xóa danh sách hồ sơ đã chọn. |
 | STT | Integer(10) | - | Theo trang | Control UI: Label, chỉ đọc.<br>- Số thứ tự dòng tính liên tục theo trang kết quả hiện tại. |
 | Mã hồ sơ | String(50) | - | Lấy theo dữ liệu bản ghi | Control UI: Link, chỉ đọc.<br>- Mã hồ sơ Yêu cầu cung cấp bản sao. Click vào giá trị mở [MH02 - Màn hình Xem chi tiết yêu cầu cung cấp bản sao chờ ký](#mh02). |
 | Thời điểm đăng ký | Datetime | - | Lấy theo dữ liệu bản ghi | Control UI: Label, chỉ đọc.<br>- Định dạng `dd/mm/yyyy HH:mm`.<br>- Hỗ trợ sắp xếp động (Sortable) khi click vào tiêu đề cột. |
@@ -61,22 +65,20 @@
 | Cán bộ xử lý | String(255) | - | Lấy theo dữ liệu bản ghi | Control UI: Label, chỉ đọc.<br>- Tên Cán bộ đã trình ký hồ sơ. |
 | Thời điểm trình ký | Datetime | - | Lấy theo dữ liệu bản ghi | Control UI: Label, chỉ đọc.<br>- Định dạng `dd/mm/yyyy HH:mm`.<br>- Hỗ trợ sắp xếp động (Sortable) khi click vào tiêu đề cột. |
 | Trạng thái | Enum(String(50)) | - | Lấy theo dữ liệu bản ghi | Control UI: Label dạng nhãn trạng thái (Badge), chỉ đọc.<br>- Hiển thị trạng thái hiện tại của hồ sơ. |
-| Thao tác | - | - | - | Control UI: Nhóm icon thao tác trên dòng.<br>Gồm:<br>+ Ký số: chỉ hiển thị với hồ sơ có Loại cung cấp bản sao là "Bản sao điện tử".<br>+ Ký duyệt: chỉ hiển thị với hồ sơ có Loại cung cấp bản sao là "Bản sao giấy".<br>+ Từ chối: chỉ hiển thị với hồ sơ có Nguồn tiếp nhận là "Trực tiếp".<br>+ Trả lại: chỉ hiển thị với hồ sơ có Nguồn tiếp nhận là "Trực tiếp".<br>- Mỗi dòng chỉ hiển thị một trong hai icon Ký số hoặc Ký duyệt theo Loại cung cấp bản sao.<br>- Chi tiết nghiệp vụ xem ở bảng Chức năng trên màn hình. |
+| Thao tác | - | - | - | Control UI: Nhóm icon thao tác trên dòng.<br>Gồm:<br>+ Ký duyệt<br>+ Từ chối<br>- Hiển thị với mọi Loại cung cấp bản sao, mọi Nguồn tiếp nhận.<br>- Chi tiết nghiệp vụ xem ở bảng Chức năng trên màn hình. |
 
 ##### 4.3.2.8.2.3. Chức năng trên màn hình
 
 | STT | Tên chức năng | Định dạng | Mô tả |
 | :--- | :--- | :--- | :--- |
-| 1 | Tìm kiếm | Nút | Hệ thống tìm kiếm hồ sơ Yêu cầu cung cấp bản sao ở trạng thái "Chờ ký" được trình tới Lãnh đạo đăng nhập theo các điều kiện đã nhập tại Khối Bộ lọc tìm kiếm.<br>- **TH1 (Điều kiện ngày không hợp lệ)**: Nếu `Từ ngày` lớn hơn `Đến ngày` (quy định: Từ ngày phải nhỏ hơn hoặc bằng Đến ngày), hệ thống hiển thị [MSG-ERR-VAL-007], highlight viền đỏ ô nhập và không thực hiện tìm kiếm.<br>- **TH2 (Không có dữ liệu trả về)**:<br>+ Bảng kết quả: Hiển thị duy nhất 01 dòng căn giữa trên toàn bộ chiều rộng bảng (`colspan`), in nghiêng với nội dung theo [MSG-INF-SYS-001].<br>+ Thanh phân trang: Dòng số lượng hiển thị *"Hiển thị 0-0 trong tổng số 0 bản ghi"*; các nút điều hướng trang ở trạng thái khóa mờ (Disabled).<br>- **TH Hợp lệ (Có dữ liệu trả về)**: Hệ thống thực hiện:<br>+ Hiển thị danh sách hồ sơ thỏa mãn đồng thời các điều kiện lọc.<br>+ Sắp xếp mặc định theo `Thời điểm trình ký` tăng dần.<br>+ Phân trang theo số dòng hiển thị đang chọn. |
+| 1 | Tìm kiếm | Nút | Hệ thống tìm kiếm hồ sơ Yêu cầu cung cấp bản sao ở trạng thái "Chờ ký" mà người dùng đăng nhập là người ký ở cấp hiện hành theo các điều kiện đã nhập tại Khối Bộ lọc tìm kiếm.<br>- **TH1 (Điều kiện ngày không hợp lệ)**: Nếu `Từ ngày` lớn hơn `Đến ngày` (quy định: Từ ngày phải nhỏ hơn hoặc bằng Đến ngày), hệ thống hiển thị [MSG-ERR-VAL-007], highlight viền đỏ ô nhập và không thực hiện tìm kiếm.<br>- **TH2 (Không có dữ liệu trả về)**:<br>+ Bảng kết quả: Hiển thị duy nhất 01 dòng căn giữa trên toàn bộ chiều rộng bảng (`colspan`), in nghiêng với nội dung theo [MSG-INF-SYS-001].<br>+ Thanh phân trang: Dòng số lượng hiển thị *"Hiển thị 0-0 trong tổng số 0 bản ghi"*; các nút điều hướng trang ở trạng thái khóa mờ (Disabled).<br>- **TH Hợp lệ (Có dữ liệu trả về)**: Hệ thống thực hiện:<br>+ Hiển thị danh sách hồ sơ thỏa mãn đồng thời các điều kiện lọc.<br>+ Sắp xếp mặc định theo `Thời điểm trình ký` tăng dần.<br>+ Phân trang theo số dòng hiển thị đang chọn. |
 | 2 | Xóa bộ lọc | Nút | Hệ thống thực hiện:<br>+ Đưa toàn bộ tiêu chí lọc về mặc định: Từ ngày là ngày 01 của tháng hiện tại, Đến ngày là ngày hiện tại, các Combobox về "Tất cả", các ô nhập về Trống.<br>+ Đặt lại phân trang về Trang 1 và tải lại danh sách. |
-| 3 | Ký số (thanh công cụ) | Nút trên Toolbar | Ký số các hồ sơ Loại "Bản sao điện tử" đã tích chọn trên lưới cùng một lúc, không giới hạn số lượng hồ sơ.<br>- **TH1 (Chưa chọn hồ sơ)**: Quy định phải chọn ít nhất một hồ sơ trên lưới. Hệ thống hiển thị [MSG-ERR-BS-005], không mở popup.<br>- **TH2 (Có hồ sơ không còn ở trạng thái "Chờ ký")**: Hệ thống hiển thị [MSG-ERR-BS-002], không mở popup.<br>- **TH3 (Có hồ sơ không có file bản sao điện tử hợp lệ)**: Hệ thống hiển thị [MSG-ERR-BS-003], không mở popup.<br>- **TH Hợp lệ**: Hệ thống mở [MH03 - Popup Ký số yêu cầu cung cấp bản sao](#mh03) và truyền danh sách hồ sơ đã chọn vào popup:<br>+ Chọn 01 hồ sơ: popup hiển thị theo trường hợp Ký 01 hồ sơ.<br>+ Chọn từ 02 hồ sơ trở lên: popup hiển thị theo trường hợp Ký đồng thời nhiều hồ sơ. |
-| 4 | Ký số (trên lưới) | Icon trên dòng | - **TH1 (Hồ sơ không còn ở trạng thái "Chờ ký")**: Hệ thống hiển thị [MSG-ERR-BS-002], không mở popup.<br>- **TH2 (Hồ sơ không có file bản sao điện tử hợp lệ)**: Hệ thống hiển thị [MSG-ERR-BS-003], không mở popup.<br>- **TH Hợp lệ**: Hệ thống mở [MH03 - Popup Ký số yêu cầu cung cấp bản sao](#mh03) theo trường hợp Ký 01 hồ sơ cho hồ sơ tại dòng được chọn. |
-| 5 | Ký duyệt (trên lưới) | Icon trên dòng | - **TH1 (Hồ sơ không còn ở trạng thái "Chờ ký")**: Hệ thống hiển thị [MSG-ERR-BS-002], không thực hiện ký duyệt.<br>- **TH2 (Hồ sơ gốc không còn hiệu lực khi hệ thống kiểm tra lại theo Số đăng ký)**: Hệ thống hiển thị [MSG-ERR-BS-013], không thực hiện ký duyệt.<br>- **TH Hợp lệ**: Hệ thống yêu cầu xác nhận bằng [MSG-CFM-BS-002]. Sau khi Lãnh đạo xác nhận, hệ thống thực hiện:<br>+ Lưu người ký duyệt (Lãnh đạo đang đăng nhập) và thời điểm ký duyệt.<br>+ Chuyển hồ sơ sang trạng thái "Đã duyệt - chờ trả kết quả" để Cán bộ thực hiện trả kết quả theo [MH05 - Màn hình Danh sách và Xác nhận trả kết quả bản sao giấy - Xử lý yêu cầu cung cấp bản sao văn bản chứng nhận - Module Biện pháp bảo đảm (Website Quản trị)](SRS_Xu_ly_Yeu_cau_cung_cap_ban_sao_Can_bo.md#43256-mh05---man-hinh-danh-sach-va-xac-nhan-tra-ket-qua-ban-sao-giay).<br>+ Đồng bộ trạng thái sang Website Khách hàng.<br>+ Ghi lịch sử xử lý và Audit log.<br>+ Hiển thị [MSG-SUC-BS-001] và tải lại danh sách. |
-| 6 | Từ chối (trên lưới) | Icon trên dòng | Chỉ hiển thị với hồ sơ có Nguồn tiếp nhận là "Trực tiếp". Từ chối hồ sơ tại dòng được chọn.<br>- **TH1 (Hồ sơ không còn ở trạng thái "Chờ ký")**: Hệ thống hiển thị [MSG-ERR-BS-002], không mở popup.<br>- **TH Hợp lệ**: Hệ thống mở [MH04 - Popup Từ chối yêu cầu cung cấp bản sao](#mh04) cho hồ sơ tại dòng được chọn. |
-| 7 | Trả lại (trên lưới) | Icon trên dòng | Chỉ hiển thị với hồ sơ có Nguồn tiếp nhận là "Trực tiếp". Trả lại hồ sơ tại dòng được chọn.<br>- **TH1 (Hồ sơ không còn ở trạng thái "Chờ ký")**: Hệ thống hiển thị [MSG-ERR-BS-002], không mở popup.<br>- **TH Hợp lệ**: Hệ thống mở [MH05 - Popup Trả lại yêu cầu cung cấp bản sao](#mh05) cho hồ sơ tại dòng được chọn. |
-| 8 | Click dòng dữ liệu | Row click | Mở [MH02 - Màn hình Xem chi tiết yêu cầu cung cấp bản sao chờ ký](#mh02) của bản ghi được chọn. |
-| 9 | Sắp xếp cột | Header cột | Chỉ áp dụng cho 02 cột: `Thời điểm đăng ký`, `Thời điểm trình ký`. Các cột còn lại không hỗ trợ sắp xếp. Khi Lãnh đạo click vào tiêu đề một trong 02 cột trên:<br>+ Lần click thứ nhất: Sắp xếp danh sách kết quả theo chiều tăng dần.<br>+ Lần click thứ hai: Sắp xếp danh sách kết quả theo chiều giảm dần.<br>+ Lần click thứ ba: Đưa về trạng thái sắp xếp mặc định (Thời điểm trình ký tăng dần).<br>+ Giữ nguyên các tiêu chí lọc đang thiết lập và đưa hiển thị về Trang 1. |
-| 10 | Chọn tất cả | Checkbox header | Tích chọn hoặc bỏ chọn toàn bộ các hồ sơ đủ điều kiện đang hiển thị trên trang hiện tại phục vụ thao tác Ký số trên thanh công cụ. |
+| 3 | Ký duyệt (thanh công cụ) | Nút trên Toolbar | Ký duyệt các hồ sơ đã tích chọn trên lưới. Chỉ áp dụng với hồ sơ Loại "Bản sao điện tử"; hồ sơ Loại "Bản sao giấy" Ký duyệt trên từng dòng (checkbox khóa mờ).<br>- **TH1 (Chưa chọn hồ sơ)**: Quy định phải chọn ít nhất một hồ sơ trên lưới. Hệ thống hiển thị [MSG-ERR-BS-005] dạng Toast, không mở màn hình.<br>- **TH2 (Có hồ sơ không còn ở trạng thái "Chờ ký" hoặc người dùng không còn là người ký ở cấp hiện hành)**: Hệ thống hiển thị [MSG-ERR-BS-002], không mở màn hình.<br>- **TH Hợp lệ**:<br>+ Chọn 01 hồ sơ: Hệ thống mở [MH03 - Màn hình Ký duyệt / Từ chối yêu cầu cung cấp bản sao](#mh03) với thao tác `Ký duyệt`.<br>+ Chọn từ 02 hồ sơ trở lên: Hệ thống mở [MH04 - Popup Ký duyệt đồng thời nhiều yêu cầu cung cấp bản sao](#mh04). |
+| 4 | Ký duyệt (trên lưới) | Icon trên dòng | Ký duyệt hồ sơ tại dòng được chọn.<br>- **TH1 (Hồ sơ không còn ở trạng thái "Chờ ký" hoặc người dùng không còn là người ký ở cấp hiện hành)**: Hệ thống hiển thị [MSG-ERR-BS-002], không mở màn hình.<br>- **TH2 (Loại "Bản sao điện tử" chưa có file bản sao điện tử hợp lệ)**: Hệ thống hiển thị [MSG-ERR-BS-003], không mở màn hình.<br>- **TH3 (Loại "Bản sao giấy", hồ sơ gốc theo Số đăng ký không còn hiệu lực)**: Hệ thống hiển thị [MSG-ERR-BS-013], không mở màn hình.<br>- **TH Hợp lệ**: Hệ thống mở [MH03 - Màn hình Ký duyệt / Từ chối yêu cầu cung cấp bản sao](#mh03) với thao tác `Ký duyệt`. |
+| 5 | Từ chối (trên lưới) | Icon trên dòng | Từ chối hồ sơ tại dòng được chọn, trả hồ sơ về người trình (mọi Nguồn tiếp nhận).<br>- **TH1 (Hồ sơ không còn ở trạng thái "Chờ ký" hoặc người dùng không còn là người ký ở cấp hiện hành)**: Hệ thống hiển thị [MSG-ERR-BS-002], không mở màn hình.<br>- **TH Hợp lệ**: Hệ thống mở [MH03 - Màn hình Ký duyệt / Từ chối yêu cầu cung cấp bản sao](#mh03) với thao tác `Từ chối`. |
+| 6 | Click dòng dữ liệu | Row click | Mở [MH02 - Màn hình Xem chi tiết yêu cầu cung cấp bản sao chờ ký](#mh02) của bản ghi được chọn. |
+| 7 | Sắp xếp cột | Header cột | Chỉ áp dụng cho 02 cột: `Thời điểm đăng ký`, `Thời điểm trình ký`. Các cột còn lại không hỗ trợ sắp xếp. Khi người dùng click vào tiêu đề một trong 02 cột trên:<br>+ Lần click thứ nhất: Sắp xếp danh sách kết quả theo chiều tăng dần.<br>+ Lần click thứ hai: Sắp xếp danh sách kết quả theo chiều giảm dần.<br>+ Lần click thứ ba: Đưa về trạng thái sắp xếp mặc định (Thời điểm trình ký tăng dần).<br>+ Giữ nguyên các tiêu chí lọc đang thiết lập và đưa hiển thị về Trang 1. |
+| 8 | Chọn tất cả | Checkbox header | Tích chọn hoặc bỏ chọn toàn bộ các hồ sơ đủ điều kiện đang hiển thị trên trang hiện tại phục vụ thao tác Ký duyệt trên thanh công cụ. |
 
 ---
 
@@ -91,123 +93,91 @@
 
 | Trường thông tin | Kiểu dữ liệu | Bắt buộc | Mặc định | Mô tả |
 | :--- | :--- | :---: | :--- | :--- |
-| **Nội dung màn hình** | - | - | - | Hiển thị và xử lý giống các khối từ **Thông tin yêu cầu cung cấp bản sao** đến **Kết quả tra cứu** tại [MH04 - Màn hình Xem chi tiết yêu cầu cung cấp bản sao - Kiểm tra và xử lý hồ sơ - Module Biện pháp bảo đảm (Website Quản trị)](SRS_Kiem_tra_va_xu_ly_ho_so_Can_bo.md#43215-mh04---man-hinh-xem-chi-tiet-yeu-cau-cung-cap-ban-sao), giống màn Xem chi tiết khi mở từ màn hình Hồ sơ đang chờ ký.<br>- Khối Thông tin trả lại: với hồ sơ đã từng bị trả lại và được Cán bộ cập nhật, trình ký lại, hệ thống hiển thị lại vết lịch sử các lần trả lại trước đó (Lý do trả lại, Lãnh đạo trả lại, Thời điểm trả lại, Thời điểm trình ký lại).<br>- Toàn bộ dữ liệu ở trạng thái chỉ đọc. |
+| **Nội dung màn hình** | - | - | - | Hiển thị và xử lý giống các khối từ **Thông tin yêu cầu cung cấp bản sao** đến **Kết quả tra cứu** tại [MH16 - Màn hình Xem chi tiết yêu cầu cung cấp bản sao - Kiểm tra và xử lý hồ sơ - Module Biện pháp bảo đảm (Website Quản trị)](SRS_Kiem_tra_va_xu_ly_ho_so_Can_bo.md#ktxl-mh16), giống màn Xem chi tiết khi mở từ Tab «Hồ sơ đang chờ ký» của menu con «Yêu cầu cung cấp bản sao» tại Kiểm tra và xử lý hồ sơ.<br>- Khối `Lý do bị trả lại`: với hồ sơ đã từng bị trả lại và được Cán bộ cập nhật, trình ký lại, hệ thống hiển thị lại vết lịch sử các lần trả lại trước đó (Lý do trả lại, Người trả lại, Thời điểm trả lại, Thời điểm trình ký lại).<br>- Toàn bộ dữ liệu ở trạng thái chỉ đọc. |
 | **File bản sao điện tử chờ ký** | - | - | - | Chỉ hiển thị khi Loại cung cấp bản sao là "Bản sao điện tử". |
 | File bản sao điện tử | File | - | Lấy theo dữ liệu bản ghi | Control UI: Link `Xem file`, chỉ đọc.<br>- File bản sao điện tử đã được Cán bộ trình ký và khóa phiên bản. |
-| Thanh nút chức năng | - | - | - | Control UI: Thanh nút cố định (Sticky) ở cuối màn hình, luôn hiển thị kể cả khi nội dung ngắn hoặc khi cuộn trang.<br>Gồm:<br>+ Đóng<br>+ Trả lại: Chỉ hiển thị đối với hồ sơ có Nguồn tiếp nhận là "Trực tiếp" <br>+ Từ chối: Chỉ hiển thị đối với hồ sơ có Nguồn tiếp nhận là "Trực tiếp" <br>+ Ký số: Chỉ hiển thị với hồ sơ Loại "Bản sao điện tử" <br>+ Ký duyệt: Chỉ hiển thị với hồ sơ Loại "Bản sao giấy"|
+| Thanh nút chức năng | - | - | - | Control UI: Thanh nút cố định (Sticky) ở cuối màn hình, luôn hiển thị kể cả khi nội dung ngắn hoặc khi cuộn trang.<br>Gồm:<br>+ Đóng<br>+ Từ chối: chỉ hiển thị khi người dùng là người ký ở cấp hiện hành<br>+ Ký duyệt: chỉ hiển thị khi người dùng là người ký ở cấp hiện hành |
 
 ##### 4.3.2.8.3.3. Chức năng trên màn hình
 
 | STT | Tên chức năng | Định dạng | Mô tả |
 | :--- | :--- | :--- | :--- |
-| 1 | Thu gọn/Mở rộng Thông tin trả lại | Click tiêu đề khối | Hiển thị và xử lý giống chức năng **Thu gọn/Mở rộng Thông tin trả lại** tại [MH04 - Màn hình Xem chi tiết yêu cầu cung cấp bản sao - Kiểm tra và xử lý hồ sơ - Module Biện pháp bảo đảm (Website Quản trị)](SRS_Kiem_tra_va_xu_ly_ho_so_Can_bo.md#43215-mh04---man-hinh-xem-chi-tiet-yeu-cau-cung-cap-ban-sao). |
+| 1 | Thu gọn/Mở rộng Lý do bị trả lại | Click tiêu đề khối | Hiển thị và xử lý giống chức năng **Thu gọn/Mở rộng Lý do bị trả lại** tại [MH16 - Màn hình Xem chi tiết yêu cầu cung cấp bản sao - Kiểm tra và xử lý hồ sơ - Module Biện pháp bảo đảm (Website Quản trị)](SRS_Kiem_tra_va_xu_ly_ho_so_Can_bo.md#ktxl-mh16). |
 | 2 | Xem file | Link | Cho phép xem file tại một tab riêng. |
 | 3 | Đóng | Nút | Hệ thống đóng màn hình Xem chi tiết và quay lại [MH01 - Màn hình Danh sách yêu cầu cung cấp bản sao chờ ký](#mh01), giữ nguyên bộ lọc tìm kiếm và trang dữ liệu trước đó. |
-| 4 | Trả lại | Nút | Chỉ hiển thị với hồ sơ có Nguồn tiếp nhận là "Trực tiếp".<br>- **TH1 (Hồ sơ không còn ở trạng thái "Chờ ký")**: Hệ thống hiển thị [MSG-ERR-BS-002], không mở popup.<br>- **TH Hợp lệ**: Hệ thống mở [MH05 - Popup Trả lại yêu cầu cung cấp bản sao](#mh05) cho hồ sơ đang xem. |
-| 5 | Từ chối | Nút | Chỉ hiển thị với hồ sơ có Nguồn tiếp nhận là "Trực tiếp".<br>- **TH1 (Hồ sơ không còn ở trạng thái "Chờ ký")**: Hệ thống hiển thị [MSG-ERR-BS-002], không mở popup.<br>- **TH Hợp lệ**: Hệ thống mở [MH04 - Popup Từ chối yêu cầu cung cấp bản sao](#mh04) cho hồ sơ đang xem. |
-| 6 | Ký số | Nút | Chỉ hiển thị với hồ sơ Loại "Bản sao điện tử".<br>- **TH1 (Hồ sơ không còn ở trạng thái "Chờ ký")**: Hệ thống hiển thị [MSG-ERR-BS-002], không mở popup.<br>- **TH2 (Hồ sơ không có file bản sao điện tử hợp lệ)**: Hệ thống hiển thị [MSG-ERR-BS-003], không mở popup.<br>- **TH Hợp lệ**: Hệ thống mở [MH03 - Popup Ký số yêu cầu cung cấp bản sao](#mh03) theo trường hợp Ký 01 hồ sơ cho hồ sơ đang xem. |
-| 7 | Ký duyệt | Nút | Chỉ hiển thị với hồ sơ Loại "Bản sao giấy". Thực hiện giống chức năng Ký duyệt (trên lưới) tại [MH01 - Màn hình Danh sách yêu cầu cung cấp bản sao chờ ký](#mh01); ký duyệt thành công thì đóng màn hình Xem chi tiết và tải lại danh sách. |
+| 4 | Từ chối | Nút | - **TH1 (Hồ sơ không còn ở trạng thái "Chờ ký" hoặc người dùng không còn là người ký ở cấp hiện hành)**: Hệ thống hiển thị [MSG-ERR-BS-002], không mở màn hình.<br>- **TH Hợp lệ**: Hệ thống mở [MH03 - Màn hình Ký duyệt / Từ chối yêu cầu cung cấp bản sao](#mh03) với thao tác `Từ chối` cho hồ sơ đang xem. |
+| 5 | Ký duyệt | Nút | Giống chức năng `Ký duyệt (trên lưới)` tại [MH01 - Màn hình Danh sách yêu cầu cung cấp bản sao chờ ký](#mh01), cho hồ sơ đang xem. |
 
 ---
 
-<a id="mh03"></a>
-#### 4.3.2.8.4. MH03 - Popup Ký số yêu cầu cung cấp bản sao
+<a id="mh03" name="mh03"></a>
+<a id="mh05" name="mh05"></a>
+#### 4.3.2.8.4. MH03 - Màn hình Ký duyệt / Từ chối yêu cầu cung cấp bản sao
 
 ##### 4.3.2.8.4.1. Màn hình
 
-![Popup Ký số yêu cầu cung cấp bản sao](images/UC_BS_LD_MH05_Popup_ky_so_yeu_cau_cung_cap_ban_sao.png)
+![Màn hình Ký duyệt yêu cầu cung cấp bản sao](images/UC_BS_LD_MH03_Ky_duyet_yeu_cau_cung_cap_ban_sao.png)
+
+![Màn hình Từ chối yêu cầu cung cấp bản sao](images/UC_BS_LD_MH03_Tu_choi_yeu_cau_cung_cap_ban_sao.png)
 
 ##### 4.3.2.8.4.2. Mô tả thông tin trên màn hình
 
-\- Popup chỉ áp dụng cho hồ sơ Loại "Bản sao điện tử" và có 02 trường hợp hiển thị:
-
-\+ **Ký 01 hồ sơ**: khi Lãnh đạo bấm Ký số trên lưới, bấm Ký số tại [MH02 - Màn hình Xem chi tiết yêu cầu cung cấp bản sao chờ ký](#mh02), hoặc bấm Ký số trên thanh công cụ khi chỉ tích chọn 01 hồ sơ. Popup hiển thị khung **Thông tin hồ sơ ký số**.
-
-\+ **Ký đồng thời nhiều hồ sơ**: khi Lãnh đạo bấm Ký số trên thanh công cụ và tích chọn từ 02 hồ sơ trở lên. Popup hiển thị **Danh sách hồ sơ ký số**. Không giới hạn số lượng hồ sơ trong một lần ký.
+- Giống [MH03 - Màn hình Ký duyệt / Từ chối - Ký duyệt hồ sơ - Module Biện pháp bảo đảm (Website Quản trị)](SRS_Ky_duyet_ho_so_Lanh_dao.md#kd-ky-duyet).
+- Mở khi người ký ở cấp hiện hành click `Ký duyệt` hoặc `Từ chối` với 01 hồ sơ "Chờ ký" tại [MH01 - Màn hình Danh sách yêu cầu cung cấp bản sao chờ ký](#mh01) hoặc [MH02 - Màn hình Xem chi tiết yêu cầu cung cấp bản sao chờ ký](#mh02).
+- Khác biệt hiển thị được mô tả tại bảng dưới.
 
 | Trường thông tin | Kiểu dữ liệu | Bắt buộc | Mặc định | Mô tả |
 | :--- | :--- | :---: | :--- | :--- |
-| **I. Thông tin hồ sơ ký số** | - | - | - | Control UI: Khung thông tin, chỉ đọc.<br>- Chỉ hiển thị với trường hợp Ký 01 hồ sơ. |
-| Mã hồ sơ | String(50) | - | Lấy theo dữ liệu bản ghi | Control UI: Label, chỉ đọc. |
+| Tiêu đề màn hình | String(255) | - | Theo thao tác | Control UI: Heading text (Read-only).<br>- `Ký duyệt hồ sơ [Mã hồ sơ]` / `Từ chối phê duyệt hồ sơ [Mã hồ sơ]`. |
+| Xem trước văn bản trình ký | File | - | File bản sao điện tử chờ ký | Control UI: Document Viewer (Read-only).<br>- Loại "Bản sao giấy": không có văn bản điện tử, vùng trái hiển thị `Hồ sơ không có văn bản điện tử trình ký` và dòng ghi chú `Bản sao giấy: người ký Ký duyệt trên hệ thống, không ký số; cấp cuối Ký duyệt thì hồ sơ chuyển Đã duyệt - chờ trả kết quả.`; không có khối `Thông tin ký số`. |
+| Mã hồ sơ | String(50) | - | Lấy theo dữ liệu bản ghi | Control UI: Label, chỉ đọc, thuộc khối `Thông tin tổng quan`. |
 | Người yêu cầu | String(255) | - | Lấy theo dữ liệu bản ghi | Control UI: Label, chỉ đọc. |
 | Số đăng ký | String(50) | - | Lấy theo dữ liệu bản ghi | Control UI: Label, chỉ đọc. |
+| Loại cung cấp bản sao | Enum(String(50)) | - | Lấy theo dữ liệu bản ghi | Control UI: Label, chỉ đọc. |
+| Số lượng bản sao | Integer(10) | - | Lấy theo dữ liệu bản ghi | Control UI: Label, chỉ đọc.<br>- Chỉ hiển thị với Loại "Bản sao giấy". |
 | Nguồn tiếp nhận | Enum(String(50)) | - | Lấy theo dữ liệu bản ghi | Control UI: Label, chỉ đọc. |
-| File bản sao điện tử chờ ký | File | - | Lấy theo dữ liệu bản ghi | Control UI: Link `Xem file`, chỉ đọc.<br>- File bản sao điện tử đã được Cán bộ trình ký và khóa phiên bản. |
-| **Danh sách hồ sơ ký số** | - | - | Theo hồ sơ đã chọn | Control UI: Bảng dữ liệu, chỉ đọc.<br>- Chỉ hiển thị với trường hợp Ký đồng thời nhiều hồ sơ.<br>- Hiển thị toàn bộ hồ sơ đã tích chọn tại [MH01 - Màn hình Danh sách yêu cầu cung cấp bản sao chờ ký](#mh01). |
-| Tổng số hồ sơ | Integer(10) | - | Theo hồ sơ đã chọn | Control UI: Label, chỉ đọc.<br>- Hiển thị tổng số hồ sơ ký số, đặt phía trên bảng. |
-| Cột: STT | Integer(10) | - | Tự tăng | Control UI: Label, chỉ đọc.<br>- Số thứ tự dòng trong danh sách. |
-| Cột: Mã hồ sơ | String(50) | - | Lấy theo dữ liệu bản ghi | Control UI: Label, chỉ đọc. |
-| Cột: Người yêu cầu | String(255) | - | Lấy theo dữ liệu bản ghi | Control UI: Label, chỉ đọc. |
-| Cột: Số đăng ký | String(50) | - | Lấy theo dữ liệu bản ghi | Control UI: Label, chỉ đọc. |
-| Cột: Nguồn tiếp nhận | Enum(String(50)) | - | Lấy theo dữ liệu bản ghi | Control UI: Label, chỉ đọc. |
-| Cột: File bản sao điện tử chờ ký | File | - | Lấy theo dữ liệu bản ghi | Control UI: Link `Xem file`, chỉ đọc.<br>- File bản sao điện tử đã được Cán bộ trình ký và khóa phiên bản. |
-| Cột: Trạng thái ký số | Enum(String(50)) | - | Chưa ký | Control UI: Label dạng nhãn trạng thái (Badge), chỉ đọc.<br>- Chỉ hiển thị với trường hợp Ký đồng thời nhiều hồ sơ, giúp Lãnh đạo theo dõi kết quả ký của từng hồ sơ trong danh sách.<br>Gồm:<br>+ Chưa ký<br>+ Đang ký<br>+ Ký thành công<br>+ Ký lỗi<br>- Cập nhật theo kết quả ký của từng hồ sơ. |
-| **II. Thông tin ký số** | - | - | - | |
-| Hình thức ký số | Enum(String(100)) | Có | USB Token Ban Cơ yếu Chính phủ | Control UI: Radio button.<br>Gồm:<br>+ USB Token Ban Cơ yếu Chính phủ<br>+ SIM ký số<br>+ Ký số từ xa (HSM / Cloud CA)<br>- Khi Lãnh đạo đổi Hình thức ký số, hệ thống đưa Trạng thái chứng thư số về "Chưa kiểm tra" và xóa thông tin Chứng thư số, Thời hạn chứng thư số đã đọc trước đó. |
-| Trạng thái chứng thư số | Enum(String(50)) | Không | Chưa kiểm tra | Control UI: Label dạng nhãn trạng thái (Badge), chỉ đọc.<br>Gồm:<br>+ Chưa kiểm tra<br>+ Không tìm thấy thiết bị/tài khoản ký số<br>+ Chứng thư số không hợp lệ<br>+ Chứng thư số hợp lệ |
-| Chứng thư số | Enum(String(500)) | Có | Chứng thư số hợp lệ đầu tiên | Control UI: Combobox.<br>- Chứng thư số là "giấy chứng nhận điện tử" do tổ chức cung cấp dịch vụ chứng thực chữ ký số (ví dụ: Ban Cơ yếu Chính phủ) cấp cho Lãnh đạo, dùng để xác định danh tính người ký trên file.<br>- Hiển thị danh sách chứng thư số hợp lệ của Lãnh đạo đọc được sau khi bấm "Kiểm tra chứng thư số", theo Hình thức ký số đã chọn.<br>- Mỗi giá trị hiển thị theo định dạng: `[Tên chủ thể chứng thư số] - [Tổ chức cấp] - Số serial: [Số serial]`.<br>- Nếu chỉ có 01 chứng thư số hợp lệ, hệ thống tự động chọn chứng thư số đó.<br>- Bị khóa (Disabled) khi Trạng thái chứng thư số khác "Chứng thư số hợp lệ". |
-| Thời hạn chứng thư số | String(50) | - | Theo chứng thư số | Control UI: Label, chỉ đọc.<br>- Hiển thị theo định dạng: `Từ dd/mm/yyyy đến dd/mm/yyyy` của chứng thư số đang chọn. |
+| Loại trình | Enum(String(100)) | - | Lấy theo dữ liệu bản ghi | Control UI: Label, chỉ đọc.<br>Gồm:<br>+ Bản sao điện tử<br>+ Bản sao giấy |
 
 ##### 4.3.2.8.4.3. Chức năng trên màn hình
 
 | STT | Tên chức năng | Định dạng | Mô tả |
 | :--- | :--- | :--- | :--- |
-| 1 | Xem file | Link | Cho phép xem file tại một tab riêng. |
-| 2 | Kiểm tra chứng thư số | Nút | Hệ thống đọc chứng thư số của Lãnh đạo theo Hình thức ký số đã chọn:<br>+ USB Token Ban Cơ yếu Chính phủ: nhận diện USB Token cắm trên máy trạm qua thành phần ký số cục bộ.<br>+ SIM ký số: kết nối dịch vụ ký số của nhà cung cấp theo số điện thoại ký số của Lãnh đạo.<br>+ Ký số từ xa (HSM / Cloud CA): kết nối dịch vụ ký số từ xa theo tài khoản ký số của Lãnh đạo.<br>- **TH1 (Không tìm thấy thiết bị/tài khoản ký số hoặc không đọc được chứng thư số hợp lệ)**: Hệ thống hiển thị [MSG-ERR-BS-006], cập nhật Trạng thái chứng thư số tương ứng và chưa cho phép ký số.<br>- **TH2 (Chứng thư số không thuộc Lãnh đạo đang đăng nhập)**: Hệ thống hiển thị [MSG-ERR-BS-008], cập nhật Trạng thái chứng thư số là "Chứng thư số không hợp lệ" và chưa cho phép ký số.<br>- **TH Hợp lệ**: Hệ thống kiểm tra thời hạn chứng thư số và trạng thái thu hồi (nếu có tích hợp OCSP/CRL), hiển thị danh sách chứng thư số hợp lệ, Thời hạn chứng thư số và cập nhật Trạng thái chứng thư số là "Chứng thư số hợp lệ". |
-| 3 | Hủy | Nút | Hệ thống đóng popup, giữ nguyên trạng thái hồ sơ và quay lại màn hình đã mở popup. |
-| 4 | Ký số | Nút | - **TH1 (Chứng thư số chưa hợp lệ)**: Quy định phải kiểm tra chứng thư số hợp lệ trước khi ký. Nếu Trạng thái chứng thư số khác "Chứng thư số hợp lệ", hệ thống hiển thị [MSG-ERR-BS-006], không thực hiện ký số.<br>- **TH2 (Hồ sơ không còn ở trạng thái "Chờ ký" hoặc không có file bản sao điện tử hợp lệ)**: Hệ thống hiển thị [MSG-ERR-BS-002] hoặc [MSG-ERR-BS-003] và không ký hồ sơ đó.<br>- **TH Hợp lệ**: Hệ thống yêu cầu xác nhận bằng [MSG-CFM-BS-003]. Sau khi Lãnh đạo xác nhận, hệ thống yêu cầu xác thực ký số theo Hình thức ký số đã chọn (USB Token: nhập mã PIN tại thành phần ký số cục bộ; SIM ký số: xác nhận trên điện thoại; Ký số từ xa: nhập mã OTP hoặc xác nhận trên ứng dụng ký số từ xa; hệ thống không lưu mã PIN/mã xác thực).<br>Sau khi xác thực thành công, hệ thống hiển thị trạng thái đang xử lý và khóa các nút thao tác trên popup trong thời gian ký, xử lý theo từng trường hợp:<br>**a. Ký 01 hồ sơ**:<br>+ Ký số trên file bản sao điện tử bằng chứng thư số đã chọn và xác minh chữ ký sau khi ký.<br>+ **Ký lỗi** (Lãnh đạo hủy xác thực, nhập sai PIN/OTP hoặc dịch vụ ký số trả lỗi): Hệ thống hiển thị [MSG-ERR-BS-007], giữ nguyên trạng thái hồ sơ "Chờ ký" và giữ popup để Lãnh đạo ký lại.<br>+ **Ký thành công**: Hệ thống thực hiện xử lý sau ký (mô tả bên dưới), hiển thị [MSG-SUC-BS-003], đóng popup và tải lại [MH01 - Màn hình Danh sách yêu cầu cung cấp bản sao chờ ký](#mh01).<br>**b. Ký đồng thời nhiều hồ sơ**:<br>+ Lãnh đạo chỉ xác thực ký số 01 lần cho toàn bộ danh sách.<br>+ Hệ thống ký lần lượt từng file bản sao điện tử theo thứ tự trong Danh sách hồ sơ ký số; cột Trạng thái ký số của từng dòng cập nhật lần lượt "Đang ký" → "Ký thành công"/"Ký lỗi". Hồ sơ ký lỗi không làm dừng việc ký các hồ sơ còn lại.<br>+ Hồ sơ ký thành công: hệ thống thực hiện xử lý sau ký (mô tả bên dưới).<br>+ Hồ sơ ký lỗi: giữ nguyên trạng thái "Chờ ký".<br>+ Khi ký xong toàn bộ danh sách: Nếu tất cả hồ sơ ký thành công, hệ thống hiển thị [MSG-SUC-BS-003], đóng popup và tải lại [MH01 - Màn hình Danh sách yêu cầu cung cấp bản sao chờ ký](#mh01). Nếu có hồ sơ ký lỗi, hệ thống hiển thị [MSG-WRN-BS-001] kèm số hồ sơ ký thành công/tổng số hồ sơ, giữ popup để Lãnh đạo xem Trạng thái ký số của từng hồ sơ và bấm Ký số lại; khi ký lại, hệ thống chỉ ký các hồ sơ có Trạng thái ký số là "Ký lỗi".<br>**Xử lý sau ký đối với từng hồ sơ ký thành công**:<br>+ Lưu file bản sao điện tử đã ký, thông tin chứng thư số, Hình thức ký số, người ký (Lãnh đạo đang đăng nhập), thời điểm ký, phiên bản file đã ký.<br>+ Chuyển hồ sơ sang trạng thái "Hoàn thành".<br>+ Đồng bộ trạng thái và file bản sao điện tử đã ký sang Website Khách hàng để Khách hàng xem/tải.<br>+ Ghi lịch sử xử lý và Audit log. |
+| 1 | Kiểm tra chứng thư số / Hủy bỏ / Xem file | Button / Link | Giống chức năng tương ứng tại [Chức năng trên màn hình - MH03 - Màn hình Ký duyệt / Từ chối - Ký duyệt hồ sơ - Module Biện pháp bảo đảm (Website Quản trị)](SRS_Ky_duyet_ho_so_Lanh_dao.md#kd-ky-duyet-chuc-nang). |
+| 2 | Ký duyệt | Nút | Hệ thống kiểm tra và xử lý giống chức năng `Ký duyệt` tại [Chức năng trên màn hình - MH03 - Màn hình Ký duyệt / Từ chối - Ký duyệt hồ sơ - Module Biện pháp bảo đảm (Website Quản trị)](SRS_Ky_duyet_ho_so_Lanh_dao.md#kd-ky-duyet-chuc-nang), trong đó:<br>- Thông báo lỗi trạng thái: [MSG-ERR-BS-002]; chưa có file bản sao điện tử hợp lệ: [MSG-ERR-BS-003]; chứng thư số chưa hợp lệ: [MSG-ERR-BS-006]; chứng thư số không thuộc người dùng: [MSG-ERR-BS-008]; ký số không thành công: [MSG-ERR-BS-007].<br>- **Chưa phải cấp cuối**: hồ sơ giữ "Chờ ký", chuyển người ký ở cấp tiếp theo; hiển thị [MSG-SUC-DK-KT-008].<br>- **Cấp cuối Ký duyệt thành công**: hệ thống thực hiện xử lý sau ký:<br>- Loại "Bản sao điện tử": lưu file bản sao điện tử đã ký, thông tin chứng thư số, Hình thức ký số, người ký, thời điểm ký, phiên bản file đã ký; chuyển hồ sơ sang trạng thái "Hoàn thành"; đồng bộ trạng thái và file bản sao điện tử đã ký sang Website Khách hàng để Khách hàng xem/tải; hiển thị [MSG-SUC-BS-003].<br>- Loại "Bản sao giấy": không ký số; lưu người ký duyệt, thời điểm ký duyệt; chuyển hồ sơ sang trạng thái "Đã duyệt - chờ trả kết quả"; hiển thị [MSG-SUC-BS-001].<br>- Ghi lịch sử xử lý và Audit log, đóng màn hình và tải lại [MH01 - Màn hình Danh sách yêu cầu cung cấp bản sao chờ ký](#mh01). |
+| 3 | Từ chối | Nút | Hệ thống kiểm tra và xử lý giống chức năng `Từ chối` tại [Chức năng trên màn hình - MH03 - Màn hình Ký duyệt / Từ chối - Ký duyệt hồ sơ - Module Biện pháp bảo đảm (Website Quản trị)](SRS_Ky_duyet_ho_so_Lanh_dao.md#kd-ky-duyet-chuc-nang), trong đó:<br>- Áp dụng với mọi Nguồn tiếp nhận.<br>- Hồ sơ chuyển "Bị trả lại", trả về Cán bộ đã trình; lưu người trả lại, thời điểm trả lại, lý do trả lại và phiên bản dữ liệu/file PDF bị trả lại vào lịch sử trả lại của hồ sơ, hiển thị tại khối `Lý do bị trả lại` khi Cán bộ cập nhật, trình ký lại.<br>- Ghi lịch sử xử lý và Audit log.<br>- Hiển thị [MSG-SUC-DK-KT-006], đóng màn hình và tải lại [MH01 - Màn hình Danh sách yêu cầu cung cấp bản sao chờ ký](#mh01). |
 
 ---
 
-<a id="mh04"></a>
-#### 4.3.2.8.5. MH04 - Popup Từ chối yêu cầu cung cấp bản sao
+<a id="mh04" name="mh04"></a>
+#### 4.3.2.8.5. MH04 - Popup Ký duyệt đồng thời nhiều yêu cầu cung cấp bản sao
 
 ##### 4.3.2.8.5.1. Màn hình
 
-![Popup Từ chối yêu cầu cung cấp bản sao](images/UC_BS_LD_MH06_Popup_tu_choi_tra_lai_cho_ky.png)
+![Popup Ký duyệt đồng thời nhiều yêu cầu cung cấp bản sao](images/UC_BS_LD_MH04_Popup_ky_duyet_nhieu_yeu_cau_cung_cap_ban_sao.png)
 
 ##### 4.3.2.8.5.2. Mô tả thông tin trên màn hình
 
+- Mở khi người dùng bấm `Ký duyệt` trên thanh công cụ và tích chọn từ 02 hồ sơ trở lên tại [MH01 - Màn hình Danh sách yêu cầu cung cấp bản sao chờ ký](#mh01). Không giới hạn số lượng hồ sơ trong một lần ký duyệt.
+
 | Trường thông tin | Kiểu dữ liệu | Bắt buộc | Mặc định | Mô tả |
 | :--- | :--- | :---: | :--- | :--- |
-| Mã hồ sơ | String(50) | - | Lấy theo dữ liệu bản ghi | Control UI: Label, chỉ đọc. |
-| Người yêu cầu | String(255) | - | Lấy theo dữ liệu bản ghi | Control UI: Label, chỉ đọc. |
-| Số đăng ký | String(50) | - | Lấy theo dữ liệu bản ghi | Control UI: Label, chỉ đọc. |
-| Loại cung cấp bản sao | Enum(String(50)) | - | Lấy theo dữ liệu bản ghi | Control UI: Label, chỉ đọc. |
-| Cán bộ xử lý | String(255) | - | Lấy theo dữ liệu bản ghi | Control UI: Label, chỉ đọc.<br>- Cán bộ đã trình ký hồ sơ. |
-| Lý do từ chối | Text(2000) | Có | Trống | Control UI: Textarea.<br>- Placeholder: "Nhập lý do từ chối hồ sơ...".<br>- Bắt buộc nhập; hệ thống tự động loại bỏ dấu cách thừa đầu/cuối trước khi kiểm tra. |
+| Tiêu đề popup | String(255) | - | - | Control UI: Heading text (Read-only).<br>- Hiển thị `Ký duyệt yêu cầu cung cấp bản sao`. |
+| **I. Danh sách hồ sơ ký số** | - | - | Theo hồ sơ đã chọn | Control UI: Bảng dữ liệu, chỉ đọc.<br>- Hiển thị toàn bộ hồ sơ đã tích chọn tại [MH01 - Màn hình Danh sách yêu cầu cung cấp bản sao chờ ký](#mh01). |
+| Tổng số hồ sơ | Integer(10) | - | Theo hồ sơ đã chọn | Control UI: Label, chỉ đọc.<br>- Hiển thị tổng số hồ sơ, đặt phía trên bảng. |
+| Cột: STT | Integer(10) | - | Tự tăng | Control UI: Label, chỉ đọc.<br>- Số thứ tự dòng trong danh sách. |
+| Cột: Mã hồ sơ | String(50) | - | Lấy theo dữ liệu bản ghi | Control UI: Label, chỉ đọc. |
+| Cột: Người yêu cầu | String(255) | - | Lấy theo dữ liệu bản ghi | Control UI: Label, chỉ đọc. |
+| Cột: Số đăng ký | String(50) | - | Lấy theo dữ liệu bản ghi | Control UI: Label, chỉ đọc. |
+| Cột: Nguồn tiếp nhận | Enum(String(50)) | - | Lấy theo dữ liệu bản ghi | Control UI: Label, chỉ đọc. |
+| Cột: File bản sao điện tử chờ ký | File | - | Lấy theo dữ liệu bản ghi | Control UI: Link `Xem file`, chỉ đọc. |
+| Cột: Trạng thái ký số | Enum(String(50)) | - | Chưa ký | Control UI: Label dạng nhãn trạng thái (Badge), chỉ đọc.<br>Gồm:<br>+ Chưa ký<br>+ Đang ký<br>+ Ký thành công<br>+ Ký lỗi<br>- Cập nhật theo kết quả ký của từng hồ sơ. |
+| **II. Thông tin ký số** | - | - | - | Control UI: Khối nhập liệu.<br>- Chỉ hiển thị khi có ít nhất 01 hồ sơ trong danh sách mà cấp hiện hành bật `Ký số`.<br>- Giống khối `Thông tin ký số` tại [MH03 - Màn hình Ký duyệt / Từ chối - Ký duyệt hồ sơ - Module Biện pháp bảo đảm (Website Quản trị)](SRS_Ky_duyet_ho_so_Lanh_dao.md#kd-ky-duyet-mo-ta). |
 
 ##### 4.3.2.8.5.3. Chức năng trên màn hình
 
 | STT | Tên chức năng | Định dạng | Mô tả |
 | :--- | :--- | :--- | :--- |
-| 1 | Hủy | Nút | Hệ thống đóng popup, giữ nguyên trạng thái hồ sơ và quay lại màn hình đã mở popup. |
-| 2 | Xác nhận | Nút | - **TH1 (Bỏ trống Lý do từ chối)**: Quy định Lý do từ chối là bắt buộc. Hệ thống tô viền đỏ ô nhập, hiển thị [MSG-ERR-VAL-001] dạng Inline ngay phía dưới ô nhập và focus con trỏ vào ô nhập. Không thực hiện từ chối.<br>- **TH2 (Hồ sơ không còn ở trạng thái "Chờ ký" hoặc không có Nguồn tiếp nhận là "Trực tiếp")**: Quy định chỉ được từ chối hồ sơ có Nguồn tiếp nhận là "Trực tiếp" đang ở trạng thái "Chờ ký". Hệ thống hiển thị [MSG-ERR-BS-002], không thực hiện từ chối.<br>- **TH Hợp lệ**: Hệ thống yêu cầu xác nhận bằng [MSG-CFM-BS-001]. Sau khi Lãnh đạo xác nhận, hệ thống thực hiện:<br>+ Lưu người từ chối, thời điểm từ chối, lý do từ chối và phiên bản dữ liệu/file bị từ chối.<br>+ Chuyển hồ sơ sang trạng thái "Bị từ chối".<br>+ Tạo khoản hoàn phí/thông báo kế toán tại [Quản lý thu phí/hoàn phí hồ sơ giấy - Module Biện pháp bảo đảm (Website Quản trị)](Quan_ly_thu_phi_ho_so_giay_Can_bo_ke_toan.md) đối với hồ sơ đã thu phí.<br>+ Ghi lịch sử xử lý và Audit log.<br>+ Hiển thị [MSG-SUC-BS-004], đóng popup và tải lại [MH01 - Màn hình Danh sách yêu cầu cung cấp bản sao chờ ký](#mh01). |
-
----
-
-<a id="mh05"></a>
-#### 4.3.2.8.6. MH05 - Popup Trả lại yêu cầu cung cấp bản sao
-
-##### 4.3.2.8.6.1. Màn hình
-
-![Popup Trả lại yêu cầu cung cấp bản sao](images/UC_BS_LD_MH06_Popup_tu_choi_tra_lai_cho_ky.png)
-
-##### 4.3.2.8.6.2. Mô tả thông tin trên màn hình
-
-| Trường thông tin | Kiểu dữ liệu | Bắt buộc | Mặc định | Mô tả |
-| :--- | :--- | :---: | :--- | :--- |
-| Mã hồ sơ | String(50) | Có | Lấy theo dữ liệu bản ghi | Control UI: Label, chỉ đọc. |
-| Người yêu cầu | String(255) | Không | Lấy theo dữ liệu bản ghi | Control UI: Label, chỉ đọc. |
-| Số đăng ký | String(50) | Có | Lấy theo dữ liệu bản ghi | Control UI: Label, chỉ đọc. |
-| Loại cung cấp bản sao | Enum(String(50)) | Có | Lấy theo dữ liệu bản ghi | Control UI: Label, chỉ đọc. |
-| Số lượng bản sao | Integer(10) | Không | Lấy theo dữ liệu bản ghi | Control UI: Label, chỉ đọc.<br>- Chỉ hiển thị khi Loại cung cấp bản sao là "Bản sao giấy". |
-| Cán bộ xử lý | String(255) | Có | Lấy theo dữ liệu bản ghi | Control UI: Label, chỉ đọc.<br>- Cán bộ đã trình ký hồ sơ. |
-| Lý do trả lại | Text(2000) | Có | Trống | Control UI: Textarea.<br>- Placeholder: "Nhập lý do trả lại hồ sơ...".<br>- Bắt buộc nhập; hệ thống tự động loại bỏ dấu cách thừa đầu/cuối trước khi kiểm tra. |
-
-##### 4.3.2.8.6.3. Chức năng trên màn hình
-
-| STT | Tên chức năng | Định dạng | Mô tả |
-| :--- | :--- | :--- | :--- |
-| 1 | Hủy | Nút | Hệ thống đóng popup, giữ nguyên trạng thái hồ sơ và quay lại màn hình đã mở popup. |
-| 2 | Xác nhận | Nút | - **TH1 (Bỏ trống Lý do trả lại)**: Quy định Lý do trả lại là bắt buộc. Hệ thống tô viền đỏ ô nhập, hiển thị [MSG-ERR-VAL-001] dạng Inline ngay phía dưới ô nhập và focus con trỏ vào ô nhập. Không thực hiện trả lại.<br>- **TH2 (Hồ sơ không còn ở trạng thái "Chờ ký" hoặc không có Nguồn tiếp nhận là "Trực tiếp")**: Quy định chỉ được trả lại hồ sơ có Nguồn tiếp nhận là "Trực tiếp" đang ở trạng thái "Chờ ký". Hệ thống hiển thị [MSG-ERR-BS-002], không thực hiện trả lại.<br>- **TH Hợp lệ**: Hệ thống yêu cầu xác nhận bằng [MSG-CFM-BS-004]. Sau khi Lãnh đạo xác nhận, hệ thống thực hiện:<br>+ Lưu người trả lại, thời điểm trả lại, lý do trả lại và phiên bản dữ liệu/file bị trả lại vào lịch sử trả lại của hồ sơ. Lịch sử này được giữ lại và hiển thị tại Khối Thông tin trả lại khi hồ sơ được Cán bộ cập nhật, trình ký lại.<br>+ Chuyển hồ sơ sang trạng thái "Bị trả lại".<br>+ Ghi lịch sử xử lý và Audit log.<br>+ Hiển thị [MSG-SUC-BS-005], đóng popup và tải lại [MH01 - Màn hình Danh sách yêu cầu cung cấp bản sao chờ ký](#mh01). |
+| 1 | Xem file | Link | Cho phép xem file tại một tab riêng. |
+| 2 | Kiểm tra chứng thư số | Nút | Giống chức năng `Kiểm tra chứng thư số` tại [Chức năng trên màn hình - MH03 - Màn hình Ký duyệt / Từ chối - Ký duyệt hồ sơ - Module Biện pháp bảo đảm (Website Quản trị)](SRS_Ky_duyet_ho_so_Lanh_dao.md#kd-ky-duyet-chuc-nang). |
+| 3 | Hủy | Nút | Hệ thống đóng popup, giữ nguyên trạng thái hồ sơ và quay lại màn hình đã mở popup. |
+| 4 | Ký duyệt | Nút | - **TH1 (Chứng thư số chưa hợp lệ)**: Khối `Thông tin ký số` đang hiển thị và Trạng thái chứng thư số khác "Chứng thư số hợp lệ": hệ thống hiển thị thông báo chứng thư số của nghiệp vụ, không thực hiện.<br>- **TH2 (Có hồ sơ không còn ở trạng thái "Chờ ký" hoặc người dùng không còn là người ký ở cấp hiện hành)**: Hệ thống hiển thị [MSG-ERR-BS-002], không thực hiện.<br>- **TH Hợp lệ**: Hệ thống yêu cầu xác nhận bằng [MSG-CFM-DK-018]. Sau khi người dùng xác nhận:<br>+ Có hồ sơ cần ký số: hệ thống yêu cầu xác thực ký số 01 lần cho toàn bộ danh sách (hệ thống không lưu mã PIN/mã xác thực), ký lần lượt từng hồ sơ; cột Trạng thái ký số cập nhật lần lượt "Đang ký" → "Ký thành công"/"Ký lỗi". Hồ sơ ký lỗi không làm dừng các hồ sơ còn lại và giữ nguyên trạng thái, cấp hiện hành.<br>+ Mỗi hồ sơ xử lý thành công theo cấp hiện hành: chưa phải cấp cuối thì chuyển người ký ở cấp tiếp theo, giữ "Chờ ký"; cấp cuối thì xử lý sau ký giống chức năng `Ký duyệt` tại [MH03 - Màn hình Ký duyệt / Từ chối yêu cầu cung cấp bản sao](#mh03).<br>+ Ghi Lịch sử trình ký cho từng hồ sơ.<br>+ Xử lý xong: tất cả thành công thì hiển thị [MSG-SUC-DK-KT-009], đóng popup và tải lại [MH01 - Màn hình Danh sách yêu cầu cung cấp bản sao chờ ký](#mh01); có hồ sơ ký lỗi thì hiển thị [MSG-WRN-BS-001] kèm số hồ sơ thành công/tổng số hồ sơ, giữ popup; khi bấm `Ký duyệt` lại, hệ thống chỉ xử lý các hồ sơ có Trạng thái ký số là "Ký lỗi". |

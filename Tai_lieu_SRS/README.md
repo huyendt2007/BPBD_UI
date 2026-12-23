@@ -43,7 +43,6 @@ Tai lieu phan tich/
 ├── README.md                                    # Bản hướng dẫn đọc tài liệu cho Dev (file này)
 ├── BPBD_Tai lieu SRS.md                         # File gộp toàn bộ nội dung SRS của dự án
 ├── merge_srs.ps1                                # Script tự động gộp các file con thành BPBD_Tai lieu SRS.md
-├── watch_srs.ps1                                # Script chạy ngầm tự động gộp file khi có chỉnh sửa
 │
 ├── Tai lieu tong hop/                           # TÀI LIỆU QUY CHUẨN DÙNG CHUNG (Bắt buộc đọc trước)
 │   ├── 00_Tong_quan_va_Quy_tac_chung.md          # Tổng quan dự án, Master Data [DM_01] -> [DM_54], kiến trúc
@@ -92,12 +91,12 @@ Tai lieu phan tich/
     │   ├── Quan_ly_co_cau_to_chuc.md                    # Cây cơ cấu tổ chức đơn vị, phòng ban
     │   ├── Quan_ly_loai_danh_muc.md             # Quản lý nhóm/loại danh mục
     │   ├── Quan_ly_danh_muc.md                  # Quản lý chi tiết dữ liệu danh mục
-    │   ├── Quan_ly_bieu_phi.md                  # Cấu hình biểu mức thu phí, lệ phí
-    │   ├── Cau_hinh.md                          # Cấu hình tham số hệ thống toàn cục
+    │   ├── Cau_hinh.md                          # Quản lý cấu hình: 13 hạng mục, gồm biểu phí
     │   ├── Quan_ly_doi_soat_thanh_toan.md       # Đối soát giao dịch thanh toán trực tuyến
     │   ├── Job_doi_soat_thanh_toan_tu_dong.md   # Tiến trình tự động (Batch Job) đối soát ngân hàng
     │   ├── Quan_ly_hang_doi_email.md            # Quản lý hàng đợi gửi Email/SMS thông báo
     │   ├── Quan_ly_cau_hinh_slider_trang_chu.md # Cấu hình Banner/Slider cổng Public
+    │   ├── Hop_truc_tuyen.md                    # Họp trực tuyến dùng chung các phân hệ: lịch họp, phòng họp, thông báo mời
     │   └── Quan_ly_noi_dung_ho_tro_nguoi_dung.md # Soạn thảo nội dung hướng dẫn sử dụng
     │
     ├── 2_Biện pháp bảo đảm/                     # Tác nghiệp Đăng ký BPBĐ & Cung cấp thông tin
@@ -106,7 +105,7 @@ Tai lieu phan tich/
     │   ├── SRS_Nhap_lieu_ho_so_giay_Yeu_cau_cung_cap_thong_tin_Can_bo.md # Nhập liệu đơn cung cấp thông tin giấy
     │   ├── SRS_Nhap_lieu_ho_so_giay_Yeu_cau_cung_cap_ban_sao_Can_bo.md # Nhập liệu đơn cấp bản sao giấy
     │   ├── Quan_ly_thu_phi_ho_so_giay_Can_bo_ke_toan.md # Kế toán thu tiền mặt hồ sơ nộp trực tiếp
-    │   ├── SRS_Kiem_tra_va_xu_ly_ho_so_Can_bo.md # Hồ sơ chờ xử lý / đang chờ ký / đã xử lý (các Tab, Badge)
+    │   ├── SRS_Kiem_tra_va_xu_ly_ho_so_Can_bo.md # 03 menu con Phiếu đăng ký / Yêu cầu cung cấp thông tin / Yêu cầu cung cấp bản sao, mỗi menu 05 Tab trạng thái, Badge
     │   ├── SRS_Xu_ly_Phieu_dang_ky_Can_bo.md    # Chuyên viên thẩm định hồ sơ đăng ký BPBĐ
     │   ├── SRS_Xu_ly_Yeu_cau_cung_cap_thong_tin_Can_bo.md # Chuyên viên xử lý yêu cầu cung cấp thông tin
     │   ├── SRS_Xu_ly_Yeu_cau_cung_cap_ban_sao_Can_bo.md # Chuyên viên xử lý yêu cầu cấp bản sao
@@ -133,7 +132,8 @@ Tai lieu phan tich/
     │   ├── SRS_BTNN_GiaiQuyetBT_TraCuu_VuViec.md # Tra cứu vụ việc bồi thường (01 danh sách chung, gồm vụ việc có phục hồi danh dự)
     │   ├── SRS_BTNN_Cham_Diem.md                # Chấm điểm đánh giá công tác BTNN theo tiêu chí
     │   ├── SRS_BTNN_BaoCao_QuanLy_BTNN.md       # Báo cáo quản trị công tác BTNN toàn quốc
-    │   ├── SRS_BTNN_BaoCao_CongTacBTNN.md       # Báo cáo Công tác BTNN (Mẫu 41, 42, 43, Mẫu số 04 TT08 - hoàn trả)
+    │   ├── SRS_BTNN_BaoCao_CongTacBTNN.md       # Báo cáo công tác BTNN (Mẫu 41, 42, 43, Mẫu số 04 TT08 - hoàn trả)
+    │   ├── SRS_BTNN_TongHop_BaoCao_CongTacBTNN.md # Tổng hợp báo cáo Công tác BTNN (Bộ Tư pháp: tình hình gửi báo cáo, báo cáo tổng hợp)
     │   ├── SRS_BaoCao_Mau01_DanhMucVuViec.md    # Biểu mẫu 01/BTNN: Danh mục vụ việc bồi thường
     │   ├── SRS_BaoCao_Mau03_TongHopTinhHinh.md  # Biểu mẫu 03/BTNN: Tổng hợp tình hình BTNN
     │   ├── SRS_BTNN_STP_KienNghi_XemXet_QDHoanTra.md # Sở Tư pháp kiến nghị xem xét lại QĐ hoàn trả
@@ -141,14 +141,11 @@ Tai lieu phan tich/
     │   ├── SRS_BTNN_STP_YeuCau_Huy_QuyetDinh_GQBT.md # Sở Tư pháp yêu cầu hủy quyết định GQBT trái luật
     │   ├── SRS_BTNN_STP_KienNghi_KhangNghi_BanAn.md # Sở Tư pháp kiến nghị kháng nghị bản án bồi thường
     │   ├── SRS_BTNN_BTP_CSDL_LienQuan.md        # Bộ Tư pháp liên kết CSDL các cơ quan tiến hành tố tụng
-    │   ├── SRS_BTNN_BTP_ChienLuoc_ChinhSach.md  # Xây dựng văn bản chính sách bồi thường nhà nước
     │   ├── SRS_BTNN_BTP_DauMoi_CanBo.md         # Mạng lưới cán bộ đầu mối công tác bồi thường
-    │   ├── SRS_BTNN_BTP_GiaiDap_VuongMac.md     # Tiếp nhận và trả lời văn bản hướng dẫn nghiệp vụ
     │   ├── SRS_BTNN_BTP_HopTac_QuocTe.md        # Quản lý hoạt động hợp tác quốc tế về BTNN
     │   ├── SRS_BTNN_BTP_PhoiHop_TAND_VKSND.md   # Cơ chế phối hợp TANDTC, VKSNDTC, Bộ Quốc phòng, Bộ Công an
-    │   ├── SRS_BTNN_BTP_VanBan_BieuMau_SoSach.md # Quản lý biểu mẫu nghiệp vụ và sổ sách theo dõi
     │   ├── SRS_BTNN_DungChung_BTP_STP_GiaiQuyet_KhieuNai_ToCao_XuLyViPham.md # Giải quyết KNTC vi phạm BTNN
-    │   ├── SRS_BTNN_DungChung_BTP_STP_HoTro_YCBT.md # Hỗ trợ, hướng dẫn người bị thiệt hại thực hiện thủ tục YCBT
+    │   ├── SRS_BTNN_DungChung_BTP_STP_HoTro_YCBT.md # Hỗ trợ người bị thiệt hại thực hiện quyền yêu cầu bồi thường
     │   ├── SRS_BTNN_DungChung_BTP_STP_HuongDan_NghiepVu.md # Hướng dẫn nghiệp vụ giải quyết bồi thường
     │   ├── SRS_BTNN_DungChung_BTP_STP_KiemTra_CongTac.md # Kiểm tra định kỳ / đột xuất công tác BTNN
     │   ├── SRS_BTNN_DungChung_BTP_STP_TheoDoi_DonDoc.md # Theo dõi, đôn đốc thi hành quyết định bồi thường
@@ -276,7 +273,28 @@ Mỗi màn hình trong tài liệu SRS đều được tổ chức chuẩn hóa 
 - Bắt buộc phải bật Custom Confirmation Modal dùng chung của hệ thống (`[BR-CFM-001]` / `[MSG-CFM-SYS-001]`) có 2 nút `Đồng ý` và `Hủy bỏ`.
 
 ### Rule 6: Nút Thao tác trên bảng dữ liệu (Action Column)
-- Tại cột "Thao tác" trên bảng danh sách: Các nút không áp dụng cho trạng thái hồ sơ hiện tại thì **ẨN HOÀN TOÀN** (trừ trường hợp đặc tả màn hình yêu cầu dạng khóa mờ Disabled có tooltip giải thích).
+- Tại cột "Thao tác" trên bảng danh sách: Mỗi màn hình dùng **một bộ nút CỐ ĐỊNH, cùng thứ tự trên mọi dòng**.
+- Nút người dùng không được phép dùng cho dòng đó (do trạng thái hồ sơ, do bản ghi thuộc đơn vị khác, do phân quyền...) thì hiển thị **khóa mờ (Disabled)**: độ mờ ~0.35, không bấm được, có **tooltip giải thích lý do**.
+- **Không ẩn nút, không ẩn cột "Thao tác"**. Người dùng vẫn click vào dòng để mở màn hình Xem chi tiết.
+- Hai nút trên cùng một dòng **không được dùng chung một biểu tượng**.
+- Biểu tượng chuẩn (chỉ áp dụng cho mockup):
+  - Sửa / Cập nhật (sửa thông tin): `fa-pen-to-square`
+  - Xóa: `fa-trash`
+  - Xem chi tiết: `fa-eye` (khi có nút; mặc định xem bằng click dòng)
+  - Cập nhật kết quả (kết quả, tiến độ/kết quả, kết quả thương lượng, chi trả, xác minh): `fa-clipboard-check`
+  - Cập nhật kết quả / Cập nhật phản hồi tại nhóm Nghiệp vụ quản lý nhà nước (BTNN): `fa-reply`
+  - Cập nhật phản hồi (module khác): `fa-reply`
+  - Tiếp nhận: `fa-check-to-slot`
+  - Yêu cầu bổ sung: `fa-file-circle-question`
+  - Hoàn thành: `fa-circle-check`
+  - Lịch sử thay đổi: `fa-clock-rotate-left`
+  - Xử lý: `fa-hand-pointer`
+- **Quy ước icon chỉ áp dụng cho mockup; tài liệu SRS không ghi tên class icon** (kể cả mô tả hình dạng icon như "icon mắt", "icon kẹp giấy", "icon mũi tên"). SRS chỉ ghi tên thao tác/nút.
+- **Ghi điều kiện cho từng thao tác trong SRS** (điều kiện phải khớp mockup; mô tả theo điều kiện: đơn vị lập, trạng thái, quyền; không mô tả theo vai trò):
+  - Icon trên lưới (cột Thao tác, bảng Chức năng): ghi "Chỉ cho phép thao tác khi [điều kiện]; trường hợp khác hiển thị mờ." (giữ icon mờ, không ẩn). Thao tác không có điều kiện: ghi "Luôn cho phép thao tác."
+  - Nút ở màn chi tiết / chân form: ghi "Chỉ hiển thị khi [điều kiện]." Nút không có điều kiện: ghi "Luôn hiển thị."
+  - Mẫu dòng `Thao tác` tại bảng Mô tả thông tin: `Control UI: Icon<br>+ Sửa: chỉ cho phép thao tác khi …; trường hợp khác hiển thị mờ.<br>+ Xóa: …`.
+  - Mockup và SRS mâu thuẫn mà chưa rõ bên nào đúng: ghi nhận lại để xác nhận, không tự chọn.
 
 ### Rule 7: Quy chuẩn Phân trang (Pagination)
 Tất cả các bảng danh sách đều phải tích hợp thanh phân trang chuẩn:
@@ -286,6 +304,7 @@ Tất cả các bảng danh sách đều phải tích hợp thanh phân trang ch
 
 ### Rule 8: Kiểm tra tệp đính kèm (File Upload Rule)
 - Tuân thủ quy chuẩn `[BR-FILE-010]`: Dung lượng tối đa **20MB**, định dạng cho phép theo quy định của từng loại hồ sơ.
+- Phân hệ Bồi thường nhà nước: bảng `Tài liệu đính kèm` chuẩn theo `[BR-FILE-014]` (dung lượng tối đa **50MB**/tệp, định dạng mặc định `.pdf`, `.doc`, `.docx`, `.jpg`, `.jpeg`, `.png`; xóa dòng tài liệu không hỏi xác nhận).
 - Sau khi tải lên thành công: Hiển thị tên file kèm liên kết **"Xem file"** (click mở tab mới) và nút **"Xóa"** (kèm modal xác nhận xóa).
 
 ### Rule 9: Xem file trong màn hình Xem chi tiết

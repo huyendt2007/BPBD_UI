@@ -65,7 +65,13 @@
         // cùng lề trái, ô checkbox cùng cột; trường con thụt 24px (= ô 16px + khoảng cách 8px) để thẳng chữ nhãn
         + '.lth-opt{margin:0 0 12px;padding:0;}.lth-opt-sub{margin:8px 0 0 24px;}.lth-opt-sub .form-group{margin-bottom:0;}'
         + '.lth-opt-list{display:flex;flex-direction:column;gap:12px;margin-top:8px;}.lth-opt-list > .lth-opt{margin:0;}'
-        + '.form-group.lth-phdd{margin:12px 0 16px;padding:0;border:0;background:none;}';
+        + '.form-group.lth-phdd{margin:12px 0 16px;padding:0;border:0;background:none;}'
+        // [phds] Danh sách cán bộ thực hiện phục hồi danh dự dưới ô Yêu cầu phục hồi danh dự
+        + '.lth-ph-ds{margin-top:10px;}.lth-ph-title{font-size:13px;font-weight:600;color:#334155;margin-bottom:6px;}'
+        + 'table.lth-ph-table{width:100%;min-width:760px;border-collapse:collapse;font-size:13px;table-layout:fixed;background:#fff;}'
+        + 'table.lth-ph-table th{background:#f1f5f9;padding:8px;text-align:center;white-space:nowrap;}table.lth-ph-table td{padding:6px 8px;vertical-align:top;}'
+        + 'table.lth-ph-table td.lth-ph-stt{text-align:center;padding-top:14px;}table.lth-ph-table td.lth-ph-unit{padding-top:14px;color:#334155;}table.lth-ph-table td.lth-ph-act{text-align:center;padding:6px 4px;}'
+        + '.lth-ph-note{font-size:12px;color:#64748b;margin-top:6px;}';
     document.head.appendChild(css);
 
     // ======================= Quy đổi dữ liệu cũ =======================
@@ -106,11 +112,196 @@
     // Chỉ vẽ ô tích khi vụ việc chưa có yêu cầu phục hồi danh dự; mặc định chưa tích; không hiển thị nhãn Theo yêu cầu / Bổ sung cạnh ô tích
     function phddBoxHtml(claim, step) {
         if (!claim || reqKind(claim) !== 'money') return '';
+        phRows[step] = [];
         return '<div class="form-group lth-opt lth-phdd" id="lthPhddBox_' + step + '">'
             + '<label class="lth-chk"><input type="checkbox" id="lthPhdd_' + step + '"'
-            + ' onchange="lthPhddTick(\'' + step + '\', this.checked)"> <span>Yêu cầu phục hồi danh dự</span></label></div>';
+            + ' onchange="lthPhddTick(\'' + step + '\', this.checked)"> <span>Yêu cầu phục hồi danh dự</span></label>'
+            + '<div class="lth-opt-sub lth-ph-ds" id="lthPhDs_' + step + '" style="display:none;"></div></div>';
     }
-    window.lthPhddTick = function (step, on) { phddDocToggle(step, !!on); };
+    window.lthPhddTick = function (step, on) { phddDocToggle(step, !!on); phDsToggle(step, !!on); };
+
+    // ---------- [phds] Danh sách cán bộ thực hiện phục hồi danh dự (SRS: gq-xm-phdd-ds-can-bo, gq-tl-phdd-ds-can-bo) ----------
+    // Hiển thị khi tích ô Yêu cầu phục hồi danh dự; cách nhập giống lưới cùng tên của Popup Cử người giải quyết bồi thường
+    // (Họ và tên: chọn tài khoản cán bộ thuộc cơ quan giải quyết bồi thường hoặc nhập tự do; Chức vụ: Combobox gqCvHtml; Đơn vị: chỉ đọc).
+    // Bắt buộc tối thiểu 01 dòng, Họ và tên cán bộ, Chức vụ từng dòng; bỏ tích: ẩn, không lưu. Lưu (sau popup xác nhận bổ sung): danh sách cán bộ
+    // thực hiện phục hồi danh dự của vụ việc (claim.phddOfficers, gqData.phddOfficers); cử lại người giải quyết bồi thường không đổi danh sách này.
+    var phRows = { xm: [], tl: [] };
+    var PH_REQ = 'Đây là trường bắt buộc'; // [MSG-ERR-VAL-001]
+    var phCbx = { step: '', row: -1, items: [], active: -1 };
+    function phW() { return typeof gqW === 'function' ? gqW() : (window.BTNN_LD || null); }
+    function phUnit(claim) {
+        try { return typeof cngLoginUnitName === 'function' ? cngLoginUnitName(claim) : ((claim && claim.agency) || ''); } catch (e) { return (claim && claim.agency) || ''; }
+    }
+    function phAccounts(claim) {
+        var W = phW();
+        if (!W || !claim || typeof cngOfficerOptions !== 'function') return [];
+        try {
+            return (cngOfficerOptions(claim) || []).map(function (id) { return W.getUser(id); }).filter(Boolean)
+                .map(function (u) { return { id: u.id, name: u.name, title: u.title || '', unit: W.unitName(u.unitId) }; });
+        } catch (e) { return []; }
+    }
+    function phFold(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().trim(); }
+    function phTag(r) {
+        if (!(r && (r.name || '').trim())) return '';
+        return r.userId ? '<span class="cng-tag acc"><i class="fa-solid fa-user-check"></i> Có tài khoản</span>' : '<span class="cng-tag free"><i class="fa-solid fa-user-pen"></i> Chưa có tài khoản</span>';
+    }
+    function phErr(id) { if (typeof cngSetErr === 'function') return cngSetErr(id, PH_REQ); var e = el(id); if (e) e.classList.add('is-invalid'); var m = el(id + 'Err'); if (m) m.style.display = 'block'; return e; }
+    function phClr(id) { if (typeof cngClearErr === 'function') { cngClearErr(id); return; } var e = el(id); if (e) e.classList.remove('is-invalid'); var m = el(id + 'Err'); if (m) m.style.display = 'none'; }
+    function phNid(step, i) { return 'lthPhName_' + step + '_' + i; }
+    function phPid(step, i) { return 'lthPhPos_' + step + '_' + i; }
+    // Đọc lại Chức vụ trên form (ô Chức vụ dùng chung gqCvHtml)
+    function phSync(step) {
+        (phRows[step] || []).forEach(function (r, i) { var p = el(phPid(step, i)); if (p) r.position = p.value; var n = el(phNid(step, i)); if (n) r.name = n.value; });
+    }
+    function phDsToggle(step, on) {
+        var host = el('lthPhDs_' + step);
+        if (!host) return;
+        if (!on) { phClose(); host.style.display = 'none'; host.innerHTML = ''; phRows[step] = []; return; }
+        host.style.display = '';
+        phDsRender(step);
+    }
+    function phDsRender(step) {
+        var host = el('lthPhDs_' + step), claim = claimNow();
+        if (!host || !claim) return;
+        phClose();
+        if (!phRows[step].length) phRows[step] = [{ name: '', position: '', userId: '' }];
+        var unit = phUnit(claim), cv = typeof gqCvHtml === 'function' && typeof gqCvReg !== 'undefined';
+        if (cv) Object.keys(gqCvReg).forEach(function (k) { if (k.indexOf('lthPhPos_' + step + '_') === 0) delete gqCvReg[k]; });
+        var rows = phRows[step].map(function (r, i) {
+            var nid = phNid(step, i), pid = phPid(step, i), a = '\'' + step + '\', ' + i;
+            if (cv) gqCvReg[pid] = { unit: unit, set: function (v) { if (phRows[step][i]) phRows[step][i].position = v; phClr(pid); } };
+            return '<tr><td class="lth-ph-stt">' + (i + 1) + '</td>'
+                + '<td><div class="cng-cbx"><input type="text" id="' + nid + '" class="form-control" maxlength="100" autocomplete="off" role="combobox" aria-autocomplete="list" placeholder="Chọn hoặc nhập họ và tên cán bộ" value="' + esc(r.name || '') + '"'
+                + ' oninput="lthPhIn(' + a + ', this.value)" onfocus="lthPhOpen(' + a + ')" onclick="lthPhOpen(' + a + ')" onblur="lthPhBlur(' + a + ')" onkeydown="lthPhKey(event, ' + a + ')">'
+                + '<i class="fa-solid fa-chevron-down cng-cbx-caret" onmousedown="event.preventDefault(); var x = document.getElementById(\'' + nid + '\'); x.focus(); lthPhOpen(' + a + ');"></i></div>'
+                + '<div id="' + nid + 'Tag" class="cng-tag-wrap">' + phTag(r) + '</div><div id="' + nid + 'Err" class="gqx-err">' + PH_REQ + '</div></td>'
+                + '<td>' + (cv ? gqCvHtml(pid, r.position || '') : '<input type="text" id="' + pid + '" class="form-control" maxlength="255" placeholder="Chọn hoặc nhập chức vụ" value="' + esc(r.position || '') + '" oninput="lthPhPos(' + a + ', this.value)">')
+                + '<div id="' + pid + 'Err" class="gqx-err">' + PH_REQ + '</div></td>'
+                + '<td class="lth-ph-unit">' + esc(unit || '--') + '</td>'
+                + '<td class="lth-ph-act">' + (phRows[step].length > 1 ? '<button type="button" class="btn btn-secondary btn-sm gqx-danger" title="Xóa cán bộ" onclick="lthPhDel(' + a + ')"><i class="fa-solid fa-trash"></i></button>' : '') + '</td></tr>';
+        }).join('');
+        host.innerHTML = '<div class="lth-ph-title">Danh sách cán bộ thực hiện phục hồi danh dự <span class="required">*</span></div>'
+            + '<div style="overflow-x:auto;"><table class="data-table gqfx-bordered lth-ph-table" id="lthPhTable_' + step + '"><thead><tr>'
+            + '<th style="width:56px;">STT</th><th style="width:34%;">Họ và tên cán bộ</th><th style="width:26%;">Chức vụ</th><th>Đơn vị</th><th style="width:72px;">Thao tác</th>'
+            + '</tr></thead><tbody>' + rows + '</tbody></table></div>'
+            + '<button type="button" class="btn btn-secondary btn-sm" style="margin-top:8px;" onclick="lthPhAdd(\'' + step + '\')"><i class="fa-solid fa-plus"></i> Thêm cán bộ</button>'
+            + '<div class="lth-ph-note"><i class="fa-solid fa-circle-info"></i> Các cán bộ trong danh sách có quyền như nhau với nhánh Phục hồi danh dự.</div>';
+    }
+    window.lthPhAdd = function (step) { phSync(step); phRows[step].push({ name: '', position: '', userId: '' }); phDsRender(step); var n = el(phNid(step, phRows[step].length - 1)); if (n) n.focus(); };
+    window.lthPhDel = function (step, i) { phSync(step); if (phRows[step].length > 1) { phRows[step].splice(i, 1); phDsRender(step); } };
+    window.lthPhPos = function (step, i, v) { if (phRows[step][i]) phRows[step][i].position = v; phClr(phPid(step, i)); };
+    function phMenu() {
+        var m = el('lthPhCbxMenu');
+        if (!m) {
+            m = document.createElement('div');
+            m.id = 'lthPhCbxMenu';
+            m.className = 'cng-cbx-menu';
+            m.addEventListener('mousedown', function (e) { e.preventDefault(); });
+            document.body.appendChild(m);
+            window.addEventListener('resize', phClose);
+            window.addEventListener('scroll', function (e) { if (e.target !== m) phClose(); }, true);
+        }
+        return m;
+    }
+    function phClose() { var m = el('lthPhCbxMenu'); if (m) m.style.display = 'none'; phCbx.step = ''; phCbx.row = -1; phCbx.active = -1; }
+    function phFilter(step, i) {
+        var r = phRows[step][i] || {};
+        var q = phFold(r.userId ? '' : r.name);
+        var taken = phRows[step].map(function (x, k) { return k !== i ? x.userId : ''; }).filter(Boolean);
+        return phAccounts(claimNow()).filter(function (a) { return taken.indexOf(a.id) < 0; }).filter(function (a) {
+            if (!q) return true;
+            var hay = phFold(a.name + ' ' + a.title + ' ' + a.unit);
+            return q.split(/\s+/).every(function (t) { return hay.indexOf(t) >= 0; });
+        });
+    }
+    window.lthPhOpen = function (step, i) {
+        var inp = el(phNid(step, i)), r = phRows[step] && phRows[step][i];
+        if (!inp || !r) return;
+        var m = phMenu();
+        phCbx.step = step; phCbx.row = i;
+        phCbx.items = phFilter(step, i);
+        phCbx.active = phCbx.items.length ? 0 : -1;
+        var typed = (r.name || '').trim();
+        var opts = phCbx.items.map(function (a, k) {
+            return '<div class="cng-cbx-opt' + (k === phCbx.active ? ' active' : '') + (a.id === r.userId ? ' selected' : '') + '" onclick="lthPhPick(' + k + ')"><div class="cng-cbx-name">' + esc(a.name) + '</div><div class="cng-cbx-sub">' + esc(a.title || '--') + ' • ' + esc(a.unit) + '</div></div>';
+        }).join('');
+        var empty = !phCbx.items.length ? '<div class="cng-cbx-empty"><i class="fa-solid fa-circle-info"></i> Không tìm thấy cán bộ trên hệ thống.</div>' : '';
+        var free = typed && !r.userId ? '<div class="cng-cbx-free" onclick="lthPhFree()"><i class="fa-solid fa-keyboard"></i> Dùng họ tên đã nhập: <b>' + esc(typed) + '</b> <span class="cng-tag free">Chưa có tài khoản</span></div>' : '';
+        m.innerHTML = opts + empty + free;
+        var rc = inp.getBoundingClientRect(), below = window.innerHeight - rc.bottom;
+        m.style.display = 'block';
+        m.style.left = rc.left + 'px';
+        m.style.width = Math.max(rc.width, 360) + 'px';
+        if (below < 260 && rc.top > below) { m.style.top = ''; m.style.bottom = (window.innerHeight - rc.top + 2) + 'px'; }
+        else { m.style.bottom = ''; m.style.top = (rc.bottom + 2) + 'px'; }
+    };
+    function phSyncTag(step, i) { var t = el(phNid(step, i) + 'Tag'); if (t) t.innerHTML = phTag(phRows[step][i]); }
+    window.lthPhIn = function (step, i, v) {
+        var r = phRows[step][i];
+        if (!r) return;
+        r.name = v; r.userId = '';
+        phClr(phNid(step, i));
+        phSyncTag(step, i);
+        window.lthPhOpen(step, i);
+    };
+    window.lthPhPick = function (k) {
+        var step = phCbx.step, i = phCbx.row, a = phCbx.items[k], r = step ? phRows[step][i] : null;
+        if (!r || !a) return;
+        r.name = a.name; r.userId = a.id;
+        if (a.title) r.position = a.title;
+        var inp = el(phNid(step, i)); if (inp) inp.value = a.name;
+        var pos = el(phPid(step, i)); if (pos) pos.value = r.position || '';
+        phClr(phNid(step, i));
+        if (r.position) phClr(phPid(step, i));
+        phSyncTag(step, i);
+        phClose();
+    };
+    window.lthPhFree = function () { var step = phCbx.step, i = phCbx.row; phClose(); if (step && i >= 0) phSyncTag(step, i); };
+    window.lthPhKey = function (e, step, i) {
+        var m = el('lthPhCbxMenu');
+        var open = phCbx.step === step && phCbx.row === i && !!m && m.style.display === 'block';
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+            e.preventDefault();
+            if (!open) { window.lthPhOpen(step, i); return; }
+            var n = phCbx.items.length; if (!n) return;
+            phCbx.active = (phCbx.active + (e.key === 'ArrowDown' ? 1 : n - 1)) % n;
+            Array.prototype.forEach.call(m.querySelectorAll('.cng-cbx-opt'), function (x, k) { x.classList.toggle('active', k === phCbx.active); });
+        } else if (e.key === 'Enter') {
+            if (open && phCbx.active >= 0) { e.preventDefault(); window.lthPhPick(phCbx.active); }
+            else if (open) { e.preventDefault(); window.lthPhFree(); }
+        } else if (e.key === 'Escape' && open) { e.preventDefault(); e.stopPropagation(); phClose(); }
+    };
+    window.lthPhBlur = function (step, i) { setTimeout(function () { if (phCbx.step === step && phCbx.row === i && document.activeElement !== el(phNid(step, i))) phClose(); }, 120); };
+    // Kiểm tra Danh sách cán bộ thực hiện phục hồi danh dự khi ô Yêu cầu phục hồi danh dự đang tích; trả về ô lỗi đầu tiên hoặc null
+    function phValidate(step) {
+        if (!phddTicked(step) || !el('lthPhDs_' + step)) return null;
+        phSync(step);
+        if (!phRows[step].length) phDsRender(step);
+        var first = null;
+        phRows[step].forEach(function (r, i) {
+            [[phNid(step, i), r.name], [phPid(step, i), r.position]].forEach(function (x) {
+                if (!String(x[1] || '').trim()) { var e = phErr(x[0]); first = first || e; } else phClr(x[0]);
+            });
+        });
+        return first;
+    }
+    function phData(step, claim) {
+        var W = phW(), unit = phUnit(claim);
+        phSync(step);
+        return (phRows[step] || []).map(function (r) { return { name: String(r.name || '').trim(), position: String(r.position || '').trim(), userId: r.userId || '' }; })
+            .filter(function (r) { return r.name; })
+            .map(function (r) {
+                var u = W && r.userId ? W.getUser(r.userId) : null;
+                return { userId: u ? r.userId : '', freeText: !u, name: r.name, position: r.position, email: u ? (u.email || '') : '', unit: unit, appointedAt: today() };
+            });
+    }
+    // Danh sách cán bộ thực hiện phục hồi danh dự đã lưu của vụ việc
+    function phList(claim) {
+        var W = phW(), rec = null;
+        try { rec = typeof gqRecord === 'function' ? gqRecord(claim) : null; } catch (e) { rec = null; }
+        var l = rec && W && W.phddOfficersOf ? W.phddOfficersOf(rec) : [];
+        return l && l.length ? l : ((claim && claim.phddOfficers) || []);
+    }
 
     // Dòng "Văn bản yêu cầu phục hồi danh dự" trong bảng Tài liệu đính kèm của bước (bảng dùng chung ctvvDocs, cờ optRow):
     // Xác minh: ngay sau dòng Báo cáo xác minh thiệt hại; Thương lượng Đồng ý: ngay sau dòng Biên bản; 03 tình trạng không thương lượng: cuối bảng.
@@ -162,7 +353,7 @@
         var ov = el('customConfirmOverlay');
         if (ov && ov.style.display === 'flex') setTimeout(show, 260); else show();
     }
-    var PHDD_KEYS = ['requestType', 'restoreHonor', 'phddBs', 'phddBsStep', 'phddBsAt', 'phddBsPrevType', 'phddStatus', 'phddStarted'];
+    var PHDD_KEYS = ['requestType', 'restoreHonor', 'phddBs', 'phddBsStep', 'phddBsAt', 'phddBsPrevType', 'phddStatus', 'phddStarted', 'phddOfficers'];
     function phddSnap(c) { var s = { tl: (c.timeline || []).length }; PHDD_KEYS.forEach(function (k) { s[k] = c[k]; }); return s; }
     function phddRestore(c, s) {
         PHDD_KEYS.forEach(function (k) { if (s[k] === undefined) delete c[k]; else c[k] = s[k]; });
@@ -179,6 +370,8 @@
         claim.phddBs = true;
         claim.phddBsStep = step;
         claim.phddBsAt = today();
+        // [phds] Danh sách cán bộ thực hiện phục hồi danh dự nhập dưới ô tích
+        claim.phddOfficers = phData(step, claim);
         try { if (typeof syncClaimTracks === 'function') syncClaimTracks(claim); } catch (e) { /* mockup */ }
         if (!claim.phddStatus) { claim.phddStatus = 'Đang thực hiện'; claim.phddStarted = true; }
         claim.timeline.push({ title: 'Bổ sung yêu cầu phục hồi danh dự', date: today(), desc: 'Bổ sung yêu cầu phục hồi danh dự tại bước ' + STEP_NAME[step] + '. Loại yêu cầu chuyển thành "Yêu cầu cả hai (Bồi thường tiền & Phục hồi danh dự)".', status: 'completed', officer: who });
@@ -187,15 +380,26 @@
     function phddPersist(claim, change) {
         try {
             var patch = { requestType: claim.requestType, restoreHonor: !!claim.restoreHonor, phddBs: !!claim.phddBs, phddBsStep: claim.phddBsStep || '', phddBsAt: claim.phddBsAt || '', phddBsPrevType: claim.phddBsPrevType || '', timeline: claim.timeline || [] };
+            if (Array.isArray(claim.phddOfficers)) patch.phddOfficers = JSON.parse(JSON.stringify(claim.phddOfficers));
             if (typeof gqEnsureRecord === 'function') gqEnsureRecord(claim);
             if (typeof gqSaveData === 'function') gqSaveData(claim, patch);
+            // [phds] Hồ sơ luồng: danh sách cán bộ thực hiện phục hồi danh dự nhận nhánh Phục hồi danh dự (quy tắc TH12 của Ký duyệt cấp cuối Quyết định cử người)
+            var W = phW(), rec = typeof gqRecord === 'function' ? gqRecord(claim) : null;
+            if (W && rec && W.applyPhddOfficers && Array.isArray(claim.phddOfficers) && claim.phddOfficers.length) {
+                W.applyPhddOfficers(rec, claim.phddOfficers);
+                if (W.upsertRecord) W.upsertRecord(rec);
+            }
             if (typeof phddPersistStore === 'function') phddPersistStore();
             if (typeof saveClaimsToLocal === 'function') saveClaimsToLocal();
         } catch (e) { console.warn('lth phdd persist', e); }
     }
     function phddReadLine(claim, step) {
         if (!claim || !claim.phddBs || (step === 'xm' && claim.phddBsStep !== 'xm')) return '';
-        return '<p class="lth-phdd-read" id="lthPhddRead_' + step + '"><strong>Yêu cầu phục hồi danh dự:</strong> Có (Bổ sung tại bước ' + STEP_NAME[claim.phddBsStep || 'xm'] + ')</p>';
+        var line = '<p class="lth-phdd-read" id="lthPhddRead_' + step + '"><strong>Yêu cầu phục hồi danh dự:</strong> Có (Bổ sung tại bước ' + STEP_NAME[claim.phddBsStep || 'xm'] + ')</p>';
+        // [phds] Cán bộ thực hiện phục hồi danh dự (chỉ đọc), ngay dưới dòng Yêu cầu phục hồi danh dự
+        var ds = phList(claim);
+        if (ds.length && typeof ptReadTableHtml === 'function') line += ptReadTableHtml(ds, 'Cán bộ thực hiện phục hồi danh dự', 'lthPhRead_' + step);
+        return line;
     }
 
     // ======================= Xác minh thiệt hại: bảng Tổng số tiền theo từng hạng mục (02 cấp) =======================
@@ -300,12 +504,28 @@
     }
     function xmTicked(c) { var e = el('lthXmChk_' + c); return !!(e && e.checked); }
 
+    // [thmin] Lưu / Hoàn thành xác minh, Lưu / Hoàn thành thương lượng (Đồng ý thương lượng): bắt buộc tích tối thiểu 01 mục thiệt hại.
+    // Chưa tích mục nào: hiển thị lỗi tại Dải thông báo của form (như TH9 của MH02 Nhập liệu hồ sơ vụ việc), không lưu, không mở popup xác nhận.
+    var MSG_TH_MIN = 'Vui lòng tích chọn và nhập tối thiểu một loại thiệt hại!';
+    function thMinErr(kind) {
+        var box = noticeIn(el(FORM_HOST[kind][0]), 'lthFormNotice_' + kind, MSG_TH_MIN, 'error');
+        if (box && box.scrollIntoView) box.scrollIntoView({ block: 'center' });
+    }
+    function xmCoTich(t) { return !!t && TH.codes(t).some(xmTicked); }
+    // Thương lượng: mục kế thừa không có ô tích hoặc đang tích, cộng mục tích bổ sung
+    function tlCoTich(t) {
+        var inh = (typeof tlState !== 'undefined' && tlState.items ? tlState.items : []).some(function (it) { var cb = el('lthTlInh_' + code(it.key)); return !cb || cb.checked; });
+        return inh || (!!t && TH.codes(t).some(function (c) { var e = el('lthTlChk_' + c); return !!(e && e.checked); }));
+    }
+
     // Lưu kết quả xác minh: dựng lại danh sách mục thiệt hại theo các ô đã tích (theo thứ tự danh mục) rồi gọi xử lý lưu gốc (đánh lại id ô nhập theo thứ tự danh sách)
     var origSave = window.saveXacMinhRound;
     if (typeof origSave === 'function') window.saveXacMinhRound = function () {
         var claim = claimNow();
         if (!claim || !xmActive()) return origSave.apply(this, arguments);
         var table = el('xmThTable');
+        // [thmin] Chưa tích mục thiệt hại nào: không lưu
+        if (!xmCoTich(table)) { thMinErr('xm'); return; }
         // [xmbc] Báo cáo xác minh thiệt hại (bắt buộc khi Hoàn thành xác minh); Thỏa thuận kéo dài thời gian xác minh
         var complete = !!arguments[0];
         // [xmct] Kiểm tra mọi trường bắt buộc trong 01 lượt (Chi tiết quá trình xác minh, Tên thiệt hại khác, Thành phần tham gia,
@@ -445,7 +665,9 @@
                 pt = pt || el('ptErr_xm') || el('ptTableWrap_xm');
             }
         } catch (e) { /* mockup */ }
-        return domFirst([bc, kh, det, pt]);
+        // [phds] Ô Yêu cầu phục hồi danh dự đang tích: Danh sách cán bộ thực hiện phục hồi danh dự bắt buộc Họ và tên cán bộ, Chức vụ
+        var ph = phValidate('xm');
+        return domFirst([bc, kh, det, pt, ph]);
     }
     function xmFocusErr(e) {
         if (!e) return;
@@ -454,6 +676,8 @@
     }
     // Hoàn thành xác minh: kiểm tra như Lưu kết quả xác minh (TH1, TH2) và dòng Báo cáo xác minh thiệt hại; hợp lệ thì mở popup xác nhận [MSG-CFM-BTNN-GQBT-001]
     window.submitXacMinhUpdate = function () {
+        // [thmin] Chưa tích mục thiệt hại nào: không mở popup xác nhận
+        if (xmActive() && !xmCoTich(el('xmThTable'))) { thMinErr('xm'); return; }
         var bad = xmValidateAll(true);
         if (bad) { xmFocusErr(bad); showToast('Vui lòng nhập đầy đủ các trường bắt buộc.', 'error'); return; }
         showConfirmModal('Bạn có chắc chắn muốn hoàn thành xác minh không?', function () { window.saveXacMinhRound(true); },
@@ -1010,6 +1234,12 @@
         var table = el('tlItemsTable');
         var chk = document.querySelector('input[name="tlDecision"]:checked');
         // Nhóm VII (Đồng ý thương lượng): bắt buộc Tên / nội dung thiệt hại của dòng đang chọn
+        // [thmin] Đồng ý thương lượng, chưa tích mục thiệt hại nào: không lưu, không mở popup xác nhận Hoàn thành thương lượng
+        if (chk && chk.value === 'DONG_Y' && !tlCoTich(table)) { thMinErr('tl'); return; }
+        // [phds] Ô Yêu cầu phục hồi danh dự đang tích, Danh sách cán bộ thực hiện phục hồi danh dự thiếu Họ và tên cán bộ / Chức vụ: không lưu, không mở popup xác nhận.
+        // Đồng ý thương lượng: vẫn để xử lý gốc hiển thị lỗi các trường khác trong cùng lượt (cờ __tlExtBad); tình trạng khác: dừng ngay tại ô lỗi
+        var phBad = phValidate('tl');
+        if (phBad && !(chk && chk.value === 'DONG_Y')) { xmFocusErr(phBad); return; }
         if (chk && chk.value === 'DONG_Y' && TH.validateKhac(table)) { showToast('Vui lòng nhập đầy đủ các trường bắt buộc của kết quả thương lượng.', 'error'); return; }
         // Mục kế thừa đang tích -> giữ; bỏ tích -> không lưu vào Kết quả thương lượng (ghi ngầm neg.offKeys); mục tích bổ sung -> thêm cuối danh sách
         var old = tlState.items, kept = [], pairs = [], offKeys = [];
@@ -1037,7 +1267,7 @@
         // (Lưu kết quả thương lượng từng lần không bắt buộc); lỗi hiển thị tại trường
         tlBbBad = !!(window.__tlComplete && chk && chk.value === 'DONG_Y' && el('ctvvDocs_tl_docs') && typeof ctvvDocsValidate === 'function' && !ctvvDocsValidate('tl_docs', false, true));
         // Báo cho tlSubmit gốc: có lỗi ở khối của lớp này thì không hỏi xác nhận Hoàn thành thương lượng, không lưu
-        if (tlAgreeBlock || tlBbBad) window.__tlExtBad = true;
+        if (tlAgreeBlock || tlBbBad || phBad) window.__tlExtBad = true;
         try {
             res = origTLS.apply(this, arguments);
         } finally {

@@ -1,0 +1,83 @@
+// 03_Giai_quyet_YCBT.md - QT3.7 (buoc 34 - 36): ky duyet / tu choi; QT3.8 (buoc 37 - 43): cap nhat ho so Bi tra lai; dung chung cac Loai trinh; so buoc khop cot STT cua Bang cac buoc
+SPECS.push({
+  id: '03_7_ky_duyet_tra_lai', title: 'QT3.7. Giải quyết YCBT - ký duyệt / từ chối (dùng chung các Loại trình)',
+  lanes: [{ name: 'Lãnh đạo được giao', cols: 2 }, { name: 'Hệ thống', cols: 2 }, { name: 'Luồng / phân hệ khác', cols: 1 }],
+  nodes: [
+    { id: 'S', lane: 2, row: 0, type: 'start', text: 'Bắt đầu' },
+    { id: 'a1', lane: 2, row: 1, type: 'offpage', text: 'Từ QT3.1 - QT3.6, QT3.8, QT3.10: Trình Lãnh đạo (Ký số)' },
+    { id: 'n34', lane: 0, col: 0, row: 0, type: 'step', num: 34, text: 'Ký duyệt cấp trung gian, chuyển cấp tiếp theo', status: 'Chờ duyệt' },
+    { id: 'dC', lane: 0, col: 1, row: 1, type: 'decision', text: 'Lãnh đạo đồng ý?' },
+    { id: 'dF', lane: 0, col: 0, row: 1, type: 'decision', text: 'Cấp cuối?' },
+    { id: 'n35', lane: 0, col: 0, row: 3, type: 'step', num: 35, text: 'Ký duyệt cấp cuối' },
+    { id: 'n36', lane: 0, col: 1, row: 2, type: 'step', num: 36, text: 'Từ chối (bất kỳ cấp), nhập Lý do từ chối' },
+    { id: 'dD', lane: 1, col: 0, row: 3, type: 'decision', text: 'Đóng dấu cơ quan?' },
+    { id: 'sB', lane: 1, col: 1, row: 3, type: 'step', text: 'Ban hành văn bản theo Loại trình', hl: true },
+    { id: 'oR', lane: 2, row: 3, type: 'offpage', text: 'Kết quả theo Loại trình: QT3.1 - QT3.6, QT3.10' },
+    { id: 'oD', lane: 2, row: 4, type: 'offpage', w: 200, text: 'Nguồn Dịch vụ công\nĐồng bộ trả kết quả về DVC\n(Bước theo Loại trình)' },
+    { id: 'sV', lane: 1, col: 0, row: 5, type: 'step', text: 'Ký số; dòng phụ [Loại trình] - Chờ Văn thư ban hành', status: 'Chờ duyệt', hl: true },
+    { id: 'oV', lane: 2, row: 5, type: 'offpage', text: 'QT0.4. Văn thư: Đóng dấu, ban hành / Trả lại' },
+    { id: 'sR', lane: 1, col: 0, row: 2, type: 'step', text: 'Giữ Loại trình; kết quả các cấp đã ký mất hiệu lực', status: 'Bị trả lại', hl: true },
+    { id: 'oU', lane: 2, row: 2, type: 'offpage', text: 'QT3.8. Cập nhật hồ sơ Bị trả lại' },
+    { id: 'nQ', lane: 0, col: 0, row: 5, type: 'note', text: 'Không áp dụng Quyết định GQBT, Hủy QĐ, Sửa chữa, bổ sung QĐ (QT4.1, QT4.3, QT4.4)' }
+  ],
+  edges: [
+    { from: 'S', to: 'a1' },
+    { from: 'a1', to: 'dC', ts: 'R' },
+    { from: 'dC', to: 'dF', label: 'Có', fs: 'L' },
+    { from: 'dC', to: 'n36', label: 'Không', fs: 'B' },
+    { from: 'dF', to: 'n34', label: 'Chưa', fs: 'T' },
+    { from: 'dF', to: 'n35', label: 'Có', fs: 'B' },
+    { from: 'n34', to: 'dC', label: 'Cấp tiếp theo', fs: 'R', ts: 'T' },
+    { from: 'n35', to: 'dD', fs: 'R', ts: 'L' },
+    { from: 'dD', to: 'sB', label: 'Không', fs: 'R', ts: 'L' },
+    { from: 'sB', to: 'oR', fs: 'R', ts: 'L' },
+    { from: 'sB', to: 'oD', dashed: true, fs: 'B', ts: 'L' },
+    { from: 'dD', to: 'sV', label: 'Có', fs: 'B', ts: 'T' },
+    { from: 'sV', to: 'oV', fs: 'R', ts: 'L' },
+    { from: 'oV', to: 'sB', label: 'Đóng dấu, ban hành', dashed: true, fs: 'T', ts: 'B' },
+    { from: 'oV', to: 'sR', label: 'Trả lại', dashed: true, fs: 'R', ts: 'B' },
+    { from: 'n36', to: 'sR', fs: 'R', ts: 'L' },
+    { from: 'sR', to: 'oU', fs: 'R', ts: 'L' }
+  ]
+});
+SPECS.push({
+  id: '03_8_cap_nhat_bi_tra_lai', title: 'QT3.8. Giải quyết YCBT - cập nhật hồ sơ Bị trả lại (dùng chung các Loại trình)',
+  lanes: [{ name: 'Cán bộ trình (cán bộ chủ trì / người tạo hồ sơ)', cols: 3 }, { name: 'Luồng / phân hệ khác', cols: 1 }],
+  nodes: [
+    { id: 'S', lane: 1, row: 0, type: 'start', text: 'Bắt đầu' },
+    { id: 'a1', lane: 1, row: 1, type: 'offpage', text: 'Từ QT3.7: hồ sơ Bị trả lại (giữ Loại trình)' },
+    { id: 'd1', lane: 0, col: 0, row: 2, type: 'decision', text: 'Loại trình bị trả lại?' },
+    { id: 'n37', lane: 0, col: 1, row: 2, type: 'step', num: 37, text: 'Cập nhật: MH02 kèm khối Lý do bị trả lại, Trình duyệt / Trình Lãnh đạo' },
+    { id: 'd2', lane: 0, col: 0, row: 3, type: 'decision', text: 'Loại trình?' },
+    { id: 'n38', lane: 0, col: 1, row: 3, type: 'step', num: 38, text: 'Cập nhật: Popup trình ký (Bước 1) điền sẵn, khối Hồ sơ bị trả lại' },
+    { id: 'nT', lane: 1, row: 3, type: 'note', text: 'Bị trả lại Loại trình Thông báo: được chọn Yêu cầu bổ sung (QT3.5) / Không thụ lý (QT3.6)' },
+    { id: 'd3', lane: 0, col: 0, row: 4, type: 'decision', text: 'Loại trình?' },
+    { id: 'n39', lane: 0, col: 1, row: 4, type: 'step', num: 39, text: 'Cập nhật: màn lập nội dung (Bước 1) điền sẵn, khối Hồ sơ bị trả lại' },
+    { id: 'n40', lane: 0, col: 0, row: 5, type: 'step', num: 40, text: 'Cập nhật: Popup Chuyển CQGQBT (Bước 1) điền sẵn, khối Lý do bị trả lại' },
+    { id: 'n41', lane: 0, col: 2, row: 5, type: 'step', num: 41, text: 'Sửa nội dung theo lý do bị trả lại, chọn Hình thức ký' },
+    { id: 'dH', lane: 0, col: 2, row: 6, type: 'decision', text: 'Hình thức ký?' },
+    { id: 'n42', lane: 0, col: 1, row: 7, type: 'step', w: 210, num: 42, text: 'Bước 2: sửa thiết lập các cấp trình ký (điền sẵn lần trước), Trình Lãnh đạo (từ cấp 1)', status: 'Chờ duyệt' },
+    { id: 'o7', lane: 0, col: 1, row: 8, type: 'offpage', text: 'QT3.7. Ký duyệt / Từ chối' },
+    { id: 'n43', lane: 0, col: 2, row: 7, type: 'step', num: 43, text: 'Tải văn bản đã ký, Ban hành văn bản' },
+    { id: 'oR', lane: 1, row: 7, type: 'offpage', text: 'Kết quả như cấp cuối Ký duyệt theo Loại trình (QT3.1 - QT3.6, QT3.10)' }
+  ],
+  edges: [
+    { from: 'S', to: 'a1' },
+    { from: 'a1', to: 'd1', fs: 'L', ts: 'T' },
+    { from: 'd1', to: 'n37', label: 'Thông báo thụ lý, Chủ động PHDD', fs: 'R' },
+    { from: 'd1', to: 'd2', label: 'Khác', fs: 'B' },
+    { from: 'd2', to: 'n38', label: 'Thông báo YCBS, KTL', fs: 'R' },
+    { from: 'd2', to: 'd3', label: 'Khác', fs: 'B' },
+    { from: 'd3', to: 'n39', label: 'Quyết định, Thông báo khác', fs: 'R' },
+    { from: 'd3', to: 'n40', label: 'Chuyển CQGQBT', fs: 'B' },
+    { from: 'n37', to: 'n41', fs: 'R', ts: 'T' },
+    { from: 'n38', to: 'n41', fs: 'R', ts: 'T' },
+    { from: 'n39', to: 'n41', fs: 'R', ts: 'T' },
+    { from: 'n41', to: 'dH' },
+    { from: 'dH', to: 'n42', label: 'Ký số', fs: 'L', ts: 'T' },
+    { from: 'dH', to: 'n43', label: 'Ký ngoài', fs: 'B' },
+    { from: 'n40', to: 'n41', fs: 'R', ts: 'L' },
+    { from: 'n42', to: 'o7' },
+    { from: 'n43', to: 'oR' }
+  ]
+});
