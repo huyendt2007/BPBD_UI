@@ -32,7 +32,7 @@ Mobile_App/
     phong_cach.css           Màu điểm nhấn, lớp phủ hệ thống, trang xem theo phần
     thanh_phan.js            Hàm vẽ thành phần: khung, trường nhập, danh sách, thẻ, nhãn...
     trinh_dien.js            Bộ chạy: đăng ký phần, trang xem, chế độ bấm thử, lớp phủ hệ thống
-    anh/                     Ảnh dùng chung (logo Cục)
+    anh/                     Ảnh dùng chung (logo Cục, logo VNeID); ảnh mới đặt ở đây, không dẫn ảnh từ trang ngoài
   App_Khach_hang/
     index.html               Nạp khung và từng tệp phần (mỗi phần một dòng script)
     phan/II.01_Xac_thuc.js   Mỗi phần một tệp

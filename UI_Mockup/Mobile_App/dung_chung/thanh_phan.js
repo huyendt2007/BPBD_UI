@@ -234,7 +234,8 @@ function anhLoi(img, kieu) {
 }
 var GOC_DC = (document.currentScript && document.currentScript.src || '').replace(/[^/]*$/, '');
 var LOGO_CUC = GOC_DC + 'anh/logo_cuc_dang_ky.png';
-var LOGO_BCA = 'https://xacthuc.dichvucong.gov.vn/authenticationendpoint/images/logo_bca.png';
+/* Ảnh để trong anh/, không tải từ trang ngoài: trang ngoài không phản hồi thì mất logo */
+var LOGO_BCA = GOC_DC + 'anh/logo_vneid.png';
 function manDangNhap(cb) {
   var anh = '<img src="' + LOGO_CUC + '" alt="Logo Cục Đăng ký giao dịch bảo đảm và Bồi thường nhà nước" onerror="anhLoi(this, \'cuc\')">';
   var mk = '<div class="fl"><div class="fl-n dn-mk"><span>Mật khẩu<span class="sao-bb">*</span></span><span class="lk">Quên mật khẩu?</span></div>' +

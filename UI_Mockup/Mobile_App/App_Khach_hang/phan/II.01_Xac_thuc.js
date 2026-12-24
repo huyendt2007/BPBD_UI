@@ -205,7 +205,7 @@
         ve: function (tt) {
           return '<div class="dau">' + sb() + '<div class="nav nav-ios"><span class="nv-l"><span>Đóng</span></span><span class="nv-t" style="font-size:13px;font-weight:500"><i class="fa-solid fa-lock" style="font-size:11px"></i> sso.dancuquocgia.gov.vn</span><span class="nv-r"><i class="fa-solid fa-rotate-right"></i></span></div></div>' +
             '<div class="body" style="background:#fff;color:#111">' +
-            '<div style="text-align:center;margin:22px 0 12px"><img src="' + LOGO_BCA + '" alt="Logo Bộ Công an" style="width:72px;height:72px" onerror="anhLoi(this, \'bca\')"></div>' +
+            '<div style="text-align:center;margin:22px 0 12px"><img src="' + LOGO_BCA + '" alt="Logo VNeID" style="width:72px;height:72px" onerror="anhLoi(this, \'bca\')"></div>' +
             '<div class="c-t" style="font-size:19px;color:#991B1B">HỆ THỐNG ĐỊNH DANH VÀ XÁC THỰC ĐIỆN TỬ</div>' +
             '<div class="c-p" style="color:#374151">Ứng dụng <b>Đăng ký biện pháp bảo đảm</b> của Bộ Tư pháp đề nghị được sử dụng các thông tin sau của bạn:</div>' +
             '<div class="seg" style="margin:4px 0 12px"><span' + (tt.vneidTC ? '' : ' class="on"') + '>Cá nhân</span><span' + (tt.vneidTC ? ' class="on"' : '') + '>Tổ chức</span></div>' +
