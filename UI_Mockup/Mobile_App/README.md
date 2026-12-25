@@ -136,7 +136,7 @@ Xem phần mẫu [App_Khach_hang/phan/II.01_Xac_thuc.js](App_Khach_hang/phan/II.
    | Ô nhập | cao từ 44 | cao từ 52 |
    | Vùng chạm | 44 × 44 | 48 × 48 |
 
-   - Chữ trên màn không nhỏ hơn 11. Phông chữ Inter như hai Website, đậm 400, 500, 600, 700. Đơn vị là pt trên iOS, sp (chữ) và dp (kích thước) trên Android.
+   - Chữ trên màn không nhỏ hơn 11. Phông chữ Inter (hai Website dùng Arial), đậm 400, 500, 600, 700. Đơn vị là pt trên iOS, sp (chữ) và dp (kích thước) trên Android.
    - Chữ, biểu tượng nhỏ («Lưu nháp», «Sửa», biểu tượng mắt…) giữ hình nhỏ, vùng chạm được nới ra chung quanh; bản dựng thử tự nới bằng `mbVungCham()`, Dev đặt vùng chạm bằng thuộc tính của nền tảng. Hai chỗ bấm sát nhau không đủ chỗ nới thì mỗi chỗ không dưới 28 × 28.
    - Danh sách ô đánh dấu xếp dọc: mỗi dòng cách nhau đủ 44 (iOS), 48 (Android).
    - Độ tương phản của chữ so với nền từ 4,5:1; chữ từ 24 trở lên hoặc chữ đậm từ 19 trở lên từ 3:1. Chữ đỏ dùng `var(--red)`, chữ cam dùng `var(--orange)`; không dùng `#DC2626`, `#D97706` cho chữ.
