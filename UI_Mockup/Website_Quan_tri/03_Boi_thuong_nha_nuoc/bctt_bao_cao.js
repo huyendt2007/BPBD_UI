@@ -262,8 +262,8 @@
         cb_stp: { label: 'Cán bộ Sở Tư pháp - Đỗ Văn Chung (Phòng Hành chính tư pháp)', userId: 'cv_hn1', name: 'Đỗ Văn Chung', title: 'Chuyên viên' },
         ld_phong: { label: 'Lãnh đạo Phòng - Vũ Thị Thanh (Trưởng phòng Hành chính tư pháp)', userId: 'tp_hctp_hn', name: 'Vũ Thị Thanh', title: 'Trưởng phòng' },
         ld_so: { label: 'Lãnh đạo Sở - Phạm Quang Huy (Giám đốc Sở Tư pháp Thành phố Hà Nội)', userId: 'gdso_hn', name: 'Phạm Quang Huy', title: 'Giám đốc Sở' },
-        cb_btp: { label: 'Chuyên viên Bộ Tư pháp - Nguyễn Văn Cán Bộ (Phòng Quản lý nghiệp vụ về BTNN)', userId: 'canbonv', name: 'Nguyễn Văn Cán Bộ', title: 'Chuyên viên' },
-        cb_btp2: { label: 'Chuyên viên Bộ Tư pháp - Trần Thị Thu Hà (Phòng Quản lý nghiệp vụ về BTNN)', userId: 'hatt', name: 'Trần Thị Thu Hà', title: 'Chuyên viên' },
+        cb_btp: { label: 'Chuyên viên Bộ Tư pháp - Nguyễn Văn Cán Bộ (Phòng Quản lý nghiệp vụ về bồi thường nhà nước)', userId: 'canbonv', name: 'Nguyễn Văn Cán Bộ', title: 'Chuyên viên' },
+        cb_btp2: { label: 'Chuyên viên Bộ Tư pháp - Trần Thị Thu Hà (Phòng Quản lý nghiệp vụ về bồi thường nhà nước)', userId: 'hatt', name: 'Trần Thị Thu Hà', title: 'Chuyên viên' },
         ld_phong_btp: { label: 'Lãnh đạo Phòng - Trần Văn Bồi Thường (Trưởng phòng Quản lý nghiệp vụ về BTNN)', userId: 'tpbt', name: 'Trần Văn Bồi Thường', title: 'Trưởng phòng' },
         ld_cuc: { label: 'Lãnh đạo Cục - Nguyễn Văn Cục Trưởng (Cục trưởng Cục Đăng ký giao dịch bảo đảm và Bồi thường nhà nước)', userId: 'cuctruong', name: 'Nguyễn Văn Cục Trưởng', title: 'Cục trưởng' },
         ld_bo: { label: 'Lãnh đạo Bộ - Đặng Hoàng Oanh (Lãnh đạo Bộ Tư pháp)', userId: 'oanhdh', name: 'Đặng Hoàng Oanh', title: 'Lãnh đạo Bộ' },
@@ -275,7 +275,7 @@
         ld_bca: { label: 'Lãnh đạo Bộ Công an - Trần Quang Vinh (Thứ trưởng)', userId: 'tt_bca', name: 'Trần Quang Vinh', title: 'Thứ trưởng' },
         // 07/12/2026 lần 2 (SRS Báo cáo quy tắc 18): người tạo thay - tài khoản thuộc Cục Đăng ký giao dịch bảo đảm và Bồi thường nhà nước (hoặc đơn vị trực thuộc Cục)
         // và Lãnh đạo Bộ Tư pháp; đơn vị của tài khoản theo cây cơ cấu tổ chức (cctc_du_lieu.js)
-        cb_cuc: { label: 'Chuyên viên Cục Đăng ký giao dịch bảo đảm và Bồi thường nhà nước - Nguyễn Văn Cán Bộ (Phòng Quản lý nghiệp vụ về BTNN, tạo thay)', userId: 'canbonv', name: 'Nguyễn Văn Cán Bộ', title: 'Chuyên viên', unit: 'PLN-02' },
+        cb_cuc: { label: 'Chuyên viên Cục Đăng ký giao dịch bảo đảm và Bồi thường nhà nước - Nguyễn Văn Cán Bộ (Phòng Quản lý nghiệp vụ về bồi thường nhà nước, tạo thay)', userId: 'canbonv', name: 'Nguyễn Văn Cán Bộ', title: 'Chuyên viên', unit: 'PLN-02' },
         ld_bo_tt: { label: 'Lãnh đạo Bộ Tư pháp - Đặng Hoàng Oanh (tạo thay)', userId: 'oanhdh', name: 'Đặng Hoàng Oanh', title: 'Lãnh đạo Bộ', unit: 'BTP-01' }
     };
     // 06/11/2026 (nhanhl2, QDDA_020): Cấp 3 của luồng ký thuộc đơn vị UBND tỉnh; danh sách Lãnh đạo UBND tỉnh giả lập (cộng thêm Lãnh đạo đơn vị UBND-HN trong Cấu hình luồng xử lý)
@@ -448,7 +448,7 @@
                 { name: 'Phụ lục số liệu chi tiết vụ việc năm ' + year, file: { id: '', name: 'Phu_luc_so_lieu_' + year + '_' + maTepId(unitId) + '.pdf', size: 245760 }, scope: 'issued', unit: unitId },
                 { name: 'Tờ trình ban hành báo cáo công tác bồi thường nhà nước năm ' + year, file: { id: '', name: 'To_trinh_bao_cao_' + year + '_' + maTepId(unitId) + '.pdf', size: 163840 }, scope: 'internal', unit: unitId }
             ];
-            r.history.push({ at: r.submit.at, actor: r.preparer.name, action: 'Gửi phê duyệt', note: r.submit.noiDung });
+            r.history.push({ at: r.submit.at, actor: r.preparer.name, action: 'Gửi phê duyệt', note: 'Trình ' + r.submit.levels[0].leaderName + ': ' + r.submit.noiDung });
             // 06/11/2026 (nhanhl2, QDDA_020): báo cáo Chờ duyệt ở Cấp 2 hoặc Cấp 3 - các cấp dưới đã ký nháy
             if (status === ST.CHO) r.submit.levels.slice(0, r.submit.current).forEach(function (l, k) { l.result = 'approved'; l.at = seedAt(year, period, 1 + k, '10:00'); r.history.push({ at: l.at, actor: l.leaderName, action: 'Ký duyệt và chuyển xử lý đến ' + r.submit.levels[k + 1].leaderName, note: '' }); });
             if (status === ST.BH) {
@@ -495,6 +495,9 @@
         DB.pcBo[r.id] = {
             luot: [{ ht: 'ccv', tu: 'PHONG', nguoi: 'tpbt', chuTri: 'canbonv', phoiHop: [], at: atCv, tt: '', kq: 'ychc', kqLan: 1, raSoat: true, rsLan: 1, vbKy: ['tpbt', 'cuctruong'] }],
             ls: [{ at: atCv, ai: 'Trần Văn Bồi Thường', tt: 'Chuyển chuyên viên phụ trách trực tiếp', nd: 'Chuyển Nguyễn Văn Cán Bộ chủ trì.' },
+                { at: seedAt(2025, 'chinh_thuc', 18, '14:00'), ai: 'Nguyễn Văn Cán Bộ', tt: 'Trình văn bản yêu cầu hiệu chỉnh', hd: 'Trình ký đến Trần Văn Bồi Thường', nd: 'Kính trình Lãnh đạo ký duyệt văn bản yêu cầu hiệu chỉnh.', yc: nd },
+                { at: seedAt(2025, 'chinh_thuc', 19, '09:30'), ai: 'Trần Văn Bồi Thường', tt: 'Ký duyệt', hd: 'Ký duyệt và chuyển xử lý đến Nguyễn Văn Cục Trưởng', nd: 'Kính trình Lãnh đạo Cục xem xét, ký ban hành.' },
+                { at: at, ai: 'Nguyễn Văn Cục Trưởng', tt: 'Ký duyệt', hd: 'Ký duyệt', nd: '' },
                 { at: at, ai: 'Nguyễn Văn Cục Trưởng', tt: 'Ban hành văn bản yêu cầu hiệu chỉnh', nd: 'Ban hành văn bản số ' + so + ' ngày ' + ngay + '. Báo cáo của đơn vị chuyển Yêu cầu hiệu chỉnh.' }],
             kq: [{ lan: 1, loai: 'ychc', ct: 'canbonv', nd: nd, so: so, ngay: ngay, at: at, tep: { ten: tep, kt: '0.35 MB', url: '' } }]
         };
@@ -503,7 +506,7 @@
         r.ychc = { ds: [{ lan: 1, nd: nd, so: so, ngay: ngay, tep: tep, url: '', kem: [], nguoiKy: 'Nguyễn Văn Cục Trưởng', at: at }],
             giao: [ycGiaoDau(r, at)], mo: true };
         r.history.push({ at: at, actor: 'Bộ Tư pháp', action: 'Bộ Tư pháp yêu cầu hiệu chỉnh', note: nd + ' (Văn bản số ' + so + ' ngày ' + ngay + ')' });
-        r.history.push({ at: at, actor: 'Hệ thống', action: 'Thông báo', note: 'Bộ Tư pháp yêu cầu hiệu chỉnh báo cáo công tác BTNN năm 2025. Người nhận: ' + ycNguoiNhan(r) + '.' });
+        r.history.push({ at: at, actor: 'Hệ thống', action: 'Thông báo', note: ycThongBao(r, so, ngay) });
         if (!gui) r.sentAt = at;
     }
     function hn26DaGui() {
@@ -835,6 +838,10 @@
         if (!ld) return { ht: 'he', tu: 'PHONG', nguoi: 'Hệ thống', chuTri: (r.preparer && r.preparer.userId) || 'cv_hn1', at: at };
         var vt = ycVaiTro(ld), dv = YC_DV_VT[vt] || 'SO';
         return YC_QUYEN.indexOf(vt) >= 0 ? { ht: 'ld', ld: ld, tu: dv, nguoi: 'Hệ thống', at: at } : { ht: 'cho', tu: dv, cho: dv, nguoi: 'Hệ thống', at: at };
+    }
+    // Dòng «Thông báo» của Lịch sử xử lý: nội dung thông báo theo SRS quy tắc 14, kèm người nhận
+    function ycThongBao(r, so, ngay) {
+        return 'Bộ Tư pháp yêu cầu hiệu chỉnh báo cáo công tác BTNN năm ' + r.year + ' (' + PERIODS[r.period].label.replace(/\s*\(.*\)$/, '') + ') của ' + dvBcHt(r) + '. Văn bản ' + (so ? 'số ' + so + ' ' : '') + 'ngày ' + ngay + '. Người nhận: ' + ycNguoiNhan(r) + '.';
     }
     function ycNguoiNhan(r) { var c = ycCuoi(r); if (!c) return ''; return c.ht === 'ld' ? userName(c.ld) : c.ht === 'he' ? ycTenCb(c.chuTri) : 'người có quyền Phân công của ' + YC_DV[c.cho || c.tu].ten; }
     var YC_CB = [{ id: 'cv_hn1', ten: 'Đỗ Văn Chung', cv: 'Chuyên viên', dv: 'PHONG' }, { id: 'cv_hn2', ten: 'Trần Thị Hoa', cv: 'Chuyên viên', dv: 'PHONG' }, { id: 'cv_hn3', ten: 'Lê Minh Tuấn', cv: 'Chuyên viên', dv: 'SO' }];
@@ -1674,6 +1681,7 @@
             '.bctt-tl{list-style:none;margin:0;padding:0;}.bctt-tl li{padding:8px 0;border-bottom:1px dashed #e2e8f0;font-size:12.5px;display:flex;gap:10px;}',
             '.bctt-tl .av{width:30px;height:30px;border-radius:50%;background:#dbeafe;color:#1e3a8a;font-weight:700;font-size:11px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}',
             '.bctt-tl .rj{color:#b91c1c;}.bctt-tl .wt{color:#b45309;}',
+            '.bkd-side .tlkt-table th{white-space:normal;}.bctt-lsb td{vertical-align:top;}.bctt-lsb td.ls-nguoi{white-space:normal;min-width:200px;max-width:280px;}.bctt-lsb td.ls-tt{white-space:normal;min-width:170px;max-width:230px;}.bctt-lsb td.ls-tt{vertical-align:top !important;}.bctt-lsb td.ls-nd{white-space:normal;min-width:320px;line-height:1.5;}.bctt-lsb .bkd-hv-act{margin-top:0;}.bctt-lsb .ls-them{margin-top:6px;white-space:pre-wrap;}',
             '.bctt-chip{display:inline-flex;align-items:center;gap:2px;border:1px solid #e2e8f0;border-radius:6px;padding:2px 6px;margin:2px 4px 2px 0;font-size:12px;background:#f8fafc;}',
             '.bctt-err{display:none;color:#dc2626;font-size:12px;margin-top:4px;}.bctt-err.on{display:block;}',
             '.bctt-invalid{border-color:#dc2626 !important;box-shadow:0 0 0 2px rgba(220,38,38,.12) !important;}',
@@ -2107,7 +2115,7 @@
             var at = nowText(), yk = $('pcYk').value.trim();
             var l = ht === 'pc' ? { ht: 'pc', tu: dv, nguoi: me().name, nhan: chon.dv, ldNhan: chon.ld.slice(), yk: yk, at: at } : { ht: 'ccv', tu: dv, nguoi: me().name, chuTri: chon.ct, phoiHop: chon.ph.slice(), yk: yk, at: at };
             r.ychc.giao.push(l);
-            hist(r, me().name, ht === 'pc' ? 'Phân công' : 'Chuyển chuyên viên phụ trách trực tiếp', ycNoiDung(l).replace(/\n/g, '. '));
+            hist(r, me().name, ht === 'pc' ? 'Phân công' : 'Chuyển chuyên viên phụ trách trực tiếp', ycNoiDung(l));
             hist(r, 'Hệ thống', 'Thông báo', 'Bạn được giao xử lý yêu cầu hiệu chỉnh báo cáo công tác BTNN năm ' + r.year + ' (' + PERIODS[r.period].label.replace(/\s*\(.*\)$/, '') + '). Người nhận: ' + (ht === 'pc' ? (chon.ld.length ? chon.ld.map(userName).join(', ') : 'người có quyền Phân công của ' + YC_DV[chon.dv].ten) : ycTenCb(chon.ct)) + '.');
             save(); dong();
             toast('Đã phân công báo cáo năm ' + r.year + ' - ' + (dvBc(r) || r.unitName) + '. Trạng thái: Yêu cầu hiệu chỉnh.');   // [MSG-SUC-BTNN-LXL-003]
@@ -3226,9 +3234,47 @@
         t.querySelector('tr.t').innerHTML = '<td>Tổng cộng</td>' + rowCells04(m04Total(m04), 'view', '');
     }
     function renderHist(r) {
-        $('bcttP_hist').innerHTML = '<ul class="bctt-tl">' + r.history.slice().reverse().map(function (h) {
-            return '<li><span class="av">' + esc(initials(h.actor)) + '</span><div><strong>' + esc(h.actor) + '</strong> <span style="color:#64748b;">' + esc(h.at) + '</span><br><span class="' + (/^Từ chối/.test(h.action || '') ? 'rj' : '') + '">' + esc(h.action) + '</span>' + (h.note ? '<br><i style="color:#475569;">' + esc(h.note) + '</i>' : '') + '</div></li>';
-        }).join('') + '</ul>';
+        $('bcttP_hist').innerHTML = lsBang(r.history.slice().reverse().map(function (h) { return lsDongDv(r, h); }));
+    }
+    // 25/12/2026: bảng Lịch sử xử lý dùng chung cho báo cáo của đơn vị, báo cáo tổng hợp và khối «Lịch sử xử lý tại Bộ Tư pháp»:
+    // Thời gian | Người thực hiện | Thao tác | Nội dung xử lý. Nội dung xử lý của các bước trình ký hiển thị như khối Lịch sử trình ký của màn Ký duyệt
+    // x: { at, ten, sub (Chức vụ - Đơn vị), tt (Thao tác), hd (hành động trình ký), nd (nội dung trình, ý kiến, lý do hoặc nội dung thường), them (dòng dưới khung) }
+    function lsBang(items) {
+        var html = items.map(function (x) {
+            var h = x.hd ? kdHd(x.hd) : null, nd = h
+                ? '<div class="bkd-hv-act ' + h.cls + '"><i class="' + h.icon + '"></i> ' + h.act + '</div>' + (x.nd ? '<div class="bkd-hv-msg">' + esc(x.nd) + '</div>' : '')
+                : esc(x.nd || '').replace(/\n/g, '<br>');
+            return '<tr><td class="nowrap">' + esc(x.at) + '</td><td class="text-left ls-nguoi"><span class="bkd-hv-name">' + esc(x.ten || '--') + '</span>' + (x.sub ? '<div class="bkd-hv-sub">' + esc(x.sub) + '</div>' : '') + '</td><td class="text-left ls-tt">' + esc(x.tt) + '</td><td class="text-left ls-nd">' + nd
+                + (x.them ? '<div class="ls-them">' + esc(x.them) + '</div>' : '') + '</td></tr>';
+        }).join('');
+        return '<div class="table-container"><table class="custom-table bctt-lsb lich-su-xu-ly"><thead><tr><th>Thời gian</th><th>Người thực hiện</th><th>Thao tác</th><th>Nội dung xử lý</th></tr></thead><tbody>'
+            + (html || '<tr class="empty-row"><td colspan="4">Không có dữ liệu</td></tr>') + '</tbody></table></div>';
+    }
+    // Một sự kiện của r.history thành một dòng của bảng; bản ghi giữ nguyên action, note (các chỗ khác vẫn dò theo action)
+    function lsDongDv(r, h) {
+        var a = h.action || '', nd = h.note || '', x = { at: h.at, ten: h.actor, sub: cvDv(r, h.actor), tt: a, nd: nd }, m;
+        if (/^Gửi phê duyệt/.test(a)) {
+            m = /^Trình ([^:]+): ([\s\S]*)$/.exec(nd);
+            var toi = m ? m[1] : ((((r.submit || {}).levels || [])[0] || {}).leaderName || '');
+            x.hd = 'Trình ký' + (toi ? ' đến ' + toi : ''); if (m) x.nd = m[2];
+        } else if (/^Ký duyệt/.test(a)) { x.tt = 'Ký duyệt'; x.hd = a; }
+        else if (/^Từ chối/.test(a)) { x.tt = 'Từ chối'; x.hd = a === 'Từ chối' ? 'Từ chối - trả lại cán bộ trình' : a; }
+        else if (a === 'Văn thư trả lại') { x.hd = 'Văn thư trả lại - trả lại cán bộ trình'; x.sub = x.sub || ['Văn thư', dvBc(r)].filter(Boolean).join(' - '); }
+        else if (/^Văn thư/.test(a)) x.sub = x.sub || 'Văn thư';
+        return x;
+    }
+    // Chức vụ - Đơn vị của người xử lý: Lãnh đạo theo các cấp của lượt trình, người dùng giả lập, cán bộ của đơn vị, Cán bộ lập báo cáo
+    function cvDv(r, ten) {
+        var l = ((r.submit || {}).levels || []).find(function (x) { return x.leaderName === ten; });
+        if (l) return [userTitle(l.leaderId), l.unitName].filter(Boolean).join(' - ');
+        var ro = Object.keys(ROLES).map(function (k) { return ROLES[k]; }).find(function (x) { return x.name === ten; });
+        if (ro) {
+            var m = /\(([^()]+)\)\s*$/.exec(ro.label || ''), dv = m ? m[1] : '';
+            return [ro.title, dv.indexOf(ro.title) === 0 ? '' : dv].filter(Boolean).join(' - ');
+        }
+        var c = YC_CB.find(function (x) { return x.ten === ten; });
+        if (c) return [c.cv, (YC_DV[c.dv] || {}).ten].filter(Boolean).join(' - ');
+        return r.preparer && r.preparer.name === ten ? [r.preparer.title, r.tw ? r.unitName : (r.province ? soName(r.province) : '')].filter(Boolean).join(' - ') : '';
     }
     // ---------------- MH07 - Popup Nhập số liệu từ tệp Excel (07/12/2026 lần 13; SRS Báo cáo quy tắc 19, MH07; SRS Tổng hợp quy tắc 14) ----------------
     // Đọc tệp bằng SheetJS 0.18.5 (nạp khi cần). Tệp mẫu: mau/Mau_nhap_bao_cao_cong_tac_BTNN.xlsx (05 sheet hiện, sheet ẩn _cau_hinh ghi mã phiên bản ở B1).
@@ -4885,7 +4931,7 @@
     // Hành động của một sự kiện: biểu tượng, màu theo kết quả (giống màn dùng chung)
     function kdHd(action, toiCap1) {
         var a = String(action || ''), m;
-        if (/^Từ chối/.test(a)) return { st: 'no', cls: 'no', icon: 'fa-solid fa-ban', act: esc(a) };
+        if (/^(Từ chối|Văn thư trả lại)/.test(a)) return { st: 'no', cls: 'no', icon: 'fa-solid fa-ban', act: esc(a) };
         if (/^(Gửi phê duyệt|Trình ký)/.test(a)) { toiCap1 = toiCap1 || ((/ đến (.+)$/.exec(a) || [])[1] || ''); } if (/^(Gửi phê duyệt|Trình ký)/.test(a)) return { st: 'done', cls: '', icon: 'fa-solid fa-circle-arrow-right', act: 'Trình ký' + (toiCap1 ? ' đến <strong>' + esc(toiCap1) + '</strong>' : '') };
         if ((m = /^Ký duyệt và chuyển xử lý đến (.+)$/.exec(a))) return { st: 'done', cls: '', icon: 'fa-solid fa-circle-arrow-right', act: 'Ký duyệt và chuyển xử lý đến <strong>' + esc(m[1]) + '</strong>' };
         return { st: 'done', cls: 'ok', icon: 'fa-regular fa-circle-check', act: esc(a) };
@@ -4896,15 +4942,7 @@
     }
     function signHistHtml(r) {
         var s = r.submit || { levels: [] }, lv = s.levels || [];
-        // Chức vụ - Đơn vị: Lãnh đạo theo các cấp của lượt trình; Cán bộ trình theo tài khoản giả lập
-        function sub(ten) {
-            var l = lv.find(function (x) { return x.leaderName === ten; });
-            if (l) return [userTitle(l.leaderId), l.unitName].filter(Boolean).join(' - ');
-            var ro = Object.keys(ROLES).map(function (k) { return ROLES[k]; }).find(function (x) { return x.name === ten; });
-            if (!ro) return '';
-            var m = /\(([^()]+)\)\s*$/.exec(ro.label || ''), dv = m ? m[1] : '';
-            return [ro.title, dv.indexOf(ro.title) === 0 ? '' : dv].filter(Boolean).join(' - ');
-        }
+        function sub(ten) { return cvDv(r, ten); }   // Chức vụ - Đơn vị
         var items = [];
         (r.history || []).forEach(function (h) {
             if (!/^(Gửi phê duyệt|Ký duyệt|Từ chối|Ban hành)/.test(h.action || '')) return;
@@ -5200,12 +5238,12 @@
     }
 
     // API cho kiểm thử / trang khác
-    window.BCTT = { ycGiaoDau: ycGiaoDau, ycNguoiNhan: ycNguoiNhan, ST: ST, ycDs: ycDs, ycMo: ycMo, YC_CB: YC_CB, sigImg: sigImg, lichSuKhung: lichSuKhung, ganGapLichSu: ganGapLichSu, vanBanYC: vanBanYC, tepBaoCaoHtml: tepBaoCaoHtml, ganTepBaoCao: function (r) { bindFileTable('bcttFileTable', r); }, ycBangHtml: ycBangHtml, ganYCBang: ganYCBang, btpDemCho: function () { return btpDemCho(); }, FORMS: FORMS, load: load, db: function () { return DB; }, setRole: function (r) { if ($('bcttRole')) $('bcttRole').value = r; setRole(r); }, showList: showList, showDetail: showDetail, openSubmit: openSubmit, openSign: openSign, showBtp: showBtp, m43Row: m43Row, m43Total: m43Total, m43Cases: m43Cases, m43Compute: m43Compute, m04Compute: m04Compute, reset: function () { DB = seed(); save(); showList(); },
+    window.BCTT = { ycGiaoDau: ycGiaoDau, ycNguoiNhan: ycNguoiNhan, ycThongBao: ycThongBao, ST: ST, ycDs: ycDs, ycMo: ycMo, YC_CB: YC_CB, sigImg: sigImg, lichSuKhung: lichSuKhung, ganGapLichSu: ganGapLichSu, vanBanYC: vanBanYC, tepBaoCaoHtml: tepBaoCaoHtml, ganTepBaoCao: function (r) { bindFileTable('bcttFileTable', r); }, ycBangHtml: ycBangHtml, ganYCBang: ganYCBang, btpDemCho: function () { return btpDemCho(); }, FORMS: FORMS, load: load, db: function () { return DB; }, setRole: function (r) { if ($('bcttRole')) $('bcttRole').value = r; setRole(r); }, showList: showList, showDetail: showDetail, openSubmit: openSubmit, openSign: openSign, showBtp: showBtp, m43Row: m43Row, m43Total: m43Total, m43Cases: m43Cases, m43Compute: m43Compute, m04Compute: m04Compute, reset: function () { DB = seed(); save(); showList(); },
         // 03/11/2026: dùng chung cho bctt_bo_xu_ly.js (trang Xử lý báo cáo của Bộ Tư pháp)
         MODE: MODE, ROLES: ROLES, PERIODS: PERIODS, PROVINCES: PROVINCES, BTP_UNIT: BTP_UNIT, TW_DV: TW_DV, khoaDv: khoaDv, tenGui: tenGui, dsDvTatCa: dsDvTatCa, dvTinh: dvTinh, laDvGui: laDvGui, nutCuaKhoa: nutCuaKhoa, dvBcHt: dvBcHt, role: function () { return role; }, me: me,
         save: save, getR: getR, stName: stName, isBtpReport: isBtpReport, stpName: stpName, dvName: dvName, soName: soName, maTep: maTep, esc: esc, nowText: nowText, seedAt: seedAt, hanGui: hanGui,
         hist: hist, markBtpDirty: markBtpDirty, anhDonVi: anhDonVi, btpReportOf: function (y, p) { return btpReportOf(y, p); }, refreshList: function () { if (view.name !== 'detail') showList(); }, userName: userName, userTitle: userTitle, viewerHtml: viewerHtml, bindViewer: bindViewer, docHtml: docHtml,
-        currentSign: currentSign, openViewer: openViewer, kdHead: kdHead, kdTq: kdTq, kdLs: kdLs, kdHd: kdHd, kdY: kdY, refresh: function () { if (view.name === 'list') showList(); },
+        currentSign: currentSign, openViewer: openViewer, kdHead: kdHead, kdTq: kdTq, kdLs: kdLs, lsBang: lsBang, cvDv: cvDv, kdHd: kdHd, kdY: kdY, refresh: function () { if (view.name === 'list') showList(); },
         // 06/11/2026: trang Tổng hợp mở trang chi tiết báo cáo của Sở toàn trang từ tab Tình hình gửi báo cáo
         NHUNG: NHUNG, showDetail: function (id, back, opt) { showDetail(id, back, opt); }, showList: function () { showList(); } };
 
