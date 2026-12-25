@@ -63,7 +63,7 @@
     { ma: 'DK-2026-00871', loai: 'Đăng ký lần đầu', tt: 'Hoàn thành', soDK: '1505156435', goc: '1505156435', ngay: '11/12/2026 08:15', hl: '11/12/2026 16:40', pin: '4821', ben: [LAN], nhan: [FPT], bp: 'Thế chấp', hd: hd('HĐTC-2026-0815/FPT-HN', '10/12/2026'), ts: [XE_VIOS], phi: 80000 },
     { ma: 'DK-2026-00865', loai: 'Đăng ký thay đổi', tt: 'Bị từ chối', soDK: '1505156436-TĐ1', goc: '1505156436', ngay: '09/12/2026 10:15', ben: [MINHPHAT], nhan: [FPT], bp: 'Thế chấp', hd: hd('HĐTC-2026-0544/FPT-HN', '27/11/2026'), ts: [DAY_CHUYEN, XE_TAI], bd: 1, phi: 60000,
       tc: { ly: 'Số khung của tài sản bổ sung không khớp với Giấy chứng nhận đăng ký xe kèm theo hồ sơ. Đề nghị kiểm tra và kê khai lại.', luc: '10/12/2026 09:20', nguoi: 'Phạm Quang Huy' } },
-    { ma: 'DK-2026-00790', loai: 'Thông báo xử lý tài sản bảo đảm lần đầu', tt: 'Hoàn thành', soDK: '1505156473-TBXL', goc: '1505156473', ngay: '02/12/2026 14:00', hl: '02/12/2026 16:25', ben: [DUC], nhan: [FPT], bp: 'Thế chấp', hd: hd('HĐTC-2026-0612/FPT-HN', '04/11/2026'), ts: [XE_RANGER], phi: 80000,
+    { ma: 'DK-2026-00790', loai: 'Thông báo xử lý tài sản bảo đảm lần đầu', tt: 'Hoàn thành', soDK: '1505156473-TBXL', goc: '1505156473', ngay: '02/12/2026 14:00', hl: '02/12/2026 16:25', ben: [DUC], nhan: [FPT], bp: 'Thế chấp', hd: hd('HĐTC-2026-0612/FPT-HN', '04/11/2026'), ts: [XE_RANGER], phi: 30000,
       xl: { ly: 'Bên bảo đảm vi phạm nghĩa vụ trả nợ theo hợp đồng tín dụng', tg: 'Từ ngày 15/01/2027', dd: 'Trụ sở Ngân hàng TMCP FPT - Chi nhánh Hà Nội' } },
     { ma: 'DK-2026-00702', loai: 'Đăng ký lần đầu', tt: 'Hoàn thành', soDK: '1505156436', goc: '1505156436', ngay: '28/11/2026 09:12', hl: '28/11/2026 15:30', pin: '3307', ben: [MINHPHAT], nhan: [FPT], bp: 'Thế chấp', hd: hd('HĐTC-2026-0544/FPT-HN', '27/11/2026'), ts: [DAY_CHUYEN], phi: 80000 },
     { ma: 'DK-2026-00615', loai: 'Đăng ký lần đầu', tt: 'Hoàn thành', soDK: '1505156473', goc: '1505156473', ngay: '05/11/2026 10:30', hl: '05/11/2026 14:45', pin: '6159', ben: [DUC], nhan: [FPT], bp: 'Thế chấp', hd: hd('HĐTC-2026-0612/FPT-HN', '04/11/2026'), ts: [XE_RANGER], phi: 80000 },
@@ -74,9 +74,9 @@
     /* Hồ sơ có đủ thông báo xử lý tài sản: lần đầu, thay đổi, xóa thông báo */
     { ma: 'DK-2026-00581', loai: 'Xóa đăng ký thông báo xử lý tài sản bảo đảm', tt: 'Chờ duyệt', soDK: '1505156492-TBXL-XĐ', goc: '1505156492', ngay: '28/10/2026 10:05', ben: [PHUC], nhan: [FPT], bp: 'Cầm cố', hd: hd('HĐCC-2026-0107/FPT-HN', '15/07/2026'), ts: [DS_DA, DS_VANG], phi: 20000,
       xl: { ly: 'Bên bảo đảm không thực hiện nghĩa vụ trả nợ khi đến hạn', tg: 'Từ ngày 20/11/2026', dd: 'Trụ sở Ngân hàng TMCP FPT - Chi nhánh Hà Nội' } },
-    { ma: 'DK-2026-00533', loai: 'Thay đổi thông báo xử lý tài sản bảo đảm', tt: 'Hoàn thành', soDK: '1505156492-TBXL-01', goc: '1505156492', ngay: '12/10/2026 09:30', hl: '12/10/2026 15:10', ben: [PHUC], nhan: [FPT], bp: 'Cầm cố', hd: hd('HĐCC-2026-0107/FPT-HN', '15/07/2026'), ts: [DS_DA, bdTS(DS_VANG, 'Bổ sung xử lý'), bdTS(DS_DONG_HO, 'Rút khỏi thông báo', 'Đang bảo đảm')], bd: 2, phi: 80000,
+    { ma: 'DK-2026-00533', loai: 'Thay đổi thông báo xử lý tài sản bảo đảm', tt: 'Hoàn thành', soDK: '1505156492-TBXL-01', goc: '1505156492', ngay: '12/10/2026 09:30', hl: '12/10/2026 15:10', ben: [PHUC], nhan: [FPT], bp: 'Cầm cố', hd: hd('HĐCC-2026-0107/FPT-HN', '15/07/2026'), ts: [DS_DA, bdTS(DS_VANG, 'Bổ sung xử lý'), bdTS(DS_DONG_HO, 'Rút khỏi thông báo', 'Đang bảo đảm')], bd: 2, phi: 30000,
       xl: { ly: 'Bên bảo đảm không thực hiện nghĩa vụ trả nợ khi đến hạn', tg: 'Từ ngày 20/11/2026', dd: 'Trụ sở Ngân hàng TMCP FPT - Chi nhánh Hà Nội', cu: { tg: 'Từ ngày 20/10/2026' } } },
-    { ma: 'DK-2026-00477', loai: 'Thông báo xử lý tài sản bảo đảm lần đầu', tt: 'Hoàn thành', soDK: '1505156492-TBXL', goc: '1505156492', ngay: '22/09/2026 13:45', hl: '22/09/2026 16:20', ben: [PHUC], nhan: [FPT], bp: 'Cầm cố', hd: hd('HĐCC-2026-0107/FPT-HN', '15/07/2026'), ts: [DS_DA, bdTS(DS_DONG_HO, '', 'Đang bảo đảm')], phi: 80000,
+    { ma: 'DK-2026-00477', loai: 'Thông báo xử lý tài sản bảo đảm lần đầu', tt: 'Hoàn thành', soDK: '1505156492-TBXL', goc: '1505156492', ngay: '22/09/2026 13:45', hl: '22/09/2026 16:20', ben: [PHUC], nhan: [FPT], bp: 'Cầm cố', hd: hd('HĐCC-2026-0107/FPT-HN', '15/07/2026'), ts: [DS_DA, bdTS(DS_DONG_HO, '', 'Đang bảo đảm')], phi: 30000,
       xl: { ly: 'Bên bảo đảm không thực hiện nghĩa vụ trả nợ khi đến hạn', tg: 'Từ ngày 20/10/2026', dd: 'Trụ sở Ngân hàng TMCP FPT - Chi nhánh Hà Nội' } },
     { ma: 'DK-2026-00268', loai: 'Đăng ký lần đầu', tt: 'Hoàn thành', soDK: '1505156492', goc: '1505156492', ngay: '16/07/2026 08:20', hl: '16/07/2026 11:30', pin: '1986', ben: [PHUC], nhan: [FPT], bp: 'Cầm cố', hd: hd('HĐCC-2026-0107/FPT-HN', '15/07/2026'), ts: [DS_DA, DS_VANG, bdTS(DS_DONG_HO, '', 'Đang bảo đảm')], phi: 80000 },
     { ma: 'DK-2026-00195', loai: 'Đăng ký lần đầu', tt: 'Hoàn thành', soDK: '1505156493', goc: '1505156493', ngay: '08/06/2026 10:55', hl: '08/06/2026 15:45', pin: '5530', ben: [LAN], nhan: [FPT], bp: 'Thế chấp', hd: hd('HĐTC-2026-0244/FPT-HN', '05/06/2026'), ts: [CHUNG_KHOAN], phi: 80000 }
@@ -91,12 +91,12 @@
     { ma: 'CCTT-20261120-000071', tc: 'Số đăng ký', gt: '1505150099', ngay: '20/11/2026 11:18', tt: 'Bị từ chối', tra: '20/11/2026 14:10', phi: 15000, daTT: 1, ly: 'Thông tin yêu cầu cung cấp không đầy đủ, không rõ ràng. Đề nghị kiểm tra lại số đăng ký và gửi lại yêu cầu.' }
   ];
   var BS = [
-    { ma: 'BS-20261222-000451', soDK: '1505156436', lbs: 'Bản sao điện tử', ngay: '22/12/2026 09:02', tt: 'Chờ thanh toán', phi: 80000 },
-    { ma: 'BS-20261221-000444', soDK: '1505156435', lbs: 'Bản sao giấy', sl: 1, ngay: '21/12/2026 15:40', tt: 'Chờ ký', phi: 80000, daTT: 1, duyet: '22/12/2026 08:05', nguoiDuyet: 'Phạm Quang Huy', trinh: '22/12/2026 08:10', luc: '21/12/2026 15:42' },
-    { ma: 'BS-20261220-000437', soDK: '1505156473', lbs: 'Bản sao giấy', sl: 2, ngay: '20/12/2026 09:25', tt: 'Đã duyệt - chờ trả kết quả', phi: 60000, daTT: 1, ky: '21/12/2026 16:30', nguoiKy: 'Đỗ Thị Hạnh' },
-    { ma: 'BS-20261219-000425', soDK: '1505156435', lbs: 'Bản sao điện tử', ngay: '19/12/2026 11:18', tt: 'Chờ duyệt', phi: 80000, daTT: 1 },
-    { ma: 'BS-20261218-000412', soDK: '1505156435', lbs: 'Bản sao điện tử', ngay: '18/12/2026 09:05', tt: 'Hoàn thành', phi: 80000, daTT: 1, gd: 'VNP14702291', bl: 'BL-2026-0047760', luc: '18/12/2026 09:07:31' },
-    { ma: 'BS-20261216-000398', soDK: '1505156473', lbs: 'Bản sao điện tử', ngay: '16/12/2026 14:22', tt: 'Bị từ chối', phi: 80000, daTT: 1,
+    { ma: 'BS-20261222-000451', soDK: '1505156436', lbs: 'Bản sao điện tử', ngay: '22/12/2026 09:02', tt: 'Chờ thanh toán', phi: 50000 },
+    { ma: 'BS-20261221-000444', soDK: '1505156435', lbs: 'Bản sao giấy', sl: 1, ngay: '21/12/2026 15:40', tt: 'Chờ ký', phi: 25000, daTT: 1, duyet: '22/12/2026 08:05', nguoiDuyet: 'Phạm Quang Huy', trinh: '22/12/2026 08:10', luc: '21/12/2026 15:42' },
+    { ma: 'BS-20261220-000437', soDK: '1505156473', lbs: 'Bản sao giấy', sl: 2, ngay: '20/12/2026 09:25', tt: 'Đã duyệt - chờ trả kết quả', phi: 50000, daTT: 1, ky: '21/12/2026 16:30', nguoiKy: 'Đỗ Thị Hạnh' },
+    { ma: 'BS-20261219-000425', soDK: '1505156435', lbs: 'Bản sao điện tử', ngay: '19/12/2026 11:18', tt: 'Chờ duyệt', phi: 50000, daTT: 1 },
+    { ma: 'BS-20261218-000412', soDK: '1505156435', lbs: 'Bản sao điện tử', ngay: '18/12/2026 09:05', tt: 'Hoàn thành', phi: 50000, daTT: 1, gd: 'VNP14702291', bl: 'BL-2026-0047760', luc: '18/12/2026 09:07:31' },
+    { ma: 'BS-20261216-000398', soDK: '1505156473', lbs: 'Bản sao điện tử', ngay: '16/12/2026 14:22', tt: 'Bị từ chối', phi: 50000, daTT: 1,
       tc: { ly: 'Người yêu cầu không phải là bên tham gia giao dịch bảo đảm của hồ sơ có số đăng ký đã nêu.', luc: '17/12/2026 10:05', nguoi: 'Phạm Quang Huy', ld: 'Đỗ Thị Hạnh', tep: 'Doi_chieu_cac_ben_1505156473.pdf' } }
   ];
 
@@ -119,9 +119,9 @@
   function hopNhat(tt) {
     var h = tt.hoSo, d = D(tt); if (!h || !h.ma) return;
     var k = kieu(h); if (d[k].some(function (r) { return r.ma === h.ma; })) return;
-    if (k === 'pdk') d.pdk.unshift({ ma: h.ma, loai: h.loai || 'Đăng ký lần đầu', tt: h.tt || 'Chờ duyệt', soDK: h.soDK || '', goc: h.soDK || '', ngay: h.ngay || '22/12/2026 10:00', ben: [LAN], nhan: [FPT], bp: 'Thế chấp', hd: hd('HĐTC-2026-0930/FPT-HN', '22/12/2026'), ts: [XE_VIOS], phi: 80000 });
-    else if (k === 'cctt') d.cctt.unshift({ ma: h.ma, tc: 'Số đăng ký', gt: h.soDK || '1505156447', ngay: h.ngay || '22/12/2026 10:00', tt: h.tt || 'Chờ thanh toán', phi: 15000 });
-    else d.bs.unshift({ ma: h.ma, soDK: h.soDK || '1505156435', lbs: 'Bản sao điện tử', ngay: h.ngay || '22/12/2026 10:00', tt: h.tt || 'Chờ thanh toán', phi: 80000 });
+    if (k === 'pdk') d.pdk.unshift({ ma: h.ma, loai: h.loai || 'Đăng ký lần đầu', tt: h.tt || 'Chờ duyệt', soDK: h.soDK || '', goc: h.soDK || '', ngay: h.ngay || '22/12/2026 10:00', ben: [LAN], nhan: [FPT], bp: 'Thế chấp', hd: hd('HĐTC-2026-0930/FPT-HN', '22/12/2026'), ts: [XE_VIOS], phi: mucPhi(h.loai) || mucPhi('Đăng ký lần đầu') });
+    else if (k === 'cctt') d.cctt.unshift({ ma: h.ma, tc: 'Số đăng ký', gt: h.soDK || '1505156447', ngay: h.ngay || '22/12/2026 10:00', tt: h.tt || 'Chờ thanh toán', phi: mucPhi('Yêu cầu cung cấp thông tin') });
+    else d.bs.unshift({ ma: h.ma, soDK: h.soDK || '1505156435', lbs: 'Bản sao điện tử', ngay: h.ngay || '22/12/2026 10:00', tt: h.tt || 'Chờ thanh toán', phi: tt.thanhToan && tt.thanhToan.ma === h.ma ? tt.thanhToan.phi : mucPhi('Bản sao điện tử') });
   }
   function timMa(tt, ma) {
     var d = D(tt), r = null;
@@ -442,7 +442,7 @@
     ['.row.pb-them', '?', function () { MB.tt.soPB = (MB.tt.soPB || 10) + 10; MB.ve(); }, '«Xem thêm»', 'hiện thêm 10 phiên bản'],
     ['.row.pb-gon', '?', function () { MB.tt.soPB = 10; MB.ve(); }, '«Thu gọn»', 'về 10 phiên bản gần nhất'],
     ['.tl-i .lk', '?', function (el) { var v = timMa(MB.tt, el.closest('.tl-i').dataset.ma).r; MB.xemTep('Van_ban_chung_nhan_' + v.soDK + '.pdf', { tieuDe: tenVB(v).toUpperCase(), ky: true }); }, '«Kết quả PDF» của phiên bản', 'xem văn bản kết quả'],
-    ['.tl-i', '?', function (el) { var x = timMa(MB.tt, el.dataset.ma); datHoSo(x.r, 'pdk'); MB.ve(); }, 'Một phiên bản trong lịch sử', 'xem chi tiết phiên bản đó'],
+    ['.tl-i', '?', function (el) { var x = timMa(MB.tt, el.dataset.ma); datHoSo(x.r, 'pdk'); if (MB.DM.cur === 'II.10-02') { MB.ve(); MB.$('.body').scrollTop = 0; } else MB.di('II.10-02'); }, 'Một phiên bản trong lịch sử', 'xem chi tiết phiên bản đó'],
     ['.row.ho-tro', '?', 'II.20-01', '«Gửi yêu cầu hỗ trợ về hồ sơ này»']
   ];
   function sauCT(scr, tt) {
@@ -481,7 +481,7 @@
   /* ---------- Chi tiết yêu cầu cung cấp bản sao (II.10-07) ---------- */
   function veCTBS(tt, x) {
     var r = x.r, xong = r.tt === 'Hoàn thành' || r.tt === 'Bị từ chối'; TEP = {};
-    var ttin = [kv('Mã hồ sơ', r.ma), kv('Trạng thái', tag(r.tt)), kv('Thời điểm đăng ký', r.ngay), kv('Số đăng ký', r.soDK), kv('Cơ quan tiếp nhận', 'Trung tâm Đăng ký giao dịch, tài sản tại Thành phố Hà Nội'), kv('Loại cung cấp bản sao', r.lbs)];
+    var ttin = [kv('Mã hồ sơ', r.ma), kv('Trạng thái', tag(r.tt)), kv('Thời điểm đăng ký', r.ngay), kv('Số đăng ký', r.soDK), kv('Cơ quan tiếp nhận', 'Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội'), kv('Loại cung cấp bản sao', r.lbs)];
     if (r.sl) ttin.push(kv('Số lượng bản sao', r.sl + ' bản'));
     ttin.push(kv(xong ? 'Người yêu cầu' : 'Người tạo', NGUOI));
     var xl = '';
@@ -489,7 +489,7 @@
     if (r.tt === 'Chờ duyệt') xl = ghiNho('Yêu cầu đang chờ Cán bộ nghiệp vụ kiểm tra và duyệt.');
     if (r.tt === 'Chờ ký') xl = nhom('Thông tin xử lý', [kv('Thời điểm duyệt', r.duyet), kv('Người duyệt', r.nguoiDuyet), kv('Thời điểm trình ký', r.trinh), kv('Thời điểm thanh toán', r.luc), kv('Số tiền đã thanh toán', tien(r.phi) + ' VNĐ')]);
     if (r.tt === 'Đã duyệt - chờ trả kết quả') xl = nhom('Thông tin xử lý', [kv('Thời điểm ký duyệt', r.ky), kv('Người ký duyệt', r.nguoiKy), kv('Số tiền đã thanh toán', tien(r.phi) + ' VNĐ')]) +
-      '<div class="note"><i class="fa-solid fa-box-archive"></i><span>Bản sao giấy của bạn đã được phê duyệt và đang được chuẩn bị. Vui lòng đến Trung tâm Đăng ký giao dịch, tài sản tại Thành phố Hà Nội hoặc theo hình thức nhận đã đăng ký để nhận bản sao.</span></div>' +
+      '<div class="note"><i class="fa-solid fa-box-archive"></i><span>Bản sao giấy của bạn đã được phê duyệt và đang được chuẩn bị. Vui lòng đến Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội hoặc theo hình thức nhận đã đăng ký để nhận bản sao.</span></div>' +
       muc('Thông tin chi tiết hồ sơ gốc', 'fa-file-lines') + theKQ(r.soDK).replace('Hồ sơ 1 ', '');
     var tc = r.tt === 'Bị từ chối' ? muc('Thông tin từ chối', 'fa-circle-xmark') + '<div class="card" style="border-left:4px solid #DC2626"><div class="hs-p">Lý do từ chối</div><div style="color:var(--red);font-size:15px;line-height:20px;margin-top:2px">' + r.tc.ly + '</div></div>' +
       nhom('', [kv('Người từ chối', r.tc.nguoi), kv('Thời điểm từ chối', r.tc.luc), kv('Lãnh đạo ký văn bản từ chối', r.tc.ld)].concat(r.tc.tep ? [dongTepX('Tài liệu đính kèm lý do từ chối', r.tc.tep, 'TÀI LIỆU ĐÍNH KÈM LÝ DO TỪ CHỐI', 'PDF · 96 KB', false)] : []).concat([dongTepX('Văn bản từ chối đã ký', 'Van_ban_tu_choi_' + r.ma + '.pdf', 'THÔNG BÁO TỪ CHỐI CUNG CẤP BẢN SAO', 'PDF đã ký số · 158 KB', true)])) : '';
@@ -574,9 +574,9 @@
       'Lưới dạng cây (hồ sơ gốc và dòng con) của Website chuyển thành thẻ, mỗi Phiếu đăng ký một thẻ; quan hệ gốc, con xem ở «Lịch sử phiên bản» trong màn chi tiết.',
       'Nhận MB.tt.locTT từ Trang chủ (II.03) để lọc sẵn trạng thái; nhận MB.tt.hoSo từ phần khác để mở chi tiết, hồ sơ chưa có trong dữ liệu mẫu được thêm vào danh sách.',
       'Sau khi thanh toán một hồ sơ, phần Thanh toán (TT) cần đặt MB.tt.thanhToan.xong = 1 khi giao dịch thành công thì chi tiết hồ sơ mới chuyển sang Chờ duyệt.',
-      'Cần BA xác nhận: SRS không có thao tác «Bổ sung hồ sơ», «Rút yêu cầu», «Sao chép hồ sơ» cho khách hàng; bản dựng thử không dựng các thao tác này.',
-      'Cần BA xác nhận: hồ sơ Chờ thanh toán đã có Số đăng ký chưa (SRS Thanh toán nhiều hồ sơ hiển thị cột Số đăng ký; Trang chủ để trống). Bản dựng thử hiển thị Mã hồ sơ khi chưa có Số đăng ký.',
-      'Cần BA xác nhận: SRS Tab Phiếu đăng ký tham chiếu «Danh mục Loại trường hợp đăng ký [DM_01]» nhưng danh mục chung DM_01 là Loại hình giao dịch; bộ lọc dùng 6 giá trị theo Website.',
+      'Không có thao tác «Bổ sung hồ sơ», «Rút yêu cầu», «Sao chép hồ sơ», như SRS.',
+      'Hồ sơ chưa có Số đăng ký thì hiển thị Mã hồ sơ.',
+      'Bộ lọc Loại đăng ký dùng 6 giá trị của danh mục Loại hình đăng ký [DM_04].',
       'Lệ phí, mã giao dịch, số biên lai, Mã PIN là dữ liệu mẫu.'],
     man: [
       { ma: 'II.10-01', ten: 'Hồ sơ của tôi', uc: UC8,
@@ -588,7 +588,7 @@
           'Thanh «Thanh toán nhiều hồ sơ» luôn hiển thị ở Phiếu đăng ký; dưới 02 hồ sơ Chờ thanh toán thì chỉ hiện câu ghi chú, không bấm được (SRS chức năng 8).',
           'Số hồ sơ Chờ thanh toán trong dữ liệu mẫu là 2 để minh họa thanh toán nhiều hồ sơ; Trang chủ (II.03) đang ghi 1.',
           'Nút ba chấm (bổ sung theo giao dịch «Kết xuất kết quả tra cứu hồ sơ … ra file» của 8 UC tra cứu theo loại tài sản trong danh sách UC v4; Website và SRS chưa có): «Kết xuất Excel», «Kết xuất PDF» danh sách đang hiển thị theo nút phân đoạn, dải trạng thái và bộ lọc (kể cả lọc theo Loại tài sản). Tệp tạo xong mở bảng chia sẻ của điện thoại (Lưu về máy, In, Gửi qua ứng dụng khác). Danh sách rỗng: hộp thông báo «Không có dữ liệu để kết xuất.».',
-          'Cần khách hàng xác nhận: định dạng tệp (Excel, PDF hay cả hai) và các cột của tệp kết xuất. Bản dựng thử giả định các cột như thông tin trên thẻ hồ sơ (Mã hồ sơ, Số đăng ký, Loại đăng ký, Bên bảo đảm, Thời điểm đăng ký, Trạng thái).'],
+          'Chờ khách hàng: định dạng tệp (Excel, PDF hay cả hai) và các cột của tệp kết xuất. Bản dựng thử giả định các cột như thông tin trên thẻ hồ sơ (Mã hồ sơ, Số đăng ký, Loại đăng ký, Bên bảo đảm, Thời điểm đăng ký, Trạng thái).'],
         ve: veDS,
         bam: [
           ['.nv-r .ni', null, function (el, i) {
@@ -667,7 +667,7 @@
           });
         } },
 
-      { ma: 'II.10-05', ten: 'Kết quả thanh toán nhiều hồ sơ', cha: 'II.10-01',
+      { ma: 'II.10-05', lamMoi: 0, ten: 'Kết quả thanh toán nhiều hồ sơ', cha: 'II.10-01',
         ghi: ['Căn cứ: SRS Phiếu đăng ký mục Popup Kết quả thanh toán nhiều hồ sơ. Mở sau khi Cổng thanh toán trả kết quả thành công (MB.tt.thanhToan.sau).',
           'Hiển thị Mã giao dịch, Thời gian thanh toán, Tổng tiền; mỗi hồ sơ: Số đăng ký, Loại đăng ký, Lệ phí, Mã PIN (chỉ Đăng ký lần đầu và Thông báo xử lý tài sản bảo đảm lần đầu cho tài sản chưa đăng ký), trạng thái Chờ duyệt, «Xem biên lai».',
           'Biên lai chưa phát hành: [MSG-WRN-PAY-001] «Biên lai điện tử chưa được phát hành. Vui lòng thử lại sau.». «Đóng»: về danh sách đã tải lại.'],

@@ -17,7 +17,7 @@
 
   /* ======================= Hằng số, danh mục ======================= */
   var GIO = '22/12/2026 10:30';
-  var DV = 'Trung tâm Đăng ký giao dịch, tài sản tại Thành phố Hà Nội';
+  var DV = 'Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội';
   var CB = 'Phạm Quốc Huy';
   var LDDN = 'Lê Hoàng Long';
   var CHUC_VU = { 'Lê Hoàng Long': 'Phó Giám đốc Trung tâm', 'Trần Đình Hưng': 'Giám đốc Trung tâm', 'Vũ Minh Châu': 'Phó Giám đốc Trung tâm',
@@ -238,7 +238,7 @@
     });
     return r === null ? '' : r;
   }
-  function docTep(goc) { return [].map.call(goc.querySelectorAll('.kt-ds .tep-r'), function (r) { var p = r.querySelector('.r-p'); return [r.querySelector('.r-n').textContent, p ? p.textContent : '']; }); }
+  function docTep(goc) { return MB.docTep(goc); }
   function nhanTag(chu, mau) { return '<span class="tg tg-' + mau + '">' + chu + '</span>'; }
   function loiThe(chu) { return '<div class="note" style="background:rgba(239,68,68,.12);margin:8px 0"><i class="fa-solid fa-circle-exclamation" style="color:var(--red)"></i><div>' + chu + '</div></div>'; }
   function tinThe(chu, ic) { return '<div class="note" style="margin:8px 0"><i class="fa-solid ' + (ic || 'fa-circle-info') + '"></i><div>' + chu + '</div></div>'; }
@@ -500,13 +500,13 @@
     return khoi('tc', 'Thông tin từ chối đề nghị', 'fa-circle-xmark', d.tuChoi.slice().reverse().map(function (x) {
       return '<div class="card" style="padding:0;border:1px solid rgba(239,68,68,.5)">' + kvc('Người từ chối', x.ai) + kvc('Thời điểm từ chối', x.luc) +
         kvDoc('Lý do từ chối', '<span style="color:var(--red)">' + esc(x.ld) + '</span>') + kvc('Thời điểm gửi lại', x.guiLai || '-') + '</div>';
-    }).join(''), mo, '#DC2626');
+    }).join(''), mo, 'var(--red)');
   }
   function khoiTraLai(d, mo) {
     return khoi('tl', 'Lý do bị trả lại', 'fa-rotate-left', d.traLai.slice().reverse().map(function (x) {
       return '<div class="card" style="padding:0;border:1px solid rgba(239,68,68,.5)">' + kvc('Người trả lại', x.ai) + kvc('Thời điểm trả lại', x.luc) +
         kvDoc('Lý do trả lại', '<span style="color:var(--red)">' + esc(x.ld) + '</span>') + kvc('Thời điểm trình ký lại', x.trinhLai || '-') + '</div>';
-    }).join(''), mo, '#DC2626');
+    }).join(''), mo, 'var(--red)');
   }
   function khoiPheDuyet(d) {
     return khoi('pd', 'Thông tin phê duyệt và phân công', 'fa-user-check', '<div class="card" style="padding:0">' + kvc('Người phê duyệt', d.pd.ai) + kvc('Thời điểm phê duyệt', d.pd.luc) +
@@ -524,7 +524,7 @@
     }).join('') + '</div>';
   }
   function xemTepCL(el) {
-    var ten = el.querySelector('.r-n').textContent, d = layDn(MB.tt, MB.tt.clMa || 'ĐN-2026/00121');
+    var ten = el.dataset.tep || el.querySelector('.r-n').textContent, d = layDn(MB.tt, MB.tt.clMa || 'ĐN-2026/00121');
     if (/^(VBCL|VBXN|QDKP)_/.test(ten)) MB.xemTep(ten, { tieuDe: TIEU_VB[d.loai], ky: d.tt === 'Hoàn thành' });
     else if (/^XNH_/.test(ten)) MB.xemTep(ten, { tieuDe: 'VĂN BẢN XÁC NHẬN HỦY ĐĂNG KÝ' });
     else if (/^VBKQ_/.test(ten)) MB.xemTep(ten, { tieuDe: 'VĂN BẢN KẾT QUẢ ĐĂNG KÝ' });
@@ -647,7 +647,7 @@
     b += muc('Thông tin chung', 'fa-circle-info') + '<div class="grp">' + kvc('Mã đề nghị', d.ma) + kvc('Cán bộ lập đề nghị', d.lap) + kvDoc('Đơn vị công tác', DV) + kvc('Thời điểm lập', d.tgLap) +
       kvc('Trạng thái', tag(d.tt)) + kvc('Loại đề nghị', LOAI[d.loai]) + kvc('Số đăng ký', d.so) + '</div>';
     b += muc('Căn cứ và nội dung đề xuất', 'fa-file-pen') + ndDeXuat(d);
-    b += muc('Tài liệu đính kèm', 'fa-paperclip') + khoiTep(d.tep || [], 'Tài liệu đính kèm', { chiXem: true, anNhan: true });
+    b += muc('Tài liệu đính kèm', 'fa-paperclip') + khoiTep(d.tep || [], 'Tài liệu đính kèm', { chiXem: true, anNhan: true, coTen: 1 });
     if (d.loai === 3) b += khoi('gd', 'Thông tin giao dịch hủy đã thực hiện trước đây', 'fa-clock-rotate-left', tomGd(d.so) + nhom(null, [dong({ ic: 'fa-magnifying-glass', mau: '#0E7490', chu: 'Xem thông tin giao dịch hủy' })]), false);
     else b += khoi('hs', 'Thông tin hồ sơ gốc', 'fa-folder-tree', tomHs(h, d.so) + (d.loai ? '<div class="hint" style="margin:-4px 0 8px">Tài sản đề nghị hủy: ' + keysHuy(d).length + ' tài sản.</div>' : '') +
       nhom(null, [dong({ ic: 'fa-magnifying-glass', mau: '#0E7490', chu: 'Xem toàn bộ thông tin hồ sơ gốc' })]), false);
@@ -820,11 +820,11 @@
         ghi: ['Căn cứ: SRS Quản lý CLDK MH02 Khối III Tài liệu đính kèm: bắt buộc ít nhất 01 tài liệu; định dạng .pdf, .doc, .docx, .png, .jpg; dung lượng tối đa 20MB (MSG-ERR-CLDK-003, MSG-ERR-FILE-004).',
           'Chọn tệp hoặc Chụp ảnh để thêm; bấm dòng để xem; thùng rác để xóa (có hộp xác nhận).',
           'Tiếp tục: chưa có tài liệu báo MSG-ERR-VAL-001; có thì sang Xem lại. Quay lại: về phần 2, giữ tài liệu đã chọn.',
-          'Khác Website: không có ô «Tên tài liệu, văn bản»; tên tài liệu lấy theo tên tệp (Cần BA xác nhận).'],
+          'Mỗi tài liệu có ô «Tên tài liệu, văn bản» bắt buộc, tối đa 500 ký tự, điền sẵn theo tên tệp (bỏ phần mở rộng) và sửa được.'],
         ve: function (tt) {
           var L = layLap(tt, true);
           return khung({ nav: nav({ tieuDe: tieuLap(L), lui: '' }),
-            body: thanhBuoc(B_LAP, 2) + dongNgu(L) + khoiTep(L.tep || [], 'Tài liệu đính kèm', { bb: 1 }),
+            body: thanhBuoc(B_LAP, 2) + dongNgu(L) + khoiTep(L.tep || [], 'Tài liệu đính kèm', { bb: 1, coTen: 1 }),
             duoi: btn('Quay lại', 't') + btn('Tiếp tục', 'f') });
         },
         bam: [['.btn', 'Quay lại', function () { luu3(layLap(MB.tt, true)); veLui(M.l2); }, '«Quay lại»', M.l2 + ' Phần 2'],
@@ -852,7 +852,7 @@
             }
           }
           b += mucSua('Căn cứ và nội dung đề xuất', 'fa-file-pen', M.l2) + ndTheoLoai(L.loai, L.nd);
-          b += mucSua('Tài liệu đính kèm', 'fa-paperclip', M.l3) + khoiTep(L.tep || [], 'Tài liệu đính kèm', { chiXem: true, anNhan: true });
+          b += mucSua('Tài liệu đính kèm', 'fa-paperclip', M.l3) + khoiTep(L.tep || [], 'Tài liệu đính kèm', { chiXem: true, anNhan: true, coTen: 1 });
           return khung({ nav: nav({ tieuDe: tieuLap(L), lui: '' }), body: b, duoi: btn('Quay lại', 't') + btn('Gửi đề nghị', 'f') });
         },
         bam: [BAM_SUA, BAM_TEP,
@@ -970,7 +970,7 @@
       { ma: M.duyet, ten: 'Duyệt đề nghị và phân công người thực hiện', uc: 'UC358, UC360, UC362', cha: M.ctLd,
         ghi: ['Căn cứ: SRS Ký duyệt CLDK MH04 Popup Duyệt đề nghị và Phân công người thực hiện (tiêu đề «Phê duyệt đề nghị: [Mã đề nghị]»).',
           'Trường: Mã đề nghị, Loại đề nghị, Cán bộ lập đề nghị (chỉ đọc); Người thực hiện (bắt buộc, danh sách người dùng nghiệp vụ cùng đơn vị, mặc định Cán bộ lập đề nghị); Hạn hoàn thành (mặc định ngày hiện tại cộng 3 ngày: 25/12/2026); Ý kiến chỉ đạo.',
-          'Xác nhận duyệt: TH1 thiếu Người thực hiện báo MSG-ERR-VAL-001; TH2 hồ sơ không còn đủ điều kiện báo MSG-ERR-CLDK-011 (thẻ lỗi trong màn); TH3 đề nghị đã đổi trạng thái báo MSG-ERR-DK-005; hợp lệ chuyển «Chờ thực hiện», về danh sách chờ duyệt, báo MSG-SUC-CLDK-002. Hủy bỏ: quay lại.',
+          '«Phê duyệt» (Website: «Xác nhận duyệt»): TH1 thiếu Người thực hiện báo MSG-ERR-VAL-001; TH2 hồ sơ không còn đủ điều kiện báo MSG-ERR-CLDK-011 (thẻ lỗi trong màn); TH3 đề nghị đã đổi trạng thái báo MSG-ERR-DK-005; hợp lệ chuyển «Chờ thực hiện», về danh sách chờ duyệt, báo MSG-SUC-CLDK-002. Hủy bỏ: quay lại.',
           'Khác Website: popup thành màn riêng; ô chọn có tìm kiếm dùng danh sách chọn chung.'],
         ve: function (tt) {
           var d = dnHien(tt, 'ĐN-2026/00133');
@@ -979,10 +979,10 @@
               (tt.clLoiLd ? loiThe(tt.clLoiLd) : '') +
               truong('Người thực hiện', d.lap, { bb: 1, ds: CAN_BO }) + truong('Hạn hoàn thành', '25/12/2026', { ngay: 1 }) +
               truong('Ý kiến chỉ đạo', '', { cao: 1, ph: 'Nhập ý kiến chỉ đạo...' }),
-            duoi: btn('Hủy bỏ', 't') + btn('Xác nhận duyệt', 'f') });
+            duoi: btn('Hủy bỏ', 't') + btn('Phê duyệt', 'f') });
         },
         bam: [['.btn', 'Hủy bỏ', function () { delete MB.tt.clLoiLd; MB.lui(); }, '«Hủy bỏ»', 'Quay lại, giữ trạng thái'],
-          ['.btn', 'Xác nhận duyệt', function () {
+          ['.btn', 'Phê duyệt', function () {
             var tt = MB.tt, d = dnHien(tt, 'ĐN-2026/00133'), b = MB.$('.body');
             if (!MB.kiem()) return;
             if (d.tt !== 'Chờ duyệt đề nghị') { tt.clLoiLd = DK005; veLai(M.duyet); return; }
@@ -992,22 +992,22 @@
             d.pd = { ai: LDDN, luc: GIO, th: th, han: doc(b, 'Hạn hoàn thành'), yk: yk }; d.tt = 'Chờ thực hiện';
             d.ls.push([GIO, LDDN, 'Phê duyệt đề nghị, phân công ' + th + ' thực hiện', yk]);
             delete tt.clLoiLd; veDsLd(); MB.bao('Đã phê duyệt đề nghị và chuyển giao cho ' + th + ' thực hiện.');
-          }, '«Xác nhận duyệt»', 'Chuyển «Chờ thực hiện», về ' + M.dsLd]] },
+          }, '«Phê duyệt»', 'Chuyển «Chờ thực hiện», về ' + M.dsLd]] },
 
       /* ---------- II.12-14 Từ chối đề nghị ---------- */
       { ma: M.tuChoi, ten: 'Từ chối phê duyệt đề nghị', uc: 'UC358, UC360, UC362', cha: M.ctLd,
         ghi: ['Căn cứ: SRS Ký duyệt CLDK MH05 Popup Từ chối đề nghị (tiêu đề «Từ chối phê duyệt đề nghị: [Mã đề nghị]»).',
           'Trường: Mã đề nghị, Cán bộ lập đề nghị (chỉ đọc); Lý do từ chối (bắt buộc, tự bỏ dấu cách thừa).',
-          'Xác nhận từ chối: TH1 thiếu lý do báo MSG-ERR-VAL-001; TH2 đề nghị đã đổi trạng thái báo MSG-ERR-DK-005; hợp lệ lưu lịch sử từ chối, chuyển «Bị từ chối đề nghị», về danh sách, báo MSG-SUC-CLDK-003.'],
+          '«Từ chối» (Website: «Xác nhận từ chối»): TH1 thiếu lý do báo MSG-ERR-VAL-001; TH2 đề nghị đã đổi trạng thái báo MSG-ERR-DK-005; hợp lệ lưu lịch sử từ chối, chuyển «Bị từ chối đề nghị», về danh sách, báo MSG-SUC-CLDK-003.'],
         ve: function (tt) {
           var d = dnHien(tt, 'ĐN-2026/00133');
           return khung({ nav: nav({ tieuDe: 'Từ chối đề nghị', lui: '' }),
             body: muc('Từ chối phê duyệt đề nghị: ' + d.ma, 'fa-circle-xmark') + '<div class="grp">' + kvc('Mã đề nghị', d.ma) + kvc('Cán bộ lập đề nghị', d.lap) + '</div><div style="height:12px"></div>' +
               (tt.clLoiLd ? loiThe(tt.clLoiLd) : '') + truong('Lý do từ chối', '', { bb: 1, cao: 1, ph: 'Nhập chi tiết lý do từ chối đề nghị...' }),
-            duoi: btn('Hủy bỏ', 't') + btn('Xác nhận từ chối', 'r') });
+            duoi: btn('Hủy bỏ', 't') + btn('Từ chối', 'r') });
         },
         bam: [['.btn', 'Hủy bỏ', function () { delete MB.tt.clLoiLd; MB.lui(); }, '«Hủy bỏ»', 'Quay lại, giữ trạng thái'],
-          ['.btn', 'Xác nhận từ chối', function () {
+          ['.btn', 'Từ chối', function () {
             var tt = MB.tt, d = dnHien(tt, 'ĐN-2026/00133');
             if (!MB.kiem()) return;
             if (d.tt !== 'Chờ duyệt đề nghị') { tt.clLoiLd = DK005; veLai(M.tuChoi); return; }
@@ -1015,7 +1015,7 @@
             d.tuChoi = d.tuChoi || []; d.tuChoi.push({ ai: LDDN, luc: GIO, ld: ly, guiLai: '' }); d.tt = 'Bị từ chối đề nghị';
             d.ls.push([GIO, LDDN, 'Từ chối đề nghị', ly]);
             delete tt.clLoiLd; veDsLd(); MB.bao('Đã từ chối phê duyệt đề nghị ' + d.ma + '.');
-          }, '«Xác nhận từ chối»', 'Chuyển «Bị từ chối đề nghị», về ' + M.dsLd]] },
+          }, '«Từ chối»', 'Chuyển «Bị từ chối đề nghị», về ' + M.dsLd]] },
 
     ]
   });

@@ -4,8 +4,8 @@
    Đọc trạng thái dùng chung trong MB.tt: vaiTro (đặt ở II.01-01), htSo (số yêu cầu hỗ trợ, do phần II.21 cập nhật), sinhTrac (II.01-09).
    Đặt trước khi sang phần II.21: htLoc (bộ lọc), htMa, htVt (yêu cầu cần mở). */
 (function () {
-  var DV_TC = 'Trung tâm Đăng ký giao dịch, tài sản tại Thành phố Hà Nội, Cục Đăng ký giao dịch bảo đảm và Bồi thường nhà nước';
-  var DV_CN = 'Trung tâm Đăng ký giao dịch, tài sản tại Thành phố Hà Nội - Cục Đăng ký giao dịch bảo đảm và Bồi thường nhà nước';
+  var DV_TC = 'Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội, Cục Đăng ký giao dịch bảo đảm và Bồi thường nhà nước';
+  var DV_CN = 'Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội - Cục Đăng ký giao dịch bảo đảm và Bồi thường nhà nước';
   /* Tài khoản mẫu theo vai trò đăng nhập */
   var CB = {
     cv: { ten: 'Trần Thu Hà', tat: 'TH', chucVu: 'Chuyên viên', email: 'tranthuha@moj.gov.vn', sdt: '0912468357', nhom: 'Đăng ký viên', vaiTro: 'Chuyên viên nghiệp vụ',
@@ -137,10 +137,10 @@
     ma: 'TC', ten: 'Trang chủ, thông báo và cá nhân', them: true,
     nguon: ['SRS Trang chủ Website Quản trị (MH01)', 'SRS Thông tin cá nhân cán bộ (MH01)', 'Website quản trị: HomePageAdmin.html, danh_sach_thong_bao.html, thong_tin_ca_nhan_can_bo.html'],
     ghi: ['Phần bổ sung cho mobile, không có Use case riêng: khung điều hướng của ứng dụng gồm tab Trang chủ (TC-01), Nghiệp vụ (TC-04), Cá nhân (TC-03) và màn Thông báo (TC-02).',
-      'Tài khoản mẫu: Chuyên viên nghiệp vụ Trần Thu Hà; đăng nhập bằng tên có chữ «lanhdao» thì là Lãnh đạo đơn vị Phạm Quang Minh. Đơn vị: Trung tâm Đăng ký giao dịch, tài sản tại Thành phố Hà Nội.',
+      'Tài khoản mẫu: Chuyên viên nghiệp vụ Trần Thu Hà; đăng nhập bằng tên có chữ «lanhdao» thì là Lãnh đạo đơn vị Phạm Quang Minh. Đơn vị: Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội.',
       'Cần BA xác nhận: (1) Trang chủ chỉ hiện thẻ của chức năng có trên ứng dụng (Quản lý yêu cầu hỗ trợ); các thẻ khác của Website (Tiếp nhận hồ sơ, Phiếu đăng ký, Ký duyệt hồ sơ, Quản trị hệ thống…) không hiện vì nghiệp vụ đó chỉ làm trên Website; (2) chưa có SRS cho danh sách thông báo và cài đặt thông báo, bản dựng thử theo trang Website danh_sach_thong_bao.html; (3) loại thông báo trên ứng dụng cán bộ.'],
     man: [
-      { ma: 'TC-01', ten: 'Trang chủ cán bộ',
+      { ma: 'TC-01', lamMoi: 1, ten: 'Trang chủ cán bộ',
         ghi: ['Căn cứ: SRS Trang chủ Website Quản trị MH01. Lời chào «Xin chào, [Họ và tên]», dòng «[Chức vụ] - [Đơn vị]» (đơn vị công tác kèm đơn vị cấp trên), ngày hiện tại dạng «[Thứ], dd/mm/yyyy».',
           'Khối Công việc chờ xử lý: tổng số công việc, dải Biện pháp bảo đảm và thẻ số. Thẻ «Yêu cầu hỗ trợ chờ tiếp nhận» theo quy tắc 6 (thẻ theo bộ lọc Trạng thái Chờ tiếp nhận); bấm thẻ mở II.21-01 đã đặt sẵn bộ lọc. Mobile thêm thẻ «Yêu cầu hỗ trợ đang xử lý» (gồm Đang xử lý và Yêu cầu làm rõ) để cán bộ theo dõi việc đang làm.',
           'Khối Chức năng thường xuyên sử dụng: tối đa 05 mục menu theo quy tắc 7; dòng phụ thay cho tooltip của Website («Đã mở [N] lần trong 90 ngày gần nhất»). Mục bổ sung khi chưa đủ 05 mục ghi «Chưa mở trong 90 ngày gần nhất».',
@@ -166,7 +166,7 @@
           ['.row', '?~HT-20261218-000139', function () { moYC('HT-20261218-000139'); }, 'Việc gần đây', 'II.21-02 Chi tiết yêu cầu'],
           ['.row', '?~HT-20261217-000132', function () { moYC('HT-20261217-000132'); }, 'Việc gần đây', 'II.21-02 Chi tiết yêu cầu']]) },
 
-      { ma: 'TC-02', ten: 'Thông báo', cha: 'TC-01',
+      { ma: 'TC-02', lamMoi: 1, ten: 'Thông báo', cha: 'TC-01',
         ghi: ['Theo trang Website danh_sach_thong_bao.html (chưa có SRS). Thông báo xếp theo thời gian giảm dần, nhóm «Hôm nay», «Trước đó»; thông báo chưa đọc in đậm, có chấm xanh.',
           'Lọc nhanh «Tất cả», «Chưa đọc» (thay cho ô Trạng thái đọc của Website). «Đánh dấu đọc tất cả» chuyển mọi thông báo sang đã đọc.',
           'Bấm một thông báo: đánh dấu đã đọc rồi mở đúng màn liên quan: yêu cầu hỗ trợ mở II.21-02, nhắc đổi mật khẩu mở II.01-08, thông báo hệ thống mở bảng xem đầy đủ nội dung.',

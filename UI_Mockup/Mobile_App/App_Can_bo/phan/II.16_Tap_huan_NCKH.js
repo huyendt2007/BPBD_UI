@@ -127,7 +127,7 @@
   var ND = [
     { ma: 'LQ-2026-0008', tieuDe: 'Tổng hợp kết quả khảo sát mức độ hài lòng của người yêu cầu đăng ký quý III năm 2026', loai: 'Khảo sát thực địa', ngay: '15/09/2026', moTa: 'Kết quả khảo sát tại 05 Trung tâm.', tep: [['Ket_qua_khao_sat_quy_III.xlsx', '96 KB']], nguoiNhap: 'Phạm Quang Minh' },
     { ma: 'LQ-2026-0009', tieuDe: 'Văn bản hướng dẫn xử lý hồ sơ đăng ký trong thời gian nâng cấp Hệ thống đăng ký trực tuyến', loai: 'Văn bản hướng dẫn đột xuất', ngay: '28/10/2026', moTa: 'Hướng dẫn tiếp nhận hồ sơ bản giấy và cập nhật lên Hệ thống sau khi nâng cấp xong.', tep: [['Cong_van_huong_dan_1025.pdf', '310 KB']], nguoiNhap: CAN_BO },
-    { ma: 'LQ-2026-0010', tieuDe: 'Khảo sát thực địa tại Trung tâm Đăng ký giao dịch, tài sản tại Thành phố Đà Nẵng', loai: 'Khảo sát thực địa', ngay: '12/11/2026', moTa: 'Khảo sát quy trình tiếp nhận, trả kết quả và hạ tầng phục vụ đăng ký trực tuyến.', tep: [['Bien_ban_khao_sat_Da_Nang.pdf', '450 KB'], ['Anh_khao_sat_01.jpg', '1,8 MB']], nguoiNhap: 'Phạm Quang Minh' },
+    { ma: 'LQ-2026-0010', tieuDe: 'Khảo sát thực địa tại Trung tâm Đăng ký giao dịch, tài sản tại thành phố Đà Nẵng', loai: 'Khảo sát thực địa', ngay: '12/11/2026', moTa: 'Khảo sát quy trình tiếp nhận, trả kết quả và hạ tầng phục vụ đăng ký trực tuyến.', tep: [['Bien_ban_khao_sat_Da_Nang.pdf', '450 KB'], ['Anh_khao_sat_01.jpg', '1,8 MB']], nguoiNhap: 'Phạm Quang Minh' },
     { ma: 'LQ-2026-0011', tieuDe: 'Bản dịch Luật mẫu về giao dịch bảo đảm của Ủy ban Liên hợp quốc về Luật thương mại quốc tế', loai: 'Tài liệu tham khảo nước ngoài', ngay: '02/12/2026', moTa: 'Bản dịch tham khảo phục vụ nghiên cứu hoàn thiện pháp luật.', tep: [['Ban_dich_Luat_mau_giao_dich_bao_dam.pdf', '2,4 MB']], nguoiNhap: 'Lê Thị Hồng Nhung' },
     { ma: 'LQ-2026-0012', tieuDe: 'Tổng hợp câu hỏi thường gặp của tổ chức tín dụng về đăng ký trực tuyến', loai: 'Khác', ngay: '18/12/2026', moTa: 'Tổng hợp 25 câu hỏi thường gặp và câu trả lời thống nhất.', tep: [], nguoiNhap: CAN_BO }
   ];
@@ -226,7 +226,7 @@
         an(truong('Địa điểm dự kiến', r.diaDiem, { bb: 1, ph: 'Nhập địa điểm dự kiến...' }), tt0) +
         capNgay('Thời gian dự kiến tổ chức', 1, truong('Từ ngày', r.tu, { bb: 1, ngay: 1, ph: 'Từ ngày' }), truong('Đến ngày', r.den, { bb: 1, ngay: 1, ph: 'Đến ngày' })) +
         truong('Nội dung kế hoạch chi tiết', r.noiDung, { cao: 1, ph: 'Nhập tóm tắt nội dung kế hoạch...' }) +
-        khoa(khoiTep(r.tepKh, 'Tài liệu đính kèm kế hoạch', { ghi: 'Định dạng .pdf, .docx, .xlsx; tối đa 20MB mỗi tệp; nhiều tệp.' }), 'kh'),
+        khoa(khoiTep(r.tepKh, 'Tài liệu đính kèm kế hoạch', { ghi: 'Định dạng .pdf, .docx, .xlsx, .jpg, .jpeg, .png; tối đa 20MB mỗi tệp; nhiều tệp.' }), 'kh'),
       duoi: btn('Hủy bỏ', 't') + btn('Cập nhật', 'f', 'fa-check') });
   }
   function sauFormKh(scr) {
@@ -268,7 +268,7 @@
         '<div class="khoi-kq"' + (ht ? '' : ' style="display:none"') + '>' + muc('Kết quả thực hiện hoạt động', 'fa-trophy') +
           truong('Số lượng đại biểu tham dự thực tế', r.soDb, { bb: 1, so: 1, ph: 'Ví dụ: 80' }) + truong('Đánh giá kết quả', r.danhGia, { bb: 1, ds: DANH_GIA, ph: 'Chọn đánh giá' }) +
           truong('Thành phần tham dự chính', r.thanhPhan, { bb: 1, ph: 'Các cơ quan, tổ chức tham gia...' }) + truong('Báo cáo tổng kết kết quả', r.baoCao, { bb: 1, cao: 1, ph: 'Nhập báo cáo tổng kết kết quả' }) +
-          khoa(khoiTep(r.tepKq, 'Tài liệu kết quả / Kỷ yếu / Nghị quyết', { bb: 1, ghi: 'Tài liệu phê duyệt kết quả, kỷ yếu, slide trình bày. Định dạng .pdf, .docx, .xlsx; tối đa 25MB mỗi tệp.' }), 'kq') + '</div>',
+          khoa(khoiTep(r.tepKq, 'Tài liệu kết quả / Kỷ yếu / Nghị quyết', { bb: 1, ghi: 'Tài liệu phê duyệt kết quả, kỷ yếu, slide trình bày. Định dạng .pdf, .docx, .xlsx, .jpg, .jpeg, .png; tối đa 25MB mỗi tệp.' }), 'kq') + '</div>',
       duoi: btn('Hủy bỏ', 't') + btn('Cập nhật', 'f', 'fa-check') });
   }
   function sauTdKh(scr) {
@@ -431,7 +431,7 @@
     return khung({ nav: navDt(F), body: dauDt(3) + muc('Kinh phí và tài liệu', 'fa-coins') +
         truong('Tổng kinh phí dự kiến (VNĐ)', F.tongKp, { so: 1, ph: 'Ví dụ: 100000000' }) + truong('Nguồn kinh phí', F.nguonKp, { ds: NGUON_KP }) +
         truong('Chi tiết các khoản chi sơ bộ', F.chiTietKp, { cao: 1, ph: 'Nhập chi tiết các khoản chi' }) +
-        khoa(khoiTep(F.tepKh, 'Tài liệu đính kèm kế hoạch (Thuyết minh đề tài, quyết định giao đề tài)', { ghi: 'Thuyết minh đề tài đã ký duyệt, quyết định giao đề tài. Định dạng .pdf, .docx, .xlsx; tối đa 20MB mỗi tệp.' }), 'kh'),
+        khoa(khoiTep(F.tepKh, 'Tài liệu đính kèm kế hoạch (Thuyết minh đề tài, quyết định giao đề tài)', { ghi: 'Thuyết minh đề tài đã ký duyệt, quyết định giao đề tài. Định dạng .pdf, .docx, .xlsx, .jpg, .jpeg, .png; tối đa 20MB mỗi tệp.' }), 'kh'),
       duoi: DUOI_DT });
   }
   function tiepB4() {
@@ -481,7 +481,7 @@
         '<div class="fl"><div class="fl-n">Tỷ lệ hoàn thành tổng thể đề tài (%)<span class="sao-bb">*</span></div><div style="display:flex;align-items:center;gap:12px">' +
           '<input type="range" class="ty-le" min="0" max="100" step="5" value="' + r.tyLe + '" aria-label="Tỷ lệ hoàn thành tổng thể đề tài"' + (khoaTt ? ' disabled' : '') + ' style="flex:1;accent-color:var(--tint)"><b class="ty-le-so" style="min-width:44px;text-align:right">' + r.tyLe + '%</b></div></div>' +
         truong('Tình trạng thực hiện tổng thể', r.tt, khoaTt ? { bb: 1, chiDoc: 1 } : { bb: 1, ds: TT_TONG }) +
-        khoa(khoiTep(r.tepTd, 'Báo cáo tiến độ định kỳ', { ghi: 'Định dạng .pdf, .docx, .xlsx; tối đa 25MB mỗi tệp.' }), 'td'),
+        khoa(khoiTep(r.tepTd, 'Báo cáo tiến độ định kỳ', { ghi: 'Định dạng .pdf, .docx, .xlsx, .jpg, .jpeg, .png; tối đa 25MB mỗi tệp.' }), 'td'),
       duoi: btn('Hủy bỏ', 't') + btn('Cập nhật', 'f', 'fa-check') });
   }
   function capNhatGhiChu(scr) {
@@ -523,8 +523,8 @@
         truong('Thành viên Hội đồng nghiệm thu', nt.hoiDong, { bb: coXl, cao: 1, ph: 'Họ tên, chức danh các thành viên Hội đồng' }) +
         truong('Số quyết định công nhận', nt.soQd, { bb: dat, ph: 'Ví dụ: QĐ-124/BTP' }) + truong('Ngày ký quyết định', nt.ngayKy, { bb: dat, ngay: 1 }) +
         truong('Cơ quan ban hành', nt.coQuan || 'Bộ Tư pháp', { ph: 'Cơ quan ban hành quyết định công nhận' }) +
-        khoa(khoiTep(nt.tepBc || [], 'Báo cáo tổng hợp toàn văn đề tài', { bb: dat, ghi: 'Định dạng .pdf; tối đa 25MB mỗi tệp. Bắt buộc khi xếp loại Xuất sắc, Khá hoặc Trung bình.' }), 'bc') +
-        khoa(khoiTep(nt.tepKy || [], 'Kỷ yếu / Biên bản họp nghiệm thu', { bb: xl === 'Không đạt', ghi: 'Định dạng .pdf, .docx, .xlsx; tối đa 25MB mỗi tệp. Bắt buộc khi xếp loại Không đạt.' }), 'ky') +
+        khoa(khoiTep(nt.tepBc || [], 'Báo cáo tổng hợp toàn văn đề tài', { bb: dat, ghi: 'Định dạng .pdf, .jpg, .jpeg, .png; tối đa 25MB mỗi tệp. Bắt buộc khi xếp loại Xuất sắc, Khá hoặc Trung bình.' }), 'bc') +
+        khoa(khoiTep(nt.tepKy || [], 'Kỷ yếu / Biên bản họp nghiệm thu', { bb: xl === 'Không đạt', ghi: 'Định dạng .pdf, .docx, .xlsx, .jpg, .jpeg, .png; tối đa 25MB mỗi tệp. Bắt buộc khi xếp loại Không đạt.' }), 'ky') +
         ghiNho('Khi cập nhật có Kết quả xếp loại/Đánh giá, đề tài chuyển sang tình trạng Đã nghiệm thu/Kết thúc.'),
       duoi: btn('Hủy bỏ', 't') + btn('Cập nhật', 'f', 'fa-check') });
   }

@@ -260,7 +260,7 @@
         truong('Trạng thái tiến độ', g('tt', 'Đang soạn thảo'), { bb: 1, ds: TT_VB }) +
         '<div class="dk-bh">' + truong('Ngày ban hành thực tế', g('banHanh'), { ngay: 1 }) + '</div>' +
         muc('Tài liệu đính kèm', 'fa-paperclip') +
-        khoiTep(r ? r.tep : [], 'Danh sách tệp đính kèm', { ghi: 'Tờ trình, dự thảo văn bản, bản tổng hợp ý kiến, báo cáo thẩm định. Định dạng .pdf, .doc, .docx, .zip, .rar, .xls, .xlsx; tối đa 25MB mỗi tệp.' }) +
+        khoiTep(r ? r.tep : [], 'Danh sách tệp đính kèm', { ghi: 'Tờ trình, dự thảo văn bản, bản tổng hợp ý kiến, báo cáo thẩm định. Định dạng .pdf, .doc, .docx, .zip, .rar, .xls, .xlsx, .jpg, .jpeg, .png; tối đa 25MB mỗi tệp.' }) +
         truong('Ghi chú hồ sơ', g('ghiChu'), { cao: 1, ph: 'Nhập ghi chú về tiến độ hoặc khó khăn, vướng mắc' }),
       duoi: btn('Hủy', 't') + btn('Lưu', 'f') });
   }
@@ -370,7 +370,7 @@
         truong('Trạng thái', g('tt', 'Chưa thực hiện'), { bb: 1, ds: TT_KH }) +
         '<div class="dk-ht">' + truong('Ngày thực tế hoàn thành', g('thucTe'), { ngay: 1 }) + '</div>' +
         muc('Tài liệu đính kèm', 'fa-paperclip') +
-        khoiTep(r ? r.tep : [], 'Tài liệu đính kèm', { anNhan: 1, ghi:'Quyết định ban hành, kế hoạch chi tiết, đề án. Định dạng .pdf, .doc, .docx, .zip, .rar, .xls, .xlsx; tối đa 25MB mỗi tệp.' }),
+        khoiTep(r ? r.tep : [], 'Tài liệu đính kèm', { anNhan: 1, ghi:'Quyết định ban hành, kế hoạch chi tiết, đề án. Định dạng .pdf, .doc, .docx, .zip, .rar, .xls, .xlsx, .jpg, .jpeg, .png; tối đa 25MB mỗi tệp.' }),
       duoi: btn('Hủy', 't') + btn('Lưu', 'f') });
   }
   function luuKh() {
@@ -544,12 +544,12 @@
       truong('Ghi chú tiến độ', g('Ghi chú tiến độ', 'ghiTd'), { cao: 1, ph: 'Nhập ghi chú về tiến độ thực hiện' });
     var dauRa = loai === 'Hợp nhất' || loai === 'Pháp điển';
     return muc('Đính kèm tài liệu', 'fa-paperclip') +
-      khoiTep(tp(TEP_HS[0]), TEP_HS[0][1], { bb: 1, ghi: 'Định dạng .pdf, .doc, .docx, .zip, .rar; tối đa 20MB.' }) +
-      khoiTep(tp(TEP_HS[1]), TEP_HS[1][1], { ghi: 'Định dạng .pdf, .doc, .docx; tối đa 20MB.' }) +
-      khoiTep(tp(TEP_HS[2]), TEP_HS[2][1], { ghi: 'Định dạng .pdf, .doc, .docx; tối đa 20MB.' }) +
-      khoiTep(tp(TEP_HS[3]), TEP_HS[3][1], { ghi: 'Định dạng .pdf, .doc, .docx; tối đa 20MB.' }) +
-      '<div class="tep-dau-ra">' + khoiTep(tp(TEP_HS[4]), TEP_HS[4][1], { bb: dauRa, ghi: 'Bắt buộc khi Loại tham mưu là Hợp nhất hoặc Pháp điển. Định dạng .pdf, .doc, .docx, .zip; tối đa 20MB.' }) + '</div>' +
-      khoiTep(tp(TEP_HS[5]), TEP_HS[5][1], { ghi: 'Định dạng .pdf, .doc, .docx, .zip, .rar; tối đa 20MB.' });
+      khoiTep(tp(TEP_HS[0]), TEP_HS[0][1], { bb: 1, ghi: 'Định dạng .pdf, .doc, .docx, .zip, .rar, .jpg, .jpeg, .png; tối đa 20MB.' }) +
+      khoiTep(tp(TEP_HS[1]), TEP_HS[1][1], { ghi: 'Định dạng .pdf, .doc, .docx, .jpg, .jpeg, .png; tối đa 20MB.' }) +
+      khoiTep(tp(TEP_HS[2]), TEP_HS[2][1], { ghi: 'Định dạng .pdf, .doc, .docx, .jpg, .jpeg, .png; tối đa 20MB.' }) +
+      khoiTep(tp(TEP_HS[3]), TEP_HS[3][1], { ghi: 'Định dạng .pdf, .doc, .docx, .jpg, .jpeg, .png; tối đa 20MB.' }) +
+      '<div class="tep-dau-ra">' + khoiTep(tp(TEP_HS[4]), TEP_HS[4][1], { bb: dauRa, ghi: 'Bắt buộc khi Loại tham mưu là Hợp nhất hoặc Pháp điển. Định dạng .pdf, .doc, .docx, .zip, .jpg, .jpeg, .png; tối đa 20MB.' }) + '</div>' +
+      khoiTep(tp(TEP_HS[5]), TEP_HS[5][1], { ghi: 'Định dạng .pdf, .doc, .docx, .zip, .rar, .jpg, .jpeg, .png; tối đa 20MB.' });
   }
   function toanBoHs() { var d = document.createElement('div'); d.innerHTML = BUOC.map(function (x, j) { return thanHs(j, MB.tt); }).join(''); return docMan(d); }
   function ghiNhapHs() { MB.tt.nhap13 = Object.assign({}, MB.tt.nhap13 || {}, docMan(MB.scr().querySelector('.body'))); }

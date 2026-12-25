@@ -1,122 +1,26 @@
-# Các điểm cần BA xác nhận của bản dựng thử Mobile
+# Các điểm chờ xác nhận của bản dựng thử Mobile
 
-Tệp gom các ghi chú «Cần BA xác nhận» trong thuyết minh của từng phần và từng màn (khung bên phải khi mở bản dựng thử). Mỗi dòng ghi mã màn để mở đúng chỗ, ví dụ `App_Khach_hang/index.html?demo=II.04-03`. Trả lời xong thì sửa tệp phần tương ứng và xóa ghi chú ở màn đó.
+Tệp gom các ghi chú «Chờ khách hàng» (ứng dụng Khách hàng) và «Cần BA xác nhận» (ứng dụng Cán bộ) trong thuyết minh của từng phần và từng màn (khung bên phải khi mở bản dựng thử). Mỗi dòng ghi mã màn để mở đúng chỗ, ví dụ `App_Khach_hang/index.html?demo=II.04-03`. Trả lời xong thì sửa tệp phần tương ứng và xóa ghi chú ở màn đó.
 
-Sinh ngày 22/12/2026 từ bản dựng thử. Ghi chú trùng nhau ở nhiều màn chỉ giữ một dòng.
+Lập ngày 22/12/2026, cập nhật ngày 24/12/2026. Ghi chú trùng nhau ở nhiều màn chỉ giữ một dòng.
 
 ## Ứng dụng Khách hàng
 
-### Phần II.01 Xác thực người dùng
+Các điểm còn lại đều chờ khách hàng cung cấp thông tin. Bản dựng đang dùng giá trị ghi ở cột «Bản dựng hiện tại».
 
-- (màn II.01-03) SRS Xác nhận thông tin tạo tài khoản không liệt kê nội dung Cây phân quyền; bản dựng theo trang Website HomePage_KH.html.
-- (màn II.01-03, II.01-12) Website bắt buộc Số điện thoại và có Số điện thoại tổ chức; SRS không bắt buộc và không có trường này. Bản dựng theo SRS.
-- (cả phần) Cách VNeID xác định người dùng đăng nhập với tư cách cá nhân hay tổ chức; bản dựng cho chọn ở trang VNeID để xem hai trường hợp.
-
-### Phần II.02 Quản lý tài khoản cá nhân/ tổ chức
-
-- (cả phần) SRS Quản lý tài khoản trực thuộc dùng thông điệp [MSG-SUC-SYS-001] «Lưu nháp hồ sơ thành công» cho cả Lưu, Khóa, Mở khóa, Đóng. Bản dựng dùng câu riêng cho từng thao tác theo Website.
-- (cả phần) Tên Trung tâm Đăng ký mặc định lấy theo tệp danh mục dùng chung («Trung tâm đăng ký, giao dịch tài sản tại TP Hà Nội»), khác cách ghi trong SRS Yêu cầu hỗ trợ («Trung tâm đăng ký giao dịch, tài sản tại TP Hà Nội»).
-- (màn II.02-11 Thêm mới, cập nhật tài khoản trực thuộc: bước Nhân viên) SRS ghi TH2 dùng [MSG-ERR-VAL-002] cho mọi lỗi định dạng; bản dựng báo câu riêng cho số điện thoại theo [MSG-ERR-VAL-003].
-- (màn II.02-13 Thêm mới, cập nhật tài khoản trực thuộc: bước Xem lại) Nguồn chỉ VNeID mà không có Email thì hệ thống gửi thông báo Mẫu 4 qua kênh nào.
-- (màn II.02-16 Ngôn ngữ) Website ghi nhớ ngôn ngữ theo phiên trình duyệt; ứng dụng đề xuất ghi nhớ trên thiết bị cho các lần mở sau.
-- (màn II.02-17 Cài đặt thông báo) Danh sách loại thông báo và việc cho phép tắt thông báo hệ thống.
-- (cả phần) Tên trường Email, Số điện thoại ở SRS Xem thông tin và SRS Cập nhật thông tin tài khoản khác nhau (có và không có chữ «cá nhân»).
-
-### Phần II.03 Trang chủ, liên kết
-
-- (màn II.03-03 Thông báo) Danh mục sự kiện gửi thông báo đẩy và thời gian lưu thông báo trên ứng dụng.
-- (màn II.03-06 Giới thiệu hệ thống) Chức năng 7 «Đăng ký» (yêu cầu cấp tài khoản) trên mobile thực hiện qua đăng nhập bằng VNeID: lần đầu xác thực thì hệ thống mở màn xác nhận thông tin để tạo tài khoản. Cần BA xác nhận có cần thêm màn Đăng ký tài khoản mới không qua VNeID.
-
-### Phần II.04 Đăng ký biện pháp bảo đảm
-
-- (cả phần) Lệ phí 80.000 VNĐ lấy từ biểu phí trong SRS Tiếp nhận hồ sơ giấy (Website Quản trị) và trang Website; SRS Đăng ký mới chỉ ghi lấy theo Danh mục cấu hình Biểu phí.
-- (cả phần) Tên Trung tâm theo [DM_08] trong SRS là «Trung tâm đăng ký giao dịch, tài sản tại TP …»; trang Website ghi «Trung tâm đăng ký, giao dịch tài sản tại TP …». Bản dựng thử dùng câu chữ SRS.
-- (cả phần) SRS MH02 không có ô cam đoan; bản mobile bổ sung ô tích theo câu của Mẫu số 01 kèm Nghị định số 99/2022/NĐ-CP, chưa tích thì báo «Vui lòng tích xác nhận cam đoan trước khi gửi hồ sơ.».
-- (cả phần) SRS chỉ ghi «CẢNH BÁO: Phương tiện không thuộc sở hữu...» (TH5); câu đầy đủ trên màn do bản dựng thử đề xuất.
-- (màn II.04-09 Bước 5: Xem lại và gửi hồ sơ) «Sửa» ở đầu từng mục mở lại bước tương ứng (bổ sung cho mobile). Ô cam đoan bổ sung theo Mẫu số 01 (xem Cần BA xác nhận ở thuyết minh phần).
-- (cả phần) SRS ghi 5 lớp kiểm tra dữ liệu «chi tiết sẽ confirm thêm với Khách hàng».
-- (cả phần) Kiểu dữ liệu Số hợp đồng ở màn nhập là String(100), ở màn xem trước là Decimal(18,0); Biển số String(255) nhưng độ dài tối đa 50. Điểm này có ở cả SRS Đăng ký mới, Thay đổi, Xóa, Thông báo xử lý. Bản dựng dùng 100 và 50 ký tự.
-- (màn II.04-07) SRS không nêu khoảng giá trị hợp lệ của Giờ, Phút, Ngày, Tháng, Năm ở khối Chứng khoán.
-
-### Phần II.05 Đăng ký thay đổi biện pháp bảo đảm
-
-- (cả phần) SRS và Website không có bước «cam đoan» trước khi nộp nên bản dựng thử không thêm bước này.
-- (cả phần) Mức phí đăng ký thay đổi (bản dựng thử dùng 60.000 đồng của trang Website); tiêu đề động khối III khi loại hình là Hợp đồng (bản dựng thử dùng «Thông tin chung»).
-- (cả phần) SRS dùng chữ in hoa cho tiêu đề «Gửi Hồ Sơ Thành Công» và nút «ĐỒNG Ý»; mobile viết hoa chữ đầu câu.
-- (cả phần) SRS vừa mô tả Số đăng ký và Cơ quan cấp giấy chứng nhận là một cột nhập gộp, vừa mô tả hai cột riêng; bản dựng dùng một cột gộp như Đăng ký mới.
-- (cả phần) Người yêu cầu đăng ký và Loại hợp đồng cùng dẫn mã [DM_03]; SRS Xóa đăng ký ghi [DM_17] cho Người yêu cầu đăng ký.
-
-### Phần II.06 Xóa đăng ký biện pháp bảo đảm
-
-- (cả phần) SRS và Website không có bước «cam đoan» trước khi gửi nên bản dựng thử không thêm bước này.
-- (cả phần) SRS ghi chỉ hiển thị «các căn cứ xóa đăng ký được phép áp dụng cho khách hàng» nhưng không liệt kê; bản dựng thử dùng 9 căn cứ đầu của danh mục Căn cứ xóa đăng ký.
-- (cả phần) Lệ phí 20.000 đồng theo ví dụ của SRS và trang Đăng ký (II.04); Số đăng ký xóa mẫu có dạng «<số đăng ký lần đầu>-XĐ»; «Mã hồ sơ gốc» ở khối kết quả miễn phí hiểu là mã hồ sơ đăng ký lần đầu.
-- (cả phần) Khi cập nhật hồ sơ nháp, SRS ẩn «Quay lại», «Lưu nháp», «Tiếp tục»; mobile đi tuần tự nên vẫn có «Tiếp tục» để mở các phần sau, «Cập nhật» đặt trên thanh điều hướng.
-- (cả phần) Thông báo bắt buộc [MSG-ERR-VAL-001] ghi hai câu khác nhau trong SRS Xóa: «Trường này bắt buộc nhập» (MH01) và «Đây là trường bắt buộc» (MH02); bản dựng dùng câu thứ hai theo danh mục thông điệp.
-
-### Phần II.07 Yêu cầu cung cấp thông tin
-
-- (cả phần) SRS không có trường «Hình thức nhận kết quả»; bản dựng thử không thêm trường này, kết quả nhận bằng tệp PDF ký số trên ứng dụng.
-- (cả phần) SRS không ghi mức lệ phí; bản dựng thử dùng 15.000 VNĐ theo trang Website. Điều kiện miễn phí theo biểu phí cấu hình, SRS chưa nêu cụ thể.
-- (màn II.07-02 Xem lại yêu cầu trước khi gửi) Có giữ bước Xem lại trên mobile hay gửi ngay như Website.
-- (cả phần) Khối «Tài liệu kèm theo» có trong danh sách UC v4 nhưng SRS và Website chưa có (áp dụng cả II.08).
-
-### Phần II.08 Yêu cầu cung cấp bản sao
-
-- (cả phần) SRS Bản sao văn bản chứng nhận ghi câu lỗi Số lượng không hợp lệ «Số lượng bản sao phải là số nguyên dương lớn hơn 0», trong khi danh mục thông điệp [MSG-ERR-VAL-012] là «Giá trị [Tên trường] bắt buộc phải lớn hơn 0.». Bản dựng thử dùng câu trong SRS.
-- (cả phần) Đơn giá 30.000 VNĐ một bản lấy theo trang Website, SRS chỉ ghi tính theo biểu phí.
-- (cả phần) SRS dùng câu «tối đa 100 bản» cho cả trường hợp nhập không phải số nguyên dương.
-
-### Phần II.09 Thông báo xử lý tài sản bảo đảm
-
-- (cả phần) MH01 vừa ghi nhập Số thông báo xử lý vào ô «Số đăng ký lần đầu», vừa có trường riêng «Số thông báo xử lý» cho thông báo có nguồn Tài sản chưa đăng ký BPBĐ, nhưng chưa nêu cách xác định nguồn trước khi tra cứu. Bản dựng thử dùng một ô nhận cả hai loại số.
-- (cả phần) SRS dẫn danh mục [DM_03] cho Người yêu cầu đăng ký, nhưng tại tài liệu tổng hợp mã này là Loại hợp đồng. Bản dựng thử dùng 02 giá trị SRS liệt kê.
-- (cả phần) Lệ phí 80.000 VNĐ lấy theo trang Website cho cả ba loại thông báo; SRS chỉ ghi tính theo biểu phí.
-- (cả phần) UC347 Tra cứu hồ sơ đăng ký thông báo xử lý chưa có mô tả riêng trong SRS. Màn II.09-14 dựng theo SRS Quản lý yêu cầu đã đăng ký (bộ lọc, trạng thái, thao tác theo trạng thái) và giao dịch của UC (hiển thị mặc định, tra cứu theo tham số, sắp xếp, kết xuất ra tệp).
-- (màn II.09-10 Thay đổi thông báo: tài sản xử lý) Nút «Thêm tài sản bổ sung mới» áp dụng cho mọi nguồn tài sản hay chỉ thông báo có nguồn Tài sản chưa đăng ký BPBĐ; bản dựng thử hiển thị cho mọi nguồn.
-- (cả phần) Lý do xử lý: 500 ký tự ở màn nhập, 2000 ở xem trước; Địa điểm xử lý: 500 và 255; Thời gian xử lý: Date và Datetime. Bản dựng theo màn nhập.
-- (cả phần) Thời điểm đăng ký, hiệu lực ở luồng thay đổi lấy theo hồ sơ gốc, ở luồng xóa lấy theo thông báo gốc.
-- (cả phần) Luồng xóa có nút Cập nhật, Hủy cho hồ sơ Lưu nháp nhưng không có nút Lưu nháp.
-
-### Phần TT Thanh toán trực tuyến
-
-- (cả phần) SRS chỉ gọi chung là «Cổng thanh toán», chưa nêu tên, địa chỉ và giao diện của cổng; nội dung trang cổng ở TT-02 là minh họa.
-- (màn TT-01) SRS có trường «Ghi chú biểu phí» dưới Số tiền lệ phí nhưng không nêu câu chữ theo từng loại hồ sơ; bản dựng không hiện trường này theo quy tắc không đưa ghi chú nguồn lên màn hình.
-
-### Phần II.10 Quản lý yêu cầu đăng ký đã thực hiện
-
-- (cả phần) SRS không có thao tác «Bổ sung hồ sơ», «Rút yêu cầu», «Sao chép hồ sơ» cho khách hàng; bản dựng thử không dựng các thao tác này.
-- (cả phần) Hồ sơ Chờ thanh toán đã có Số đăng ký chưa (SRS Thanh toán nhiều hồ sơ hiển thị cột Số đăng ký; Trang chủ để trống). Bản dựng thử hiển thị Mã hồ sơ khi chưa có Số đăng ký.
-- (cả phần) SRS Tab Phiếu đăng ký tham chiếu «Danh mục Loại trường hợp đăng ký [DM_01]» nhưng danh mục chung DM_01 là Loại hình giao dịch; bộ lọc dùng 6 giá trị theo Website.
-- (cả phần) Định dạng tệp và danh sách cột khi kết xuất hồ sơ; dạng Số đăng ký của thay đổi, xóa thông báo xử lý (mẫu đang dùng -TBXL-01, -TBXL-XĐ).
-
-### Phần II.11 Tra cứu thông tin
-
-- (cả phần) Nội dung mã QR in trên văn bản chứng nhận (bản dựng thử coi là Mã hồ sơ thủ tục hành chính).
-- (màn II.11-16 Quét mã QR trên văn bản chứng nhận) Nội dung mã QR (mã hồ sơ thủ tục hành chính hay số đăng ký) và việc in mã QR trên văn bản chứng nhận.
-- (cả phần) Trường định danh theo Loại chủ thể khác nhau giữa SRS Tra cứu và SRS Yêu cầu cung cấp thông tin dù cùng dẫn [DM_06] (ví dụ Tổ chức khác: Mã số thuế và Tên tổ chức; Công dân Việt Nam: 9 hoặc 12 số và chỉ 12 số). Bản dựng theo đúng từng SRS.
-- (cả phần) Mức phí cấp mã 300.000 và 10.000 VNĐ lấy theo trang Website.
-
-### Phần II.20 Quản lý yêu cầu hỗ trợ
-
-- (cả phần) SRS dùng «Khác» ở popup Đánh giá của danh sách và «Ý kiến khác» ở màn chi tiết; bản dựng dùng thống nhất «Ý kiến khác».
-- (cả phần) Cách hệ thống xác định Loại yêu cầu hỗ trợ (Biện pháp bảo đảm hoặc Bồi thường nhà nước) khi tạo trên ứng dụng; bản dựng ghi Biện pháp bảo đảm.
-- (cả phần) Tên ba Trung tâm trong danh sách Cơ quan tiếp nhận theo SRS này khác tên trong danh mục Trung tâm giao dịch bảo đảm.
-- (màn II.20-08, II.20-09) Mã yêu cầu của khách vãng lai dạng HT-[YYYY]-[4 số], của người dùng đã đăng nhập dạng HT-[YYYYMMDD]-[6 số]; hai câu lỗi tệp cũng khác nhau. SRS ghi yêu cầu của khách vãng lai chưa lưu vào danh sách chung.
-- (màn II.20-07, II.20-08) Địa chỉ ba Trung tâm trong SRS còn ghi quận, phường cũ (Q. Nam Từ Liêm, Q.3, Q. Sơn Trà).
-
-### Phần II.22 Câu hỏi thường gặp
-
-- (cả phần) Website gọi là «Trợ lý AI»; trên ứng dụng đặt tên «Trợ lý hỏi đáp» cho dễ hiểu. Cần BA xác nhận tên hiển thị.
-- (cả phần) Lĩnh vực ghi cho câu hỏi bị từ chối tư vấn (bản dựng ghi «Không thuộc lĩnh vực hỗ trợ», chỉ hiện ở tab Tất cả của Lịch sử).
-- (màn II.22-03) Thang chấm điểm câu trả lời (bản dựng dùng 1 đến 5 sao); chấm điểm và đánh giá là hai thao tác hay một. Giao dịch này có trong UC v4, SRS và Website chưa có.
-- (màn II.22-04) Cách sắp xếp «Mức độ liên quan» khi không có từ khóa.
-
-### Phần II.23 Văn bản quy phạm pháp luật
-
-- (cả phần) UC517, UC518 trong danh sách UC chỉ ghi lĩnh vực Bồi thường nhà nước; SRS Website có hai tab Biện pháp bảo đảm (mặc định) và Bồi thường nhà nước nên bản dựng giữ cả hai tab.
-- (cả phần) Tệp danh mục dùng chung có thêm giá trị Tình trạng hiệu lực «Chưa có hiệu lực». Văn bản đã ban hành nhưng chưa có hiệu lực (ví dụ Luật số 15/2026/QH16, có hiệu lực từ 01/3/2027) hiển thị tình trạng nào; bản dựng chưa đưa văn bản này vào dữ liệu mẫu.
-- (màn II.23-02) Tệp văn bản chính và «Tài liệu đính kèm» là hai loại tệp hay một.
+| Phần, màn | Nội dung chờ khách hàng | Bản dựng hiện tại |
+|---|---|---|
+| II.01-03, II.01-12 | Cách VNeID xác định người dùng đăng nhập với tư cách cá nhân hay tổ chức | Cho chọn ở trang VNeID để xem hai trường hợp |
+| II.02-17, II.03-03 | Danh mục sự kiện gửi thông báo đẩy, thời gian lưu thông báo, loại thông báo người dùng được tắt | Ba loại Hồ sơ, Hỗ trợ, Hệ thống |
+| II.04 | Nội dung chi tiết 5 lớp kiểm tra dữ liệu (SRS ghi sẽ xác nhận thêm với khách hàng) | Theo các trường hợp SRS đã nêu |
+| II.07-01, II.08-02, II.08-04 | Loại tài liệu, định dạng, dung lượng, số tệp tối đa của khối «Tài liệu kèm theo» (có trong danh sách UC v4, SRS và Website chưa có) | Không bắt buộc đính kèm |
+| II.08-05 | Mức phí bản sao kèm thông báo (Cấu hình biểu phí chưa có) | 30.000 đồng theo trang Website |
+| II.10-01 | Định dạng và các cột của tệp kết xuất hồ sơ | Excel, PDF; các cột như trên thẻ hồ sơ |
+| II.11-16 | Nội dung mã QR trên văn bản chứng nhận và việc in mã QR | Coi là Mã hồ sơ thủ tục hành chính |
+| II.20-01 | Nội dung bản in danh sách yêu cầu hỗ trợ | Theo các cột của danh sách |
+| II.20-07, II.20-08 | Địa chỉ mới của ba Trung tâm (SRS còn ghi quận, phường cũ) | Giữ theo SRS |
+| II.22-03 | Thang chấm điểm câu trả lời; chấm điểm và đánh giá là một hay hai thao tác | 1 đến 5 sao, hai thao tác riêng |
+| TT-02 | Tên, địa chỉ và giao diện của Cổng thanh toán | Trang minh họa |
 
 ## Ứng dụng Cán bộ
 
@@ -186,7 +90,6 @@ Sinh ngày 22/12/2026 từ bản dựng thử. Ghi chú trùng nhau ở nhiều 
 ### Phần II.24 Báo cáo quản lý về BPBĐ
 
 - (cả phần) 8 tính năng UC404 đến UC411 ứng với 8 báo cáo MH01 đến MH08 của SRS Báo cáo kết quả công tác BPBĐ (trên Website là UC292 đến UC299). SRS Báo cáo quản lý BPBĐ và bản bổ sung là các báo cáo thống kê hồ sơ đăng ký, không thuộc 8 tính năng này. Cần BA xác nhận căn cứ này.
-- (cả phần) Tên Trung tâm lấy đúng Danh mục Trung tâm giao dịch bảo đảm [DM_08] («Trung tâm đăng ký, giao dịch tài sản tại TP Hà Nội»), khác cách ghi trên Website («Trung tâm Đăng ký giao dịch, tài sản tại Hà Nội»).
 
 ### Phần II.25 Báo cáo quản lý về BTNN
 

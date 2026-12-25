@@ -129,7 +129,7 @@
   function gio() { var d = new Date(); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
   function ngan(ds) { return ds.length > 2 ? ds.slice(0, 2).join(', ') + ', +' + (ds.length - 2) + ' tỉnh' : ds.join(', '); }
   function nhomCk(nhan, ds, chon, bb, cls) {
-    return '<div class="fl ' + (cls || '') + '"><div class="fl-n">' + nhan + (bb ? '<span class="sao-bb">*</span>' : '') + '</div><div class="card" style="padding:6px 12px;margin:0">' +
+    return '<div class="fl ' + (cls || '') + '"><div class="fl-n">' + nhan + (bb ? '<span class="sao-bb">*</span>' : '') + '</div><div class="card" style="padding:12px;margin:0">' +
       ds.map(function (v) { return oTich(v, chon.indexOf(v) >= 0); }).join('') + '</div></div>';
   }
   function chonNhieu(ip, nhan, ds, tatCa) {
@@ -295,7 +295,7 @@
       })) : ghiNho('Chưa có thành viên. ' + (kt ? 'Kế hoạch kiểm tra chuyên ngành bắt buộc có tối thiểu 01 Trưởng đoàn.' : 'Không bắt buộc với kế hoạch theo dõi thi hành pháp luật.'))) + '</div>' +
       '<div class="btn-de"><i class="fa-solid fa-plus"></i> Thêm thành viên</div>';
     return muc('Đính kèm tài liệu', 'fa-paperclip') + TEP_KH.filter(function (x) { return kt || x[0] !== 'qd'; }).map(function (x) {
-      return khoiTep(g('tep:' + x[1], tep[x[0]] || []), x[1], { ghi: 'Định dạng ' + x[2] + '; tối đa 20MB.' });
+      return khoiTep(g('tep:' + x[1], tep[x[0]] || []), x[1], { ghi: 'Định dạng ' + x[2] + ', .jpg, .jpeg, .png; tối đa 20MB.' });
     }).join('');
   }
   function toanBoKh() { var d = document.createElement('div'); d.innerHTML = BUOC.map(function (x, j) { return thanKh(j, MB.tt); }).join(''); return docMan(d); }
@@ -407,7 +407,7 @@
     var k = khDang(tt), dem = function (t) { return k.dot.filter(function (d) { return t.indexOf(d.tt) >= 0; }).length; };
     return khung({ nav: nav({ tieuDe: 'Tiến độ thực hiện', lui: 'Chi tiết' }),
       body: '<div class="hs-p" style="margin:10px 0 0">Cập nhật tiến độ đợt của kế hoạch: <b>' + k.ma + '</b> — ' + k.ten + '</div>' +
-        oSo3([['Tổng đơn vị', k.dot.length, '#2563EB'], ['Hoàn thành', dem(['Hoàn thành']), '#059669'], ['Đang thực hiện', dem(['Đang thực hiện']), '#0EA5E9'], ['Chưa thực hiện', dem(['Chưa thực hiện']), '#6B7280'], ['Hoãn/Hủy', dem(['Hoãn', 'Hủy']), '#D97706']]) +
+        oSo3([['Tổng đơn vị', k.dot.length, '#2563EB'], ['Hoàn thành', dem(['Hoàn thành']), '#059669'], ['Đang thực hiện', dem(['Đang thực hiện']), '#0369A1'], ['Chưa thực hiện', dem(['Chưa thực hiện']), '#6B7280'], ['Hoãn/Hủy', dem(['Hoãn', 'Hủy']), '#D97706']]) +
         (k.dot.length ? k.dot.map(theDot).join('') : trongKq('Chưa gán đơn vị thực hiện nào cho kế hoạch này. Chọn «Thêm đơn vị KT/TD» để bắt đầu.', 'fa-building-circle-exclamation')),
       duoi: btn('Xuất file tiến độ', 't') + btn('Thêm đơn vị KT/TD', 'f') });
   }
@@ -503,8 +503,8 @@
         muc(kt ? 'Văn bản kết luận' : 'Báo cáo theo dõi', 'fa-file-signature') +
         truong(kt ? 'Số kết luận kiểm tra' : 'Số báo cáo theo dõi', g('soKl'), { ph: 'Số hiệu văn bản...', goiY: 'Bắt buộc khi chọn Lưu.' }) + truong('Ngày ký văn bản', g('ngayKy'), { ngay: 1 }) +
         truong('Người ký văn bản', g('nguoiKy', LANH_DAO[0]), { ds: LANH_DAO }) +
-        '<div class="tep-kl">' + khoiTep(t.kl || [], 'File văn bản kết luận / báo cáo chính thức', { bb: 1, ghi: 'Bắt buộc khi chọn Lưu. Chọn PDF scan có chữ ký; 01 tệp .pdf, tối đa 20MB.' }).replace(' data-bb="1"', '') + '</div>' +
-        khoiTep(t.bb || [], 'File biên bản làm việc', { ghi: '01 tệp .pdf, .doc, .docx; tối đa 20MB.' }) + khoiTep(t.khac || [], 'Tài liệu thu thập liên quan khác', { ghi: 'Chọn nhiều tài liệu .pdf, .doc, .docx; tối đa 20MB mỗi tệp.' }),
+        '<div class="tep-kl">' + khoiTep(t.kl || [], 'File văn bản kết luận / báo cáo chính thức', { bb: 1, mot: 1, ghi: 'Bắt buộc khi chọn Lưu. Chọn bản quét hoặc ảnh chụp có chữ ký; 01 tệp .pdf, .jpg, .jpeg, .png, tối đa 20MB.' }).replace(' data-bb="1"', '') + '</div>' +
+        khoiTep(t.bb || [], 'File biên bản làm việc', { mot: 1, ghi: '01 tệp .pdf, .doc, .docx, .jpg, .jpeg, .png; tối đa 20MB.' }) + khoiTep(t.khac || [], 'Tài liệu thu thập liên quan khác', { ghi: 'Chọn nhiều tài liệu .pdf, .doc, .docx, .jpg, .jpeg, .png; tối đa 20MB mỗi tệp.' }),
       duoi: btn('Lưu nháp', 't') + btn('Lưu', 'f', 'fa-circle-check') });
   }
   function luuKq(nhap) {

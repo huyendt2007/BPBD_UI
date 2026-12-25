@@ -1,11 +1,11 @@
 /* Phần II.04 Đăng ký biện pháp bảo đảm - Ứng dụng Khách hàng.
    Căn cứ: SRS Đăng ký mới biện pháp bảo đảm trên Website Khách hàng (Dang_ky_moi_BPBD.md: MH01 Nhập liệu, MH02 Xem trước, Popup Tra cứu thông tin chủ thể,
    Popup Import Bảng thông tin Số khung, Popup Import Bảng thông tin Phương tiện); SRS Thanh toán trực tuyến (tham chiếu);
-   trang Website dang_ky_bpbd_main.html, dang_ky_bpbd_thanh_toan.html; Mẫu số 01 kèm Nghị định số 99/2022/NĐ-CP (câu cam đoan).
+   trang Website dang_ky_bpbd_main.html, dang_ky_bpbd_thanh_toan.html.
    II.04-01 là gốc tab «Đăng ký», lối vào mọi dịch vụ; các dịch vụ II.05 đến II.09 do phần tương ứng dựng.
    Thanh toán dùng phần TT (màn TT-01); theo dõi hồ sơ dùng phần II.10 (màn II.10-02). */
 (function () {
-  var MA = 'DK-2026-00905', SO_DK = '1505156461', PIN = '6153', PHI = 80000, HOM_NAY = '22/12/2026';
+  var MA = 'DK-2026-00905', SO_DK = '1505156461', PIN = '6153', PHI = mucPhi('Đăng ký lần đầu'), HOM_NAY = '22/12/2026';
   var NGUOI = { ten: 'Nguyễn Thị Lan', dc: 'Số 12 phố Tràng Thi, Phường Cửa Nam, Thành phố Hà Nội, Việt Nam',
     ben: { ct: 0, lct: 'Công dân Việt Nam', ten: 'NGUYỄN THỊ LAN', qg: 'Việt Nam', tinh: 'Thành phố Hà Nội', xa: 'Phường Cửa Nam', dcct: 'Số 12 phố Tràng Thi' } };
 
@@ -13,7 +13,7 @@
   var NYC = ['Bên bảo đảm', 'Bên nhận bảo đảm', 'Quản tài viên/ Doanh nghiệp quản lý, thanh lý tài sản', 'Chi nhánh của pháp nhân, người đại diện'];
   var TH = ['Chi nhánh của pháp nhân được pháp nhân giao nhiệm vụ thực hiện yêu cầu đăng ký', 'Người đại diện, đăng ký qua tài khoản của người được đại diện', 'Người đại diện, đăng ký qua tài khoản đăng ký trực tuyến của người đại diện'];
   var NHAN_MA_TK = 'Mã số tài khoản đăng ký trực tuyến của người được đại diện';
-  var CQ = ['Trung tâm đăng ký giao dịch, tài sản tại TP Hà Nội', 'Trung tâm đăng ký giao dịch, tài sản tại TP Đà Nẵng', 'Trung tâm đăng ký giao dịch, tài sản tại TP Hồ Chí Minh'];
+  var CQ = TRUNG_TAM;
   var LOAI_BP = ['Thế chấp', 'Bảo lưu quyền sở hữu', 'Cầm cố', 'Đặt cọc', 'Ký cược', 'Ký quỹ'];
   var LOAI_HD = ['Hợp đồng cho thuê tài chính', 'Hợp đồng thuê tài sản có thời hạn 1 năm trở lên', 'Hợp đồng chuyển giao quyền đòi nợ, khoản phải thu, quyền yêu cầu thanh toán khác', 'Hợp đồng ký gửi'];
   var QUY_MO = ['Bên bảo đảm sử dụng khoản vay cho tiêu dùng cá nhân', 'Bên bảo đảm là công ty có ít hơn 10 nhân viên', 'Bên bảo đảm là công ty có từ 10 đến 299 nhân viên', 'Bên bảo đảm là công ty có từ 300 nhân viên hoặc nhiều hơn'];
@@ -66,7 +66,6 @@
   var HD_NGAY = 'Kê khai ngày công chứng, chứng thực (áp dụng đối với hợp đồng được công chứng, chứng thực); ngày có hiệu lực theo thỏa thuận trong hợp đồng (áp dụng đối với hợp đồng không được công chứng); ngày ký hợp đồng (áp dụng đối với hợp đồng không được công chứng, chứng thực và các bên không có thỏa thuận về ngày có hiệu lực trong hợp đồng).';
   var HD_NU = 'Phân loại các doanh nghiệp có yếu tố nữ giới theo một tiêu chí sau: (a) Nữ giới nắm giữ từ 51% cổ phiếu trở lên. (b) Nữ giới nắm giữ từ 20% cổ phiếu trở lên và có ít nhất một nữ giới là Tổng giám đốc (CEO)/Giám đốc điều hành (COO) hay nắm giữ một chức danh quản lý cao cấp.';
   var LUU_Y_BS = 'Lưu ý: Để có đủ thông tin đáp ứng yêu cầu kết nối, chia sẻ dữ liệu với Cục CSGT, đề nghị người yêu cầu đăng ký kê khai Biển số của phương tiện theo Giấy chứng nhận nhưng không nhập thông tin "(T)" hoặc "(V)", nếu có trên Giấy chứng nhận.';
-  var CAM_DOAN = 'Người yêu cầu đăng ký chịu trách nhiệm trước pháp luật về trung thực trong kê khai và về tính chính xác của thông tin được kê khai trong Phiếu yêu cầu này.';
   var LUU_NHAP_OK = 'Lưu nháp thành công! Dữ liệu của bạn đã được ghi lại tạm thời trên máy chủ.';
   var CK_TL1 = 'Hợp đồng bảo đảm có thỏa thuận chứng khoán tiếp tục được dùng để bảo đảm khi trở thành chứng khoán không đăng ký tập trung';
   var CK_TL2 = 'Văn bản xác nhận việc đăng ký biện pháp bảo đảm bằng chứng khoán đã đăng ký tập trung do Tổng công ty lưu ký và bù trừ chứng khoán Việt Nam cấp';
@@ -121,19 +120,6 @@
   function hop(chu, kieu) {
     var m = { vang: ['rgba(245,158,11,.16)', '#D97706', 'fa-triangle-exclamation'], xanh: ['rgba(37,99,235,.10)', '#2563EB', 'fa-circle-info'], do: ['rgba(220,38,38,.10)', '#DC2626', 'fa-circle-xmark'] }[kieu || 'vang'];
     return '<div style="background:' + m[0] + ';color:var(--label);border-radius:12px;padding:10px 12px;font-size:14px;line-height:20px;margin:8px 0"><i class="fa-solid ' + m[2] + '" style="color:' + m[1] + ';margin-right:6px"></i>' + chu + '</div>';
-  }
-  /* Tệp chỉ nhận 01 tệp .pdf: tệp mới ghi đè tệp cũ; ảnh chụp tài liệu được chuyển thành tệp PDF (bổ sung cho mobile) */
-  function chiPdf(k) {
-    var ds = k && k.querySelector('.kt-ds'); if (!ds) return;
-    new MutationObserver(function () {
-      var r = ds.querySelectorAll('.row'); if (!r.length) return;
-      var cuoi = r[r.length - 1], n = cuoi.querySelector('.r-n');
-      if (!/\.pdf$/i.test(n.textContent)) {
-        n.textContent = n.textContent.replace(/\.[a-z0-9]+$/i, '') + '.pdf';
-        var ic = cuoi.querySelector('.r-ic'); if (ic) { ic.style.setProperty('--m', '#DC2626'); ic.innerHTML = '<i class="fa-solid fa-file-pdf"></i>'; }
-      }
-      for (var i = 0; i < r.length - 1; i++) r[i].remove();
-    }).observe(ds, { childList: true });
   }
   function inHoa(goc, nhan) {
     var fl = timFl(goc, nhan, 1), o = fl && fl.querySelector('input'); if (!o) return;
@@ -202,10 +188,10 @@
   }
   function moBieuPhi() {
     MB.bang({ tieuDe: 'Biểu phí đăng ký', noiDung: '<div class="grp">' + [
-      ['Đăng ký lần đầu', '80.000 VNĐ'], ['Đăng ký thay đổi', '60.000 VNĐ'], ['Xóa đăng ký', '20.000 VNĐ'],
-      ['Thông báo xử lý tài sản bảo đảm lần đầu', '30.000 VNĐ'], ['Thay đổi thông báo xử lý tài sản bảo đảm', '30.000 VNĐ'], ['Xóa thông báo xử lý tài sản bảo đảm', '20.000 VNĐ'],
-      ['Yêu cầu cung cấp thông tin', '15.000 VNĐ'], ['Bản sao điện tử', '50.000 VNĐ'], ['Bản sao giấy', '25.000 VNĐ/bản']
-    ].map(function (d) { return kv(d[0], d[1]); }).join('') + '</div>' + ghiNho('Hồ sơ thuộc trường hợp được miễn nghĩa vụ nộp phí không phải thanh toán.') });
+      'Đăng ký lần đầu', 'Đăng ký thay đổi', 'Xóa đăng ký',
+      'Thông báo xử lý tài sản bảo đảm lần đầu', 'Thay đổi thông báo xử lý tài sản bảo đảm', 'Xóa đăng ký thông báo xử lý tài sản bảo đảm',
+      'Yêu cầu cung cấp thông tin', 'Bản sao điện tử', 'Bản sao giấy'
+    ].map(function (d) { return kv(d, tien(mucPhi(d)) + (d === 'Bản sao giấy' ? '/bản' : '')); }).join('') + '</div>' + ghiNho('Hồ sơ thuộc trường hợp được miễn nghĩa vụ nộp phí không phải thanh toán.') });
   }
 
   /* ========== Mở phiếu đăng ký mới ==========
@@ -239,7 +225,7 @@
         '<div class="k-th"><div class="fl-n">Trường hợp<span class="sao-bb">*</span></div><div class="grp g-th">' +
           TH.map(function (t, i) { return chon(t, '', f.th === i); }).join('') + '</div><div style="height:12px"></div></div>' +
         '<div class="k-ma">' + truong(NHAN_MA_TK, f.maTK || '', { bb: 1, ph: 'Nhập mã số tài khoản', goiY: 'Thông tin biện pháp bảo đảm được cập nhật vào tài khoản của người được đại diện, không cập nhật vào tài khoản của người đại diện. Trường hợp này không phải tải văn bản về đại diện.' }) + '</div>' +
-        '<div class="k-tl">' + khoiTep(f.tl || [], 'Tài liệu chứng minh', { bb: 1, ghi: 'Chỉ nhận 01 tệp định dạng .pdf. Dung lượng tệp tin tối đa 20MB.' }) + '</div>' +
+        '<div class="k-tl">' + khoiTep(f.tl || [], 'Tài liệu chứng minh', { bb: 1, mot: 1, ghi: 'Chỉ nhận 01 tệp định dạng .pdf, .jpg, .jpeg, .png. Dung lượng tệp tin tối đa 20MB.' }) + '</div>' +
         nhom('', [kv('Họ và tên', NGUOI.ten), kv('Địa chỉ', NGUOI.dc)]) +
         muc('Thông tin chung', 'fa-file-contract') +
         truong('Cơ quan tiếp nhận', f.cq || CQ[0], { bb: 1, ds: CQ, nguon: 'Danh mục Trung tâm đăng ký giao dịch bảo đảm' }) +
@@ -254,7 +240,7 @@
         '<div style="display:flex;align-items:center;gap:10px;margin:4px 0 10px"><div class="ck ck-nu" style="flex:1"><i class="fa-' + (f.nu ? 'solid fa-square-check' : 'regular fa-square') + '"></i>Chủ doanh nghiệp là nữ giới?</div>' +
           '<span class="lk lk-hd-nu" style="font-size:14px;flex:none"><i class="fa-solid fa-circle-info"></i> Giải thích</span></div>' +
         oTich('Trường hợp được miễn nghĩa vụ nộp phí', f.mien).replace('class="ck"', 'class="ck ck-mien"') +
-        '<div class="k-mien">' + khoiTep(f.tlMien || [], 'Tài liệu chứng minh được miễn nghĩa vụ nộp phí', { bb: 1, ghi: GOI_Y_MIEN }) + '</div>',
+        '<div class="k-mien">' + khoiTep(f.tlMien || [], 'Tài liệu chứng minh được miễn nghĩa vụ nộp phí', { bb: 1, mot: 1, ghi: GOI_Y_MIEN }) + '</div>',
       duoi: duoiBuoc(dk) });
   }
   function docB1(scr) {
@@ -282,7 +268,6 @@
       kt.querySelector('.fl-n').innerHTML = '<i class="fa-solid fa-paperclip"></i> ' + tenTepB1(f) + '<span class="sao-bb">*</span>';
       scr.querySelector('.k-mien').style.display = f.mien ? '' : 'none';
     }
-    chiPdf(scr.querySelector('.k-tl .khoi-tep')); chiPdf(scr.querySelector('.k-mien .khoi-tep'));
     hien();
     scr.querySelector('.body').addEventListener('mb-doi', function () { hien(); luuB1(scr); tuLuu(dk, 'II.04-03'); });
     scr.querySelector('.body').addEventListener('input', function () { luuB1(scr); });
@@ -296,6 +281,7 @@
     var ok = MB.kiem(scr);
     if (f.ngay && soNgay(f.ngay) > soNgay(HOM_NAY)) dau = dau || loiO(scr, 'Ngày có hiệu lực của hợp đồng', 'Ngày nhập vào không được lớn hơn ngày hiện tại');
     if (!ok || dau) { if (dau) cuonToi(dau); return; }
+    if (!MB.kiemDai([[NHAN_MA_TK, 50], ['Số hợp đồng', 100]], scr)) return;
     dk.f1 = f; tuLuu(dk, 'II.04-04');
     MB.di('II.04-04');
   }
@@ -505,14 +491,14 @@
       '<div style="display:flex;justify-content:space-between;align-items:center;margin:2px 0 8px;font-size:14px"><span class="lk"><i class="fa-solid fa-filter"></i> Tìm kiếm ' + ten + '</span>' +
         (loc ? '<span class="hs-p">Đang hiển thị ' + hien + '/' + ds.length + ' · <span class="lk">Xóa lọc</span></span>' : '<span class="hs-p">' + ds.length + ' ' + ten + '</span>') + '</div>' +
       (hien ? oTich('Chọn tất cả', false).replace('class="ck"', 'class="ck chon-het" data-loai="' + loai + '"') : '') +
-      '<div class="ds-dong">' + (ds.length ? ds.map(function (r, i) { return khopLoc(r, loc, loai) ? theDong(r, i, loai) : ''; }).join('') : trongKq('Chưa có dữ liệu.', xe ? 'fa-car-side' : 'fa-ship')) + '</div>' +
-      (xe && dk.canCM ? khoiTep(dk.f4.tlCM || [], 'Tài liệu chứng minh quyền sở hữu phương tiện', { bb: 1, ghi: 'Chỉ nhận 01 tệp định dạng .pdf. Dung lượng tệp tin tối đa 20MB.' }).replace('class="khoi-tep"', 'class="khoi-tep k-cm"') : '') +
+      '<div class="ds-dong">' + (ds.length ? ds.map(function (r, i) { return khopLoc(r, loc, loai) ? theDong(r, i, loai) : ''; }).join('') + (hien ? '' : trongKq('<span style="color:var(--red)">Kết quả tìm kiếm không tồn tại.</span>', 'fa-magnifying-glass')) : trongKq('Chưa có dữ liệu.', xe ? 'fa-car-side' : 'fa-ship')) + '</div>' +
+      (xe && dk.canCM ? khoiTep(dk.f4.tlCM || [], 'Tài liệu chứng minh quyền sở hữu phương tiện', { bb: 1, mot: 1, ghi: 'Chỉ nhận 01 tệp định dạng .pdf, .jpg, .jpeg, .png. Dung lượng tệp tin tối đa 20MB.' }).replace('class="khoi-tep"', 'class="khoi-tep k-cm"') : '') +
       nhom('', [dong({ ic: 'fa-file-excel', mau: '#047857', chu: 'Tải file mẫu ' + ten, phu: xe ? 'Mau_Import_SoKhung.xlsx' : 'Mau_Import_PhuongTien.xlsx' }),
         dong({ ic: 'fa-file-import', mau: '#2563EB', chu: 'Gửi tệp tin danh sách ' + ten, phu: 'Tệp Excel (.xls, .xlsx)' })]) + '<div style="height:10px"></div>';
   }
   function manBuoc4(tt) {
     var dk = DK(tt), f = dk.f4 || {}, t = dk.tich;
-    function k(key, html) { return oTich(tenLTS(key), !!t[key]).replace('class="ck"', 'class="ck ck-ts" data-ts="' + key + '" style="align-items:flex-start;line-height:21px;margin:10px 0 6px"') + '<div class="k-ts" data-ts="' + key + '" style="padding-left:6px">' + html + '</div>'; }
+    function k(key, html) { return oTich(tenLTS(key), !!t[key]).replace('class="ck"', 'class="ck ck-ts" data-ts="' + key + '" style="align-items:flex-start;line-height:21px;margin:14px 0 9px"') + '<div class="k-ts" data-ts="' + key + '" style="padding-left:6px">' + html + '</div>'; }
     var qts = truong('Tên quyền tài sản được dùng để bảo đảm', f.qTen || '', { bb: 1, cao: 1, ph: 'Kê khai tên quyền cụ thể hoặc các, tất cả quyền tài sản.' }) +
       '<div class="fl-n">Căn cứ phát sinh quyền<span class="sao-bb">*</span></div><div class="grp g-can">' + chon('Quyền tài sản phát sinh từ hợp đồng', '', f.qCan === 0) + chon('Quyền tài sản phát sinh từ căn cứ khác', '', f.qCan === 1) + '</div><div style="height:12px"></div>' +
       '<div class="k-qhd">' + truong('Tên hợp đồng', f.qHdTen || '', { bb: 1, ph: 'Nhập tên hợp đồng' }) + truong('Số hợp đồng', f.qHdSo || '', { ph: 'Nhập số hợp đồng' }) +
@@ -527,9 +513,8 @@
       '<div class="k-hh" data-h="kho">' + truong('Địa chỉ hoặc số hiệu kho hoặc dấu hiệu khác của vị trí kho hàng', f.hhDc || '', { bb: 1, cao: 1, ph: 'Nhập địa chỉ, số hiệu hoặc dấu hiệu của vị trí kho hàng' }) + '</div>';
     var ck = truong('Mô tả chứng khoán', f.ckMt || '', { bb: 1, cao: 1, ph: 'Nhập mô tả chứng khoán' }) +
       '<div class="fl-n">Thời điểm đăng ký biện pháp bảo đảm bằng chứng khoán đã đăng ký tập trung tại Tổng công ty lưu ký và bù trừ chứng khoán Việt Nam</div>' +
-      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:0 10px">' + truong('Giờ', f.ckGio || '', { bb: 1, so: 1, ph: 'hh' }) + truong('Phút', f.ckPhut || '', { bb: 1, so: 1, ph: 'mm' }) + '</div>' +
-      '<div style="display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:0 10px">' + truong('Ngày', f.ckNgay || '', { bb: 1, so: 1, ph: 'dd' }) + truong('Tháng', f.ckThang || '', { bb: 1, so: 1, ph: 'mm' }) + truong('Năm', f.ckNam || '', { bb: 1, so: 1, ph: 'yyyy' }) + '</div>' +
-      '<div class="k-ck1">' + khoiTep(f.ckTl1 || [], CK_TL1, { bb: 1 }) + '</div><div class="k-ck2">' + khoiTep(f.ckTl2 || [], CK_TL2, { bb: 1 }) + '</div>' +
+      oThoiDiem({ gio: f.ckGio, phut: f.ckPhut, ngay: f.ckNgay, thang: f.ckThang, nam: f.ckNam }) +
+      '<div class="k-ck1">' + khoiTep(f.ckTl1 || [], CK_TL1, { bb: 1, mot: 1 }) + '</div><div class="k-ck2">' + khoiTep(f.ckTl2 || [], CK_TL2, { bb: 1, mot: 1 }) + '</div>' +
       '<div class="hint">Dung lượng mỗi tệp tin tối đa 20MB.</div><div style="height:12px"></div>';
     var moTa = function (key, v) { return '<div class="mt-' + key + '">' + truong('', v || '', { cao: 1, ph: 'Nhập mô tả tài sản' }) + '</div>'; };
     return khung({ nav: dk.tb ? nav({ tieuDe: dk.tb, lui: '' }) : navBuoc(dk),
@@ -583,7 +568,6 @@
       c.addEventListener('mb-doi', function (e) { [].forEach.call(ds, function (o) { dat(o, e.detail); }); });
       [].forEach.call(ds, function (o) { o.addEventListener('mb-doi', function () { dat(c, [].every.call(ds, ckOn)); }); });
     });
-    ['.k-ck1 .khoi-tep', '.k-ck2 .khoi-tep', '.k-cm'].forEach(function (s) { chiPdf(scr.querySelector(s)); });
     hien();
     scr.querySelector('.body').addEventListener('mb-doi', function () { var e = scr.querySelector('.lb-lts + .er'); if (e) e.remove(); hien(); luuB4(scr); tuLuu(dk, 'II.04-07'); });
     scr.querySelector('.body').addEventListener('input', function () { luuB4(scr); });
@@ -672,6 +656,7 @@
       if (!f.ckTl2.length) dau = dau || loiSau(scr.querySelector('.k-ck2 .fl-n'), 'Vui lòng đính kèm Văn bản xác nhận việc đăng ký biện pháp bảo đảm bằng chứng khoán đã đăng ký tập trung.');
     }
     var ok = MB.kiem(scr);
+    if (t.ck) ok = MB.kiemThoiDiem(scr, soNgay(HOM_NAY)) && ok;
     ['cay', 'ds'].forEach(function (k) { if (t[k] && !f[k + 'Mt']) { var ip = scr.querySelector('.mt-' + k + ' .ip'); ip.classList.add('err'); dau = dau || loiSau(ip, 'Đây là trường bắt buộc'); } });
     if (t.qts && f.qCan < 0) dau = dau || loiSau(scr.querySelector('.g-can'), 'Vui lòng chọn căn cứ phát sinh quyền: từ hợp đồng hoặc từ căn cứ khác.');
     if (t.qts && f.qCan === 0 && soNgay(f.qHdNgay) > soNgay(HOM_NAY)) dau = loiO(scr, 'Thời điểm có hiệu lực', 'Thời điểm có hiệu lực không được lớn hơn ngày hiện tại') || dau;
@@ -686,6 +671,8 @@
       });
     });
     if (!ok || dau) { if (dau) cuonToi(dau); return; }
+    if (!MB.kiemDai([['Tên quyền tài sản được dùng để bảo đảm', 2000], ['Tên hợp đồng', 500], ['Số hợp đồng', 100], ['Các bên tham gia xác lập hợp đồng', 2000], ['Tên căn cứ', 500], ['Tên chủ thể ban hành căn cứ', 500], ['Số căn cứ', 100],
+      ['Tên hàng hóa, giá trị hàng hóa hoặc loại hàng hóa', 2000], ['Địa chỉ hoặc số hiệu kho hoặc dấu hiệu khác của vị trí kho hàng', 2000], ['Mô tả chứng khoán', 2000]], scr)) return;
     /* Các trường hợp cảnh báo khi Tiếp tục (dữ liệu mẫu nêu ở thuyết minh) */
     function hopDo(chu) { return '<div style="text-align:center"><i class="fa-solid fa-circle-xmark" style="color:#DC2626;font-size:34px;margin-bottom:8px"></i><br>' + chu + '</div>'; }
     var moTa = [t.cay ? f.cayMt : '', t.ds ? f.dsMt : ''].join(' ');
@@ -696,7 +683,7 @@
     if (maCK) { MB.hoi('Thông báo', hopDo('Mã chứng khoán ' + maCK + ' đã được lưu ký tập trung'), [['Đóng', 'dam']]); return; }
     var kcc = t.xe && dk.xe.filter(function (r) { return KHONG_CHINH_CHU.indexOf(r.sk) >= 0; })[0];
     if (kcc && !(f.tlCM && f.tlCM.length)) {
-      MB.hoi('CẢNH BÁO', '<div style="text-align:center"><i class="fa-solid fa-triangle-exclamation" style="color:#D97706;font-size:34px;margin-bottom:8px"></i><br>Phương tiện có số khung ' + esc(kcc.sk) + ' không thuộc sở hữu của Bên bảo đảm theo dữ liệu đăng ký phương tiện. Vui lòng tải lên tài liệu chứng minh.</div>',
+      MB.hoi('CẢNH BÁO', '<div style="text-align:center"><i class="fa-solid fa-triangle-exclamation" style="color:#D97706;font-size:34px;margin-bottom:8px"></i><br>Phương tiện không thuộc sở hữu của Bên bảo đảm theo dữ liệu đăng ký xe của Cục Cảnh sát giao thông (C08). Vui lòng tải lên tài liệu chứng minh sở hữu (Hợp đồng mua bán, Giấy chứng nhận đăng ký...) dưới dạng tệp PDF để tiếp tục.</div>',
         [['Đóng', 'dam', function () { dk.canCM = 1; MB.ve(); MB.sau(function () { cuonToi(MB.$('.k-cm')); }, 300); }]]);
       return;
     }
@@ -754,8 +741,8 @@
     if ((r.giay || r.dt) && !r.cq) dau = dau || loiO(scr, 'Tên và địa chỉ cơ quan tiếp nhận thông báo', 'Vui lòng nhập Tên và địa chỉ cơ quan tiếp nhận thông báo.');
     if (!r.giay && !r.dt && r.cq) dau = dau || loiO(scr, 'Tên và địa chỉ cơ quan tiếp nhận thông báo', 'Vui lòng chọn yêu cầu thông báo bằng bản giấy hoặc bản điện tử.');
     if (!ok || dau) { if (dau) cuonToi(dau); return; }
-    if (!MB.kiemDai(xe ? [['Nhãn hiệu, màu sơn', 255], ['Số khung', 50], ['Số máy', 50], ['Biển số', 50]]
-      : [['Tên phương tiện, nhãn hiệu', 255], ['Tên/Họ tên chủ phương tiện/Chủ sở hữu', 255], ['Số đăng ký, cơ quan cấp giấy chứng nhận', 50], ['Cấp phương tiện', 50]], scr)) return;
+    if (!MB.kiemDai((xe ? [['Nhãn hiệu, màu sơn', 255], ['Số khung', 50], ['Số máy', 50], ['Biển số', 50]]
+      : [['Tên phương tiện, nhãn hiệu', 255], ['Tên/Họ tên chủ phương tiện/Chủ sở hữu', 255], ['Số đăng ký, cơ quan cấp giấy chứng nhận', 255], ['Cấp phương tiện', 50]]).concat([['Tên và địa chỉ cơ quan tiếp nhận thông báo', 500]]), scr)) return;
     dk[x.loai][x.i] = r; MB.tt.dkDong = null; tuLuu(dk);
     MB.lui(); MB.bao('Đã lưu thông tin ' + (xe ? 'số khung' : 'phương tiện') + ' dòng ' + (x.i + 1) + '.');
   }
@@ -821,14 +808,11 @@
         nhomXem('Thông tin người đăng ký', i1, 'II.04-03') + nhomXem('Thông tin chung', i2, 'II.04-03') +
         nhomXem('Đăng ký lần đầu', [kv('Thời điểm đăng ký', HOM_NAY + ' ' + gioGiay())]) + bb + nb +
         '<div class="gh">' + tenTS(dk) + '<span class="sua" data-di="II.04-07" style="color:var(--tint)">Sửa</span></div>' + xemTS(dk) +
-        '<div class="gh">Lệ phí</div><div class="tien"><div style="font-size:14px;opacity:.85">Lệ phí đăng ký lần đầu</div><div class="tien-s">' + (mien ? '0 VNĐ (Miễn lệ phí)' : tien(PHI)) + '</div></div>' +
-        '<div style="height:12px"></div>' + oTich(CAM_DOAN, false).replace('class="ck"', 'class="ck ck-cam" style="align-items:flex-start;line-height:21px"'),
+        '<div class="gh">Lệ phí</div><div class="tien"><div style="font-size:14px;opacity:.85">Lệ phí đăng ký lần đầu</div><div class="tien-s">' + (mien ? '0 VNĐ (Miễn lệ phí)' : tien(PHI)) + '</div></div>',
       duoi: btn('Quay lại', 't') + btn('Xác nhận và thanh toán', 'f') });
   }
   function guiHoSo() {
-    var scr = MB.scr(), dk = DK(MB.tt), f = F1(dk), hd = hinh(dk) === 1, mien = !!f.mien;
-    boLoi(scr);
-    if (!ckOn(scr.querySelector('.ck-cam'))) { cuonToi(loiSau(scr.querySelector('.ck-cam'), 'Vui lòng tích xác nhận cam đoan trước khi gửi hồ sơ.')); return; }
+    var dk = DK(MB.tt), f = F1(dk), hd = hinh(dk) === 1, mien = !!f.mien;
     dk.ma = dk.ma || MA; dk.daGui = 1;
     MB.tt.hoSo = { ma: dk.ma, loai: 'Đăng ký lần đầu', tt: 'Chờ thanh toán', soDK: '', ngay: HOM_NAY + ' ' + gio() };
     MB.tt.thanhToan = { loai: 'Đăng ký biện pháp bảo đảm', ma: dk.ma, phi: mien ? 0 : PHI, sau: 'II.10-02', moi: 1, mien: mien ? 1 : 0,
@@ -866,18 +850,17 @@
       ['UC336', 'Đăng ký mới BPBĐ bằng Chứng khoán đã đăng ký tập trung trở thành chứng khoán không đăng ký tập trung'],
       ['UC340', 'Đăng ký mới BPBĐ bằng các loại Hợp đồng']],
     nguon: ['SRS Đăng ký mới biện pháp bảo đảm trên Website Khách hàng (MH01 Nhập liệu, MH02 Xem trước, Popup Tra cứu thông tin chủ thể, Popup Import Bảng thông tin Số khung, Popup Import Bảng thông tin Phương tiện)',
-      'SRS Thanh toán trực tuyến (tham chiếu)', 'SRS Tiếp nhận hồ sơ giấy (biểu phí)', 'Website khách hàng: dang_ky_bpbd_main.html, dang_ky_bpbd_thanh_toan.html', 'Mẫu số 01 kèm Nghị định số 99/2022/NĐ-CP (câu cam đoan)'],
+      'SRS Thanh toán trực tuyến (tham chiếu)', 'SRS Tiếp nhận hồ sơ giấy (biểu phí)', 'Website khách hàng: dang_ky_bpbd_main.html, dang_ky_bpbd_thanh_toan.html'],
     ghi: ['Luồng: «Đăng ký biện pháp bảo đảm mới» mở thẳng phiếu như Website (MH01), không có màn chọn loại tài sản trước. 4 bước kê khai tách từ MH01 (II.04-03, 04, 06, 07; kê khai chủ thể II.04-05, một dòng số khung hoặc phương tiện II.04-08), Xem lại theo MH02 (II.04-09), rồi Thanh toán trực tuyến (TT-01).',
       'Cả 8 UC dùng chung một phiếu: Loại tài sản chọn ở phần Tài sản bảo đảm (II.04-07) theo [DM_07], mặc định chưa tích loại nào; một hồ sơ chọn một hoặc nhiều loại, tích loại nào thì hiện khối nhập của loại đó. Các loại hợp đồng (UC340) chọn ở Loại hình giao dịch «Hợp đồng» của phần Thông tin chung.',
       'Phiếu đi tuần tự (quy tắc 5a): mỗi màn một phần, thanh bước ở đầu (Thông tin chung, Bên bảo đảm, Bên nhận bảo đảm, Tài sản, Xem lại); đáy có «Quay lại» (về phần trước) và «Tiếp tục» (kiểm trường bắt buộc rồi sang phần sau). «Lưu nháp» đặt trên thanh tiêu đề. Ở «Xem lại», «Sửa» mở đúng phần, «Tiếp tục» đi tiếp theo thứ tự. Không có màn danh sách các phần.',
-      'Đầu ra cho phần khác: MB.tt.hoSo = { ma, loai: «Đăng ký lần đầu», tt: «Chờ thanh toán», soDK: «», ngay }; MB.tt.thanhToan = { loai: «Đăng ký biện pháp bảo đảm», ma, phi: 80000 hoặc 0, sau: «II.10-02», moi: 1, mien, chiTiet, noiDung, soDK, pin } (soDK, pin chỉ hiện sau khi thanh toán thành công).',
+      'Đầu ra cho phần khác: MB.tt.hoSo = { ma, loai: «Đăng ký lần đầu», tt: «Chờ thanh toán», soDK: «», ngay }; MB.tt.thanhToan = { loai: «Đăng ký biện pháp bảo đảm», ma, phi: mucPhi(«Đăng ký lần đầu») hoặc 0, sau: «II.10-02», moi: 1, mien, chiTiet, noiDung, soDK, pin } (soDK, pin chỉ hiện sau khi thanh toán thành công).',
       'Nhận từ II.10 (Cập nhật hồ sơ Lưu nháp): MB.tt.hoSoNhap = { ma, loai, ngay } mở II.04-03 ở chế độ cập nhật (nạp hồ sơ mẫu đã lưu, tiêu đề màn là «Cập nhật hồ sơ nháp»); các bước có «Hủy», bước Tài sản có «Cập nhật» thay «Lưu nháp», «Tiếp tục» theo chức năng 7, 8 MH01.',
-      'Cần BA xác nhận: Lệ phí 80.000 VNĐ lấy từ biểu phí trong SRS Tiếp nhận hồ sơ giấy (Website Quản trị) và trang Website; SRS Đăng ký mới chỉ ghi lấy theo Danh mục cấu hình Biểu phí.',
-      'Cần BA xác nhận: Tên Trung tâm theo [DM_08] trong SRS là «Trung tâm đăng ký giao dịch, tài sản tại TP …»; trang Website ghi «Trung tâm đăng ký, giao dịch tài sản tại TP …». Bản dựng thử dùng câu chữ SRS.',
-      'Cần BA xác nhận: SRS MH02 không có ô cam đoan; bản mobile bổ sung ô tích theo câu của Mẫu số 01 kèm Nghị định số 99/2022/NĐ-CP, chưa tích thì báo «Vui lòng tích xác nhận cam đoan trước khi gửi hồ sơ.».',
-      'Cần BA xác nhận: SRS chỉ ghi «CẢNH BÁO: Phương tiện không thuộc sở hữu...» (TH5); câu đầy đủ trên màn do bản dựng thử đề xuất.'],
+      'Lệ phí của mọi loại giao dịch lấy từ bảng BIEU_PHI dùng chung, theo Cấu hình biểu phí của Website Quản trị.',
+      'Khối Chứng khoán: Giờ 0 đến 23, Phút 0 đến 59, Ngày 1 đến 31 và có trong tháng, Tháng 1 đến 12, Năm từ 1900 đến năm hiện tại; ngày không lớn hơn ngày hiện tại [MSG-ERR-VAL-008].',
+      'Cảnh báo không chính chủ (TH5) dùng câu đầy đủ của Website. Chờ khách hàng: nội dung chi tiết 5 lớp kiểm tra dữ liệu (SRS ghi sẽ xác nhận thêm với khách hàng).'],
     man: [
-      { ma: 'II.04-01', ten: 'Đăng ký', uc: 'UC312, UC316, UC320, UC324, UC328, UC332, UC336, UC340',
+      { ma: 'II.04-01', lamMoi: 0, ten: 'Đăng ký', uc: 'UC312, UC316, UC320, UC324, UC328, UC332, UC336, UC340',
         ghi: ['Gốc tab «Đăng ký»: lối vào mọi dịch vụ đăng ký và cung cấp thông tin, mỗi dịch vụ một thẻ màu. Đăng ký mới mở thẳng phiếu (II.04-03 Bước 1); các thẻ khác mở màn bắt đầu của phần II.05, II.06, II.09, II.07, II.08.',
           'Thẻ vàng «Tiếp tục hồ sơ đang kê khai» chỉ hiện khi hồ sơ đã tự động lưu nháp và chưa gửi; bấm để mở lại đúng bước đang kê khai (bổ sung cho mobile).',
           '«Biểu phí đăng ký» mở bảng lệ phí theo SRS Tiếp nhận hồ sơ giấy (bổ sung cho mobile). «Hồ sơ đã thực hiện» mở tab Hồ sơ (II.10-01).'],
@@ -897,7 +880,7 @@
       { ma: 'II.04-03', ten: 'Bước 1: Thông tin người đăng ký và thông tin chung', cha: 'II.04-01', uc: 'UC312, UC316, UC320, UC324, UC328, UC332, UC336, UC340',
         ghi: ['Màn đầu của phiếu: «Đăng ký biện pháp bảo đảm mới» (II.04-01, Trang chủ) mở thẳng màn này như Website MH01, không chọn loại tài sản trước. Loại tài sản chọn ở phần Tài sản bảo đảm (II.04-07). «Quay lại» ở phần này rời phiếu về màn đã mở phiếu, hồ sơ được tự động lưu nháp.',
           'Căn cứ: SRS Đăng ký mới, MH01 khối I và II. Người yêu cầu đăng ký theo [DM_03] (4 giá trị), mặc định chưa chọn. Trường hợp (radio 3 lựa chọn) chỉ hiện khi chọn «Chi nhánh của pháp nhân, người đại diện».',
-          'Tài liệu chứng minh hiện theo SRS: Quản tài viên; Chi nhánh với trường hợp 1, 2 (tên tài liệu đổi theo trường hợp); Bên bảo đảm với Cầm cố, Đặt cọc, Ký cược, Ký quỹ. Chỉ nhận 01 tệp .pdf, tối đa 20MB ([MSG-ERR-FILE-001], [MSG-ERR-FILE-002]); tệp mới ghi đè tệp cũ; ảnh chụp tài liệu được chuyển thành PDF (bổ sung cho mobile).',
+          'Tài liệu chứng minh hiện theo SRS: Quản tài viên; Chi nhánh với trường hợp 1, 2 (tên tài liệu đổi theo trường hợp); Bên bảo đảm với Cầm cố, Đặt cọc, Ký cược, Ký quỹ. Chỉ nhận 01 tệp .pdf hoặc ảnh chụp, tối đa 20MB ([MSG-ERR-FILE-001], [MSG-ERR-FILE-002]); tệp mới ghi đè tệp cũ.',
           'Loại hình giao dịch dùng nút phân đoạn (Website: hộp chọn); đổi Loại hình, Loại biện pháp, Loại hợp đồng thì tên bước trên thanh tiến trình và tiêu đề các bước sau đổi theo SRS mục III, IV, V.',
           'Ngày có hiệu lực lớn hơn ngày hiện tại: [MSG-ERR-VAL-008]. Bỏ trống ô bắt buộc: [MSG-ERR-VAL-001] dưới ô. Tích miễn phí mà chưa đính kèm: câu riêng của SRS.',
           '«Hướng dẫn kê khai ngày có hiệu lực», «Giải thích» (Chủ doanh nghiệp là nữ giới) mở bảng chữ theo Danh mục Gợi ý giải thích (Website: rê chuột).',
@@ -964,7 +947,7 @@
 
       { ma: 'II.04-09', ten: 'Bước 5: Xem lại và gửi hồ sơ', cha: 'II.04-07', uc: 'UC312, UC316, UC320, UC324, UC328, UC332, UC336, UC340',
         ghi: ['Căn cứ: SRS Đăng ký mới, MH02 Xem trước: I Thông tin người đăng ký, II Thông tin chung (« VNĐ», «Có»), III Đăng ký lần đầu (Thời điểm đăng ký dd/mm/yyyy hh:mm:ss), IV, V danh sách chỉ đọc, VI tài sản theo từng loại; ô trống hiện «---». Bấm dòng tệp để xem.',
-          '«Sửa» ở đầu từng mục mở lại bước tương ứng (bổ sung cho mobile). Ô cam đoan bổ sung theo Mẫu số 01 (xem Cần BA xác nhận ở thuyết minh phần).',
+          '«Sửa» ở đầu từng mục mở lại bước tương ứng (bổ sung cho mobile). Không có ô cam đoan, như SRS và Website.',
           '«Xác nhận và thanh toán»: Nguồn tiếp nhận «Trực tuyến». TH2 (không miễn phí): lưu hồ sơ «Chờ thanh toán», nội dung thanh toán «Thanh toan le phi dang ky moi ho so [Mã hồ sơ]», sang TT-01. TH1 (miễn phí): sang TT-01 với «0 VNĐ (Miễn lệ phí)», bấm Thanh toán không qua cổng, hiện «GỬI HỒ SƠ THÀNH CÔNG».',
           '«Quay lại»: về bước Tài sản bảo đảm, giữ nguyên dữ liệu.'],
         ve: manXemLai,

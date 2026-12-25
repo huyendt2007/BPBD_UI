@@ -9,9 +9,9 @@
    Đầu ra khi thành công: MB.tt.thanhToan.xong = 1, ketQua = 'thanh_cong' (hoặc 'mien'), luc; MB.tt.hoSo cùng mã chuyển «Chờ duyệt». */
 (function () {
   var HOM_NAY = '22/12/2026';
-  var MAC_DINH = { loai: 'Đăng ký biện pháp bảo đảm', ma: 'DK-2026-00905', phi: 80000, sau: 'II.10-02', moi: 1,
+  var MAC_DINH = { loai: 'Đăng ký biện pháp bảo đảm', ma: 'DK-2026-00905', phi: mucPhi('Đăng ký lần đầu'), sau: 'II.10-02', moi: 1,
     chiTiet: [['Loại hình giao dịch', 'Biện pháp bảo đảm'], ['Loại biện pháp', 'Thế chấp']], soDK: '1505156461', pin: '6153', noiDung: 'Thanh toan le phi dang ky moi ho so DK-2026-00905' };
-  var THU_HUONG = 'Trung tâm đăng ký giao dịch, tài sản tại TP Hà Nội';
+  var THU_HUONG = TRUNG_TAM[0];
 
   /* ---------- Tiện ích ---------- */
   function TT(tt) { tt = tt || MB.tt; return tt.thanhToan || (tt.thanhToan = JSON.parse(JSON.stringify(MAC_DINH))); }
@@ -72,8 +72,7 @@
     if (khongDuocTT(t)) {
       return khung({ nav: nav({ tieuDe: 'Thanh toán', lui: '' }), body: body + hopDo('Hồ sơ không tồn tại, không thuộc quyền của bạn hoặc không ở trạng thái được phép thanh toán.'), duoi: btn('Quay lại hồ sơ', 'f') });
     }
-    if (vuaGui(t)) body += '<div style="display:flex;margin-top:14px">' + btn('Thanh toán sau', 't', 'fa-clock') + '</div>';
-    return khung({ nav: nav({ tieuDe: 'Thanh toán', lui: '' }), body: body, duoi: btn('Hủy và quay lại', 't') + btn('Thanh toán', 'f') });
+    return khung({ nav: nav({ tieuDe: 'Thanh toán', lui: '' }), body: body, duoi: btn('Hủy và quay lại', 't') + btn('Thanh toán', 'f') + (vuaGui(t) ? btn('Thanh toán sau', 't hang', 'fa-clock') : '') });
   }
   function batDauTT() {
     var t = TT();
@@ -96,7 +95,7 @@
     var dongCong = [['Đơn vị thụ hưởng', t.thuHuong || THU_HUONG], ['Mã giao dịch', t.maGD || 'GD2026122209410458'], ['Nội dung', noiDung(t)], ['Số hồ sơ', String(ds.length)]];
     return khung({ nav: nav({ tieuDe: '<i class="fa-solid fa-lock" style="font-size:12px;color:var(--green);margin-right:4px"></i>Cổng thanh toán', phai: '<span class="t-lk dong-cong">Đóng</span>' }),
       dau: '<div style="text-align:center;font-size:12px;line-height:16px;color:rgba(255,255,255,.78);padding:0 0 6px">Trang của Cổng thanh toán, kết nối bảo mật</div>',
-      body: '<div class="cho-cong" style="text-align:center;padding:110px 0 40px' + (chuyen ? '' : ';display:none') + '"><i class="fa-solid fa-spinner fa-spin" style="font-size:40px;color:var(--tint)"></i><div class="c-p" style="margin-top:18px">Đang chuyển sang Cổng thanh toán...</div></div>' +
+      body: '<div class="cho-cong" style="text-align:center;padding:110px 0 40px' + (chuyen ? '' : ';display:none') + '">' + dangCho(40) + '<div class="c-p" style="margin-top:18px">Đang chuyển sang Cổng thanh toán...</div></div>' +
         '<div class="cong"' + (chuyen ? ' style="display:none"' : '') + '>' +
           '<div style="background:#fff;color:#111827;border-radius:14px;padding:14px;box-shadow:0 1px 3px rgba(0,0,0,.12)">' +
             '<div style="font-size:12px;font-weight:600;letter-spacing:.4px;color:#6B7280">THÔNG TIN ĐƠN HÀNG</div>' +
@@ -107,7 +106,7 @@
             '<div style="font-size:15px;font-weight:600">Quét mã QR để thanh toán</div>' +
             '<div style="font-size:13px;color:#6B7280;margin:2px 0 10px">Dùng ứng dụng ngân hàng hoặc ví điện tử có chức năng quét mã</div>' +
             '<div style="width:180px;height:180px;margin:0 auto;border-radius:12px;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 0 1px #E5E7EB"><i class="fa-solid fa-qrcode" style="font-size:150px;color:#111827"></i></div>' +
-            '<div style="margin-top:10px;font-size:14px">Thời gian còn lại <b class="dem" style="color:#D97706">15:00</b></div>' +
+            '<div style="margin-top:10px;font-size:14px">Thời gian còn lại <b class="dem" style="color:#B45309">15:00</b></div>' +
             '<div class="tt-cho" style="font-size:13px;color:#6B7280;margin-top:4px"><i class="fa-solid fa-circle-notch fa-spin"></i> Đang chờ cổng thanh toán phản hồi...</div>' +
             '<div style="display:flex;margin-top:12px">' + btn('Mở ứng dụng ngân hàng', 'f', 'fa-building-columns') + '</div>' +
             '<div style="margin-top:12px"><span class="lk huy-cong" style="color:#DC2626">Hủy giao dịch</span></div>' +
@@ -164,9 +163,8 @@
     return khung({ nav: nav({ tieuDe: 'Kết quả thanh toán' }),
       body: dauTrang(t, mp ? 'Thanh toán lệ phí' : tieuDe(t)) + '<div class="tron ok" style="margin:22px auto 22px"><i class="fa-solid fa-check"></i></div>' +
         '<div class="c-t" style="color:var(--green);font-size:20px">' + (mp ? 'GỬI HỒ SƠ THÀNH CÔNG' : 'THANH TOÁN THÀNH CÔNG') + '</div><div class="c-p">' + nd + '</div>' +
-        '<div class="grp">' + rows.join('') + '</div>' + pin +
-        '<div style="display:flex;margin-top:14px">' + btn('Trở về trang chủ', 't', 'fa-house') + '</div>',
-      duoi: nutTrai + btn(laBanSao(t) && !kemTB(t) ? 'Theo dõi yêu cầu' : 'Xem hồ sơ', 'f') });
+        '<div class="grp">' + rows.join('') + '</div>' + pin,
+      duoi: nutTrai + btn(laBanSao(t) && !kemTB(t) ? 'Theo dõi yêu cầu' : 'Xem hồ sơ', 'f') + btn('Trở về trang chủ', 't hang', 'fa-house') });
   }
 
   /* ========== TT-04, TT-05 Giao dịch thất bại, Phiên giao dịch hết hạn ========== */
@@ -201,13 +199,13 @@
       'Đầu vào: { loai, ma, phi, sau } bắt buộc; ma nhận một mã, chuỗi nhiều mã cách nhau dấu phẩy hoặc mảng; phi là số đồng, màn tự định dạng. Tùy chọn: moi, mien, chiTiet, noiDung, soDK, pin, soDKThamChieu, thuHuong.',
       'Đầu ra: thành công đặt MB.tt.thanhToan.xong = 1, ketQua «thanh_cong» hoặc «mien», luc; MB.tt.hoSo cùng mã chuyển «Chờ duyệt» (Phiếu đăng ký nhận thêm soDK). Thất bại, hết hạn: ketQua «that_bai», «het_han», hồ sơ giữ «Chờ thanh toán».',
       'Thanh toán nhiều hồ sơ (II.10-04) và cấp mã số sử dụng cơ sở dữ liệu (II.11): thành công thì mở thẳng MB.tt.thanhToan.sau (II.10-05, II.11-06) là màn kết quả riêng của phần đó; thất bại, hết hạn dùng TT-04, TT-05.',
-      'Cần BA xác nhận: SRS chỉ gọi chung là «Cổng thanh toán», chưa nêu tên, địa chỉ và giao diện của cổng; nội dung trang cổng ở TT-02 là minh họa.',
+      'Chờ khách hàng: tên, địa chỉ và giao diện của Cổng thanh toán; nội dung trang cổng ở TT-02 là minh họa.',
       '«Thanh toán lại» (MH03a, MH03b của SRS Thanh toán trực tuyến, đã sửa ngày 22/12/2026): tạo giao dịch mới cho cùng hồ sơ rồi chuyển lại Cổng thanh toán; ứng dụng mở lại TT-01.'],
     man: [
       { ma: 'TT-01', ten: 'Thanh toán lệ phí',
         ghi: ['Căn cứ: SRS Thanh toán trực tuyến, MH01; tiêu đề, nhãn mã theo MH02 (Đăng ký thay đổi, Xóa đăng ký, Bản sao, Cấp mã số). Đọc MB.tt.thanhToan; chưa có thì dùng hồ sơ mẫu DK-2026-00905, 80.000 VNĐ.',
           'Khối «Thông tin khoản phí» gồm Loại hình giao dịch và thông tin chi tiết khoản phí do phần gọi sang truyền (Loại biện pháp, Loại hợp đồng, Tiêu chí yêu cầu, Số lượng bản sao). Nội dung thanh toán là trường hệ thống, chỉ gửi sang Cổng thanh toán. Nhiều hồ sơ: liệt kê từng mã, số tiền là tổng lệ phí.',
-          'Cần BA xác nhận: SRS có trường «Ghi chú biểu phí» dưới Số tiền lệ phí nhưng không nêu câu chữ theo từng loại hồ sơ; bản dựng không hiện trường này theo quy tắc không đưa ghi chú nguồn lên màn hình (README, mục 3, quy tắc 5f).',
+          'Không hiện «Ghi chú biểu phí» dưới Số tiền lệ phí theo quy tắc chung của ứng dụng (README, mục 3, quy tắc 5f).',
           '«Hủy và quay lại» (chức năng 4 MH01): không tạo giao dịch, về màn trước bước thanh toán, hồ sơ giữ «Chờ thanh toán».',
           '«Thanh toán»: tạo Mã giao dịch thanh toán, chuyển sang trang Cổng thanh toán (TT-02). Miễn lệ phí (TH1 MH02 Đăng ký mới): «0 VNĐ (Miễn lệ phí)», không qua cổng, sang TT-03 «GỬI HỒ SƠ THÀNH CÔNG».',
           '«Thanh toán sau» (chức năng 2 MH01): chỉ với hồ sơ Phiếu đăng ký vừa gửi, có phí; không hiện khi mở từ mục Hồ sơ. Giữ «Chờ thanh toán», mở tab Hồ sơ và báo câu của SRS (thay «Quản lý yêu cầu đã đăng ký» bằng «mục Hồ sơ»).',
@@ -215,8 +213,9 @@
         ve: manTT01,
         bam: [
           ['.bb .btn', '?Thanh toán', batDauTT, '«Thanh toán»', 'TT-02 trang Cổng thanh toán (miễn lệ phí: TT-03)'],
+          ['.nv-l, .nv-b', null, function () { huyGiaoDich(); }, 'Nút quay lại', 'màn trước bước thanh toán, hồ sơ giữ Chờ thanh toán'],
           ['.bb .btn', '?Hủy và quay lại', huyGiaoDich, '«Hủy và quay lại»', 'màn trước bước thanh toán, không tạo giao dịch, hồ sơ giữ Chờ thanh toán'],
-          ['.body .btn', '?Thanh toán sau', thanhToanSau, '«Thanh toán sau»', 'II.10-01 Hồ sơ, hồ sơ giữ Chờ thanh toán'],
+          ['.bb .btn', '?Thanh toán sau', thanhToanSau, '«Thanh toán sau»', 'II.10-01 Hồ sơ, hồ sơ giữ Chờ thanh toán'],
           ['.bb .btn', '?Quay lại hồ sơ', function () { MB.di(TT().sau || 'II.10-02'); }, '«Quay lại hồ sơ»', 'màn xem hồ sơ (MB.tt.thanhToan.sau)']
         ] },
       { ma: 'TT-02', ten: 'Trang Cổng thanh toán', cha: 'TT-01', them: true,
@@ -241,7 +240,7 @@
           ['.bb .btn', '?Theo dõi yêu cầu', function () { MB.tt.loc10 = { seg: 1, tt: 'Tất cả' }; MB.di('II.10-01', 0); }, '«Theo dõi yêu cầu» (bản sao)', 'II.10-01 Hồ sơ, mở sẵn danh sách Bản sao'],
           ['.bb .btn', '?Xem biên lai', function () { var t = TT(); MB.xemTep('Bien_lai_' + dsMa(t)[0] + '.pdf', { tieuDe: 'BIÊN LAI THU PHÍ, LỆ PHÍ ĐIỆN TỬ', ky: true }); }, '«Xem biên lai»', 'xem biên lai PDF'],
           ['.bb .btn', '?Tải bản sao & Thông báo', function () { var t = TT(); MB.xemTep('Ban_sao_' + dsMa(t)[0] + '.pdf', { tieuDe: 'BẢN SAO VĂN BẢN CHỨNG NHẬN KÈM THÔNG BÁO', ky: true }); }, '«Tải bản sao & Thông báo»', 'xem tệp PDF ký số'],
-          ['.btn', 'Trở về trang chủ', function () {
+          ['.bb .btn', 'Trở về trang chủ', function () {
             /* Mở thanh toán từ mục Hồ sơ thì quay về danh sách đã mở (SRS MH02 chức năng 1) */
             var n = MB.DM.ngan, truoc = n[n.indexOf('TT-01') - 1] || '';
             MB.di(/^II\.10-/.test(truoc) ? 'II.10-01' : 'II.03-01', 0);

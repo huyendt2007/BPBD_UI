@@ -27,7 +27,8 @@
   };
   /* Mã số mẫu: hợp lệ CQ-102938, TX-839210, 1L-002931; bị khóa TX-204518; hết hạn TX-117342 */
   var MA_HOP_LE = ['CQ-102938', 'TX-839210', '1L-002931'], MA_KHOA = ['TX-204518'], MA_HET_HAN = ['TX-117342'];
-  var PHI_TX_CAU_HINH = 300000, PHI_TX = 150000, PHI_1L = 10000;
+  /* Thường xuyên: thanh toán từ 01/07 thu 50% (ngày mẫu 22/12/2026) */
+  var PHI_TX_CAU_HINH = mucPhi('Mã số sử dụng cơ sở dữ liệu thường xuyên'), PHI_TX = PHI_TX_CAU_HINH / 2, PHI_1L = mucPhi('Mã số sử dụng cơ sở dữ liệu một lần');
   var YC_TX = { rq: 'RQ-20261222-0007', ma: 'TX-839210', ngay: '22/12/2026', luc: '22/12/2026 10:20:15', phi: PHI_TX };
   var MA_1L_MOI = '1L-418075';
 
@@ -324,7 +325,7 @@
         '<div class="tien"><div class="r-p">Mã số sử dụng CSDL của bạn</div><div class="tien-s" style="letter-spacing:1px">' + c.ma + '</div>' +
         '<div class="r-p" style="margin-top:4px"><span class="lk sao-ma" style="color:#fff;font-weight:600"><i class="fa-regular fa-copy"></i> Sao chép mã số</span></div></div>' +
         (tx ? '<div class="note"><i class="fa-solid fa-envelope-circle-check"></i><span>Thông báo kích hoạt mã số kèm Biên lai thu phí điện tử đã nộp (đã ký số điện tử) đã được gửi đến địa chỉ email đăng ký của bạn.</span></div>'
-          : '<div class="card" style="border-left:4px solid #D97706"><div style="display:flex;gap:8px;align-items:center;color:#D97706;font-weight:700;font-size:15px"><i class="fa-solid fa-triangle-exclamation"></i>LƯU Ý QUAN TRỌNG</div>' +
+          : '<div class="card" style="border-left:4px solid #D97706"><div style="display:flex;gap:8px;align-items:center;color:var(--orange);font-weight:700;font-size:15px"><i class="fa-solid fa-triangle-exclamation"></i>LƯU Ý QUAN TRỌNG</div>' +
             '<div class="hs-p" style="margin-top:4px;font-size:14px;line-height:19px;color:var(--label)">Hãy sao chép và ghi lại mã số này ngay lập tức. Để bảo mật thông tin, hệ thống KHÔNG gửi mã số này qua email. Mã số này chỉ có hiệu lực cho duy nhất 1 lần tra cứu thông tin thành công.</div></div>'),
       duoi: btn('Quay lại trang chủ', 't') + btn('Tra cứu ngay', 'f') });
   }
@@ -409,9 +410,9 @@
       'Bổ sung cho mobile: quét mã QR trên văn bản chứng nhận để tra cứu hồ sơ thủ tục hành chính; quét số đăng ký, số khung bằng camera; sao chép mã số, số tài khoản.',
       'Mã số mẫu để thử: hợp lệ CQ-102938, TX-839210, 1L-002931 (mã một lần chỉ dùng được 01 lượt); bị khóa TX-204518; hết hạn TX-117342. Dữ liệu giả lập: mã bất kỳ đúng định dạng đều dùng được; mã kết thúc bằng 0000 hoặc sai định dạng báo không tồn tại.',
       'Phần Thanh toán (TT-01) cần chuyển về màn MB.tt.thanhToan.sau (II.11-06) khi giao dịch thành công; II.11-06 kích hoạt mã (MB.tt.maTX hoặc MB.tt.ma1L).',
-      'Cần BA xác nhận: nội dung mã QR in trên văn bản chứng nhận (bản dựng thử coi là Mã hồ sơ thủ tục hành chính).',
+      'Chờ khách hàng: nội dung mã QR in trên văn bản chứng nhận (đang coi là Mã hồ sơ thủ tục hành chính).',
       'Sau khi đăng nhập từ «Cấp mã Thường xuyên», ứng dụng tự chuyển tới màn đã hẹn (MB.tt.sauDangNhap) theo SRS MH02, MH03.',
-      'Mức phí cấp mã (thường xuyên 300.000 VNĐ/năm theo cấu hình, một lần 10.000 VNĐ) là giá trị mẫu theo trang Website; mức phí thật lấy từ cấu hình biểu phí.'],
+      'Mức phí cấp mã (thường xuyên 300.000 VNĐ/năm theo cấu hình, một lần 10.000 VNĐ) lấy theo Cấu hình biểu phí.'],
     man: [
       { ma: 'II.11-01', ten: 'Tra cứu', uc: 'UC305, UC351, UC352, UC353, UC354', cha: 'II.01-01',
         ghi: ['Căn cứ: SRS Tra cứu hồ sơ theo mã số sử dụng CSDL, MH01 khối I «Bạn chưa có mã số sử dụng cơ sở dữ liệu»; SRS Tra cứu mã hồ sơ thủ tục hành chính. Gốc tab «Tra cứu».',
@@ -525,7 +526,7 @@
 
       { ma: 'II.11-16', ten: 'Quét mã QR trên văn bản chứng nhận', them: true, cha: 'II.11-01',
         ghi: ['Bổ sung cho mobile: camera quét mã QR in trên văn bản chứng nhận, đọc được mã hồ sơ thì mở II.11-12 Kết quả tra cứu hồ sơ thủ tục hành chính. Trong bấm thử, máy tự đọc sau khoảng 1,6 giây.',
-          'Cần BA xác nhận: nội dung mã QR (mã hồ sơ thủ tục hành chính hay số đăng ký) và việc in mã QR trên văn bản chứng nhận.'],
+          'Chờ khách hàng: nội dung mã QR (mã hồ sơ thủ tục hành chính hay số đăng ký) và việc in mã QR trên văn bản chứng nhận.'],
         ve: function (tt) {
           return phuLen(veGoc(tt), '<div class="lop"><div class="quet"><div class="q-dau"><span class="q-huy">Hủy</span><span>Quét mã QR</span><i class="fa-solid fa-bolt"></i></div><div class="q-khung"><div class="q-tia"></div></div>' +
             '<div class="q-ghi">Đưa mã QR trên văn bản chứng nhận vào giữa khung, máy tự đọc</div></div></div>');

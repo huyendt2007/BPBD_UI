@@ -5,7 +5,7 @@
    Trạng thái dùng chung trong MB.tt: vaiTro ('cv' Chuyên viên nghiệp vụ, 'ld' Lãnh đạo đơn vị; đặt ở màn đăng nhập II.01-01),
    htMa (mã yêu cầu đang xem), htVt (vai trò của màn chi tiết), htLoc (bộ lọc), htSua (thay đổi khi thao tác), htSo (số liệu cho Trang chủ). */
 (function () {
-  var CQ = 'Trung tâm Đăng ký giao dịch, tài sản tại Thành phố Hà Nội';
+  var CQ = 'Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội';
   var TOI = 'Trần Thu Hà';
   var CV = ['Trần Thu Hà', 'Nguyễn Hoàng Nam', 'Phạm Thị Lan', 'Lê Anh Tuấn', 'Đặng Quốc Việt'];
   var TT = ['Chờ tiếp nhận', 'Đang xử lý', 'Yêu cầu làm rõ', 'Hoàn thành'];
@@ -97,7 +97,7 @@
   function bong(m, i) {
     return '<div class="bub ' + (m.ai === 'cb' ? 'minh' : 'ho') + '"><div style="font-size:12px;line-height:16px;font-weight:600;opacity:.9;margin-bottom:3px">#' + (i + 1) + ' · ' + m.ten + '</div>' +
       '<div style="font-size:12px;line-height:16px;opacity:.85;margin-bottom:4px">' + m.loai + '</div>' + m.noi +
-      (m.tep || []).map(function (t) { return '<div class="tep"><i class="fa-solid ' + (/\.pdf$/i.test(t[0]) ? 'fa-file-pdf' : 'fa-file-image') + '"></i><span>' + t[0] + '</span></div>'; }).join('') +
+      (m.tep || []).map(function (t) { var ten = tenTep(t); return '<div class="tep" data-tep="' + escA(t[0]) + '"><i class="fa-solid ' + (/\.pdf$/i.test(t[0]) ? 'fa-file-pdf' : 'fa-file-image') + '"></i><span>' + (t[0].indexOf(ten + '.') === 0 ? '' : esc(ten) + '<br>') + t[0] + '</span></div>'; }).join('') +
       '<div class="bub-m">' + m.thoi + '</div></div>';
   }
   function nutCo(lop, icon, so) { return '<span class="ni ' + lop + '"><i class="fa-solid ' + icon + '"></i>' + (so ? '<b class="bdg">' + so + '</b>' : '') + '</span>'; }
@@ -164,7 +164,7 @@
     if (r.tt === 'Hoàn thành') ghi = ghiNho('<i class="fa-solid fa-circle-check"></i> Yêu cầu đã hoàn thành xử lý.');
     var body = '<div class="ht-ct" data-ma="' + r.ma + '" data-vt="' + v + '"></div>' + theTrangThai(r) +
       muc('Nội dung yêu cầu', 'fa-message') + '<div class="card"><div class="hs-l" style="font-weight:600">' + r.tieu + '</div><div style="margin-top:6px;font-size:15px;line-height:21px">' + r.noi + '</div></div>' +
-      (r.tep.length ? khoiTep(r.tep, 'Tài liệu đính kèm', { chiXem: 1 }) : '') +
+      (r.tep.length ? khoiTep(r.tep, 'Tài liệu đính kèm', { chiXem: 1, coTen: 1 }) : '') +
       muc('Thông tin chung', 'fa-circle-info') +
       '<div class="grp">' + [kv('Cơ quan tiếp nhận', CQ), kv('Họ tên người gửi', r.nguoi), kv('Email', '<span style="overflow-wrap:anywhere">' + r.email + '</span>'), kv('Cán bộ phụ trách', r.cb ? r.cb + ' (Chuyên viên)' : 'Chưa phân công'),
         kv('Đơn vị / Phòng ban', r.cb ? CQ : '—'), kv('Ngày tiếp nhận/Phản hồi', r.ngayPH || '—')].join('') + '</div>' +
@@ -183,7 +183,7 @@
     ['.btn', '?Yêu cầu làm rõ', function () { MB.tt.htMa = maCT(); MB.di('II.21-06'); }, '«Yêu cầu làm rõ»', 'II.21-06 Đề nghị làm rõ'],
     ['.btn', '?Phân công', function () { MB.tt.htMa = maCT(); MB.di('II.21-03'); }, '«Phân công»', 'II.21-03 Phân công xử lý'],
     ['.btn', '?Hủy phân công', function () { MB.tt.htMa = maCT(); MB.di('II.21-04'); }, '«Hủy phân công»', 'II.21-04 Hủy phân công'],
-    ['.chat .tep', '?', function (el) { MB.xemTep(el.textContent.trim(), { ky: false }); }, 'Tệp trong lịch sử trao đổi', 'xem tệp']
+    ['.chat .tep', '?', function (el) { MB.xemTep(el.dataset.tep, { ky: false }); }, 'Tệp trong lịch sử trao đổi', 'xem tệp']
   ];
 
   /* Hiện câu lỗi ngay dưới ô có nhãn tương ứng trên màn đang mở */
@@ -207,7 +207,7 @@
       } else if (er) er.remove();
     }, true);
   }
-  function dsTep() { return MB.$$('.kt-ds .row').map(function (r) { var p = r.querySelector('.r-p'); return [r.querySelector('.r-n').textContent, p ? p.textContent : '']; }); }
+  function dsTep() { return MB.docTep(MB.scr()); }
   function gioiHanChu(scr, n) { var o = scr.querySelector('.ip.cao textarea'); if (o) o.maxLength = n; }
 
   MB.phan({
@@ -281,14 +281,14 @@
         ghi: ['Căn cứ: SRS MH05. Chỉ Chuyên viên được phân công, yêu cầu ở trạng thái Đang xử lý.',
           'Câu hỏi hỗ trợ: nội dung yêu cầu của khách hàng, chỉ đọc, trong ngoặc kép. Nội dung câu trả lời / Hướng dẫn xử lý: bắt buộc, tối đa 2000 ký tự.',
           'Tài liệu đính kèm theo [BR-FILE-011]: tối đa 3 tệp .pdf, .jpg, .jpeg, .png, mỗi tệp tối đa 20 MB ([MSG-ERR-FILE-004]); sai định dạng báo «Chỉ hỗ trợ đính kèm tệp tin pdf hoặc các định dạng ảnh. Không hỗ trợ tệp tin định dạng khác.»; thêm tệp thứ tư báo «Chỉ cho phép đính kèm tối đa 3 tệp tin.». Không hiện dòng ghi chú định dạng dưới khối.',
-          'Khác Website: mobile không có cột «Tên tài liệu, văn bản» cho từng tệp; tên tài liệu lấy theo tên tệp (bỏ phần mở rộng). Cần BA xác nhận.',
+          'Mỗi tệp có ô «Tên tài liệu, văn bản» bắt buộc, điền sẵn theo tên tệp (bỏ phần mở rộng) và sửa được.',
           'Hợp lệ: ghi nội dung vào lịch sử trao đổi, chuyển Hoàn thành, cập nhật ngày phản hồi, đồng bộ sang cổng khách hàng, báo «Đã gửi câu trả lời hỗ trợ thành công. Yêu cầu đổi trạng thái sang Hoàn thành.».'],
         ve: function (tt) {
           var r = lay(tt.htMa || MAC_DINH, tt);
           return khung({ nav: nav({ tieuDe: 'Soạn câu trả lời', lui: 'Quay lại' }),
             body: tomTat(r) + '<div class="fl-n">Câu hỏi hỗ trợ</div><div class="card" style="font-style:italic;font-size:15px;line-height:21px">"' + r.noi + '"</div>' +
               truong('Nội dung câu trả lời / Hướng dẫn xử lý', '', { bb: 1, cao: 1, ph: 'Viết chi tiết câu trả lời hoặc các bước hướng dẫn giải quyết lỗi kỹ thuật...' }) +
-              khoiTep([], 'Tài liệu đính kèm'),
+              khoiTep([], 'Tài liệu đính kèm', { coTen: 1 }),
             duoi: btn('Hủy', 't') + btn('Gửi câu trả lời', 'f', 'fa-paper-plane') });
         },
         bam: [['.btn', 'Gửi câu trả lời', function () {
@@ -309,7 +309,7 @@
           return khung({ nav: nav({ tieuDe: 'Đề nghị làm rõ', lui: 'Quay lại' }),
             body: tomTat(r) + '<div class="hs-p" style="margin:12px 2px;font-size:14px;line-height:19px">Hồ sơ sẽ đổi sang trạng thái Yêu cầu làm rõ.</div>' +
               truong('Nội dung yêu cầu làm rõ', '', { bb: 1, cao: 1, ph: 'Ví dụ: Vui lòng bổ sung tệp đính kèm bản quét màu chất lượng cao của Giấy chứng nhận quyền sở hữu phương tiện để đối chiếu lại...' }) +
-              khoiTep([], 'Tài liệu đính kèm'),
+              khoiTep([], 'Tài liệu đính kèm', { coTen: 1 }),
             duoi: btn('Hủy', 't') + btn('Gửi yêu cầu', 'f', 'fa-paper-plane') });
         },
         bam: [['.btn', 'Gửi yêu cầu', function () {

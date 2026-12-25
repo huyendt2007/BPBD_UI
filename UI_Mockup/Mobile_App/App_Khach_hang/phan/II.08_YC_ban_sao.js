@@ -4,9 +4,9 @@
    trang Website lap_yeu_cau_sao_luc_main.html, lap_yeu_cau_sao_luc_thanh_toan.html, lap_yeu_cau_cung_cap_ban_sao_kem_thong_bao_main.html, ..._thanh_toan.html, copy_pdf_signed.html.
    Thanh toán dùng phần TT (màn TT-01); theo dõi hồ sơ dùng phần II.10. */
 (function () {
-  var CQ = ['Trung tâm Đăng ký giao dịch, tài sản tại Hà Nội', 'Trung tâm Đăng ký giao dịch, tài sản tại Đà Nẵng', 'Trung tâm Đăng ký giao dịch, tài sản tại Thành phố Hồ Chí Minh'];
+  var CQ = TRUNG_TAM;
   var LOAI_BS = ['Bản sao giấy', 'Bản sao điện tử'];
-  var DON_GIA = 30000;
+  var PHI_KTB = mucPhi('Bản sao kèm thông báo');
   var NGUOI = { ten: 'Nguyễn Thị Lan', dc: 'Số 12 phố Tràng Thi, Phường Cửa Nam, Thành phố Hà Nội, Việt Nam' };
   var MA_VBCN = 'BS-20261222-000149', MA_KTB = 'BS-20261222-000152', NGAY_MOI = '22/12/2026 09:52';
   function xe(ten, nh, sk, sm, bs) { return [['Loại tài sản', 'Phương tiện giao thông cơ giới đường bộ, xe máy chuyên dùng CÓ số khung (ô tô, mô tô, xe gắn máy...)'], ['Tên phương tiện', ten], ['Nhãn hiệu, màu sơn', nh], ['Số khung', sk], ['Số máy', sm || '---'], ['Biển số', bs || '---']]; }
@@ -62,7 +62,7 @@
       return nhom(dau + (ds.length > 1 ? ' ' + (i + 1) : ''), (nhan ? [] : [kv('Loại chủ thể', /^Mã số thuế/.test(b[1]) ? 'Tổ chức có đăng ký kinh doanh trong nước' : 'Công dân Việt Nam'), kv('Số giấy tờ chứng minh tư cách pháp lý', b[1].replace(/^(Mã số thuế|Số định danh cá nhân) /, ''))]).concat([kv('Tên', b[0]), kv('Địa chỉ', b[b.length - 1])]));
     }).join('');
   }
-  function phiVbcn(loai, sl) { return loai === LOAI_BS[1] ? DON_GIA : DON_GIA * (sl || 1); }
+  function phiVbcn(loai, sl) { return mucPhi(loai, sl); }
   /* Số đăng ký giả lập bất kỳ dùng nội dung của hồ sơ mẫu; số kết thúc bằng 0000 coi như không tồn tại */
   function timHs(so) { if (/0000$/.test(so)) return null; return HS[so] || (HS[so] = HS['1505156435']); }
   function soGoc(tt) { return (tt.hoSoGoc && tt.hoSoGoc.soDK) || ''; }
@@ -90,8 +90,8 @@
   function capNhatPhi() {
     var loai = MB.giaTri('Loại cung cấp bản sao'), sl = parseInt(MB.giaTri('Số lượng bản sao cần cấp'), 10), p = MB.$('.k-phi span');
     if (!p) return;
-    p.textContent = loai === LOAI_BS[1] ? 'Lệ phí tạm tính: ' + tien(DON_GIA) + ' cho một bản sao điện tử.'
-      : 'Lệ phí tạm tính: ' + tien(DON_GIA * (sl > 0 && sl <= 100 ? sl : 1)) + ' (' + tien(DON_GIA) + ' cho mỗi bản sao giấy).';
+    p.textContent = loai === LOAI_BS[1] ? 'Lệ phí tạm tính: ' + tien(phiVbcn(loai)) + ' cho bản sao điện tử.'
+      : 'Lệ phí tạm tính: ' + tien(phiVbcn(loai, sl > 0 && sl <= 100 ? sl : 1)) + ' (' + tien(phiVbcn(loai, 1)) + ' cho mỗi bản sao giấy).';
   }
   function guiVbcn() {
     datLoi('');
@@ -99,7 +99,7 @@
     var so = MB.giaTri('Số đăng ký hồ sơ gốc'), loai = MB.giaTri('Loại cung cấp bản sao'), cq = MB.giaTri('Cơ quan tiếp nhận'), sl = 0;
     if (loai === LOAI_BS[0]) {
       var t = MB.giaTri('Số lượng bản sao cần cấp');
-      if (!/^\d+$/.test(t) || +t <= 0) { baoLoiO('Số lượng bản sao cần cấp', 'Số lượng bản sao phải là số nguyên dương lớn hơn 0'); return; }
+      if (!/^\d+$/.test(t) || +t <= 0) { baoLoiO('Số lượng bản sao cần cấp', 'Giá trị Số lượng bản sao cần cấp bắt buộc phải lớn hơn 0.'); return; }
       if (+t > 100) { baoLoiO('Số lượng bản sao cần cấp', 'Số lượng bản sao yêu cầu tối đa 100 bản trong một giao dịch.'); return; }
       sl = +t;
     }
@@ -130,7 +130,7 @@
         theBen('Bên thế chấp', h.bbd) + theBen('Bên nhận thế chấp', h.bnbd, 1) +
         h.ts.map(function (t, i) { return nhom('Tài sản thế chấp' + (h.ts.length > 1 ? ' ' + (i + 1) : ''), t.map(function (c) { return kv(c[0], c[1]); })); }).join('') +
         xemTep(tt.bsKtb ? tt.bsKtb.tep : [['Giay_de_nghi_cap_ban_sao.pdf', '312 KB']]) +
-        '<div class="gh">Lệ phí</div><div class="tien"><div class="hs-p">Lệ phí cung cấp bản sao kèm thông báo</div><div class="tien-s">' + tien(DON_GIA) + '</div></div>',
+        '<div class="gh">Lệ phí</div><div class="tien"><div class="hs-p">Lệ phí cung cấp bản sao kèm thông báo</div><div class="tien-s">' + tien(PHI_KTB) + '</div></div>',
       duoi: btn('Quay lại', 't') + btn('Gửi đăng ký', 'f') });
   }
 
@@ -142,8 +142,8 @@
     ghi: ['II.08-01 cho chọn một trong hai loại yêu cầu. Bản sao văn bản chứng nhận: II.08-02, II.08-03, rồi Thanh toán trực tuyến (TT-01). Bản sao kèm thông báo: II.08-04, II.08-05, rồi chuyển thẳng sang Thanh toán trực tuyến.',
       'Mở từ chi tiết hồ sơ (phần II.10) với hồ sơ gốc đã chọn (MB.tt.hoSoGoc): ô Số đăng ký hồ sơ gốc được điền sẵn.',
       'Số đăng ký mẫu (thống nhất với II.03, II.05, II.10): 1505156435 (hồ sơ dùng chung DK-2026-00871), 1505156436, 1505156438, 1505156447 đã hoàn thành, thuộc Trung tâm tại Hà Nội; 1505156440 đang xử lý. Dữ liệu giả lập: số bất kỳ khác vẫn đi tiếp (dùng nội dung của hồ sơ mẫu 1505156435); số kết thúc bằng 0000 báo không tồn tại.',
-      'Cần BA xác nhận: SRS Bản sao văn bản chứng nhận ghi câu lỗi Số lượng không hợp lệ «Số lượng bản sao phải là số nguyên dương lớn hơn 0», trong khi danh mục thông điệp [MSG-ERR-VAL-012] là «Giá trị [Tên trường] bắt buộc phải lớn hơn 0.». Bản dựng thử dùng câu trong SRS.',
-      'Cần BA xác nhận: đơn giá 30.000 VNĐ một bản lấy theo trang Website, SRS chỉ ghi tính theo biểu phí.'],
+      'Số lượng bằng 0, nhỏ hơn 0 hoặc không phải số nguyên: [MSG-ERR-VAL-012]; trên 100 bản: [MSG-ERR-BS-012].',
+      'Lệ phí theo Cấu hình biểu phí: bản sao giấy nhân với số lượng, bản sao điện tử tính một lần. Chờ khách hàng: mức phí bản sao kèm thông báo (Cấu hình biểu phí chưa có, đang dùng mức của trang Website).'],
     man: [
       { ma: 'II.08-01', ten: 'Chọn loại yêu cầu cung cấp bản sao', uc: 'UC348, UC349', cha: 'II.04-01',
         ghi: ['Màn chọn loại yêu cầu của mobile, thay cho hai mục menu riêng trên Website Khách hàng.',
@@ -167,7 +167,7 @@
           'Số đăng ký thuộc thẩm quyền Cơ quan tiếp nhận khác: hộp xác nhận [MSG-CFM-DK-012]; «Đồng ý» đổi Cơ quan tiếp nhận rồi gửi tiếp, «Hủy bỏ» giữ nguyên form. Thử: chọn Trung tâm tại Đà Nẵng với số 1505156447.',
           '«Hủy»: quay lại màn trước, không hỏi xác nhận. Hợp lệ: lưu hồ sơ, sinh Mã hồ sơ dạng BS-[YYYYMMDD]-[6 số], tính phí bằng đơn giá nhân số lượng (bản sao giấy) hoặc đơn giá (bản sao điện tử), sang II.08-03.',
           'Bổ sung cho mobile: quét mã QR trên văn bản chứng nhận để điền Số đăng ký; dòng lệ phí tạm tính cập nhật theo loại bản sao và số lượng.',
-          'Khối «Tài liệu kèm theo» cuối form (không bắt buộc; Chọn tệp, Chụp ảnh, xóa tệp): bổ sung theo giao dịch «Đính kèm các tài liệu liên quan» của UC348 trong danh sách UC v4. Website và SRS chưa có khối này. Cần khách hàng xác nhận loại tài liệu, định dạng, dung lượng và số tệp tối đa. Màn II.08-03 ghi số tệp đã đính kèm.'],
+          'Khối «Tài liệu kèm theo» cuối form (không bắt buộc; Chọn tệp, Chụp ảnh, xóa tệp): bổ sung theo giao dịch «Đính kèm các tài liệu liên quan» của UC348 trong danh sách UC v4. Website và SRS chưa có khối này. Chờ khách hàng: loại tài liệu, định dạng, dung lượng và số tệp tối đa. Màn II.08-03 ghi số tệp đã đính kèm.'],
         ve: manVbcn,
         bam: [['.btn', 'Gửi yêu cầu', guiVbcn, '«Gửi yêu cầu»', 'kiểm tra rồi sang II.08-03'], ['.btn', 'Hủy', 'lui', '«Hủy»']],
         sau: function (scr) {
@@ -189,7 +189,7 @@
           'Nút «Thanh toán» chỉ hiện khi hồ sơ ở trạng thái «Chờ thanh toán»; mở Thanh toán trực tuyến (TT-01) với Loại hình giao dịch «Cấp bản sao văn bản chứng nhận». «Về danh sách yêu cầu» mở tab Hồ sơ (II.10-01).',
           'Khác Website: câu hướng dẫn gọi mục «Hồ sơ» của ứng dụng thay cho «danh sách yêu cầu đã đăng ký».'],
         ve: function (tt) {
-          var b = tt.bsVbcn || { so: '1505156435', loai: LOAI_BS[0], sl: 2, phi: DON_GIA * 2 }, coPhi = b.phi > 0;
+          var b = tt.bsVbcn || { so: '1505156435', loai: LOAI_BS[0], sl: 2, phi: phiVbcn(LOAI_BS[0], 2) }, coPhi = b.phi > 0;
           return khung({ nav: nav({ tieuDe: 'Gửi yêu cầu' }),
             body: '<div class="tron ok"><i class="fa-solid fa-check"></i></div><div class="c-t">Gửi yêu cầu cung cấp bản sao thành công</div>' +
               '<div class="c-p">Hồ sơ yêu cầu cung cấp bản sao đã được ghi nhận. Quý khách có thể theo dõi tại mục Hồ sơ của ứng dụng.</div>' +
@@ -201,7 +201,7 @@
         },
         bam: [
           ['.btn', '?Thanh toán', function () {
-            var b = MB.tt.bsVbcn || { so: '1505156435', phi: DON_GIA * 2 };
+            var b = MB.tt.bsVbcn || { so: '1505156435', phi: phiVbcn(LOAI_BS[0], 2) };
             MB.tt.thanhToan = { loai: 'Cấp bản sao văn bản chứng nhận', ma: MA_VBCN, phi: b.phi, sau: 'II.10-07', soDKThamChieu: b.so, chiTiet: b.sl ? [['Số lượng bản sao', b.sl + ' bản']] : [] };
             MB.tt.hoSo = { ma: MA_VBCN, loai: 'Cấp bản sao văn bản chứng nhận', tt: 'Chờ thanh toán', soDK: b.so, ngay: NGAY_MOI };
             MB.di('TT-01');
@@ -244,7 +244,7 @@
         bam: [
           ['.btn', 'Gửi đăng ký', function () {
             var so = (MB.tt.bsKtb && MB.tt.bsKtb.so) || '1505156435';
-            MB.tt.thanhToan = { loai: 'Cung cấp bản sao kèm thông báo thế chấp', ma: MA_KTB, phi: DON_GIA, sau: 'II.10-07', soDKThamChieu: so };
+            MB.tt.thanhToan = { loai: 'Cung cấp bản sao kèm thông báo thế chấp', ma: MA_KTB, phi: PHI_KTB, sau: 'II.10-07', soDKThamChieu: so };
             MB.tt.hoSo = { ma: MA_KTB, loai: 'Cung cấp bản sao kèm thông báo thế chấp', tt: 'Chờ thanh toán', soDK: so, ngay: NGAY_MOI };
             MB.di('TT-01');
             MB.bao('Hồ sơ ' + MA_KTB + ' đã được ghi nhận. Đang chuyển sang màn hình thanh toán...');

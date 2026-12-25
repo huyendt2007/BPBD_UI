@@ -7,7 +7,7 @@
   var DM_CT = ['Công dân Việt Nam', 'Tổ chức có đăng ký kinh doanh trong nước', 'Người nước ngoài', 'Tổ chức nước ngoài', 'Tổ chức khác', 'Người không quốc tịch cư trú tại Việt Nam'];
   var TIEU_CHI = ['Số đăng ký', 'Bên bảo đảm', 'Số khung'];
   var NGUOI = { ten: 'Nguyễn Thị Lan', dc: 'Số 12 phố Tràng Thi, Phường Cửa Nam, Thành phố Hà Nội, Việt Nam' };
-  var MA_MOI = 'CCTT-20261222-000231', NGAY_MOI = '22/12/2026 09:41', PHI = 15000;
+  var MA_MOI = 'CCTT-20261222-000231', NGAY_MOI = '22/12/2026 09:41', PHI = mucPhi('Yêu cầu cung cấp thông tin');
   var VB_TIEU_DE = 'VĂN BẢN CUNG CẤP THÔNG TIN VỀ BIỆN PHÁP BẢO ĐẢM BẰNG ĐỘNG SẢN, CÂY HẰNG NĂM, CÔNG TRÌNH TẠM';
   /* Các yêu cầu đã gửi của tài khoản (dữ liệu mẫu) */
   var DS = [
@@ -37,10 +37,6 @@
   function viTri(sg) { return [].indexOf.call(sg.children, sg.querySelector('.on')); }
   /* Danh sách tệp đang có trong khối tài liệu: [[tên tệp, dung lượng]] */
   function tepTren(scr) { return [].map.call(scr.querySelectorAll('.kt-ds .tep-r'), function (r) { return [r.querySelector('.r-n').textContent, (r.querySelector('.r-p') || {}).textContent || '']; }); }
-  /* Khối tài liệu kèm theo ở màn Xem lại (chỉ xem) */
-  function xemTep(ds) {
-    return '<div class="gh">Tài liệu kèm theo</div>' + (ds && ds.length ? khoiTep(ds, '', { chiXem: 1, anNhan: 1 }) : '<div class="grp">' + kv('Tài liệu kèm theo', 'Không đính kèm') + '</div>');
-  }
   function hopVang(chu) { return '<div style="background:rgba(245,158,11,.16);color:var(--label);border-radius:12px;padding:10px 12px;font-size:14px;line-height:20px;margin:10px 0"><i class="fa-solid fa-circle-info" style="color:#D97706;margin-right:6px"></i>' + chu + '</div>'; }
 
   /* ---------- Màn Lập yêu cầu ---------- */
@@ -58,7 +54,7 @@
       '<div class="cth" data-ct="4">' + truong('Tên tổ chức', g('Tên tổ chức'), { bb: 1, ph: 'Nhập tên tổ chức' }) + '</div>' +
       '<div class="cth" data-ct="5">' + truong('Số thẻ cư trú', g('Số thẻ cư trú'), { bb: 1, ph: 'Nhập số thẻ cư trú' }) + '</div></div>';
     return khung({ nav: nav({ tieuDe: 'Yêu cầu cung cấp thông tin', lui: '', phai: ni('fa-clock-rotate-left') }),
-      body: buoc(['Lập yêu cầu', 'Xem lại', 'Thanh toán'], 0) +
+      body: buoc(['Lập yêu cầu', 'Thanh toán'], 0) +
         muc('Thông tin yêu cầu cung cấp thông tin', 'fa-magnifying-glass') +
         '<div class="fl-n">Tiêu chí yêu cầu cung cấp thông tin<span class="sao-bb">*</span></div>' + seg(TIEU_CHI, tc) +
         '<div class="k-sdk"' + an(tc === 0) + '>' + truong('Số đăng ký', g('Số đăng ký') || pre, { bb: 1, ph: 'Nhập số đăng ký' }) + '</div>' + bbd +
@@ -68,9 +64,9 @@
         khoiTep(c.tep || [], 'Tài liệu kèm theo', { anNhan: 1, ghi: 'Không bắt buộc. Đính kèm tài liệu liên quan đến yêu cầu cung cấp thông tin (nếu có).' }) +
         muc('Người yêu cầu cung cấp thông tin', 'fa-user') +
         nhom('', [kv('Họ và tên', NGUOI.ten), kv('Địa chỉ liên hệ', NGUOI.dc)]),
-      duoi: btn('Quay lại', 't') + btn('Tiếp tục', 'f') });
+      duoi: btn('Quay lại', 't') + btn('Gửi yêu cầu', 'f') });
   }
-  function tiepTuc() {
+  function guiYeuCau() {
     var scr = MB.scr(); boLoi();
     if (!MB.kiem()) return;
     if (!MB.kiemDai([['Số đăng ký', 50], ['Số khung', 50], ['Họ và tên', 255], ['Số Hộ chiếu', 50], ['Mã số thuế/Số giấy phép đầu tư', 50], ['Tên tổ chức', 255], ['Số thẻ cư trú', 50]], scr)) return;
@@ -87,7 +83,8 @@
       });
     }
     MB.tt.cctt = { tc: tc, ct: ct, ds: ds, tep: tepTren(scr) };
-    MB.di('II.07-02');
+    thanhToan({ ma: MA_MOI, tt: 'Chờ thanh toán', tc: TIEU_CHI[tc], gt: ds[0][1], ngay: NGAY_MOI });
+    MB.bao('Hồ sơ ' + MA_MOI + ' đã được ghi nhận. Đang chuyển sang màn hình thanh toán...');
   }
 
   /* ---------- Màn Kết quả cung cấp thông tin ---------- */
@@ -137,23 +134,23 @@
     ma: 'II.07', ten: 'Yêu cầu cung cấp thông tin',
     uc: [['UC350', 'Lập yêu cầu cung cấp thông tin kèm giấy chứng nhận (có trả phí)']],
     nguon: ['SRS Yêu cầu cung cấp thông tin trên Website Khách hàng (MH01 Lập yêu cầu, MH03 Thông báo gửi hồ sơ thành công, Luồng trạng thái hồ sơ)', 'SRS Thanh toán trực tuyến (tham chiếu)', 'Website khách hàng: tao_yeu_cau_cctt_main.html, cctt_pdf_mau_10d_signed.html'],
-    ghi: ['Luồng: Lập yêu cầu (II.07-01), Xem lại (II.07-02, bổ sung cho mobile), Gửi yêu cầu. Hồ sơ có phí chuyển sang Thanh toán trực tuyến (TT-01); hồ sơ miễn phí hiện màn Gửi yêu cầu thành công (II.07-03).',
+    ghi: ['Luồng: Lập yêu cầu (II.07-01), «Gửi yêu cầu» ngay tại form như SRS và Website. Hồ sơ có phí chuyển sang Thanh toán trực tuyến (TT-01); hồ sơ miễn phí hiện màn Gửi yêu cầu thành công (II.07-03).',
       'Kết quả là Văn bản cung cấp thông tin (Mẫu số 10d) có chữ ký số của Lãnh đạo; Khách hàng xem tại II.07-05 hoặc từ chi tiết hồ sơ (II.10-02).',
-      'Cần BA xác nhận: SRS không có trường «Hình thức nhận kết quả»; bản dựng thử không thêm trường này, kết quả nhận bằng tệp PDF ký số trên ứng dụng.',
-      'Cần BA xác nhận: SRS không ghi mức lệ phí; bản dựng thử dùng 15.000 VNĐ theo trang Website. Điều kiện miễn phí theo biểu phí cấu hình, SRS chưa nêu cụ thể.',
+      'Kết quả nhận bằng tệp PDF ký số trên ứng dụng; không có trường «Hình thức nhận kết quả», như SRS.',
+      'Lệ phí theo Cấu hình biểu phí, loại Yêu cầu cung cấp thông tin.',
       'Mở từ chi tiết hồ sơ (phần II.10) với hồ sơ gốc đã chọn (MB.tt.hoSoGoc): tự chọn tiêu chí «Số đăng ký» và điền sẵn số đăng ký.'],
     man: [
       { ma: 'II.07-01', ten: 'Lập yêu cầu cung cấp thông tin', uc: 'UC350', cha: 'II.04-01',
         ghi: ['Căn cứ: SRS Yêu cầu cung cấp thông tin, MH01. Tiêu chí dạng nút phân đoạn: Số đăng ký (mặc định), Bên bảo đảm, Số khung. Chuyển tiêu chí giữ nguyên dữ liệu đã nhập ở từng tiêu chí; khi gửi chỉ lấy dữ liệu của tiêu chí đang chọn.',
           'Tiêu chí Bên bảo đảm: Loại chủ thể theo danh mục Loại bên bảo đảm [DM_06], mặc định «Công dân Việt Nam»; đổi Loại chủ thể thì hiện ngay các ô định danh tương ứng, không hỏi xác nhận.',
           'Bỏ trống ô bắt buộc đang hiện: [MSG-ERR-VAL-001] dưới ô. Số CMND/CCCD không đúng 12 chữ số: [MSG-ERR-VAL-004] ([BR-VAL-004]). Mã số thuế không đúng 10 hoặc 14 chữ số: [MSG-ERR-VAL-005] ([BR-VAL-005]). Vượt độ dài (Số đăng ký, Số khung, Số Hộ chiếu, Mã số thuế/Số giấy phép đầu tư, Số thẻ cư trú 50; Họ và tên, Tên tổ chức 255 ký tự): [MSG-ERR-UC009-004].',
-          '«Nhập lại» (dòng chữ cuối khối thông tin yêu cầu): xóa mọi ô nhập và cảnh báo, giữ tiêu chí và Loại chủ thể đang chọn, không hỏi xác nhận. Thanh đáy theo quy tắc form tuần tự của mobile: «Quay lại», «Tiếp tục».',
-          'Khác Website: nút cuối form là «Tiếp tục» sang màn Xem lại (bổ sung cho mobile); khối Người yêu cầu hiển thị chỉ đọc theo tài khoản đăng nhập (SRS: hệ thống ghi nhận Người yêu cầu từ tài khoản); ô Số khung có nút quét bằng máy ảnh (bổ sung cho mobile).',
+          '«Nhập lại» (dòng chữ cuối khối thông tin yêu cầu): xóa mọi ô nhập và cảnh báo, giữ tiêu chí và Loại chủ thể đang chọn, không hỏi xác nhận. «Gửi yêu cầu» hợp lệ: lưu hồ sơ, sinh Mã hồ sơ dạng CCTT-[YYYYMMDD]-[6 số tự tăng], Nguồn tiếp nhận «Trực tuyến». Có phí: hồ sơ «Chờ thanh toán», báo «Hồ sơ [Mã hồ sơ] đã được ghi nhận. Đang chuyển sang màn hình thanh toán...» rồi sang TT-01. Miễn phí: «Chờ duyệt», sang II.07-03.',
+          'Khác Website: khối Người yêu cầu hiển thị chỉ đọc theo tài khoản đăng nhập (SRS: hệ thống ghi nhận Người yêu cầu từ tài khoản); ô Số khung có nút quét bằng máy ảnh (bổ sung cho mobile).',
           'Biểu tượng đồng hồ góc phải mở danh sách yêu cầu đã gửi (II.07-04).',
-          'Khối «Tài liệu kèm theo» (không bắt buộc; Chọn tệp, Chụp ảnh, xóa tệp): bổ sung theo giao dịch «Đính kèm các tài liệu liên quan» của UC350 trong danh sách UC v4. Website và SRS chưa có khối này. Cần khách hàng xác nhận loại tài liệu, định dạng, dung lượng và số tệp tối đa.'],
+          'Khối «Tài liệu kèm theo» (không bắt buộc; Chọn tệp, Chụp ảnh, xóa tệp): bổ sung theo giao dịch «Đính kèm các tài liệu liên quan» của UC350 trong danh sách UC v4. Website và SRS chưa có khối này. Chờ khách hàng: loại tài liệu, định dạng, dung lượng và số tệp tối đa.'],
         ve: manLap,
         bam: [
-          ['.btn', 'Tiếp tục', tiepTuc, '«Tiếp tục»', 'kiểm tra rồi sang II.07-02 Xem lại'],
+          ['.btn', 'Gửi yêu cầu', guiYeuCau, '«Gửi yêu cầu»', 'kiểm tra, lưu hồ sơ rồi sang TT-01 Thanh toán trực tuyến'],
           ['.btn', 'Quay lại', 'lui', '«Quay lại»'],
           ['.nhap-lai', null, function () { MB.$$('.body .ip input, .body .ip textarea').forEach(function (o) { o.value = ''; }); boLoi(); }, '«Nhập lại»', 'xóa các ô nhập, giữ tiêu chí'],
           ['.nv-r .ni', null, 'II.07-04', 'Biểu tượng Yêu cầu đã gửi']
@@ -170,33 +167,6 @@
           sg.addEventListener('mb-doi', hien); ip.addEventListener('mb-doi', hien); hien();
         } },
 
-      { ma: 'II.07-02', ten: 'Xem lại yêu cầu trước khi gửi', uc: 'UC350', them: true, cha: 'II.07-01',
-        ghi: ['«Sửa» ở tiêu đề khối mở lại II.07-01 với dữ liệu đã nhập; «Quay lại» về phần trước. Bổ sung cho mobile: form chia theo tiêu chí và ẩn các ô không dùng, nên trước khi gửi hiện lại đúng tiêu chí và dữ liệu sẽ lưu vào hồ sơ cùng lệ phí phải nộp. Website gửi ngay tại MH01.',
-          '«Gửi yêu cầu» thực hiện xử lý hợp lệ của SRS MH01: lưu hồ sơ, sinh Mã hồ sơ dạng CCTT-[YYYYMMDD]-[6 số tự tăng], ghi nhận Người yêu cầu theo tài khoản, Nguồn tiếp nhận «Trực tuyến», xác định nghĩa vụ phí theo biểu phí đang có hiệu lực.',
-          'Có phí: hồ sơ ở trạng thái «Chờ thanh toán», báo «Hồ sơ [Mã hồ sơ] đã được ghi nhận. Đang chuyển sang màn hình thanh toán...» rồi sang Thanh toán trực tuyến (TT-01) với Loại hình giao dịch «Yêu cầu cung cấp thông tin». Miễn phí: trạng thái «Chờ duyệt», sang II.07-03.',
-          'Cần BA xác nhận: có giữ bước Xem lại trên mobile hay gửi ngay như Website.',
-          'Khối «Tài liệu kèm theo» hiện các tệp đã đính kèm ở II.07-01 (chỉ xem, bấm dòng để xem tệp); không đính kèm thì ghi «Không đính kèm». Bổ sung theo UC v4, cần khách hàng xác nhận.'],
-        ve: function (tt) {
-          var c = tt.cctt || { tc: 0, ds: [['Số đăng ký', '1505156447']], tep: [['Giay_de_nghi_cung_cap_thong_tin.pdf', '286 KB']] };
-          return khung({ nav: nav({ tieuDe: 'Xem lại yêu cầu', lui: '' }),
-            body: buoc(['Lập yêu cầu', 'Xem lại', 'Thanh toán'], 1) +
-              nhom('Thông tin yêu cầu cung cấp thông tin<span class="sua" style="color:var(--tint)">Sửa</span>', [kv('Tiêu chí', TIEU_CHI[c.tc])].concat(c.ds.map(function (d) { return kv(d[0], esc(d[1])); }))) +
-              xemTep(c.tep) +
-              nhom('Người yêu cầu cung cấp thông tin', [kv('Họ và tên', NGUOI.ten), kv('Địa chỉ liên hệ', NGUOI.dc), kv('Nguồn tiếp nhận', 'Trực tuyến')]) +
-              '<div class="gh">Lệ phí</div><div class="tien"><div class="hs-p">Lệ phí cung cấp thông tin</div><div class="tien-s">' + tien(PHI) + '</div></div>' +
-              ghiNho('Hồ sơ chỉ được chuyển cho cán bộ xử lý sau khi thanh toán thành công.'),
-            duoi: btn('Quay lại', 't') + btn('Gửi yêu cầu', 'f') });
-        },
-        bam: [
-          ['.btn', 'Gửi yêu cầu', function () {
-            var c = MB.tt.cctt || { tc: 0, ds: [['Số đăng ký', '1505156447']] };
-            thanhToan({ ma: MA_MOI, tt: 'Chờ thanh toán', tc: TIEU_CHI[c.tc], gt: c.ds[0][1], ngay: NGAY_MOI });
-            MB.bao('Hồ sơ ' + MA_MOI + ' đã được ghi nhận. Đang chuyển sang màn hình thanh toán...');
-          }, '«Gửi yêu cầu»', 'TT-01 Thanh toán trực tuyến (hồ sơ có phí)'],
-          ['.btn', 'Quay lại', 'lui', '«Quay lại»'],
-          ['.sua', null, 'II.07-01', '«Sửa» phần Thông tin yêu cầu']
-        ] },
-
       { ma: 'II.07-03', ten: 'Gửi yêu cầu thành công (hồ sơ miễn phí)', uc: 'UC350', cha: 'II.07-01',
         ghi: ['Căn cứ: SRS Yêu cầu cung cấp thông tin, MH03. Chỉ hiện khi hồ sơ thuộc diện miễn phí theo biểu phí; hồ sơ ở trạng thái «Chờ duyệt».',
           'Tiêu đề, dòng mô tả, nội dung hướng dẫn trong khung vàng lấy theo SRS. Khác Website: câu hướng dẫn gọi mục «Hồ sơ» của ứng dụng thay cho mục «Quản lý yêu cầu đã đăng ký».',
@@ -210,7 +180,7 @@
             duoi: btn('Theo dõi hồ sơ', 't') + btn('Tạo yêu cầu mới', 'f') });
         },
         bam: [
-          ['.btn', 'Tạo yêu cầu mới', function () { MB.tt.cctt = null; MB.xoaGt('II.07-01'); MB.xoaGt('II.07-02'); MB.di('II.07-01', -1); }, '«Tạo yêu cầu mới»', 'II.07-01 ở trạng thái mặc định'],
+          ['.btn', 'Tạo yêu cầu mới', function () { MB.tt.cctt = null; MB.xoaGt('II.07-01'); MB.di('II.07-01', -1); }, '«Tạo yêu cầu mới»', 'II.07-01 ở trạng thái mặc định'],
           ['.btn', 'Theo dõi hồ sơ', function () { moHoSo({ ma: MA_MOI, tt: 'Chờ duyệt', tc: 'Số đăng ký', gt: '1505156447', ngay: NGAY_MOI }); MB.di('II.10-02'); }, '«Theo dõi hồ sơ»', 'II.10-02 Chi tiết hồ sơ']
         ] },
 

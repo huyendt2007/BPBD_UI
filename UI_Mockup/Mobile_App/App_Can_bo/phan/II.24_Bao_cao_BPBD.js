@@ -12,7 +12,7 @@
   var QUY = ['Quý I', 'Quý II', 'Quý III', 'Quý IV'], KY6 = ['6 tháng đầu năm', '6 tháng cuối năm'];
   var NAM = ['2026', '2025'];   /* Từ năm hiện tại về năm có việc sớm nhất trên Hệ thống (dữ liệu mẫu bắt đầu năm 2025) */
   /* Văn phòng Cục và 3 giá trị Danh mục Trung tâm giao dịch bảo đảm */
-  var DON_VI = ['Văn phòng Cục', 'Trung tâm đăng ký, giao dịch tài sản tại TP Hà Nội', 'Trung tâm đăng ký, giao dịch tài sản tại TP Đà Nẵng', 'Trung tâm đăng ký, giao dịch tài sản tại TP HCM'];
+  var DON_VI = ['Văn phòng Cục'].concat(TRUNG_TAM);
   var CAN_BO = ['Nguyễn Thu Hà', 'Trần Minh Đức', 'Lê Ngọc Lan', 'Phạm Quang Huy', 'Vũ Thanh Tâm', 'Đặng Gia Linh', 'Bùi Hữu Nam', 'Hoàng Mai Anh'];
   var CAN_BO_SX = CAN_BO.slice().sort(function (a, b) { return a.split(' ').pop().localeCompare(b.split(' ').pop(), 'vi') || a.localeCompare(b, 'vi'); });
   var NGUOI = ['Nguyễn Văn Bình', 'Trần Thị Thảo', 'Lê Hoàng Long', 'Công ty TNHH Vận tải Bắc Nam', 'Phạm Thị Mai', 'Công ty Cổ phần Thiết bị Minh Long', 'Đỗ Quang Sơn', 'Hợp tác xã Nông sản Cửu Long'];
@@ -157,7 +157,7 @@
   function thuong(s) { return s.charAt(0).toLowerCase() + s.slice(1); }
   function tagL(chu, lop) { return '<span class="tg tg-' + lop + '">' + chu + '</span>'; }
   function taoRnd(seed) { var a = seed >>> 0; return function () { a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-  function nganNhan(v) { return String(v).replace('Trung tâm đăng ký, giao dịch tài sản tại ', 'Trung tâm '); }
+  function nganNhan(v) { return String(v).replace('Trung tâm Đăng ký giao dịch, tài sản tại ', 'Trung tâm '); }
   function nhanCot(k) { var c = COT.filter(function (x) { return x[0] === k; })[0]; return c ? c[1] : 'Tổng số'; }
   /* Đọc giá trị ô theo nhãn trong một vùng (bảng trượt); caAn: đọc cả ô đang ẩn (khối Tham số mở rộng giữ giá trị khi ẩn) */
   function doc(goc, nhan, caAn) {
@@ -218,6 +218,7 @@
     else if (loai === '6 tháng') { i = KY6.indexOf(phu); k.tu = new Date(nam, i * 6, 1); k.den = new Date(nam, i * 6 + 6, 0); k.ten = phu + ' ' + nam; }
     else if (loai === '9 tháng') { k.tu = new Date(nam, 0, 1); k.den = new Date(nam, 9, 0); k.ten = '9 tháng năm ' + nam; }
     else if (loai === 'Năm') { k.tu = new Date(nam, 0, 1); k.den = new Date(nam, 11, 31); k.ten = 'Năm ' + nam; }
+    else if (!tu) return kyMacDinh();
     else { k.tu = tu; k.den = den; k.nam = tu.getFullYear(); k.ten = 'Từ ngày ' + d2s(tu) + ' đến ngày ' + d2s(den); }
     return k;
   }
@@ -557,7 +558,7 @@
   function veXuat(tt) {
     var x = tt.bpXuat || { tieuDe: 'Đang kết xuất tệp Excel' }, nen = veBC(tt.bpBc && BCM[tt.bpBc] ? tt.bpBc : 'uc404', tt);
     return phuLen(nen, '<div class="dim" style="background:rgba(0,0,0,.55)"></div><div class="al" style="width:292px;padding:22px 18px 18px;text-align:center">' +
-      '<i class="fa-solid fa-spinner fa-spin" style="font-size:34px;color:#1E3A8A"></i><div class="al-t" style="padding:12px 0 6px">' + x.tieuDe + '</div>' +
+      dangCho(34) + '<div class="al-t" style="padding:12px 0 6px">' + x.tieuDe + '</div>' +
       '<div class="pg" style="margin:8px 4px"><i style="width:62%"></i></div><div class="al-m" style="padding:4px 0">Đang tạo Phần I, ghi chú và danh sách chi tiết</div>' +
       '<div class="al-m" style="padding:4px 0 0;font-weight:600">Vui lòng chờ, không thao tác trong lúc hệ thống kết xuất.</div></div>');
   }
@@ -609,7 +610,6 @@
     ghi: ['8 tính năng UC404 đến UC411 ứng với 8 báo cáo MH01 đến MH08 của SRS Báo cáo kết quả công tác BPBĐ (trên Website là UC292 đến UC299). SRS Báo cáo quản lý BPBĐ và bản bổ sung là các báo cáo thống kê hồ sơ đăng ký, không thuộc 8 tính năng này. Cần BA xác nhận căn cứ này.',
       'Màn II.24-01 là gốc tab «Báo cáo»: nút phân đoạn chọn Biện pháp bảo đảm hoặc Bồi thường nhà nước; mảng Bồi thường nhà nước mở các báo cáo của phần II.25.',
       'Dữ liệu mẫu cố định, sinh theo quy tắc trạng thái của SRS; ngày hiện tại 22/12/2026 nên kỳ năm 2026 chưa kết thúc, ngày chốt số liệu là 22/12/2026.',
-      'Cần BA xác nhận: tên Trung tâm lấy đúng Danh mục Trung tâm giao dịch bảo đảm [DM_08] («Trung tâm đăng ký, giao dịch tài sản tại TP Hà Nội»), khác cách ghi trên Website («Trung tâm Đăng ký giao dịch, tài sản tại Hà Nội»).',
       'Trên mobile, Phần I trình bày bằng ô số, dòng và thẻ; Phần II là danh sách thẻ có «Xem thêm» thay thanh phân trang 10, 20, 50, 100 dòng.'],
     man: [
       { ma: 'II.24-01', ten: 'Báo cáo (gốc tab)', uc: 'UC404, UC405, UC406, UC407, UC408, UC409, UC410, UC411',

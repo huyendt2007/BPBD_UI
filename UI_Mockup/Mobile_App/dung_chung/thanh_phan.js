@@ -40,7 +40,8 @@ function tabbar(ds, on, so) {
   }).join('') + '</div>';
 }
 /* tab: số thứ tự tab đang chọn, hoặc [số thứ tự, { vị trí tab: số trên huy hiệu }] */
-function veTab(t) {
+function veTab(t) { return '<div class="tb-mo"></div>' + veTb(t); }
+function veTb(t) {
   if (typeof t === 'number') return tabbar(TAB, t);
   if (Array.isArray(t) && typeof t[0] === 'number') return tabbar(TAB, t[0], t[1]);
   return tabbar(t[0], t[1], t[2]);
@@ -51,8 +52,10 @@ function khung(o) {
   var co = !!o.nav, lon = co && /nav-lon|nv-t lon/.test(o.nav);
   var dau = co ? '<div class="dau' + (VE_APP === 'cb' ? ' cb' : '') + (lon ? ' lon' : '') + '"><div class="dau-td">' + trongDong(110, 1.4) + '</div>' +
     sb() + o.nav + (o.dau || '') + (lon ? songDau(22) : '') + '</div>' : sb();
-  return dau + '<div class="body">' + o.body + '</div>' +
-    (o.duoi ? '<div class="bb">' + o.duoi + '</div>' : '') +
+  /* Màn vừa có nút cuối màn vừa có thanh tab: nút thành nút nổi, không xếp hai thanh chồng nhau (README, quy tắc 5u) */
+  var tab = o.tab !== undefined, noi = tab && !!o.duoi;
+  return dau + '<div class="body' + (tab ? ' co-tab' : '') + (noi ? ' co-noi' : '') + '">' + o.body + '</div>' +
+    (o.duoi ? '<div class="bb' + (noi ? ' noi' : '') + '">' + (noi ? o.duoi.replace(/(<\/i>)([^<]+)(<\/span>)/g, '$1<span class="nn-c">$2</span>$3') : o.duoi) + '</div>' : '') +
     (o.tab !== undefined ? veTab(o.tab) : '') +
     (!o.duoi && o.tab === undefined ? '<div class="safe"></div>' : '') + (o.phu || '') + '<div class="hi"></div>';
 }
@@ -81,7 +84,7 @@ function truong(nhan, gt, o) {
   o = o || {};
   var icon = o.icon || (o.ds ? 'fa-chevron-down' : o.ngay ? 'fa-calendar' : o.mk ? 'fa-eye-slash' : o.quet ? 'fa-camera' : o.tim ? 'fa-magnifying-glass' : '');
   var data = (o.ds ? ' data-ds="' + escA(JSON.stringify(o.ds)) + '"' : '') +
-    (o.ngay ? ' data-ngay="1"' : '') + (o.so ? ' data-so="1"' : '') + (o.mk ? ' data-mk="1"' : '') + (o.chiDoc ? ' data-chi-doc="1"' : '');
+    (o.ngay ? ' data-ngay="1"' : '') + (o.so ? ' data-so="1"' : '') + (o.mk ? ' data-mk="1"' : '') + (o.chiDoc ? ' data-chi-doc="1"' : '') + (gt && o.ph ? ' data-ph="' + escA(o.ph) + '"' : '');
   var noi = gt ? '<span>' + gt + '</span>' : '<span class="ph">' + (o.ph || (o.ds ? 'Chọn' : o.ngay ? 'dd/mm/yyyy' : '')) + '</span>';
   return '<div class="fl">' + (nhan ? '<div class="fl-n">' + nhan + (o.bb ? '<span class="sao-bb">*</span>' : '') + '</div>' : '') +
     '<div class="ip' + (o.err ? ' err' : '') + (o.cao ? ' cao' : '') + (o.chiDoc ? ' chi-doc' : '') + '"' + data + '>' + noi + (icon ? '<i class="fa-solid ' + icon + ' ip-ic"></i>' : '') + '</div>' +
@@ -96,6 +99,25 @@ function oDiaBan(o) {
     truong('Phường/Xã', vn ? o.xa || '' : '', { bb: o.bb, ds: o.dm[o.tinh] || [], ph: vn && o.tinh ? 'Chọn Phường/Xã' : 'Vui lòng chọn Tỉnh/Thành phố trước' }) + '</div>' +
     '<div class="dc-nn"' + (vn ? an : '') + '>' + truong('Tỉnh/Thành phố', vn ? '' : o.tinh || '', { bb: o.bb, ph: 'Nhập Tỉnh/Thành phố' }) +
     (o.anXa ? '' : truong('Phường/Xã', vn ? '' : o.xa || '', { bb: o.bb, ph: 'Nhập Phường/Xã' })) + '</div>';
+}
+/* Tên 03 Trung tâm Đăng ký dùng cho mọi phần của hai ứng dụng: không gõ lại tên ở từng phần */
+var TRUNG_TAM = ['Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội', 'Trung tâm Đăng ký giao dịch, tài sản tại thành phố Đà Nẵng', 'Trung tâm Đăng ký giao dịch, tài sản tại Thành phố Hồ Chí Minh'];
+/* Mức phí (đồng) theo Cấu hình biểu phí của Website Quản trị; tên khóa là Loại giao dịch của ứng dụng. Đổi mức phí chỉ sửa ở đây.
+   Cấu hình biểu phí chưa có mức của «Bản sao kèm thông báo»: đang dùng mức của trang Website Khách hàng. */
+var BIEU_PHI = {
+  'Đăng ký lần đầu': 80000, 'Đăng ký thay đổi': 60000, 'Xóa đăng ký': 20000,
+  'Thông báo xử lý tài sản bảo đảm lần đầu': 30000, 'Thay đổi thông báo xử lý tài sản bảo đảm': 30000, 'Xóa đăng ký thông báo xử lý tài sản bảo đảm': 20000,
+  'Yêu cầu cung cấp thông tin': 15000, 'Bản sao giấy': 25000, 'Bản sao điện tử': 50000, 'Bản sao kèm thông báo': 30000,
+  'Mã số sử dụng cơ sở dữ liệu thường xuyên': 300000, 'Mã số sử dụng cơ sở dữ liệu một lần': 10000
+};
+/* Lệ phí của một Loại giao dịch. Bản sao giấy nhân với số lượng, các loại khác tính một lần */
+function mucPhi(loai, soLuong) { return (BIEU_PHI[loai] || 0) * (loai === 'Bản sao giấy' ? soLuong || 1 : 1); }
+/* Năm ô Giờ, Phút, Ngày, Tháng, Năm của khối Chứng khoán; g = { gio, phut, ngay, thang, nam }. Kiểm bằng MB.kiemThoiDiem() */
+function oThoiDiem(g) {
+  g = g || {};
+  function o(n, k, ph) { return truong(n, g[k] || '', { bb: 1, so: 1, ph: ph }); }
+  return '<div class="g-td"><div class="td-h" style="display:grid;grid-template-columns:1fr 1fr;gap:0 10px">' + o('Giờ', 'gio', 'hh') + o('Phút', 'phut', 'mm') + '</div>' +
+    '<div class="td-h" style="display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:0 10px">' + o('Ngày', 'ngay', 'dd') + o('Tháng', 'thang', 'mm') + o('Năm', 'nam', 'yyyy') + '</div></div>';
 }
 /* Tiêu đề một khối trong form dài */
 function muc(chu, ic) { return '<div class="muc">' + (ic ? '<i class="fa-solid ' + ic + '"></i>' : '') + chu + '</div>'; }
@@ -165,19 +187,30 @@ function theTT(o) {
   return '<div class="the-tt t-' + mauTag(o.tt) + '"><div class="dau-td">' + trongDong(80, 1.2) + '</div><div class="tt-1"><i class="fa-solid ' + (o.ic || 'fa-circle-info') + '"></i>' + o.tt + '</div>' +
     '<div class="tt-m">' + o.ma + '</div>' + (o.phu ? '<div class="tt-p">' + o.phu + '</div>' : '') + '</div>';
 }
-/* Một dòng tệp đính kèm: t = [tên tệp, dung lượng]; xoa = có nút thùng rác */
-function dongTep(t, xoa) {
-  var pdf = /\.pdf$/i.test(t[0]);
-  return dong({ ic: pdf ? 'fa-file-pdf' : /\.(docx?|xlsx?)$/i.test(t[0]) ? 'fa-file-lines' : 'fa-file-image', mau: pdf ? '#DC2626' : '#0E7490', chu: t[0], phu: t[1], chev: false, cls: 'tep-r',
-    gt: xoa === false ? '<i class="fa-solid fa-eye" style="color:var(--tint)"></i>' : '<i class="fa-solid fa-trash" style="color:var(--red)"></i>' });
+/* Một dòng tệp đính kèm: t = [tên tệp, dung lượng, tên tài liệu]; xoa = có nút thùng rác;
+   coTen = dòng chỉ xem hiện Tên tài liệu, văn bản, tên tệp và dung lượng nằm dòng dưới */
+function tenTep(t) { return t[2] === undefined ? t[0].replace(/\.[a-z0-9]+$/i, '') : t[2]; }
+function dongTep(t, xoa, coTen) {
+  var pdf = /\.pdf$/i.test(t[0]), ten = xoa === false && coTen;
+  return dong({ ic: pdf ? 'fa-file-pdf' : /\.(docx?|xlsx?)$/i.test(t[0]) ? 'fa-file-lines' : 'fa-file-image', mau: pdf ? '#DC2626' : '#0E7490', chu: ten ? tenTep(t) : t[0], phu: ten ? t[0] + (t[1] ? ' · ' + t[1] : '') : t[1], chev: false, cls: 'tep-r',
+    gt: xoa === false ? '<i class="fa-solid fa-eye" style="color:var(--tint)"></i>' : '<i class="fa-solid fa-trash" style="color:var(--red)"></i>' })
+    .replace('<div class="row', '<div data-tep="' + escA(t[0]) + '" data-dl="' + escA(t[1] || '') + '"' + (t[2] === undefined ? '' : ' data-ten="' + escA(t[2]) + '"') + ' class="row');
+}
+/* Các dòng của một khối tài liệu; coTen và xóa được thì dưới mỗi tệp có ô «Tên tài liệu, văn bản», điền sẵn theo tên tệp */
+function cacDongTep(ds, xoa, coTen) {
+  return ds.map(function (t) {
+    return coTen && xoa !== false ? '<div class="tep-o">' + dongTep(t, true) + truong('Tên tài liệu, văn bản', tenTep(t), { bb: 1, ph: 'Nhập tên tài liệu, văn bản' }) + '</div>' : dongTep(t, xoa, coTen);
+  }).join('');
 }
 /* Khối tài liệu đính kèm: ds = [[tên tệp, dung lượng]]. Bộ chạy tự gắn: Chọn tệp, Chụp ảnh (thêm dòng), bấm dòng (xem tệp), thùng rác (xóa).
    o = { bb (bắt buộc ít nhất 1 tệp), ghi (câu quy định định dạng, dung lượng theo SRS), chiXem (không thêm, xóa),
-         anNhan (không vẽ nhãn khối, dùng khi ngay trên đã có tiêu đề khối muc/mucSua cùng tên; không dùng chung với bb) } */
+         anNhan (không vẽ nhãn khối, dùng khi ngay trên đã có tiêu đề khối muc/mucSua cùng tên; không dùng chung với bb),
+         mot (chỉ nhận 01 tệp, tệp mới thay tệp cũ), coTen (mỗi tệp có ô «Tên tài liệu, văn bản» khi SRS có cột này) }
+   Mọi khối đều nhận ảnh chụp: câu «ghi» phải có .jpg, .jpeg, .png cùng các định dạng của SRS. */
 function khoiTep(ds, nhan, o) {
   o = o || {};
-  return '<div class="khoi-tep"' + (o.bb ? ' data-bb="1"' : '') + '>' + (o.anNhan && !o.bb ? '' : '<div class="fl-n" style="margin-top:4px"><i class="fa-solid fa-paperclip"></i> ' + (nhan || 'Tài liệu đính kèm') + (o.bb ? '<span class="sao-bb">*</span>' : '') + '</div>') +
-    '<div class="grp kt-ds"' + (ds.length ? '' : ' style="display:none"') + '>' + ds.map(function (t) { return dongTep(t, !o.chiXem); }).join('') + '</div>' +
+  return '<div class="khoi-tep"' + (o.bb ? ' data-bb="1"' : '') + (o.mot ? ' data-mot="1"' : '') + (o.coTen ? ' data-co-ten="1"' : '') + '>' + (o.anNhan && !o.bb ? '' : '<div class="fl-n" style="margin-top:4px"><i class="fa-solid fa-paperclip"></i> ' + (nhan || 'Tài liệu đính kèm') + (o.bb ? '<span class="sao-bb">*</span>' : '') + '</div>') +
+    '<div class="grp kt-ds"' + (ds.length ? '' : ' style="display:none"') + '>' + cacDongTep(ds, !o.chiXem, o.coTen) + '</div>' +
     (o.ghi ? '<div class="hint">' + o.ghi + '</div>' : '') +
     (o.chiXem ? '' : '<div class="kt-nut" style="display:flex;gap:10px;margin-top:10px">' + btn('Chọn tệp', 't', 'fa-folder-open') + btn('Chụp ảnh', 't', 'fa-camera') + '</div>') + '</div>';
 }
@@ -193,11 +226,13 @@ function cotNgang(tieuDe, ds, ghi) {
 function kyBaoCao(on, ky) { return seg(['Tháng', 'Quý', 'Năm'], on) + '<div class="ky"><i class="fa-solid fa-chevron-left"></i><b>' + ky + '</b><i class="fa-solid fa-chevron-right"></i></div>'; }
 
 /* ---------- Lớp phủ ---------- */
+/* Bảng trượt mở gần hết màn (mép trên từ 120 trở lại) thì sát mép; bảng thấp hơn thì cách mép trên iOS (README, quy tắc 5u) */
+function lopBang(top) { return 'sheet' + (top && parseInt(top, 10) <= 120 ? ' day' : ''); }
 function sheet(o) {
   var dau = AND()
     ? '<div class="sh-grab"></div><div class="sh-h"><i class="fa-solid fa-xmark"></i><span>' + o.tieuDe + '</span></div>'
     : '<div class="sh-grab"></div><div class="sh-h"><span class="sh-l">Hủy bỏ</span><span class="sh-t">' + o.tieuDe + '</span><span></span></div>';
-  return '<div class="dim"></div><div class="sheet" style="top:' + (o.top || 64) + 'px">' + dau + '<div class="sh-b">' + o.noiDung + '</div>' + (o.duoi ? '<div class="sh-f">' + o.duoi + '</div>' : '') + '</div>';
+  return '<div class="dim"></div><div class="' + lopBang(o.top || 64) + '" style="top:' + (o.top || 64) + 'px">' + dau + '<div class="sh-b">' + o.noiDung + '</div>' + (o.duoi ? '<div class="sh-f">' + o.duoi + '</div>' : '') + '</div>';
 }
 function hopXacNhan(tieuDe, loi, nut) {
   return '<div class="dim"></div><div class="al"><div class="al-t">' + tieuDe + '</div><div class="al-m">' + loi + '</div><div class="al-f">' +
@@ -258,13 +293,25 @@ function cx(lop, so, chu) { return '<div class="cx ' + lop + '"><b>' + so + '</b
 /* Trang chủ: o = { cb, ten, phu, chuong, tieuDe, so: [cx(...)], hai (2 cột), duoi, tab } */
 function trangChu(o) {
   return heroNenBg(o.cb) + '<div class="dn-sb">' + sb() + '</div>' +
-    '<div class="body tc-body"><div class="tc-dau"><div><div class="tc-chao">Xin chào,</div><div class="tc-ten">' + o.ten + '</div><div class="tc-phu">' + o.phu + '</div></div>' + ni('fa-bell', o.chuong) + '</div>' +
+    '<div class="body tc-body co-tab"><div class="tc-dau"><div><div class="tc-chao">Xin chào,</div><div class="tc-ten">' + o.ten + '</div><div class="tc-phu">' + o.phu + '</div></div>' + ni('fa-bell', o.chuong) + '</div>' +
     '<div class="tc-the"><div class="tc-the-t">' + o.tieuDe + '<span class="r-p">Hôm nay</span></div><div class="tc-cx' + (o.hai ? ' hai' : '') + '">' + o.so.join('') + '</div></div>' +
     o.duoi + '</div>' + veTab(o.tab) + '<div class="hi"></div>';
 }
 /* Thẻ tài khoản trong dải màu đầu trang (màn Cá nhân) */
 function dauTaiKhoan(chuTat, ten, phu) {
   return '<div class="dau-acc"><span class="av">' + chuTat + '</span><div><b>' + ten + '</b><div class="r-p">' + phu + '</div></div></div>';
+}
+/* Chỉ báo chờ ngắn (dưới 5 giây): iOS là vòng xoay của hệ thống, Android là hình đổi dạng. co: cỡ */
+function dangCho(co) { return AND() ? '<span class="cho-m3" role="status" aria-label="Đang xử lý" style="--co:' + Math.round((co || 34) * 1.3) + 'px"></span>' : '<i class="fa-solid fa-spinner fa-spin" role="status" aria-label="Đang xử lý" style="font-size:' + (co || 34) + 'px;color:var(--tint)"></i>'; }
+/* Màn đang tải: khung chờ thay cho danh sách thẻ. so: số thẻ */
+function dangTai(so) {
+  function kx(r, c, le) { return '<div class="kx" style="width:' + r + ';height:' + c + 'px;margin-bottom:' + (le || 0) + 'px"></div>'; }
+  var h = ''; for (var i = 0; i < (so || 4); i++) h += '<div class="kx-the"><div class="kx-h">' + kx('42%', 16) + kx('22%', 18) + '</div>' + kx('64%', 14, 10) + kx('86%', 12, 8) + kx('74%', 12) + '</div>';
+  return '<div role="status" aria-label="Đang tải">' + kx('46%', 14, 14) + h + '</div>';
+}
+/* Màn mất kết nối: câu thông báo lấy đúng [MSG-ERR-SYS-002] */
+function matKetNoi() {
+  return '<div class="mat-mang"><span class="mm-i"><i class="fa-solid fa-plug-circle-xmark"></i></span><p>Kết nối tới hệ thống bị gián đoạn. Vui lòng thử lại sau.</p>' + btn('Thử lại', 'f', 'fa-rotate-right') + '</div>';
 }
 /* Công tắc bật, tắt (bộ chạy tự đổi trạng thái, phát sự kiện mb-doi) */
 function gat(on) { return '<span class="gat' + (on ? ' on' : '') + '" role="switch" aria-checked="' + (on ? 'true' : 'false') + '"></span>'; }

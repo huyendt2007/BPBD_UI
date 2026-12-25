@@ -5,7 +5,6 @@
 (function () {
   var TONG_DAI = '024.62739690';
   /* Danh mục Trung tâm giao dịch bảo đảm (đúng tên trong tệp danh mục dùng chung) */
-  var TRUNG_TAM = ['Trung tâm đăng ký, giao dịch tài sản tại TP Hà Nội', 'Trung tâm đăng ký, giao dịch tài sản tại TP Đà Nẵng', 'Trung tâm đăng ký, giao dịch tài sản tại TP HCM'];
   var LOAI_GT = ['Căn cước công dân', 'Chứng minh nhân dân', 'Chứng minh quân đội', 'Hộ chiếu'];
   var QUOC_GIA = ['Việt Nam', 'Hàn Quốc', 'Hoa Kỳ', 'Nhật Bản', 'Singapore'];
   var XA = {
@@ -164,8 +163,7 @@
     nguon: ['SRS Xem thông tin tài khoản', 'SRS Cập nhật thông tin tài khoản', 'SRS Quản lý tài khoản trực thuộc (MH01 đến MH04)', 'SRS Chuyển đổi ngôn ngữ', 'Website khách hàng: HomePage_KH.html, quan_ly_tai_khoan_truc_thuoc.html'],
     ghi: ['Tab Cá nhân là nơi tập trung tài khoản, cài đặt và hỗ trợ. Có hai màn gốc mẫu: tài khoản cá nhân (II.02-01, Nguyễn Thị Lan) và tài khoản chính của tổ chức (II.02-02, Ngân hàng TMCP FPT). Mục Tài khoản trực thuộc chỉ hiện với tài khoản chính của tổ chức.',
       'Tài khoản mẫu: cá nhân có nguồn xác thực VNeID, Nội bộ; tổ chức có nguồn VNeID nên thẻ Nội bộ ở trạng thái Chưa thiết lập để thể hiện luồng Thiết lập ngay.',
-      'Cần BA xác nhận: SRS Quản lý tài khoản trực thuộc dùng thông điệp [MSG-SUC-SYS-001] «Lưu nháp hồ sơ thành công» cho cả Lưu, Khóa, Mở khóa, Đóng. Bản dựng dùng câu riêng cho từng thao tác theo Website.',
-      'Cần BA xác nhận: tên Trung tâm Đăng ký mặc định lấy theo tệp danh mục dùng chung («Trung tâm đăng ký, giao dịch tài sản tại TP Hà Nội»), khác cách ghi trong SRS Yêu cầu hỗ trợ («Trung tâm đăng ký giao dịch, tài sản tại TP Hà Nội»).',
+      'Thông điệp thành công của tài khoản trực thuộc: Lưu nháp [MSG-SUC-SYS-001], Lưu [MSG-SUC-SYS-002], Khóa [MSG-SUC-UC009-004], Mở khóa [MSG-SUC-UC009-005], Đóng [MSG-SUC-UC009-002], Xóa bản nháp [MSG-SUC-SYS-006].',
       'Danh sách Loại giấy tờ, Quốc gia, Tỉnh/Thành phố, Phường/Xã trên bản dựng chỉ là một phần giá trị mẫu; hệ thống lấy đủ theo danh mục đồng bộ từ Trung tâm dữ liệu quốc gia.'],
     man: [
       { ma: 'II.02-01', ten: 'Cá nhân (tài khoản cá nhân)',
@@ -281,7 +279,7 @@
               truong('Địa chỉ chi tiết', esc(d.dc), { ph: 'Số nhà, tên đường, phố' }) +
               truong('Trung tâm Đăng ký mặc định', d.trungTam, { ds: TRUNG_TAM, nguon: 'Danh mục Trung tâm giao dịch bảo đảm' }) +
               '<div class="fl"><div class="fl-n">Nhu cầu sử dụng tài khoản</div>' + oTich('Tài khoản đăng ký', d.nhuCau.indexOf('Tài khoản đăng ký') >= 0) +
-              '<div style="height:8px"></div>' + oTich('Tài khoản tra cứu', d.nhuCau.indexOf('Tài khoản tra cứu') >= 0) + '</div>',
+              oTich('Tài khoản tra cứu', d.nhuCau.indexOf('Tài khoản tra cứu') >= 0) + '</div>',
             duoi: btn('Quay lại', 't') + btn('Tiếp tục', 'f') });
         },
         bam: [['.bb .btn', 'Quay lại', function () { thuCN(1); MB.di(B_CN[0], -1); }, '«Quay lại»', 'về bước 1, giữ giá trị đã nhập'],
@@ -423,7 +421,7 @@
         ghi: ['Bước 2: khối Giấy tờ và liên hệ, khối Địa chỉ của nhân viên.',
           'Loại giấy tờ bắt buộc, mặc định Căn cước công dân. Số giấy tờ bắt buộc. Quốc gia bắt buộc, mặc định Việt Nam. Loại giấy tờ, Số giấy tờ, Ngày sinh, Quốc gia chỉ đọc khi tài khoản có nguồn VNeID và nhân viên đã đăng nhập bằng VNeID. Chọn Tỉnh/Thành phố thì danh sách Phường/Xã nạp lại theo tỉnh; quốc gia khác Việt Nam thì hai ô này nhập tự do.',
           '«Tiếp tục»: TH1 bỏ trống [MSG-ERR-VAL-001]; TH2 số điện thoại sai định dạng, ngày sinh không nhỏ hơn ngày hiện tại; TH3 Số giấy tờ trùng với tài khoản trực thuộc khác đang hoạt động hoặc bị khóa [MSG-ERR-VAL-009]. «Quay lại»: về bước 1, giữ giá trị đã nhập.',
-          'Cần BA xác nhận: SRS ghi TH2 dùng [MSG-ERR-VAL-002] cho mọi lỗi định dạng; bản dựng báo câu riêng cho số điện thoại theo [MSG-ERR-VAL-003].'],
+          'Sai định dạng báo dưới ô: Email [MSG-ERR-VAL-002], Số điện thoại [MSG-ERR-VAL-003], Ngày sinh [MSG-ERR-VAL-008].'],
         ve: function (tt) {
           var s = trangThaiSua(tt), d = nhapTK(tt);
           return khung({ nav: nav({ tieuDe: tieuDeTK(s), lui: '' }),
@@ -460,7 +458,7 @@
       { ma: 'II.02-13', ten: 'Thêm mới, cập nhật tài khoản trực thuộc: bước Xem lại', uc: 'UC301, UC302', cha: 'II.02-08',
         ghi: ['Bước cuối: tóm tắt thông tin tài khoản trực thuộc sẽ lưu. Nút «Sửa» ở đầu mỗi khối mở đúng bước đó; «Tiếp tục» ở bước đó đi tiếp theo thứ tự.',
           '«Lưu» khi thêm mới: trạng thái Đang hoạt động; nguồn có Nội bộ thì sinh mật khẩu và gửi email Mẫu 5, chỉ VNeID thì gửi Mẫu 4; sang màn kết quả II.02-14. «Lưu» khi cập nhật: báo [MSG-SUC-SYS-002], về chi tiết II.02-09 (bản ghi Nháp thì chuyển Đang hoạt động và sang II.02-14).',
-          'Cần BA xác nhận: nguồn chỉ VNeID mà không có Email thì hệ thống gửi thông báo Mẫu 4 qua kênh nào.'],
+          'Nguồn chỉ là VNeID thì gửi thông báo Mẫu 4 vào Email; tài khoản không nhập Email thì hệ thống không gửi email.'],
         ve: function (tt) {
           var s = trangThaiSua(tt), d = nhapTK(tt), noiBo = /Nội bộ/.test(d.nguon);
           var ten = d.quyen.map(function (i) { return QUYEN[i]; });
@@ -518,18 +516,18 @@
             if ((can && x.tt !== can) || (hd === 'dong' && x.tt !== 'Đang hoạt động' && x.tt !== 'Bị khóa')) {
               MB.hoi('Không thể thực hiện', 'Hồ sơ đã được thay đổi trạng thái xử lý, không thể thực hiện thao tác lúc này. Vui lòng tải lại trang.', [['Đóng', 'dam']]); return;
             }
-            if (hd === 'xoa') { MB.tt.tkXoa = MB.tt.tkXoa || {}; MB.tt.tkXoa[x.id] = 1; MB.di('II.02-08', -1); MB.bao('Xóa bản nháp tài khoản thành công.'); return; }
+            if (hd === 'xoa') { MB.tt.tkXoa = MB.tt.tkXoa || {}; MB.tt.tkXoa[x.id] = 1; MB.di('II.02-08', -1); MB.bao('Xóa bản ghi thành công.'); return; }
             var moi = { khoa: 'Bị khóa', mo: 'Đang hoạt động', dong: 'Bị đóng' }[hd];
             suaTK(x.id, { tt: moi, lyDo: lyDo, nhap: hd === 'dong' ? 0 : x.nhap });
             MB.xoaGt(); MB.lui();
-            MB.bao({ khoa: 'Khóa tài khoản thành công. Mọi phiên đăng nhập của tài khoản đã bị thu hồi.', mo: 'Mở khóa tài khoản thành công.',
-              dong: 'Đóng tài khoản thành công. Hồ sơ nháp của tài khoản đã được chuyển về tài khoản chính của tổ chức.' }[hd]);
+            MB.bao({ khoa: 'Khóa tài khoản thành công.', mo: 'Mở khóa tài khoản thành công.',
+              dong: 'Đóng tài khoản thành công.' }[hd]);
           }, '«Đồng ý»', 'cập nhật trạng thái, quay lại chi tiết']] },
 
       { ma: 'II.02-16', ten: 'Ngôn ngữ', cha: 'II.02-01',
         ghi: ['Theo SRS Chuyển đổi ngôn ngữ: hai lựa chọn Tiếng Việt và English, mặc định Tiếng Việt.',
           'Chuyển nội dung cố định của giao diện, thông điệp, giá trị danh mục và nội dung cấu hình có bản tiếng Anh. Không chuyển dữ liệu người dùng nhập, văn bản kết quả, tệp đính kèm, email; định dạng ngày và số giữ nguyên.',
-          'Cần BA xác nhận: Website ghi nhớ ngôn ngữ theo phiên trình duyệt; ứng dụng đề xuất ghi nhớ trên thiết bị cho các lần mở sau.'],
+          'Ngôn ngữ đã chọn được ghi nhớ trên thiết bị cho các lần mở sau (Website ghi nhớ theo phiên trình duyệt).'],
         ve: function (tt) {
           var en = tt.ngonNgu === 'en';
           return khung({ nav: nav({ tieuDe: 'Ngôn ngữ', lui: 'Cá nhân' }),
@@ -545,7 +543,7 @@
       { ma: 'II.02-17', ten: 'Cài đặt thông báo', them: true, cha: 'II.02-01',
         ghi: ['Bổ sung cho mobile: người dùng chọn loại thông báo đẩy muốn nhận trên thiết bị. Ba loại khớp với màn Thông báo (II.03-03): Hồ sơ, Hỗ trợ, Hệ thống.',
           'Tắt một loại thì thiết bị không nhận thông báo đẩy của loại đó; thông báo vẫn lưu trong màn Thông báo của ứng dụng.',
-          'Cần BA xác nhận: danh sách loại thông báo và việc cho phép tắt thông báo hệ thống.'],
+          'Chờ khách hàng: danh sách loại thông báo và loại thông báo người dùng được tắt.'],
         ve: function (tt) {
           var c = tt.caiTB || [1, 1, 1];
           return khung({ nav: nav({ tieuDe: 'Cài đặt thông báo', lui: 'Cá nhân' }),
@@ -668,12 +666,12 @@
       suaTK(cu.id, gop(d, { tt: nhap ? 'Nháp' : (cu.tt === 'Nháp' ? 'Đang hoạt động' : cu.tt) }));
       if (!nhap && cu.tt === 'Nháp') { MB.tt.tkKQ = d; MB.di('II.02-14'); return; }
       MB.tt.tkChon = cu.id; MB.di('II.02-09', -1);
-      MB.bao(nhap ? 'Lưu nháp tài khoản thành công. Tài khoản chưa có hiệu lực và hệ thống chưa gửi email cho nhân viên.' : 'Cập nhật dữ liệu thành công.');
+      MB.bao(nhap ? 'Lưu nháp hồ sơ thành công' : 'Cập nhật dữ liệu thành công.');
       return;
     }
     var moi = gop(d, { id: 'tkm' + ((tt.tkMoi || []).length + 1), tt: nhap ? 'Nháp' : 'Đang hoạt động', tao: '22/12/2026 ' + gio(), nhap: 0 });
     MB.tt.tkMoi = [moi].concat(tt.tkMoi || []);
-    if (nhap) { MB.di('II.02-08', -1); MB.bao('Lưu nháp tài khoản thành công. Tài khoản chưa có hiệu lực và hệ thống chưa gửi email cho nhân viên.'); return; }
+    if (nhap) { MB.di('II.02-08', -1); MB.bao('Lưu nháp hồ sơ thành công'); return; }
     MB.tt.tkKQ = d; MB.di('II.02-14');
   }
 })();

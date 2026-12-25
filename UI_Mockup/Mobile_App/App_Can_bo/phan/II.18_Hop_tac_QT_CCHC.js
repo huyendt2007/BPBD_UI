@@ -58,7 +58,7 @@
   var DON_VI = {
     'Văn phòng Cục': ['Lê Thị Hồng Nhung', 'Vũ Đức Anh'],
     'Phòng Nghiệp vụ 1': ['Nguyễn Thị Thu Trang', 'Phạm Quang Minh'],
-    'Trung tâm Đăng ký giao dịch, tài sản tại Hà Nội': ['Hoàng Văn Sơn', 'Đặng Thị Lan Anh'],
+    'Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội': ['Hoàng Văn Sơn', 'Đặng Thị Lan Anh'],
     'Trung tâm Đăng ký giao dịch, tài sản tại Thành phố Hồ Chí Minh': ['Bùi Thanh Tùng', 'Trịnh Minh Châu']
   };
   var DS_DV = Object.keys(DON_VI);
@@ -80,7 +80,7 @@
       batDau: '01/10/2026', han: '15/12/2026', kinhPhi: '45', nguonKP: 'Ngân sách nhà nước', tt: 'Đã hoàn thành', ngayHT: '20/12/2026', ketQua: 'Đã kiểm tra 04 Trung tâm; ban hành báo cáo kết quả kiểm soát thủ tục hành chính quý IV.', lyDoHuy: '', ghiChu: '',
       tep: [['Bao_cao_kiem_soat_TTHC_quy_IV.pdf', '1,1 MB']], nguoiTao: 'Vũ Đức Anh', tgTao: '28/09/2026 08:30', nguoiSua: 'Vũ Đức Anh', tgSua: '20/12/2026 17:10' },
     { ma: 'CCHC-2026-0014', ten: 'Rà soát, đơn giản hóa thủ tục đăng ký thay đổi nội dung biện pháp bảo đảm', nhom: 'Cải cách hành chính', loai: 'Rà soát, đơn giản hóa thủ tục hành chính', phoiHop: '',
-      noiDung: 'Rà soát thành phần hồ sơ, thời hạn giải quyết thủ tục đăng ký thay đổi và đề xuất phương án đơn giản hóa.', donVi: 'Trung tâm Đăng ký giao dịch, tài sản tại Hà Nội', canBo: 'Hoàng Văn Sơn',
+      noiDung: 'Rà soát thành phần hồ sơ, thời hạn giải quyết thủ tục đăng ký thay đổi và đề xuất phương án đơn giản hóa.', donVi: 'Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội', canBo: 'Hoàng Văn Sơn',
       batDau: '01/08/2026', han: '30/11/2026', kinhPhi: '', nguonKP: '', tt: 'Đã hoàn thành', ngayHT: '30/11/2026', ketQua: 'Đề xuất cắt giảm 02 thành phần hồ sơ và rút ngắn thời hạn giải quyết từ 03 ngày làm việc xuống 01 ngày làm việc.', lyDoHuy: '', ghiChu: '',
       tep: [['Phuong_an_don_gian_hoa_TTHC.docx', '320 KB']], nguoiTao: 'Hoàng Văn Sơn', tgTao: '30/07/2026 15:00', nguoiSua: 'Hoàng Văn Sơn', tgSua: '30/11/2026 16:45' },
     { ma: 'CCTP-2026-0003', ten: 'Rà soát nhiệm vụ cải cách tư pháp liên quan đến đăng ký biện pháp bảo đảm', nhom: 'Cải cách tư pháp', loai: 'Nhiệm vụ cải cách tư pháp', phoiHop: 'Vụ Pháp luật dân sự - kinh tế, Bộ Tư pháp',

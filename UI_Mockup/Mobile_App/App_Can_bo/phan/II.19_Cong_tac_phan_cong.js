@@ -54,7 +54,7 @@
   var DON_VI = {
     'Văn phòng Cục': ['Lê Thị Hồng Nhung', 'Vũ Đức Anh'],
     'Phòng Nghiệp vụ 1': ['Nguyễn Thị Thu Trang', 'Phạm Quang Minh'],
-    'Trung tâm Đăng ký giao dịch, tài sản tại Hà Nội': ['Hoàng Văn Sơn', 'Đặng Thị Lan Anh'],
+    'Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội': ['Hoàng Văn Sơn', 'Đặng Thị Lan Anh'],
     'Trung tâm Đăng ký giao dịch, tài sản tại Thành phố Hồ Chí Minh': ['Bùi Thanh Tùng', 'Trịnh Minh Châu']
   };
   var DS_DV = Object.keys(DON_VI);
@@ -64,7 +64,7 @@
       ngayGiao: '18/12/2026', han: '15/01/2027', tt: 'Chưa thực hiện', ngayHT: '', ketQua: '', lyDoHuy: '', ghiChu: '', tep: [],
       nguoiTao: 'Vũ Đức Anh', tgTao: '18/12/2026 15:30', nguoiSua: 'Vũ Đức Anh', tgSua: '18/12/2026 15:30' },
     { ma: 'PC-TT-2026-0009', ten: 'Rà soát số liệu đăng ký biện pháp bảo đảm năm 2026 phục vụ báo cáo tổng kết', nguon: 'Giao trực tiếp', lanhDao: 'Phó Cục trưởng phụ trách', soVb: '', ngayVb: '',
-      noiDung: 'Đối chiếu số liệu đăng ký, cung cấp thông tin của Trung tâm năm 2026 giữa sổ theo dõi và Hệ thống đăng ký trực tuyến; báo cáo các trường hợp chênh lệch.', donVi: 'Trung tâm Đăng ký giao dịch, tài sản tại Hà Nội', canBo: 'Hoàng Văn Sơn',
+      noiDung: 'Đối chiếu số liệu đăng ký, cung cấp thông tin của Trung tâm năm 2026 giữa sổ theo dõi và Hệ thống đăng ký trực tuyến; báo cáo các trường hợp chênh lệch.', donVi: 'Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội', canBo: 'Hoàng Văn Sơn',
       ngayGiao: '10/12/2026', han: '31/12/2026', tt: 'Đang thực hiện', ngayHT: '', ketQua: 'Đã đối chiếu số liệu từ tháng 01 đến tháng 10 năm 2026.', lyDoHuy: '', ghiChu: '',
       tep: [['Bang_doi_chieu_so_lieu_2026.xlsx', '214 KB']], nguoiTao: 'Hoàng Văn Sơn', tgTao: '10/12/2026 08:20', nguoiSua: 'Hoàng Văn Sơn', tgSua: '19/12/2026 17:05' },
     { ma: 'PC-VB-2026-0032', ten: 'Chuẩn bị báo cáo phục vụ Đoàn giám sát về thi hành pháp luật đăng ký biện pháp bảo đảm', nguon: VB, lanhDao: 'Phó Cục trưởng phụ trách', soVb: '845/PGV-ĐKGDBĐ', ngayVb: '01/12/2026',

@@ -65,7 +65,7 @@
     MB.tt.tenDN = ten;
     MB.tt.vaiTro = /lanhdao/i.test(ten) ? 'ld' : 'cv';
     if (MB.tt.matKhauTam) { MB.di('II.01-05'); return; }
-    MB.tt.dem = undefined; MB.tt.otp = 0;
+    MB.tt.dem = undefined; MB.tt.otpSai = 0;
     MB.di('II.01-04');
   }
 
@@ -139,7 +139,7 @@
 
       { ma: 'II.01-04', ten: 'Xác thực OTP qua Email', uc: 'UC580', cha: 'II.01-01',
         ghi: ['Căn cứ: SRS MH01 TH7. Chỉ hiện khi nhóm tài khoản cán bộ bật xác thực đa nhân tố theo Cấu hình bảo mật đa nhân tố (UC562), phương thức Email OTP. Bản dựng thử minh họa tài khoản thuộc nhóm có bật.',
-          'SRS cán bộ chưa mô tả màn này; bản dựng thử theo SRS Đăng nhập khách hàng MH05: mã 6 chữ số, hiệu lực 120 giây, đếm ngược trên màn. Bỏ trống: [MSG-ERR-VAL-001]; hết giờ: [MSG-ERR-SEC-003]; sai quá số lần: [MSG-ERR-SEC-002].',
+          'SRS cán bộ chưa mô tả màn này; bản dựng thử theo SRS Đăng nhập khách hàng MH05: mã 6 chữ số, hiệu lực 120 giây, đếm ngược trên màn. Bỏ trống: [MSG-ERR-VAL-001]; không đủ 6 chữ số: [MSG-ERR-UC001-009]; hết giờ: [MSG-ERR-SEC-003]; sai mã: [MSG-ERR-SEC-002], sai quá 3 lần thì hủy mã và phải lấy mã mới.',
           'Trên mobile, bàn phím số tự mở và máy gợi ý mã OTP từ thư.'],
         ve: function (tt) {
           return khung({ nav: nav({ tieuDe: 'Xác thực đăng nhập', lui: 'Đăng nhập' }),
@@ -150,12 +150,9 @@
             duoi: btn('Xác nhận', 'f') });
         },
         bam: [
-          ['.otp', null, function (el) { [].forEach.call(el.querySelectorAll('span'), function (s, i) { s.textContent = '284719'[i]; s.classList.remove('on'); }); MB.tt.otp = 1; var e = MB.$('.otp-er'); if (e) e.remove(); }, 'Ô mã OTP', 'điền mã máy gợi ý'],
-          ['.btn', 'Xác nhận', function () {
-            if (!MB.tt.otp) { if (!MB.$('.otp-er')) MB.$('.otp').insertAdjacentHTML('afterend', '<div class="er otp-er" style="text-align:center"><i class="fa-solid fa-circle-exclamation"></i> Đây là trường bắt buộc</div>'); return; }
-            vaoTrangChu();
-          }, '«Xác nhận»', 'vào Trang chủ'],
-          ['.lk', 'Gửi lại mã', function () { MB.tt.dem = 120; MB.tt.otp = 0; MB.ve(); MB.bao('Đã gửi lại mã OTP tới Email đăng ký.'); }, '«Gửi lại mã»', 'đếm lại 120 giây']
+          ['.otp', null, function (el) { MB.dienOtp(el); }, 'Ô mã OTP', 'điền mã máy gợi ý; sửa được bằng bàn phím'],
+          ['.btn', 'Xác nhận', function () { if (MB.kiemOtp()) vaoTrangChu(); }, '«Xác nhận»', 'vào Trang chủ'],
+          ['.lk', 'Gửi lại mã', function () { MB.tt.dem = 120; MB.tt.otpSai = 0; MB.ve(); MB.bao('Đã gửi lại mã OTP tới Email đăng ký.'); }, '«Gửi lại mã»', 'đếm lại 120 giây']
         ],
         sau: function (scr) {
           var b = scr.querySelector('.dem'); if (MB.tt.dem === undefined) MB.tt.dem = 120;

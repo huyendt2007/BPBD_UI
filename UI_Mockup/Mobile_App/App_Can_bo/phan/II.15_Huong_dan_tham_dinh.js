@@ -218,13 +218,13 @@
         truong('Trạng thái xử lý hồ sơ', g('tt', 'Mới tiếp nhận'), { bb: 1, ds: TT_HD }) + truong('Ngày tiếp nhận yêu cầu', g('ngayTn'), { bb: 1, ngay: 1 }) +
         truong('Hạn xử lý / Trả lời', g('han'), { bb: 1, ngay: 1 }) +
         truong('Tóm tắt nội dung vướng mắc cần hướng dẫn', g('tomTat'), { bb: 1, cao: 1, ph: 'Nhập tóm tắt nội dung chi tiết...' }) +
-        khoiTep(r ? r.tepCv : [], 'File đính kèm công văn yêu cầu', { ghi: 'Bản quét công văn đến (.pdf); tối đa 25MB mỗi tệp.' }) +
+        khoiTep(r ? r.tepCv : [], 'File đính kèm công văn yêu cầu', { ghi: 'Bản quét công văn đến (.pdf, .jpg, .jpeg, .png); tối đa 25MB mỗi tệp.' }) +
         muc('Thông tin văn bản trả lời chuyên môn, nghiệp vụ (Công văn đi)', 'fa-paper-plane') +
         '<div class="k2-note">' + ghiNho('<i class="fa-solid fa-lock"></i> Chọn Trạng thái xử lý hồ sơ «Đang xử lý» để nhập thông tin văn bản trả lời.') + '</div>' +
         '<div class="khoi2">' + saoDk(truong('Số / Ký hiệu văn bản trả lời', g('soKh'), { ph: 'Ví dụ: 12/BTP-ĐKGDBĐ' })) + saoDk(truong('Ngày ban hành văn bản', g('ngayBh'), { ngay: 1 })) +
         saoDk(truong('Người ký ban hành', g('nguoiKy'), { ph: 'Họ và tên lãnh đạo ký...' })) + saoDk(truong('Trích yếu nội dung văn bản trả lời', g('trichYeu'), { cao: 1, ph: 'Nhập trích yếu chi tiết văn bản hướng dẫn...' })) +
         nhomCk('Từ khóa / Chủ đề nghiệp vụ vướng mắc', CHU_DE, r ? r.chuDe || [] : [], 'o-cd') +
-        saoDk(khoiTep(r ? r.tepTl : [], 'Tài liệu đính kèm văn bản trả lời chính thức', { ghi: 'Văn bản đóng dấu (.pdf) và bản thảo (.doc, .docx); tối đa 25MB mỗi tệp.' })) + '</div>',
+        saoDk(khoiTep(r ? r.tepTl : [], 'Tài liệu đính kèm văn bản trả lời chính thức', { ghi: 'Văn bản đóng dấu (.pdf, .jpg, .jpeg, .png) và bản thảo (.doc, .docx); tối đa 25MB mỗi tệp.' })) + '</div>',
       duoi: btn('Lưu nháp', 't') + btn('Lưu & Hoàn thành', 'f').replace('class="btn', 'style="flex:1.6 1 0" class="btn') });
   }
   function khoaK2(b) {
@@ -294,9 +294,9 @@
         truong('Nội dung / Ý kiến thẩm định sơ bộ', g('yKien'), { cao: 1, ph: 'Nhập ghi chú ý kiến sơ bộ...' }) +
         saoDk(truong('Kết luận thẩm định', g('kl'), { ds: KL, ph: 'Chưa kết luận' })) +
         muc('Hồ sơ dự thảo gốc gửi đến (Công văn đến)', 'fa-inbox') +
-        khoiTep(r ? r.tepGoc : [], 'Tài liệu dự thảo gốc', { ghi: 'Định dạng .pdf, .doc, .docx, .xls, .xlsx; tối đa 25MB mỗi tệp.' }) +
+        khoiTep(r ? r.tepGoc : [], 'Tài liệu dự thảo gốc', { ghi: 'Định dạng .pdf, .doc, .docx, .xls, .xlsx, .jpg, .jpeg, .png; tối đa 25MB mỗi tệp.' }) +
         muc('Văn bản báo cáo chính thức được ban hành (Công văn đi)', 'fa-paper-plane') +
-        '<div class="k3">' + saoDk(khoiTep(r ? r.tepVb : [], 'Văn bản đóng góp ý kiến / báo cáo thẩm định chính thức', { ghi: 'Bản đã đóng dấu (.pdf); tối đa 25MB mỗi tệp. Bắt buộc khi hoàn thành thẩm định.' })) + '</div>',
+        '<div class="k3">' + saoDk(khoiTep(r ? r.tepVb : [], 'Văn bản đóng góp ý kiến / báo cáo thẩm định chính thức', { ghi: 'Bản đã đóng dấu (.pdf, .jpg, .jpeg, .png); tối đa 25MB mỗi tệp. Bắt buộc khi hoàn thành thẩm định.' })) + '</div>',
       duoi: btn('Lưu nháp', 't') + btn('Lưu & Hoàn thành', 'f').replace('class="btn', 'style="flex:1.6 1 0" class="btn') });
   }
   function luuTd(hoanThanh) {

@@ -50,8 +50,8 @@
     uc: [['UC517', 'Tra cứu văn bản QPPL trong lĩnh vực BTNN'], ['UC518', 'Xem văn bản QPPL trong lĩnh vực BTNN']],
     nguon: ['SRS Hỗ trợ khách hàng: Văn bản quy phạm pháp luật (UC536 MH01, MH02)', 'SRS quản trị Quản lý tư liệu văn bản quy phạm pháp luật', 'Văn bản trong kho tài liệu dự án: Luật 10/2017/QH14, Nghị định 68/2018/NĐ-CP, 99/2022/NĐ-CP, 18/2026/NĐ-CP, Thông tư 04/2018/TT-BTP, 08/2019/TT-BTP'],
     ghi: ['Tra cứu và xem văn bản quy phạm pháp luật do cơ quan quản lý công bố. Tình trạng hiệu lực chỉ dùng: Còn hiệu lực, Hết hiệu lực, Bị sửa đổi bổ sung.',
-      'Cần BA xác nhận: UC517, UC518 trong danh sách UC chỉ ghi lĩnh vực Bồi thường nhà nước; SRS Website có hai tab Biện pháp bảo đảm (mặc định) và Bồi thường nhà nước nên bản dựng giữ cả hai tab.',
-      'Cần BA xác nhận: tệp danh mục dùng chung có thêm giá trị Tình trạng hiệu lực «Chưa có hiệu lực». Văn bản đã ban hành nhưng chưa có hiệu lực (ví dụ Luật số 15/2026/QH16, có hiệu lực từ 01/3/2027) hiển thị tình trạng nào; bản dựng chưa đưa văn bản này vào dữ liệu mẫu.',
+      'Hai tab Biện pháp bảo đảm (mặc định) và Bồi thường nhà nước theo SRS Website.',
+      'Tình trạng hiệu lực chỉ có Còn hiệu lực, Hết hiệu lực, Bị sửa đổi, bổ sung.',
       'Dữ liệu mẫu: ngày ban hành, ngày có hiệu lực, người ký của Luật số 35/2009/QH12 chưa đối chiếu được với toàn văn (văn bản không có trong kho tài liệu dự án).'],
     man: [
       { ma: 'II.23-01', ten: 'Văn bản quy phạm pháp luật', uc: 'UC517', cha: 'II.02-01',

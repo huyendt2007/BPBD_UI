@@ -4,9 +4,9 @@
    trang Website HomePage_KH.html (MH01), dang_ky_bpbd_thanh_toan.html.
    Thanh toán dùng phần TT (màn TT-01); theo dõi hồ sơ dùng phần II.10 (màn II.10-02). */
 (function () {
-  var HOM_NAY = 20261222, NGAY_MOI = '22/12/2026 10:15', PHI = 80000;
+  var HOM_NAY = 20261222, NGAY_MOI = '22/12/2026 10:15';
   var NGUOI = { ten: 'Nguyễn Thị Lan', dc: 'Số 12 phố Tràng Thi, Phường Cửa Nam, Thành phố Hà Nội, Việt Nam' };
-  var CQ = ['Trung tâm Đăng ký giao dịch, tài sản tại Hà Nội', 'Trung tâm Đăng ký giao dịch, tài sản tại Đà Nẵng', 'Trung tâm Đăng ký giao dịch, tài sản tại Thành phố Hồ Chí Minh'];
+  var CQ = TRUNG_TAM;
   var LOAI_TB = ['Thông báo lần đầu', 'Thông báo thay đổi', 'Xóa Thông báo'];
   var LOAI_DK = ['Thông báo xử lý tài sản bảo đảm lần đầu', 'Thay đổi thông báo xử lý tài sản bảo đảm', 'Xóa đăng ký thông báo xử lý tài sản bảo đảm'];
   var NGUON = ['Từ hồ sơ BPBĐ đã đăng ký', 'Tài sản chưa đăng ký BPBĐ'];
@@ -33,8 +33,7 @@
     tbHet: 'Thông báo xử lý tài sản bảo đảm đã được xóa đăng ký (đã hết hiệu lực). Không thể thực hiện thao tác.',
     itNhat: 'Vui lòng chọn hoặc nhập ít nhất 01 tài sản bảo đảm để đưa vào thông báo xử lý tài sản.',
     ngayXl: 'Thời gian xử lý phải lớn hơn hoặc bằng ngày hiện tại.',
-    nhapNyc: 'Vui lòng chọn Người yêu cầu đăng ký trước khi lưu nháp!',
-    tep: 'Định dạng tệp tin không hợp lệ. Chỉ chấp nhận tệp tin định dạng PDF.'
+    nhapNyc: 'Vui lòng chọn Người yêu cầu đăng ký trước khi lưu nháp!'
   };
 
   /* Hồ sơ gốc mẫu dùng cho thông báo lần đầu */
@@ -104,7 +103,7 @@
   function dongTs(t) { return '<div class="row"><div class="r-c"><div class="r-n" style="font-size:15px;line-height:20px">' + t.ten + '</div><div class="r-p">' + t.ct + '</div></div></div>'; }
   function dongBen(b) { return '<div class="row"><div class="r-c"><div class="r-n" style="font-size:15px;line-height:20px;font-weight:600">' + b[0] + '</div><div class="r-p">' + b.slice(1).join('<br>') + '</div></div></div>'; }
   function theBen(dau, ds) { return nhom(dau, ds.map(dongBen)); }
-  function khoiTien() { return '<div class="gh">Lệ phí</div><div class="tien"><div class="hs-p">Lệ phí đăng ký thông báo xử lý tài sản bảo đảm</div><div class="tien-s">' + tien(PHI) + '</div></div>'; }
+  function khoiTien(loai) { return '<div class="gh">Lệ phí</div><div class="tien"><div class="hs-p">Lệ phí đăng ký thông báo xử lý tài sản bảo đảm</div><div class="tien-s">' + tien(mucPhi(LOAI_DK[loai])) + '</div></div>'; }
   function the(chu) { return '<span class="tg tg-' + (chu === 'Bổ sung xử lý' ? 'ok' : chu === 'Rút khỏi thông báo' ? 'err' : 'warn') + '">' + chu + '</span>'; }
   function radio(dsChu, on, phu, cls) { return '<div class="' + cls + '"><div class="grp"><div>' + dsChu.map(function (c, i) { return chon(c, phu ? phu[i] : '', i === on); }).join('') + '</div></div></div>'; }
   function radioChon(goc) { var r = goc ? goc.querySelectorAll('.row') : []; for (var i = 0; i < r.length; i++) if (r[i].querySelector('.rd.on')) return i; return -1; }
@@ -191,7 +190,7 @@
   function nguoiYc(tb) {
     return muc('Thông tin người yêu cầu đăng ký', 'fa-user') +
       truong('Người yêu cầu đăng ký', tb.nyc || '', { bb: 1, ds: NYC, ph: 'Vui lòng lựa chọn người yêu cầu đăng ký' }) +
-      '<div class="k-cm">' + khoiTep(tb.tepCm ? [tb.tepCm] : [], 'Tải lên tài liệu chứng minh (PDF)', { bb: 1, ghi: 'Chỉ chấp nhận tệp PDF. Dung lượng tệp tin tối đa 20MB.' }) + '</div>';
+      '<div class="k-cm">' + khoiTep(tb.tepCm ? [tb.tepCm] : [], 'Tải lên tài liệu chứng minh', { bb: 1, mot: 1, ghi: 'Chỉ nhận 01 tệp định dạng .pdf, .jpg, .jpeg, .png. Dung lượng tệp tin tối đa 20MB.' }) + '</div>';
   }
   function xemNyc(o, toi) {
     return nhom('Thông tin người yêu cầu đăng ký' + sua(toi), [kv('Người yêu cầu đăng ký', o.nyc || NYC[0])].concat(o.tepCm ? [kv('Tài liệu chứng minh', ''), dongTep(o.tepCm, false)] : []).concat([kv('Họ và tên', NGUOI.ten)]));
@@ -204,16 +203,6 @@
     function doi() { hien(scr.querySelector('.k-cm'), gtIp(ip) === NYC[1]); }
     ip.addEventListener('mb-doi', doi); doi();
   }
-  /* Tài liệu chứng minh, văn bản chứng minh: chỉ nhận tệp PDF */
-  function kiemPdf(scr) {
-    var ok = true;
-    [].forEach.call(scr.querySelectorAll('.khoi-tep'), function (k) {
-      if (!ok || k.offsetParent === null) return;
-      var sai = [].some.call(k.querySelectorAll('.kt-ds .r-n'), function (n) { return !/\.pdf$/i.test(n.textContent.trim()); });
-      if (sai) { ok = false; if (!k.querySelector('.er')) k.querySelector('.fl-n').insertAdjacentHTML('afterend', '<div class="er"><i class="fa-solid fa-circle-exclamation"></i> ' + L.tep + '</div>'); k.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
-    });
-    return ok;
-  }
   function tepDau(scr) { var n = scr.querySelector('.k-cm .kt-ds .r-n'), p = scr.querySelector('.k-cm .kt-ds .r-p'); return n ? [n.textContent.trim(), p ? p.textContent.trim() : ''] : null; }
   function luuNhap(scr, coNyc) {
     var nyc = coNyc ? gtO('Người yêu cầu đăng ký', scr) : (MB.tt.tbxl || {}).nyc;
@@ -224,7 +213,7 @@
   function td0(tt) { if (!tt.tbxlTd) tt.tbxlTd = { loai: 1, chon: [1, 1, 0], cach: 0, xl: { chung: TB.xl } }; return tt.tbxlTd; }
   /* moi: hồ sơ vừa gửi (có «Thanh toán sau»); pin: nguồn tài sản chưa đăng ký thì được cấp Mã PIN */
   function thanhToan(ma, loaiTT, loaiHs, so, moi, pin) {
-    MB.tt.thanhToan = { loai: loaiTT, ma: ma, phi: PHI, sau: 'II.10-02', moi: moi ? 1 : 0 };
+    MB.tt.thanhToan = { loai: loaiTT, ma: ma, phi: mucPhi(loaiHs), sau: 'II.10-02', moi: moi ? 1 : 0 };
     if (pin) MB.tt.thanhToan.pin = '7248';
     MB.tt.hoSo = { ma: ma, loai: loaiHs, tt: 'Chờ thanh toán', soDK: so, ngay: NGAY_MOI };
     MB.di('TT-01');
@@ -490,10 +479,9 @@
       'Dữ liệu mẫu MH01 (thống nhất với II.03, II.05, II.10): 1505156435, mã PIN 4821 (hồ sơ gốc dùng chung DK-2026-00871, chưa có thông báo); 1505156447, mã PIN 5647 (hồ sơ gốc chưa có thông báo); 1505156438 hoặc 1505156438-TBXL, mã PIN 5638 (thông báo đang có hiệu lực); 1505156441, mã PIN 5641 (thông báo đã xóa).',
       'Dữ liệu giả lập: Số đăng ký, mã PIN bất kỳ đều đi tiếp được; Số đăng ký kết thúc bằng 0000 hoặc mã PIN 0000 báo «Số đăng ký lần đầu hoặc Số PIN không chính xác.».',
       'Số thử lỗi (cùng bộ số với II.05): 1505156440 chưa hoàn thành; 1505156442 đã xóa đăng ký; 1505156443 đã hủy toàn phần; 1505156437 tạm dừng, ngăn chặn; 1505156436 (mã PIN 3307, có hồ sơ thay đổi Chờ duyệt ở II.10) và 1505156439 có hồ sơ liên quan chưa duyệt. Mã PIN của các số thử lỗi khác là 56 và hai số cuối của số đăng ký.',
-      'Cần BA xác nhận: MH01 vừa ghi nhập Số thông báo xử lý vào ô «Số đăng ký lần đầu», vừa có trường riêng «Số thông báo xử lý» cho thông báo có nguồn Tài sản chưa đăng ký BPBĐ, nhưng chưa nêu cách xác định nguồn trước khi tra cứu. Bản dựng thử dùng một ô nhận cả hai loại số.',
-      'Cần BA xác nhận: SRS dẫn danh mục [DM_03] cho Người yêu cầu đăng ký, nhưng tại tài liệu tổng hợp mã này là Loại hợp đồng. Bản dựng thử dùng 02 giá trị SRS liệt kê.',
-      'Cần BA xác nhận: lệ phí 80.000 VNĐ lấy theo trang Website cho cả ba loại thông báo; SRS chỉ ghi tính theo biểu phí.',
-      'Cần BA xác nhận: UC347 Tra cứu hồ sơ đăng ký thông báo xử lý chưa có mô tả riêng trong SRS. Màn II.09-14 dựng theo SRS Quản lý yêu cầu đã đăng ký (bộ lọc, trạng thái, thao tác theo trạng thái) và giao dịch của UC (hiển thị mặc định, tra cứu theo tham số, sắp xếp, kết xuất ra tệp).'],
+      'Ô «Số đăng ký lần đầu» nhận cả Số đăng ký lần đầu và Số thông báo xử lý khi Loại thông báo là Thay đổi hoặc Xóa.',
+      'Lệ phí theo Cấu hình biểu phí của từng loại thông báo: lần đầu, thay đổi, xóa.',
+      'UC347 Tra cứu hồ sơ đăng ký thông báo xử lý: màn II.09-14 dựng theo SRS Quản lý yêu cầu đã đăng ký (bộ lọc, trạng thái, thao tác theo trạng thái) và giao dịch của UC (hiển thị mặc định, tra cứu theo tham số, sắp xếp, kết xuất ra tệp).'],
     man: [
       { ma: 'II.09-01', ten: 'Thông báo xử lý tài sản bảo đảm: chọn việc cần làm', uc: 'UC344, UC345, UC346, UC347', them: true, cha: 'II.04-01',
         ghi: ['Bổ sung cho mobile: điểm vào chung của 04 tính năng. Ba việc đăng ký mở MH01 (II.09-02) với Loại thông báo chọn sẵn; tra cứu mở II.09-14.',
@@ -526,7 +514,7 @@
         bam: [['.btn', 'Tiếp tục', tiepMh01, '«Tiếp tục»', 'kiểm tra rồi sang màn nhập liệu theo loại thông báo'], ['.btn', 'Hủy', 'II.03-01', '«Hủy»']] },
 
       { ma: 'II.09-03', ten: 'Thông báo lần đầu: thông tin chung (tài sản đã đăng ký)', uc: 'UC344', cha: 'II.09-02',
-        ghi: ['Căn cứ: SRS Thông báo xử lý tài sản, MH02 lần đầu, các khối I đến V. Người yêu cầu đăng ký: «Bên nhận bảo đảm» hoặc «Chi nhánh của pháp nhân, người đại diện»; chọn giá trị sau thì hiện và bắt buộc tải lên tài liệu chứng minh (PDF, tối đa 20MB, [MSG-ERR-FILE-001], [MSG-ERR-FILE-002]).',
+        ghi: ['Căn cứ: SRS Thông báo xử lý tài sản, MH02 lần đầu, các khối I đến V. Người yêu cầu đăng ký: «Bên nhận bảo đảm» hoặc «Chi nhánh của pháp nhân, người đại diện»; chọn giá trị sau thì hiện và bắt buộc tải lên tài liệu chứng minh (PDF hoặc ảnh chụp, tối đa 20MB, [MSG-ERR-FILE-001], [MSG-ERR-FILE-002]).',
           'Khối II, III, IV, V lấy theo hồ sơ gốc, chỉ đọc; tiêu đề khối III, IV đổi theo Loại biện pháp (Thế chấp: Bên thế chấp, Bên nhận thế chấp). Cơ quan tiếp nhận mặc định theo hồ sơ gốc, cho phép đổi. «Xem hồ sơ gốc» mở tệp PDF văn bản chứng nhận.',
           '«Lưu nháp»: cần chọn Người yêu cầu đăng ký, nếu chưa thì báo câu của SRS dưới ô; thành công báo «Lưu nháp hồ sơ thành công!». Hồ sơ mở bằng «Cập nhật» từ danh sách: góc phải là «Hủy» (về danh sách hồ sơ), nút cuối của phần Tài sản xử lý là «Cập nhật», hợp lệ thì báo «Cập nhật thông tin hồ sơ thành công.» và về danh sách.',
           'Khác Website: MH02 chia thành 02 phần đi tuần tự (thông tin chung, tài sản xử lý) theo thanh bước; thanh đáy có «Quay lại», «Tiếp tục»; «Lưu nháp» đặt ở góc phải thanh tiêu đề.'],
@@ -545,7 +533,7 @@
         bam: [
           ['.btn', 'Tiếp tục', function () {
             var scr = MB.scr(); boLoi();
-            if (!MB.kiem() || !kiemPdf(scr)) return;
+            if (!MB.kiem()) return;
             var tb = tb0(MB.tt); docNyc(scr, tb); tb.cq = MB.giaTri('Cơ quan tiếp nhận');
             MB.di('II.09-04');
           }, '«Tiếp tục»', 'II.09-04 Tài sản xử lý'],
@@ -580,8 +568,7 @@
         ghi: ['Căn cứ: SRS Thông báo xử lý tài sản, MH02 lần đầu với nguồn «Tài sản chưa đăng ký BPBĐ»: nhập mới theo cấu trúc Đăng ký mới biện pháp bảo đảm; khối I giống II.09-03; không hiển thị Loại hình giao dịch, Loại biện pháp, Loại hợp đồng.',
           'Bên bảo đảm, Bên nhận bảo đảm: SRS quy định nhập theo cấu trúc Đăng ký mới nên dùng lại màn II.04-05 Kê khai chủ thể (Loại chủ thể [DM_06], tra cứu, quét mã QR căn cước, kiểm trùng, đối chiếu dân cư, «Thêm người đăng ký là bên nhận bảo đảm»); thêm xong quay về màn này, thẻ có «Sửa», «Xóa».',
           'Khối V: Cơ quan tiếp nhận [DM_08], Số hợp đồng, Ngày có hiệu lực của hợp đồng (bắt buộc); Giá trị khoản vay hoặc nghĩa vụ, Quy mô [DM_12], Chủ doanh nghiệp là nữ giới? (không bắt buộc).',
-          'Khác Website: mỗi bên được nhập ở màn riêng thay cho biểu mẫu nằm trên trang. Danh sách bên bảo đảm hoặc bên nhận bảo đảm trống khi bấm «Tiếp tục» thì báo [MSG-ERR-VAL-001] dưới mục.',
-          'Cần BA xác nhận: SRS chưa nêu thông điệp khi chưa có bên bảo đảm hoặc bên nhận bảo đảm nào trong danh sách.'],
+          'Khác Website: mỗi bên được nhập ở màn riêng thay cho biểu mẫu nằm trên trang. Danh sách bên bảo đảm hoặc bên nhận bảo đảm trống khi bấm «Tiếp tục» thì báo [MSG-ERR-VAL-001] dưới mục.'],
         ve: function (tt) {
           var tb = coTb(tt), hd = tb.hd || {}; tt.dkCho = tb.dk;
           function ds(loai) { return tb.dk[loai].map(function (b, i) { return MB.phieuDK.theBen(b, i, loai); }).join(''); }
@@ -612,7 +599,7 @@
             [['bb', '.k-bbd'], ['nb', '.k-bnbd']].forEach(function (p) {
               if (!tb.dk[p[0]].length) { ok = false; var k = scr.querySelector(p[1]); if (!k.querySelector('.er')) k.insertAdjacentHTML('beforeend', '<div class="er"><i class="fa-solid fa-circle-exclamation"></i> Đây là trường bắt buộc</div>'); }
             });
-            if (!ok || !kiemPdf(scr)) return;
+            if (!ok) return;
             docNyc(scr, tb); tb.cq = MB.giaTri('Cơ quan tiếp nhận');
             tb.hd = { soHD: esc(MB.giaTri('Số hợp đồng')), ngayHD: MB.giaTri('Ngày có hiệu lực của hợp đồng'), gtri: MB.giaTri('Giá trị khoản vay hoặc nghĩa vụ (VNĐ)'), quyMo: MB.giaTri('Quy mô'), nu: !!scr.querySelector('.body > .ck .fa-square-check') };
             MB.di('II.09-06');
@@ -675,7 +662,7 @@
               (moi ? nhom('Thông tin chung và nghĩa vụ được bảo đảm' + sua(sp), [kv('Cơ quan tiếp nhận', tb.cq || CQ[0]), kv('Số hợp đồng', hd.soHD || ''), kv('Ngày có hiệu lực của hợp đồng', hd.ngayHD || '')]
                 .concat(hd.gtri ? [kv('Giá trị khoản vay hoặc nghĩa vụ (VNĐ)', tien(hd.gtri))] : []).concat(hd.quyMo ? [kv('Quy mô', hd.quyMo)] : []).concat([kv('Chủ doanh nghiệp là nữ giới?', hd.nu ? 'Có' : 'Không')]))
                 : khoiThongTinChung(h, tb.cq || CQ[0], true, sp)) +
-              nhom((moi ? 'Tài sản bảo đảm' : 'Danh sách tài sản xử lý') + sua(moi ? 'II.09-06' : 'II.09-04'), ts.map(dongTs)) + xlXem(tb.cach, tb.xl || { chung: XL_MAU }, nhomCua(ts)) + khoiTien(),
+              nhom((moi ? 'Tài sản bảo đảm' : 'Danh sách tài sản xử lý') + sua(moi ? 'II.09-06' : 'II.09-04'), ts.map(dongTs)) + xlXem(tb.cach, tb.xl || { chung: XL_MAU }, nhomCua(ts)) + khoiTien(0),
             duoi: btn('Quay lại', 't') + btn('Gửi đăng ký', 'f') });
         },
         bam: [
@@ -706,7 +693,7 @@
           ip.addEventListener('mb-doi', doi); doi();
         },
         bam: [
-          ['.btn', 'Tiếp tục', function () { var scr = MB.scr(), td = td0(MB.tt); boLoi(); if (!MB.kiem() || !kiemPdf(scr)) return; docNyc(scr, td); td.cq = MB.giaTri('Cơ quan tiếp nhận'); MB.di('II.09-10'); }, '«Tiếp tục»', 'II.09-10 Tài sản xử lý'],
+          ['.btn', 'Tiếp tục', function () { var scr = MB.scr(), td = td0(MB.tt); boLoi(); if (!MB.kiem()) return; docNyc(scr, td); td.cq = MB.giaTri('Cơ quan tiếp nhận'); MB.di('II.09-10'); }, '«Tiếp tục»', 'II.09-10 Tài sản xử lý'],
           ['.t-lk', 'Lưu nháp', function () { luuNhap(MB.scr(), true); }, '«Lưu nháp»', 'lưu nháp hồ sơ'],
           ['.btn', 'Quay lại', 'lui', '«Quay lại»'],
           ['.xem-goc', null, function () { xemGoc(TB.so); }, 'Xem hồ sơ gốc', 'xem tệp PDF']
@@ -717,7 +704,7 @@
           '«Thêm tài sản bổ sung mới» mở II.09-07; tài sản thêm mới có nhãn «Bổ sung xử lý». Cách nhập và khối Thông tin xử lý điền sẵn theo thông báo đã đăng ký; đổi sang nhập riêng thì chép dữ liệu khối chung sang khối riêng.',
           'Lịch sử thay đổi thông báo gồm lần đăng ký đầu và các lần thay đổi: Số đăng ký thay đổi, Thời điểm đăng ký (dd/mm/yyyy hh:mm), Người thực hiện, Nội dung thay đổi.',
           'Bỏ tích hết tài sản: [MSG-ERR-DK-025]. Thời gian xử lý nhỏ hơn ngày hiện tại: [MSG-ERR-DK-026]. Hợp lệ sang II.09-11.',
-          'Cần BA xác nhận: nút «Thêm tài sản bổ sung mới» áp dụng cho mọi nguồn tài sản hay chỉ thông báo có nguồn Tài sản chưa đăng ký BPBĐ; bản dựng thử hiển thị cho mọi nguồn.'],
+          '«Thêm tài sản bổ sung mới» hiển thị cho mọi nguồn tài sản trong luồng thay đổi, như SRS.'],
         ve: function (tt) {
           var td = tt.tbxlTd || { chon: [1, 1, 0], cach: 0, xl: { chung: TB.xl } }, ts = dsTd(td), chon = (td.chon || [1, 1, 0]).slice();
           ts.forEach(function (t, i) { if (chon[i] === undefined) chon[i] = 1; });
@@ -756,7 +743,7 @@
             body: buocLd(2) + xemNyc(td, 'II.09-09') +
               nhom('Thông tin thông báo xử lý', [kv('Nguồn tài sản', NGUON_TB), kv('Trường hợp đăng ký', LOAI_DK[1]), kv('Số thông báo xử lý lần đầu', TB.soTb), kv('Số đăng ký lần đầu', TB.so), kv('Thời điểm đăng ký lần đầu', TB.tg), kv('Thời điểm có hiệu lực', TB.hl), rowGoc()]) +
               theBen('Bên thế chấp', TB.bbd) + theBen('Bên nhận thế chấp', TB.bnbd) + khoiThongTinChung(TB, td.cq || CQ[0], true, 'II.09-09') +
-              nhom('Danh sách tài sản xử lý' + sua('II.09-10'), ts.map(dongTs)) + xlXem(td.cach, td.xl || { chung: TB.xl }, nhomCua(ts)) + khoiTien(),
+              nhom('Danh sách tài sản xử lý' + sua('II.09-10'), ts.map(dongTs)) + xlXem(td.cach, td.xl || { chung: TB.xl }, nhomCua(ts)) + khoiTien(1),
             duoi: btn('Quay lại', 't') + btn('Gửi đăng ký', 'f') });
         },
         bam: [
@@ -768,7 +755,7 @@
 
       { ma: 'II.09-12', ten: 'Xóa thông báo: thông tin xóa', uc: 'UC346', cha: 'II.09-02',
         ghi: ['Căn cứ: SRS Thông báo xử lý tài sản, MH02 xóa. Khối I nhập được: Người yêu cầu đăng ký (bắt buộc), tài liệu chứng minh khi chọn «Chi nhánh của pháp nhân, người đại diện». Khối II, III, IV chỉ đọc; khối II gồm Nguồn tài sản, Trường hợp «Xóa đăng ký thông báo xử lý tài sản bảo đảm», Số thông báo xử lý lần đầu, Số đăng ký lần đầu, Thời điểm đăng ký lần đầu, Thời điểm có hiệu lực.',
-          'Khối V «Danh sách tài sản đang xử lý» và Thông tin xử lý chỉ đọc. Khối VI: Lý do xóa thông báo (không bắt buộc), Văn bản chứng minh đính kèm (PDF, không bắt buộc, tối đa 20MB, [MSG-ERR-FILE-001], [MSG-ERR-FILE-002]).',
+          'Khối V «Danh sách tài sản đang xử lý» và Thông tin xử lý chỉ đọc. Khối VI: Lý do xóa thông báo (không bắt buộc), Văn bản chứng minh đính kèm (PDF hoặc ảnh chụp, không bắt buộc, tối đa 20MB, [MSG-ERR-FILE-001], [MSG-ERR-FILE-002]).',
           '«Quay lại»: về MH01. «Tiếp tục»: sang II.09-13 Xem lại.'],
         ve: function (tt) {
           var x = tt.tbxlXoa || {}, ts = TB.ts.filter(function (t) { return t.goc; });
@@ -779,14 +766,14 @@
               nhom('Danh sách tài sản đang xử lý', ts.map(dongTs)) + xlXem(0, { chung: TB.xl }, [0]) +
               muc('Thông tin xóa thông báo', 'fa-file-circle-xmark') +
               truong('Lý do xóa thông báo', x.ly || '', { cao: 1, ph: 'Nhập lý do xóa thông báo' }) +
-              '<div class="k-vb">' + khoiTep(x.tep ? [x.tep] : [], 'Văn bản chứng minh đính kèm (PDF)', { ghi: 'Chỉ chấp nhận tệp PDF. Dung lượng tệp tin tối đa 20MB.' }) + '</div>',
+              '<div class="k-vb">' + khoiTep(x.tep ? [x.tep] : [], 'Văn bản chứng minh đính kèm', { mot: 1, ghi: 'Chỉ nhận 01 tệp định dạng .pdf, .jpg, .jpeg, .png. Dung lượng tệp tin tối đa 20MB.' }) + '</div>',
             duoi: btn('Quay lại', 't') + btn('Tiếp tục', 'f') });
         },
         sau: function (scr) { ganNguoiYc(scr); },
         bam: [
           ['.btn', 'Tiếp tục', function () {
             var scr = MB.scr(); boLoi();
-            if (!MB.kiem() || !MB.kiemDai([['Lý do xóa thông báo', 2000]], scr) || !kiemPdf(scr)) return;
+            if (!MB.kiem() || !MB.kiemDai([['Lý do xóa thông báo', 2000]], scr)) return;
             var n = scr.querySelector('.k-vb .kt-ds .r-n'), p = scr.querySelector('.k-vb .kt-ds .r-p');
             MB.tt.tbxlXoa = { loai: 2, ly: esc(MB.giaTri('Lý do xóa thông báo')), tep: n ? [n.textContent.trim(), p ? p.textContent.trim() : ''] : null };
             docNyc(scr, MB.tt.tbxlXoa);
@@ -805,7 +792,7 @@
               nhom('Thông tin thông báo xử lý', ttXoa()) +
               theBen('Bên thế chấp', TB.bbd) + theBen('Bên nhận thế chấp', TB.bnbd) +
               nhom('Danh sách tài sản xử lý', ts.map(dongTs)) + xlXem(0, { chung: TB.xl }, [0]) +
-              (x.ly || x.tep ? nhom('Thông tin xóa thông báo' + sua('II.09-12'), (x.ly ? [kv('Lý do xóa thông báo', x.ly)] : []).concat(x.tep ? [dongTep(x.tep, false)] : [])) : '') + khoiTien(),
+              (x.ly || x.tep ? nhom('Thông tin xóa thông báo' + sua('II.09-12'), (x.ly ? [kv('Lý do xóa thông báo', x.ly)] : []).concat(x.tep ? [dongTep(x.tep, false)] : [])) : '') + khoiTien(2),
             duoi: btn('Quay lại', 't') + btn('Gửi đăng ký', 'f') });
         },
         bam: [

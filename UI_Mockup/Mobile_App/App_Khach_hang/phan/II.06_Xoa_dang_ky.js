@@ -4,7 +4,7 @@
    Form nhập đi tuần tự theo phần: mỗi màn một phần, thanh bước ở đầu, «Quay lại», «Tiếp tục» ở đáy, phần cuối là Xem trước rồi gửi. */
 (function () {
   var UC8 = 'UC314, UC318, UC322, UC326, UC330, UC334, UC338, UC342';
-  var PHI = 20000;
+  var PHI = mucPhi('Xóa đăng ký');
 
   /* ---------- Danh mục, danh sách giá trị theo SRS ---------- */
   var KTS = ['xe', 'thuy', 'quyen', 'cay', 'hang', 'ck', 'dsk'];
@@ -17,7 +17,7 @@
     'Các động sản khác (TIỀN VÀ GIẤY TỜ CÓ GIÁ, hàng tiêu dùng; kim khí quý, đá quý; NGUYÊN, NHIÊN VẬT LIỆU, NÔNG SẢN, MÁY MÓC THIẾT BỊ, CHỨNG KHOÁN KHÔNG ĐĂNG KÝ TẬP TRUNG...)'];
   var TEN_NGAN = { xe: 'Phương tiện có số khung', thuy: 'Tàu cá, phương tiện thủy, đường sắt', quyen: 'Quyền tài sản', cay: 'Cây hằng năm, công trình tạm', hang: 'Hàng hóa luân chuyển, kho hàng', ck: 'Chứng khoán', dsk: 'Các động sản khác' };
   var DM06 = ['Công dân Việt Nam', 'Tổ chức có đăng ký kinh doanh trong nước'];
-  var DM08 = ['Trung tâm đăng ký, giao dịch tài sản tại TP Hà Nội', 'Trung tâm đăng ký, giao dịch tài sản tại TP Đà Nẵng', 'Trung tâm đăng ký, giao dịch tài sản tại TP HCM'];
+  var DM08 = TRUNG_TAM;
   var DM12 = ['Bên bảo đảm sử dụng khoản vay cho tiêu dùng cá nhân', 'Bên bảo đảm là doanh nghiệp có ít hơn 10 nhân viên', 'Bên bảo đảm là doanh nghiệp có từ 10 đến 299 nhân viên', 'Bên bảo đảm là doanh nghiệp có từ 300 nhân viên hoặc nhiều hơn'];
   /* Người yêu cầu đăng ký: các giá trị SRS Xóa đăng ký áp dụng cho màn này */
   var NGUOI_YC = ['Bên bảo đảm', 'Bên nhận bảo đảm', 'Bên bảo đảm mới', 'Bên nhận bảo đảm mới', 'Quản tài viên, doanh nghiệp quản lý, thanh lý tài sản',
@@ -131,9 +131,7 @@
   function oCk(chu, on, k) {
     return '<div class="ck" data-k="' + k + '" style="display:flex;align-items:flex-start;gap:2px;padding:7px 0;font-size:15px;line-height:20px"><i class="fa-' + (on ? 'solid fa-square-check' : 'regular fa-square') + '" style="margin-top:2px"></i><span>' + chu + '</span></div>';
   }
-  function khoiPdf(ds, nhan, o, cls) {
-    return khoiTep(ds, nhan, o).replace(btn('Chụp ảnh', 't', 'fa-camera'), '').replace('<div class="khoi-tep"', '<div class="khoi-tep ' + cls + '" data-pdf="1"');
-  }
+  function khoiMot(ds, nhan, o, cls) { o.mot = 1; return khoiTep(ds, nhan, o).replace('<div class="khoi-tep"', '<div class="khoi-tep ' + cls + '"'); }
   function vung(ten, hien, noi) { return '<div data-vung="' + ten + '"' + (hien ? '' : ' style="display:none"') + '>' + noi + '</div>'; }
   function hien(scr, ten, on) { [].forEach.call(scr.querySelectorAll('[data-vung="' + ten + '"]'), function (e) { e.style.display = on ? '' : 'none'; }); }
   function bat(el) { return !!(el && el.querySelector('i').classList.contains('fa-square-check')); }
@@ -165,23 +163,6 @@
     var e = fl.querySelector('.er'); if (e) e.remove();
     ip.insertAdjacentHTML('afterend', '<div class="er"><i class="fa-solid fa-circle-exclamation"></i> ' + chu + '</div>');
     return false;
-  }
-  /* Ô tải tệp chỉ nhận .pdf, 01 tệp: tệp mới thay tệp cũ; chọn ảnh thì báo sai định dạng */
-  function ganPdf(scr) {
-    [].forEach.call(scr.querySelectorAll('.khoi-tep[data-pdf]'), function (k) {
-      var ds = k.querySelector('.kt-ds'); if (!ds || ds.dataset.qs) return; ds.dataset.qs = '1';
-      new MutationObserver(function () {
-        var rows = ds.querySelectorAll('.row'); if (!rows.length) return;
-        var cuoi = rows[rows.length - 1], ten = (cuoi.querySelector('.r-n') || cuoi).textContent;
-        var er = k.querySelector('.er'); if (er) er.remove();
-        if (!/\.pdf$/i.test(ten)) {
-          cuoi.remove(); if (!ds.querySelector('.row')) ds.style.display = 'none';
-          k.querySelector('.fl-n').insertAdjacentHTML('afterend', '<div class="er"><i class="fa-solid fa-circle-exclamation"></i> Định dạng tệp tin không hợp lệ. Chỉ chấp nhận tệp tin định dạng .pdf.</div>');
-          return;
-        }
-        if (rows.length > 1) [].slice.call(rows, 0, -1).forEach(function (r) { r.remove(); });
-      }).observe(ds, { childList: true });
-    });
   }
   function tenTep(scr, sel) { var k = scr.querySelector(sel), r = k && k.querySelector('.kt-ds .row .r-n'); return r ? [r.textContent, (k.querySelector('.kt-ds .row .r-p') || {}).textContent || ''] : null; }
   function loiTep(scr, sel, chu) {
@@ -292,7 +273,7 @@
     var body = buoc5(0) + 
       muc('Thông tin người yêu cầu đăng ký', 'fa-user-pen') +
       truong('Người yêu cầu đăng ký', xd.nguoi, { bb: 1, ds: NGUOI_YC, nguon: 'Danh mục Người yêu cầu đăng ký, các giá trị áp dụng cho Xóa đăng ký', ph: 'Lựa chọn người yêu cầu đăng ký' }) +
-      vung('tepcm', canTepCM(xd.nguoi), khoiPdf(xd.tepCM ? [xd.tepCM] : [], 'Tải lên tài liệu chứng minh (định dạng PDF)', { bb: 1, ghi: 'Chỉ nhận 01 tệp định dạng .pdf, dung lượng tối đa 20MB.' }, 't-cm')) +
+      vung('tepcm', canTepCM(xd.nguoi), khoiMot(xd.tepCM ? [xd.tepCM] : [], 'Tải lên tài liệu chứng minh', { bb: 1, ghi: 'Chỉ nhận 01 tệp định dạng .pdf, .jpg, .jpeg, .png; dung lượng tối đa 20MB.' }, 't-cm')) +
       muc('Thông tin tham chiếu hồ sơ gốc', 'fa-file-lines') +
       nhom('', [kv('Trường hợp đăng ký', 'Xóa đăng ký'), kv('Số đăng ký lần đầu', goc.soDK), kv('Thời điểm đăng ký lần đầu', goc.tgDK), kv('Thời điểm có hiệu lực', goc.tgHL),
         dong({ ic: 'fa-file-pdf', mau: '#DC2626', chu: 'Xem văn bản chứng nhận đăng ký biện pháp bảo đảm gốc', phu: 'Tệp PDF', cls: 'k-xgoc' })]) +
@@ -301,7 +282,6 @@
   }
   function sauNguoi(scr, tt) {
     scr.addEventListener('mb-doi', function () { var v = gtO(scr, 'Người yêu cầu đăng ký'); XD(tt).nguoi = v; hien(scr, 'tepcm', canTepCM(v)); });
-    ganPdf(scr);
   }
   /* Kiểm phần 1; trả danh sách lỗi cho khung tổng hợp */
   function kiemNguoi(scr) {
@@ -375,10 +355,10 @@
     var body = buoc5(2) + (mau ? khungLoi(TONG_LOI, [loiCC ? 'Chưa chọn Căn cứ xóa đăng ký' : '', loiMien ? 'Chưa đính kèm tài liệu chứng minh diện miễn nộp phí' : ''].filter(Boolean)) : '') +
       muc('Căn cứ xóa đăng ký', 'fa-scale-balanced') +
       truong('Căn cứ xóa đăng ký', xd.canCu, { bb: 1, ds: CAN_CU, nguon: 'Danh mục Căn cứ xóa đăng ký, các căn cứ áp dụng cho khách hàng', ph: 'Chọn căn cứ xóa đăng ký', err: loiCC ? 'Đây là trường bắt buộc' : '' }) +
-      khoiPdf(xd.tepCC ? [xd.tepCC] : [], 'Tải lên tài liệu chứng minh căn cứ xóa đăng ký (pdf)', { ghi: 'Không bắt buộc. Chỉ nhận 01 tệp định dạng .pdf, dung lượng tối đa 20MB.' }, 't-cc') +
+      khoiMot(xd.tepCC ? [xd.tepCC] : [], 'Tải lên tài liệu chứng minh căn cứ xóa đăng ký', { ghi: 'Không bắt buộc. Chỉ nhận 01 tệp định dạng .pdf, .jpg, .jpeg, .png; dung lượng tối đa 20MB.' }, 't-cc') +
       muc('Diện miễn nộp phí', 'fa-hand-holding-dollar') +
       oCk('Đối tượng miễn nộp phí (Tích chọn nếu thuộc diện miễn nộp phí/lệ phí theo quy định pháp luật)', xd.mien, 'mien') +
-      vung('mien', xd.mien, '<div style="height:8px"></div>' + khoiPdf(xd.tepMien ? [xd.tepMien] : [], 'Tải lên tài liệu chứng minh miễn nộp phí (pdf)', { bb: 1, ghi: 'Chỉ nhận 01 tệp định dạng .pdf, dung lượng tối đa 20MB.' }, 't-mien')
+      vung('mien', xd.mien, '<div style="height:8px"></div>' + khoiMot(xd.tepMien ? [xd.tepMien] : [], 'Tải lên tài liệu chứng minh miễn nộp phí', { bb: 1, ghi: 'Chỉ nhận 01 tệp định dạng .pdf, .jpg, .jpeg, .png; dung lượng tối đa 20MB.' }, 't-mien')
         .replace(loiMien ? '<div class="grp kt-ds"' : '\u0000', '<div class="er"><i class="fa-solid fa-circle-exclamation"></i> Vui lòng đính kèm tài liệu chứng minh miễn nộp phí.</div><div class="grp kt-ds"'));
     return khung({ nav: navPhan(xd, 'Căn cứ xóa đăng ký'), body: body, duoi: btn('Quay lại', 't') + btn('Tiếp tục', 'f') });
   }
@@ -388,7 +368,6 @@
       xd.mien = bat(scr.querySelector('.ck[data-k="mien"]')) ? 1 : 0; hien(scr, 'mien', xd.mien);
       var v = gtO(scr, 'Căn cứ xóa đăng ký'); if (v) xd.canCu = v;
     });
-    ganPdf(scr);
   }
   function tiep3() {
     var scr = MB.scr(), xd = XD(MB.tt), ds = [], cc = gtO(scr, 'Căn cứ xóa đăng ký'), mien = bat(scr.querySelector('.ck[data-k="mien"]'));
@@ -470,11 +449,10 @@
     ghi: ['Một luồng chung cho 8 UC; UC khác nhau ở loại tài sản và loại hình Hợp đồng của hồ sơ gốc, thể hiện ở phần Thông tin hồ sơ gốc và Xem trước. Hồ sơ mẫu theo UC: 1505156435 (phương tiện có số khung), 1505156444 (tàu cá), 1505156445 (quyền tài sản), 1505156446 (động sản khác), 1505156448 (cây hằng năm), 1505156449 (hàng hóa, kho hàng), 1505156450 (chứng khoán), 1505156451 (Hợp đồng cho thuê tài chính).',
       'Form nhập đi tuần tự 5 phần: Người yêu cầu, Thông tin chung, Căn cứ xóa, Hồ sơ gốc, Xem lại. Mỗi màn một phần, thanh bước ở đầu, «Quay lại» và «Tiếp tục» ở đáy, «Lưu nháp» trên thanh điều hướng. Website hiện cả MH02 trên một trang.',
       'Mở từ chi tiết hồ sơ (II.10) với MB.tt.hoSoGoc: màn II.06-01 hiện sẵn hồ sơ gốc, không nhập lại Số đăng ký, PIN. Hồ sơ nháp loại «Xóa đăng ký» (MB.tt.hoSoNhap) mở thẳng II.06-12.',
-      'Gửi đăng ký: không miễn phí thì đặt MB.tt.hoSo (Chờ thanh toán) và MB.tt.thanhToan (phí 20.000 đồng) rồi sang TT-01; miễn phí thì hồ sơ Chờ duyệt, sang II.06-11.',
-      'Cần BA xác nhận: SRS và Website không có bước «cam đoan» trước khi gửi nên bản dựng thử không thêm bước này.',
-      'Cần BA xác nhận: SRS ghi chỉ hiển thị «các căn cứ xóa đăng ký được phép áp dụng cho khách hàng» nhưng không liệt kê; bản dựng thử dùng 9 căn cứ đầu của danh mục Căn cứ xóa đăng ký.',
-      'Cần BA xác nhận: lệ phí 20.000 đồng theo ví dụ của SRS và trang Đăng ký (II.04); Số đăng ký xóa mẫu có dạng «<số đăng ký lần đầu>-XĐ»; «Mã hồ sơ gốc» ở khối kết quả miễn phí hiểu là mã hồ sơ đăng ký lần đầu.',
-      'Cần BA xác nhận: khi cập nhật hồ sơ nháp, SRS ẩn «Quay lại», «Lưu nháp», «Tiếp tục»; mobile đi tuần tự nên vẫn có «Tiếp tục» để mở các phần sau, «Cập nhật» đặt trên thanh điều hướng.'],
+      'Gửi đăng ký: không miễn phí thì đặt MB.tt.hoSo (Chờ thanh toán) và MB.tt.thanhToan (phí theo Cấu hình biểu phí) rồi sang TT-01; miễn phí thì hồ sơ Chờ duyệt, sang II.06-11.',
+      'Căn cứ xóa đăng ký: hiển thị 9 căn cứ đầu của danh mục Căn cứ xóa đăng ký [DM_19].',
+      'Số đăng ký xóa mẫu có dạng «<số đăng ký lần đầu>-XĐ»; «Mã hồ sơ gốc» ở khối kết quả miễn phí là mã hồ sơ đăng ký lần đầu.',
+      'Khi cập nhật hồ sơ nháp vẫn có «Tiếp tục» để mở các phần sau theo quy tắc đi tuần tự của ứng dụng; «Cập nhật» đặt trên thanh điều hướng.'],
     man: [
       { ma: 'II.06-01', ten: 'Tra cứu hồ sơ gốc', uc: UC8, cha: 'II.03-01',
         ghi: ['Căn cứ: SRS Xóa đăng ký, MH01 Tra cứu hồ sơ gốc. Màn bắt đầu của luồng.',
@@ -498,7 +476,7 @@
         ve: veChon, bam: [['.card.vien', null, chonTuDs, 'Thẻ hồ sơ', 'đặt hồ sơ gốc, sang phần Người yêu cầu đăng ký']] },
       { ma: 'II.06-04', ten: 'Phần 1: Người yêu cầu đăng ký', uc: UC8, cha: 'II.06-01',
         ghi: ['Căn cứ: SRS Xóa đăng ký, MH02 khối I, II. Phần 1/5.',
-          'Người yêu cầu đăng ký* (8 giá trị của danh mục Người yêu cầu đăng ký [DM_17] áp dụng cho Xóa đăng ký). Tài liệu chứng minh (PDF, 01 tệp, tối đa 20MB) hiện và bắt buộc với mọi giá trị trừ Bên bảo đảm, Bên nhận bảo đảm. Chọn ảnh thì báo [MSG-ERR-FILE-001].',
+          'Người yêu cầu đăng ký* (8 giá trị của danh mục Người yêu cầu đăng ký [DM_17] áp dụng cho Xóa đăng ký). Tài liệu chứng minh (PDF hoặc ảnh chụp, 01 tệp, tối đa 20MB) hiện và bắt buộc với mọi giá trị trừ Bên bảo đảm, Bên nhận bảo đảm.',
           'Khối II chỉ đọc: Trường hợp đăng ký «Xóa đăng ký», Số đăng ký lần đầu, Thời điểm đăng ký lần đầu, Thời điểm có hiệu lực, liên kết xem văn bản chứng nhận gốc.',
           '«Tiếp tục»: thiếu trường thì [MSG-ERR-VAL-001] dưới ô và khung tổng hợp lỗi «Vui lòng sửa các lỗi sau trước khi tiếp tục:» ở đầu màn; hợp lệ sang II.06-06.',
           '«Lưu nháp»: chưa chọn người yêu cầu thì báo dưới ô «Vui lòng chọn Người yêu cầu đăng ký trước khi lưu nháp»; hợp lệ báo [MSG-SUC-SYS-001]. «Quay lại» mở hộp xác nhận II.06-05.'],

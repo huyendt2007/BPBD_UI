@@ -10,8 +10,7 @@
       '.the-tt.t-tim{background:linear-gradient(140deg,#8B5CF6 0%,#5B21B6 100%);box-shadow:0 8px 20px rgba(91,33,182,.22)}';
     document.head.appendChild(st);
   }
-  var CO_QUAN = ['Cục Đăng ký giao dịch bảo đảm và Bồi thường nhà nước', 'Trung tâm đăng ký giao dịch, tài sản tại TP Hà Nội',
-    'Trung tâm đăng ký giao dịch, tài sản tại TP Hồ Chí Minh', 'Trung tâm đăng ký giao dịch, tài sản tại TP Đà Nẵng'];
+  var CO_QUAN = ['Cục Đăng ký giao dịch bảo đảm và Bồi thường nhà nước', TRUNG_TAM[0], TRUNG_TAM[2], TRUNG_TAM[1]];
   var MUC_DO = ['Thấp', 'Trung bình', 'Cao'];
   var TT_YC = ['Tất cả', 'Chờ tiếp nhận', 'Đang xử lý', 'Yêu cầu làm rõ', 'Hoàn thành', 'Đã hủy'];
   var MAU_TT = { 'Chờ tiếp nhận': 'info', 'Đang xử lý': 'warn', 'Yêu cầu làm rõ': 'tim', 'Hoàn thành': 'ok', 'Đã hủy': 'neu' };
@@ -177,7 +176,7 @@
     ['Kỹ thuật và tài khoản', 'Liên hệ cấp mới, cấp lại mã CSDL, tài khoản và hỗ trợ kỹ thuật', [['Đơn vị', 'Phòng Quản lý đăng ký trực tuyến và thông tin dữ liệu về biện pháp bảo đảm'], ['Điện thoại', ['024.62739677']], ['Email', 'tt_csdl@moj.gov.vn']]],
     ['Thanh toán phí CSDL', '', [['Đơn vị', 'Văn phòng Cục (Bộ phận Tài chính, kế toán)'], ['Điện thoại', ['024.62739678']], ['Email', 'dangky@moj.gov.vn']]],
     ['Giải đáp pháp luật về biện pháp bảo đảm', '', [['Đơn vị', 'Phòng Quản lý nghiệp vụ'], ['Điện thoại', ['024.62739676']]]]
-  ], TRUNG_TAM = [
+  ], LIEN_HE_TT = [
     ['Trung tâm tại Hà Nội', '', [['Địa chỉ', 'Ngõ 25 Nguyễn Cơ Thạch, P. Mỹ Đình 2, Q. Nam Từ Liêm, Hà Nội'], ['Điện thoại đăng ký', ['024.37227501', '024.37227428']], ['Kế toán', ['024.37227500']], ['Văn thư', ['024.37227427']],
       ['Email', 'trungtamdangky1@moj.gov.vn<br>dangkytt1@gmail.com']]],
     ['Trung tâm tại TP. Hồ Chí Minh', '', [['Địa chỉ', 'Số 30 Trần Cao Vân, P.6, Q.3, TP.HCM'], ['Điện thoại đăng ký', ['028.22433557', '028.22433558']], ['Kế toán', ['028.22433556', '028.22455201']], ['Văn thư', ['028.22102461']], ['Fax', '02839291866'],
@@ -193,7 +192,7 @@
         return kvx(d[0], typeof d[1] === 'string' ? d[1] : d[1].map(function (s) { return '<span class="lk so-dt" data-ten="' + k[0] + '">' + s + '</span>'; }).join('<br>'));
       }).join('') + '</div>';
     }
-    return muc('Liên hệ nhanh', 'fa-phone') + LIEN_HE.map(khoi).join('') + muc('Trung tâm đăng ký giao dịch, tài sản', 'fa-building') + TRUNG_TAM.map(khoi).join('');
+    return muc('Liên hệ nhanh', 'fa-phone') + LIEN_HE.map(khoi).join('') + muc('Trung tâm Đăng ký giao dịch, tài sản', 'fa-building') + LIEN_HE_TT.map(khoi).join('');
   }
   var BAM_GOI = ['.so-dt', null, function (el) { MB.goi(el.textContent.trim(), el.dataset.ten); }, 'Một số điện thoại', 'gọi điện'];
 
@@ -204,9 +203,8 @@
     nguon: ['SRS Quản lý yêu cầu hỗ trợ (UC267.MH01, UC266.MH01, UC266.MH02, UC267.MH02, UC267.MH03, popup Đánh giá câu trả lời)', 'SRS Hỗ trợ khách hàng (UC_HTKH.MH01 đến MH03, Thông tin liên hệ)', 'Website khách hàng: HomePage_KH.html'],
     ghi: ['Mở từ tab Cá nhân (mục Yêu cầu hỗ trợ), Trang chủ và thông báo «Có phản hồi mới cho yêu cầu hỗ trợ».',
       'Màu nhãn trạng thái theo SRS: Chờ tiếp nhận xanh lam, Đang xử lý cam, Yêu cầu làm rõ tím, Hoàn thành xanh lục, Đã hủy xám. Mức độ ưu tiên: Thấp xanh lá, Trung bình vàng, Cao đỏ.',
-      'Cần BA xác nhận: SRS dùng «Khác» ở popup Đánh giá của danh sách và «Ý kiến khác» ở màn chi tiết; bản dựng dùng thống nhất «Ý kiến khác».',
-      'Cần BA xác nhận: cách hệ thống xác định Loại yêu cầu hỗ trợ (Biện pháp bảo đảm hoặc Bồi thường nhà nước) khi tạo trên ứng dụng; bản dựng ghi Biện pháp bảo đảm.',
-      'Cần BA xác nhận: tên ba Trung tâm trong danh sách Cơ quan tiếp nhận theo SRS này khác tên trong danh mục Trung tâm giao dịch bảo đảm.'],
+      'Đánh giá: lựa chọn thứ ba là «Ý kiến khác» ở cả danh sách và chi tiết, đúng nhãn hiển thị của SRS.',
+      'Loại yêu cầu hỗ trợ do hệ thống ghi nhận khi tạo, không cho chọn, như SRS; dữ liệu mẫu là Biện pháp bảo đảm.'],
     man: [
       { ma: 'II.20-01', ten: 'Yêu cầu hỗ trợ', uc: 'UC395', cha: 'II.02-01',
         ghi: ['Theo SRS UC267.MH01 Theo dõi yêu cầu hỗ trợ. Ô tìm lọc ngay theo tiêu đề hoặc nội dung. Dải chọn nhanh theo Trạng thái.',
@@ -214,7 +212,7 @@
           'Mỗi thẻ: mã yêu cầu, trạng thái, tiêu đề (biểu tượng kẹp giấy khi có tệp), 100 ký tự đầu của nội dung và của phản hồi mới nhất, ngày tạo, mức độ ưu tiên; yêu cầu Hoàn thành chưa đánh giá có nút «Đánh giá» (II.20-06), đã đánh giá thì hiện nhãn kết quả.',
           'Bấm thẻ mở chi tiết II.20-04. Thao tác Cập nhật (khi Yêu cầu làm rõ) và Hủy yêu cầu (khi Chờ tiếp nhận) đặt ở màn chi tiết thay cho cột Thao tác của Website.',
           'Nút ba chấm: Kết xuất Excel, thông báo theo SRS. Không có kết quả: [MSG-INF-SYS-001]. Danh sách trên điện thoại cuộn liên tục, không chia trang.',
-          'Nút ba chấm, «In danh sách» (bổ sung theo giao dịch «In danh sách yêu cầu hỗ trợ» của UC395 trong danh sách UC v4; Website và SRS chưa có): bảng «Xem trước bản in» gồm các yêu cầu đang hiển thị (Mã yêu cầu, Tiêu đề, Ngày tạo, Mức độ ưu tiên, Trạng thái), nút «In» gửi lệnh in qua máy in đang kết nối với điện thoại. Danh sách rỗng: hộp thông báo «Không có dữ liệu để in.». Cần khách hàng xác nhận nội dung bản in.'],
+          'Nút ba chấm, «In danh sách» (bổ sung theo giao dịch «In danh sách yêu cầu hỗ trợ» của UC395 trong danh sách UC v4; Website và SRS chưa có): bảng «Xem trước bản in» gồm các yêu cầu đang hiển thị (Mã yêu cầu, Tiêu đề, Ngày tạo, Mức độ ưu tiên, Trạng thái), nút «In» gửi lệnh in qua máy in đang kết nối với điện thoại. Danh sách rỗng: hộp thông báo «Không có dữ liệu để in.». Chờ khách hàng: nội dung bản in.'],
         ve: veDS,
         bam: [
           ['.card.vien', '?', function (el) { MB.tt.ycChon = el.dataset.ma; MB.di('II.20-04'); }, 'Một thẻ yêu cầu', 'II.20-04 Chi tiết yêu cầu hỗ trợ'],
@@ -369,7 +367,7 @@
         ghi: ['Căn cứ: SRS Hỗ trợ khách hàng, Khung giao diện tổng thể (UC_HTKH.MH01) và Thông tin liên hệ. Mở từ tab Cá nhân và từ «Nhóm hỗ trợ của chúng tôi» của màn Giới thiệu hệ thống (II.03-06) khi đã đăng nhập.',
           'Hai thẻ chuyển nội dung của Website là hai dòng mở màn: «Văn bản quy phạm pháp luật» (II.23-01) và «Câu hỏi thường gặp» (II.22-01).',
           'Khối Thông tin liên hệ là dữ liệu tĩnh theo SRS: Liên hệ nhanh và ba Trung tâm đăng ký giao dịch, tài sản. Bấm số điện thoại để gọi (bổ sung cho mobile); số Fax và email chỉ hiển thị.',
-          'Cần BA xác nhận: địa chỉ ba Trung tâm trong SRS còn ghi quận, phường cũ.'],
+          'Chờ khách hàng: địa chỉ mới của ba Trung tâm (SRS còn ghi quận, phường cũ).'],
         ve: function () {
           return khung({ nav: nav({ tieuDe: 'Hỗ trợ khách hàng', lui: '' }),
             body: nhom('', [dong({ ic: 'fa-scale-balanced', mau: '#1E3A8A', chu: 'Văn bản quy phạm pháp luật' }), dong({ ic: 'fa-circle-question', mau: '#2563EB', chu: 'Câu hỏi thường gặp' })]) + lienHe() });
@@ -416,7 +414,7 @@
           'File đính kèm: tối đa 3 tệp («Chỉ được đính kèm tối đa 3 tệp tin.»), định dạng .pdf, .jpg, .jpeg, .png, mỗi tệp không quá 20MB («Tệp đính kèm phải là PDF/JPG/JPEG/PNG và không vượt quá 20MB/tệp.»); kiểm tra ngay khi chọn tệp.',
           'TH1 bỏ trống: [MSG-ERR-VAL-001] dưới từng ô. TH2 sai định dạng email: [MSG-ERR-VAL-002]. Hợp lệ: sinh mã HT-[YYYY]-[4 số ngẫu nhiên], báo «Gửi yêu cầu hỗ trợ thành công! Mã yêu cầu: [Mã yêu cầu]», đóng form và xóa nội dung đã nhập.',
           '«Hủy»: đóng form và xóa nội dung đã nhập.',
-          'Cần BA xác nhận: dạng mã HT-[YYYY]-[4 số] khác dạng HT-[YYYYMMDD]-[6 số] của yêu cầu do người dùng đã đăng nhập tạo; hai câu thông báo lỗi tệp cũng khác [MSG-ERR-FILE-003], [MSG-ERR-FILE-005].'],
+          'Mã yêu cầu của khách vãng lai dạng HT-[YYYY]-[4 số], của người dùng đã đăng nhập dạng HT-[YYYYMMDD]-[6 số]; câu lỗi tệp theo SRS của từng màn.'],
         ve: function () {
           return khung({ nav: nav({ tieuDe: 'Tạo yêu cầu hỗ trợ', lui: '' }),
             body: muc('Người yêu cầu', 'fa-user') + truong('Người yêu cầu', '', { bb: 1, ph: 'Nhập họ và tên...' }) + truong('Email', '', { bb: 1, ph: 'email@domain.com' }) +

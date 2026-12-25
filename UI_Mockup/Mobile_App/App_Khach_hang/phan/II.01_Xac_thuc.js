@@ -50,7 +50,7 @@
     khongCo: 'Địa chỉ email/Tên đăng nhập không tồn tại trên hệ thống hoặc không thuộc tài khoản có quản lý mật khẩu.',
     mkYeu: 'Mật khẩu mới không đạt độ phức tạp yêu cầu (Phải từ 8-20 ký tự, chứa chữ hoa, chữ thường, số và ký tự đặc biệt).',
     mkCu: 'Mật khẩu mới không được trùng với mật khẩu cũ.', mkKhac: 'Xác nhận mật khẩu mới không khớp.', mkSai: 'Mật khẩu hiện tại không chính xác.',
-    nhuCau: 'Vui lòng chọn ít nhất một nhu cầu sử dụng tài khoản.', otpHet: 'Mã OTP đã hết hiệu lực. Vui lòng bấm Gửi lại mã để nhận mã mới.'
+    nhuCau: 'Vui lòng chọn ít nhất một nhu cầu sử dụng tài khoản.'
   };
   function quaDai(ten) { return ten + ' không hợp lệ hoặc vượt quá độ dài cho phép.'; }
   function biKhoa(s) { return /^(khoa|dong)@/i.test(s); }
@@ -65,7 +65,7 @@
     if (biKhoa(ten)) { MB.hoi('Không thể đăng nhập', CAU.khoa, [['Đóng', 'dam']]); return; }
     MB.tt.saiMk = 0;
     if (MB.tt.matKhauTam) { MB.di('II.01-05'); return; }
-    if (/^otp@/i.test(ten)) { MB.tt.dem = 120; MB.tt.otp = 0; MB.di('II.01-04'); return; }
+    if (/^otp@/i.test(ten)) { MB.tt.dem = 120; MB.tt.otpSai = 0; MB.di('II.01-04'); return; }
     vaoTrangChu();
   }
   /* Kiểm ba ô của màn đổi mật khẩu theo SRS (TH1 đến TH6) */
@@ -83,7 +83,6 @@
   /* ---------- Xác nhận thông tin tài khoản qua VNeID (MH03): Cá nhân và Tổ chức ---------- */
   var XA = { 'Thành phố Hà Nội': ['Phường Ba Đình', 'Phường Cầu Giấy', 'Phường Cửa Nam', 'Phường Hoàn Kiếm'], 'Thành phố Hồ Chí Minh': ['Phường Bến Thành', 'Phường Sài Gòn', 'Phường Tân Định'], 'Thành phố Đà Nẵng': ['Phường Hải Châu', 'Phường Thanh Khê'] };
   var QUOC_GIA = ['Việt Nam', 'Hàn Quốc', 'Hoa Kỳ', 'Nhật Bản', 'Singapore'];
-  var TRUNG_TAM = ['Trung tâm đăng ký, giao dịch tài sản tại TP Hà Nội', 'Trung tâm đăng ký, giao dịch tài sản tại TP Đà Nẵng', 'Trung tâm đăng ký, giao dịch tài sản tại TP HCM'];
   /* Quyền theo nhu cầu sử dụng: tên lấy theo màn Xác nhận và Đăng ký thông tin tài khoản qua VNeID của Website */
   var QUYEN = { cn: { dk: ['Đăng ký biện pháp bảo đảm', 'Yêu cầu cấp bản sao'], tc: ['Tra cứu thông tin'] },
     tc: { chung: ['Tài khoản chính tổ chức', 'Quản lý tài khoản phụ trực thuộc', 'Đăng ký/Tra cứu/Thanh toán hồ sơ'] } };
@@ -99,7 +98,7 @@
         truong('Quốc tịch', 'Việt Nam', { bb: 1, ds: QUOC_GIA }) + truong('Số điện thoại', '0912345678', { so: 1, ph: 'Nhập số điện thoại' });
     return khung({ nav: nav({ tieuDe: 'Xác nhận thông tin', lui: 'Quay lại' }),
       body: '<div class="the-tt t-ok" style="margin-top:12px"><div class="tt-1"><i class="fa-solid fa-circle-check"></i>Đã xác thực qua VNeID</div><div class="tt-p" style="margin-top:4px">Vui lòng bổ sung thông tin để hoàn tất việc tạo tài khoản đăng ký biện pháp bảo đảm.</div></div>' +
-        muc('Nhu cầu sử dụng', 'fa-list-check') + '<div class="card nhu-cau">' + oTich('Tài khoản đăng ký', false) + '<div style="height:8px"></div>' + oTich('Tài khoản tra cứu', false) + '<div style="height:8px"></div>' +
+        muc('Nhu cầu sử dụng', 'fa-list-check') + '<div class="card nhu-cau">' + oTich('Tài khoản đăng ký', false) + oTich('Tài khoản tra cứu', false) +
         '<div class="ck dn-email"><i class="fa-regular fa-square"></i>Thiết lập đăng nhập bằng Email/Mật khẩu</div></div>' +
         '<div class="khoi-mk" style="display:none">' + truong(oEmail, laTC ? 'phapche@fptbank.com.vn' : 'lan.nguyen@example.com', { bb: 1, ph: 'Nhập email' }) +
         truong('Mật khẩu đăng nhập', '', { bb: 1, mk: 1, ph: 'Nhập mật khẩu' }) + truong('Nhập lại mật khẩu', '', { bb: 1, mk: 1, ph: 'Nhập lại mật khẩu' }) + '</div>' +
@@ -159,8 +158,8 @@
     MB.tt.daCoTKVneid = 1; MB.tt.loaiKH = loai;
     if (tc) {
       MB.tt.khach = 0; MB.tt.capMa = { loai: 'TX', ma: 'TX-839210' };
-      MB.tt.yeuCauMa = { rq: 'RQ-20261222-0007', ma: 'TX-839210', ngay: '22/12/2026', luc: '22/12/2026 10:20:15', phi: 150000 };
-      MB.tt.thanhToan = { loai: 'Cấp mã số sử dụng cơ sở dữ liệu thường xuyên', ma: 'RQ-20261222-0007', phi: 150000, sau: 'II.11-06' };
+      MB.tt.yeuCauMa = { rq: 'RQ-20261222-0007', ma: 'TX-839210', ngay: '22/12/2026', luc: '22/12/2026 10:20:15', phi: mucPhi('Mã số sử dụng cơ sở dữ liệu thường xuyên') / 2 };
+      MB.tt.thanhToan = { loai: 'Cấp mã số sử dụng cơ sở dữ liệu thường xuyên', ma: 'RQ-20261222-0007', phi: mucPhi('Mã số sử dụng cơ sở dữ liệu thường xuyên') / 2, sau: 'II.11-06' };
       MB.di('TT-01'); MB.bao('Tạo tài khoản thành công.'); return;
     }
     vaoTrangChu(); MB.bao('Tạo tài khoản thành công.');
@@ -204,7 +203,7 @@
           'TH6 chưa có tài khoản: cá nhân sang II.01-03; tổ chức hoặc đại diện của tổ chức sang II.01-12 (trên bản dựng chọn «Tổ chức» ở trang VNeID để xem); cá nhân thuộc tổ chức nhưng không phải đại diện thì chặn, báo [MSG-ERR-UC001-014].'],
         ve: function (tt) {
           return '<div class="dau">' + sb() + '<div class="nav nav-ios"><span class="nv-l"><span>Đóng</span></span><span class="nv-t" style="font-size:13px;font-weight:500"><i class="fa-solid fa-lock" style="font-size:11px"></i> sso.dancuquocgia.gov.vn</span><span class="nv-r"><i class="fa-solid fa-rotate-right"></i></span></div></div>' +
-            '<div class="body" style="background:#fff;color:#111">' +
+            '<div class="body nen-trang" style="background:#fff;color:#111">' +
             '<div style="text-align:center;margin:22px 0 12px"><img src="' + LOGO_BCA + '" alt="Logo VNeID" style="width:72px;height:72px" onerror="anhLoi(this, \'bca\')"></div>' +
             '<div class="c-t" style="font-size:19px;color:#991B1B">HỆ THỐNG ĐỊNH DANH VÀ XÁC THỰC ĐIỆN TỬ</div>' +
             '<div class="c-p" style="color:#374151">Ứng dụng <b>Đăng ký biện pháp bảo đảm</b> của Bộ Tư pháp đề nghị được sử dụng các thông tin sau của bạn:</div>' +
@@ -228,7 +227,7 @@
           'Tài khoản đăng ký, Tài khoản tra cứu mặc định không tích; phải chọn ít nhất một, không chọn thì báo [MSG-ERR-UC001-010]. Chọn nhu cầu nào thì cây phân quyền hiện nhóm quyền của nhu cầu đó, tích sẵn; phải giữ ít nhất một quyền.',
           'Tích «Thiết lập đăng nhập bằng Email/Mật khẩu» thì hiện Email (Tên đăng nhập), Mật khẩu đăng nhập, Nhập lại mật khẩu, bắt buộc nhập. Kiểm định dạng email [MSG-ERR-VAL-002], độ phức tạp mật khẩu [MSG-ERR-VAL-006], nhập lại không khớp [MSG-ERR-VAL-011], email trùng [MSG-ERR-VAL-009] (giả lập: an.nv@fptbank.com.vn).',
           '«Hoàn tất đăng ký»: chỉ chọn Tài khoản đăng ký thì vào Trang chủ; có chọn Tài khoản tra cứu thì tạo yêu cầu cấp mã số sử dụng cơ sở dữ liệu loại Thường xuyên và sang Cổng thanh toán (TT-01).',
-          'Cần BA xác nhận: SRS không liệt kê các quyền của cây phân quyền; bản dựng lấy theo màn Xác nhận và Đăng ký thông tin tài khoản qua VNeID của Website. Màn tổ chức: II.01-12.'],
+          'Cây phân quyền lấy theo màn Xác nhận và Đăng ký thông tin tài khoản qua VNeID của Website (SRS không liệt kê các quyền). Màn tổ chức: II.01-12.'],
         ve: function () { return veDangKyVneid('cn'); }, sau: sauDangKyVneid,
         bam: [['.btn', 'Hoàn tất đăng ký', function () { hoanTatDangKy('cn'); }, '«Hoàn tất đăng ký»', 'kiểm thông tin, tạo tài khoản rồi vào Trang chủ hoặc Cổng thanh toán'],
           ['.nv-l, .nv-b', null, function () { MB.xoaGt(); MB.nhay('II.01-01'); }, '«Quay lại»', 'hủy dữ liệu đang nhập, về II.01-01 Đăng nhập']] },
@@ -253,9 +252,9 @@
             duoi: btn('Xác nhận', 'f') });
         },
         bam: [
-          ['.otp', null, function (el) { [].forEach.call(el.querySelectorAll('span'), function (s, i) { s.textContent = '284719'[i]; s.classList.remove('on'); }); MB.tt.otp = 1; var er = MB.$('.otp + .er'); if (er) er.remove(); }, 'Ô mã OTP', 'điền mã máy gợi ý'],
-          ['.btn', 'Xác nhận', function () { if (!MB.tt.otp) { loiSau('.otp', 'Đây là trường bắt buộc'); return; } if (!MB.tt.dem) { loiSau('.otp', CAU.otpHet); return; } vaoTrangChu(); }, '«Xác nhận»', 'vào Trang chủ'],
-          ['.lk', 'Gửi lại mã OTP', function () { MB.tt.dem = 120; MB.tt.otp = 0; MB.ve(); MB.bao('Đã gửi lại mã OTP tới email của bạn.'); }, '«Gửi lại mã OTP»', 'đếm lại 120 giây']
+          ['.otp', null, function (el) { MB.dienOtp(el); }, 'Ô mã OTP', 'điền mã máy gợi ý; sửa được bằng bàn phím'],
+          ['.btn', 'Xác nhận', function () { if (MB.kiemOtp()) vaoTrangChu(); }, '«Xác nhận»', 'vào Trang chủ'],
+          ['.lk', 'Gửi lại mã OTP', function () { MB.tt.dem = 120; MB.tt.otpSai = 0; MB.ve(); MB.bao('Đã gửi lại mã OTP tới email của bạn.'); }, '«Gửi lại mã OTP»', 'đếm lại 120 giây']
         ],
         sau: function (scr) {
           var b = scr.querySelector('.dem'); if (MB.tt.dem === undefined) MB.tt.dem = 120;

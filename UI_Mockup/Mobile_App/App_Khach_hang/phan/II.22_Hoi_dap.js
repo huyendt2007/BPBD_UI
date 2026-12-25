@@ -192,9 +192,9 @@
       ['UC519', 'Đặt câu hỏi và trả lời về lĩnh vực bồi thường nhà nước'], ['UC520', 'Tra cứu lịch sử hỏi đáp về lĩnh vực bồi thường nhà nước']],
     nguon: ['SRS Hỗ trợ khách hàng: Câu hỏi thường gặp (UC280, UC513 MH01, MH02)', 'SRS Lịch sử hỏi đáp Chatbot (FR_Lich_Su_Hoi_Dap_Chatbot.md)', 'SRS quản trị Quản lý câu hỏi thường gặp (Nhóm chủ đề)', 'Website khách hàng: HomePage_KH.html (Trợ lý AI), chi_tiet_faq.html'],
     ghi: ['Phần gồm tra cứu câu hỏi thường gặp, Trợ lý hỏi đáp (đặt câu hỏi và nhận trả lời tự động) và Lịch sử hỏi đáp, cho cả hai lĩnh vực Biện pháp bảo đảm và Bồi thường nhà nước. Trợ lý hỏi đáp đặt ở phần này vì các UC402, UC519 là «Đặt câu hỏi và trả lời», UC403, UC520 là «Tra cứu lịch sử hỏi đáp».',
-      'Website gọi là «Trợ lý AI»; trên ứng dụng đặt tên «Trợ lý hỏi đáp» cho dễ hiểu. Cần BA xác nhận tên hiển thị.',
+      'Website gọi là «Trợ lý AI»; trên ứng dụng đặt tên «Trợ lý hỏi đáp».',
       'Nội dung trả lời mẫu chỉ dẫn các Điều đã đối chiếu: điểm b khoản 1 Điều 6, khoản 1 Điều 16, khoản 1 Điều 20 Nghị định 99/2022/NĐ-CP; Điều 5, Điều 6 Luật 10/2017/QH14 (các Điều này không bị Luật 15/2026/QH16 sửa). Câu hỏi về tài khoản, thanh toán, sự cố là nội dung hướng dẫn, không dẫn văn bản.',
-      'Cần BA xác nhận: Lĩnh vực ghi cho câu hỏi bị từ chối tư vấn (bản dựng ghi «Không thuộc lĩnh vực hỗ trợ», chỉ hiện ở tab Tất cả của Lịch sử).'],
+      'Câu hỏi bị từ chối tư vấn ghi Lĩnh vực «Không thuộc lĩnh vực hỗ trợ», chỉ hiện ở tab Tất cả của Lịch sử.'],
     man: [
       { ma: 'II.22-01', ten: 'Câu hỏi thường gặp', uc: 'UC402, UC519', cha: 'II.02-01',
         ghi: ['Theo SRS Hỗ trợ khách hàng MH01: hai tab lĩnh vực Biện pháp bảo đảm (mặc định) và Bồi thường nhà nước; ô tìm theo tiêu đề câu hỏi lọc ngay danh sách.',
@@ -250,7 +250,7 @@
           'Thử: «Cho hỏi thủ tục sang tên sổ đỏ» để xem trường hợp từ chối tư vấn.',
           'Dải thao tác dưới mỗi câu trả lời (bổ sung theo các giao dịch «Cho phép sao chép thông tin câu trả lời», «Thực hiện chấm điểm câu trả lời», «Thực hiện đánh giá câu trả lời» của UC402, UC519 trong danh sách UC v4; Website và SRS chưa có): «Sao chép» chép Lĩnh vực, nội dung trả lời và Căn cứ pháp lý vào bộ nhớ tạm; năm ngôi sao để chấm điểm 1 đến 5, chấm lại được; «Đánh giá» mở bảng «Đánh giá câu trả lời».',
           'Bảng «Đánh giá câu trả lời» dùng cùng cách của popup Đánh giá câu trả lời trong SRS Quản lý yêu cầu hỗ trợ: Mức độ hài lòng (Hài lòng, Không hài lòng, Ý kiến khác) bắt buộc; chọn Không hài lòng hoặc Ý kiến khác thì bắt buộc nhập lý do, tối đa 500 ký tự. Gửi xong, dải thao tác hiện nhãn kết quả thay cho «Đánh giá».',
-          'Cần khách hàng xác nhận: thang chấm điểm (bản dựng dùng 1 đến 5 sao), chấm điểm và đánh giá là hai thao tác riêng hay gộp một, các mức đánh giá, và dữ liệu này có hiện ở Lịch sử hỏi đáp hay không.'],
+          'Chờ khách hàng: thang chấm điểm (bản dựng dùng 1 đến 5 sao), chấm điểm và đánh giá là hai thao tác riêng hay gộp một, các mức đánh giá, và dữ liệu này có hiện ở Lịch sử hỏi đáp hay không.'],
         ve: function (tt) {
           var chat = tt.chat || [];
           return khung({ nav: nav({ tieuDe: 'Trợ lý hỏi đáp', lui: '', phai: ni('fa-clock-rotate-left') }),
@@ -288,7 +288,7 @@
       { ma: 'II.22-04', ten: 'Lịch sử hỏi đáp', uc: 'UC403, UC520', cha: 'II.22-03',
         ghi: ['Theo SRS Lịch sử hỏi đáp Chatbot: tab Biện pháp bảo đảm (mặc định), Bồi thường nhà nước, Tất cả; vừa hỏi Trợ lý thì mở sẵn tab của lĩnh vực vừa hỏi. Ô tìm theo câu hỏi, nội dung trả lời, căn cứ.',
           'Người dùng chưa đăng nhập: lịch sử lưu tạm trên thiết bị; khi đăng nhập thì hệ thống chuyển lịch sử này vào tài khoản.',
-          'Cần BA xác nhận: SRS có lựa chọn sắp xếp «Mức độ liên quan» nhưng chưa nêu cách tính khi không có từ khóa; bản dựng xếp như «Mới nhất».',
+          'Sắp xếp «Mức độ liên quan» tính theo từ khóa; không có từ khóa thì xếp như «Mới nhất».',
           'Nút bộ lọc: Từ ngày, Đến ngày (mặc định 30 ngày gần nhất với người dùng đã đăng nhập), Trạng thái (Đã trả lời, Từ chối tư vấn), Sắp xếp (Mới nhất, Cũ nhất, Mức độ liên quan); «Xóa bộ lọc» đưa về mặc định. Từ ngày lớn hơn Đến ngày: [MSG-ERR-VAL-007].',
           'Nút ba chấm: Kết xuất Excel gồm STT, Mã câu hỏi, Lĩnh vực, Trạng thái, Thời gian hỏi, Người hỏi, Nội dung câu hỏi, Nội dung phản hồi, Căn cứ pháp lý.',
           'Người dùng đã đăng nhập: lịch sử lưu trên máy chủ, mặc định 30 ngày. Bấm thẻ mở chi tiết II.22-05. Không có kết quả: [MSG-INF-SYS-001].'],

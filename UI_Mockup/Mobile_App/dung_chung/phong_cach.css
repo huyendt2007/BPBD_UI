@@ -13,7 +13,7 @@ body.and .dau .nv-b, body.and .dau .nv-r, body.and .dau .nv-r .t-lk { color: #ff
 .dau.lon { padding-bottom: 20px; }
 .lt-p { font-size: 14px; line-height: 19px; color: rgba(255,255,255,.86); padding: 0 16px 2px; }
 body.and .lt-p { margin-top: -6px; padding-bottom: 6px; }
-.dau-song { position: absolute; left: 0; right: 0; bottom: -1px; width: 100%; height: 22px; display: block; z-index: 1; }
+.dau-song { position: absolute; left: 0; right: 0; bottom: -1px; width: 100%; height: 22px; display: block; z-index: 1; pointer-events: none; }
 .dau-song path { fill: var(--bg); }
 .dau .search { margin: 8px 16px 2px; background: rgba(255,255,255,.18); color: rgba(255,255,255,.85); }
 body.and .dau .search { background: rgba(255,255,255,.96); color: #49454F; box-shadow: none; }
@@ -24,8 +24,8 @@ body.and:not(.toi) #dmScr .dau .search input { color: #1C1B1F; }
 body.and:not(.toi) #dmScr .dau .search input::placeholder { color: #49454F; }
 .dau .seg { margin: 8px 16px 4px; background: rgba(255,255,255,.16); }
 .dau .seg span { color: rgba(255,255,255,.9); }
-.dau .seg span.on { background: #fff; color: #1E3A8A; }
-.dau .chips { margin: 8px 16px 4px; }
+.dau .seg span.on, body.toi .dau .seg span.on { background: #fff; color: #1E3A8A; }
+.dau .chips { margin: 1px 16px 0; padding: 7px 0 4px; }
 .dau .chips span { background: rgba(255,255,255,.16); color: #fff; }
 .dau .chips span.on { background: #fff; color: #1E3A8A; }
 .dau-acc { display: flex; gap: 12px; align-items: center; padding: 6px 16px 4px; }
@@ -42,6 +42,8 @@ body.toi .card, body.toi .grp, body.toi .o, body.toi .acc, body.toi .tile { box-
 .o i { background: linear-gradient(140deg, color-mix(in srgb, var(--m) 65%, #fff) 0%, var(--m) 75%); box-shadow: 0 4px 10px color-mix(in srgb, var(--m) 35%, transparent); }
 body.and .o i { box-shadow: none; }
 .ip.chi-doc { background: var(--fill); border-color: transparent; color: var(--l2); }
+.ip.chi-doc .ph { color: var(--l2); }
+body.and .ip.chi-doc, body.and .sheet .ip.chi-doc { background: var(--fill); border-color: var(--sep); }
 .hint { font-size: 13px; line-height: 18px; color: var(--l2); margin-top: 4px; }
 .muc { font-size: 15px; line-height: 20px; font-weight: 700; color: var(--tint); margin: 16px 0 8px; display: flex; align-items: center; gap: 8px; }
 body.toi .muc { color: #93C5FD; }
@@ -228,7 +230,7 @@ body.and .gat.on::after { width: 24px; height: 24px; top: 2px; left: 22px; backg
 
 /* ---------- Băng ảnh trượt (slider) ở Trang chủ ---------- */
 .sld { position: relative; margin-top: 14px; border-radius: 16px; overflow: hidden; height: 128px; box-shadow: 0 8px 20px rgba(10,31,92,.14); }
-.sld-i { position: absolute; inset: 0; padding: 16px 18px; color: #fff; display: flex; flex-direction: column; justify-content: flex-end; opacity: 0; transition: opacity .45s; background: linear-gradient(135deg, var(--a, #1E3A8A), var(--b, #3B82F6)); }
+.sld-i { position: absolute; inset: 0; padding: 16px 46px; color: #fff; display: flex; flex-direction: column; justify-content: flex-end; opacity: 0; transition: opacity .45s; background: linear-gradient(135deg, var(--a, #1E3A8A), var(--b, #3B82F6)); }
 .sld-i.on { opacity: 1; }
 .sld-i > i { position: absolute; right: 16px; top: 14px; font-size: 44px; opacity: .22; }
 .sld-i b { font-size: 16px; line-height: 21px; font-weight: 700; max-width: 85%; }
@@ -257,7 +259,8 @@ body.and .gat.on::after { width: 24px; height: 24px; top: 2px; left: 22px; backg
 .r-g:has(.gat) { flex: none; display: flex; align-items: center; margin-left: 10px; }
 
 /* Dải nút lọc nhanh cuộn ngang được */
-.chips { overflow-x: auto; scrollbar-width: none; }
+/* Đệm trên dưới 7px (bù bằng lề) để vùng chạm của nút lọc không bị khung cuộn cắt */
+.chips { overflow-x: auto; scrollbar-width: none; padding: 7px 0; margin: 1px 0 5px; }
 .chips::-webkit-scrollbar { display: none; }
 /* Khoảng trống cuối dải để nút cuối cùng không sát mép khi cuộn hết (nút đang chọn ở cuối từng bị che chữ) */
 .chips::after { content: ''; flex: none; width: 8px; }
@@ -271,3 +274,104 @@ body.and .dau .chips span { background: rgba(255,255,255,.12); color: #fff; bord
 .fa-faceid::before { content: ""; display: inline-block; width: 1em; height: 1em; vertical-align: -0.125em; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8V5.5A2.5 2.5 0 0 1 5.5 3H8M16 3h2.5A2.5 2.5 0 0 1 21 5.5V8M21 16v2.5a2.5 2.5 0 0 1-2.5 2.5H16M8 21H5.5A2.5 2.5 0 0 1 3 18.5V16M8.5 8.5v2M15.5 8.5v2M12 8.5v5h-1M8.8 16.3c1.9 1.5 4.5 1.5 6.4 0'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8V5.5A2.5 2.5 0 0 1 5.5 3H8M16 3h2.5A2.5 2.5 0 0 1 21 5.5V8M21 16v2.5a2.5 2.5 0 0 1-2.5 2.5H16M8 21H5.5A2.5 2.5 0 0 1 3 18.5V16M8.5 8.5v2M15.5 8.5v2M12 8.5v5h-1M8.8 16.3c1.9 1.5 4.5 1.5 6.4 0'/%3E%3C/svg%3E") center / contain no-repeat; }
 /* Ô nhập trong lưới nhiều cột co theo cột, không đẩy tràn sang phải (Ngày, Tháng, Năm; Giờ, Phút) */
 .fl, .ip, .ip input { min-width: 0; }
+
+/* Trang của hệ thống khác mở trong ứng dụng (VNeID): luôn nền trắng, giữ màu sáng cả khi bật giao diện tối */
+.nen-trang { --tint: #1E3A8A; --tint2: rgba(30,58,138,.10); --on: #fff; --cell: #fff; --field: #fff; --fb: #C7C7CC; --label: #000; --l2: #5B5B60; --l3: #6B6B70; --sep: #C6C6C8; --fill: rgba(118,118,128,.12); }
+body.toi .nen-trang .seg span.on { background: #fff; color: #1E3A8A; }
+
+/* ===== Thanh tab, nút nổi (README, quy tắc 5u) ===== */
+.tb-mo { display: none; }
+/* iOS: thanh tab nổi, nền kính mờ, thu gọn khi cuộn xuống. Nền kính chỉ dùng cho thanh tab */
+body:not(.and) .body.co-tab { padding-bottom: 112px; }
+body:not(.and) .tb {
+  position: absolute; left: 16px; right: 16px; bottom: 24px; height: 62px; padding: 4px; border-top: 0; border-radius: 31px; z-index: 12;
+  background: rgba(255,255,255,.78); -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%);
+  box-shadow: 0 8px 28px rgba(10,31,92,.18), 0 1px 3px rgba(10,31,92,.10), inset 0 0 0 .5px rgba(255,255,255,.9);
+  transition: right .28s cubic-bezier(.3,.8,.3,1);
+}
+body.toi:not(.and) .tb { background: rgba(40,40,44,.78); box-shadow: 0 8px 28px rgba(0,0,0,.5), inset 0 0 0 .5px rgba(255,255,255,.16); }
+body:not(.and) .ti { justify-content: center; border-radius: 27px; color: var(--l2); min-width: 0; overflow: hidden; white-space: nowrap; transition: opacity .18s; }
+body:not(.and) .ti.on { background: var(--tint2); color: var(--tint); }
+body:not(.and) .ti-i { height: 26px; }
+body:not(.and) .scr.thu .tb { right: calc(100% - 94px); }
+body:not(.and) .scr.thu .ti:not(.on) { flex: 0 0 0; opacity: 0; pointer-events: none; }
+/* Nội dung mờ dần dưới thanh tab để chữ trên thanh luôn đọc rõ */
+body:not(.and) .tb-mo { display: block; position: absolute; left: 0; right: 0; bottom: 0; height: 104px; z-index: 11; pointer-events: none; background: linear-gradient(to top, var(--bg) 18%, rgba(242,242,247,0)); }
+body.toi:not(.and) .tb-mo { background: linear-gradient(to top, var(--bg) 18%, rgba(0,0,0,0)); }
+@media (prefers-reduced-transparency: reduce) { body:not(.and) .tb { background: var(--cell); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+/* Android: thanh điều hướng cao 64, cộng 16 vùng vuốt của hệ thống */
+body.and .tb { height: 80px; padding-top: 6px; }
+body.and .ti { gap: 2px; }
+body.and .ti-i { width: 56px; }
+body.and .ti .bdg { right: 4px; }
+/* Nút nổi: thay thanh nút khi màn đã có thanh tab */
+.bb.noi, body.and .bb.noi { position: absolute; right: 16px; z-index: 12; padding: 0; background: none; border: 0; box-shadow: none; }
+.bb.noi .btn { flex: none; padding: 0 20px 0 18px; box-shadow: 0 3px 8px rgba(0,0,0,.22), 0 1px 3px rgba(0,0,0,.14); }
+.nn-c { white-space: nowrap; }
+body:not(.and) .bb.noi { bottom: 98px; transition: bottom .28s cubic-bezier(.3,.8,.3,1); }
+body:not(.and) .bb.noi .btn { border-radius: 25px; }
+body:not(.and) .scr.thu .bb.noi { bottom: 30px; }
+body:not(.and) .body.co-noi { padding-bottom: 170px; }
+body.and .bb.noi { bottom: 96px; }
+body.and .bb.noi .btn { height: 56px; min-width: 56px; border-radius: 16px; gap: 12px; font-size: 16px; transition: padding .22s, gap .22s; }
+body.and .bb.noi .btn i { font-size: 20px; width: 20px; text-align: center; }
+body.and .nn-c { max-width: 200px; overflow: hidden; transition: max-width .22s, opacity .16s; }
+body.and .scr.thu .bb.noi .btn { padding: 0 18px; gap: 0; }
+body.and .scr.thu .nn-c { max-width: 0; opacity: 0; }
+body.and .body.co-noi { padding-bottom: 88px; }
+
+/* ===== Đang tải, mất kết nối ===== */
+.kx { border-radius: 6px; background: linear-gradient(100deg, var(--fill) 30%, rgba(118,118,128,.22) 50%, var(--fill) 70%); background-size: 240% 100%; animation: kxChay 1.4s linear infinite; }
+@keyframes kxChay { from { background-position: 130% 0; } to { background-position: -110% 0; } }
+.kx-the { background: var(--cell); border-radius: 12px; border-left: 4px solid var(--sep); padding: 14px 12px; margin-bottom: 12px; }
+.kx-h { display: flex; justify-content: space-between; margin-bottom: 12px; }
+.mat-mang { min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 28px; }
+.mat-mang .mm-i { width: 84px; height: 84px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--tint2); color: var(--tint); font-size: 34px; margin-bottom: 18px; }
+.mat-mang p { margin: 0 0 20px; font-size: 17px; line-height: 24px; }
+.mat-mang .btn { flex: none; min-width: 180px; }
+@media (prefers-reduced-motion: reduce) { .kx { animation: none; } .tb, .ti, .bb.noi, .bb.noi .btn, .nn-c { transition: none !important; } }
+
+/* ===== iOS: tiêu đề nhóm, bảng hành động cạnh nút, bảng trượt cách mép (README, quy tắc 5u) ===== */
+body:not(.and) .gh { text-transform: none; font-size: 15px; line-height: 20px; font-weight: 600; }
+.lop .dim.nhat { background: rgba(0,0,0,.12); }
+.hd.canh-nut { right: auto; bottom: auto; width: max-content; min-width: 220px; max-width: 300px; animation: hdMo .2s cubic-bezier(.3,1.2,.5,1); }
+@keyframes hdMo { from { transform: scale(.7); opacity: 0; } to { transform: none; opacity: 1; } }
+.hd.canh-nut .hd-k { margin: 0; border-radius: 24px; padding: 6px 0; max-height: 440px; overflow-y: auto; scrollbar-width: none; background: #FCFCFD; box-shadow: 0 10px 36px rgba(10,31,92,.24), 0 0 0 .5px rgba(0,0,0,.08); }
+body.toi .hd.canh-nut .hd-k { background: #2C2C2E; box-shadow: 0 10px 36px rgba(0,0,0,.6), 0 0 0 .5px rgba(255,255,255,.14); }
+.hd.canh-nut .hd-t { text-align: left; padding: 8px 20px 6px; border-bottom: 0; }
+.hd.canh-nut .hd-n { justify-content: flex-start; gap: 12px; min-height: 46px; padding: 6px 20px; font-size: 17px; line-height: 22px; color: var(--label); border-bottom: 0; }
+.hd.canh-nut .hd-n i { width: 22px; font-size: 17px; text-align: center; flex: none; color: var(--l2); }
+.hd.canh-nut .hd-n.do, .hd.canh-nut .hd-n.do i { color: var(--red); }
+body:not(.and) .sheet { left: 8px; right: 8px; bottom: 8px; border-radius: 38px; overflow: hidden; }
+body:not(.and) .sheet.day { left: 0; right: 0; bottom: 0; border-radius: 38px 38px 0 0; }
+body.toi:not(.and) .sheet { --bg: #1C1C1E; --cell: #2C2C2E; background: #1C1C1E; box-shadow: 0 0 0 .5px rgba(255,255,255,.14); }
+body:not(.and) .sheet .sh-h { padding: 0 22px; }
+body:not(.and) .sheet:not(.day) .sh-f, body:not(.and) .sheet:not(.day) .sh-b:last-child { padding-bottom: 22px; }
+body:not(.and) .sheet:not(.day) .sh-f .btn { border-radius: 22px; }
+
+/* ===== Android: nhóm nút liền thay nút phân đoạn ===== */
+body.and .seg, body.and .dau .seg { background: none; border: 0; border-radius: 0; gap: 2px; }
+body.and .seg span { border-radius: 8px; background: var(--fill); padding: 11px 6px; transition: border-radius .2s, background-color .2s; }
+body.and .seg span + span, body.and .dau .seg span + span { border-left: 0; }
+body.and .seg span:first-child { border-radius: 20px 8px 8px 20px; }
+body.and .seg span:last-child { border-radius: 8px 20px 20px 8px; }
+body.and .seg span.on { border-radius: 20px; background: var(--tint); color: var(--on); font-weight: 600; }
+body.and .dau .seg span { background: rgba(255,255,255,.16); }
+body.and .dau .seg span.on, body.and.toi .dau .seg span.on { background: #fff; color: #1E3A8A; }
+body.and .sg-ck { display: none; }
+
+/* ===== Android: chỉ báo chờ ngắn, hình đổi dạng ===== */
+.cho-m3 { display: inline-block; width: var(--co, 44px); height: var(--co, 44px); background: var(--tint); clip-path: polygon(50.0% 1.0%,54.1% 3.3%,57.3% 8.7%,59.8% 13.5%,62.8% 14.9%,67.3% 12.9%,73.0% 10.2%,78.1% 9.9%,80.6% 13.5%,80.4% 19.6%,79.4% 25.3%,80.4% 28.7%,84.6% 30.0%,90.8% 31.0%,95.7% 33.4%,96.6% 37.5%,93.4% 42.4%,89.0% 46.6%,87.0% 50.0%,89.0% 53.4%,93.4% 57.6%,96.6% 62.5%,95.7% 66.6%,90.8% 69.0%,84.6% 70.0%,80.4% 71.3%,79.4% 74.7%,80.4% 80.4%,80.6% 86.5%,78.1% 90.1%,73.0% 89.8%,67.3% 87.1%,62.8% 85.1%,59.8% 86.5%,57.3% 91.3%,54.1% 96.7%,50.0% 99.0%,45.9% 96.7%,42.7% 91.3%,40.2% 86.5%,37.2% 85.1%,32.7% 87.1%,27.0% 89.8%,21.9% 90.1%,19.4% 86.5%,19.6% 80.4%,20.6% 74.7%,19.6% 71.3%,15.4% 70.0%,9.2% 69.0%,4.3% 66.6%,3.4% 62.5%,6.6% 57.6%,11.0% 53.4%,13.0% 50.0%,11.0% 46.6%,6.6% 42.4%,3.4% 37.5%,4.3% 33.4%,9.2% 31.0%,15.4% 30.0%,19.6% 28.7%,20.6% 25.3%,19.6% 19.6%,19.4% 13.5%,21.9% 9.9%,27.0% 10.2%,32.7% 12.9%,37.2% 14.9%,40.2% 13.5%,42.7% 8.7%,45.9% 3.3%); animation: choHinh 3.25s cubic-bezier(.3,1.2,.5,1) infinite, choXoay 4.6s linear infinite; }
+@keyframes choXoay { to { transform: rotate(360deg); } }
+@keyframes choHinh { 0% { clip-path: polygon(50.0% 1.0%,54.1% 3.3%,57.3% 8.7%,59.8% 13.5%,62.8% 14.9%,67.3% 12.9%,73.0% 10.2%,78.1% 9.9%,80.6% 13.5%,80.4% 19.6%,79.4% 25.3%,80.4% 28.7%,84.6% 30.0%,90.8% 31.0%,95.7% 33.4%,96.6% 37.5%,93.4% 42.4%,89.0% 46.6%,87.0% 50.0%,89.0% 53.4%,93.4% 57.6%,96.6% 62.5%,95.7% 66.6%,90.8% 69.0%,84.6% 70.0%,80.4% 71.3%,79.4% 74.7%,80.4% 80.4%,80.6% 86.5%,78.1% 90.1%,73.0% 89.8%,67.3% 87.1%,62.8% 85.1%,59.8% 86.5%,57.3% 91.3%,54.1% 96.7%,50.0% 99.0%,45.9% 96.7%,42.7% 91.3%,40.2% 86.5%,37.2% 85.1%,32.7% 87.1%,27.0% 89.8%,21.9% 90.1%,19.4% 86.5%,19.6% 80.4%,20.6% 74.7%,19.6% 71.3%,15.4% 70.0%,9.2% 69.0%,4.3% 66.6%,3.4% 62.5%,6.6% 57.6%,11.0% 53.4%,13.0% 50.0%,11.0% 46.6%,6.6% 42.4%,3.4% 37.5%,4.3% 33.4%,9.2% 31.0%,15.4% 30.0%,19.6% 28.7%,20.6% 25.3%,19.6% 19.6%,19.4% 13.5%,21.9% 9.9%,27.0% 10.2%,32.7% 12.9%,37.2% 14.9%,40.2% 13.5%,42.7% 8.7%,45.9% 3.3%); } 20% { clip-path: polygon(50.0% 1.5%,54.1% 2.7%,57.8% 5.7%,61.0% 8.9%,64.2% 11.0%,68.0% 11.5%,72.5% 11.0%,77.2% 11.1%,81.2% 12.8%,83.6% 16.4%,84.5% 21.1%,84.8% 25.6%,85.9% 29.2%,88.5% 32.0%,92.3% 34.6%,95.9% 37.7%,97.8% 41.6%,97.3% 45.9%,95.0% 50.0%,92.4% 53.7%,90.9% 57.2%,91.1% 61.0%,92.3% 65.4%,93.0% 70.1%,92.0% 74.2%,88.9% 77.2%,84.5% 78.9%,80.1% 80.1%,76.7% 81.8%,74.4% 84.8%,72.5% 89.0%,70.1% 93.0%,66.6% 95.6%,62.3% 95.9%,57.8% 94.3%,53.7% 92.4%,50.0% 91.5%,46.3% 92.4%,42.2% 94.3%,37.7% 95.9%,33.4% 95.6%,29.9% 93.0%,27.5% 89.0%,25.6% 84.8%,23.3% 81.8%,19.9% 80.1%,15.5% 78.9%,11.1% 77.2%,8.0% 74.3%,7.0% 70.1%,7.7% 65.4%,8.9% 61.0%,9.1% 57.2%,7.6% 53.7%,5.0% 50.0%,2.7% 45.9%,2.2% 41.6%,4.1% 37.7%,7.7% 34.6%,11.5% 32.0%,14.1% 29.3%,15.2% 25.6%,15.5% 21.1%,16.4% 16.4%,18.8% 12.8%,22.8% 11.1%,27.5% 11.0%,32.0% 11.5%,35.8% 11.0%,39.0% 8.9%,42.2% 5.7%,45.9% 2.7%); } 40% { clip-path: polygon(50.0% 1.5%,54.1% 3.2%,57.9% 4.9%,61.6% 6.7%,65.1% 8.5%,68.5% 10.4%,71.7% 12.4%,74.8% 14.6%,77.8% 16.8%,80.8% 19.2%,83.7% 21.8%,86.5% 24.5%,89.3% 27.3%,92.1% 30.4%,95.0% 33.6%,95.9% 37.7%,95.5% 42.0%,95.0% 46.1%,94.4% 50.0%,93.7% 53.8%,92.8% 57.5%,91.8% 61.2%,90.7% 64.8%,89.3% 68.3%,87.9% 71.9%,86.3% 75.4%,84.5% 78.9%,82.5% 82.5%,80.4% 86.2%,77.6% 89.5%,73.3% 90.4%,69.2% 91.3%,65.3% 92.0%,61.4% 92.5%,57.6% 92.9%,53.8% 93.2%,50.0% 93.2%,46.2% 93.2%,42.4% 92.9%,38.6% 92.5%,34.7% 92.0%,30.8% 91.3%,26.7% 90.4%,22.4% 89.5%,19.6% 86.2%,17.5% 82.5%,15.5% 78.9%,13.7% 75.4%,12.1% 71.9%,10.7% 68.3%,9.3% 64.8%,8.2% 61.2%,7.2% 57.5%,6.3% 53.8%,5.6% 50.0%,5.0% 46.1%,4.5% 42.0%,4.1% 37.7%,5.0% 33.6%,7.9% 30.4%,10.7% 27.3%,13.5% 24.5%,16.3% 21.8%,19.2% 19.2%,22.2% 16.8%,25.2% 14.6%,28.3% 12.4%,31.5% 10.4%,34.9% 8.5%,38.4% 6.7%,42.1% 4.9%,45.9% 3.2%); } 60% { clip-path: polygon(50.0% 17.0%,52.9% 17.1%,55.8% 17.2%,58.7% 17.5%,61.7% 17.9%,64.7% 18.5%,67.8% 19.2%,70.9% 20.2%,74.1% 21.3%,77.4% 22.6%,80.7% 24.3%,84.0% 26.2%,87.2% 28.5%,90.3% 31.2%,93.1% 34.3%,95.5% 37.8%,97.4% 41.6%,98.6% 45.7%,99.0% 50.0%,98.6% 54.3%,97.4% 58.4%,95.5% 62.2%,93.1% 65.7%,90.3% 68.8%,87.2% 71.5%,84.0% 73.8%,80.7% 75.7%,77.4% 77.4%,74.1% 78.7%,70.9% 79.8%,67.8% 80.8%,64.7% 81.5%,61.7% 82.1%,58.7% 82.5%,55.8% 82.8%,52.9% 82.9%,50.0% 83.0%,47.1% 82.9%,44.2% 82.8%,41.3% 82.5%,38.3% 82.1%,35.3% 81.5%,32.2% 80.8%,29.1% 79.8%,25.9% 78.7%,22.6% 77.4%,19.3% 75.7%,16.0% 73.8%,12.8% 71.5%,9.7% 68.8%,6.9% 65.7%,4.5% 62.2%,2.6% 58.4%,1.4% 54.3%,1.0% 50.0%,1.4% 45.7%,2.6% 41.6%,4.5% 37.8%,6.9% 34.3%,9.7% 31.2%,12.8% 28.5%,16.0% 26.2%,19.3% 24.3%,22.6% 22.6%,25.9% 21.3%,29.1% 20.2%,32.2% 19.2%,35.3% 18.5%,38.3% 17.9%,41.3% 17.5%,44.2% 17.2%,47.1% 17.1%); } 80% { clip-path: polygon(50.0% 1.5%,54.2% 2.1%,58.1% 3.8%,61.6% 6.5%,64.6% 9.9%,67.0% 13.5%,69.0% 17.1%,70.7% 20.4%,72.4% 23.2%,74.4% 25.6%,76.8% 27.6%,79.6% 29.3%,82.9% 31.0%,86.5% 33.0%,90.1% 35.4%,93.5% 38.4%,96.2% 41.9%,97.9% 45.8%,98.5% 50.0%,97.9% 54.2%,96.2% 58.1%,93.5% 61.6%,90.1% 64.6%,86.5% 67.0%,82.9% 69.0%,79.6% 70.7%,76.8% 72.4%,74.4% 74.4%,72.4% 76.8%,70.7% 79.6%,69.0% 82.9%,67.0% 86.5%,64.6% 90.1%,61.6% 93.5%,58.1% 96.2%,54.2% 97.9%,50.0% 98.5%,45.8% 97.9%,41.9% 96.2%,38.4% 93.5%,35.4% 90.1%,33.0% 86.5%,31.0% 82.9%,29.3% 79.6%,27.6% 76.8%,25.6% 74.4%,23.2% 72.4%,20.4% 70.7%,17.1% 69.0%,13.5% 67.0%,9.9% 64.6%,6.5% 61.6%,3.8% 58.1%,2.1% 54.2%,1.5% 50.0%,2.1% 45.8%,3.8% 41.9%,6.5% 38.4%,9.9% 35.4%,13.5% 33.0%,17.1% 31.0%,20.4% 29.3%,23.2% 27.6%,25.6% 25.6%,27.6% 23.2%,29.3% 20.4%,31.0% 17.1%,33.0% 13.5%,35.4% 9.9%,38.4% 6.5%,41.9% 3.8%,45.8% 2.1%); } 100% { clip-path: polygon(50.0% 1.0%,54.1% 3.3%,57.3% 8.7%,59.8% 13.5%,62.8% 14.9%,67.3% 12.9%,73.0% 10.2%,78.1% 9.9%,80.6% 13.5%,80.4% 19.6%,79.4% 25.3%,80.4% 28.7%,84.6% 30.0%,90.8% 31.0%,95.7% 33.4%,96.6% 37.5%,93.4% 42.4%,89.0% 46.6%,87.0% 50.0%,89.0% 53.4%,93.4% 57.6%,96.6% 62.5%,95.7% 66.6%,90.8% 69.0%,84.6% 70.0%,80.4% 71.3%,79.4% 74.7%,80.4% 80.4%,80.6% 86.5%,78.1% 90.1%,73.0% 89.8%,67.3% 87.1%,62.8% 85.1%,59.8% 86.5%,57.3% 91.3%,54.1% 96.7%,50.0% 99.0%,45.9% 96.7%,42.7% 91.3%,40.2% 86.5%,37.2% 85.1%,32.7% 87.1%,27.0% 89.8%,21.9% 90.1%,19.4% 86.5%,19.6% 80.4%,20.6% 74.7%,19.6% 71.3%,15.4% 70.0%,9.2% 69.0%,4.3% 66.6%,3.4% 62.5%,6.6% 57.6%,11.0% 53.4%,13.0% 50.0%,11.0% 46.6%,6.6% 42.4%,3.4% 37.5%,4.3% 33.4%,9.2% 31.0%,15.4% 30.0%,19.6% 28.7%,20.6% 25.3%,19.6% 19.6%,19.4% 13.5%,21.9% 9.9%,27.0% 10.2%,32.7% 12.9%,37.2% 14.9%,40.2% 13.5%,42.7% 8.7%,45.9% 3.3%); } }
+
+/* ===== Kéo xuống để làm mới ===== */
+.body.keo { overscroll-behavior: contain; }
+.lam-moi { position: absolute; left: 0; right: 0; height: 24px; opacity: 0; pointer-events: none; z-index: 5; display: flex; align-items: center; justify-content: center; font-size: 22px; color: var(--l2); }
+.lam-moi.sang { color: #fff; }
+.lam-moi > i { transform: rotate(var(--quay, 0deg)); }
+.lam-moi.quay > i { animation: choXoay 1s steps(8) infinite; }
+body.and .lam-moi { height: 44px; }
+.lm-v { width: 44px; height: 44px; border-radius: 50%; background: var(--ind); display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 4px rgba(0,0,0,.2); }
+.lam-moi:not(.quay) .cho-m3 { animation: none; transform: rotate(var(--quay, 0deg)); }
+@media (prefers-reduced-motion: reduce) { .hd.canh-nut, .cho-m3, .lam-moi.quay > i { animation: none; } body.and .seg span { transition: none; } }

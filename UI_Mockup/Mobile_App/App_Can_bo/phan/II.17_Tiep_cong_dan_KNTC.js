@@ -456,15 +456,15 @@
           truong('Số văn bản kết quả', g(F, 'Số văn bản kết quả'), { bb: 1, ph: 'Nhập số hiệu văn bản' }) +
           truong('Ngày ban hành kết quả', g(F, 'Ngày ban hành kết quả'), { bb: 1, ngay: 1 }) +
           truong('Tóm tắt kết luận trả lời công dân', g(F, 'Tóm tắt kết luận trả lời công dân'), { bb: 1, cao: 1, ph: 'Nhập tóm tắt nội dung xử lý gửi người dân' }) +
-          khoa(khoiTep(F.tep.qd || [], 'Tải lên Quyết định giải quyết chính thức', { bb: 1, ghi: 'Tệp quét quyết định đã ký số, định dạng .pdf, tối đa 20MB.' }), 'qd') +
+          khoa(khoiTep(F.tep.qd || [], 'Tải lên Quyết định giải quyết chính thức', { bb: 1, ghi: 'Tệp quét quyết định đã ký số, định dạng .pdf, .jpg, .jpeg, .png, tối đa 20MB.' }), 'qd') +
           '<div class="fl nhom-gui"><div class="fl-n">Hình thức gửi kết quả<span class="sao-bb">*</span></div>' + khoa(oTich('Email', F.ck.email), 'email') + khoa(oTich('Bản giấy', F.ck.giay), 'giay') + '</div></div>' +
         '<div class="nh-cq"' + (pl === CQ ? '' : ' style="display:none"') + '>' + muc('Chuyển đơn', 'fa-share-from-square') +
           truong('Cơ quan được chuyển đến', g(F, 'Cơ quan được chuyển đến'), { bb: 1, ds: CO_QUAN, ph: 'Chọn cơ quan' }) +
           truong('Số văn bản chuyển đơn', g(F, 'Số văn bản chuyển đơn'), { bb: 1, ph: 'Nhập số hiệu công văn' }) +
-          khoa(khoiTep(F.tep.cv || [], 'Tải lên Công văn chuyển đơn (.pdf)', { bb: 1, ghi: 'Công văn có đóng dấu hoặc ký số, tối đa 20MB.' }), 'cv') + '</div>' +
+          khoa(khoiTep(F.tep.cv || [], 'Tải lên Công văn chuyển đơn', { bb: 1, ghi: 'Công văn có đóng dấu hoặc ký số, định dạng .pdf, .jpg, .jpeg, .png, tối đa 20MB.' }), 'cv') + '</div>' +
         '<div class="nh-tl"' + (pl === KTL ? '' : ' style="display:none"') + '>' + muc('Từ chối thụ lý', 'fa-ban') +
           truong('Lý do từ chối thụ lý (nêu rõ căn cứ)', g(F, 'Lý do từ chối thụ lý (nêu rõ căn cứ)'), { bb: 1, cao: 1, ph: 'Nêu rõ căn cứ pháp lý không thụ lý hồ sơ' }) +
-          khoa(khoiTep(F.tep.tl || [], 'Đính kèm Văn bản từ chối thụ lý (.pdf)', { bb: 1, ghi: 'Văn bản thông báo trả hồ sơ hoặc từ chối thụ lý, tối đa 20MB.' }), 'tl') + '</div>' +
+          khoa(khoiTep(F.tep.tl || [], 'Đính kèm Văn bản từ chối thụ lý', { bb: 1, ghi: 'Văn bản thông báo trả hồ sơ hoặc từ chối thụ lý, định dạng .pdf, .jpg, .jpeg, .png, tối đa 20MB.' }), 'tl') + '</div>' +
         '<div class="nh-bs"' + (ttXl === 'Chờ bổ sung hồ sơ' ? '' : ' style="display:none"') + '>' + muc('Yêu cầu bổ sung hồ sơ', 'fa-file-circle-plus') +
           truong('Nội dung yêu cầu bổ sung chi tiết', g(F, 'Nội dung yêu cầu bổ sung chi tiết'), { bb: 1, cao: 1, ph: 'Liệt kê hồ sơ còn thiếu hoặc không hợp lệ' }) +
           '<div class="fl nhom-bs"><div class="fl-n">Hình thức thông báo yêu cầu bổ sung<span class="sao-bb">*</span></div>' + khoa(oTich('Gửi Email tự động cho người dân', F.ck.emailBs), 'emailBs') +

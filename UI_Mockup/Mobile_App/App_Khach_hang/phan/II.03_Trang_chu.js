@@ -103,11 +103,11 @@
         },
         bam: [['.row', null, function (el, i) { moLienKet(i); }, 'Một liên kết', 'II.03-04 Trang liên kết']] },
 
-      { ma: 'II.03-03', ten: 'Thông báo', them: true, cha: 'II.03-01',
+      { ma: 'II.03-03', lamMoi: 1, ten: 'Thông báo', them: true, cha: 'II.03-01',
         ghi: ['Bổ sung cho mobile: danh sách thông báo đẩy của tài khoản, mới nhất ở trên; thông báo chưa đọc in đậm, có chấm xanh; biểu tượng chuông ở Trang chủ ghi số thông báo chưa đọc.',
           'Loại thông báo: Hồ sơ (hồ sơ đổi trạng thái: chờ thanh toán, hoàn thành, bị từ chối…), Hỗ trợ (có phản hồi mới), Hệ thống (bảo trì, thay đổi quy định, biểu phí).',
           'Bấm thông báo: đánh dấu đã đọc và mở đúng màn liên quan (chi tiết hồ sơ, yêu cầu hỗ trợ, chi tiết thông báo hệ thống). «Đánh dấu tất cả đã đọc» ở góc phải.',
-          'Cần BA xác nhận: danh mục sự kiện gửi thông báo đẩy và thời gian lưu thông báo trên ứng dụng.'],
+          'Chờ khách hàng: danh mục sự kiện gửi thông báo đẩy và thời gian lưu thông báo trên ứng dụng.'],
         ve: function (tt) {
           var d = tt.daDoc || {}, loc = tt.locTB || 0;
           return khung({ nav: nav({ tieuDe: 'Thông báo', lui: 'Trang chủ', phai: '<span class="lk tb-doc">Đọc tất cả</span>' }),
@@ -158,7 +158,7 @@
         ghi: ['Căn cứ: SRS Trang chủ UC017.MH01, khối Nội dung giới thiệu: đoạn chào mừng, khối Tra cứu, khối Đăng ký, khối Hỗ trợ. Nội dung lấy theo cấu hình Website quản trị.',
           'Mở từ Trang chủ (đã đăng nhập) và từ dòng «Chưa có tài khoản?» của màn Đăng nhập (chưa đăng nhập).',
           '«Tải văn bản mẫu» theo chức năng 8 của SRS: xem và tải văn bản mẫu yêu cầu cấp Tài khoản đăng ký trực tuyến (.docx).',
-          'Chức năng 7 «Đăng ký» (yêu cầu cấp tài khoản) trên mobile thực hiện qua đăng nhập bằng VNeID: lần đầu xác thực thì hệ thống mở màn xác nhận thông tin để tạo tài khoản. Cần BA xác nhận có cần thêm màn Đăng ký tài khoản mới không qua VNeID.'],
+          'Chức năng 7 «Đăng ký» (yêu cầu cấp tài khoản) trên mobile thực hiện qua đăng nhập bằng VNeID: lần đầu xác thực thì hệ thống mở màn xác nhận thông tin để tạo tài khoản. Không có màn đăng ký tài khoản mới không qua VNeID.'],
         ve: function (tt) {
           var khach = tt.khach;
           return khung({ nav: nav({ tieuDe: 'Giới thiệu hệ thống', lui: khach ? 'Đăng nhập' : 'Trang chủ' }),
