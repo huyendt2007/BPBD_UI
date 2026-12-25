@@ -463,3 +463,18 @@ ul.dm-hot { list-style: none; padding: 0; }
 #dmScr [data-cham]:not(.gat):not(.tb-moi)::after, #dmScr .gat[data-cham]::before { content: ""; position: absolute; top: calc(-1px * var(--c-t, 0)); right: calc(-1px * var(--c-p, 0)); bottom: calc(-1px * var(--c-d, 0)); left: calc(-1px * var(--c-tr, 0)); }
 .dm-dieu span { font: 600 12px Inter, sans-serif; color: #4B5563; padding: 0 4px; }
 #dmScr .seg span, #dmScr .chips span, #dmScr .sao i, #dmScr .ck, #dmScr .ti, #dmScr .nv-l, #dmScr .nv-b, #dmScr .ip, #dmScr .otp, #dmScr .ky i { cursor: pointer; }
+/* ===== Mở bằng điện thoại: ứng dụng phủ kín màn hình (lớp dien-thoai do mbCanKhung đặt) ===== */
+.dm-mo { display: none; }
+html:has(body.dien-thoai), body.dien-thoai { height: 100%; overflow: hidden; overscroll-behavior: none; background: #1E3A8A; }
+body.dien-thoai > .top, body.dien-thoai > .khung-trang { display: none; }
+body.dien-thoai #demo { display: block; touch-action: manipulation; }
+body.dien-thoai #demo .dm-thanh, body.dien-thoai #demo .dm-dieu, body.dien-thoai #demo .hi, body.dien-thoai #demo .sb > * { display: none; }
+body.dien-thoai #demo .dm-giua { position: absolute; inset: 0; display: block; }
+body.dien-thoai #demo .dm-khung { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+body.dien-thoai #demo .phone { width: 390px; height: var(--cao, 844px); padding: 0; border-radius: 0; box-shadow: none; background: none; }
+body.dien-thoai #demo .scr { height: var(--cao, 844px); border-radius: 0; }
+body.dien-thoai #demo .sb { height: 12px; min-height: 0; padding: 0; }
+body.dien-thoai #demo .dm-mo { display: flex; align-items: center; justify-content: center; position: absolute; right: 0; top: 38%; z-index: 40; width: 26px; height: 48px; padding: 0; border: 0; border-radius: 10px 0 0 10px; background: rgba(17,24,39,.42); color: #fff; font-size: 18px; }
+body.dien-thoai #demo #dmTrai.mo-dt { display: block; position: absolute; inset: 0; z-index: 50; }
+body.dien-thoai .dm-ds li { padding: 10px 8px; }
+body.dien-thoai .dm-ben .sw button { min-height: 40px; }

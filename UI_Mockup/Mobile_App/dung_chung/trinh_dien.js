@@ -72,7 +72,7 @@ MB.lui = function () {
   else { var c = MB.man[D.cur].m.cha; if (!c || !MB.man[c]) return; D.cur = String(c); D.ngan = [D.cur]; }
   mbVe(-1);
 };
-MB.nhay = function (k) { k = String(k); if (!MB.man[k]) return; MB.DM.ngan = [k]; MB.DM.cur = k; mbVe(0); };
+MB.nhay = function (k) { k = String(k); if (!MB.man[k]) return; mbBen(false); MB.DM.ngan = [k]; MB.DM.cur = k; mbVe(0); };
 MB.ve = function () { mbLuuGt(); mbVe(-2); };
 MB.lamLai = function () { MB.tt = {}; MB.DM.gt = {}; MB.nhay(MB.app.dau); };
 /* Vẽ một màn khác làm nền (ví dụ hộp xác nhận đè lên màn Cá nhân) */
@@ -706,7 +706,7 @@ function mbKeo(scr, m) {
 }
 function mbVeTrai() {
   var t = document.getElementById('dmTrai'), cuon = t.scrollTop, x = MB.man[MB.DM.cur];
-  var h = '<div class="dm-dau"><h3>Bấm thử: ' + MB.app.ten + '</h3><button class="dm-dong" onclick="mbDongDemo()" aria-label="Đóng chế độ bấm thử" title="Đóng (Esc)">×</button></div>';
+  var h = '<div class="dm-dau"><h3>Bấm thử: ' + MB.app.ten + '</h3><button class="dm-dong" onclick="' + (mbDt() ? 'mbBen(false)" aria-label="Đóng danh sách màn"' : 'mbDongDemo()" aria-label="Đóng chế độ bấm thử" title="Đóng (Esc)"') + '>×</button></div>';
   MB.cacPhan().forEach(function (p) {
     var mo = p === x.p;
     h += '<details class="dm-nhom"' + (mo ? ' open' : '') + '><summary><b>' + p.ma + '</b> ' + p.ten + '</summary><ul class="dm-ds">' + p.man.filter(function (m) { return !m.an; }).map(function (m) {
@@ -715,7 +715,8 @@ function mbVeTrai() {
   });
   h += '<h4>Hiển thị</h4><div class="sw"><button class="' + (NEN === 'ios' ? 'on' : '') + '" onclick="mbDoiNen(\'ios\')">iOS</button><button class="' + (NEN === 'and' ? 'on' : '') + '" onclick="mbDoiNen(\'and\')">Android</button></div>' +
     '<div class="sw" style="margin-top:6px"><button class="' + (CHE === 'sang' ? 'on' : '') + '" onclick="mbDoiChe(\'sang\')">Sáng</button><button class="' + (CHE === 'toi' ? 'on' : '') + '" onclick="mbDoiChe(\'toi\')">Tối</button></div>' +
-    '<h4>Cách dùng</h4><ul class="dm-hd"><li>Bấm thẳng lên điện thoại như dùng ứng dụng thật.</li><li>Ô nhập gõ được chữ; danh sách chọn, lịch, chọn tệp, chụp ảnh, quét mã đều mở như trên máy.</li><li>Ở màn danh sách, giữ chuột và kéo nội dung xuống để làm mới.</li><li>Phím mũi tên trái, phải: màn trước, màn sau. Esc: đóng.</li></ul>';
+    (mbDt() ? '<div class="sw" style="margin-top:16px"><button onclick="MB.lamLai()">Làm lại từ đầu</button><button onclick="mbDongDemo()">Trang xem các màn</button></div>' :
+    '<h4>Cách dùng</h4><ul class="dm-hd"><li>Bấm thẳng lên điện thoại như dùng ứng dụng thật.</li><li>Ô nhập gõ được chữ; danh sách chọn, lịch, chọn tệp, chụp ảnh, quét mã đều mở như trên máy.</li><li>Ở màn danh sách, giữ chuột và kéo nội dung xuống để làm mới.</li><li>Phím mũi tên trái, phải: màn trước, màn sau. Esc: đóng.</li></ul>');
   t.innerHTML = h; t.scrollTop = cuon;
   var on = t.querySelector('.dm-ds li.on'); if (on && (on.offsetTop < t.scrollTop || on.offsetTop > t.scrollTop + t.clientHeight - 40)) on.scrollIntoView({ block: 'nearest' });
 }
@@ -789,8 +790,18 @@ function mbVeDieu() {
     '<button onclick="MB.lamLai()" title="Xóa các thao tác đã làm, quay về màn đầu"><i class="fa-solid fa-rotate-left"></i> Làm lại</button>';
 }
 function mbBuoc(b) { var ds = MB.dsMan(), i = ds.indexOf(MB.DM.cur) + b; if (i >= 0 && i < ds.length) MB.nhay(ds[i]); }
+/* Mở bằng điện thoại (màn hẹp, chạm tay): ứng dụng phủ kín màn hình, không vẽ khung máy. Máy tính, kể cả cửa sổ hẹp, vẫn có khung. */
+function mbDt() { return window.matchMedia('(max-width: 760px) and (pointer: coarse)').matches; }
+/* Danh sách màn trên điện thoại: mở bằng nút ở mép phải */
+function mbBen(mo) { var t = document.getElementById('dmTrai'); if (t) t.classList.toggle('mo-dt', mo); }
 function mbCanKhung() {
   var g = document.querySelector('#demo .dm-giua'), k = document.getElementById('dmKhung'); if (!g || !k) return;
+  var dt = MB.DM.mo && mbDt(), vp = document.querySelector('meta[name=viewport]');
+  if (document.body.classList.contains('dien-thoai') !== dt) {
+    document.body.classList.toggle('dien-thoai', dt);
+    if (vp) vp.content = 'width=device-width, initial-scale=1' + (dt ? ', maximum-scale=1' : ''); /* không tự phóng to khi chạm ô nhập */
+  }
+  if (dt) { var z = g.clientWidth / 390; k.style.transform = 'scale(' + z + ')'; k.style.setProperty('--cao', g.clientHeight / z + 'px'); return; }
   var s = Math.min((g.clientHeight - 110) / 868, (g.clientWidth - 40) / 414, 1.25);
   k.style.transform = 'scale(' + Math.max(s, 0.3) + ')';
 }
@@ -806,7 +817,7 @@ function mbMoDemo(k) {
       '<button onclick="mbDongDemo()" title="Esc"><i class="fa-solid fa-xmark"></i> <span>Đóng</span></button></div>' +
       '<div class="dm-khung" id="dmKhung"><div class="phone"><div class="scr" id="dmScr"></div></div></div>' +
       '<div class="dm-dieu" id="dmDieu"></div></div>' +
-      '<aside class="dm-ben" id="dmPhai"></aside>';
+      '<aside class="dm-ben" id="dmPhai"></aside><button class="dm-mo" onclick="mbBen(true)" aria-label="Danh sách màn">☰</button>';
     document.body.appendChild(d);
     window.addEventListener('resize', mbCanKhung);
   }
@@ -820,6 +831,7 @@ function mbDongDemo() {
   MB.hen.forEach(function (h) { clearTimeout(h); clearInterval(h); }); MB.hen = [];
   var d = document.getElementById('demo'); if (d) d.classList.remove('mo');
   document.body.style.overflow = '';
+  mbBen(false); mbCanKhung(); if (!MB.DM.trang) mbVeTrang();
   if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen();
   try { var u = new URL(location.href); u.searchParams.delete('demo'); history.replaceState(null, '', u); } catch (e) { /* file:// */ }
 }
@@ -829,8 +841,8 @@ function mbNutGon() {
   if (b) b.innerHTML = MB.DM.gon ? '<i class="fa-solid fa-table-columns"></i> <span>Hiện bảng bên</span>' : '<i class="fa-solid fa-mobile-screen"></i> <span>Chỉ hiện điện thoại</span>';
 }
 function mbToanMan() { var d = document.getElementById('demo'); if (document.fullscreenElement) document.exitFullscreen(); else if (d.requestFullscreen) d.requestFullscreen(); }
-function mbDoiNen(n) { NEN = n; localStorage.setItem('mb-nen', n); mbApNen(); mbVeTrang(); if (MB.DM.mo) MB.ve(); }
-function mbDoiChe(c) { CHE = c; localStorage.setItem('mb-che', c); mbApNen(); mbVeTrang(); if (MB.DM.mo) MB.ve(); }
+function mbDoiNen(n) { NEN = n; localStorage.setItem('mb-nen', n); mbApNen(); if (MB.DM.trang) mbVeTrang(); if (MB.DM.mo) MB.ve(); }
+function mbDoiChe(c) { CHE = c; localStorage.setItem('mb-che', c); mbApNen(); if (MB.DM.trang) mbVeTrang(); if (MB.DM.mo) MB.ve(); }
 function mbApNen() { document.body.classList.toggle('and', NEN === 'and'); document.body.classList.toggle('toi', CHE === 'toi'); }
 function mbDoiZoom(z) { document.body.style.setProperty('--z', z); localStorage.setItem('mb-zoom', z); }
 document.addEventListener('keydown', function (e) {
@@ -844,7 +856,7 @@ document.addEventListener('fullscreenchange', function () { setTimeout(mbCanKhun
 /* ---------- Trang xem theo phần ---------- */
 function mbVeTrang() {
   var goc = document.getElementById('noiDung'); if (!goc) return;
-  var loc = thamSo.get('phan'), cuu = MB.tt; MB.tt = {};
+  var loc = thamSo.get('phan'), cuu = MB.tt; MB.tt = {}; MB.DM.trang = true;
   var menu = '<h3>Các phần</h3><a href="?" class="' + (loc ? '' : 'on') + '"><b>Tất cả</b><span>Mọi phần của ứng dụng</span><em>' + MB.dsMan().length + ' màn</em></a>' +
     MB.cacPhan().map(function (p) {
       var so = p.man.filter(function (m) { return !m.an; }).length;
@@ -881,8 +893,10 @@ MB.chay = function () {
   var z = localStorage.getItem('mb-zoom'), oz = document.getElementById('zoom');
   if (z && oz) { oz.value = z; mbDoiZoom(z); }
   document.querySelectorAll('[data-nen]').forEach(function (b) { b.classList.toggle('on', b.dataset.nen === NEN); });
-  mbVeTrang();
-  if (thamSo.get('demo')) mbMoDemo(thamSo.get('demo'));
+  /* Trên điện thoại vào thẳng ứng dụng; trang xem các màn chỉ vẽ khi cần, cho nhẹ máy */
+  var ma = thamSo.get('demo') || (mbDt() && !thamSo.get('phan') ? MB.app.dau : '');
+  if (!ma || !mbDt()) mbVeTrang();
+  if (ma) mbMoDemo(ma);
 };
 
 /* ---------- Kiểm tra cả ứng dụng (dùng khi rà soát): trả danh sách lỗi theo từng màn ---------- */
