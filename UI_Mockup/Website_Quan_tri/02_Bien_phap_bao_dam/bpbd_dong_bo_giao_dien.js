@@ -61,8 +61,8 @@
     var TEN = TEN_MENU[TEP] || '';
 
     var CSS = [
-        /* 0. Phông chữ Inter như BTNN (văn bản xem trước / in tự đặt phông riêng) */
-        'body { font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; }',
+        /* 0. Phông chữ Arial như BTNN (văn bản xem trước / in tự đặt phông riêng) */
+        'body { font-family: Arial, Helvetica, sans-serif; }',
         'body input, body select, body textarea, body button { font-family: inherit; }',
         /* 1. Khối tiêu đề */
         'body .bpbd-page-head { background: #FFFFFF !important; background-image: none !important; color: #1E3A8A !important; border: 1px solid #E2E8F0 !important; border-radius: 8px !important;',
@@ -138,13 +138,6 @@
 
     function injectCss() {
         if (document.getElementById('bpbdDongBoCss')) return;
-        var coInter = Array.prototype.some.call(document.querySelectorAll('link[href*="fonts.googleapis.com"]'), function (l) { return /Inter/.test(l.href); });
-        if (!coInter) {
-            var lk = document.createElement('link');
-            lk.rel = 'stylesheet';
-            lk.href = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap';
-            (document.head || document.documentElement).appendChild(lk);
-        }
         var st = document.createElement('style');
         st.id = 'bpbdDongBoCss';
         st.textContent = CSS;

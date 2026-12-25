@@ -32,11 +32,11 @@ Màu sắc được thiết kế với tông Xanh Navy làm chủ đạo, thể 
 
 ## 2. Typography & Spacing
 
-Sử dụng Font chữ `Inter` (hoặc `Roboto`) - là các font chữ không chân (sans-serif) dễ đọc nhất trên màn hình kỹ thuật số.
+Sử dụng Font chữ `Arial` - font chữ không chân (sans-serif) có sẵn trên máy người dùng, không nạp tệp font.
 
 ```css
 :root {
-  --font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-family: Arial, Helvetica, sans-serif;
   --base-size: 14px; /* Kích thước chữ chuẩn cho form nhập liệu */
   --heading-size: 18px; /* Tiêu đề khối (Section) */
   

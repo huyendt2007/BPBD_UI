@@ -16,7 +16,7 @@
     const base = {
         transactionType: 'Biện pháp bảo đảm', measure: 'Thế chấp tài sản', contractType: '', caseName: 'ĐĂNG KÝ LẦN ĐẦU',
         pdfTitle: 'VĂN BẢN CHỨNG NHẬN ĐĂNG KÝ BIỆN PHÁP BẢO ĐẢM - BẢN SAO ĐIỆN TỬ', status: 'Hoàn thành',
-        agency: 'Trung tâm Đăng ký giao dịch, tài sản tại TP Hà Nội'
+        agency: 'Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội'
     };
     const DB = {
         '1505156438': {

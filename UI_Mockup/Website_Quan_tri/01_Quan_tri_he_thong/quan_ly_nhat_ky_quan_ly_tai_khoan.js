@@ -53,7 +53,7 @@ var NKQLTK_STAFF = [
     { u: 'dangthih@example.com', n: 'Đặng Thị Hà', unit: 'Phòng Hành chính tư pháp - Sở Tư pháp TP. Hà Nội', pos: 'Phó Trưởng phòng', phone: '0987 112 233' },
     { u: 'buiquangk@example.com', n: 'Bùi Quang Khải', unit: 'Cục Đăng ký giao dịch bảo đảm và Bồi thường nhà nước', pos: 'Chuyên viên chính', phone: '0903 456 789' },
     { u: 'ngothim@example.com', n: 'Ngô Thị Mai', unit: 'Văn phòng Sở Tư pháp Tỉnh Quảng Ninh', pos: 'Văn thư', phone: '0868 222 444' },
-    { u: 'doanvann@example.com', n: 'Đoàn Văn Nam', unit: 'Trung tâm Đăng ký giao dịch, tài sản tại TP. Hồ Chí Minh', pos: 'Trưởng phòng', phone: '0977 765 432' }
+    { u: 'doanvann@example.com', n: 'Đoàn Văn Nam', unit: 'Trung tâm Đăng ký giao dịch, tài sản tại Thành phố Hồ Chí Minh', pos: 'Trưởng phòng', phone: '0977 765 432' }
 ];
 var NKQLTK_CUST = [
     { u: 'anphat.trading@example.com', n: 'Công ty TNHH Thương mại An Phát', type: 'Tổ chức' },

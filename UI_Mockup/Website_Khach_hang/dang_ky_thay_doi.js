@@ -451,7 +451,7 @@ function initPage() {
                 contractDate: "04/01/2026",
                 transactionType: "Biện pháp bảo đảm",
                 measureType: "Thế chấp",
-                receivingAgency: "Trung tâm Đăng ký Giao dịch, Tài sản tại TP. Hà Nội",
+                receivingAgency: "Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội",
                 securingParties: [
                     {
                         type: "cd_vn",
@@ -3422,20 +3422,25 @@ function proceedToReview() {
         const thang = document.getElementById('ck_thang').value.trim();
         const nam = document.getElementById('ck_nam').value.trim();
 
-        if (!gio) { hasErrors = true; showError('ck_gio', 'Giờ là bắt buộc.'); }
+        if (!gio) { hasErrors = true; showError('ck_gio', 'Đây là trường bắt buộc'); }
         else if (isNaN(gio) || parseInt(gio) < 0 || parseInt(gio) > 23) { hasErrors = true; showError('ck_gio', 'Giờ không hợp lệ (0-23).'); }
 
-        if (!phut) { hasErrors = true; showError('ck_phut', 'Phút là bắt buộc.'); }
+        if (!phut) { hasErrors = true; showError('ck_phut', 'Đây là trường bắt buộc'); }
         else if (isNaN(phut) || parseInt(phut) < 0 || parseInt(phut) > 59) { hasErrors = true; showError('ck_phut', 'Phút không hợp lệ (0-59).'); }
 
-        if (!ngay) { hasErrors = true; showError('ck_ngay', 'Ngày là bắt buộc.'); }
+        if (!ngay) { hasErrors = true; showError('ck_ngay', 'Đây là trường bắt buộc'); }
         else if (isNaN(ngay) || parseInt(ngay) < 1 || parseInt(ngay) > 31) { hasErrors = true; showError('ck_ngay', 'Ngày không hợp lệ (1-31).'); }
 
-        if (!thang) { hasErrors = true; showError('ck_thang', 'Tháng là bắt buộc.'); }
+        if (!thang) { hasErrors = true; showError('ck_thang', 'Đây là trường bắt buộc'); }
         else if (isNaN(thang) || parseInt(thang) < 1 || parseInt(thang) > 12) { hasErrors = true; showError('ck_thang', 'Tháng không hợp lệ (1-12).'); }
 
-        if (!nam) { hasErrors = true; showError('ck_nam', 'Năm là bắt buộc.'); }
-        else if (isNaN(nam) || parseInt(nam) < 1900 || parseInt(nam) > 2100) { hasErrors = true; showError('ck_nam', 'Năm không hợp lệ.'); }
+        if (!nam) { hasErrors = true; showError('ck_nam', 'Đây là trường bắt buộc'); }
+        else if (isNaN(nam) || parseInt(nam) < 1900 || parseInt(nam) > new Date().getFullYear()) { hasErrors = true; showError('ck_nam', 'Năm không hợp lệ.'); }
+
+        if (+ngay >= 1 && +ngay <= 31 && +thang >= 1 && +thang <= 12 && +nam >= 1900 && +nam <= new Date().getFullYear()) {
+            if (+ngay > new Date(+nam, +thang, 0).getDate()) { hasErrors = true; showError('ck_ngay', 'Ngày không hợp lệ với tháng, năm đã nhập.'); }
+            else if (new Date(+nam, +thang - 1, +ngay) > new Date()) { hasErrors = true; showError('ck_ngay', 'Ngày nhập vào không được lớn hơn ngày hiện tại'); }
+        }
     }
 
     // Ensure list is not empty (must have at least 1 securing party, 1 secured party, and 1 asset)

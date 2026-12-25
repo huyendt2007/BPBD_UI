@@ -2170,10 +2170,11 @@
         }
     </style>
     <!-- Quy tắc Font chữ và Cỡ chữ chung (18/12/2026) - Tai_lieu_thiet_ke/De_xuat_Quy_tac_Font_chu.md -->
-    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261221h">
-    <script src="../../Common/quy_tac_font_chu.js?v=20261221h" defer></script>
+    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261225a">
+    <script src="../../Common/quy_tac_font_chu.js?v=20261225a" defer></script>
 <!-- Popup Xác nhận dùng chung của BPBĐ (nút Hủy bỏ / Đồng ý) -->
-<script src="bpbd_popup_xac_nhan.js?v=20261221a"></script>
+<script src="bpbd_popup_xac_nhan.js?v=20261225a"></script>
+    <style>/* Tên Trung tâm dài: ô chiếm 2 cột trên màn hình rộng để không bị cắt chữ */ @media (min-width: 1181px) { .o-ten-trung-tam { grid-column: span 2; } }</style>
 </head>
 
 <body>
@@ -2705,7 +2706,7 @@ const qs = new URLSearchParams(location.search);
                     status: isRet ? 'Bị trả lại' : ((found && found.status) || 'Chờ giải quyết'),
                     amount: (found && found.amount) || 30000,
                     officer: (found && found.officer) || 'Nguyễn Thị Tiếp Nhận',
-                    agency: (found && found.agency) || 'Trung tâm Đăng ký giao dịch, tài sản tại TP Hà Nội',
+                    agency: (found && found.agency) || 'Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội',
                     handlingOfficer: (found && found.handlingOfficer) || 'Nguyễn Văn Cán Bộ',
                     email: (found && found.email) || (isRet ? 'minhchau@anphu.example.com' : 'duc@example.com'),
                     phone: (found && found.phone) || (isRet ? '0988.777.666' : '0912.345.678'),
@@ -2789,7 +2790,7 @@ const qs = new URLSearchParams(location.search);
                     channel: 'Trực tiếp',
                     source: 'Cán bộ nhập liệu',
                     status: isReturnedMock ? 'Bị trả lại' : (copyData.status || 'Chờ giải quyết'),
-                    agency: 'Trung tâm Đăng ký giao dịch, tài sản tại TP Hà Nội',
+                    agency: 'Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội',
                     officer: 'Nguyễn Thị Tiếp Nhận',
                     handlingOfficer: 'Nguyễn Văn Cán Bộ',
                     originalRegistrationNo: defaultRegNo,
@@ -2928,7 +2929,7 @@ const qs = new URLSearchParams(location.search);
                     kv('Nguồn tiếp nhận', 'Cán bộ nhập liệu'),
                     kv('Hình thức tiếp nhận', hinhThucTN(p.channel)),
                     kv('Thời điểm tiếp nhận', p.date),
-                    kv('Đơn vị tiếp nhận', p.agency || 'Trung tâm Đăng ký giao dịch, tài sản tại TP Hà Nội'),
+                    kv('Đơn vị tiếp nhận', p.agency || 'Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội'),
                     kv('Cán bộ tiếp nhận', p.officer || 'Nguyễn Thị Tiếp Nhận'),
                     kv('Người yêu cầu', p.customer),
                     kv('Địa chỉ người yêu cầu', (p.requesterProvince ? fullAddress(p.requesterAddress, p.requesterWard, p.requesterProvince, p.requesterCountry || 'Việt Nam') : p.requesterAddress) || 'Số 18 phố Lý Thường Kiệt, Phường Cửa Nam, Hà Nội, Việt Nam'),
@@ -3018,7 +3019,7 @@ const qs = new URLSearchParams(location.search);
         ${changeMode ? '<div class="readonly-note">Các trường được kế thừa từ hồ sơ gốc/thay đổi gần nhất. Cán bộ mở khóa từng khối để nhập thay đổi theo đơn giấy.</div>' : ''}
         <div class="grid">
             ${readField('Trường hợp đăng ký', p.type)}
-            ${readField('Cơ quan tiếp nhận', p.agency || 'Trung tâm Đăng ký giao dịch, tài sản tại TP Hà Nội')}
+            ${readField('Cơ quan tiếp nhận', p.agency || 'Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội')}
             ${selectField('Loại hình giao dịch <span class="required">*</span>', ['Biện pháp bảo đảm', 'Hợp đồng'], p.transactionType || 'Biện pháp bảo đảm', `id="transactionType" onchange="updateConditionalVisibility()" ${readonly ? 'disabled' : ''}`)}
             <div class="field conditional bpbd-only"><label>Loại biện pháp <span class="required">*</span></label><select id="securityType" onchange="updateConditionalVisibility()" ${readonly ? 'disabled' : ''}><option>Thế chấp</option><option>Cầm cố</option><option>Bảo lưu quyền sở hữu</option><option>Đặt cọc</option><option>Ký cược</option><option>Ký quỹ</option></select></div>
             <div class="field conditional contract-only"><label>Loại hợp đồng <span class="required">*</span></label><select id="contractType" ${readonly ? 'disabled' : ''}><option>Hợp đồng cho thuê tài chính</option><option>Hợp đồng thuê tài sản có thời hạn 1 năm trở lên</option><option>Hợp đồng chuyển giao đòi nợ, khoản phải thu, quyền yêu cầu thanh toán khác</option><option>Hợp đồng ký gửi</option></select></div>
@@ -3130,7 +3131,7 @@ const qs = new URLSearchParams(location.search);
                             ${kv('Nguồn tiếp nhận', p.source || 'Cán bộ nhập liệu')}
                             ${kv('Hình thức tiếp nhận', hinhThucTN(p.channel))}
                             ${kv('Thời điểm tiếp nhận', p.date || '21/07/2026 15:50')}
-                            ${kv('Đơn vị tiếp nhận', p.agency || 'Trung tâm Đăng ký giao dịch, tài sản tại TP Hà Nội')}
+                            ${kv('Đơn vị tiếp nhận', p.agency || 'Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội')}
                             ${kv('Cán bộ tiếp nhận', p.officer || 'Nguyễn Thị Tiếp Nhận')}
                         </div>
                     </div>
@@ -3674,12 +3675,12 @@ const qs = new URLSearchParams(location.search);
             return `<section class="form-block">
         <div class="section-title">Thông tin chung</div>
         <div class="grid">
-            <div class="field">
+            <div class="field o-ten-trung-tam">
                 <label>Cơ quan tiếp nhận <span class="required">*</span></label>
                 <select id="regCoQuanTiepNhan">
-                    <option selected>Trung tâm đăng ký, giao dịch tài sản tại TP Hà Nội</option>
-                    <option>Trung tâm đăng ký, giao dịch tài sản tại TP Đà Nẵng</option>
-                    <option>Trung tâm đăng ký, giao dịch tài sản tại TP HCM</option>
+                    <option selected>Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội</option>
+                    <option>Trung tâm Đăng ký giao dịch, tài sản tại thành phố Đà Nẵng</option>
+                    <option>Trung tâm Đăng ký giao dịch, tài sản tại Thành phố Hồ Chí Minh</option>
                 </select>
                 <div class="error-text">Đây là trường bắt buộc</div>
             </div>
@@ -4663,7 +4664,7 @@ const qs = new URLSearchParams(location.search);
             reqRole: 'Bên bảo đảm',
             orgName: 'Công ty TNHH Hải Nam',
             orgAddress: 'Số 15 Lý Thường Kiệt, Phường Cửa Nam, Hà Nội, Việt Nam',
-            receivingAgency: 'Trung tâm Đăng ký Giao dịch, Tài sản tại TP. Hà Nội',
+            receivingAgency: 'Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội',
             transactionType: 'Biện pháp bảo đảm',
             measureType: 'Thế chấp',
             contractType: 'Hợp đồng cho thuê tài chính',
@@ -6034,9 +6035,9 @@ function changeRegistrationForm() {
                 <div class="field">
                     <label>Cơ quan tiếp nhận <span class="required">*</span></label>
                     <select id="chgReceivingAgency" class="form-select">
-                        <option value="Trung tâm Đăng ký Giao dịch, Tài sản tại TP. Hà Nội" ${chgState.receivingAgency.includes('Hà Nội') ? 'selected' : ''}>Trung tâm Đăng ký Giao dịch, Tài sản tại TP. Hà Nội</option>
-                        <option value="Trung tâm Đăng ký Giao dịch, Tài sản tại TP. Hồ Chí Minh" ${chgState.receivingAgency.includes('Hồ Chí Minh') ? 'selected' : ''}>Trung tâm Đăng ký Giao dịch, Tài sản tại TP. Hồ Chí Minh</option>
-                        <option value="Trung tâm Đăng ký Giao dịch, Tài sản tại TP. Đà Nẵng" ${chgState.receivingAgency.includes('Đà Nẵng') ? 'selected' : ''}>Trung tâm Đăng ký Giao dịch, Tài sản tại TP. Đà Nẵng</option>
+                        <option value="Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội" ${chgState.receivingAgency.includes('Hà Nội') ? 'selected' : ''}>Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội</option>
+                        <option value="Trung tâm Đăng ký giao dịch, tài sản tại Thành phố Hồ Chí Minh" ${chgState.receivingAgency.includes('Hồ Chí Minh') ? 'selected' : ''}>Trung tâm Đăng ký giao dịch, tài sản tại Thành phố Hồ Chí Minh</option>
+                        <option value="Trung tâm Đăng ký giao dịch, tài sản tại thành phố Đà Nẵng" ${chgState.receivingAgency.includes('Đà Nẵng') ? 'selected' : ''}>Trung tâm Đăng ký giao dịch, tài sản tại thành phố Đà Nẵng</option>
                     </select>
                 </div>
                 <div class="field">
@@ -7093,7 +7094,7 @@ const defaultXoaMock = {
     loanValue: '2,500,000,000 VNĐ',
     scale: 'Doanh nghiệp lớn',
     isFemaleOwner: 'Không',
-    receivingAgency: 'Trung tâm Đăng ký giao dịch, tài sản của Bộ Tư pháp tại TP. Hà Nội',
+    receivingAgency: 'Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội',
     requesterOrg: 'NGÂN HÀNG TMCP NGOẠI THƯƠNG VIỆT NAM (VCB) - CHI NHÁNH HÀ NỘI',
     requesterAddress: 'Số 198 Trần Quang Khải, Phường Hoàn Kiếm, Hà Nội, Việt Nam',
     securingParties: [
@@ -7456,9 +7457,9 @@ function deleteRegistrationForm() {
                 <div class="field">
                     <label>Cơ quan tiếp nhận <span class="required">*</span></label>
                     <select id="delReceivingAgency" class="form-control">
-                        <option value="Trung tâm Đăng ký giao dịch, tài sản của Bộ Tư pháp tại TP. Hà Nội" selected>Trung tâm Đăng ký giao dịch, tài sản của Bộ Tư pháp tại TP. Hà Nội</option>
-                        <option value="Trung tâm Đăng ký giao dịch, tài sản của Bộ Tư pháp tại TP. Hồ Chí Minh">Trung tâm Đăng ký giao dịch, tài sản của Bộ Tư pháp tại TP. Hồ Chí Minh</option>
-                        <option value="Trung tâm Đăng ký giao dịch, tài sản của Bộ Tư pháp tại TP. Đà Nẵng">Trung tâm Đăng ký giao dịch, tài sản của Bộ Tư pháp tại TP. Đà Nẵng</option>
+                        <option value="Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội" selected>Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội</option>
+                        <option value="Trung tâm Đăng ký giao dịch, tài sản tại Thành phố Hồ Chí Minh">Trung tâm Đăng ký giao dịch, tài sản tại Thành phố Hồ Chí Minh</option>
+                        <option value="Trung tâm Đăng ký giao dịch, tài sản tại thành phố Đà Nẵng">Trung tâm Đăng ký giao dịch, tài sản tại thành phố Đà Nẵng</option>
                     </select>
                 </div>
                 <div class="field">
@@ -7730,8 +7731,8 @@ function noticeFirstForm() {
                 <div class="field">
                     <label>Cơ quan tiếp nhận <span class="required">*</span></label>
                     <select id="tb1ReceivingAgency" class="form-control">
-                        <option value="Trung tâm Đăng ký giao dịch, tài sản của Bộ Tư pháp tại TP. Hà Nội" selected>Trung tâm Đăng ký giao dịch, tài sản của Bộ Tư pháp tại TP. Hà Nội</option>
-                        <option value="Trung tâm Đăng ký giao dịch, tài sản của Bộ Tư pháp tại TP. Hồ Chí Minh">Trung tâm Đăng ký giao dịch, tài sản của Bộ Tư pháp tại TP. Hồ Chí Minh</option>
+                        <option value="Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội" selected>Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội</option>
+                        <option value="Trung tâm Đăng ký giao dịch, tài sản tại Thành phố Hồ Chí Minh">Trung tâm Đăng ký giao dịch, tài sản tại Thành phố Hồ Chí Minh</option>
                     </select>
                 </div>
                 <div class="field">
@@ -9365,7 +9366,7 @@ function renderBusinessForm() {
                                 <div>${chkReg} Số đăng ký biện pháp bảo đảm: ${chkReg === '☒' ? `<b>${e(searchVal)}</b>` : '................................................'}</div>
                             </div>
 
-                            <p style="margin:14px 0 6px 0"><b>2. Thông tin về biện pháp bảo đảm bằng động sản, cây hằng năm, công trình tạm tra cứu tại thời điểm ${new Date().toLocaleString('vi-VN')} được Trung tâm Đăng ký giao dịch, tài sản tại TP Hà Nội cung cấp kèm theo Văn bản này:</b></p>
+                            <p style="margin:14px 0 6px 0"><b>2. Thông tin về biện pháp bảo đảm bằng động sản, cây hằng năm, công trình tạm tra cứu tại thời điểm ${new Date().toLocaleString('vi-VN')} được Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội cung cấp kèm theo Văn bản này:</b></p>
                             ${resultDetailHtml}
                             <p style="margin:12px 0 6px 0;font-size:13px;font-style:italic">Văn bản này được cấp kèm theo kết quả tra cứu trong Cơ sở dữ liệu quốc gia về biện pháp bảo đảm tại thời điểm tra cứu.</p>
                         </div>
@@ -9461,7 +9462,7 @@ function renderFirstRegistrationReview() {
         `;
     }
 
-    const coQuan = document.getElementById('regCoQuanTiepNhan')?.value || p.agency || 'Trung tâm Đăng ký giao dịch, tài sản của Bộ Tư pháp tại TP. Hà Nội';
+    const coQuan = document.getElementById('regCoQuanTiepNhan')?.value || p.agency || 'Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội';
     const hinhThucVal = document.getElementById('regLoaiHinhGiaoDich')?.value || 'bpbd';
     const isBPBD = hinhThucVal === 'bpbd';
     const loaiHinhText = isBPBD ? 'Biện pháp bảo đảm' : 'Hợp đồng';
@@ -10688,7 +10689,7 @@ function openRegistrationSignModal() {
                             ${kv('Nguồn tiếp nhận', p.source || 'Cán bộ nhập liệu')}
                             ${kv('Hình thức tiếp nhận', hinhThucTN(p.channel))}
                             ${kv('Thời điểm tiếp nhận', p.date || '24/09/2026 08:30')}
-                            ${kv('Đơn vị tiếp nhận', p.agency || 'Trung tâm Đăng ký giao dịch, tài sản tại TP Hà Nội')}
+                            ${kv('Đơn vị tiếp nhận', p.agency || 'Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội')}
                             ${kv('Cán bộ tiếp nhận', p.officer || 'Nguyễn Thị Tiếp Nhận')}
                         </div>
                     </div>
@@ -10871,7 +10872,7 @@ function openRegistrationSignModal() {
         // 1505170855, 1505170802: Hoàn thành, thuộc TTĐK tại TP Hà Nội (hồ sơ gốc của các yêu cầu trong danh sách mẫu)
         // Số đăng ký khác (ví dụ 1505999999): không tìm thấy hồ sơ gốc -> TH2 [MSG-ERR-BS-010]
         // --------------------------------------------------------------------------
-        const COPY_CURRENT_UNIT = 'Trung tâm Đăng ký giao dịch, tài sản tại TP Hà Nội';
+        const COPY_CURRENT_UNIT = 'Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội';
         const COPY_ORIGINAL_DB = (() => {
             const base = {
                 transactionType: 'Biện pháp bảo đảm',
@@ -10912,14 +10913,14 @@ function openRegistrationSignModal() {
                 ]
             };
             return {
-                '1505156438': { ...base, status: 'Hoàn thành', agency: 'Trung tâm Đăng ký giao dịch, tài sản tại TP Hà Nội', place: 'Hà Nội' },
-                '1505156439': { ...base, status: 'Hoàn thành', agency: 'Trung tâm Đăng ký giao dịch, tài sản tại TP Đà Nẵng', place: 'Đà Nẵng' },
-                '1505156440': { ...base, status: 'Chờ duyệt', agency: 'Trung tâm Đăng ký giao dịch, tài sản tại TP Hà Nội', place: 'Hà Nội' },
+                '1505156438': { ...base, status: 'Hoàn thành', agency: 'Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội', place: 'Hà Nội' },
+                '1505156439': { ...base, status: 'Hoàn thành', agency: 'Trung tâm Đăng ký giao dịch, tài sản tại thành phố Đà Nẵng', place: 'Đà Nẵng' },
+                '1505156440': { ...base, status: 'Chờ duyệt', agency: 'Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội', place: 'Hà Nội' },
                 // Hồ sơ gốc của các yêu cầu bản sao giấy/điện tử trong danh sách mẫu (thuộc TTĐK tại TP Hà Nội - đúng thẩm quyền)
                 '1505170855': {
                     ...base,
                     status: 'Hoàn thành',
-                    agency: 'Trung tâm Đăng ký giao dịch, tài sản tại TP Hà Nội',
+                    agency: 'Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội',
                     place: 'Hà Nội',
                     measure: 'Thế chấp tài sản',
                     contractNo: 'HĐTC-ANVIET-2025/017',
@@ -10938,7 +10939,7 @@ function openRegistrationSignModal() {
                 '1505170802': {
                     ...base,
                     status: 'Hoàn thành',
-                    agency: 'Trung tâm Đăng ký giao dịch, tài sản tại TP Hà Nội',
+                    agency: 'Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội',
                     place: 'Hà Nội',
                     measure: 'Cầm cố tài sản',
                     contractNo: 'HĐCC-BIDV-2025/233',
@@ -11817,11 +11818,11 @@ function openRegistrationSignModal() {
         switchView(mode);
         if (mode === 'edit') { preloadReturnedCcttLookup(); preloadReturnedPdkLookup(); }
     </script>
-    <script src="bpbd_trinh_ky_cap.js?v=20261215c2"></script>
-    <script src="trung_lap_common.js?v=20261218cfm"></script>
+    <script src="bpbd_trinh_ky_cap.js?v=20261224tt"></script>
+    <script src="trung_lap_common.js?v=20261224tt"></script>
     <script src="admin-ui-standardizer.js?v=20261221e"></script>
     <script src="../../Common/grid_align.js?v=20261030s2"></script>
-    <script src="bpbd_dong_bo_giao_dien.js?v=20261221e"></script>
+    <script src="bpbd_dong_bo_giao_dien.js?v=20261225a"></script>
     <script src="bpbd_bo_cuc_co_dinh.js?v=20261127bc5"></script>
 </body>
 

@@ -347,10 +347,11 @@
         .admin-compact-filter button.hidden:not(.bpbd-filter-toggle-btn):not(.icon-btn) { display: none !important; }
     </style>
     <!-- Quy tắc Font chữ và Cỡ chữ chung (18/12/2026) - Tai_lieu_thiet_ke/De_xuat_Quy_tac_Font_chu.md -->
-    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261221h">
-    <script src="../../Common/quy_tac_font_chu.js?v=20261221h" defer></script>
+    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261225a">
+    <script src="../../Common/quy_tac_font_chu.js?v=20261225a" defer></script>
 <!-- Popup Xác nhận dùng chung của BPBĐ (nút Hủy bỏ / Đồng ý) -->
-<script src="bpbd_popup_xac_nhan.js?v=20261221a"></script>
+<script src="bpbd_popup_xac_nhan.js?v=20261225a"></script>
+    <style>/* Tên Trung tâm dài: ô chiếm 2 cột trên màn hình rộng để không bị cắt chữ */ @media (min-width: 1181px) { .o-ten-trung-tam { grid-column: span 2; } }</style>
 </head>
 
 <body>
@@ -838,16 +839,14 @@
                                 style="font-size: 15px; font-weight: 600; color: var(--primary-color); margin-bottom: 12px; border-left: 3px solid var(--secondary-color); padding-left: 8px;">
                                 Thông tin chung của Hợp đồng</h3>
                             <div class="grid-3-cols">
-                                <div class="form-group">
+                                <div class="form-group o-ten-trung-tam">
                                     <label class="form-label">Cơ quan tiếp nhận <span
                                             class="required-mark">*</span></label>
                                     <select class="form-select" id="coQuanTiepNhan">
-                                        <option value="Trung tâm đăng ký, giao dịch tài sản tại TP Hà Nội" selected>
-                                            Trung tâm đăng ký, giao dịch tài sản tại TP Hà Nội</option>
-                                        <option value="Trung tâm đăng ký, giao dịch tài sản tại TP Đà Nẵng">Trung tâm
-                                            đăng ký, giao dịch tài sản tại TP Đà Nẵng</option>
-                                        <option value="Trung tâm đăng ký, giao dịch tài sản tại TP HCM">Trung tâm đăng
-                                            ký, giao dịch tài sản tại TP HCM</option>
+                                        <option value="Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội" selected>
+                                            Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội</option>
+                                        <option value="Trung tâm Đăng ký giao dịch, tài sản tại thành phố Đà Nẵng">Trung tâm Đăng ký giao dịch, tài sản tại thành phố Đà Nẵng</option>
+                                        <option value="Trung tâm Đăng ký giao dịch, tài sản tại Thành phố Hồ Chí Minh">Trung tâm Đăng ký giao dịch, tài sản tại Thành phố Hồ Chí Minh</option>
                                     </select>
                                 </div>
                                 <div class="form-group">
@@ -2062,7 +2061,7 @@
             document.getElementById('actionsFileGoc').style.display = 'none';
             document.getElementById('dossierCodeBadge').style.display = 'none';
 
-            document.getElementById('coQuanTiepNhan').value = 'Trung tâm đăng ký, giao dịch tài sản tại TP Hà Nội';
+            document.getElementById('coQuanTiepNhan').value = 'Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội';
             document.getElementById('coQuanTiepNhan').dispatchEvent(new Event('change'));
             document.getElementById('loaiHinhGiaoDich').value = 'bpbd';
             document.getElementById('loaiHinhGiaoDich').dispatchEvent(new Event('change'));
@@ -2775,7 +2774,7 @@
 
             const coQuanTiepNhan = document.getElementById('coQuanTiepNhan');
             if (coQuanTiepNhan) {
-                coQuanTiepNhan.value = 'Trung tâm đăng ký, giao dịch tài sản tại TP Hà Nội';
+                coQuanTiepNhan.value = 'Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội';
                 coQuanTiepNhan.dispatchEvent(new Event('change'));
             }
 

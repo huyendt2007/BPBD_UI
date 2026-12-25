@@ -18,7 +18,7 @@ Tài liệu này ghi nhận các quy tắc và lưu ý thiết kế giao diện 
 ## 4. Font chữ và Cỡ chữ (duyệt ngày 18/12/2026, chuyển nền Ant Design ngày 21/12/2026)
 - **Nền thiết kế:** Ant Design v6, thư viện Dev dùng (`kg/ui-mau/NEN_ANT_DESIGN.md`). Mỗi thành phần mockup ứng với một thành phần Ant Design.
 - **Quy tắc đầy đủ:** `kg/ui-mau/QUY_TAC_FONT_CHU.md`. Bản máy chạy: `Common/quy_tac_font_chu.css` và `Common/quy_tac_font_chu.js`, nạp trước `</head>` ở mọi trang Website Quản trị và Website khách hàng (trừ trang xem trước bản sao văn bản có chữ ký).
-- **Một font:** Inter (`"Inter", "Segoe UI", Roboto, Arial, sans-serif`).
+- **Một font:** Arial (`Arial, Helvetica, sans-serif`).
 - **Năm cỡ chữ theo thang Ant Design:** 12px Chú thích (chỉ nhãn trạng thái, số đếm) · 14px Nội dung (mọi nội dung, nhãn, ô nhập, bảng, nút, tab, menu, phân trang, ghi chú và lỗi dưới ô, tooltip) · 16px Tiêu đề khối, tiêu đề popup · 20px Tiêu đề trang · 24px Số liệu thống kê. Không dùng 11, 13, 15, 18, 28px và số lẻ.
 - **Hai độ đậm:** 400 và 600. Đậm 600 chỉ cho tiêu đề, tiêu đề cột bảng, trang đang chọn, chữ nhấn mạnh. Nhãn trường, nút, tab, menu đậm 400; mục đang chọn phân biệt bằng màu.
 - **Ô nhập, ô chọn, nút** (từ 21/12/2026, theo `controlHeight` của Ant Design và số đo trên Dev): cao 32px, nút nhỏ 24px, nút chỉ có icon vuông 32px; ô nhập đệm 4px 11px, nút đệm 0 15px; bo góc 6px. Màu chủ đạo `#1E3A8A`; khoảng cách, khoảng đệm của trang mới chỉ dùng 8, 12, 16, 24px.

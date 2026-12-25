@@ -30,7 +30,7 @@
     'use strict';
     const STORE = 'bpbd_trinh_ky_v1';
     const USER = 'bpbd_ld_gia_lap_v1';
-    const TT = 'Trung tâm Đăng ký giao dịch, tài sản tại TP. Hà Nội';
+    const TT = 'Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội';
     const CUC = 'Cục Đăng ký giao dịch bảo đảm và Bồi thường nhà nước';
     // Nhóm Lãnh đạo của đơn vị người trình và đơn vị cấp trên (dữ liệu giả lập).
     // kyDuyet: có quyền Ký duyệt của Tab nghiệp vụ (Ma trận phân quyền BPBĐ mục 7.4: chỉ Lãnh đạo Trung tâm; Lãnh đạo Cục không có)
@@ -46,7 +46,7 @@
     const coQuyenKy = ten => NGUOI_KY.some(l => l.ten === ten);
     // Đơn vị ban hành (14/12/2026): cây đơn vị giả lập Trung tâm thuộc Cục; con dấu theo Cấu hình thông tin về con dấu (Quản trị hệ thống)
     const DON_VI_BH = [
-        { ten: TT, capTren: CUC, dau: [{ ten: 'Con dấu Trung tâm Đăng ký giao dịch, tài sản tại TP. Hà Nội', kichThuoc: 150, trangThai: 'Hoạt động', vanThu: 'Bộ phận Văn thư - Trung tâm Đăng ký giao dịch, tài sản tại TP. Hà Nội' }, { ten: 'Con dấu thứ hai Trung tâm Đăng ký giao dịch, tài sản tại TP. Hà Nội', kichThuoc: 130, trangThai: 'Hoạt động', vanThu: 'Nguyễn Thị Thu Hà, Lê Văn Tùng (Bộ phận Văn thư - Trung tâm Đăng ký giao dịch, tài sản tại TP. Hà Nội)' }] },
+        { ten: TT, capTren: CUC, dau: [{ ten: 'Con dấu Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội', kichThuoc: 150, trangThai: 'Hoạt động', vanThu: 'Bộ phận Văn thư - Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội' }, { ten: 'Con dấu thứ hai Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội', kichThuoc: 130, trangThai: 'Hoạt động', vanThu: 'Nguyễn Thị Thu Hà, Lê Văn Tùng (Bộ phận Văn thư - Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội)' }] },
         { ten: CUC, capTren: '', dau: [{ ten: 'Con dấu tròn chính Cục Đăng ký giao dịch bảo đảm và Bồi thường nhà nước', kichThuoc: 150, trangThai: 'Hoạt động', vanThu: 'Văn phòng Cục' }] }
     ];
     const nguoiBanHanh = ten => { const d = DON_VI_BH.find(x => x.ten === ten); return d ? d.dau.filter(s => s.trangThai === 'Hoạt động' && s.vanThu).map(s => s.vanThu).join('; ') : ''; };
@@ -184,7 +184,7 @@
         .bk-ov{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:12000;display:flex;align-items:stretch;justify-content:center;font-family:inherit;color:#0f172a;font-size:13.5px}
         .bk-ov.bk-ld{z-index:1500}
         .bk-full{background:#fff;display:flex;flex-direction:column;width:100%;height:100%}
-        .bk-box{background:#fff;display:flex;flex-direction:column;width:min(720px,96vw);max-height:92vh;margin:auto;border-radius:10px;overflow:hidden;box-shadow:0 20px 50px rgba(15,23,42,.3)}
+        .bk-box{background:#fff;display:flex;flex-direction:column;width:min(770px,96vw);max-height:92vh;margin:auto;border-radius:10px;overflow:hidden;box-shadow:0 20px 50px rgba(15,23,42,.3)}
         .bk-head{display:flex;justify-content:space-between;align-items:center;padding:12px 20px;border-bottom:1px solid #e2e8f0;background:#fff}
         .bk-head h3{margin:0;font-size:16px;color:#1e3a8a}
         .bk-x{border:none;background:none;font-size:22px;color:#64748b;cursor:pointer;line-height:1}
@@ -209,7 +209,7 @@
         .bk-sig .x{position:absolute;top:1px;right:3px;cursor:pointer;color:#dc2626;font-weight:bold;font-size:13px}
         .bk-sig .rs{position:absolute;right:0;bottom:0;width:12px;height:12px;cursor:nwse-resize;background:linear-gradient(135deg,transparent 50%,#2563eb 50%)}
         .bk-sig .tag{display:inline-block;margin-top:2px;padding:0 5px;border-radius:8px;background:#9333ea;color:#fff;font-size:10px}
-        .bk-side{width:440px;flex:0 0 440px;border-left:1px solid #e2e8f0;overflow:auto;padding:14px 18px;background:#fff}
+        .bk-side{width:500px;flex:0 0 500px;border-left:1px solid #e2e8f0;overflow:auto;padding:14px 18px;background:#fff}
         .bk-side.solo{width:auto;flex:1;border-left:none}
         .bk-sec{font-weight:700;color:#1e3a8a;font-size:13px;letter-spacing:.2px;margin:4px 0 8px;text-transform:uppercase}
         .bk-note{font-size:12px;color:#64748b;margin:0 0 10px}

@@ -216,7 +216,7 @@ const mockVersionDetails = {
         loanVal: "5,000,000,000",
         scale: "Doanh nghiệp vừa và nhỏ",
         femaleOwner: "Không",
-        registryOffice: "Trung tâm Đăng ký giao dịch, tài sản tại TP. Hà Nội",
+        registryOffice: "Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội",
 
         owners: [
             { type: "Tổ chức có đăng ký kinh doanh trong nước", doc: "0102030405", name: "Công ty TNHH Hoàng Phát", address: "Số 20 Đường Trần Hưng Đạo, Quận Hoàn Kiếm, TP. Hà Nội, Việt Nam", changeTag: "" }
@@ -248,7 +248,7 @@ const mockVersionDetails = {
         loanVal: "8,000,000,000", // Thay đổi tiền
         scale: "Doanh nghiệp vừa và nhỏ",
         femaleOwner: "Không",
-        registryOffice: "Trung tâm Đăng ký giao dịch, tài sản tại TP. Hà Nội",
+        registryOffice: "Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội",
 
         owners: [
             { type: "Tổ chức có đăng ký kinh doanh trong nước", doc: "0102030405", name: "Công ty TNHH Hoàng Phát", address: "Số 20 Đường Trần Hưng Đạo, Quận Hoàn Kiếm, TP. Hà Nội, Việt Nam", changeTag: "" },
@@ -285,7 +285,7 @@ const mockVersionDetails = {
         loanVal: "8,000,000,000",
         scale: "Doanh nghiệp vừa và nhỏ",
         femaleOwner: "Không",
-        registryOffice: "Trung tâm Đăng ký giao dịch, tài sản tại TP. Hà Nội",
+        registryOffice: "Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội",
 
         owners: [
             { type: "Tổ chức có đăng ký kinh doanh trong nước", doc: "0102030405", name: "Công ty TNHH Hoàng Phát", address: "Số 20 Đường Trần Hưng Đạo, Quận Hoàn Kiếm, TP. Hà Nội, Việt Nam", changeTag: "" },
@@ -328,7 +328,7 @@ const mockVersionDetails = {
         effectiveDate: "09/01/2026",
         loanVal: "8,000,000,000",
         femaleOwner: "Không",
-        registryOffice: "Trung tâm Đăng ký giao dịch, tài sản tại TP. Hà Nội",
+        registryOffice: "Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội",
 
         owners: [
             { type: "Tổ chức có đăng ký kinh doanh trong nước", doc: "0102030405", name: "Công ty TNHH Hoàng Phát", address: "Số 20 Đường Trần Hưng Đạo, Quận Hoàn Kiếm, TP. Hà Nội, Việt Nam", changeTag: "" },
@@ -369,7 +369,7 @@ const mockVersionDetails = {
         effectiveDate: "01/02/2026",
         loanVal: "1,500,000,000",
         femaleOwner: "Không",
-        registryOffice: "Trung tâm Đăng ký giao dịch, tài sản tại TP. Hà Nội",
+        registryOffice: "Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội",
 
         owners: [
             { type: "Công dân Việt Nam", doc: "001092012345", name: "Nguyễn Văn An", address: "Phường Nghĩa Đô, Quận Cầu Giấy, TP. Hà Nội, Việt Nam", changeTag: "" }
@@ -400,7 +400,7 @@ const mockVersionDetails = {
         effectiveDate: "24/03/2026",
         loanVal: "2,000,000,000",
         femaleOwner: "Không",
-        registryOffice: "Trung tâm Đăng ký giao dịch, tài sản tại TP. Hà Nội",
+        registryOffice: "Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội",
 
         owners: [
             { type: "Công dân Việt Nam", doc: "001092012345", name: "Nguyễn Văn An", address: "Phường Nghĩa Đô, Quận Cầu Giấy, TP. Hà Nội, Việt Nam", changeTag: "" }
@@ -439,7 +439,7 @@ const mockVersionDetails = {
         effectiveDate: "19/02/2026",
         loanVal: "900,000,000",
         femaleOwner: "Có",
-        registryOffice: "Trung tâm Đăng ký giao dịch, tài sản tại TP. Hà Nội",
+        registryOffice: "Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội",
 
         owners: [
             { type: "Công dân Việt Nam", doc: "001096999999", name: "Trần Thị Mai", address: "Phường Thượng Đình, Quận Thanh Xuân, TP. Hà Nội, Việt Nam", changeTag: "" }
@@ -470,7 +470,7 @@ const mockVersionDetails = {
         effectiveDate: "19/02/2026",
         loanVal: "900,000,000",
         femaleOwner: "Có",
-        registryOffice: "Trung tâm Đăng ký giao dịch, tài sản tại TP. Hà Nội",
+        registryOffice: "Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội",
 
         owners: [
             { type: "Công dân Việt Nam", doc: "001096999999", name: "Trần Thị Mai", address: "Phường Thượng Đình, Quận Thanh Xuân, TP. Hà Nội, Việt Nam", changeTag: "" }
@@ -511,7 +511,7 @@ const mockVersionDetails = {
         effectiveDate: "19/02/2026",
         loanVal: "900,000,000",
         femaleOwner: "Có",
-        registryOffice: "Trung tâm Đăng ký giao dịch, tài sản tại TP. Hà Nội",
+        registryOffice: "Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội",
 
         owners: [
             { type: "Công dân Việt Nam", doc: "001096999999", name: "Trần Thị Mai", address: "Phường Thượng Đình, Quận Thanh Xuân, TP. Hà Nội, Việt Nam", changeTag: "" }

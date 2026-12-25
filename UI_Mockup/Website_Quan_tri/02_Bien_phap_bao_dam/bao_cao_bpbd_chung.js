@@ -20,9 +20,9 @@
     /* ---------- Danh mục ---------- */
     const DON_VI = {
         key: 'donVi', label: 'Đơn vị giải quyết', filter: true, group: true,
-        opts: [['TT1', 'Trung tâm Đăng ký giao dịch, tài sản tại Hà Nội', .45, 'TT tại Hà Nội'],
-               ['TT2', 'Trung tâm Đăng ký giao dịch, tài sản tại TP. Hồ Chí Minh', .38, 'TT tại TP. HCM'],
-               ['TT3', 'Trung tâm Đăng ký giao dịch, tài sản tại Đà Nẵng', .17, 'TT tại Đà Nẵng']]
+        opts: [['TT1', 'Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội', .45, 'TT tại Hà Nội'],
+               ['TT2', 'Trung tâm Đăng ký giao dịch, tài sản tại Thành phố Hồ Chí Minh', .38, 'TT tại TP. HCM'],
+               ['TT3', 'Trung tâm Đăng ký giao dịch, tài sản tại thành phố Đà Nẵng', .17, 'TT tại Đà Nẵng']]
     };
     const DIMS = [DON_VI].concat(C.dims || []);
     const D = {}; DIMS.forEach(d => D[d.key] = d);

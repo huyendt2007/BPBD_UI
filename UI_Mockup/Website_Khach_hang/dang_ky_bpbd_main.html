@@ -49,8 +49,9 @@
         }
     </style>
     <!-- Quy tắc Font chữ và Cỡ chữ chung (18/12/2026) - kg/ui-mau/QUY_TAC_FONT_CHU.md -->
-    <link rel="stylesheet" href="../Common/quy_tac_font_chu.css?v=20261221h">
-    <script src="../Common/quy_tac_font_chu.js?v=20261221h" defer></script>
+    <link rel="stylesheet" href="../Common/quy_tac_font_chu.css?v=20261225a">
+    <script src="../Common/quy_tac_font_chu.js?v=20261225a" defer></script>
+    <style>/* Tên Trung tâm dài: ô chiếm 2 cột trên màn hình rộng để không bị cắt chữ */ @media (min-width: 1181px) { .o-ten-trung-tam { grid-column: span 2; } }</style>
 </head>
 
 <body>
@@ -174,15 +175,12 @@
             <section class="card-section">
                 <h2 class="section-title">Thông tin chung</h2>
                 <div class="grid-3-cols">
-                    <div class="form-group">
+                    <div class="form-group o-ten-trung-tam">
                         <label class="form-label">Cơ quan tiếp nhận <span class="required-mark">*</span></label>
                         <select class="form-select" id="coQuanTiepNhan">
-                            <option value="Trung tâm đăng ký, giao dịch tài sản tại TP Hà Nội" selected>Trung tâm đăng
-                                ký, giao dịch tài sản tại TP Hà Nội</option>
-                            <option value="Trung tâm đăng ký, giao dịch tài sản tại TP Đà Nẵng">Trung tâm đăng ký, giao
-                                dịch tài sản tại TP Đà Nẵng</option>
-                            <option value="Trung tâm đăng ký, giao dịch tài sản tại TP HCM">Trung tâm đăng ký, giao dịch
-                                tài sản tại TP HCM</option>
+                            <option value="Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội" selected>Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội</option>
+                            <option value="Trung tâm Đăng ký giao dịch, tài sản tại thành phố Đà Nẵng">Trung tâm Đăng ký giao dịch, tài sản tại thành phố Đà Nẵng</option>
+                            <option value="Trung tâm Đăng ký giao dịch, tài sản tại Thành phố Hồ Chí Minh">Trung tâm Đăng ký giao dịch, tài sản tại Thành phố Hồ Chí Minh</option>
                         </select>
                     </div>
                     <div class="form-group" id="loaiHinhGiaoDichWrapper">
@@ -974,7 +972,7 @@
                     <div style="color: var(--text-muted); font-size: 13px;">Vui lòng tải tệp Excel đúng biểu mẫu quy
                         định. Hệ thống áp dụng cơ chế nhập liệu thành công một phần.</div>
                     <button type="button" class="btn btn-outline-primary" id="btnDownloadTemplateInModal"
-                        style="padding: 4px 12px; font-size:12px;">Tải file mẫu</button>
+                        style="padding: 4px 12px; font-size:12px; white-space: nowrap; flex-shrink: 0;">Tải file mẫu</button>
                 </div>
 
                 <div class="upload-dropzone" id="dropzoneExcel">
@@ -1081,7 +1079,7 @@
     <script src="../Common/countries.js"></script>
     <script src="../Common/dia_ban_vn.js"></script>
     <script src="dang_ky_bpbd_cap_nhat.js?v=20261210cn3"></script>
-    <script src="dang_ky_bpbd.js?v=20261218mp"></script>
+    <script src="dang_ky_bpbd.js?v=20261224ck"></script>
     <script src="../Common/grid_align.js?v=20261030s2"></script>
     <script src="kh_tai_tep_chuan.js?v=20261211dvc1"></script>
     <script src="kh_bo_cuc_co_dinh.js?v=20261127kh3"></script>

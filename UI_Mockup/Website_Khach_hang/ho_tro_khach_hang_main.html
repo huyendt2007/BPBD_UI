@@ -857,8 +857,8 @@
         }
     </style>
     <!-- Quy tắc Font chữ và Cỡ chữ chung (18/12/2026) - kg/ui-mau/QUY_TAC_FONT_CHU.md -->
-    <link rel="stylesheet" href="../Common/quy_tac_font_chu.css?v=20261221h">
-    <script src="../Common/quy_tac_font_chu.js?v=20261221h" defer></script>
+    <link rel="stylesheet" href="../Common/quy_tac_font_chu.css?v=20261225a">
+    <script src="../Common/quy_tac_font_chu.js?v=20261225a" defer></script>
 </head>
 
 <body class="in-iframe" style="background: #FFFFFF; margin: 0; padding: 6px 12px; font-family: var(--font-family, 'Inter', system-ui, -apple-system, sans-serif); height: 100vh; overflow: hidden; box-sizing: border-box;">
@@ -1314,9 +1314,9 @@
                             <label class="form-label" style="font-size: 12.5px; font-weight: 600; margin-bottom: 4px; display: block;">Cơ quan tiếp nhận <span class="required-mark" style="color: var(--danger-color);">*</span></label>
                             <select id="guest-receiving-agency" class="form-select" style="height: 34px; font-size: 12.5px; padding: 4px 10px;">
                                 <option value="Cục Đăng ký giao dịch bảo đảm và Bồi thường nhà nước" selected>Cục Đăng ký giao dịch bảo đảm và Bồi thường nhà nước</option>
-                                <option value="Trung tâm đăng ký giao dịch, tài sản tại TP Hà Nội">Trung tâm đăng ký giao dịch, tài sản tại TP Hà Nội</option>
-                                <option value="Trung tâm đăng ký giao dịch, tài sản tại TP Hồ Chí Minh">Trung tâm đăng ký giao dịch, tài sản tại TP Hồ Chí Minh</option>
-                                <option value="Trung tâm đăng ký giao dịch, tài sản tại TP Đà Nẵng">Trung tâm đăng ký giao dịch, tài sản tại TP Đà Nẵng</option>
+                                <option value="Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội">Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội</option>
+                                <option value="Trung tâm Đăng ký giao dịch, tài sản tại Thành phố Hồ Chí Minh">Trung tâm Đăng ký giao dịch, tài sản tại Thành phố Hồ Chí Minh</option>
+                                <option value="Trung tâm Đăng ký giao dịch, tài sản tại thành phố Đà Nẵng">Trung tâm Đăng ký giao dịch, tài sản tại thành phố Đà Nẵng</option>
                             </select>
                             <div class="field-error" id="guest-receiving-agency-error" style="font-size: 11px; color: var(--danger-color);"></div>
                         </div>
@@ -2499,7 +2499,7 @@
             const w = window.open('', '_blank');
             if (w) {
                 w.document.title = file;
-                w.document.body.style.fontFamily = 'Inter, system-ui, sans-serif';
+                w.document.body.style.fontFamily = 'Arial, Helvetica, sans-serif';
                 w.document.body.innerHTML = '<p style="padding:24px;">Xem trực tiếp tệp: <b></b></p>';
                 w.document.querySelector('b').textContent = file;
             }

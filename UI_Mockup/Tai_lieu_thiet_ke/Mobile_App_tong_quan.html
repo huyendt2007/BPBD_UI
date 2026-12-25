@@ -821,7 +821,7 @@ var APPS = [
              'Thiếu trường bắt buộc thì báo ngay dưới ô [MSG-ERR-VAL-001]; ngày nhập dd/mm/yyyy bằng bộ chọn ngày của máy.'],
        ve: function () {
          return khung({ nav: nav({ lui: 'Phiếu', tieuDe: 'Thông tin chung' }), body: '<div style="height:8px"></div>' +
-           truong('Cơ quan tiếp nhận', 'Trung tâm đăng ký, giao dịch tài sản tại TP Hà Nội', { bb: 1, icon: 'fa-chevron-down' }) +
+           truong('Cơ quan tiếp nhận', 'Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội', { bb: 1, icon: 'fa-chevron-down' }) +
            '<div class="fl"><div class="fl-n">Loại hình giao dịch<span class="sao-bb">*</span></div>' + seg(['Biện pháp bảo đảm', 'Hợp đồng'], 0) + '</div>' +
            truong('Loại biện pháp', 'Thế chấp', { bb: 1, icon: 'fa-chevron-down' }) +
            truong('Số hợp đồng', 'HĐTC-2026/0458', { bb: 1, goiY: 'Chỉ nhập một số hợp đồng, trường hợp hợp đồng không số thì ghi rõ là \'Không số\'.' }) +
@@ -849,7 +849,7 @@ var APPS = [
          var sua = '<span class="lk sua">Sửa</span>';
          return khung({ nav: nav({ lui: 'Phiếu', tieuDe: 'Xem trước hồ sơ' }), body: buoc(BUOC_DK, 1) +
            '<div class="note"><i class="fa-solid fa-circle-info"></i><span>Vui lòng đối soát lại toàn bộ thông tin trước khi nộp hồ sơ.</span></div>' +
-           nhom('Thông tin chung' + sua, [kv('Cơ quan tiếp nhận', 'Trung tâm đăng ký, giao dịch tài sản tại TP Hà Nội'), kv('Loại biện pháp', 'Thế chấp'), kv('Số hợp đồng', 'HĐTC-2026/0458'), kv('Ngày có hiệu lực', '15/12/2026')]) +
+           nhom('Thông tin chung' + sua, [kv('Cơ quan tiếp nhận', 'Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội'), kv('Loại biện pháp', 'Thế chấp'), kv('Số hợp đồng', 'HĐTC-2026/0458'), kv('Ngày có hiệu lực', '15/12/2026')]) +
            nhom('Các bên' + sua, [kv('Bên thế chấp', 'Nguyễn Văn Hùng'), kv('Bên nhận thế chấp', 'Ngân hàng TMCP Hưng Thịnh')]) +
            nhom('Tài sản bảo đảm' + sua, [kv('Loại tài sản', 'Phương tiện giao thông cơ giới đường bộ'), kv('Số khung', 'RLUB2KAF5PN012345')]),
            duoi: btn('Quay lại', 't') + btn('Tiếp tục', 'f') });
@@ -976,7 +976,7 @@ var APPS = [
        ghi: ['«Công việc chờ xử lý» và «Chức năng thường xuyên sử dụng» giống trang chủ đề xuất của Website quản trị.',
              'Công việc chờ xử lý hiện thành 4 con số lớn, mỗi số một màu; bấm vào để mở đúng danh sách.', 'Chỉ hiện chức năng tài khoản được phân quyền.'],
        ve: function () {
-         return trangChu({ cb: 1, ten: 'Trần Thu Hà', phu: 'Trung tâm đăng ký, giao dịch tài sản tại TP Hà Nội', chuong: 4, tieuDe: 'Công việc chờ xử lý', hai: 1,
+         return trangChu({ cb: 1, ten: 'Trần Thu Hà', phu: 'Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội', chuong: 4, tieuDe: 'Công việc chờ xử lý', hai: 1,
            so: [cx('m-do', 3, 'Yêu cầu hỗ trợ chờ tiếp nhận'), cx('m-xanh', 5, 'Yêu cầu hỗ trợ đang xử lý'), cx('m-cam', 2, 'Kiểm tra đến hạn cập nhật'), cx('m-tim', 1, 'Tập huấn sắp diễn ra')],
            duoi: '<div class="gh">Chức năng thường xuyên sử dụng</div>' + luoi([['fa-headset', 'Hỗ trợ khách hàng', '#047857'], ['fa-clipboard-check', 'Kiểm tra chuyên ngành', '#B45309'], ['fa-chalkboard-user', 'Tập huấn, hội nghị', '#6D28D9'],
              ['fa-book-open', 'Hướng dẫn nghiệp vụ', '#0E7490'], ['fa-chart-column', 'Báo cáo', '#1E3A8A'], ['fa-grip', 'Tất cả', '#4B5563']]),
@@ -1012,15 +1012,15 @@ var APPS = [
          function kt(ten, han, pt, tt) { return '<div class="card"><div class="hs-1"><span class="hs-l" style="font-weight:600">' + ten + '</span></div><div class="pg"><i style="width:' + pt + '%"></i></div><div class="hs-1"><span class="hs-p">' + pt + '% · Hạn ' + han + '</span>' + tag(tt) + '</div></div>'; }
          return khung({ nav: nav({ lui: 'Nghiệp vụ', tieuDe: 'Kiểm tra chuyên ngành', phai: nutLoc() }), body:
            tim('Nhập tên đợt kiểm tra') + seg(['Đang thực hiện', 'Đã hoàn thành'], 0) +
-           kt('Kiểm tra công tác đăng ký tại Trung tâm đăng ký, giao dịch tài sản tại TP Đà Nẵng', '31/12/2026', 60, 'Đến hạn cập nhật') +
-           kt('Kiểm tra việc cung cấp thông tin tại Trung tâm đăng ký, giao dịch tài sản tại TP HCM', '15/01/2027', 35, 'Đang thực hiện') +
+           kt('Kiểm tra công tác đăng ký tại Trung tâm Đăng ký giao dịch, tài sản tại thành phố Đà Nẵng', '31/12/2026', 60, 'Đến hạn cập nhật') +
+           kt('Kiểm tra việc cung cấp thông tin tại Trung tâm Đăng ký giao dịch, tài sản tại Thành phố Hồ Chí Minh', '15/01/2027', 35, 'Đang thực hiện') +
            kt('Kiểm tra chuyên đề đăng ký phương tiện giao thông', '28/02/2027', 10, 'Đang thực hiện') });
        } },
      { so: 25, ten: 'Cập nhật tiến độ', uc: 'UC369',
        ghi: ['Trường nhập là ví dụ; sẽ theo SRS của chức năng tương ứng khi có.', 'Tài liệu đính kèm: chọn tệp hoặc chụp ảnh biên bản bằng camera.', 'Nút «Lưu thông tin» theo quy ước nhãn nút của nghiệp vụ quản lý nhà nước.'],
        ve: function () {
          return khung({ nav: nav({ lui: 'Kiểm tra', tieuDe: 'Cập nhật tiến độ' }), body:
-           '<div class="r-p" style="margin:6px 0 12px">Kiểm tra công tác đăng ký tại Trung tâm đăng ký, giao dịch tài sản tại TP Đà Nẵng</div>' +
+           '<div class="r-p" style="margin:6px 0 12px">Kiểm tra công tác đăng ký tại Trung tâm Đăng ký giao dịch, tài sản tại thành phố Đà Nẵng</div>' +
            truong('Ngày cập nhật', '21/12/2026', { bb: 1, icon: 'fa-calendar' }) + truong('Tỷ lệ hoàn thành (%)', '60', { bb: 1 }) +
            truong('Nội dung đã thực hiện', 'Đã làm việc với Trung tâm, kiểm tra 40 hồ sơ đăng ký phương tiện giao thông.', { bb: 1, cao: 1 }) +
            '<div class="fl-n"><i class="fa-solid fa-paperclip"></i> Tài liệu đính kèm</div><div class="grp">' + dong({ ic: 'fa-file-pdf', mau: '#DC2626', chu: 'Bien_ban_lam_viec.pdf', phu: '1,2 MB', chev: false, gt: '<i class="fa-solid fa-trash" style="color:var(--red)"></i>' }) + '</div>' +
@@ -1056,7 +1056,7 @@ var APPS = [
              '<span class="de">Đề xuất</span>Bật, tắt thông báo đẩy và mở khóa bằng Face ID hoặc vân tay.'],
        ve: function () {
          return khung({ nav: nav({ lon: 1, tieuDe: 'Cá nhân' }), body:
-           '<div class="acc"><span class="av">TH</span><div><b>Trần Thu Hà</b><div class="r-p">Trung tâm đăng ký, giao dịch tài sản tại TP Hà Nội</div></div></div>' +
+           '<div class="acc"><span class="av">TH</span><div><b>Trần Thu Hà</b><div class="r-p">Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội</div></div></div>' +
            nhom('Tài khoản', [dong({ ic: 'fa-id-card', mau: '#1E3A8A', chu: 'Thông tin tài khoản' }), dong({ ic: 'fa-key', mau: '#4B5563', chu: 'Đổi mật khẩu' })]) +
            nhom('Ứng dụng', [dong({ ic: 'fa-bell', mau: '#B45309', chu: 'Thông báo đẩy', gt: 'Bật' }), dong({ ic: 'fa-fingerprint', mau: '#047857', chu: 'Mở khóa bằng sinh trắc học', gt: 'Tắt' })]) +
            nhom('', [dong({ chu: 'Đăng xuất', chev: false, cls: 'do-c' })]),

@@ -20,7 +20,7 @@
         { name: 'Trần Thị Minh Nguyệt', title: 'PHÓ GIÁM ĐỐC' },
         { name: 'Nguyễn Văn Lãnh Đạo', title: 'PHÓ GIÁM ĐỐC' }
     ];
-    const UNIT = { parent: 'CỤC ĐĂNG KÝ GIAO DỊCH BẢO ĐẢM VÀ BỒI THƯỜNG NHÀ NƯỚC', name: 'TRUNG TÂM ĐĂNG KÝ GIAO DỊCH, TÀI SẢN TẠI TP. HÀ NỘI', short: 'TTĐK1', place: 'Hà Nội' };
+    const UNIT = { parent: 'CỤC ĐĂNG KÝ GIAO DỊCH BẢO ĐẢM VÀ BỒI THƯỜNG NHÀ NƯỚC', name: 'TRUNG TÂM ĐĂNG KÝ GIAO DỊCH, TÀI SẢN TẠI THÀNH PHỐ HÀ NỘI', short: 'TTĐK1', place: 'Hà Nội', ten: 'Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội' };
 
     const esc = v => String(v ?? '').replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
     const pad = n => String(n).padStart(2, '0');
@@ -146,7 +146,7 @@
 
     // Mục 4.3.2.3.7.2 - Mapping dữ liệu Thông báo từ chối
     function buildRejectDraft(r, reason, guide, leader) {
-        const unitName = 'Trung tâm Đăng ký giao dịch, tài sản tại TP. Hà Nội';
+        const unitName = 'Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội';
         const body = `
             ${headerBlock()}
             <table style="width:100%;margin-bottom:8px;font-size:14px"><tr>
@@ -262,14 +262,14 @@
             <p>Căn cứ quy định tại khoản 3 Điều 106; Điều 297, Điều 298; khoản 4, khoản 5 Điều 321; khoản 6 Điều 323 Bộ luật Dân sự năm 2015 về quyền của bên nhận thế chấp đối với tài sản thế chấp;</p>
             <p>Căn cứ quy định tại Điều 7 Nghị định số 21/2021/NĐ-CP ngày 19 tháng 3 năm 2021 của Chính phủ quy định thi hành Bộ luật Dân sự về bảo đảm thực hiện nghĩa vụ;</p>
             <p>Căn cứ quy định tại Điều 22 Nghị định số 99/2022/NĐ-CP ngày 30 tháng 11 năm 2022 của Chính phủ về đăng ký biện pháp bảo đảm;</p>
-            <p>Trên cơ sở đề nghị của <b>${esc(r.requester || r.grantor || '-')}</b> về việc thông báo về việc ${loai} tại Phiếu yêu cầu đăng ký số <b>${esc(regNo(r))}</b>, Trung tâm đăng ký giao dịch, tài sản tại ${UNIT.place} thuộc Cục Đăng ký giao dịch bảo đảm và Bồi thường nhà nước, Bộ Tư pháp kính thông báo với quý cơ quan về thông tin sau đây:</p>
-            <p><b>1.</b> Phương tiện sau đây đã được ${loai} tại Trung tâm đăng ký giao dịch, tài sản tại ${UNIT.place}:</p>
+            <p>Trên cơ sở đề nghị của <b>${esc(r.requester || r.grantor || '-')}</b> về việc thông báo về việc ${loai} tại Phiếu yêu cầu đăng ký số <b>${esc(regNo(r))}</b>, ${UNIT.ten} thuộc Cục Đăng ký giao dịch bảo đảm và Bồi thường nhà nước, Bộ Tư pháp kính thông báo với quý cơ quan về thông tin sau đây:</p>
+            <p><b>1.</b> Phương tiện sau đây đã được ${loai} tại ${UNIT.ten}:</p>
             <table style="width:100%;border-collapse:collapse;font-size:14px;margin:6px 0 10px">
                 <tr><th style="border:1px solid #000;padding:4px">STT</th><th style="border:1px solid #000;padding:4px">Phương tiện</th><th style="border:1px solid #000;padding:4px">Số khung</th></tr>
                 ${g.items.map((n, i) => `<tr><td style="border:1px solid #000;padding:4px;text-align:center">${i + 1}</td><td style="border:1px solid #000;padding:4px">${esc(n.phuongTien || '-')}</td><td style="border:1px solid #000;padding:4px">${esc(n.soKhung || '')}</td></tr>`).join('')}
             </table>
             <p><b>2.</b> Thông tin về ${loai} thể hiện tại Bản sao Văn bản chứng nhận đăng ký biện pháp bảo đảm số đăng ký <b>${esc(regNo(r))}</b> gửi kèm theo Thông báo này.</p>
-            <p>Cơ quan cấp: Trung tâm đăng ký giao dịch, tài sản tại ${UNIT.place}, ${blank('ngày..... tháng..... năm.....')}</p>
+            <p>Cơ quan cấp: ${UNIT.ten}, ${blank('ngày..... tháng..... năm.....')}</p>
             <p>Thông báo này là cơ sở để cung cấp thông tin cho quý cơ quan biết về tình trạng pháp lý của tài sản trong các hoạt động đăng ký liên quan, thực hiện quyền của bên nhận bảo đảm hoặc của người khác có quyền, lợi ích liên quan theo quy định của pháp luật.</p>
             <p>Xin trân trọng cảm ơn sự phối hợp của quý cơ quan.</p>
             <p style="font-size:13px"><b><i>Nơi nhận:</i></b><br>- Như trên (${esc(hinhThucGui(g))});<br>- Bên nhận bảo đảm: ${esc(r.securedParty || '-')};<br>- Lưu: VT.</p>

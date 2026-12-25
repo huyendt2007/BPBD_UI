@@ -11,7 +11,7 @@
 (function (global) {
     'use strict';
     const KHOA_CT = 'bpbd-canh-bao-chi-tieu-v1';
-    const KHOA_VB = 'bpbd-canh-bao-van-ban-v2';   // v2: thêm Đơn vị tiếp nhận, danh mục DM_07, DM_10
+    const KHOA_VB = 'bpbd-canh-bao-van-ban-v3';   // v3: Đơn vị tiếp nhận theo tên Trung tâm trong DM_08
     const LOAI_HS = ['Đăng ký lần đầu', 'Đăng ký thay đổi', 'Xóa đăng ký', 'Thông báo xử lý tài sản bảo đảm lần đầu', 'Thay đổi thông báo xử lý tài sản bảo đảm', 'Xóa đăng ký thông báo xử lý tài sản bảo đảm'];
     const MUC = { chan: 'Chặn duyệt', canh_bao: 'Chỉ cảnh báo' };
     const TRANG_THAI = { ap_dung: 'Đang áp dụng', ngung: 'Ngừng áp dụng' };
@@ -29,14 +29,14 @@
 
     // Văn bản yêu cầu mẫu (giả)
     const VB_MAC_DINH = [
-        { id: 'VB01', so: '46/CV-CCTHADS', ngayVb: '02/12/2026', ngayTn: '03/12/2026', donVi: 'Trung tâm đăng ký, giao dịch tài sản tại TP Hà Nội', loai: 'Tạm dừng đăng ký', coQuan: 'Cơ quan thi hành án dân sự', tenCq: 'Chi cục Thi hành án dân sự quận Cầu Giấy', tu: '03/12/2026', den: '', noiDung: 'Tạm dừng đăng ký biện pháp bảo đảm đối với tài sản của người phải thi hành án Công ty Cổ phần Đầu tư Minh Tâm.', ben: [{ loai: 'Mã số thuế', so: '0108123456', ten: 'Công ty Cổ phần Đầu tư Minh Tâm' }], ts: [], tinhTrang: 'Đang có hiệu lực' },
-        { id: 'VB02', so: '112/QĐ-TA', ngayVb: '05/12/2026', ngayTn: '06/12/2026', donVi: 'Trung tâm đăng ký, giao dịch tài sản tại TP Hà Nội', loai: 'Không thực hiện đăng ký', coQuan: 'Tòa án', tenCq: 'Tòa án nhân dân Thành phố Hà Nội', tu: '06/12/2026', den: '', noiDung: 'Áp dụng biện pháp khẩn cấp tạm thời, yêu cầu không thực hiện đăng ký đối với xe ô tô biển số 30H-246.80.', ben: [], ts: [{ loai: 'Phương tiện giao thông cơ giới đường bộ, xe máy chuyên dùng CÓ số khung (ô tô, mô tô, xe gắn máy...)', soKhung: 'RLHJC5210NY024680', soMay: '', bienSo: '30H-246.80', moTa: 'Xe ô tô con 05 chỗ' }], tinhTrang: 'Đang có hiệu lực' },
+        { id: 'VB01', so: '46/CV-CCTHADS', ngayVb: '02/12/2026', ngayTn: '03/12/2026', donVi: 'Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội', loai: 'Tạm dừng đăng ký', coQuan: 'Cơ quan thi hành án dân sự', tenCq: 'Chi cục Thi hành án dân sự quận Cầu Giấy', tu: '03/12/2026', den: '', noiDung: 'Tạm dừng đăng ký biện pháp bảo đảm đối với tài sản của người phải thi hành án Công ty Cổ phần Đầu tư Minh Tâm.', ben: [{ loai: 'Mã số thuế', so: '0108123456', ten: 'Công ty Cổ phần Đầu tư Minh Tâm' }], ts: [], tinhTrang: 'Đang có hiệu lực' },
+        { id: 'VB02', so: '112/QĐ-TA', ngayVb: '05/12/2026', ngayTn: '06/12/2026', donVi: 'Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội', loai: 'Không thực hiện đăng ký', coQuan: 'Tòa án', tenCq: 'Tòa án nhân dân Thành phố Hà Nội', tu: '06/12/2026', den: '', noiDung: 'Áp dụng biện pháp khẩn cấp tạm thời, yêu cầu không thực hiện đăng ký đối với xe ô tô biển số 30H-246.80.', ben: [], ts: [{ loai: 'Phương tiện giao thông cơ giới đường bộ, xe máy chuyên dùng CÓ số khung (ô tô, mô tô, xe gắn máy...)', soKhung: 'RLHJC5210NY024680', soMay: '', bienSo: '30H-246.80', moTa: 'Xe ô tô con 05 chỗ' }], tinhTrang: 'Đang có hiệu lực' },
         { id: 'VB03', so: '89/CV-CCTHADS', ngayVb: '20/11/2026', ngayTn: '21/11/2026', loai: 'Dừng đăng ký', coQuan: 'Cơ quan thi hành án dân sự', tenCq: 'Chi cục Thi hành án dân sự huyện Gia Lâm', tu: '21/11/2026', den: '', noiDung: 'Dừng đăng ký đối với tài sản của người phải thi hành án Nguyễn Văn Hùng.', ben: [{ loai: 'Căn cước công dân', so: '001080009876', ten: 'Nguyễn Văn Hùng' }], ts: [], tinhTrang: 'Đã chấm dứt', chamDut: { so: '95/CV-CCTHADS', ngay: '10/12/2026', ghiChu: 'Người phải thi hành án đã thi hành xong.', nguoi: 'Trần Thị Thu Hà', luc: '11/12/2026 09:15' } },
         { id: 'VB04', so: '07/CV-CSĐT', ngayVb: '01/10/2026', ngayTn: '02/10/2026', loai: 'Không thực hiện đăng ký', coQuan: 'Cơ quan điều tra', tenCq: 'Cơ quan Cảnh sát điều tra Công an Thành phố Hà Nội', tu: '02/10/2026', den: '30/11/2026', noiDung: 'Yêu cầu không thực hiện đăng ký đối với tài sản liên quan vụ án đang điều tra.', ben: [{ loai: 'Căn cước công dân', so: '001090054321', ten: 'Lê Minh Quân' }], ts: [], tinhTrang: 'Đang có hiệu lực' }
     ];
     for (let i = 5; i <= 14; i++) {
         const n = String(i).padStart(2, '0');
-        VB_MAC_DINH.push({ id: 'VB' + n, so: `${100 + i}/CV-CCTHADS`, ngayVb: `${String(i).padStart(2, '0')}/11/2026`, ngayTn: `${String(i + 1).padStart(2, '0')}/11/2026`, donVi: i % 2 ? 'Trung tâm đăng ký, giao dịch tài sản tại TP Hà Nội' : 'Trung tâm đăng ký, giao dịch tài sản tại TP HCM', loai: i % 3 === 0 ? 'Dừng đăng ký' : 'Tạm dừng đăng ký', coQuan: 'Cơ quan thi hành án dân sự', tenCq: i % 2 ? 'Chi cục Thi hành án dân sự quận Đống Đa' : 'Cục Thi hành án dân sự Thành phố Hồ Chí Minh', tu: `${String(i + 1).padStart(2, '0')}/11/2026`, den: '', noiDung: 'Tạm dừng đăng ký đối với tài sản của người phải thi hành án.', ben: [{ loai: 'Căn cước công dân', so: '0790850' + String(10000 + i), ten: 'Người phải thi hành án ' + n }], ts: i % 2 ? [{ loai: 'Phương tiện giao thông cơ giới đường bộ, xe máy chuyên dùng CÓ số khung (ô tô, mô tô, xe gắn máy...)', soKhung: '', soMay: '', bienSo: `51K-${300 + i}.${10 + i}`, moTa: 'Xe ô tô tải' }] : [], tinhTrang: 'Đang có hiệu lực' });
+        VB_MAC_DINH.push({ id: 'VB' + n, so: `${100 + i}/CV-CCTHADS`, ngayVb: `${String(i).padStart(2, '0')}/11/2026`, ngayTn: `${String(i + 1).padStart(2, '0')}/11/2026`, donVi: i % 2 ? 'Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội' : 'Trung tâm Đăng ký giao dịch, tài sản tại Thành phố Hồ Chí Minh', loai: i % 3 === 0 ? 'Dừng đăng ký' : 'Tạm dừng đăng ký', coQuan: 'Cơ quan thi hành án dân sự', tenCq: i % 2 ? 'Chi cục Thi hành án dân sự quận Đống Đa' : 'Cục Thi hành án dân sự Thành phố Hồ Chí Minh', tu: `${String(i + 1).padStart(2, '0')}/11/2026`, den: '', noiDung: 'Tạm dừng đăng ký đối với tài sản của người phải thi hành án.', ben: [{ loai: 'Căn cước công dân', so: '0790850' + String(10000 + i), ten: 'Người phải thi hành án ' + n }], ts: i % 2 ? [{ loai: 'Phương tiện giao thông cơ giới đường bộ, xe máy chuyên dùng CÓ số khung (ô tô, mô tô, xe gắn máy...)', soKhung: '', soMay: '', bienSo: `51K-${300 + i}.${10 + i}`, moTa: 'Xe ô tô tải' }] : [], tinhTrang: 'Đang có hiệu lực' });
     }
 
     // Đối tượng của hồ sơ mẫu (khóa: Số đăng ký hoặc mã hồ sơ của trang prototype)
@@ -54,8 +54,8 @@
     const KE_BIEN = [{ bienSo: '30G-567.89', soKhung: 'MHFJB8EM0K1234567', soQd: '125/QĐ-CCTHADS', ngay: '10/12/2026', coQuan: 'Chi cục Thi hành án dân sự quận Cầu Giấy' }];
     // Tài sản trùng hồ sơ khác đang có hiệu lực (giả)
     const TRUNG_HL = {
-        'GDBD-2026-000813': { soKhung: 'RLHJC5210NY055555', hoSo: '2026-0012345', coQuan: 'Trung tâm Đăng ký giao dịch, tài sản tại Thành phố Hà Nội' },
-        'GDBD-2026-000804': { soKhung: 'RLHJC5210NY077777', hoSo: '2026-0010987', coQuan: 'Trung tâm Đăng ký giao dịch, tài sản tại Thành phố Hà Nội' },
+        'GDBD-2026-000813': { soKhung: 'RLHJC5210NY055555', hoSo: '2026-0012345', coQuan: 'Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội' },
+        'GDBD-2026-000804': { soKhung: 'RLHJC5210NY077777', hoSo: '2026-0010987', coQuan: 'Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội' },
         'GDBD-2026-000801': { soKhung: 'RLHJC5210NY099999', hoSo: '2026-0008765', coQuan: 'Trung tâm Đăng ký giao dịch, tài sản tại Thành phố Hồ Chí Minh' },
         '1505170802': { soKhung: 'RLHJC5210NY099999', hoSo: '2026-0008765', coQuan: 'Trung tâm Đăng ký giao dịch, tài sản tại Thành phố Hồ Chí Minh' }
     };

@@ -8,7 +8,7 @@
 (function (global) {
     'use strict';
 
-    const STORE_KEY = 'cldk_demo_state_v7';   // tăng phiên bản khi đổi dữ liệu mẫu để trình duyệt nạp lại
+    const STORE_KEY = 'cldk_demo_state_v8';   // tăng phiên bản khi đổi dữ liệu mẫu để trình duyệt nạp lại
     const FLASH_KEY = 'cldk_flash_toast';
     const DRAFT_KEY_PREFIX = 'cldk_draft_preview_';
 
@@ -66,7 +66,7 @@
     const CURRENT_USER = {
         ten: 'Nguyễn Văn A',
         tenDangNhap: 'anv.hn',
-        donVi: 'Trung tâm Đăng ký giao dịch, tài sản tại Thành phố Hà Nội'
+        donVi: 'Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội'
     };
     const CAN_BO = [
         { ten: 'Nguyễn Văn A', tenDangNhap: 'anv.hn', chucVu: 'Chuyên viên Đăng ký' },
@@ -81,9 +81,9 @@
         { ten: 'Vũ Minh Châu', tenDangNhap: 'vmchau.hn', chucVu: 'Phó Giám đốc Trung tâm' }
     ];
     const CO_QUAN = [
-        'Trung tâm Đăng ký giao dịch, tài sản tại Thành phố Hà Nội',
+        'Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội',
         'Trung tâm Đăng ký giao dịch, tài sản tại Thành phố Hồ Chí Minh',
-        'Trung tâm Đăng ký giao dịch, tài sản tại Thành phố Đà Nẵng'
+        'Trung tâm Đăng ký giao dịch, tài sản tại thành phố Đà Nẵng'
     ];
     const LOAI_BIEN_PHAP = ['Thế chấp', 'Cầm cố', 'Bảo lưu quyền sở hữu'];
     const LOAI_HOP_DONG = ['Hợp đồng cho thuê tài chính', 'Hợp đồng thuê tài sản', 'Hợp đồng chuyển giao quyền đòi nợ', 'Hợp đồng ký gửi hàng hóa'];
@@ -1041,7 +1041,7 @@
                 <div class="cl-error" id="clMH04ComboErr">${esc(MSG.VAL_001)}</div></div>
             <div class="cl-form-group"><label class="cl-label" for="clMH04Han">Hạn hoàn thành</label><input type="text" class="cl-input" id="clMH04Han" placeholder="dd/mm/yyyy"></div>
             <div class="cl-form-group"><label class="cl-label" for="clMH04YKien">Ý kiến chỉ đạo</label><textarea class="cl-textarea" id="clMH04YKien" rows="3" placeholder="Nhập ý kiến chỉ đạo..."></textarea></div>`,
-            '<button type="button" class="cl-btn cl-btn-outline" data-close>Hủy bỏ</button><button type="button" class="cl-btn cl-btn-success" data-ok><i class="fa-solid fa-check"></i> Xác nhận duyệt</button>', 640));
+            '<button type="button" class="cl-btn cl-btn-outline" data-close>Hủy bỏ</button><button type="button" class="cl-btn cl-btn-success" data-ok><i class="fa-solid fa-check"></i> Phê duyệt</button>', 640));
         el.querySelector('[data-title]').textContent = `Phê duyệt đề nghị: ${p.maDeNghi}`;
         el.querySelector('[data-ro]').innerHTML = readonlyBox([infoItem('Mã đề nghị', p.maDeNghi), infoItem('Loại đề nghị', loaiLabel(p)), infoItem('Cán bộ lập đề nghị', p.nguoiLap)]);
         duyetCombo = combo(byId('clMH04Combo'), { options: peopleOptions(CAN_BO), value: p.nguoiLap, placeholder: 'Tìm theo Họ và tên hoặc Tên đăng nhập...', errorEl: byId('clMH04ComboErr') });
@@ -1068,7 +1068,7 @@
     function openTuChoi(p, done) {
         const el = ensureModal('clMH05', modalShell('clMH05', '', '<i class="fa-solid fa-ban" style="color:#EF4444;"></i>',
             `<div data-ro></div>${textareaGroup('clMH05LyDo', 'Lý do từ chối', 'Nhập chi tiết lý do từ chối đề nghị...')}`,
-            '<button type="button" class="cl-btn cl-btn-outline" data-close>Hủy bỏ</button><button type="button" class="cl-btn cl-btn-danger" data-ok><i class="fa-solid fa-ban"></i> Xác nhận từ chối</button>', 600));
+            '<button type="button" class="cl-btn cl-btn-outline" data-close>Hủy bỏ</button><button type="button" class="cl-btn cl-btn-danger" data-ok><i class="fa-solid fa-ban"></i> Từ chối</button>', 600));
         el.querySelector('[data-title]').textContent = `Từ chối phê duyệt đề nghị: ${p.maDeNghi}`;
         el.querySelector('[data-ro]').innerHTML = readonlyBox([infoItem('Mã đề nghị', p.maDeNghi), infoItem('Cán bộ lập đề nghị', p.nguoiLap)]);
         const ta = byId('clMH05LyDo');

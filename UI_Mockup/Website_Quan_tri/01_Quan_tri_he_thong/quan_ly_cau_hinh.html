@@ -8,8 +8,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.css">
-    <style data-ui-chuan="a7d51015">
-/* Bộ thành phần chuẩn a7d51015, nhúng từ btp_bpbd_ui/kg/ui-mau/ui-chuan.css. Không sửa tay khối này. */
+    <style data-ui-chuan="1d559a2e">
+/* Bộ thành phần chuẩn 1d559a2e, nhúng từ btp_bpbd_ui/kg/ui-mau/ui-chuan.css. Không sửa tay khối này. */
 /*
  * ui-chuan.css — Bộ thành phần giao diện chuẩn của Website Quản trị (BTNN, BPBĐ, Quản trị hệ thống).
  * Nguồn: Common/css.md + đo kiểu hiển thị thực tế của 77 trang mockup (kg/tools/ui_trich_xuat.py, 03/11/2026).
@@ -46,7 +46,7 @@
   --border-color: #E2E8F0;
   --border-input: #CBD5E1;
 
-  --font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-family: Arial, Helvetica, sans-serif;
   --base-size: 14px;
   --control-size: 14px;
   --heading-size: 16px;
@@ -738,8 +738,8 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
         .combo-nhieu.tat .cn-tim { cursor: not-allowed; }
     </style>
     <!-- Quy tắc Font chữ và Cỡ chữ chung (18/12/2026) - Tai_lieu_thiet_ke/De_xuat_Quy_tac_Font_chu.md -->
-    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261221h">
-    <script src="../../Common/quy_tac_font_chu.js?v=20261221h" defer></script>
+    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261225a">
+    <script src="../../Common/quy_tac_font_chu.js?v=20261225a" defer></script>
 </head>
 <body>
 <div class="container">
@@ -957,8 +957,8 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
 
 <script src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/l10n/vn.js"></script>
-<script data-ui-chuan="a7d51015">
-/* Bộ thành phần chuẩn a7d51015, nhúng từ btp_bpbd_ui/kg/ui-mau/ui-chuan.js. Không sửa tay khối này. */
+<script data-ui-chuan="1d559a2e">
+/* Bộ thành phần chuẩn 1d559a2e, nhúng từ btp_bpbd_ui/kg/ui-mau/ui-chuan.js. Không sửa tay khối này. */
 /*
  * ui-chuan.js — Hành vi dùng chung cho trang mockup do skill /tao-ui sinh ra (Website Quản trị).
  * Đi kèm ui-chuan.css. Bản gốc trong KG (kg/ui-mau/); skill /tao-ui nhúng nguyên nội dung vào khối <script data-ui-chuan> của từng trang.
@@ -1460,8 +1460,8 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
     const esc = UI.esc;
 
     /* ------------------------------------------------------------ Dữ liệu dùng chung (dữ liệu mẫu, không phải dữ liệu thật) */
-    const DON_VI = ['Cục Đăng ký giao dịch bảo đảm và Bồi thường nhà nước', 'Trung tâm Đăng ký giao dịch, tài sản tại Hà Nội',
-        'Trung tâm Đăng ký giao dịch, tài sản tại Thành phố Hồ Chí Minh', 'Trung tâm Đăng ký giao dịch, tài sản tại Đà Nẵng',
+    const DON_VI = ['Cục Đăng ký giao dịch bảo đảm và Bồi thường nhà nước', 'Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội',
+        'Trung tâm Đăng ký giao dịch, tài sản tại Thành phố Hồ Chí Minh', 'Trung tâm Đăng ký giao dịch, tài sản tại thành phố Đà Nẵng',
         'Sở Tư pháp Thành phố Hà Nội', 'Sở Tư pháp tỉnh Thái Nguyên'];
     const TAI_KHOAN = [
         { ma: 'CB0001', ten: 'Nguyễn Văn An', dn: 'nguyenvanan', cv: 'Phó Giám đốc Trung tâm', dv: DON_VI[1] },
@@ -1482,7 +1482,7 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
         qtht: { ten: 'Quản trị hệ thống - Nguyễn Văn An', tatCa: true, donVi: DON_VI[0] },
         lanh_dao: { ten: 'Lãnh đạo - Đỗ Văn Khoa', tatCa: true, donVi: DON_VI[0] },
         cb_cuc: { ten: 'Cán bộ Cục Đăng ký giao dịch bảo đảm và Bồi thường nhà nước (đơn vị cha) - Trần Minh Đức', tatCa: false, donVi: DON_VI[0] },
-        cb_tt_hn: { ten: 'Cán bộ Trung tâm Đăng ký tại Hà Nội (đơn vị con) - Mai Anh Thư', tatCa: false, donVi: DON_VI[1] },
+        cb_tt_hn: { ten: 'Cán bộ Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội (đơn vị con) - Mai Anh Thư', tatCa: false, donVi: DON_VI[1] },
         can_bo: { ten: 'Cán bộ Sở Tư pháp tỉnh Thái Nguyên (được cấp quyền) - Hoàng Thu Hà', tatCa: false, donVi: DON_VI[5] }
     };
     let vaiTro = 'qtht';
@@ -1687,8 +1687,8 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
      ['SEL_011', 'Con dấu tròn Văn phòng Cục', 'Văn phòng Cục', 'Văn phòng Cục', [], ['CỤC ĐĂNG KÝ GIAO DỊCH BẢO ĐẢM VÀ BỒI THƯỜNG NHÀ NƯỚC •', 'VĂN PHÒNG'], 'dau-tron-van-phong-cuc.png', '150'],
      ['SEL_021', 'Con dấu Phòng Quản lý nghiệp vụ về bồi thường nhà nước', 'Phòng Quản lý nghiệp vụ về bồi thường nhà nước', '', ['CB0205'], ['CỤC ĐĂNG KÝ GIAO DỊCH BẢO ĐẢM VÀ BỒI THƯỜNG NHÀ NƯỚC •', 'PHÒNG QLNV BTNN'], 'dau-phong-qlnv-btnn.png', '150'],
      ['SEL_101', 'Dấu tròn Sở Tư pháp Thành phố Hà Nội', DON_VI[4], 'Văn phòng Sở Tư pháp', [], ['UBND THÀNH PHỐ HÀ NỘI • SỞ TƯ PHÁP •', 'HÀ NỘI'], 'dau-tron-stp-ha-noi.png', '150'],
-     ['SEL_102', 'Con dấu Trung tâm Đăng ký tại Hà Nội', DON_VI[1], DON_VI[1], [], ['CỤC ĐĂNG KÝ GDBĐ VÀ BTNN • TRUNG TÂM ĐĂNG KÝ GIAO DỊCH, TÀI SẢN •', 'HÀ NỘI'], 'dau-tt-dk-ha-noi.png', '150'],
-     ['SEL_103', 'Con dấu Trung tâm Đăng ký tại Thành phố Hồ Chí Minh', DON_VI[2], DON_VI[2], [], null, '', '150'],
+     ['SEL_102', 'Con dấu Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội', DON_VI[1], DON_VI[1], [], ['CỤC ĐĂNG KÝ GDBĐ VÀ BTNN • TRUNG TÂM ĐĂNG KÝ GIAO DỊCH, TÀI SẢN •', 'HÀ NỘI'], 'dau-tt-dk-ha-noi.png', '150'],
+     ['SEL_103', 'Con dấu Trung tâm Đăng ký giao dịch, tài sản tại Thành phố Hồ Chí Minh', DON_VI[2], DON_VI[2], [], null, '', '150'],
      ['SEL_104', 'Con dấu Sở Tư pháp tỉnh Thái Nguyên', DON_VI[5], 'Văn phòng Sở Tư pháp tỉnh Thái Nguyên', ['CB0208'], null, '', '140']
     ].forEach(([m, t, sh, vt, tk, a, tep, kt]) => DL.push(ban('UC557', m, t, { donViSH: sh, donViVT: vt, taiKhoanVT: tk,
         anh: a ? { ten: tep, url: anhDauMau(a[0], a[1]) } : null, kichThuoc: kt })));

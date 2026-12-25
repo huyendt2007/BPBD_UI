@@ -927,7 +927,16 @@
         const el = $(id), c = $('cnt_' + id);
         if (el && c) c.textContent = `${el.value.length}/${el.maxLength}`;
     }
-    global.tdtaRefreshCounters = function () { COUNTERS.forEach(updateCounter); };
+    // Ô nhập nhiều dòng (Textarea): tự giãn chiều cao theo nội dung, không có thanh cuộn, không thấp hơn chiều cao ban đầu
+    // (SRS Tổng quan và quy tắc chung mục 3.3.2). Ô đang ẩn thì bỏ qua, ô hiện ra thì ResizeObserver gọi lại.
+    function fitTa(el) {
+        if (!el || el.offsetParent === null) return;
+        el.style.height = 'auto';
+        el.style.height = (el.scrollHeight + el.offsetHeight - el.clientHeight) + 'px';
+    }
+    function fitAllTa() { document.querySelectorAll('#formView textarea').forEach(fitTa); }
+    global.tdtaFitTextareas = fitAllTa;
+    global.tdtaRefreshCounters = function () { COUNTERS.forEach(updateCounter); fitAllTa(); };
     function setupFields() {
         Object.keys(MAXLEN).forEach(id => { const el = $(id); if (el) el.maxLength = MAXLEN[id]; });
         COUNTERS.forEach(id => {
@@ -965,6 +974,21 @@
         });
         const fv = $('formView');
         ['input', 'change'].forEach(ev => fv.addEventListener(ev, e => clearFieldError(e.target), true));
+        // Textarea tự giãn khi gõ, dán; khi hiện ra (đổi Trạng thái, mở form) hoặc đổi chiều rộng; gồm cả textarea thêm sau (bảng thiệt hại)
+        fv.addEventListener('input', e => { if (e.target.tagName === 'TEXTAREA') fitTa(e.target); }, true);
+        if ('ResizeObserver' in global) {
+            const rong = new WeakMap();
+            const ro = new ResizeObserver(es => es.forEach(en => {
+                const w = Math.round(en.contentRect.width);
+                if (rong.get(en.target) === w) return;
+                rong.set(en.target, w);
+                fitTa(en.target);
+            }));
+            const theoDoi = el => { if (!el._tdtaTa) { el._tdtaTa = true; ro.observe(el); } };
+            fv.querySelectorAll('textarea').forEach(theoDoi);
+            new MutationObserver(() => fv.querySelectorAll('textarea').forEach(theoDoi)).observe(fv, { childList: true, subtree: true });
+        }
+        fitAllTa();
     }
     // Tên tài liệu, văn bản trong bảng: tối đa 255 ký tự
     ['renderBasisRows', 'renderDocRows'].forEach(fn => {
@@ -1026,6 +1050,7 @@
             '#formView .tdta-sec .form-group { margin-bottom:14px; }',
             '#formView .form-hint { font-size:13px; color:#475569; margin-top:4px; }',
             '#formView .tdta-counter { font-size:12.5px; color:#475569; text-align:right; margin-top:2px; }',
+            '#formView textarea.form-control { resize:none !important; overflow-y:hidden !important; }',
             '#formView .error-message { color:#b91c1c; font-size:13px; }',
             '#formView .error-message:not(.tdta-row-err)::before { content:"\\f06a"; font-family:"Font Awesome 6 Free"; font-weight:900; margin-right:5px; }',
             '#formView.readonly-mode .tdta-edit-only, #formView.readonly-mode .form-hint { display:none !important; }',
@@ -1073,11 +1098,12 @@
 
     // ===================== [tatl] Tòa án thụ lý giải quyết: Combobox có tìm kiếm (mẫu UI.combo của bộ thành phần) =====================
     // Danh sách: các Tòa án trên toàn quốc = đơn vị trên cơ cấu tổ chức có Loại cơ quan thuộc khối Hệ thống Tòa án nhân dân (DM_57),
-    // trừ "Tòa chuyên trách"; không giới hạn theo đơn vị của người dùng. Lọc gần đúng theo Tên đơn vị, không phân biệt hoa thường, dấu.
-    function courtList() {
+    // trừ "Tòa chuyên trách"; không giới hạn theo đơn vị của người dùng. Lọc gần đúng theo Mã đơn vị hoặc Tên đơn vị, không phân biệt hoa thường, dấu.
+    // Mã đơn vị: trường code của đơn vị, mockup chưa có thì dùng id (ví dụ TAND-HN).
+    function courtUnits() {
         return ((W && W.ORG_UNITS) || [])
             .filter(u => /^(TAND|Tòa án)/i.test(u.loaiCoQuan || '') && u.loaiCoQuan !== 'Tòa chuyên trách')
-            .map(u => u.name);
+            .map(u => ({ code: u.code || u.id || '', name: u.name }));
     }
     function setupCourtCombo() {
         const el = $('caseCourt');
@@ -1092,7 +1118,7 @@
         el.setAttribute('aria-controls', 'caseCourtList');
         const draw = () => {
             const q = fold(el.value);
-            const items = courtList().filter(n => fold(n).includes(q));
+            const items = courtUnits().filter(u => fold(u.name).includes(q) || fold(u.code).includes(q)).map(u => u.name);
             list.innerHTML = items.length ? items.map(n => `<div role="option" data-v="${escapeAttr(n)}">${esc(n)}</div>`).join('') : '<div class="combo-empty">Không tìm thấy kết quả</div>';
         };
         const open = () => { if (el.disabled) return; draw(); box.classList.add('open'); };
@@ -1110,14 +1136,14 @@
             el.dispatchEvent(new Event('change', { bubbles: true }));
         });
     }
-    // Chữ gõ vào không khớp tên Tòa án nào: khớp đúng (không phân biệt hoa thường, dấu) thì đưa về tên chuẩn, không thì xóa để báo bắt buộc
+    // Chữ gõ vào khớp đúng Tên đơn vị hoặc Mã đơn vị của một Tòa án (không phân biệt hoa thường, dấu) thì đưa về tên chuẩn, không thì xóa để báo bắt buộc
     global.tdtaCourtCheck = function () {
         const el = $('caseCourt');
         if (!el || el.disabled) return;
         const v = fold(el.value);
         if (!v) return;
-        const hit = courtList().find(n => fold(n) === v);
-        el.value = hit || '';
+        const hit = courtUnits().find(u => fold(u.name) === v || (u.code && fold(u.code) === v));
+        el.value = hit ? hit.name : '';
     };
 
     // ===================== Khởi tạo =====================

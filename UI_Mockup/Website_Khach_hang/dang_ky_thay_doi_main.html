@@ -1752,8 +1752,9 @@
         }
     </style>
     <!-- Quy tắc Font chữ và Cỡ chữ chung (18/12/2026) - kg/ui-mau/QUY_TAC_FONT_CHU.md -->
-    <link rel="stylesheet" href="../Common/quy_tac_font_chu.css?v=20261221h">
-    <script src="../Common/quy_tac_font_chu.js?v=20261221h" defer></script>
+    <link rel="stylesheet" href="../Common/quy_tac_font_chu.css?v=20261225a">
+    <script src="../Common/quy_tac_font_chu.js?v=20261225a" defer></script>
+    <style>/* Tên Trung tâm dài: ô chiếm 2 cột trên màn hình rộng để không bị cắt chữ */ @media (min-width: 1181px) { .o-ten-trung-tam { grid-column: span 2; } }</style>
 </head>
 
 <body>
@@ -1971,12 +1972,12 @@
                     </h2>
 
                     <div class="form-grid-3">
-                        <div class="form-group">
+                        <div class="form-group o-ten-trung-tam">
                             <label class="form-label">Cơ quan tiếp nhận <span>*</span></label>
                             <select id="receivingAgency" class="form-select">
-                                <option value="Trung tâm Đăng ký Giao dịch, Tài sản tại TP. Hà Nội" selected>Trung tâm Đăng ký Giao dịch, Tài sản tại TP. Hà Nội</option>
-                                <option value="Trung tâm Đăng ký Giao dịch, Tài sản tại TP. Hồ Chí Minh">Trung tâm Đăng ký Giao dịch, Tài sản tại TP. Hồ Chí Minh</option>
-                                <option value="Trung tâm Đăng ký Giao dịch, Tài sản tại TP. Đà Nẵng">Trung tâm Đăng ký Giao dịch, Tài sản tại TP. Đà Nẵng</option>
+                                <option value="Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội" selected>Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội</option>
+                                <option value="Trung tâm Đăng ký giao dịch, tài sản tại Thành phố Hồ Chí Minh">Trung tâm Đăng ký giao dịch, tài sản tại Thành phố Hồ Chí Minh</option>
+                                <option value="Trung tâm Đăng ký giao dịch, tài sản tại thành phố Đà Nẵng">Trung tâm Đăng ký giao dịch, tài sản tại thành phố Đà Nẵng</option>
                             </select>
                         </div>
                         <div class="form-group">
@@ -1998,9 +1999,6 @@
                                 <option value="Ký quỹ">Ký quỹ</option>
                             </select>
                         </div>
-                    </div>
-
-                    <div class="form-grid-3">
                         <div class="form-group" id="loaiHopDongWrapper">
                             <label class="form-label">Loại hợp đồng <span>*</span></label>
                             <select id="contractTypeSelect" class="form-select">
@@ -3014,7 +3012,7 @@
     <script src="../Common/countries.js"></script>
     <script src="../Common/dia_ban_vn.js"></script>
     <script src="dang_ky_bpbd_cap_nhat.js?v=20261210cn3"></script>
-    <script src="dang_ky_thay_doi.js?v=20261221gop2"></script>
+    <script src="dang_ky_thay_doi.js?v=20261224tt"></script>
     <script src="kh_popup_xac_nhan.js?v=20261221b"></script>
     <script src="../Common/grid_align.js?v=20261030s2"></script>
     <script src="kh_tai_tep_chuan.js?v=20261211dvc1"></script>

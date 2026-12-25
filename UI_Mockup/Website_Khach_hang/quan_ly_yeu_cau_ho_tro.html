@@ -712,8 +712,8 @@
         }
     </style>
     <!-- Quy tắc Font chữ và Cỡ chữ chung (18/12/2026) - kg/ui-mau/QUY_TAC_FONT_CHU.md -->
-    <link rel="stylesheet" href="../Common/quy_tac_font_chu.css?v=20261221h">
-    <script src="../Common/quy_tac_font_chu.js?v=20261221h" defer></script>
+    <link rel="stylesheet" href="../Common/quy_tac_font_chu.css?v=20261225a">
+    <script src="../Common/quy_tac_font_chu.js?v=20261225a" defer></script>
 </head>
 
 <body>
@@ -873,9 +873,9 @@
                         <select class="form-select" id="create-receiving-agency">
                             <option value="" selected>Chọn cơ quan tiếp nhận...</option>
                             <option value="Cục Đăng ký giao dịch bảo đảm và Bồi thường nhà nước">Cục Đăng ký giao dịch bảo đảm và Bồi thường nhà nước</option>
-                            <option value="Trung tâm đăng ký giao dịch, tài sản tại TP Hà Nội">Trung tâm đăng ký giao dịch, tài sản tại TP Hà Nội</option>
-                            <option value="Trung tâm đăng ký giao dịch, tài sản tại TP Hồ Chí Minh">Trung tâm đăng ký giao dịch, tài sản tại TP Hồ Chí Minh</option>
-                            <option value="Trung tâm đăng ký giao dịch, tài sản tại TP Đà Nẵng">Trung tâm đăng ký giao dịch, tài sản tại TP Đà Nẵng</option>
+                            <option value="Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội">Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội</option>
+                            <option value="Trung tâm Đăng ký giao dịch, tài sản tại Thành phố Hồ Chí Minh">Trung tâm Đăng ký giao dịch, tài sản tại Thành phố Hồ Chí Minh</option>
+                            <option value="Trung tâm Đăng ký giao dịch, tài sản tại thành phố Đà Nẵng">Trung tâm Đăng ký giao dịch, tài sản tại thành phố Đà Nẵng</option>
                         </select>
                         <div class="error-message" id="error-create-receiving-agency">Đây là trường bắt buộc</div>
                     </div>
@@ -1623,7 +1623,7 @@
         ];
 
         // Versioning and synchronization initialization
-        const SUPPORT_DB_VERSION = "v10";
+        const SUPPORT_DB_VERSION = "v11";
         try {
             if (localStorage.getItem('support_tickets_version') !== SUPPORT_DB_VERSION) {
                 localStorage.removeItem('support_tickets');

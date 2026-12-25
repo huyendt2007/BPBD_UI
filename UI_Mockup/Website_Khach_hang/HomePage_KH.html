@@ -3266,8 +3266,9 @@
         }
     </style>
     <!-- Quy tắc Font chữ và Cỡ chữ chung (18/12/2026) - kg/ui-mau/QUY_TAC_FONT_CHU.md -->
-    <link rel="stylesheet" href="../Common/quy_tac_font_chu.css?v=20261221h">
-    <script src="../Common/quy_tac_font_chu.js?v=20261221h" defer></script>
+    <link rel="stylesheet" href="../Common/quy_tac_font_chu.css?v=20261225a">
+    <script src="../Common/quy_tac_font_chu.js?v=20261225a" defer></script>
+    <style>/* Tên Trung tâm dài: cột Cơ quan tiếp nhận rộng hơn để không bị cắt chữ */ @media (min-width: 1181px) { .grid-3-cols.o-don-vi-rong { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.9fr); } .grid-2-cols.o-trung-tam-rong { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); } } .o-chi-doc-nhieu-dong { padding: 4px 12px; border: 1px solid var(--border-color); border-radius: var(--border-radius-sm); min-height: 32px; box-sizing: border-box; font-size: var(--base-size); line-height: 22px; color: var(--text-main); }</style>
 </head>
 
 <body>
@@ -3956,8 +3957,9 @@
                                 <label class="form-label">Trung tâm đăng ký mặc định <span
                                         class="required-mark">*</span></label>
                                 <select class="form-select" id="vneidRegCenter">
-                                    <option>Trung tâm Đăng ký giao dịch, tài sản tại Hà Nội</option>
-                                    <option>Trung tâm Đăng ký giao dịch, tài sản tại TP Hồ Chí Minh</option>
+                                    <option>Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội</option>
+                                    <option>Trung tâm Đăng ký giao dịch, tài sản tại thành phố Đà Nẵng</option>
+                                    <option>Trung tâm Đăng ký giao dịch, tài sản tại Thành phố Hồ Chí Minh</option>
                                 </select>
                             </div>
                             <div class="form-group">
@@ -4052,8 +4054,9 @@
                                 <label class="form-label">Trung tâm đăng ký mặc định <span
                                         class="required-mark">*</span></label>
                                 <select class="form-select" id="vneidOrgCenter">
-                                    <option>Trung tâm Đăng ký giao dịch, tài sản tại Hà Nội</option>
-                                    <option>Trung tâm Đăng ký giao dịch, tài sản tại TP Hồ Chí Minh</option>
+                                    <option>Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội</option>
+                                    <option>Trung tâm Đăng ký giao dịch, tài sản tại thành phố Đà Nẵng</option>
+                                    <option>Trung tâm Đăng ký giao dịch, tài sản tại Thành phố Hồ Chí Minh</option>
                                 </select>
                             </div>
                             <div class="form-group">
@@ -4870,7 +4873,7 @@
                     <div style="margin-bottom: 25px;" id="disposalSecuredDetailsSection">
                         <h3 class="section-title"><i class="fa-solid fa-circle-info"
                                 style="color: var(--secondary-color);"></i> Thông tin chung & Nghĩa vụ được bảo đảm</h3>
-                        <div class="grid-3-cols">
+                        <div class="grid-3-cols o-don-vi-rong">
                             <div class="form-group">
                                 <label class="form-label">Thời điểm đăng ký</label>
                                 <input type="text" class="form-control" id="disposalTimeDisplay" disabled
@@ -4887,12 +4890,9 @@
                             <div class="form-group">
                                 <label class="form-label">Cơ quan tiếp nhận</label>
                                 <select class="form-select" id="disposalOrg">
-                                    <option value="Trung tâm Đăng ký giao dịch, tài sản tại TP. Hà Nội" selected>Trung
-                                        tâm Đăng ký Hà Nội</option>
-                                    <option value="Trung tâm Đăng ký giao dịch, tài sản tại TP. Đà Nẵng">Trung tâm Đăng
-                                        ký Đà Nẵng</option>
-                                    <option value="Trung tâm Đăng ký giao dịch, tài sản tại TP. Hồ Chí Minh">Trung tâm
-                                        Đăng ký TP.HCM</option>
+                                    <option value="Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội" selected>Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội</option>
+                                    <option value="Trung tâm Đăng ký giao dịch, tài sản tại thành phố Đà Nẵng">Trung tâm Đăng ký giao dịch, tài sản tại thành phố Đà Nẵng</option>
+                                    <option value="Trung tâm Đăng ký giao dịch, tài sản tại Thành phố Hồ Chí Minh">Trung tâm Đăng ký giao dịch, tài sản tại Thành phố Hồ Chí Minh</option>
                                 </select>
                             </div>
                         </div>
@@ -5848,7 +5848,7 @@
                                     </div>
                                     <div class="form-group">
                                         <label class="form-label">Cơ quan tiếp nhận</label>
-                                        <div class="form-control" id="copyDetailAgency" style="background:white;"></div>
+                                        <div class="o-chi-doc-nhieu-dong" id="copyDetailAgency" style="background:white;"></div>
                                     </div>
                                     <div class="form-group">
                                         <label class="form-label">Loại cung cấp bản sao</label>
@@ -6877,7 +6877,7 @@
             address: 'Tòa nhà FPT, Số 17 Duy Tân, Dịch Vọng Hậu, Cầu Giấy, Hà Nội',
             email: 'taikhoantestfpt@gmail.com',
             phone: '02437341234',
-            defaultCenter: 'Trung tâm Đăng ký giao dịch, tài sản tại Hà Nội',
+            defaultCenter: 'Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội',
             usageNeeds: ['Tài khoản đăng ký', 'Tài khoản tra cứu'],
             repName: 'Trần Văn Quyết',
             repDocType: 'CCCD',
@@ -6915,7 +6915,7 @@
                     address: 'Số 20 Trần Hưng Đạo, Hoàn Kiếm, Hà Nội',
                     email: 'nam.nguyen@example.com',
                     phone: '0901234567',
-                    defaultCenter: 'Trung tâm Đăng ký giao dịch, tài sản tại Hà Nội',
+                    defaultCenter: 'Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội',
                     usageNeeds: ['Tài khoản đăng ký', 'Tài khoản tra cứu']
                 }
             },
@@ -6938,7 +6938,7 @@
                     address: '88 Lê Lợi, Hải Châu, Đà Nẵng',
                     email: 'hanh.vneid@example.com',
                     phone: '0912233445',
-                    defaultCenter: 'Trung tâm Đăng ký giao dịch, tài sản tại Đà Nẵng',
+                    defaultCenter: 'Trung tâm Đăng ký giao dịch, tài sản tại thành phố Đà Nẵng',
                     usageNeeds: ['Tài khoản đăng ký']
                 }
             },
@@ -6961,7 +6961,7 @@
                     address: '1-1 Chiyoda, Chiyoda City, Tokyo',
                     email: 'kenji.yamada@example.jp',
                     phone: '+81312345678',
-                    defaultCenter: 'Trung tâm Đăng ký giao dịch, tài sản tại Hà Nội',
+                    defaultCenter: 'Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội',
                     usageNeeds: ['Tài khoản tra cứu']
                 }
             },
@@ -6982,7 +6982,7 @@
                     address: 'Tòa nhà FPT, Số 17 Duy Tân, Cầu Giấy, Hà Nội',
                     email: 'taikhoantestfpt@gmail.com',
                     phone: '02437341234',
-                    defaultCenter: 'Trung tâm Đăng ký giao dịch, tài sản tại Hà Nội',
+                    defaultCenter: 'Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội',
                     usageNeeds: ['Tài khoản đăng ký', 'Tài khoản tra cứu'],
                     repName: 'Trần Văn Quyết',
                     repDocType: 'CCCD',
@@ -7011,7 +7011,7 @@
                     address: 'Tòa nhà FPT, Số 17 Duy Tân, Cầu Giấy, Hà Nội',
                     email: 'nhanvien.tindung@fptbank.vn',
                     phone: '02437341234',
-                    defaultCenter: 'Trung tâm Đăng ký giao dịch, tài sản tại Hà Nội',
+                    defaultCenter: 'Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội',
                     usageNeeds: ['Tài khoản đăng ký'],
                     repName: 'Trần Văn Quyết',
                     repDocType: 'CCCD',
@@ -7035,7 +7035,7 @@
                     address: 'Tầng 5, Tòa nhà ABC, Quận 1, TP Hồ Chí Minh',
                     email: 'contact-vneid@abc.vn',
                     phone: '02838889999',
-                    defaultCenter: 'Trung tâm Đăng ký giao dịch, tài sản tại TP. Hồ Chí Minh',
+                    defaultCenter: 'Trung tâm Đăng ký giao dịch, tài sản tại Thành phố Hồ Chí Minh',
                     usageNeeds: ['Tài khoản đăng ký'],
                     repName: 'Nguyễn Văn Nam',
                     repDocType: 'CCCD',
@@ -7062,7 +7062,7 @@
                     address: '120 Marina Boulevard, Singapore',
                     email: 'legal@global-finance.sg',
                     phone: '+6566889900',
-                    defaultCenter: 'Trung tâm Đăng ký giao dịch, tài sản tại TP. Hồ Chí Minh',
+                    defaultCenter: 'Trung tâm Đăng ký giao dịch, tài sản tại Thành phố Hồ Chí Minh',
                     usageNeeds: ['Tài khoản tra cứu'],
                     repName: 'David Tan',
                     repDocType: 'Hộ chiếu',
@@ -10960,14 +10960,14 @@
 
         function getSelectedDisposalAgency() {
             const select = document.getElementById('disposalOrg');
-            if (!select) return 'Trung tâm Đăng ký giao dịch, tài sản tại TP. Hà Nội';
+            if (!select) return 'Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội';
             return select.value || (select.options[select.selectedIndex] ? select.options[select.selectedIndex].text : '');
         }
 
         function setDisposalAgency(defaultAgency) {
             const select = document.getElementById('disposalOrg');
             if (!select) return;
-            const fallback = defaultAgency || 'Trung tâm Đăng ký giao dịch, tài sản tại TP. Hà Nội';
+            const fallback = defaultAgency || 'Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội';
             const normalized = fallback.toLowerCase();
             const matched = Array.from(select.options).find(option => {
                 const optionValue = (option.value || '').toLowerCase();
@@ -12594,7 +12594,7 @@
             document.getElementById('lblReviewTimeDisplay').innerText = timeStr;
 
             const orgSelect = document.getElementById('disposalOrg');
-            document.getElementById('lblReviewOrg').innerText = orgSelect ? orgSelect.options[orgSelect.selectedIndex].text : 'Trung tâm Đăng ký Hà Nội';
+            document.getElementById('lblReviewOrg').innerText = orgSelect ? orgSelect.options[orgSelect.selectedIndex].text : 'Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội';
 
             const record = activeRecordInDisposal || {};
             document.getElementById('lblReviewContractNum').innerText = record.contractNum || 'FPT-100293/BD';
@@ -13744,9 +13744,9 @@
             }
 
             const centerOptions = [
-                'Trung tâm Đăng ký giao dịch, tài sản tại Hà Nội',
-                'Trung tâm Đăng ký giao dịch, tài sản tại TP. Hồ Chí Minh',
-                'Trung tâm Đăng ký giao dịch, tài sản tại Đà Nẵng'
+                'Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội',
+                'Trung tâm Đăng ký giao dịch, tài sản tại Thành phố Hồ Chí Minh',
+                'Trung tâm Đăng ký giao dịch, tài sản tại thành phố Đà Nẵng'
             ];
 
             const countryOptions = ['Việt Nam', 'Singapore', 'Nhật Bản', 'Hoa Kỳ', 'Hàn Quốc', 'Trung Quốc', 'Khác'];
@@ -13903,7 +13903,7 @@
                 <h3 style="font-size: 15px; font-weight: 700; color: var(--primary-color); margin: 0 0 12px; border-left: 4px solid var(--primary-color); padding-left: 10px;">
                     Thông tin địa chỉ & Thiết lập sử dụng
                 </h3>
-                <div class="grid-2-cols" style="gap: 15px var(--spacing-lg); margin-bottom: 24px;">
+                <div class="grid-2-cols o-trung-tam-rong" style="gap: 15px var(--spacing-lg); margin-bottom: 24px;">
                     <div class="form-group">
                         <label class="form-label">Phân loại khách hàng</label>
                         <input type="text" class="form-control" id="updClassification" value="${isVN ? 'Trong nước' : 'Nước ngoài'}" disabled style="background:#F1F5F9; font-weight:600;">
@@ -16213,7 +16213,7 @@
         }
 
         function getCopyRequestAgency(item) {
-            return item.agency || 'Trung tâm Đăng ký giao dịch, tài sản tại TP. Hà Nội';
+            return item.agency || 'Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội';
         }
 
         function formatCopyReqAmount(amount) {
@@ -18345,8 +18345,8 @@
             "-- Chọn Tỉnh/TP --": "-- Select province/city --",
             "Địa chỉ chi tiết": "Detailed address",
             "Trung tâm đăng ký mặc định": "Default registration center",
-            "Trung tâm Đăng ký giao dịch, tài sản tại Hà Nội": "Transactions and Property Registration Center in Hanoi",
-            "Trung tâm Đăng ký giao dịch, tài sản tại TP Hồ Chí Minh": "Transactions and Property Registration Center in Ho Chi Minh City",
+            "Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội": "Transactions and Property Registration Center in Hanoi",
+            "Trung tâm Đăng ký giao dịch, tài sản tại Thành phố Hồ Chí Minh": "Transactions and Property Registration Center in Ho Chi Minh City",
             "Cây phân quyền": "Permission tree",
             "Yêu cầu cấp bản sao": "Request for copy",
             "Thông tin khách hàng tổ chức": "Organization customer information",
@@ -18494,9 +18494,7 @@
             "Biện pháp bảo đảm": "Security interest",
             "Hợp đồng": "Contract",
             "Cơ quan tiếp nhận": "Receiving agency",
-            "Trung tâm Đăng ký Hà Nội": "Hanoi Registration Center",
-            "Trung tâm Đăng ký Đà Nẵng": "Da Nang Registration Center",
-            "Trung tâm Đăng ký TP.HCM": "Ho Chi Minh City Registration Center",
+            "Trung tâm Đăng ký giao dịch, tài sản tại thành phố Đà Nẵng": "Transactions and Property Registration Center in Da Nang",
             "Loại biện pháp": "Security type",
             "Thế chấp động sản": "Mortgage of movable property",
             "Loại hợp đồng": "Contract type",

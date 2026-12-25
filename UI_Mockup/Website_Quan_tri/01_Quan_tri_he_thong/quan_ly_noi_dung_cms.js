@@ -91,9 +91,9 @@ let cmsBlocks = [
         updatedBy: 'Trần Thị Biên Tập', updatedAt: '02/08/2026'
     },
     {
-        id: 'B06', code: 'KND-2026-006', type: 'CONTACT', name: 'Trung tâm Đăng ký giao dịch, tài sản TP. Hà Nội',
+        id: 'B06', code: 'KND-2026-006', type: 'CONTACT', name: 'Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội',
         zone: 'Hỗ trợ - Trung tâm đăng ký', status: 'Đã xuất bản', order: 1,
-        titleVi: 'Trung tâm Đăng ký giao dịch, tài sản tại TP. Hà Nội',
+        titleVi: 'Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội',
         titleEn: 'Registration Centre for Transactions and Assets in Hanoi',
         contentVi: 'Bộ phận đăng ký: 024.62739671 · Kế toán: 024.62739672 · Văn thư: 024.62739673',
         contentEn: 'Registration: 024.62739671 · Accounting: 024.62739672 · Clerical: 024.62739673',

@@ -47,7 +47,7 @@
   --border-color: #E2E8F0;
   --border-input: #CBD5E1;
 
-  --font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-family: Arial, Helvetica, sans-serif;
   --base-size: 14px;
   --control-size: 13px;
   --heading-size: 16px;
@@ -738,6 +738,9 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
             .bc-so { color: inherit; }
         }
     </style>
+    <!-- Quy tắc Font chữ và Cỡ chữ chung - kg/ui-mau/QUY_TAC_FONT_CHU.md -->
+    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261225a">
+    <script src="../../Common/quy_tac_font_chu.js?v=20261225a" defer></script>
 </head>
 <body>
 <div class="container">
@@ -1399,7 +1402,7 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
     const TODAY = new Date(2026, 11, 18);   // Ngày hiện tại của mockup
 
     /* ================= Danh mục dùng chung (dữ liệu mẫu) ================= */
-    const DON_VI = ['Văn phòng Cục', 'Trung tâm Đăng ký giao dịch, tài sản tại Hà Nội', 'Trung tâm Đăng ký giao dịch, tài sản tại TP. Hồ Chí Minh', 'Trung tâm Đăng ký giao dịch, tài sản tại Đà Nẵng'];
+    const DON_VI = ['Văn phòng Cục', 'Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội', 'Trung tâm Đăng ký giao dịch, tài sản tại Thành phố Hồ Chí Minh', 'Trung tâm Đăng ký giao dịch, tài sản tại thành phố Đà Nẵng'];
     const CAN_BO = ['Nguyễn Thu Hà', 'Trần Minh Đức', 'Lê Ngọc Lan', 'Phạm Quang Huy', 'Vũ Thanh Tâm', 'Đặng Gia Linh', 'Bùi Hữu Nam', 'Hoàng Mai Anh'];
     const NGUOI = ['Nguyễn Văn Bình', 'Trần Thị Thảo', 'Lê Hoàng Long', 'Công ty TNHH Vận tải Bắc Nam', 'Phạm Thị Mai', 'Công ty Cổ phần Thiết bị Minh Long', 'Đỗ Quang Sơn', 'Hợp tác xã Nông sản Cửu Long'];
     const TT4 = [['Chưa thực hiện', 'chua'], ['Đang thực hiện', 'dang'], ['Đã hoàn thành', 'xong'], ['Hủy', 'huy']];
@@ -1433,7 +1436,7 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
             nhom: [
                 { ma: 'kt', ten: 'Kiểm tra chuyên ngành về đăng ký biện pháp bảo đảm', tienTo: 'KTCN', han: [20, 90],
                   tt: [['Dự thảo', 'chua'], ['Đã ban hành', 'chua'], ['Đang thực hiện', 'dang'], ['Hoàn thành', 'xong'], ['Hủy', 'huy']],
-                  mau: [['Kiểm tra theo kế hoạch', 'Kiểm tra công tác đăng ký biện pháp bảo đảm tại Trung tâm tại Hà Nội'], ['Kiểm tra theo kế hoạch', 'Kiểm tra việc thu phí đăng ký tại các Trung tâm'], ['Kiểm tra đột xuất', 'Kiểm tra đột xuất việc cung cấp thông tin về biện pháp bảo đảm'], ['Kiểm tra theo kế hoạch', 'Kiểm tra chuyên ngành tại Văn phòng đăng ký đất đai'], ['Kiểm tra đột xuất', 'Kiểm tra theo phản ánh về thời hạn giải quyết hồ sơ']] },
+                  mau: [['Kiểm tra theo kế hoạch', 'Kiểm tra công tác đăng ký biện pháp bảo đảm tại Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội'], ['Kiểm tra theo kế hoạch', 'Kiểm tra việc thu phí đăng ký tại các Trung tâm'], ['Kiểm tra đột xuất', 'Kiểm tra đột xuất việc cung cấp thông tin về biện pháp bảo đảm'], ['Kiểm tra theo kế hoạch', 'Kiểm tra chuyên ngành tại Văn phòng đăng ký đất đai'], ['Kiểm tra đột xuất', 'Kiểm tra theo phản ánh về thời hạn giải quyết hồ sơ']] },
                 { ma: 'td', ten: 'Theo dõi việc thi hành pháp luật về bảo đảm thực hiện nghĩa vụ, đăng ký biện pháp bảo đảm', tienTo: 'TDTH', han: [30, 150],
                   tt: [['Dự thảo', 'chua'], ['Đã ban hành', 'chua'], ['Đang thực hiện', 'dang'], ['Hoàn thành', 'xong'], ['Hủy', 'huy']],
                   mau: [['Theo dõi chung', 'Theo dõi tình hình thi hành pháp luật về bảo đảm thực hiện nghĩa vụ'], ['Theo dõi chuyên đề', 'Theo dõi thi hành quy định về đăng ký tàu bay, tàu biển'], ['Theo dõi chuyên đề', 'Theo dõi việc thi hành Nghị định số 18/2026/NĐ-CP'], ['Theo dõi chung', 'Thu thập thông tin thi hành pháp luật tại các tổ chức tín dụng']] }

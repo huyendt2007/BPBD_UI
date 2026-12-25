@@ -8,8 +8,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.css">
-    <style data-ui-chuan="a7d51015">
-/* Bộ thành phần chuẩn a7d51015, nhúng từ btp_bpbd_ui/kg/ui-mau/ui-chuan.css. Không sửa tay khối này. */
+    <style data-ui-chuan="1d559a2e">
+/* Bộ thành phần chuẩn 1d559a2e, nhúng từ btp_bpbd_ui/kg/ui-mau/ui-chuan.css. Không sửa tay khối này. */
 /*
  * ui-chuan.css — Bộ thành phần giao diện chuẩn của Website Quản trị (BTNN, BPBĐ, Quản trị hệ thống).
  * Nguồn: Common/css.md + đo kiểu hiển thị thực tế của 77 trang mockup (kg/tools/ui_trich_xuat.py, 03/11/2026).
@@ -46,7 +46,7 @@
   --border-color: #E2E8F0;
   --border-input: #CBD5E1;
 
-  --font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-family: Arial, Helvetica, sans-serif;
   --base-size: 14px;
   --control-size: 14px;
   --heading-size: 16px;
@@ -755,10 +755,10 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
 body .ui-gia-lap { top: 30px; right: 38px; }
     </style>
     <!-- Quy tắc Font chữ và Cỡ chữ chung (18/12/2026) - Tai_lieu_thiet_ke/De_xuat_Quy_tac_Font_chu.md -->
-    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261221h">
-    <script src="../../Common/quy_tac_font_chu.js?v=20261221h" defer></script>
+    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261225a">
+    <script src="../../Common/quy_tac_font_chu.js?v=20261225a" defer></script>
 <!-- Popup Xác nhận dùng chung của BPBĐ (nút Hủy bỏ / Đồng ý) -->
-<script src="bpbd_popup_xac_nhan.js?v=20261221a"></script>
+<script src="bpbd_popup_xac_nhan.js?v=20261225a"></script>
 </head>
 <body data-tab="cho">
 <div class="container">
@@ -984,8 +984,8 @@ body .ui-gia-lap { top: 30px; right: 38px; }
 
 <script src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/l10n/vn.js"></script>
-<script data-ui-chuan="a7d51015">
-/* Bộ thành phần chuẩn a7d51015, nhúng từ btp_bpbd_ui/kg/ui-mau/ui-chuan.js. Không sửa tay khối này. */
+<script data-ui-chuan="1d559a2e">
+/* Bộ thành phần chuẩn 1d559a2e, nhúng từ btp_bpbd_ui/kg/ui-mau/ui-chuan.js. Không sửa tay khối này. */
 /*
  * ui-chuan.js — Hành vi dùng chung cho trang mockup do skill /tao-ui sinh ra (Website Quản trị).
  * Đi kèm ui-chuan.css. Bản gốc trong KG (kg/ui-mau/); skill /tao-ui nhúng nguyên nội dung vào khối <script data-ui-chuan> của từng trang.
@@ -1480,13 +1480,13 @@ body .ui-gia-lap { top: 30px; right: 38px; }
 })();
 
 </script>
-<script src="canh_bao_dang_ky.js?v=20261218cfm"></script>
+<script src="canh_bao_dang_ky.js?v=20261224tt"></script>
 <script src="admin-ui-standardizer.js?v=20261221e"></script>
 <script src="bpbd_filter_toggle.js"></script>
 <script src="filter_toggle_auto.js"></script>
 <script src="../../Common/iframe_helper.js"></script>
 <script src="../../Common/grid_align.js?v=20261030s2"></script>
-<script src="bpbd_dong_bo_giao_dien.js?v=20261221e"></script>
+<script src="bpbd_dong_bo_giao_dien.js?v=20261225a"></script>
 <script src="bpbd_bo_cuc_co_dinh.js?v=20261127bc5"></script>
 <script>
     // ---------------- Dữ liệu mẫu (giả) ----------------
@@ -1497,25 +1497,25 @@ body .ui-gia-lap { top: 30px; right: 38px; }
     // Đơn vị: tên, dòng chủ quản và tên in trên văn bản, tên in trên con dấu, ký hiệu, địa danh
     const DON_VI = {
         'CUC': { ten: 'Cục Đăng ký giao dịch bảo đảm và Bồi thường nhà nước', chuQuan: 'BỘ TƯ PHÁP', tenIn: 'CỤC ĐĂNG KÝ GIAO DỊCH BẢO ĐẢM VÀ BỒI THƯỜNG NHÀ NƯỚC', tenDau: 'Cục Đăng ký GDBĐ và BTNN', ky: 'CĐK', diaDanh: 'Hà Nội' },
-        'TT-HN': { ten: 'Trung tâm Đăng ký giao dịch, tài sản tại TP. Hà Nội', chuQuan: 'CỤC ĐĂNG KÝ GIAO DỊCH BẢO ĐẢM VÀ BỒI THƯỜNG NHÀ NƯỚC', tenIn: 'TRUNG TÂM ĐĂNG KÝ GIAO DỊCH, TÀI SẢN TẠI HÀ NỘI', tenDau: 'Trung tâm ĐKGD, TS tại Hà Nội', ky: 'TTHN', diaDanh: 'Hà Nội' },
-        'TT-HCM': { ten: 'Trung tâm Đăng ký giao dịch, tài sản tại TP. Hồ Chí Minh', chuQuan: 'CỤC ĐĂNG KÝ GIAO DỊCH BẢO ĐẢM VÀ BỒI THƯỜNG NHÀ NƯỚC', tenIn: 'TRUNG TÂM ĐĂNG KÝ GIAO DỊCH, TÀI SẢN TẠI TP. HỒ CHÍ MINH', tenDau: 'Trung tâm ĐKGD, TS tại TP. HCM', ky: 'TTHCM', diaDanh: 'Thành phố Hồ Chí Minh' }
+        'TT-HN': { ten: 'Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội', chuQuan: 'CỤC ĐĂNG KÝ GIAO DỊCH BẢO ĐẢM VÀ BỒI THƯỜNG NHÀ NƯỚC', tenIn: 'TRUNG TÂM ĐĂNG KÝ GIAO DỊCH, TÀI SẢN TẠI THÀNH PHỐ HÀ NỘI', tenDau: 'Trung tâm ĐKGD, TS tại Hà Nội', ky: 'TTHN', diaDanh: 'Hà Nội' },
+        'TT-HCM': { ten: 'Trung tâm Đăng ký giao dịch, tài sản tại Thành phố Hồ Chí Minh', chuQuan: 'CỤC ĐĂNG KÝ GIAO DỊCH BẢO ĐẢM VÀ BỒI THƯỜNG NHÀ NƯỚC', tenIn: 'TRUNG TÂM ĐĂNG KÝ GIAO DỊCH, TÀI SẢN TẠI THÀNH PHỐ HỒ CHÍ MINH', tenDau: 'Trung tâm ĐKGD, TS tại TP. HCM', ky: 'TTHCM', diaDanh: 'Thành phố Hồ Chí Minh' }
     };
     const tenDonVi = ma => (DON_VI[ma] ? DON_VI[ma].ten : String(ma || ''));
     // Đơn vị văn thư (phòng, bộ phận) - tên hiển thị
-    const DV_VAN_THU = { 'CUC-VP': 'Văn phòng Cục', 'TT-HN-VT': 'Bộ phận Văn thư - Trung tâm Đăng ký giao dịch, tài sản tại TP. Hà Nội', 'TT-HCM-VT': 'Bộ phận Văn thư - Trung tâm Đăng ký giao dịch, tài sản tại TP. Hồ Chí Minh' };
+    const DV_VAN_THU = { 'CUC-VP': 'Văn phòng Cục', 'TT-HN-VT': 'Bộ phận Văn thư - Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội', 'TT-HCM-VT': 'Bộ phận Văn thư - Trung tâm Đăng ký giao dịch, tài sản tại Thành phố Hồ Chí Minh' };
     // Cấu hình thông tin về con dấu (Quản trị hệ thống): mỗi Trung tâm 01 - 02 con dấu Hoạt động; con dấu Ngừng hoạt động không dùng được
     const SEALS = [
         { ma: 'SEL_001', ten: 'Con dấu tròn chính Cục Đăng ký giao dịch bảo đảm và Bồi thường nhà nước', donViSoHuu: 'CUC', donViVanThu: 'CUC-VP', taiKhoanVanThu: [], trangThai: 'Hoạt động', kichThuoc: 150 },
-        { ma: 'SEL_301', ten: 'Con dấu Trung tâm Đăng ký giao dịch, tài sản tại TP. Hà Nội', donViSoHuu: 'TT-HN', donViVanThu: 'TT-HN-VT', taiKhoanVanThu: [], trangThai: 'Hoạt động', kichThuoc: 150 },
-        { ma: 'SEL_302', ten: 'Con dấu thứ hai Trung tâm Đăng ký giao dịch, tài sản tại TP. Hà Nội', donViSoHuu: 'TT-HN', donViVanThu: 'TT-HN-VT', taiKhoanVanThu: ['Nguyễn Thị Thu Hà', 'Lê Văn Tùng'], trangThai: 'Hoạt động', kichThuoc: 130 },
-        { ma: 'SEL_311', ten: 'Con dấu Trung tâm Đăng ký giao dịch, tài sản tại TP. Hồ Chí Minh', donViSoHuu: 'TT-HCM', donViVanThu: 'TT-HCM-VT', taiKhoanVanThu: [], trangThai: 'Hoạt động', kichThuoc: 150 },
-        { ma: 'SEL_312', ten: 'Con dấu cũ Trung tâm Đăng ký giao dịch, tài sản tại TP. Hồ Chí Minh', donViSoHuu: 'TT-HCM', donViVanThu: 'TT-HCM-VT', taiKhoanVanThu: [], trangThai: 'Ngừng hoạt động', kichThuoc: 150 }
+        { ma: 'SEL_301', ten: 'Con dấu Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội', donViSoHuu: 'TT-HN', donViVanThu: 'TT-HN-VT', taiKhoanVanThu: [], trangThai: 'Hoạt động', kichThuoc: 150 },
+        { ma: 'SEL_302', ten: 'Con dấu thứ hai Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội', donViSoHuu: 'TT-HN', donViVanThu: 'TT-HN-VT', taiKhoanVanThu: ['Nguyễn Thị Thu Hà', 'Lê Văn Tùng'], trangThai: 'Hoạt động', kichThuoc: 130 },
+        { ma: 'SEL_311', ten: 'Con dấu Trung tâm Đăng ký giao dịch, tài sản tại Thành phố Hồ Chí Minh', donViSoHuu: 'TT-HCM', donViVanThu: 'TT-HCM-VT', taiKhoanVanThu: [], trangThai: 'Hoạt động', kichThuoc: 150 },
+        { ma: 'SEL_312', ten: 'Con dấu cũ Trung tâm Đăng ký giao dịch, tài sản tại Thành phố Hồ Chí Minh', donViSoHuu: 'TT-HCM', donViVanThu: 'TT-HCM-VT', taiKhoanVanThu: [], trangThai: 'Ngừng hoạt động', kichThuoc: 150 }
     ];
     // Người dùng giả lập: tài khoản có menu Ban hành văn bản; donVi = đơn vị của tài khoản (so với Đơn vị văn thư của con dấu)
     const VAI_TRO = [
-        { ma: 'VT-HN', ten: 'Văn thư - Trung tâm Đăng ký giao dịch, tài sản tại TP. Hà Nội - Nguyễn Thị Thu Hà (Văn thư của 02 con dấu Trung tâm)', hoTen: 'Nguyễn Thị Thu Hà', donVi: 'TT-HN-VT' },
-        { ma: 'VT-HN2', ten: 'Văn thư - Trung tâm Đăng ký giao dịch, tài sản tại TP. Hà Nội - Đặng Minh Quân', hoTen: 'Đặng Minh Quân', donVi: 'TT-HN-VT' },
-        { ma: 'VT-HCM', ten: 'Văn thư - Trung tâm Đăng ký giao dịch, tài sản tại TP. Hồ Chí Minh - Trần Thị Bích Ngọc', hoTen: 'Trần Thị Bích Ngọc', donVi: 'TT-HCM-VT' },
+        { ma: 'VT-HN', ten: 'Văn thư - Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội - Nguyễn Thị Thu Hà (Văn thư của 02 con dấu Trung tâm)', hoTen: 'Nguyễn Thị Thu Hà', donVi: 'TT-HN-VT' },
+        { ma: 'VT-HN2', ten: 'Văn thư - Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội - Đặng Minh Quân', hoTen: 'Đặng Minh Quân', donVi: 'TT-HN-VT' },
+        { ma: 'VT-HCM', ten: 'Văn thư - Trung tâm Đăng ký giao dịch, tài sản tại Thành phố Hồ Chí Minh - Trần Thị Bích Ngọc', hoTen: 'Trần Thị Bích Ngọc', donVi: 'TT-HCM-VT' },
         { ma: 'VT-CUC', ten: 'Văn thư - Văn phòng Cục - Lê Văn Tùng (Văn thư con dấu Cục và con dấu thứ hai Trung tâm Hà Nội)', hoTen: 'Lê Văn Tùng', donVi: 'CUC-VP' },
         { ma: 'CB-HN', ten: 'Phạm Quốc Bảo - Phòng Đăng ký, Trung tâm tại Hà Nội (có menu, không là Văn thư của con dấu nào)', hoTen: 'Phạm Quốc Bảo', donVi: 'TT-HN-DK' }
     ];
@@ -1540,8 +1540,8 @@ body .ui-gia-lap { top: 30px; right: 38px; }
     const LOAI_HS = ['Phiếu đăng ký', 'Yêu cầu cung cấp thông tin', 'Yêu cầu cung cấp bản sao', 'Chỉnh lý thông tin, Hủy và Khôi phục đăng ký'];
     // Người trình, người ký theo Đơn vị ban hành
     const NGUOI = {
-        'TT-HN': { cb: [['Đỗ Thị Lan Anh', 'Phòng Đăng ký - Trung tâm Đăng ký giao dịch, tài sản tại TP. Hà Nội'], ['Vũ Đức Thịnh', 'Phòng Cung cấp thông tin - Trung tâm Đăng ký giao dịch, tài sản tại TP. Hà Nội']], c1: ['Phan Thanh Hải', 'Trưởng phòng Đăng ký'], cc: [['Hoàng Văn Sơn', 'Giám đốc'], ['Ngô Thị Mai Phương', 'Phó Giám đốc']] },
-        'TT-HCM': { cb: [['Lý Thanh Tâm', 'Phòng Đăng ký - Trung tâm Đăng ký giao dịch, tài sản tại TP. Hồ Chí Minh']], c1: null, cc: [['Huỳnh Văn Phát', 'Giám đốc'], ['Đinh Thị Kim Yến', 'Phó Giám đốc']] },
+        'TT-HN': { cb: [['Đỗ Thị Lan Anh', 'Phòng Đăng ký - Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội'], ['Vũ Đức Thịnh', 'Phòng Cung cấp thông tin - Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội']], c1: ['Phan Thanh Hải', 'Trưởng phòng Đăng ký'], cc: [['Hoàng Văn Sơn', 'Giám đốc'], ['Ngô Thị Mai Phương', 'Phó Giám đốc']] },
+        'TT-HCM': { cb: [['Lý Thanh Tâm', 'Phòng Đăng ký - Trung tâm Đăng ký giao dịch, tài sản tại Thành phố Hồ Chí Minh']], c1: null, cc: [['Huỳnh Văn Phát', 'Giám đốc'], ['Đinh Thị Kim Yến', 'Phó Giám đốc']] },
         'CUC': { cb: [['Bùi Hải Nam', 'Phòng Nghiệp vụ đăng ký biện pháp bảo đảm - Cục Đăng ký giao dịch bảo đảm và Bồi thường nhà nước']], c1: ['Trịnh Thu Hương', 'Trưởng phòng Nghiệp vụ đăng ký'], cc: [['Đoàn Minh Khôi', 'Cục trưởng'], ['Tạ Thị Thu Hằng', 'Phó Cục trưởng']] }
     };
     const BEN_BD = ['Công ty TNHH Thương mại Minh Phát', 'Nguyễn Văn An', 'Công ty Cổ phần Vận tải Hòa Bình', 'Hợp tác xã Nông nghiệp Tân Lập', 'Trần Thị Bình', 'Công ty TNHH Cơ khí Đông Sơn', 'Lê Quang Vinh'];
@@ -1597,7 +1597,7 @@ body .ui-gia-lap { top: 30px; right: 38px; }
         });
         return ds;
     }
-    const KHOA_LUU = 'bpbd_ban_hanh_van_ban_v2';
+    const KHOA_LUU = 'bpbd_ban_hanh_van_ban_v3';
     let DS = (() => { try { const s = JSON.parse(localStorage.getItem(KHOA_LUU) || 'null'); if (Array.isArray(s) && s.length) return s; } catch (e) { /* bỏ qua */ } return taoMau(); })();
     const luu = () => { try { localStorage.setItem(KHOA_LUU, JSON.stringify(DS)); } catch (e) { /* bộ nhớ trình duyệt đầy: không chặn thao tác */ } };
 

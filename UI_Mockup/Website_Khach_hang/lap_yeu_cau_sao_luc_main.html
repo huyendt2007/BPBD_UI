@@ -597,8 +597,8 @@
         }
     </style>
     <!-- Quy tắc Font chữ và Cỡ chữ chung (18/12/2026) - kg/ui-mau/QUY_TAC_FONT_CHU.md -->
-    <link rel="stylesheet" href="../Common/quy_tac_font_chu.css?v=20261221h">
-    <script src="../Common/quy_tac_font_chu.js?v=20261221h" defer></script>
+    <link rel="stylesheet" href="../Common/quy_tac_font_chu.css?v=20261225a">
+    <script src="../Common/quy_tac_font_chu.js?v=20261225a" defer></script>
 </head>
 <body>
 
@@ -681,8 +681,8 @@
             <div class="form-group">
                 <label class="form-label" for="agency">Cơ quan tiếp nhận <span class="required-mark">*</span></label>
                 <select id="agency" class="form-select">
-                    <option value="Trung tâm Đăng ký giao dịch, tài sản tại Hà Nội" selected>Trung tâm Đăng ký giao dịch, tài sản tại Hà Nội</option>
-                    <option value="Trung tâm Đăng ký giao dịch, tài sản tại Đà Nẵng">Trung tâm Đăng ký giao dịch, tài sản tại Đà Nẵng</option>
+                    <option value="Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội" selected>Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội</option>
+                    <option value="Trung tâm Đăng ký giao dịch, tài sản tại thành phố Đà Nẵng">Trung tâm Đăng ký giao dịch, tài sản tại thành phố Đà Nẵng</option>
                     <option value="Trung tâm Đăng ký giao dịch, tài sản tại Thành phố Hồ Chí Minh">Trung tâm Đăng ký giao dịch, tài sản tại Thành phố Hồ Chí Minh</option>
                 </select>
             </div>
@@ -1241,11 +1241,11 @@
             // TH2: Quantity validation
             const copyQty = requiresQuantity ? parseInt(copyQtyRaw) : 1;
             if (requiresQuantity && (isNaN(copyQty) || copyQty <= 0 || copyQtyRaw.includes('.') || copyQtyRaw.includes(','))) {
-                showInputError(copyQtyInput, "Số lượng bản sao phải là số nguyên dương lớn hơn 0");
+                showInputError(copyQtyInput, "Giá trị Số lượng bản sao cần cấp bắt buộc phải lớn hơn 0.");
                 return;
             }
             if (requiresQuantity && copyQty > 100) {
-                showInputError(copyQtyInput, "Số lượng bản sao yêu cầu tối đa 100 bản trong một giao dịch");
+                showInputError(copyQtyInput, "Số lượng bản sao yêu cầu tối đa 100 bản trong một giao dịch.");
                 return;
             }
 

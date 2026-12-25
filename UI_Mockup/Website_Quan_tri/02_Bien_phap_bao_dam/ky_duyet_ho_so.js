@@ -1994,7 +1994,7 @@ function renderTabContentsOnly() {
             <div class="info-grid" style="${styleStrike}">
                 <div class="info-group" style="${showDiffOnly ? 'display: none;' : ''}">
                     <div class="info-label">Cơ quan tiếp nhận</div>
-                    <div class="info-value">Trung tâm Đăng ký giao dịch, tài sản tại Hà Nội</div>
+                    <div class="info-value">Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội</div>
                 </div>
                 <div class="info-group" style="${showDiffOnly ? 'display: none;' : ''}">
                     <div class="info-label">Loại hình giao dịch</div>

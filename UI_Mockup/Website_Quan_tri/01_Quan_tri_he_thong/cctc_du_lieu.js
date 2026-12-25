@@ -120,7 +120,7 @@ window.CCTC_DU_LIEU = [
             },
             {
                 id: "TT1-01",
-                name: "Trung tâm Đăng ký giao dịch, tài sản tại Thành phố Hà Nội",
+                name: "Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội",
                 stt: "",
                 parentId: "CĐK-01",
                 loai: "Nội bộ",
@@ -139,7 +139,7 @@ window.CCTC_DU_LIEU = [
             },
             {
                 id: "TT2-01",
-                name: "Trung tâm Đăng ký giao dịch, tài sản tại Thành phố Đà Nẵng",
+                name: "Trung tâm Đăng ký giao dịch, tài sản tại thành phố Đà Nẵng",
                 stt: "",
                 parentId: "CĐK-01",
                 loai: "Nội bộ",

@@ -10,7 +10,7 @@
     const REVIEW_KEY = 'tl_review_v2';
     const KET_QUA = ['Hợp lệ - bảo đảm nhiều nghĩa vụ', 'Nộp trùng - đã xử lý', 'Khác'];
     const SCOPE_STATUS = ['Chờ duyệt', 'Duyệt chờ ký', 'Chờ ký', 'Hoàn thành'];
-    const UNIT = 'Trung tâm Đăng ký giao dịch, tài sản tại Thành phố Hà Nội';
+    const UNIT = 'Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội';
     const LOAI_TS = {
         vehicle: 'Phương tiện giao thông cơ giới đường bộ, xe máy chuyên dùng CÓ số khung (ô tô, mô tô, xe gắn máy...)',
         ship: 'Tài sản bảo đảm là tàu cá; phương tiện giao thông đường thủy nội địa; phương tiện giao thông đường sắt',

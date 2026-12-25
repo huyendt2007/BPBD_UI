@@ -12,10 +12,11 @@
     <link rel="stylesheet" href="chinh_ly_common.css">
     <script src="../../Common/iframe_helper.js"></script>
     <!-- Quy tắc Font chữ và Cỡ chữ chung (18/12/2026) - Tai_lieu_thiet_ke/De_xuat_Quy_tac_Font_chu.md -->
-    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261221h">
-    <script src="../../Common/quy_tac_font_chu.js?v=20261221h" defer></script>
+    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261225a">
+    <script src="../../Common/quy_tac_font_chu.js?v=20261225a" defer></script>
 <!-- Popup Xác nhận dùng chung của BPBĐ (nút Hủy bỏ / Đồng ý) -->
-<script src="bpbd_popup_xac_nhan.js?v=20261221a"></script>
+<script src="bpbd_popup_xac_nhan.js?v=20261225a"></script>
+    <style>/* Tên Trung tâm dài: cột Đơn vị công tác rộng hơn để không bị cắt chữ */ @media (min-width: 1181px) { .cl-grid-4.o-don-vi-rong { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.6fr) minmax(0, 1fr); } }</style>
 </head>
 <!--
     MH02 - Màn hình Lập đề nghị chỉnh lý, hủy và khôi phục đăng ký
@@ -43,7 +44,7 @@
         <div class="cl-card">
             <div class="cl-card-header"><span class="cl-card-title"><i class="fa-solid fa-circle-info"></i> Thông tin chung đề nghị</span></div>
             <div class="cl-card-body">
-                <div class="cl-grid-4" style="margin-bottom:14px;">
+                <div class="cl-grid-4 o-don-vi-rong" style="margin-bottom:14px;">
                     <div class="cl-form-group"><label class="cl-label">Mã đề nghị <span class="cl-req">*</span></label><input class="cl-input" id="txtMaDeNghi" readonly></div>
                     <div class="cl-form-group"><label class="cl-label">Cán bộ lập đề nghị <span class="cl-req">*</span></label><input class="cl-input" id="txtNguoiLap" readonly></div>
                     <div class="cl-form-group"><label class="cl-label">Đơn vị công tác <span class="cl-req">*</span></label><input class="cl-input" id="txtDonVi" readonly></div>
@@ -144,9 +145,9 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
-<script src="chinh_ly_common.js?v=20261218cfm"></script>
+<script src="chinh_ly_common.js?v=20261224tt"></script>
 <script src="bpbd_tai_lieu_dinh_kem.js?v=20261127tl2"></script>
-<script src="trung_lap_common.js?v=20261218cfm"></script>
+<script src="trung_lap_common.js?v=20261224tt"></script>
 <script>
 (function () {
     const C = CLDK;
@@ -518,7 +519,7 @@
 })();
 </script>
     <script src="../../Common/grid_align.js?v=20261030s2"></script>
-    <script src="bpbd_dong_bo_giao_dien.js?v=20261221e"></script>
+    <script src="bpbd_dong_bo_giao_dien.js?v=20261225a"></script>
     <script src="bpbd_bo_cuc_co_dinh.js?v=20261127bc5"></script>
 </body>
 </html>

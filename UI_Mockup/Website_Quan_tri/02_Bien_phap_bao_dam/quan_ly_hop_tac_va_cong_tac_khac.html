@@ -46,7 +46,7 @@
   --border-color: #E2E8F0;
   --border-input: #CBD5E1;
 
-  --font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-family: Arial, Helvetica, sans-serif;
   --base-size: 14px;
   --control-size: 13px;
   --heading-size: 16px;
@@ -914,6 +914,9 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
     })();
     </script>
     <!-- DDC-KET-THUC -->
+    <!-- Quy tắc Font chữ và Cỡ chữ chung - kg/ui-mau/QUY_TAC_FONT_CHU.md -->
+    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261225a">
+    <script src="../../Common/quy_tac_font_chu.js?v=20261225a" defer></script>
 </head>
 <body>
 <div class="container">
@@ -1498,12 +1501,12 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
     const soNgay = (a, b) => Math.round((b - a) / 86400000);
 
     /* ---------- Danh mục dùng chung (giống mockup báo cáo kết quả công tác) ---------- */
-    const DON_VI = ['Văn phòng Cục', 'Trung tâm Đăng ký giao dịch, tài sản tại Hà Nội', 'Trung tâm Đăng ký giao dịch, tài sản tại TP. Hồ Chí Minh', 'Trung tâm Đăng ký giao dịch, tài sản tại Đà Nẵng'];
+    const DON_VI = ['Văn phòng Cục', 'Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội', 'Trung tâm Đăng ký giao dịch, tài sản tại Thành phố Hồ Chí Minh', 'Trung tâm Đăng ký giao dịch, tài sản tại thành phố Đà Nẵng'];
     const CAN_BO = {
         'Văn phòng Cục': ['Nguyễn Thu Hà', 'Trần Minh Đức'],
-        'Trung tâm Đăng ký giao dịch, tài sản tại Hà Nội': ['Lê Ngọc Lan', 'Phạm Quang Huy'],
-        'Trung tâm Đăng ký giao dịch, tài sản tại TP. Hồ Chí Minh': ['Vũ Thanh Tâm', 'Đặng Gia Linh'],
-        'Trung tâm Đăng ký giao dịch, tài sản tại Đà Nẵng': ['Bùi Hữu Nam', 'Hoàng Mai Anh']
+        'Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội': ['Lê Ngọc Lan', 'Phạm Quang Huy'],
+        'Trung tâm Đăng ký giao dịch, tài sản tại Thành phố Hồ Chí Minh': ['Vũ Thanh Tâm', 'Đặng Gia Linh'],
+        'Trung tâm Đăng ký giao dịch, tài sản tại thành phố Đà Nẵng': ['Bùi Hữu Nam', 'Hoàng Mai Anh']
     };
     const TT = { 'Chưa thực hiện': 'badge-secondary', 'Đang thực hiện': 'badge-info', 'Đã hoàn thành': 'badge-success', 'Hủy': 'badge-danger' };
     const DS_TT = Object.keys(TT);
@@ -1697,7 +1700,7 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
         const k = UI.esc($('locTu').value.trim()).toLowerCase();
         const v = id => $(id).value;
         ketQua = DS.filter(r => {
-            if (k && !(r.ma.toLowerCase().includes(k) || r.thuong(ten).includes(k))) return false;
+            if (k && !(r.ma.toLowerCase().includes(k) || r.ten.toLowerCase().includes(k))) return false;
             if (v('locNhom') && r.nhom !== v('locNhom')) return false;
             if (v('locLoai') && r.loai !== v('locLoai')) return false;
             if (v('locTt') && r.tt !== v('locTt')) return false;

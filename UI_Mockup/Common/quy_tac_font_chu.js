@@ -20,10 +20,10 @@
    - Độ đậm chỉ 400 và 600: ≥ 550 → 600, < 550 → 400.
        Nhãn trường, giá trị xem chi tiết, nút, tab, menu, breadcrumb, nhãn trạng thái, số liệu thống kê → 400.
        Tiêu đề cột bảng, trang đang chọn của phân trang → 600.
-   - Font Arial, Helvetica, Segoe UI, Roboto, system-ui → Inter.
+   - Font Inter, Helvetica, Segoe UI, Roboto, system-ui → Arial.
    - Ô nhập, ô chọn, nút đang cao 34 – 44px → 32px (controlHeight); nút chỉ có icon → vuông 32px.
        Không đổi tab, mục menu, lịch chọn ngày, vùng văn bản nhiều dòng.
-   Bỏ qua: vùng xem trước văn bản, biểu mẫu (Times New Roman), icon (Font Awesome),
+   Bỏ qua: vùng xem trước văn bản, biểu mẫu (Times New Roman; riêng ô chữ ký, dấu dùng Inter đổi sang Arial), icon (Font Awesome),
    SVG, biểu đồ, chữ chạy kỹ thuật (monospace chỉ quy đổi cỡ, giữ font).
    Gỡ áp dụng: xóa 2 dòng nạp quy_tac_font_chu.css / .js trong <head> của trang.
    ===================================================================== */
@@ -32,7 +32,7 @@
     if (window.__QUY_TAC_FONT_CHU__) return;
     window.__QUY_TAC_FONT_CHU__ = true;
 
-    var FONT_CHUNG = '"Inter", "Segoe UI", Roboto, Arial, sans-serif';
+    var FONT_CHUNG = 'Arial, Helvetica, sans-serif';
     var BO_QUA_THE = { SCRIPT: 1, STYLE: 1, LINK: 1, META: 1, NOSCRIPT: 1, BR: 1, HR: 1, IMG: 1, CANVAS: 1, IFRAME: 1, VIDEO: 1, AUDIO: 1, TEMPLATE: 1 };
     var VAI_TRO_TOI_THIEU_14 = 'td,th,label,input,select,textarea,button,.form-label,.form-control,.form-select,.btn,.page-btn';
     var VAI_TRO_TIEU_DE_POPUP = '.modal-title,.modal-header h1,.modal-header h2,.modal-header h3,.modal-header h4,.modal-header h5,.confirm-modal-header';
@@ -52,7 +52,7 @@
         'nav,nav *,aside,aside *,.sidebar,.sidebar *,.menu-item,.nav-item,.breadcrumb,.breadcrumb *';
     // Ant Design: tiêu đề cột Table, trang đang chọn của Pagination dùng fontWeightStrong 600
     var VAI_TRO_DAM = 'th,th *,.page-btn.active,.page-item.active,.page-item.active *,[aria-current="page"]';
-    var FONT_DOI = /^(arial|helvetica|helvetica neue|segoe ui|roboto|system-ui|-apple-system|blinkmacsystemfont|sans-serif|tahoma|verdana)$/;
+    var FONT_DOI = /^(inter|helvetica|helvetica neue|segoe ui|roboto|system-ui|-apple-system|blinkmacsystemfont|sans-serif|tahoma|verdana)$/;
     var LA_SO_LIEU = /^[+\-–]?[\d\s.,:%\/+\-–]*\d[\d\s.,:%\/]*(\s*(vnđ|vnd|đ|đồng|%|giờ|phút))?$/i;
 
     // Ô nhập, ô chọn, nút theo controlHeight 32px của Ant Design (Dev đo 32px): ô cao 34 – 44px về 32px
@@ -195,9 +195,20 @@
         return false;
     }
 
+    // Ô chữ ký, dấu, nhãn nằm trong vùng văn bản: giữ cỡ và độ đậm, chỉ đổi Inter sang font chung
+    function laInter(el) {
+        if (typeof SVGElement !== 'undefined' && el instanceof SVGElement) return false;
+        return /^["']?inter["']?\s*(,|$)/i.test(window.getComputedStyle(el).fontFamily || '');
+    }
+    function doiInterTrongVanBan(goc, chiGoc) {
+        var ds = [goc];
+        if (!chiGoc) ds = ds.concat(Array.prototype.slice.call(goc.getElementsByTagName('*')));
+        ds.filter(laInter).forEach(function (el) { el.style.setProperty('font-family', FONT_CHUNG, 'important'); });
+    }
+
     function xuLy(goc, chiGoc) {
         if (!goc || goc.nodeType !== 1) return;
-        if (trongVungBoQua(goc)) return;
+        if (trongVungBoQua(goc)) { doiInterTrongVanBan(goc, chiGoc); return; }
         var ds = [goc];
         if (!chiGoc) {
             var con = goc.getElementsByTagName('*');
@@ -210,7 +221,7 @@
         var coDaXet = (typeof Map === 'function') ? new Map() : null;
         for (var k = 0; k < ds.length; k++) {
             var el = ds[k];
-            if (gocBoQua && gocBoQua.contains(el)) continue;
+            if (gocBoQua && gocBoQua.contains(el)) { if (laInter(el)) keHoach.push([el, 'font-family', FONT_CHUNG]); continue; }
             gocBoQua = null;
             if (BO_QUA_THE[el.tagName]) continue;
             if (typeof SVGElement !== 'undefined' && el instanceof SVGElement) { gocBoQua = el; continue; }

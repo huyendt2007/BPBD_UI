@@ -3011,7 +3011,7 @@ function renderTabContentsOnly() {
             <div class="info-grid" style="${styleStrike}">
                 <div class="info-group" style="${showDiffOnly ? 'display: none;' : ''}">
                     <div class="info-label">Cơ quan tiếp nhận</div>
-                    <div class="info-value">Trung tâm Đăng ký giao dịch, tài sản tại Hà Nội</div>
+                    <div class="info-value">Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội</div>
                 </div>
                 <div class="info-group" style="${showDiffOnly ? 'display: none;' : ''}">
                     <div class="info-label">Loại hình giao dịch</div>
@@ -3493,7 +3493,7 @@ function openModalPreview(type, commentText = '') {
             </div>
             <p><b>Số hồ sơ xử lý:</b> ${currentProfile ? currentProfile.id : 'GDBD-2026-000812'}</p>
             <p><b>Loại giao dịch:</b> ${currentProfile ? currentProfile.type : 'Đăng ký biện pháp bảo đảm'}</p>
-            <p><b>Cơ quan cấp chứng nhận:</b> Trung tâm Đăng ký giao dịch, tài sản tại Hà Nội</p>
+            <p><b>Cơ quan cấp chứng nhận:</b> Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội</p>
             <p><b>Bên bảo đảm:</b> ${currentProfile ? currentProfile.customer : 'Công ty Cổ phần Đầu tư Minh Tâm'}</p>
             <p><b>Bên nhận bảo đảm:</b> ${currentProfile ? currentProfile.mortgagee : 'Ngân hàng BIDV'}</p>
             <p><b>Thời điểm xác thực hệ thống:</b> 30/06/2026 18:00:00 (Thời điểm phê duyệt ký số của Lãnh đạo)</p>
@@ -3517,7 +3517,7 @@ function openModalPreview(type, commentText = '') {
                 THÔNG BÁO VỀ VIỆC TỪ CHỐI TIẾP NHẬN, GIẢI QUYẾT HỒ SƠ
             </div>
             <p><b>Kính gửi:</b> ${currentProfile ? currentProfile.customer : 'Khách hàng nộp hồ sơ'}</p>
-            <p>Trung tâm Đăng ký giao dịch, tài sản tại Hà Nội xin thông báo từ chối giải quyết đối với yêu cầu đăng ký hồ sơ số: <b>${currentProfile ? currentProfile.id : 'BD-001'}</b>.</p>
+            <p>Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội xin thông báo từ chối giải quyết đối với yêu cầu đăng ký hồ sơ số: <b>${currentProfile ? currentProfile.id : 'BD-001'}</b>.</p>
             <p><b>LÝ DO TỪ CHỐI TIẾP NHẬN:</b> <span style="color: red; font-weight: 600;">${reason}</span></p>
             <p>Đề nghị quý khách hàng kiểm tra lại thông tin và lập hồ sơ mới hoàn toàn trên cổng dịch vụ công trực tuyến theo đúng quy định.</p>
         `;

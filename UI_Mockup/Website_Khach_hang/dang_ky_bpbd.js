@@ -2054,12 +2054,19 @@ const initApp = () => {
         if (document.getElementById('chkChungKhoan').checked) {
             batBuoc('ck_moTa');
             const timeInputs = document.querySelectorAll('#gridChungKhoan tbody input[type="number"]');
-            timeInputs.forEach(ti => {
-                if (!ti.value.trim()) {
-                    ti.classList.add('is-invalid');
-                    formValid = false;
-                }
+            const namNay = new Date().getFullYear();
+            const khoang = [[0, 23, 'Giờ không hợp lệ (0-23).'], [0, 59, 'Phút không hợp lệ (0-59).'], [1, 31, 'Ngày không hợp lệ (1-31).'], [1, 12, 'Tháng không hợp lệ (1-12).'], [1900, namNay, 'Năm không hợp lệ.']];
+            let thoiDiemHopLe = true;
+            timeInputs.forEach((ti, i) => {
+                const gt = ti.value.trim();
+                if (!gt) { thoiDiemHopLe = false; addFormError(ti, 'Đây là trường bắt buộc'); }
+                else if (!/^\d+$/.test(gt) || +gt < khoang[i][0] || +gt > khoang[i][1]) { thoiDiemHopLe = false; addFormError(ti, khoang[i][2]); }
             });
+            if (thoiDiemHopLe) {
+                const [, , ngay, thang, nam] = Array.from(timeInputs).map(ti => +ti.value);
+                if (ngay > new Date(nam, thang, 0).getDate()) addFormError(timeInputs[2], 'Ngày không hợp lệ với tháng, năm đã nhập.');
+                else if (new Date(nam, thang - 1, ngay) > new Date()) addFormError(timeInputs[2], 'Ngày nhập vào không được lớn hơn ngày hiện tại');
+            }
         }
 
         assetDescriptionFields.forEach(field => {

@@ -127,7 +127,7 @@
                 <div style="position:absolute;top:36%;left:14%;transform:rotate(-32deg);font-size:72px;font-weight:900;color:rgba(220,38,38,.1);letter-spacing:10px;pointer-events:none">DỰ THẢO</div>
                 <div style="text-align:right;font-style:italic;font-size:13px">Mẫu số 10d</div>
                 <table style="width:100%;border-collapse:collapse"><tr>
-                    <td style="width:45%;text-align:center;font-size:13px">CỤC ĐĂNG KÝ GIAO DỊCH BẢO ĐẢM VÀ BỒI THƯỜNG NHÀ NƯỚC<br><b>TRUNG TÂM ĐĂNG KÝ GIAO DỊCH, TÀI SẢN TẠI TP. HÀ NỘI</b></td>
+                    <td style="width:45%;text-align:center;font-size:13px">CỤC ĐĂNG KÝ GIAO DỊCH BẢO ĐẢM VÀ BỒI THƯỜNG NHÀ NƯỚC<br><b>TRUNG TÂM ĐĂNG KÝ GIAO DỊCH, TÀI SẢN TẠI THÀNH PHỐ HÀ NỘI</b></td>
                     <td style="text-align:center;font-size:13px"><b>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</b><br><b>Độc lập - Tự do - Hạnh phúc</b></td>
                 </tr></table>
                 <p style="font-size:13px">Mã hồ sơ TTHC: <b>${esc(item.id)}</b></p>
@@ -135,13 +135,13 @@
                 <h3 style="text-align:center;margin:10px 0">VĂN BẢN CUNG CẤP THÔNG TIN VỀ BIỆN PHÁP BẢO ĐẢM BẰNG ĐỘNG SẢN, CÂY HẰNG NĂM, CÔNG TRÌNH TẠM</h3>
                 <p>Người yêu cầu cung cấp thông tin: <b>${esc(item.requester)}</b></p>
                 <p>Địa chỉ liên hệ: ${esc(item.address)}</p>
-                <p style="text-align:center"><b>TRUNG TÂM ĐĂNG KÝ GIAO DỊCH, TÀI SẢN TẠI TP. HÀ NỘI</b></p>
+                <p style="text-align:center"><b>TRUNG TÂM ĐĂNG KÝ GIAO DỊCH, TÀI SẢN TẠI THÀNH PHỐ HÀ NỘI</b></p>
                 <p>1. Việc tra cứu thông tin được thực hiện theo tiêu chí sau đây:</p>
                 ${cb(item.criteria === 'Bên bảo đảm' && s.subjectType !== 'Tổ chức nước ngoài', 'Số giấy tờ xác định tư cách pháp lý của bên bảo đảm', s.subjectValue)}
                 ${cb(item.criteria === 'Bên bảo đảm' && s.subjectType === 'Tổ chức nước ngoài', 'Tên của bên bảo đảm là tổ chức nước ngoài', s.subjectValue)}
                 ${cb(item.criteria === 'Số khung', 'Số khung của phương tiện giao thông cơ giới', item.inputData)}
                 ${cb(item.criteria === 'Số đăng ký', 'Số đăng ký biện pháp bảo đảm', item.inputData)}
-                <p>2. Thông tin về biện pháp bảo đảm bằng động sản, cây hằng năm, công trình tạm tra cứu tại thời điểm ${esc(lookupAt)} được Trung tâm Đăng ký giao dịch, tài sản tại TP. Hà Nội cung cấp kèm theo Văn bản này.</p>
+                <p>2. Thông tin về biện pháp bảo đảm bằng động sản, cây hằng năm, công trình tạm tra cứu tại thời điểm ${esc(lookupAt)} được Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội cung cấp kèm theo Văn bản này.</p>
                 <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:18px">
                     <div style="width:90px;height:90px;border:1px dashed #94a3b8;display:flex;align-items:center;justify-content:center;font-size:11px;color:#64748b;text-align:center">QR xác thực<br>(Dự thảo)</div>
                     <div style="text-align:center;width:330px"><b>NGƯỜI CÓ THẨM QUYỀN CỦA TRUNG TÂM ĐĂNG KÝ GIAO DỊCH, TÀI SẢN</b><br><i>(Ký, ghi rõ họ và tên, chức danh, đóng dấu)</i>

@@ -787,8 +787,9 @@
         }
     </style>
     <!-- Quy tắc Font chữ và Cỡ chữ chung (18/12/2026) - Tai_lieu_thiet_ke/De_xuat_Quy_tac_Font_chu.md -->
-    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261221h">
-    <script src="../../Common/quy_tac_font_chu.js?v=20261221h" defer></script>
+    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261225a">
+    <script src="../../Common/quy_tac_font_chu.js?v=20261225a" defer></script>
+    <style>/* Tên Trung tâm dài: popup rộng hơn để ô Trung tâm Đăng ký mặc định không bị cắt chữ */ @media (min-width: 1181px) { #accountModal .modal-content { width: 1080px; max-width: 95vw; } }</style>
 </head>
 <body>
 <div class="container">
@@ -822,9 +823,9 @@
                     <label class="form-label">Trung tâm đăng ký</label>
                     <select id="filterCenter" class="form-select">
                         <option value="">-- Tất cả --</option>
-                        <option value="TT1">TT1 - Trung tâm ĐK tại Hà Nội</option>
-                        <option value="TT2">TT2 - Trung tâm ĐK tại TP.HCM</option>
-                        <option value="TT3">TT3 - Trung tâm ĐK tại Đà Nẵng</option>
+                        <option value="TT1">TT1 - Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội</option>
+                        <option value="TT2">TT2 - Trung tâm Đăng ký giao dịch, tài sản tại Thành phố Hồ Chí Minh</option>
+                        <option value="TT3">TT3 - Trung tâm Đăng ký giao dịch, tài sản tại thành phố Đà Nẵng</option>
                     </select>
                 </div>
                 <div class="form-group">
@@ -1068,9 +1069,9 @@
                     <div class="form-group">
                         <label class="form-label">Trung tâm Đăng ký mặc định <span class="required-mark">*</span></label>
                         <select id="inpPerCenter" class="form-select" onchange="clearInlineError(this);">
-                            <option value="TT1 - Trung tâm ĐK tại Hà Nội">TT1 - Trung tâm ĐK tại Hà Nội</option>
-                            <option value="TT2 - Trung tâm ĐK tại TP.HCM">TT2 - Trung tâm ĐK tại TP.HCM</option>
-                            <option value="TT3 - Trung tâm ĐK tại Đà Nẵng">TT3 - Trung tâm ĐK tại Đà Nẵng</option>
+                            <option value="TT1 - Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội">TT1 - Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội</option>
+                            <option value="TT2 - Trung tâm Đăng ký giao dịch, tài sản tại Thành phố Hồ Chí Minh">TT2 - Trung tâm Đăng ký giao dịch, tài sản tại Thành phố Hồ Chí Minh</option>
+                            <option value="TT3 - Trung tâm Đăng ký giao dịch, tài sản tại thành phố Đà Nẵng">TT3 - Trung tâm Đăng ký giao dịch, tài sản tại thành phố Đà Nẵng</option>
                         </select>
                     </div>
                     <div class="form-group">
@@ -1193,9 +1194,9 @@
                         <div class="form-group">
                             <label class="form-label">Trung tâm Đăng ký mặc định <span class="required-mark">*</span></label>
                             <select id="inpOrgCenter" class="form-select">
-                                <option value="TT1 - Trung tâm ĐK tại Hà Nội">TT1 - Trung tâm ĐK tại Hà Nội</option>
-                                <option value="TT2 - Trung tâm ĐK tại TP.HCM">TT2 - Trung tâm ĐK tại TP.HCM</option>
-                                <option value="TT3 - Trung tâm ĐK tại Đà Nẵng">TT3 - Trung tâm ĐK tại Đà Nẵng</option>
+                                <option value="TT1 - Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội">TT1 - Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội</option>
+                                <option value="TT2 - Trung tâm Đăng ký giao dịch, tài sản tại Thành phố Hồ Chí Minh">TT2 - Trung tâm Đăng ký giao dịch, tài sản tại Thành phố Hồ Chí Minh</option>
+                                <option value="TT3 - Trung tâm Đăng ký giao dịch, tài sản tại thành phố Đà Nẵng">TT3 - Trung tâm Đăng ký giao dịch, tài sản tại thành phố Đà Nẵng</option>
                             </select>
                         </div>
                         <div class="form-group">
@@ -2084,7 +2085,7 @@
         document.getElementById('inpPerCountry').value = 'Việt Nam';
         document.getElementById('inpPerClassification').value = 'Trong nước';
         document.getElementById('inpPerPhone').value = '';
-        document.getElementById('inpPerCenter').value = 'TT1 - Trung tâm ĐK tại Hà Nội';
+        document.getElementById('inpPerCenter').value = 'TT1 - Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội';
         document.getElementById('inpPerProvinceSelect').value = '';
         document.getElementById('inpPerWardSelect').innerHTML = '<option value="">-- Vui lòng chọn Tỉnh/Thành phố trước --</option>';
         document.getElementById('inpPerAddress').value = '';
@@ -2104,7 +2105,7 @@
         document.getElementById('inpOrgPhone').value = '';
         document.getElementById('inpOrgCountry').value = 'Việt Nam';
         document.getElementById('inpOrgClassification').value = 'Trong nước';
-        document.getElementById('inpOrgCenter').value = 'TT1 - Trung tâm ĐK tại Hà Nội';
+        document.getElementById('inpOrgCenter').value = 'TT1 - Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội';
         document.getElementById('inpOrgProvinceSelect').value = '';
         document.getElementById('inpOrgAddress').value = '';
         document.getElementById('inpOrgRepName').value = '';
@@ -2146,7 +2147,7 @@
             document.getElementById('inpPerCountry').value = item.nationality || 'Việt Nam';
             document.getElementById('inpPerClassification').value = item.classification || 'Trong nước';
             document.getElementById('inpPerPhone').value = item.phone || '';
-            document.getElementById('inpPerCenter').value = item.center === 'TT1' ? 'TT1 - Trung tâm ĐK tại Hà Nội' : (item.center === 'TT2' ? 'TT2 - Trung tâm ĐK tại TP.HCM' : 'TT3 - Trung tâm ĐK tại Đà Nẵng');
+            document.getElementById('inpPerCenter').value = item.center === 'TT1' ? 'TT1 - Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội' : (item.center === 'TT2' ? 'TT2 - Trung tâm Đăng ký giao dịch, tài sản tại Thành phố Hồ Chí Minh' : 'TT3 - Trung tâm Đăng ký giao dịch, tài sản tại thành phố Đà Nẵng');
             document.getElementById('inpPerAddress').value = item.addressDetail || '';
 
             onPerCountryChanged();
@@ -2189,7 +2190,7 @@
             document.getElementById('inpOrgPhone').value = item.phone || '';
             document.getElementById('inpOrgCountry').value = item.nationality || 'Việt Nam';
             document.getElementById('inpOrgClassification').value = item.classification || 'Trong nước';
-            document.getElementById('inpOrgCenter').value = item.center === 'TT1' ? 'TT1 - Trung tâm ĐK tại Hà Nội' : (item.center === 'TT2' ? 'TT2 - Trung tâm ĐK tại TP.HCM' : 'TT3 - Trung tâm ĐK tại Đà Nẵng');
+            document.getElementById('inpOrgCenter').value = item.center === 'TT1' ? 'TT1 - Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội' : (item.center === 'TT2' ? 'TT2 - Trung tâm Đăng ký giao dịch, tài sản tại Thành phố Hồ Chí Minh' : 'TT3 - Trung tâm Đăng ký giao dịch, tài sản tại thành phố Đà Nẵng');
             document.getElementById('inpOrgAddress').value = item.addressDetail || '';
             document.getElementById('inpOrgRepName').value = item.representative || '';
             document.getElementById('inpOrgRepDocType').value = item.repDocType || 'Căn cước công dân';

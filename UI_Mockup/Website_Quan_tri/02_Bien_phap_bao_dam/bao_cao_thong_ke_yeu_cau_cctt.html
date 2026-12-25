@@ -862,8 +862,8 @@
         }
     </style>
     <!-- Quy tắc Font chữ và Cỡ chữ chung (18/12/2026) - Tai_lieu_thiet_ke/De_xuat_Quy_tac_Font_chu.md -->
-    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261221h">
-    <script src="../../Common/quy_tac_font_chu.js?v=20261221h" defer></script>
+    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261225a">
+    <script src="../../Common/quy_tac_font_chu.js?v=20261225a" defer></script>
 </head>
 <!-- UC271 - Báo cáo thống kê yêu cầu cung cấp thông tin về biện pháp bảo đảm (đề xuất mockup, chưa có SRS) -->
 <body>
@@ -932,9 +932,9 @@
                     <div class="form-group"><label class="form-label" for="fDonVi">Đơn vị giải quyết</label>
                         <select class="form-select" id="fDonVi">
                             <option value="">Tất cả</option>
-                            <option value="TT1">Trung tâm Đăng ký giao dịch, tài sản tại Hà Nội</option>
-                            <option value="TT2">Trung tâm Đăng ký giao dịch, tài sản tại TP. Hồ Chí Minh</option>
-                            <option value="TT3">Trung tâm Đăng ký giao dịch, tài sản tại Đà Nẵng</option>
+                            <option value="TT1">Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội</option>
+                            <option value="TT2">Trung tâm Đăng ký giao dịch, tài sản tại Thành phố Hồ Chí Minh</option>
+                            <option value="TT3">Trung tâm Đăng ký giao dịch, tài sản tại thành phố Đà Nẵng</option>
                         </select></div>
                     <div class="form-group"><label class="form-label" for="fTieuChi">Tiêu chí yêu cầu</label>
                         <select class="form-select" id="fTieuChi">
@@ -1066,9 +1066,9 @@
     const TODAY = new Date(2026, 11, 7); // Ngày hiện tại của mockup
 
     const DON_VI = [
-        { v: 'TT1', t: 'Trung tâm Đăng ký giao dịch, tài sản tại Hà Nội' },
-        { v: 'TT2', t: 'Trung tâm Đăng ký giao dịch, tài sản tại TP. Hồ Chí Minh' },
-        { v: 'TT3', t: 'Trung tâm Đăng ký giao dịch, tài sản tại Đà Nẵng' }
+        { v: 'TT1', t: 'Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội' },
+        { v: 'TT2', t: 'Trung tâm Đăng ký giao dịch, tài sản tại Thành phố Hồ Chí Minh' },
+        { v: 'TT3', t: 'Trung tâm Đăng ký giao dịch, tài sản tại thành phố Đà Nẵng' }
     ];
     const TIEU_CHI = [{ v: 'SDK', t: 'Số đăng ký' }, { v: 'BBD', t: 'Bên bảo đảm' }, { v: 'SK', t: 'Số khung' }];
     const NGUOI_YC = [{ v: 'TC', t: 'Tổ chức' }, { v: 'CN', t: 'Cá nhân' }];
@@ -1270,6 +1270,6 @@ ${paper.querySelector('#bcTable').outerHTML}
     render();
 })();
 </script>
-<script src="bpbd_dong_bo_giao_dien.js?v=20261221e"></script>
+<script src="bpbd_dong_bo_giao_dien.js?v=20261225a"></script>
 </body>
 </html>

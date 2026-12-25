@@ -36,7 +36,7 @@ document.addEventListener('DOMContentLoaded', function () {
             contractDate: "04/01/2026",
             transactionType: "Biện pháp bảo đảm",
             measureType: "Thế chấp",
-            receivingAgency: "Trung tâm Đăng ký giao dịch, tài sản của Bộ Tư pháp tại TP. Hà Nội",
+            receivingAgency: "Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội",
             assetDescription: "Các phương tiện giao thông cơ giới đường bộ và các tài sản khác thuộc quyền sở hữu của bên bảo đảm để bảo đảm cho toàn bộ nghĩa vụ nợ của bên bảo đảm đối với bên nhận bảo đảm.",
             securingParties: [
                 {
@@ -255,13 +255,13 @@ document.addEventListener('DOMContentLoaded', function () {
     const contractTypeBlock = document.getElementById('refContractTypeBlock');
     if (baselineData.transactionType === 'Hợp đồng') {
         if (measureTypeBlock) measureTypeBlock.style.display = 'none';
-        if (contractTypeBlock) contractTypeBlock.style.display = 'block';
+        if (contractTypeBlock) contractTypeBlock.style.display = '';
         const refTxTypeSelect = document.getElementById('refTxType');
         if (refTxTypeSelect) {
             refTxTypeSelect.innerHTML = '<option value="Hợp đồng" selected>Hợp đồng</option>';
         }
     } else {
-        if (measureTypeBlock) measureTypeBlock.style.display = 'block';
+        if (measureTypeBlock) measureTypeBlock.style.display = '';
         if (contractTypeBlock) contractTypeBlock.style.display = 'none';
         const refTxTypeSelect = document.getElementById('refTxType');
         if (refTxTypeSelect) {
@@ -803,7 +803,7 @@ document.addEventListener('DOMContentLoaded', function () {
             exemptionTypeText: isExempt ? "Thuộc diện miễn nộp phí" : "Không thuộc diện miễn nộp phí",
             feeAmount: feeAmount,
             uploadedFiles: uploadedFiles,
-            receivingAgency: refReceiverSelect ? refReceiverSelect.value : (baselineData.receivingAgency || "Trung tâm Đăng ký giao dịch, tài sản của Bộ Tư pháp tại TP. Hà Nội"),
+            receivingAgency: refReceiverSelect ? refReceiverSelect.value : (baselineData.receivingAgency || "Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội"),
             securingParties: baselineData.securingParties || [],
             securedParties: baselineData.securedParties || [],
             assets: totalAssets,

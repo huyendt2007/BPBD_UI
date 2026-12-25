@@ -1838,7 +1838,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 node.data.contractType = "Hợp đồng chuyển giao quyền đòi nợ, khoản phải thu, quyền yêu cầu thanh toán khác";
             }
             node.data.scale = "Bên bảo đảm sử dụng khoản vay cho tiêu dùng cá nhân";
-            node.data.receivingAgency = "Trung tâm đăng ký, giao dịch tài sản tại TP Hà Nội";
+            node.data.receivingAgency = "Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội";
 
             // Giả lập đủ 7 Loại tài sản, dữ liệu đúng tính chất từng loại:
             // - Số khung: Tên phương tiện, Nhãn hiệu màu sơn, Số khung, Số máy, Biển số

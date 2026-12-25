@@ -686,8 +686,8 @@
         .dm-switch-txt { font-size: 13px; color: #334155; }
     </style>
     <!-- Quy tắc Font chữ và Cỡ chữ chung (18/12/2026) - Tai_lieu_thiet_ke/De_xuat_Quy_tac_Font_chu.md -->
-    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261221h">
-    <script src="../../Common/quy_tac_font_chu.js?v=20261221h" defer></script>
+    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261225a">
+    <script src="../../Common/quy_tac_font_chu.js?v=20261225a" defer></script>
 </head>
 <body>
 
@@ -1115,9 +1115,9 @@
             { typeCode: "DM_07", code: "TS_07", name: "Các động sản khác (TIỀN VÀ GIẤY TỜ CÓ GIÁ, hàng tiêu dùng; kim khí quý, đá quý; NGUYÊN, NHIÊN VẬT LIỆU, NÔNG SẢN, MÁY MÓC THIẾT BỊ,...)", nameEn: "Other personal property (Money, valuable papers, consumer goods, metals, crops...)", val: "", valEn: "", parentCode: "", notes: "", status: "Hoạt động" },
 
             // DM_08 (Trung tâm giao dịch bảo đảm)
-            { typeCode: "DM_08", code: "TTGD_01", name: "Trung tâm đăng ký, giao dịch tài sản tại TP Hà Nội", nameEn: "Registry and Asset Transaction Center in Hanoi City", val: "", valEn: "", parentCode: "", notes: "", status: "Hoạt động" },
-            { typeCode: "DM_08", code: "TTGD_02", name: "Trung tâm đăng ký, giao dịch tài sản tại TP Đà Nẵng", nameEn: "Registry and Asset Transaction Center in Da Nang City", val: "", valEn: "", parentCode: "", notes: "", status: "Hoạt động" },
-            { typeCode: "DM_08", code: "TTGD_03", name: "Trung tâm đăng ký, giao dịch tài sản tại TP HCM", nameEn: "Registry and Asset Transaction Center in Ho Chi Minh City", val: "", valEn: "", parentCode: "", notes: "", status: "Hoạt động" },
+            { typeCode: "DM_08", code: "TTGD_01", name: "Trung tâm Đăng ký giao dịch, tài sản tại thành phố Hà Nội", nameEn: "Registry and Asset Transaction Center in Hanoi City", val: "", valEn: "", parentCode: "", notes: "", status: "Hoạt động" },
+            { typeCode: "DM_08", code: "TTGD_02", name: "Trung tâm Đăng ký giao dịch, tài sản tại thành phố Đà Nẵng", nameEn: "Registry and Asset Transaction Center in Da Nang City", val: "", valEn: "", parentCode: "", notes: "", status: "Hoạt động" },
+            { typeCode: "DM_08", code: "TTGD_03", name: "Trung tâm Đăng ký giao dịch, tài sản tại Thành phố Hồ Chí Minh", nameEn: "Registry and Asset Transaction Center in Ho Chi Minh City", val: "", valEn: "", parentCode: "", notes: "", status: "Hoạt động" },
 
             // DM_09 (Quốc tịch / Quốc gia)
             { typeCode: "DM_09", code: "VN", name: "Việt Nam", nameEn: "Vietnam", val: "VN", valEn: "VN", parentCode: "", notes: "Mã nước Việt Nam", status: "Hoạt động" },
@@ -1788,6 +1788,11 @@
             // Hình thức tiếp nhận (DM_25): HTTN_05 đổi tên thành "Cán bộ chủ động phục hồi danh dự" (18/11/2026)
             const httn05 = savedCats.find(c => c.typeCode === 'DM_25' && c.code === 'HTTN_05');
             if (httn05 && /khi có đủ thông tin/i.test(httn05.name || '')) httn05.name = 'Cán bộ chủ động phục hồi danh dự';
+            // Trung tâm giao dịch bảo đảm (DM_08): bản đã lưu còn tên cũ thì cập nhật theo tên trong danh mục
+            INITIAL_CATEGORIES.filter(d => d.typeCode === 'DM_08').forEach(d => {
+                const tt = savedCats.find(c => c.typeCode === 'DM_08' && c.code === d.code);
+                if (tt && /đăng ký, giao dịch tài sản/i.test(tt.name || '')) tt.name = d.name;
+            });
             // Hình thức tiếp nhận (DM_25): làm mới giá trị khởi tạo HTTN_xx theo tài liệu danh mục (04 giá trị; bỏ Bộ phận Một cửa, Xác định CQGQBT,
             // Cán bộ chủ động nhập theo tố tụng/thi hành án); giữ giá trị do Quản trị viên thêm
             if (localStorage.getItem('dmHttnSeedV') !== 'v2') {

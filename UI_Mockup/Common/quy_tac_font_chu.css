@@ -1,13 +1,13 @@
 /* =====================================================================
    QUY TẮC FONT CHỮ VÀ CỠ CHỮ CHUNG - NỀN ANT DESIGN v6 (18/12/2026, chuyển nền Ant Design 21/12/2026)
    Căn cứ: kg/ui-mau/QUY_TAC_FONT_CHU.md (quy tắc đã duyệt), kg/ui-mau/NEN_ANT_DESIGN.md (giá trị của Ant Design)
-   - 1 font: Inter (token fontFamily dự án đặt). 5 cỡ: 12 · 14 · 16 · 20 · 24 (px).
+   - 1 font: Arial (token fontFamily dự án đặt, có sẵn trên máy, không nạp tệp font). 5 cỡ: 12 · 14 · 16 · 20 · 24 (px).
    - 2 độ đậm: 400 · 600 (fontWeightStrong).
    - Không áp dụng cho vùng xem trước văn bản, biểu mẫu (Times New Roman).
    Việc quy đổi cỡ chữ cũ trên từng trang do quy_tac_font_chu.js thực hiện khi trang hiển thị.
    ===================================================================== */
 :root {
-    --font-family-base: "Inter", "Segoe UI", Roboto, Arial, sans-serif;
+    --font-family-base: Arial, Helvetica, sans-serif;
     --font-family-mono: Consolas, "Courier New", monospace;
 
     --fs-caption: 12px;   /* Chú thích (fontSizeSM): nhãn trạng thái, số đếm, nhãn trục biểu đồ */

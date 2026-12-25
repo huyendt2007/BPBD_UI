@@ -326,8 +326,8 @@
         .cqms-rong { padding: 10px 8px; color: #94A3B8; font-size: 13px; font-style: italic; text-align: center; }
     </style>
     <!-- Quy tắc Font chữ và Cỡ chữ chung (18/12/2026) - Tai_lieu_thiet_ke/De_xuat_Quy_tac_Font_chu.md -->
-    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261221h">
-    <script src="../../Common/quy_tac_font_chu.js?v=20261221h" defer></script>
+    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261225a">
+    <script src="../../Common/quy_tac_font_chu.js?v=20261225a" defer></script>
 </head>
 
 <body>
@@ -567,7 +567,8 @@
                             <div class="error-message">Đây là trường bắt buộc</div>
                         </div>
                     </div>
-                    <div class="form-group tralai-field" style="margin-top:14px;">
+                    <!-- Ô Lý do trả lại đơn có bộ đếm phía dưới: thu khoảng cách tới Nội dung diễn giải còn 6px (-8px gộp với 14px); ô ẩn thì Nội dung diễn giải giữ 14px -->
+                    <div class="form-group tralai-field" style="margin-top:14px; margin-bottom:-8px;">
                         <label class="form-label" for="caseReturnReason">Lý do trả lại đơn</label>
                         <textarea class="form-control" id="caseReturnReason" rows="2" maxlength="2000" placeholder="Nhập lý do Tòa án trả lại đơn khởi kiện..."></textarea>
                     </div>
@@ -2299,7 +2300,7 @@
     <!-- [tdta] Vụ việc liên kết (Tìm kiếm / Tìm kiếm nâng cao), khối Người yêu cầu Cá nhân/Tổ chức, lưới + bộ lọc theo cột -->
     <script src="btnn_tim_kiem_vu_viec.js?v=20261223pvx"></script>
     <script src="tra_cuu_seed_tcvv.js?v=20261223pvx"></script>
-    <script src="theo_doi_vu_viec_toa_an_tdta.js?v=20261223tatl8"></script>
+    <script src="theo_doi_vu_viec_toa_an_tdta.js?v=20261224tatl10"></script>
     <!-- [hta] Dòng vụ việc tại Tòa án mẫu của Xem xét trách nhiệm hoàn trả (chỉ dùng khi mở bằng ?id=) -->
     <script src="ht_toa_an_mau.js?v=20261124hta3"></script>
     <script src="../../Common/grid_align.js?v=20261030s2"></script>
