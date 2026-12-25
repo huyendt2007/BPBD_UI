@@ -517,12 +517,12 @@
             transition: all 0.2s;
         }
         .step-label {
-            font-size: 11px;
-            font-weight: 500;
+            font-size: 16px;
+            font-weight: 400;
             color: var(--text-muted);
             margin-top: 6px;
             text-align: center;
-            max-width: 80px;
+            white-space: nowrap;
         }
         .step-item.active .step-circle {
             background-color: var(--primary-color);
@@ -532,7 +532,7 @@
         }
         .step-item.active .step-label {
             color: var(--primary-color);
-            font-weight: 600;
+            font-weight: 400;
         }
         .step-item.completed .step-circle {
             background-color: var(--success-color);
@@ -1073,8 +1073,9 @@
     </script>
     <!-- DDC-KET-THUC -->
     <!-- Quy tắc Font chữ và Cỡ chữ chung (18/12/2026) - Tai_lieu_thiet_ke/De_xuat_Quy_tac_Font_chu.md -->
-    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261225a">
-    <script src="../../Common/quy_tac_font_chu.js?v=20261225a" defer></script>
+    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261225b">
+    <script src="../../Common/quy_tac_font_chu.js?v=20261225b" defer></script>
+    <script src="../02_Bien_phap_bao_dam/bpbd_popup_xac_nhan.js?v=20261225b"></script>
 </head>
 <body>
 
@@ -1932,33 +1933,6 @@
     </div>
 
 
-
-    <!-- ========================================== -->
-    <!-- MODAL 3: XÁC NHẬN XÓA LOGIC (MH04 / MH01)   -->
-    <!-- ========================================== -->
-    <div id="modal-delete-confirm" class="modal">
-        <div class="modal-content" style="width: 500px;">
-            <div class="modal-header" style="background-color: #FEE2E2;">
-                <h3 style="color: var(--danger-color);"><i class="fa-solid fa-triangle-exclamation"></i> Xác nhận xóa dữ liệu</h3>
-                <button class="modal-close" onclick="closeDeleteModal()">✖</button>
-            </div>
-            <div class="modal-body">
-                <p style="margin-bottom: 12px; font-weight: 500;">Bạn có chắc chắn muốn thực hiện xóa hồ sơ tham mưu:</p>
-                <div style="background-color: #F8FAFC; padding: 12px; border-radius: var(--border-radius-sm); border-left: 3px solid var(--danger-color); margin-bottom: 15px; font-size: 13px;">
-                    <div>Mã số: <strong id="del-confirm-code"></strong></div>
-                    <div style="margin-top: 4px;">Tên vụ việc: <span id="del-confirm-name" style="font-weight: 600;"></span></div>
-                </div>
-                <div class="form-group">
-                    <label class="form-label">Lý do xóa hồ sơ tham mưu <span class="required">*</span></label>
-                    <textarea id="del-confirm-reason" class="form-control" placeholder="Nhập lý do chi tiết thực hiện xóa hồ sơ này..."></textarea>
-                </div>
-            </div>
-            <div class="modal-footer">
-                <button class="btn btn-secondary" onclick="closeDeleteModal()">Hủy</button>
-                <button class="btn btn-danger" onclick="confirmDeleteRecord()"><i class="fa-solid fa-trash-can"></i> Xác nhận xóa</button>
-            </div>
-        </div>
-    </div>
 
     <!-- ========================================== -->
     <!-- MODAL 4: XEM TRƯỚC VĂN BẢN (PREVIEW MODAL) -->
@@ -4898,15 +4872,26 @@
                 return;
             }
             
+            BpbdXacNhan.mo({
+                tieuDe: 'Xác nhận xóa', xoa: true, rong: 500,
+                html: `<p style="margin-bottom: 12px;">Bạn có chắc chắn muốn thực hiện xóa hồ sơ tham mưu:</p>
+                    <div style="background-color: #F8FAFC; padding: 12px; border-radius: var(--border-radius-sm); border-left: 3px solid var(--danger-color); margin-bottom: 15px;">
+                        <div>Mã số: <strong id="del-confirm-code"></strong></div>
+                        <div style="margin-top: 4px;">Tên vụ việc: <span id="del-confirm-name" style="font-weight: 600;"></span></div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Lý do xóa hồ sơ tham mưu <span class="required">*</span></label>
+                        <textarea id="del-confirm-reason" class="form-control" placeholder="Nhập lý do chi tiết thực hiện xóa hồ sơ này..."></textarea>
+                    </div>`,
+                truocDongY: checkDeleteReason,
+                dongY: confirmDeleteRecord,
+                huy: resetDeleteTarget
+            });
             document.getElementById('del-confirm-code').innerText = code;
             document.getElementById('del-confirm-name').innerText = name;
-            document.getElementById('del-confirm-reason').value = '';
-            
-            document.getElementById('modal-delete-confirm').classList.add('active');
         }
 
-        function closeDeleteModal() {
-            document.getElementById('modal-delete-confirm').classList.remove('active');
+        function resetDeleteTarget() {
             globalDelTargetTab = "";
             globalDelTargetId = null;
         }
@@ -4917,13 +4902,16 @@
             }
         }
 
+        // Bỏ trống Lý do xóa: giữ popup để nhập tiếp
+        function checkDeleteReason() {
+            const o = document.getElementById('del-confirm-reason');
+            if (o.value.trim()) return true;
+            showToast("Lý do xóa là trường bắt buộc.", "error");
+            o.focus();
+            return false;
+        }
+
         function confirmDeleteRecord() {
-            const reason = document.getElementById('del-confirm-reason').value.trim();
-            if (!reason) {
-                showToast("Lý do xóa là trường bắt buộc.", "error");
-                return;
-            }
-            
             if (globalDelTargetTab === 'vbqppl') {
                 const item = dbTab1.find(x => x.id === globalDelTargetId);
                 if (item) {
@@ -4949,7 +4937,7 @@
                 }
             }
             
-            closeDeleteModal();
+            resetDeleteTarget();
         }
     </script>
     <!-- Flatpickr JS -->

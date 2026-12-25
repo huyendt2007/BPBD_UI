@@ -691,8 +691,9 @@
         .fg-section { grid-column: 1 / -1; font-size: 13.5px; font-weight: 700; color: #1e3a8a; padding: 2px 0 6px; margin: 2px 0 -2px; border-bottom: 1px dashed #cbd5e1; }
     </style>
     <!-- Quy tắc Font chữ và Cỡ chữ chung (18/12/2026) - Tai_lieu_thiet_ke/De_xuat_Quy_tac_Font_chu.md -->
-    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261225a">
-    <script src="../../Common/quy_tac_font_chu.js?v=20261225a" defer></script>
+    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261225b">
+    <script src="../../Common/quy_tac_font_chu.js?v=20261225b" defer></script>
+    <script src="../02_Bien_phap_bao_dam/bpbd_popup_xac_nhan.js?v=20261225b"></script>
 </head>
 
 <body>
@@ -777,20 +778,6 @@
         <div id="updateHistoryBlock"></div>
 
         <div class="footer-actions" id="formActions"></div>
-    </div>
-
-    <div class="modal-backdrop" id="confirmModal">
-        <div class="modal">
-            <div class="modal-head">
-                <strong id="confirmTitleText"><i class="fa-solid fa-circle-question"></i> Xác nhận</strong>
-                <button class="icon-btn" onclick="closeConfirm(false)"><i class="fa-solid fa-xmark"></i></button>
-            </div>
-            <div class="modal-body" id="confirmText">Bạn có chắc chắn muốn thực hiện thao tác này?</div>
-            <div class="modal-foot">
-                <button class="btn btn-secondary" onclick="closeConfirm(false)">Hủy bỏ</button>
-                <button class="btn btn-danger" onclick="closeConfirm(true)">Đồng ý</button>
-            </div>
-        </div>
     </div>
 
     <div class="modal-backdrop" id="responseModal">
@@ -915,7 +902,7 @@
 
     <script src="btnn_luong_xu_ly.js?v=20261214dash"></script>
     <script src="btnn_pham_vi_don_vi.js?v=20261116dv1"></script>
-    <script src="btnn_popup_xoa.js?v=20261106ro1"></script>
+    <script src="btnn_popup_xoa.js?v=20261225a"></script>
     <script>
         const PV = window.BTNN_PHAMVI;
         // Trạng thái 04 module Kiến nghị/Yêu cầu (STP); "Đã thực hiện", "Không thực hiện" là trạng thái kết thúc (chỉ xem)
@@ -1529,7 +1516,6 @@
             return r;
         });
         let selectedRowIndex = null;
-        let confirmCallback = null;
         let responseRowIndex = null;
         let selectedRelatedClaim = null;
         let documents = [
@@ -2661,14 +2647,14 @@
             });
             return true;
         }
-        // Trùng riêng trường cảnh báo (warnKey) -> popup cảnh báo, người dùng chọn Tiếp tục lưu hoặc Hủy bỏ
+        // Trùng riêng trường cảnh báo (warnKey) -> popup xác nhận: Đồng ý thì lưu tiếp, Hủy bỏ thì ở lại form
         function warnThen(persist) {
             const v = config.warnKey ? formVal(config.warnKey) : '';
             const others = rows.filter((r, i) => i !== selectedRowIndex);
             const same = v ? others.filter(r => normText(rowValue(r, config.warnKey)) === normText(v)) : [];
             if (!same.length) { persist(); return; }
             const line = config.warnLine || (r => `- ${r[0]} (${r[1]})`);
-            openConfirmBox(config.warnTitle, `${config.warnLabel} "${v}" đã tồn tại ở:\n${same.map(line).join('\n')}\n\nBạn có muốn tiếp tục lưu không?`, 'Tiếp tục lưu', 'btn-primary', 'fa-floppy-disk', persist);
+            bpbdXacNhan(`${config.warnLabel} "${v}" đã tồn tại ở:\n${same.map(line).join('\n')}\n\nBạn có muốn tiếp tục lưu không?`, persist, { tieuDe: config.warnTitle, xoa: false });
         }
         // Dựng dòng lưới từ form; cột không phải trường form lấy từ bản ghi cũ (sửa) hoặc giá trị mặc định (thêm mới)
         function buildRow(base) {
@@ -2752,7 +2738,8 @@
             if (config.rowFieldMap && blockIfDuplicate()) return;
             // Tài liệu đính kèm chốt tại thời điểm bấm Gửi (lưu theo bản ghi)
             const docsAtSend = savedDocs();
-            confirmCallback = () => {
+            const cauHoi = `Bạn có chắc chắn muốn ${config.sendLabel ? config.sendLabel.toLowerCase() : 'gửi kiến nghị'} này không?`;
+            bpbdXacNhan(cauHoi, () => {
                 if (config.rowFieldMap) {
                     const newRow = buildRow(null);
                     if (NO_DEFAULT_DOC_MODULES.includes(currentFeature)) newRow.docs = docsAtSend;
@@ -2761,28 +2748,9 @@
                 showToast(`Đã ${config.sendLabel ? config.sendLabel.toLowerCase() : 'gửi kiến nghị'}.`);
                 closeForm();
                 renderTable();
-            };
-            document.getElementById('confirmText').innerText = `Bạn có chắc chắn muốn ${config.sendLabel ? config.sendLabel.toLowerCase() : 'gửi kiến nghị'} này không?`;
-            document.getElementById('confirmModal').classList.add('visible');
+            }, { xoa: false });
         }
 
-        // Mở popup xác nhận với tiêu đề/nút tùy chỉnh; đóng popup thì trả về mặc định (Xác nhận / Đồng ý)
-        function openConfirmBox(title, text, okLabel, okClass, okIcon, onOk) {
-            document.getElementById('confirmTitleText').innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> ${title}`;
-            document.getElementById('confirmText').innerText = text;
-            const okBtn = document.querySelector('#confirmModal .modal-foot .btn:last-child');
-            okBtn.className = 'btn ' + okClass;
-            okBtn.innerHTML = `<i class="fa-solid ${okIcon}"></i> ${okLabel}`;
-            confirmCallback = onOk;
-            document.getElementById('confirmModal').classList.add('visible');
-        }
-
-        function resetConfirmBox() {
-            document.getElementById('confirmTitleText').innerHTML = '<i class="fa-solid fa-circle-question"></i> Xác nhận';
-            const okBtn = document.querySelector('#confirmModal .modal-foot .btn:last-child');
-            okBtn.className = 'btn btn-danger';
-            okBtn.innerHTML = 'Đồng ý';
-        }
 
         // Xóa mềm [BR-DEL-001]: không xóa vật lý; bản ghi chuyển sang kho đã xóa kèm Người xóa, Thời điểm xóa, dữ liệu giữ nguyên (mockup)
         const deletedRows = [];
@@ -2805,13 +2773,6 @@
                 showToast('Xóa bản ghi thành công. [MSG-SUC-SYS-006]');
                 if (typeof after === 'function') after();
             });
-        }
-
-        function closeConfirm(accepted) {
-            document.getElementById('confirmModal').classList.remove('visible');
-            resetConfirmBox();
-            if (accepted && confirmCallback) confirmCallback();
-            confirmCallback = null;
         }
 
         // ===== Kết quả phản hồi (góp ý khách hàng số 6): lưu từng lần cập nhật, hiển thị tại Xem chi tiết cho Sở Tư pháp và Bộ Tư pháp =====

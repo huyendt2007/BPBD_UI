@@ -883,8 +883,9 @@
         .ht-tab-count { min-width: 20px; padding: 1px 7px; border-radius: 10px; background: #e2e8f0; color: #334155; font-size: 11.5px; font-weight: 700; text-align: center; }
     </style>
     <!-- Quy tắc Font chữ và Cỡ chữ chung (18/12/2026) - Tai_lieu_thiet_ke/De_xuat_Quy_tac_Font_chu.md -->
-    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261225a">
-    <script src="../../Common/quy_tac_font_chu.js?v=20261225a" defer></script>
+    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261225b">
+    <script src="../../Common/quy_tac_font_chu.js?v=20261225b" defer></script>
+    <script src="../02_Bien_phap_bao_dam/bpbd_popup_xac_nhan.js?v=20261225b"></script>
 </head>
 
 <body>
@@ -1654,23 +1655,6 @@
             <div class="modal-footer" style="padding: 12px 22px; border-top: 1px solid var(--border-color); display:flex; justify-content:flex-end; gap:8px;">
                 <button type="button" class="btn btn-secondary" onclick="htkdClose()">Hủy bỏ</button>
                 <button type="button" class="btn btn-primary" id="htkdSubmit" onclick="htkdSubmit()"><i class="fa-solid fa-file-signature"></i> Ký duyệt</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- CONFIRMATION MODAL (Rule 10) -->
-    <div class="modal" id="confirmModal" style="z-index: 1060;">
-        <div class="modal-content" style="max-width: 480px; margin-top: 12%;">
-            <div class="modal-header" style="border-bottom: none; padding: 20px 24px 10px 24px;">
-                <h3 class="modal-title" style="color:var(--danger-color);"><i class="fa-solid fa-triangle-exclamation"></i> Xác nhận</h3>
-                <button type="button" class="close-modal" onclick="closeConfirmModal()">&times;</button>
-            </div>
-            <div class="modal-body" style="padding: 10px 24px 20px 24px; font-size:14px; color:#475569;" id="confirmModalText">
-                Bạn có chắc chắn muốn thực hiện thao tác này?
-            </div>
-            <div class="modal-footer" style="border-top: none; padding: 10px 24px 20px 24px; justify-content: flex-end; gap: 8px;">
-                <button type="button" class="btn btn-secondary" onclick="closeConfirmModal()">Hủy</button>
-                <button type="button" class="btn btn-danger" id="confirmModalYesBtn">Đồng ý</button>
             </div>
         </div>
     </div>
@@ -4132,22 +4116,10 @@
             }, 3000);
         }
 
-        let confirmCallback = null;
+        // Popup Xác nhận dùng chung (bpbd_popup_xac_nhan.js) [POPUP-CFM-001]
         function showConfirmModal(text, callback) {
-            document.getElementById('confirmModalText').innerText = text;
-            confirmCallback = callback;
-            document.getElementById('confirmModal').classList.add('visible');
+            bpbdXacNhan(text, callback);
         }
-
-        function closeConfirmModal() {
-            document.getElementById('confirmModal').classList.remove('visible');
-            confirmCallback = null;
-        }
-
-        document.getElementById('confirmModalYesBtn').addEventListener('click', () => {
-            if (confirmCallback) confirmCallback();
-            closeConfirmModal();
-        });
 
         document.addEventListener('click', (event) => {
             if (!event.target.closest('.more-actions-wrapper')) {

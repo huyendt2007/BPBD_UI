@@ -1249,24 +1249,9 @@ function tlhdPersistCreated() {
         localStorage.setItem(k, JSON.stringify(l));
     } catch (e) { /* bỏ qua */ }
 }
-// Popup xác nhận dùng chung của trang (customConfirmModal): tạm đổi tiêu đề / nút thành "Ban hành", khôi phục khi đóng
+// Popup Xác nhận ban hành văn bản: popup Xác nhận dùng chung của trang
 function tlhdConfirmIssue(message, onYes) {
-    const modal = tlhdEl('customConfirmModal');
-    if (typeof showCustomConfirm !== 'function' || !modal) { if (window.confirm(message)) onYes(); return; }
-    const title = modal.querySelector('.modal-title');
-    const btn = tlhdEl('customConfirmBtn');
-    const prev = { title: title ? title.innerHTML : '', color: title ? title.style.color : '', btn: btn ? btn.innerHTML : '', cls: btn ? btn.className : '', bg: btn ? btn.style.backgroundColor : '', z: modal.style.zIndex };
-    if (title) { title.innerHTML = '<i class="fa-solid fa-circle-question"></i> Xác nhận ban hành văn bản'; title.style.color = '#1e293b'; }
-    if (btn) { btn.innerHTML = 'Ban hành'; btn.className = 'btn btn-success'; btn.style.backgroundColor = '#16a34a'; }
-    modal.style.zIndex = '10050';
-    const restore = () => {
-        if (title) { title.innerHTML = prev.title; title.style.color = prev.color; }
-        if (btn) { btn.innerHTML = prev.btn; btn.className = prev.cls; btn.style.backgroundColor = prev.bg; }
-        modal.style.zIndex = prev.z;
-    };
-    const ob = new MutationObserver(() => { if (!modal.classList.contains('visible')) { ob.disconnect(); restore(); } });
-    showCustomConfirm(message, onYes);
-    ob.observe(modal, { attributes: true, attributeFilter: ['class'] });
+    showCustomConfirm(message, onYes, { tieuDe: 'Xác nhận ban hành văn bản', xoa: false });
 }
 function tlhdSubmitOffline() {
     // Ký ngoài: Số, ký hiệu và Ngày văn bản đã ký bắt buộc

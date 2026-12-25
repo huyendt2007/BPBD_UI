@@ -769,8 +769,9 @@
     </script>
     <!-- DDC-KET-THUC -->
     <!-- Quy tắc Font chữ và Cỡ chữ chung (18/12/2026) - Tai_lieu_thiet_ke/De_xuat_Quy_tac_Font_chu.md -->
-    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261225a">
-    <script src="../../Common/quy_tac_font_chu.js?v=20261225a" defer></script>
+    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261225b">
+    <script src="../../Common/quy_tac_font_chu.js?v=20261225b" defer></script>
+    <script src="../02_Bien_phap_bao_dam/bpbd_popup_xac_nhan.js?v=20261225b"></script>
 </head>
 <body>
 
@@ -1712,6 +1713,7 @@
     // AUDIT LOG MANAGEMENT
     function renderAuditTable() {
         const tbody = document.getElementById("audit-table-body");
+        if (!tbody) return;
         tbody.innerHTML = "";
         auditLog.forEach((log, idx) => {
             const tr = document.createElement("tr");
@@ -1949,14 +1951,14 @@
     }
 
     function deleteFormFile(linkEl, inputId) {
-        if(confirm("Bạn có chắc chắn muốn gỡ bỏ file đính kèm này?")) {
+        bpbdXacNhan("Bạn có chắc chắn muốn gỡ bỏ file đính kèm này?", () => {
             const item = linkEl.closest(".file-item");
             const fileName = item.querySelector(".file-name").innerText;
             item.remove();
             document.getElementById(inputId).value = "";
             showToast("Đã gỡ file đính kèm.");
             addAuditEntry("Xóa file đính kèm", `Gỡ file ${fileName} khỏi biểu mẫu`);
-        }
+        }, { xoa: true });
     }
 
     function onHdStatusDropdownChange(val) {
@@ -2234,13 +2236,13 @@
     }
 
     function deleteHd(id) {
-        if(confirm(`Bạn có chắc chắn muốn xóa hồ sơ ${id}?`)) {
+        bpbdXacNhan(`Bạn có chắc chắn muốn xóa bản ghi ${id} không?`, () => {
             // Rule 4.3.1: Xóa mềm
             hdData = hdData.filter(item => item.id !== id);
             renderHdTable(hdData);
             addAuditEntry("Xóa hồ sơ", `Xóa mềm hồ sơ hướng dẫn ${id}`);
             showToast("Đã xóa hồ sơ hướng dẫn.");
-        }
+        }, { xoa: true });
     }
 
     function exportExcelHd() {
@@ -2564,13 +2566,13 @@
     }
 
     function deleteTd(id) {
-        if(confirm(`Bạn có chắc chắn muốn xóa hồ sơ ${id}?`)) {
+        bpbdXacNhan(`Bạn có chắc chắn muốn xóa bản ghi ${id} không?`, () => {
             // Rule 4.3.1: Xóa mềm
             tdData = tdData.filter(item => item.id !== id);
             renderTdTable(tdData);
             addAuditEntry("Xóa hồ sơ", `Xóa mềm hồ sơ thẩm định/góp ý ${id}`);
             showToast("Đã xóa hồ sơ thẩm định.");
-        }
+        }, { xoa: true });
     }
 
     function exportExcelTd() {

@@ -675,18 +675,9 @@ function chlCloseDetail() { chlEl('chlDetailModal').classList.remove('active'); 
 function chlEditFromDetail() { var id = CHL_DETAIL && CHL_DETAIL.id; chlCloseDetail(); if (id) chlOpenForm(id); }
 
 // ---------- Tạm ngưng / Kích hoạt / Xóa ----------
-var CHL_CONFIRM_CB = null;
+// Popup Xác nhận dùng chung (bpbd_popup_xac_nhan.js) [POPUP-CFM-001]
 function chlConfirm(title, text, danger, cb) {
-    chlEl('chlConfirmTitle').textContent = title;
-    chlEl('chlConfirmText').textContent = text;
-    chlEl('chlConfirmOk').className = 'btn ' + (danger ? 'btn-danger' : 'btn-primary');
-    CHL_CONFIRM_CB = cb;
-    chlEl('chlConfirmModal').classList.add('active');
-}
-function chlConfirmClose(ok) {
-    chlEl('chlConfirmModal').classList.remove('active');
-    var cb = CHL_CONFIRM_CB; CHL_CONFIRM_CB = null;
-    if (ok && cb) cb();
+    BpbdXacNhan.mo({ tieuDe: title, noiDung: text, xoa: !!danger, dongY: cb });
 }
 function chlToggle(id) {
     var f = CHL_DATA.find(function (x) { return x.id === id; });
@@ -748,8 +739,7 @@ document.addEventListener('DOMContentLoaded', function () {
     chlEl('chlPager').addEventListener('change', function (e) { if (e.target.id === 'chlSize') { CHL_SIZE = +e.target.value; CHL_PAGE = 1; chlRender(); } });
     document.addEventListener('keydown', function (e) {
         if (e.key !== 'Escape') return;
-        if (chlEl('chlConfirmModal').classList.contains('active')) chlConfirmClose(false);
-        else if (chlEl('chlReverseModal').classList.contains('active')) chlCloseReverse();
+        if (chlEl('chlReverseModal').classList.contains('active')) chlCloseReverse();
         else if (chlEl('chlFormModal').classList.contains('active')) chlCloseForm();
         else if (chlEl('chlDetailModal').classList.contains('active')) chlCloseDetail();
     });

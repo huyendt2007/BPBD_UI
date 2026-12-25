@@ -543,8 +543,9 @@
         .switch-label-status { font-size: 13px; font-weight: 500; color: var(--text-main); }
     </style>
     <!-- Quy tắc Font chữ và Cỡ chữ chung (18/12/2026) - Tai_lieu_thiet_ke/De_xuat_Quy_tac_Font_chu.md -->
-    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261225a">
-    <script src="../../Common/quy_tac_font_chu.js?v=20261225a" defer></script>
+    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261225b">
+    <script src="../../Common/quy_tac_font_chu.js?v=20261225b" defer></script>
+    <script src="../02_Bien_phap_bao_dam/bpbd_popup_xac_nhan.js?v=20261225b"></script>
 </head>
 <body>
 
@@ -716,19 +717,6 @@
             <div class="modal-footer">
                 <button class="btn btn-secondary" onclick="closeFormModal()">HỦY</button>
                 <button class="btn btn-primary" onclick="saveData()">LƯU</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- DELETE CONFIRMATION MODAL -->
-    <div class="modal-overlay" id="confirmDeleteModal">
-        <div class="modal-content" style="max-width: 420px;">
-            <div class="modal-header" style="border-bottom:none;">
-                <h3>Xác nhận xóa</h3>
-                <button class="close-modal" onclick="closeDeleteModal()"><i class="fa fa-times"></i></button>
-            </div>
-            <div class="modal-body" style="padding-top:0; text-align:center;">
-<button class="btn btn-danger" id="btnConfirmDelete" onclick="deleteItem()">Đồng ý</button>
             </div>
         </div>
     </div>
@@ -942,7 +930,6 @@
         let pageSize = 5;
         let sortState = { field: 'code', dir: 'asc' };
         let activeEditId = null; // null for add, string code for edit
-        let deleteCandidateId = null;
 
         // Load data from LocalStorage
         function initData() {
@@ -1332,31 +1319,21 @@
 
         // Delete operations
         function openConfirmDeleteModal(code) {
-            deleteCandidateId = code;
             const item = dataList.find(x => x.code === code);
             if (!item) return;
-            document.getElementById('deleteMessage').innerHTML = `Bạn có chắc chắn muốn xóa loại danh mục <strong>${item.name} (${item.code})</strong>?`;
-            document.getElementById('confirmDeleteModal').classList.add('active');
+            bpbdXacNhan(`Bạn có chắc chắn muốn xóa loại danh mục ${item.name} (${item.code})?`, () => deleteItem(code));
         }
 
-        function closeDeleteModal() {
-            document.getElementById('confirmDeleteModal').classList.remove('active');
-            deleteCandidateId = null;
-        }
-
-        function deleteItem() {
-            if (!deleteCandidateId) return;
-
+        function deleteItem(code) {
             const masterCategories = JSON.parse(localStorage.getItem('masterCategories')) || [];
-            const inUse = masterCategories.some(cat => cat.typeCode === deleteCandidateId);
+            const inUse = masterCategories.some(cat => cat.typeCode === code);
 
             if (inUse) {
                 showToast("Không thể xóa do Loại danh mục này đang được sử dụng. Vui lòng đổi trạng thái thành Ngừng hoạt động.", "error");
-                closeDeleteModal();
                 return;
             }
 
-            const index = dataList.findIndex(x => x.code === deleteCandidateId);
+            const index = dataList.findIndex(x => x.code === code);
             if (index !== -1) {
                 const deletedName = dataList[index].name;
                 dataList.splice(index, 1);
@@ -1364,7 +1341,6 @@
                 showToast(`Đã xóa thành công loại danh mục ${deletedName}!`, "success");
             }
 
-            closeDeleteModal();
             renderTable();
         }
 

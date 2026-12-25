@@ -414,7 +414,7 @@
     /* ------------------------------------------------------------ Xóa tiêu chí */
     async function xoaTieuChi(d) {
         if (!d) return;
-        const ok = await UI.xacNhan({ tieuDe: 'Xác nhận', noiDung: `Bạn có chắc chắn muốn xóa bản ghi "${d.ma}" không?`, loai: 'danger' });   // [MSG-CFM-SYS-001]
+        const ok = await UI.xacNhan({ tieuDe: 'Xác nhận xóa', noiDung: `Bạn có chắc chắn muốn xóa bản ghi "${d.ma}" không?`, loai: 'danger' });   // [MSG-CFM-SYS-001]
         if (!ok) return;
         if (NAM_DA_CHAM.includes(d.nam)) { UI.toast('Tiêu chí của năm đã có đơn vị chấm điểm, không xóa được. Bỏ tích «Còn áp dụng» để ngừng dùng tiêu chí.', 'error'); return; }
         ds.splice(ds.indexOf(d), 1); luoi.ve();

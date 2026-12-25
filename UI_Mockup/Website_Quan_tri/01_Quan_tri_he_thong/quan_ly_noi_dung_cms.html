@@ -829,8 +829,9 @@
         .icon-btn.copy { color: #7C3AED; }
     </style>
     <!-- Quy tắc Font chữ và Cỡ chữ chung (18/12/2026) - Tai_lieu_thiet_ke/De_xuat_Quy_tac_Font_chu.md -->
-    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261225a">
-    <script src="../../Common/quy_tac_font_chu.js?v=20261225a" defer></script>
+    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261225b">
+    <script src="../../Common/quy_tac_font_chu.js?v=20261225b" defer></script>
+    <script src="../02_Bien_phap_bao_dam/bpbd_popup_xac_nhan.js?v=20261225b"></script>
 </head>
 
 <body>
@@ -967,7 +968,7 @@
 
             <section class="card-section" id="pageLayoutSection" style="display:none;">
                 <div class="section-title">
-                    <span>Bố cục trang: <strong id="pageLayoutTitle"></strong></span>
+                    <span style="font-weight: 600;">Bố cục trang: <strong id="pageLayoutTitle"></strong></span>
                     <div style="display:flex; gap:8px;">
                         <button class="btn btn-secondary" onclick="previewCmsPage()"><i class="fa-solid fa-eye"></i> Xem
                             trước</button>
@@ -1433,24 +1434,6 @@
         </div>
     </div>
 
-    <!-- ============ POPUP XÁC NHẬN ============ -->
-    <div class="modal-overlay" id="cmsConfirmModal">
-        <div class="modal-content" style="max-width: 460px;">
-            <div class="modal-header">
-                <h3 class="modal-title"><i class="fa-solid fa-circle-exclamation"
-                        style="color:var(--danger-color);"></i> <span id="cmsConfirmTitle">Xác nhận</span></h3>
-                <button type="button" class="close-modal" onclick="closeCmsConfirm()">&times;</button>
-            </div>
-            <div class="modal-body">
-                <p id="cmsConfirmMessage" style="font-size:14px; line-height:1.7; margin:0;"></p>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" onclick="closeCmsConfirm()">Hủy bỏ</button>
-                <button type="button" class="btn btn-danger" id="cmsConfirmOk">Đồng ý</button>
-            </div>
-        </div>
-    </div>
-
     <div class="toast-container" id="toastContainer"></div>
 
     <!-- ============ POPUP: CẬP NHẬT ĐẦU TRANG / CHÂN TRANG ============ -->
@@ -1498,7 +1481,7 @@
 
     <div class="toast" id="toast"></div>
 
-    <script src="quan_ly_noi_dung_cms.js?v=20261224tt"></script>
+    <script src="quan_ly_noi_dung_cms.js?v=20261225a"></script>
     <script src="admin-ui-standardizer.js?v=20261221e"></script>
     <script src="../../Common/grid_align.js?v=20261030s2"></script>
 </body>

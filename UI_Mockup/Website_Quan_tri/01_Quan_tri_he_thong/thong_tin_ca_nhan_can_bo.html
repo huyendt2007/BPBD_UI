@@ -573,8 +573,9 @@
         }
     </style>
     <!-- Quy tắc Font chữ và Cỡ chữ chung (18/12/2026) - Tai_lieu_thiet_ke/De_xuat_Quy_tac_Font_chu.md -->
-    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261225a">
-    <script src="../../Common/quy_tac_font_chu.js?v=20261225a" defer></script>
+    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261225b">
+    <script src="../../Common/quy_tac_font_chu.js?v=20261225b" defer></script>
+    <script src="../02_Bien_phap_bao_dam/bpbd_popup_xac_nhan.js?v=20261225b"></script>
 </head>
 <body>
 
@@ -791,24 +792,6 @@
     </div>
 </div>
 
-<!-- POPUP XÁC NHẬN XÓA ẢNH CHỮ KÝ / CHỮ KÝ NHÁY -->
-<div class="modal-overlay" id="sigDeleteModal">
-    <div class="modal-content" style="max-width: 440px;">
-        <div class="modal-header">
-            <span>Xác nhận xóa ảnh</span>
-            <span style="cursor: pointer; font-size: 20px;" onclick="closeSigDelete()">&times;</span>
-        </div>
-        <div class="modal-body" style="display: flex; gap: 12px; align-items: flex-start;">
-            <i class="fa-solid fa-trash-can" style="color: var(--danger-color); font-size: 22px; margin-top: 2px;"></i>
-            <div id="sigDeleteMsg" style="font-size: 14px;"></div>
-        </div>
-        <div class="modal-footer">
-            <button class="btn btn-outline" onclick="closeSigDelete()">Hủy</button>
-            <button class="btn btn-primary" id="sigDeleteOk" style="background-color: var(--danger-color);" onclick="confirmSigDelete()">Xác nhận</button>
-        </div>
-    </div>
-</div>
-
 <div class="sig-toast" id="sigToast"></div>
 
 <script>
@@ -1020,7 +1003,6 @@
         },
         chuyen_vien: {}
     };
-    let sigPendingDelete = null;
 
     function sigKey(kind) { return 'officer_sig_' + kind + '_' + currentSimRole; }
 
@@ -1123,24 +1105,12 @@
     }
 
     function openSigDelete(kind) {
-        sigPendingDelete = kind;
-        document.getElementById('sigDeleteMsg').textContent = 'Bạn có chắc chắn muốn xóa bản ghi ' + SIG_KINDS[kind] + ' không?';
-        document.getElementById('sigDeleteModal').classList.add('active');
-    }
-
-    function closeSigDelete() {
-        sigPendingDelete = null;
-        document.getElementById('sigDeleteModal').classList.remove('active');
-    }
-
-    function confirmSigDelete() {
-        const kind = sigPendingDelete;
-        closeSigDelete();
-        if (!kind) return;
-        setSig(kind, null);
-        showSigError(kind, '');
-        renderSig(kind);
-        showSigToast('Xóa bản ghi thành công.');
+        bpbdXacNhan('Bạn có chắc chắn muốn xóa bản ghi ' + SIG_KINDS[kind] + ' không?', () => {
+            setSig(kind, null);
+            showSigError(kind, '');
+            renderSig(kind);
+            showSigToast('Xóa bản ghi thành công.');
+        }, { tieuDe: 'Xác nhận xóa ảnh' });
     }
 
     let sigToastTimer = null;

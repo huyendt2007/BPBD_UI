@@ -877,17 +877,9 @@
         activeDossier.ht2YKienChung = el('ht2YKienChung').value.trim();
         if (typeof tlktGet === 'function' && el('ht2Tlkt') && el('ht2Tlkt').dataset.ht2Mounted) syncKn(tlktGet('ht2'));
     }
+    // okText giữ theo cách gọi cũ; nhãn nút của popup luôn là Hủy bỏ / Đồng ý [POPUP-CFM-001]
     function confirmBox(title, message, okText, onYes) {
-        const modal = el('customConfirmModal');
-        const t = modal && modal.querySelector('.modal-title'), b = el('customConfirmBtn');
-        const prev = { t: t ? t.innerHTML : '', c: t ? t.style.color : '', b: b ? b.innerHTML : '', cls: b ? b.className : '' };
-        if (t) { t.innerHTML = '<i class="fa-solid fa-circle-question"></i> ' + title; t.style.color = '#1e293b'; }
-        if (b) { b.innerHTML = okText; b.className = 'btn btn-primary'; }
-        const ob = new MutationObserver(() => {
-            if (!modal.classList.contains('visible')) { ob.disconnect(); if (t) { t.innerHTML = prev.t; t.style.color = prev.c; } if (b) { b.innerHTML = prev.b; b.className = prev.cls; } }
-        });
-        showCustomConfirm(message, onYes);
-        if (modal) ob.observe(modal, { attributes: true, attributeFilter: ['class'] });
+        showCustomConfirm(message, onYes, { tieuDe: title, xoa: false });
     }
     // TH5: Cơ quan trực tiếp quản lý (khác Đơn vị tạo Hội đồng) của cán bộ có lỗi chưa có tài khoản cán bộ Đang hoạt động không thuộc Nhóm Lãnh đạo
     function noSignerUnits(payers) {

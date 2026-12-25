@@ -187,8 +187,9 @@
         }
     </style>
     <!-- Quy tắc Font chữ và Cỡ chữ chung (18/12/2026) - Tai_lieu_thiet_ke/De_xuat_Quy_tac_Font_chu.md -->
-    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261225a">
-    <script src="../../Common/quy_tac_font_chu.js?v=20261225a" defer></script>
+    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261225b">
+    <script src="../../Common/quy_tac_font_chu.js?v=20261225b" defer></script>
+    <script src="../02_Bien_phap_bao_dam/bpbd_popup_xac_nhan.js?v=20261225b"></script>
 </head>
 <body>
 
@@ -385,25 +386,6 @@
         </div>
     </div>
 
-    <!-- Modal Xóa Vai trò (POPUP-CFM-001) -->
-    <div class="modal-overlay" id="deleteRoleModal">
-        <div class="modal-content" style="width: 400px;">
-            <div class="modal-header">
-                <h3>Xác nhận xóa</h3>
-                <button style="background:none;border:none;font-size:20px;cursor:pointer;color:var(--text-muted);" onclick="closeModal('deleteRoleModal')">×</button>
-            </div>
-            <div class="modal-body">
-                <p>Bạn có chắc chắn muốn xóa vai trò <strong id="deleteRoleName"></strong>?</p>
-                <p style="color: var(--danger-color); margin-top: 10px; font-size: 13px;"><i class="fa-solid fa-triangle-exclamation"></i> Hành động này không thể hoàn tác.</p>
-                <input type="hidden" id="deleteRoleId">
-            </div>
-            <div class="modal-footer">
-                <button class="btn btn-secondary" onclick="closeModal('deleteRoleModal')">Hủy</button>
-                <button class="btn btn-danger" onclick="executeDeleteRole()"><i class="fa-solid fa-trash-can"></i> Xóa</button>
-            </div>
-        </div>
-    </div>
-
     <!-- Modal Gán Người dùng vào Vai trò (MH03 - POPUP-ASSIGN-001) -->
     <div class="modal-overlay" id="assignModal">
         <div class="modal-content" style="width: 880px;">
@@ -521,23 +503,6 @@
             </div>
             <div class="modal-footer">
                 <button class="btn btn-secondary" onclick="closeModal('userDetailModal')">Đóng</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Modal Xác nhận Gỡ vai trò khỏi người dùng (MH04 - POPUP-CFM-002) -->
-    <div class="modal-overlay" id="deleteUserModal">
-        <div class="modal-content" style="width: 440px;">
-            <div class="modal-header">
-                <h3>Xác nhận gỡ vai trò</h3>
-                <button style="background:none;border:none;font-size:20px;cursor:pointer;color:var(--text-muted);" onclick="closeModal('deleteUserModal')">×</button>
-            </div>
-            <div class="modal-body">
-                Bạn có chắc chắn muốn gỡ vai trò <strong id="delRoleName"></strong> khỏi người dùng <strong id="delUserName"></strong> không?
-            </div>
-            <div class="modal-footer">
-                <button class="btn btn-secondary" onclick="closeModal('deleteUserModal')">Hủy</button>
-                <button class="btn btn-danger" onclick="confirmDeleteUser()"><i class="fa-solid fa-trash-can"></i> Đồng ý</button>
             </div>
         </div>
     </div>
@@ -1587,11 +1552,7 @@
             removeUserId = userId;
             const user = users.find(u => u.id === userId);
             const role = roles.find(r => r.id === activeRoleId);
-            
-            document.getElementById('delUserName').innerText = user ? user.name : '';
-            document.getElementById('delRoleName').innerText = role ? role.name : '';
-            
-            document.getElementById('deleteUserModal').classList.add('active');
+            bpbdXacNhan(`Bạn có chắc chắn muốn gỡ vai trò ${role ? role.name : ''} khỏi người dùng ${user ? user.name : ''} không?`, confirmDeleteUser, { tieuDe: 'Xác nhận gỡ vai trò' });
         }
 
         function confirmDeleteUser() {
@@ -1601,7 +1562,6 @@
             }
             
             localStorage.setItem('sys_mock_users', JSON.stringify(users));
-            closeModal('deleteUserModal');
             showToast("Cập nhật dữ liệu thành công.");
             renderAssignedUsers();
         }
@@ -1709,13 +1669,10 @@
                 return;
             }
             
-            document.getElementById('deleteRoleName').innerText = role.name;
-            document.getElementById('deleteRoleId').value = id;
-            document.getElementById('deleteRoleModal').classList.add('active');
+            bpbdXacNhan(`Bạn có chắc chắn muốn xóa vai trò ${role.name}?\nHành động này không thể hoàn tác.`, () => executeDeleteRole(id));
         }
 
-        function executeDeleteRole() {
-            const id = parseInt(document.getElementById('deleteRoleId').value);
+        function executeDeleteRole(id) {
             roles = roles.filter(r => r.id !== id);
             localStorage.setItem('sys_mock_roles', JSON.stringify(roles));
             
@@ -1727,7 +1684,6 @@
             }
             
             showToast("Xóa bản ghi thành công.");
-            closeModal('deleteRoleModal');
             renderRoles();
         }
 

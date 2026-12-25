@@ -687,8 +687,9 @@
         .field-error { font-size: 12px; color: #dc2626; margin-top: 4px; display: none; }
     </style>
     <!-- Quy tắc Font chữ và Cỡ chữ chung (18/12/2026) - Tai_lieu_thiet_ke/De_xuat_Quy_tac_Font_chu.md -->
-    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261225a">
-    <script src="../../Common/quy_tac_font_chu.js?v=20261225a" defer></script>
+    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261225b">
+    <script src="../../Common/quy_tac_font_chu.js?v=20261225b" defer></script>
+    <script src="../02_Bien_phap_bao_dam/bpbd_popup_xac_nhan.js?v=20261225b"></script>
 </head>
 
 <body>
@@ -1003,28 +1004,6 @@
             <div class="modal-footer">
                 <button class="btn btn-secondary" id="btnResultErrorFile" onclick="downloadErrorFile()"><i class="fa-solid fa-file-arrow-down"></i> Tải file chi tiết lỗi</button>
                 <button class="btn btn-primary" onclick="closeModal('importResultModal')">Đóng</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- MODAL 5: XÁC NHẬN XÓA -->
-    <div class="modal-overlay" id="deleteModal">
-        <div class="modal-content" style="width: 450px;">
-            <div class="modal-header" style="border-bottom: none; background-color: white;">
-                <h3 style="color: var(--danger-color); display: flex; align-items: center; gap: 8px;">
-                    <i class="fa-solid fa-triangle-exclamation"></i> Xác nhận xóa cơ quan, đơn vị
-                </h3>
-                <button class="close-modal-btn" onclick="closeModal('deleteModal')"><i
-                        class="fa-solid fa-xmark"></i></button>
-            </div>
-            <div class="modal-body" style="padding: 10px 24px 20px 24px;">
-                <p id="deleteMsg">Bạn có chắc chắn muốn xóa cơ quan, đơn vị này ra khỏi sơ đồ cơ cấu tổ chức không?</p>
-                <p style="color: var(--text-muted); font-size: 12px; margin-top: 10px;"><i
-                        class="fa-solid fa-circle-exclamation"></i> Chỉ được xóa cơ quan, đơn vị khi không có cơ quan, đơn vị trực thuộc và không có cán bộ trực thuộc.</p>
-            </div>
-            <div class="modal-footer" style="border-top: none; background-color: white;">
-                <button class="btn btn-secondary" onclick="closeModal('deleteModal')">Quay lại</button>
-                <button class="btn btn-danger" onclick="confirmDelete()">Đồng ý xóa</button>
             </div>
         </div>
     </div>
@@ -1503,9 +1482,7 @@
         function openDeleteModal() {
             const node = orgData.find(n => n.id === selectedNodeId);
             if (!node) return;
-
-            document.getElementById('deleteMsg').innerHTML = `Bạn có chắc chắn muốn xóa cơ quan, đơn vị <strong>${node.name}</strong> ra khỏi sơ đồ cơ cấu tổ chức không?`;
-            openModal('deleteModal');
+            bpbdXacNhan(`Bạn có chắc chắn muốn xóa cơ quan, đơn vị ${node.name} ra khỏi sơ đồ cơ cấu tổ chức không?\nChỉ được xóa cơ quan, đơn vị khi không có cơ quan, đơn vị trực thuộc và không có cán bộ trực thuộc.`, confirmDelete, { tieuDe: 'Xác nhận xóa cơ quan, đơn vị' });
         }
 
         function confirmDelete() {
@@ -1516,14 +1493,12 @@
             const hasChildren = orgData.some(n => n.parentId === node.id);
             if (hasChildren) {
                 showToast("Không thể xóa do cơ quan, đơn vị này đang có cơ quan, đơn vị trực thuộc", "error");
-                closeModal('deleteModal');
                 return;
             }
 
             // Rule 2: Check active officers
             if (node.officers && node.officers.length > 0) {
                 showToast("Không thể xóa do cơ quan, đơn vị này đang có tài khoản cán bộ trực thuộc. Vui lòng thuyên chuyển cán bộ trước khi xóa.", "error");
-                closeModal('deleteModal');
                 return;
             }
 
@@ -1532,7 +1507,6 @@
             orgData = orgData.filter(n => n.id !== node.id);
             showToast("Xóa cơ quan, đơn vị thành công", "success");
 
-            closeModal('deleteModal');
 
             // Set active selection to parent or first root
             if (parentId) {

@@ -176,8 +176,9 @@
         .toast-error { background-color: var(--danger-color); }
     </style>
     <!-- Quy tắc Font chữ và Cỡ chữ chung (18/12/2026) - Tai_lieu_thiet_ke/De_xuat_Quy_tac_Font_chu.md -->
-    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261225a">
-    <script src="../../Common/quy_tac_font_chu.js?v=20261225a" defer></script>
+    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261225b">
+    <script src="../../Common/quy_tac_font_chu.js?v=20261225b" defer></script>
+    <script src="../02_Bien_phap_bao_dam/bpbd_popup_xac_nhan.js?v=20261225b"></script>
 </head>
 <body>
 
@@ -388,26 +389,6 @@
         </div>
     </div>
 
-    <!-- Confirm Delete Modal -->
-    <div class="modal-overlay" id="confirmDeleteModal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h3>Xác nhận xóa</h3>
-                <button class="modal-close" onclick="closeDeleteModal()">&times;</button>
-            </div>
-            <div class="modal-body">
-                <p>Bạn có chắc chắn muốn xóa chức năng <strong id="deleteTargetName"></strong>?</p>
-                <p style="color: var(--danger-color); margin-top: 10px; font-weight: 500;">
-                    <i class="fa-solid fa-triangle-exclamation"></i> Chú ý: Hành động này không thể hoàn tác.
-                </p>
-            </div>
-            <div class="modal-footer">
-                <button class="btn btn-secondary" onclick="closeDeleteModal()">Hủy</button>
-                <button class="btn btn-danger" onclick="executeDelete()">Xóa</button>
-            </div>
-        </div>
-    </div>
-
     <!-- Toast Notifications Container -->
     <div class="toast-container" id="toastContainer"></div>
 
@@ -530,18 +511,22 @@
 
         // Change Subsystem from Dropdown
         function changeSubsystem(value) {
-            if (currentMode !== "VIEW" && !confirm("Bạn đang nhập liệu dở dang. Rời đi và hủy bỏ các thay đổi?")) {
-                document.getElementById("subsystemSelect").value = currentSubsystem;
-                return;
-            }
-            currentSubsystem = value;
-            permissions = JSON.parse(JSON.stringify(subsystemDatabases[currentSubsystem]));
-            selectedNodeId = null;
-            collapsedNodes = {};
-            currentMode = "VIEW";
-            renderTree();
-            resetDetailPanel();
-            showToast("Đã tải danh mục quyền: " + subsystemLabels[currentSubsystem]);
+            hoiRoiForm(() => {
+                currentSubsystem = value;
+                permissions = JSON.parse(JSON.stringify(subsystemDatabases[currentSubsystem]));
+                selectedNodeId = null;
+                collapsedNodes = {};
+                currentMode = "VIEW";
+                renderTree();
+                resetDetailPanel();
+                showToast("Đã tải danh mục quyền: " + subsystemLabels[currentSubsystem]);
+            }, () => { document.getElementById("subsystemSelect").value = currentSubsystem; });
+        }
+
+        // Đang nhập liệu dở dang: hỏi xác nhận trước khi rời form [POPUP-CFM-001]
+        function hoiRoiForm(dongY, huy) {
+            if (currentMode === "VIEW") { dongY(); return; }
+            bpbdXacNhan("Bạn đang nhập liệu dở dang. Rời đi và hủy bỏ các thay đổi?", dongY, { huy: huy });
         }
 
         // Get children nodes of a parent
@@ -690,14 +675,13 @@
 
         // Click node handler
         function clickNode(nodeId) {
-            if (currentMode !== "VIEW" && !confirm("Bạn đang nhập liệu dở dang. Rời đi và hủy bỏ các thay đổi?")) {
-                return;
-            }
-            selectedNodeId = nodeId;
-            currentMode = "VIEW";
-            
-            renderTree();
-            loadNodeDetail(nodeId);
+            hoiRoiForm(() => {
+                selectedNodeId = nodeId;
+                currentMode = "VIEW";
+
+                renderTree();
+                loadNodeDetail(nodeId);
+            });
         }
 
         // Set right panel to unselected state
@@ -868,10 +852,11 @@
         // Initializing ADD ROOT state
         function initAddRoot(event) {
             if(event) event.stopPropagation();
-            if (currentMode !== "VIEW" && selectedNodeId !== null && !confirm("Bạn đang nhập liệu dở dang. Rời đi và hủy bỏ các thay đổi?")) {
-                return;
-            }
+            if (selectedNodeId !== null) hoiRoiForm(moFormThemGoc);
+            else moFormThemGoc();
+        }
 
+        function moFormThemGoc() {
             currentMode = "ADD_ROOT";
             selectedNodeId = null;
             renderTree(); // Clear selection highlight
@@ -1138,12 +1123,7 @@
             }
 
             // Valid candidate -> open confirm modal
-            document.getElementById("deleteTargetName").innerText = `${node.name} (${node.id})`;
-            document.getElementById("confirmDeleteModal").classList.add("active");
-        }
-
-        function closeDeleteModal() {
-            document.getElementById("confirmDeleteModal").classList.remove("active");
+            bpbdXacNhan(`Bạn có chắc chắn muốn xóa chức năng ${node.name} (${node.id})?\nHành động này không thể hoàn tác.`, executeDelete);
         }
 
         // Execute node delete operations
@@ -1151,7 +1131,6 @@
             const nodeId = selectedNodeId;
             permissions = permissions.filter(p => p.id !== nodeId);
 
-            closeDeleteModal();
             showToast("Xóa chức năng thành công.");
 
             // Clear right panel and reset tree selection

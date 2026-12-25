@@ -343,7 +343,7 @@
         if (!r) return;
         if (!requesterHasData()) { choose(r); return; }
         showConfirm(`Thông tin người yêu cầu đã nhập sẽ được thay bằng dữ liệu của vụ việc ${r.code}. Tiếp tục?`, () => choose(r),
-            'Xác nhận thay thông tin người yêu cầu', { yes: 'Tiếp tục', no: 'Hủy bỏ', yesClass: 'btn-primary' });
+            'Xác nhận thay thông tin người yêu cầu');
     };
     // Tìm kiếm nhanh theo Mã vụ việc (nhận cả Mã hồ sơ)
     global.tdtaQuickSearch = function () {
@@ -903,8 +903,7 @@
     global.tdtaIsDirty = function () { return formOpen() && !isFormReadOnly && snapshot() !== snapAtOpen; };
     global.tdtaCancelForm = function () {
         if (!global.tdtaIsDirty()) { closeCaseForm(); return; }
-        showConfirm('Thay đổi của bạn chưa được lưu. Bạn có chắc chắn muốn Đóng không?', () => closeCaseForm(), 'Cảnh báo thay đổi chưa lưu',
-            { yes: 'Có (Đóng)', no: 'Không (Quay lại)', yesClass: 'btn-danger' });
+        showConfirm('Thay đổi của bạn chưa được lưu. Bạn có chắc chắn muốn Đóng không?', () => closeCaseForm(), 'Cảnh báo thay đổi chưa lưu');
     };
 
     // ---- Combobox nội dung dài (Nguồn phát sinh bản án, Trường hợp khởi kiện): tooltip đủ nội dung giá trị đang chọn ----

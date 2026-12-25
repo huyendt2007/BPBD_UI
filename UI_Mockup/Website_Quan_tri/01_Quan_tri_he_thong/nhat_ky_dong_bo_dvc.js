@@ -377,17 +377,12 @@ function nkdvCopyHash() {
 function nkdvClose() { nkdvOpenId = null; nkdvShow('list'); nkdvRender(); }
 
 // ---------- Gửi lại (chỉ bản tin Lỗi): popup xác nhận, giữ nguyên transaction_id ----------
-var nkdvPendingResend = null;
 function nkdvResend(id) {
     var m = nkdvList.find(function (x) { return x.id === id; });
     if (!m || m.result !== 'FAILED' || !NKDV_PERM.resend) return;
-    nkdvPendingResend = id;
-    nkdvEl('nkdvConfirmText').innerHTML = 'Gửi lại bản tin <b>' + nkdvE(m.stepName) + '</b> của hồ sơ <b>' + nkdvE(m.dossierCode) + '</b> (Mã hồ sơ DVC ' + nkdvE(m.dvcCode) + ')?<br>Bản tin giữ nguyên Mã giao dịch <b>' + nkdvE(m.transactionId) + '</b>.';
-    nkdvEl('nkdvConfirmModal').style.display = 'flex';
+    BpbdXacNhan.mo({ tieuDe: 'Xác nhận gửi lại', xoa: false, rong: 520, html: 'Gửi lại bản tin <b>' + nkdvE(m.stepName) + '</b> của hồ sơ <b>' + nkdvE(m.dossierCode) + '</b> (Mã hồ sơ DVC ' + nkdvE(m.dvcCode) + ')?<br>Bản tin giữ nguyên Mã giao dịch <b>' + nkdvE(m.transactionId) + '</b>.', dongY: function () { nkdvConfirmYes(id); } });
 }
-function nkdvConfirmNo() { nkdvEl('nkdvConfirmModal').style.display = 'none'; nkdvPendingResend = null; }
-function nkdvConfirmYes() {
-    var id = nkdvPendingResend; nkdvConfirmNo();
+function nkdvConfirmYes(id) {
     var m = nkdvList.find(function (x) { return x.id === id; }); if (!m) return;
     // Mockup: Dịch vụ công nhận thành công
     var at = nkdvNow();

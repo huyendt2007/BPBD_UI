@@ -1186,8 +1186,9 @@
     </script>
     <!-- DDC-KET-THUC -->
     <!-- Quy tắc Font chữ và Cỡ chữ chung (18/12/2026) - Tai_lieu_thiet_ke/De_xuat_Quy_tac_Font_chu.md -->
-    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261225a">
-    <script src="../../Common/quy_tac_font_chu.js?v=20261225a" defer></script>
+    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261225b">
+    <script src="../../Common/quy_tac_font_chu.js?v=20261225b" defer></script>
+    <script src="../02_Bien_phap_bao_dam/bpbd_popup_xac_nhan.js?v=20261225b"></script>
 </head>
 
 <body>
@@ -3778,13 +3779,13 @@
 
         // DELETE PLAN
         function deletePlan(planId) {
-            if (confirm("Bạn có chắc chắn muốn xóa kế hoạch này cùng tất cả tiến độ đợt và kết quả đi kèm?")) {
+            bpbdXacNhan("Bạn có chắc chắn muốn xóa kế hoạch này cùng tất cả tiến độ đợt và kết quả đi kèm?", () => {
                 plansData = plansData.filter(p => p.id !== planId);
                 renderParentTable(plansData);
                 updateKPIs(plansData);
                 document.getElementById("detail-inline-panel").style.display = "none";
                 showToast("Đã xóa kế hoạch thành công.");
-            }
+            }, { xoa: true });
         }
 
         // -------------------------------------------------------------
@@ -4004,7 +4005,7 @@
         }
 
         function deleteDot(dotId) {
-            if (confirm("Bạn có chắc chắn muốn xóa đợt thực hiện này?")) {
+            bpbdXacNhan("Bạn có chắc chắn muốn xóa đợt thực hiện này?", () => {
                 const plan = plansData.find(p => p.id === currentActivePlanId);
                 plan.dots = plan.dots.filter(d => d.id !== dotId);
                 plan.results = plan.results.filter(r => r.dotId !== dotId);
@@ -4012,7 +4013,7 @@
                 renderParentTable(plansData);
                 updateKPIs(plansData);
                 showToast("Đã xóa đợt thực hiện.");
-            }
+            }, { xoa: true });
         }
 
         function exportExcelTiendo() {
@@ -4365,14 +4366,14 @@
         }
 
         function deleteKetQua(resId) {
-            if (confirm("Bạn có chắc chắn muốn xóa báo cáo kết quả này?")) {
+            bpbdXacNhan("Bạn có chắc chắn muốn xóa báo cáo kết quả này?", () => {
                 const plan = plansData.find(p => p.id === currentActivePlanId);
                 plan.results = plan.results.filter(r => r.id !== resId);
                 renderKetQuaTable(plan);
                 renderParentTable(plansData);
                 updateKPIs(plansData);
                 showToast("Đã xóa báo cáo kết quả.");
-            }
+            }, { xoa: true });
         }
 
         // DETAIL VIEW FOR RESULTS (3C)

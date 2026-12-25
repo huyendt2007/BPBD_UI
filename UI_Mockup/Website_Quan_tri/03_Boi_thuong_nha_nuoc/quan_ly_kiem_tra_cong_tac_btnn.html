@@ -570,8 +570,9 @@
         .cell-1dong { display: block; width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     </style>
     <!-- Quy tắc Font chữ và Cỡ chữ chung (18/12/2026) - Tai_lieu_thiet_ke/De_xuat_Quy_tac_Font_chu.md -->
-    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261225a">
-    <script src="../../Common/quy_tac_font_chu.js?v=20261225a" defer></script>
+    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261225b">
+    <script src="../../Common/quy_tac_font_chu.js?v=20261225b" defer></script>
+    <script src="../02_Bien_phap_bao_dam/bpbd_popup_xac_nhan.js?v=20261225b"></script>
 </head>
 
 <body>
@@ -653,26 +654,12 @@
         <div class="footer-actions" id="formActions"></div>
     </div>
 
-    <div class="modal-backdrop" id="confirmModal">
-        <div class="modal">
-            <div class="modal-head">
-                <strong><i class="fa-solid fa-circle-question"></i> Xác nhận</strong>
-                <button class="icon-btn" onclick="closeConfirm(false)"><i class="fa-solid fa-xmark"></i></button>
-            </div>
-            <div class="modal-body" id="confirmText">Bạn có chắc chắn muốn thực hiện thao tác này?</div>
-            <div class="modal-foot">
-                <button class="btn btn-secondary" onclick="closeConfirm(false)">Hủy bỏ</button>
-                <button class="btn btn-primary" onclick="closeConfirm(true)">Đồng ý</button>
-            </div>
-        </div>
-    </div>
-
     <div class="toast" id="toast"><i class="fa-solid fa-circle-check"></i><span id="toastText">Thành công</span></div>
 
     <script src="btnn_luong_xu_ly.js?v=20261223pvx"></script>
     <script src="btnn_tim_kiem_vu_viec.js?v=20261223pvx"></script>
     <script src="btnn_pham_vi_don_vi.js?v=20261109stp1"></script>
-    <script src="btnn_popup_xoa.js?v=20261106ro1"></script>
+    <script src="btnn_popup_xoa.js?v=20261225a"></script>
     <script>
         const W = window.BTNN_WF, CASE = window.BTNN_CASE, PV = window.BTNN_PHAMVI;
         const STORE_KEY = 'btnn_kiem_tra_records_v3';
@@ -1063,9 +1050,6 @@
             if (typeof flatpickr !== 'function') return;
             root.querySelectorAll('input[placeholder="dd/mm/yyyy"]').forEach(el => { if (!el._flatpickr && !el.disabled) flatpickr(el, { dateFormat: 'd/m/Y', allowInput: true, locale: (flatpickr.l10ns && flatpickr.l10ns.vn) || 'default' }); });
         }
-        let confirmCb = null;
-        function openConfirm(text, cb) { confirmCb = cb; document.getElementById('confirmText').innerText = text; document.getElementById('confirmModal').classList.add('visible'); }
-        function closeConfirm(ok) { document.getElementById('confirmModal').classList.remove('visible'); const cb = confirmCb; confirmCb = null; if (ok && cb) cb(); }
         function showToast(text) { const t = document.getElementById('toast'); document.getElementById('toastText').innerText = text; t.style.display = 'flex'; clearTimeout(window.__tt); window.__tt = setTimeout(() => t.style.display = 'none', 2200); }
 
         load(); renderFilters(); renderTable(); W.mountUserSwitcher();

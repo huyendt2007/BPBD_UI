@@ -297,18 +297,10 @@ function autoGrowTextarea(el) {
     el.style.height = (el.scrollHeight + 2) + 'px';
 }
 
-let cmsConfirmCallback = null;
 
+// Popup Xác nhận dùng chung (bpbd_popup_xac_nhan.js) [POPUP-CFM-001]; message là HTML
 function showCmsConfirm(title, message, onConfirm) {
-    document.getElementById('cmsConfirmTitle').innerText = title;
-    document.getElementById('cmsConfirmMessage').innerHTML = message;
-    cmsConfirmCallback = onConfirm;
-    document.getElementById('cmsConfirmModal').classList.add('active');
-}
-
-function closeCmsConfirm() {
-    document.getElementById('cmsConfirmModal').classList.remove('active');
-    cmsConfirmCallback = null;
+    BpbdXacNhan.mo({ tieuDe: title, html: message, dongY: onConfirm });
 }
 
 function statusBadge(status) {
@@ -612,7 +604,6 @@ function deleteBlock(id) {
     if (!b) return;
     showCmsConfirm('Xác nhận xóa', `Bạn có chắc chắn muốn xóa khối nội dung <strong>${b.code} - ${b.name}</strong> không?`, () => {
         cmsBlocks = cmsBlocks.filter(x => x.id !== id);
-        closeCmsConfirm();
         renderAll();
         showToast('Đã xóa khối nội dung.', 'success');
     });
@@ -637,7 +628,6 @@ function stopPublish(id) {
     showCmsConfirm('Xác nhận ngừng xuất bản', `Ngừng xuất bản khối <strong>${b.name}</strong>? Nội dung sẽ không còn hiển thị trên Website khách hàng.`, () => {
         b.status = 'Ngừng xuất bản';
         b.updatedAt = new Date().toLocaleDateString('vi-VN');
-        closeCmsConfirm();
         renderAll();
         showToast('Đã ngừng xuất bản khối nội dung.', 'success');
     });
@@ -848,7 +838,6 @@ function approvePage(id) {
     showCmsConfirm('Xác nhận duyệt trang', `Duyệt và xuất bản bố cục trang <strong>${p.name}</strong>?`, () => {
         p.status = 'Đã xuất bản';
         p.updatedAt = new Date().toLocaleDateString('vi-VN');
-        closeCmsConfirm();
         renderPageTable();
         showToast('Đã duyệt và xuất bản trang nội dung.', 'success');
     });
@@ -1061,7 +1050,6 @@ function deleteLink(id) {
     const l = cmsLinks.find(x => x.id === id);
     showCmsConfirm('Xác nhận xóa', `Xóa liên kết <strong>${l.labelVi}</strong>?`, () => {
         cmsLinks = cmsLinks.filter(x => x.id !== id);
-        closeCmsConfirm();
         renderLinkTable();
         showToast('Đã xóa liên kết.', 'success');
     });
@@ -1151,7 +1139,6 @@ function deleteMedia(id) {
     const m = cmsMedia.find(x => x.id === id);
     showCmsConfirm('Xác nhận xóa tệp', `Xóa tệp <strong>${m.name}</strong>? Tệp đang được dùng tại: ${m.usedIn}.`, () => {
         cmsMedia = cmsMedia.filter(x => x.id !== id);
-        closeCmsConfirm();
         renderMediaTable();
         showToast('Đã xóa tệp khỏi thư viện media.', 'success');
     });
@@ -1184,7 +1171,4 @@ function initCmsSelects() {
 window.addEventListener('DOMContentLoaded', () => {
     initCmsSelects();
     renderAll();
-    document.getElementById('cmsConfirmOk').addEventListener('click', () => {
-        if (typeof cmsConfirmCallback === 'function') cmsConfirmCallback();
-    });
 });

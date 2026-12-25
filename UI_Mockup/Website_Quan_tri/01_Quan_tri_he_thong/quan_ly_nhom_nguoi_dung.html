@@ -199,8 +199,9 @@
         }
     </style>
     <!-- Quy tắc Font chữ và Cỡ chữ chung (18/12/2026) - Tai_lieu_thiet_ke/De_xuat_Quy_tac_Font_chu.md -->
-    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261225a">
-    <script src="../../Common/quy_tac_font_chu.js?v=20261225a" defer></script>
+    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261225b">
+    <script src="../../Common/quy_tac_font_chu.js?v=20261225b" defer></script>
+    <script src="../02_Bien_phap_bao_dam/bpbd_popup_xac_nhan.js?v=20261225b"></script>
 </head>
 <body>
 
@@ -463,25 +464,6 @@
         </div>
     </div>
 
-    <!-- Modal Xác nhận xóa Nhóm (POPUP-CFM-001) -->
-    <div class="modal-overlay" id="deleteGroupModal">
-        <div class="modal-content" style="width: 440px;">
-            <div class="modal-header">
-                <h3><i class="fa-solid fa-triangle-exclamation" style="color: var(--danger-color);"></i> Xác nhận xóa</h3>
-                <button style="background:none;border:none;font-size:20px;cursor:pointer;color:var(--text-muted);" onclick="closeModal('deleteGroupModal')">×</button>
-            </div>
-            <div class="modal-body">
-                <p>Bạn có chắc chắn muốn xóa nhóm <strong id="deleteGroupName"></strong>?</p>
-                <p style="color: var(--danger-color); margin-top: 10px; font-size: 13px;"><i class="fa-solid fa-triangle-exclamation"></i> Hành động này không thể hoàn tác.</p>
-                <input type="hidden" id="deleteGroupId">
-            </div>
-            <div class="modal-footer">
-                <button class="btn btn-secondary" onclick="closeModal('deleteGroupModal')">Hủy</button>
-                <button class="btn btn-danger" onclick="executeDeleteGroup()"><i class="fa-solid fa-trash-can"></i> Xóa</button>
-            </div>
-        </div>
-    </div>
-
     <!-- Modal Gán Người dùng vào Nhóm (MH03 - Identical to Role Management) -->
     <div class="modal-overlay" id="assignModal">
         <div class="modal-content" style="width: 880px;">
@@ -599,23 +581,6 @@
             </div>
             <div class="modal-footer">
                 <button class="btn btn-secondary" onclick="closeModal('userDetailModal')">Đóng</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Modal Xác nhận Gỡ người dùng khỏi nhóm (MH04 - POPUP-CFM-002) -->
-    <div class="modal-overlay" id="deleteUserModal">
-        <div class="modal-content" style="width: 440px;">
-            <div class="modal-header">
-                <h3><i class="fa-solid fa-triangle-exclamation" style="color: var(--danger-color);"></i> Xác nhận gỡ người dùng</h3>
-                <button style="background:none;border:none;font-size:20px;cursor:pointer;color:var(--text-muted);" onclick="closeModal('deleteUserModal')">×</button>
-            </div>
-            <div class="modal-body">
-                Bạn có chắc chắn muốn gỡ người dùng <strong id="delUserName"></strong> khỏi nhóm <strong id="delGroupName"></strong> không?
-            </div>
-            <div class="modal-footer">
-                <button class="btn btn-secondary" onclick="closeModal('deleteUserModal')">Hủy</button>
-                <button class="btn btn-danger" onclick="confirmDeleteUser()"><i class="fa-solid fa-trash-can"></i> Đồng ý</button>
             </div>
         </div>
     </div>
@@ -1638,11 +1603,7 @@
             removeUserId = userId;
             const user = users.find(u => u.id === userId);
             const group = groups.find(g => g.id === activeGroupId);
-            
-            document.getElementById('delUserName').innerText = user ? user.name : '';
-            document.getElementById('delGroupName').innerText = group ? group.name : '';
-            
-            document.getElementById('deleteUserModal').classList.add('active');
+            bpbdXacNhan(`Bạn có chắc chắn muốn gỡ người dùng ${user ? user.name : ''} khỏi nhóm ${group ? group.name : ''} không?`, confirmDeleteUser, { tieuDe: 'Xác nhận gỡ người dùng' });
         }
 
         function confirmDeleteUser() {
@@ -1652,7 +1613,6 @@
             }
             
             localStorage.setItem('sys_mock_users', JSON.stringify(users));
-            closeModal('deleteUserModal');
             showToast("Cập nhật dữ liệu thành công.");
             renderGroups();
             renderAssignedUsers();
@@ -2111,21 +2071,16 @@
         function confirmDeleteGroup(id) {
             const group = groups.find(g => g.id === id);
             if (!group) return;
-
-            document.getElementById('deleteGroupName').innerText = group.name;
-            document.getElementById('deleteGroupId').value = id;
-            document.getElementById('deleteGroupModal').classList.add('active');
+            bpbdXacNhan(`Bạn có chắc chắn muốn xóa nhóm ${group.name}?\nHành động này không thể hoàn tác.`, () => executeDeleteGroup(id));
         }
 
-        function executeDeleteGroup() {
-            const id = parseInt(document.getElementById('deleteGroupId').value);
+        function executeDeleteGroup(id) {
             const group = groups.find(g => g.id === id);
             if (!group) return;
 
             // Check if group has assigned users
             const assignedCount = users.filter(u => u.groupIds && u.groupIds.includes(id)).length;
             if (assignedCount > 0) {
-                closeModal('deleteGroupModal');
                 showToast("Không thể xóa nhóm người dùng do đang có tài khoản trực thuộc. Vui lòng gỡ người dùng khỏi nhóm trước khi xóa.", true);
                 return;
             }
@@ -2133,7 +2088,6 @@
             groups = groups.filter(g => g.id !== id);
             localStorage.setItem('sys_mock_groups', JSON.stringify(groups));
 
-            closeModal('deleteGroupModal');
             showToast("Xóa nhóm người dùng thành công.");
 
             if (activeGroupId === id) {

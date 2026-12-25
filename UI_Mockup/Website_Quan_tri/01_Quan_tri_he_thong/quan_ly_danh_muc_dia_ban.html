@@ -933,44 +933,6 @@
             background-color: #FAFAFA;
         }
 
-        /* Custom Delete Confirmation Modal (Rule 10 Compliance) */
-        .modal-confirm {
-            width: 440px;
-        }
-
-        .modal-confirm-body {
-            padding: 24px;
-            display: flex;
-            gap: 16px;
-            align-items: flex-start;
-        }
-
-        .confirm-icon {
-            width: 44px;
-            height: 44px;
-            border-radius: 50%;
-            background-color: #FEF2F2;
-            color: var(--danger-color);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 20px;
-            flex-shrink: 0;
-        }
-
-        .confirm-text h4 {
-            font-size: 15px;
-            font-weight: 600;
-            color: #1E293B;
-            margin-bottom: 6px;
-        }
-
-        .confirm-text p {
-            font-size: 13px;
-            color: var(--text-secondary);
-            line-height: 1.4;
-        }
-
         /* Toast notification */
         .toast-container {
             position: fixed;
@@ -1015,8 +977,9 @@
         }
     </style>
     <!-- Quy tắc Font chữ và Cỡ chữ chung (18/12/2026) - Tai_lieu_thiet_ke/De_xuat_Quy_tac_Font_chu.md -->
-    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261225a">
-    <script src="../../Common/quy_tac_font_chu.js?v=20261225a" defer></script>
+    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261225b">
+    <script src="../../Common/quy_tac_font_chu.js?v=20261225b" defer></script>
+    <script src="../02_Bien_phap_bao_dam/bpbd_popup_xac_nhan.js?v=20261225b"></script>
 </head>
 
 <body>
@@ -1336,25 +1299,6 @@
             <div class="modal-footer">
                 <button type="button" class="btn" id="btnModalHuy">Hủy</button>
                 <button type="button" class="btn btn-primary" id="btnModalSave">Thêm mới</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Modal Xác nhận xóa tùy chỉnh (Rule 10 Compliance) -->
-    <div class="modal-backdrop" id="modalConfirmDelete">
-        <div class="modal-content modal-confirm">
-            <div class="modal-confirm-body">
-                <div class="confirm-icon">
-                    <i class="fa-solid fa-triangle-exclamation"></i>
-                </div>
-                <div class="confirm-text">
-                    <h4>Xác nhận xóa đơn vị?</h4>
-                    <p>Bạn có chắc chắn muốn xóa đơn vị <strong id="delUnitName">Thành phố Hà Nội</strong>? Thao tác này sẽ xóa vĩnh viễn dữ liệu đơn vị hành chính và không thể khôi phục.</p>
-                </div>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn" id="btnConfirmDeleteCancel">Hủy</button>
-                <button type="button" class="btn btn-danger" id="btnConfirmDeleteSubmit">Xóa</button>
             </div>
         </div>
     </div>
@@ -2717,15 +2661,10 @@
         // Delete Confirmation Modal (Rule 10 Compliance)
         document.getElementById('btnXoa')?.addEventListener('click', () => {
             if (!selectedUnit) return;
-            document.getElementById('delUnitName').textContent = selectedUnit.name;
-            document.getElementById('modalConfirmDelete').classList.add('show');
+            bpbdXacNhan(`Bạn có chắc chắn muốn xóa đơn vị ${selectedUnit.name}?\nThao tác này sẽ xóa vĩnh viễn dữ liệu đơn vị hành chính và không thể khôi phục.`, xoaDonVi, { tieuDe: 'Xác nhận xóa đơn vị' });
         });
 
-        document.getElementById('btnConfirmDeleteCancel').addEventListener('click', () => {
-            document.getElementById('modalConfirmDelete').classList.remove('show');
-        });
-
-        document.getElementById('btnConfirmDeleteSubmit').addEventListener('click', () => {
+        function xoaDonVi() {
             if (!selectedUnit) return;
             const deletedName = selectedUnit.name;
 
@@ -2743,7 +2682,6 @@
             }
             removeNode(administrativeUnits);
 
-            document.getElementById('modalConfirmDelete').classList.remove('show');
             showToast(`Đã xóa đơn vị "${deletedName}" khỏi hệ thống!`, 'success');
 
             // Reset selection
@@ -2752,7 +2690,7 @@
             document.getElementById('detailContainer').style.display = 'none';
 
             renderTree();
-        });
+        }
 
         // Search and Filter Events
         document.getElementById('treeSearchMa').addEventListener('input', renderTree);

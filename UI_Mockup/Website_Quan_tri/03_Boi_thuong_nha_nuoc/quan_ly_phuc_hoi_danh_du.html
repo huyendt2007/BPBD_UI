@@ -308,14 +308,15 @@
         }
 
         .stepper-label {
-            font-size: 12px;
-            font-weight: 600;
+            font-size: 16px;
+            font-weight: 400;
             color: #64748b;
+            white-space: nowrap;
         }
 
         .stepper-item.active .stepper-label {
             color: #2563eb;
-            font-weight: 700;
+            font-weight: 400;
         }
 
         .stepper-item.completed .stepper-label {
@@ -413,8 +414,9 @@
         }
     </style>
     <!-- Quy tắc Font chữ và Cỡ chữ chung (18/12/2026) - Tai_lieu_thiet_ke/De_xuat_Quy_tac_Font_chu.md -->
-    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261225a">
-    <script src="../../Common/quy_tac_font_chu.js?v=20261225a" defer></script>
+    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261225b">
+    <script src="../../Common/quy_tac_font_chu.js?v=20261225b" defer></script>
+    <script src="../02_Bien_phap_bao_dam/bpbd_popup_xac_nhan.js?v=20261225b"></script>
 </head>
 
 <body>
@@ -1706,31 +1708,6 @@
 
 
 
-    <!-- ========================================================================= -->
-    <!-- CUSTOM CONFIRMATION MODAL (RULE 10)                                       -->
-    <!-- ========================================================================= -->
-    <div class="modal-overlay" id="confirmModal">
-        <div class="modal-content" style="max-width: 480px;">
-            <div class="modal-header" style="background-color: #fef2f2;">
-                <h3 style="color: #ef4444;"><i class="fa-solid fa-triangle-exclamation"></i> Xác nhận thao tác</h3>
-                <button class="modal-close-btn" onclick="closeModal('confirmModal')"><i class="fa-solid fa-xmark"></i></button>
-            </div>
-            <div class="modal-body" style="padding: 20px;">
-                <p id="confirmModalMessage" style="font-size: 14px; line-height: 1.5; color: #1e293b; margin: 0;">
-                    Bạn có chắc chắn muốn thực hiện thao tác này?
-                </p>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" onclick="closeModal('confirmModal')">
-                    <i class="fa-solid fa-xmark"></i> Hủy bỏ
-                </button>
-                <button type="button" class="btn btn-primary" id="btnConfirmAction" style="background-color: #ef4444; border-color: #ef4444;">
-                    <i class="fa-solid fa-check"></i> Xác nhận
-                </button>
-            </div>
-        </div>
-    </div>
-
     <!-- TOAST NOTIFICATION -->
     <div class="toast-notif success" id="toast" style="position: fixed; bottom: 20px; right: 20px; display: none; z-index: 9999;">
         <i class="fa-solid fa-circle-check" id="toastIcon"></i>
@@ -2743,7 +2720,7 @@
         }
 
         function completePhddProcess() {
-            openConfirmModal("Bạn có chắc chắn muốn xác nhận hoàn thành tổ chức thực hiện phục hồi danh dự cho vụ việc này? Sau khi hoàn thành, vụ việc sẽ chuyển sang Tab Vụ việc đã xử lý. [MSG-CFM-BTNN-PHDD-001]", () => {
+            openConfirmModal("Bạn có chắc chắn muốn xác nhận hoàn thành tổ chức thực hiện phục hồi danh dự cho vụ việc này? Sau khi hoàn thành, vụ việc sẽ chuyển sang Tab Vụ việc đã xử lý.", () => {
                 if (currentRecordBeingUpdated) {
                     currentRecordBeingUpdated.status = "Hoàn thành";
                     currentRecordBeingUpdated.deadlineStatus = "Đã hoàn thành";
@@ -2760,20 +2737,13 @@
         // =========================================================================
         // CONFIRMATION MODAL & DELETE FILE (RULE 10)
         // =========================================================================
-        let confirmCallback = null;
 
         function openConfirmModal(message, callback) {
-            document.getElementById('confirmModalMessage').innerText = message;
-            confirmCallback = callback;
-            document.getElementById('btnConfirmAction').onclick = () => {
-                closeModal('confirmModal');
-                if (typeof confirmCallback === 'function') confirmCallback();
-            };
-            openModal('confirmModal');
+            bpbdXacNhan(message, callback);
         }
 
         function confirmDeleteFile(btnEl) {
-            openConfirmModal("Bạn có chắc chắn muốn xóa tệp đính kèm này? [MSG-CFM-SYS-001]", () => {
+            openConfirmModal("Bạn có chắc chắn muốn xóa tệp đính kèm này?", () => {
                 const item = btnEl.closest('.file-item');
                 if (item) item.remove();
                 showToast("Đã xóa tệp tin đính kèm!", "info");

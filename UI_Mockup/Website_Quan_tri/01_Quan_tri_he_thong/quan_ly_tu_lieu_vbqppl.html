@@ -792,8 +792,9 @@
         body.vb-btnn #docTlktHost .tlkt-add { margin-top: 10px; }
     </style>
     <!-- Quy tắc Font chữ và Cỡ chữ chung (18/12/2026) - Tai_lieu_thiet_ke/De_xuat_Quy_tac_Font_chu.md -->
-    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261225a">
-    <script src="../../Common/quy_tac_font_chu.js?v=20261225a" defer></script>
+    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261225b">
+    <script src="../../Common/quy_tac_font_chu.js?v=20261225b" defer></script>
+    <script src="../02_Bien_phap_bao_dam/bpbd_popup_xac_nhan.js?v=20261225b"></script>
 </head>
 <body>
 
@@ -1056,23 +1057,6 @@
                 <button class="btn btn-outline-danger" id="btnDeleteInView" style="display: none;" onclick="deleteDocFromView()"><i class="fa-solid fa-trash"></i> Xóa</button>
                 <button class="btn btn-primary" id="btnEditInView" style="display: none;" onclick="editDocFromView()"><i class="fa-solid fa-pen-to-square"></i> Sửa</button>
                 <button class="btn btn-primary" onclick="saveData()" id="btnSave"><i class="fa-solid fa-floppy-disk"></i> Lưu thông tin</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Custom Confirmation Modal (xác nhận xóa bản ghi / xóa tệp đính kèm) -->
-    <div class="modal-overlay" id="confirmModal" style="z-index: 3000;">
-        <div class="modal-content" style="max-width: 480px;">
-            <div class="modal-header">
-                <h3 id="confirmTitle">Xác nhận</h3>
-                <button class="modal-close-btn" onclick="closeConfirm()"><i class="fa-solid fa-xmark"></i></button>
-            </div>
-            <div class="modal-body" style="padding: 24px;">
-                <p id="confirmMessage" style="margin: 0; font-size: 14px; line-height: 1.6;"></p>
-            </div>
-            <div class="modal-footer">
-                <button class="btn btn-secondary" id="confirmCancelBtn" onclick="closeConfirm()">Hủy</button>
-                <button class="btn btn-danger" id="confirmOkBtn"><i class="fa-solid fa-trash-can"></i> Xóa</button>
             </div>
         </div>
     </div>
@@ -1347,8 +1331,6 @@
             document.querySelector('#docModal .form-section-title').innerHTML = '<i class="fa-solid fa-circle-info"></i> Thông tin văn bản';
             setLabel('docStatus', 'Tình trạng hiệu lực ');
             document.getElementById('docIssuer').placeholder = 'Nhập cơ quan ban hành';
-            // Popup xác nhận: nút Hủy bỏ / Đồng ý theo [MSG-CFM-SYS-001] (như Văn bản chỉ đạo, điều hành)
-            document.getElementById('confirmCancelBtn').innerText = 'Hủy bỏ';
             // Lỗi khoảng Ngày ban hành tại Bộ lọc tìm kiếm: hiển thị ngay dưới ô
             ['filterFromDate', 'filterToDate'].forEach(id => {
                 document.getElementById(id).closest('.form-group').insertAdjacentHTML('beforeend', `<span class="field-error-text" id="${id}Err"></span>`);
@@ -1820,24 +1802,10 @@
         }
 
         // CUSTOM CONFIRMATION MODAL
-        let confirmCallback = null;
-        // opts: { okLabel, okClass, okIcon } - mặc định là nút Xóa (đỏ)
-        function openConfirm(message, onOk, title, opts) {
-            const o = opts || {};
-            document.getElementById('confirmTitle').innerText = title || 'Xác nhận xóa';
-            document.getElementById('confirmMessage').innerText = message;
-            const okBtn = document.getElementById('confirmOkBtn');
-            okBtn.className = 'btn ' + (o.okClass || 'btn-danger');
-            if (IS_BTNN && !o.okLabel) okBtn.innerHTML = 'Đồng ý'; // [MSG-CFM-SYS-001]: Hủy bỏ / Đồng ý, như Văn bản chỉ đạo, điều hành
-            else okBtn.innerHTML = `<i class="fa-solid ${o.okIcon || 'fa-trash-can'}"></i> ${o.okLabel || 'Xóa'}`;
-            if (IS_BTNN) document.getElementById('confirmCancelBtn').innerText = o.okLabel ? 'Hủy' : 'Hủy bỏ';
-            confirmCallback = onOk;
-            document.getElementById('confirmOkBtn').onclick = () => { const cb = confirmCallback; closeConfirm(); if (cb) cb(); };
-            document.getElementById('confirmModal').classList.add('active');
-        }
-        function closeConfirm() {
-            confirmCallback = null;
-            document.getElementById('confirmModal').classList.remove('active');
+        // Popup xác nhận dùng chung (bpbd_popup_xac_nhan.js): luôn Hủy bỏ / Đồng ý.
+        // Không truyền tiêu đề = xóa ("Xác nhận xóa", màu đỏ); có tiêu đề = kiểu thường (màu xanh)
+        function openConfirm(message, onOk, title) {
+            bpbdXacNhan(message, onOk, { tieuDe: title, xoa: !title });
         }
 
         // DELETING DOCUMENT (SOFT DELETE)
@@ -2304,7 +2272,7 @@
                 const sameNo = documents.filter(d => !d.isDeleted && String(d.id) !== String(curId) && norm(d.soHieu) === norm(num));
                 if (sameNo.length) {
                     const list = sameNo.map(d => `- ${d.tenVanban} (${typeLabel(d)}, ban hành ngày ${d.ngayBanhanh})`).join('\n');
-                    openConfirm(`Số, ký hiệu "${num}" đã tồn tại ở văn bản:\n${list}\n\nBạn có muốn tiếp tục lưu không?`, persist, 'Cảnh báo trùng số, ký hiệu văn bản', { okLabel: 'Tiếp tục lưu', okClass: 'btn-primary', okIcon: 'fa-floppy-disk' });
+                    openConfirm(`Số, ký hiệu "${num}" đã tồn tại ở văn bản:\n${list}\n\nBạn có muốn tiếp tục lưu không?`, persist, 'Cảnh báo trùng số, ký hiệu văn bản');
                     return;
                 }
             }
@@ -2347,7 +2315,7 @@
     <script>
         if (VBQPPL_SYSTEM === 'btnn') {
             const formTrang = document.createElement('script');
-            formTrang.src = '../03_Boi_thuong_nha_nuoc/btnn_form_trang.js?v=20261104ft1';
+            formTrang.src = '../03_Boi_thuong_nha_nuoc/btnn_form_trang.js?v=20261225a';
             formTrang.dataset.pages = 'docModal';
             document.body.appendChild(formTrang);
         }

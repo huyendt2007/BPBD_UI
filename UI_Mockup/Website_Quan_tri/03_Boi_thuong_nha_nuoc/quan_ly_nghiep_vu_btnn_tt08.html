@@ -527,8 +527,9 @@
         textarea.form-control { font-family: inherit; }
     </style>
     <!-- Quy tắc Font chữ và Cỡ chữ chung (18/12/2026) - Tai_lieu_thiet_ke/De_xuat_Quy_tac_Font_chu.md -->
-    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261225a">
-    <script src="../../Common/quy_tac_font_chu.js?v=20261225a" defer></script>
+    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261225b">
+    <script src="../../Common/quy_tac_font_chu.js?v=20261225b" defer></script>
+    <script src="../02_Bien_phap_bao_dam/bpbd_popup_xac_nhan.js?v=20261225b"></script>
 </head>
 
 <body>
@@ -622,27 +623,13 @@
         <div class="footer-actions" id="formActions"></div>
     </div>
 
-    <div class="modal-backdrop" id="confirmModal">
-        <div class="modal">
-            <div class="modal-head">
-                <strong><i class="fa-solid fa-circle-question"></i> Xác nhận</strong>
-                <button class="icon-btn" onclick="closeConfirm(false)"><i class="fa-solid fa-xmark"></i></button>
-            </div>
-            <div class="modal-body" id="confirmText">Bạn có chắc chắn muốn thực hiện thao tác này?</div>
-            <div class="modal-foot">
-                <button class="btn btn-secondary" onclick="closeConfirm(false)">Hủy bỏ</button>
-                <button class="btn btn-danger" onclick="closeConfirm(true)">Đồng ý</button>
-            </div>
-        </div>
-    </div>
-
     <div class="toast" id="toast"><i class="fa-solid fa-circle-check"></i><span id="toastText">Thành công</span></div>
 
     <script src="btnn_luong_xu_ly.js?v=20261223pvx"></script>
     <script src="btnn_tim_kiem_vu_viec.js?v=20261223pvx"></script>
     <script src="btnn_pham_vi_don_vi.js?v=20261116dv1"></script>
     <script src="btnn_badge_cho_xu_ly.js?v=20261109stp1"></script>
-    <script src="btnn_popup_xoa.js?v=20261106ro1"></script>
+    <script src="btnn_popup_xoa.js?v=20261225a"></script>
     <script>
         // Phạm vi dữ liệu Bộ Tư pháp - Sở Tư pháp (btnn_pham_vi_don_vi.js)
         const PV = window.BTNN_PHAMVI;
@@ -1188,18 +1175,17 @@
         function submitFinish() {
             if (!validateBusinessForm(true)) return;
             const code = currentFormCode;
-            document.getElementById('confirmText').innerText = code
+            const cauHoi = code
                 ? `Bạn có chắc chắn muốn hoàn thành hồ sơ ${code}? Sau khi hoàn thành, hồ sơ không được sửa.`
                 : 'Bạn có chắc chắn muốn hoàn thành hồ sơ? Sau khi hoàn thành, hồ sơ không được sửa.';
-            confirmCallback = () => {
+            bpbdXacNhan(cauHoi, () => {
                 if (moduleKey === 'huong_dan') hdSave('Hoàn thành');
                 const row = workingRows.find(item => item[0] === code);
                 if (row) { const prev = row[row.length - 1]; row[row.length - 1] = 'Hoàn thành'; addHistory(code, 'Hoàn thành', `Trạng thái: ${prev} → Hoàn thành.`); reportMenuBadge(); }
                 closeForm();
                 renderTable();
                 showToast(code ? `Đã hoàn thành hồ sơ ${code}.` : 'Đã hoàn thành hồ sơ.');
-            };
-            document.getElementById('confirmModal').classList.add('visible');
+            });
         }
 
         function statusClass(status) {
@@ -1428,7 +1414,6 @@
 
         // Bảng tài liệu đính kèm - đồng nhất với màn Tiếp nhận hồ sơ (Xem file, Xóa)
         let docReadOnly = false;
-        let confirmCallback = null;
         const escDoc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
         function renderDocuments() {
             const body = document.getElementById('documentRows');
@@ -1485,12 +1470,6 @@
             if (documentRows.length === 1) documentRows = [{ name: '', file: '' }];
             else documentRows.splice(index, 1);
             renderDocuments();
-        }
-
-        function closeConfirm(accepted) {
-            document.getElementById('confirmModal').classList.remove('visible');
-            if (accepted && confirmCallback) confirmCallback();
-            confirmCallback = null;
         }
 
         function viewDocumentFile(index) {
@@ -1879,8 +1858,7 @@
             if (!RESULT_MODULES.includes(moduleKey)) return;
             const row = workingRows.find(item => item[0] === code);
             if (!hdCanFinish(row)) return;
-            document.getElementById('confirmText').innerText = `Bạn có chắc chắn muốn hoàn thành hồ sơ ${code} không?`;
-            confirmCallback = () => {
+            bpbdXacNhan(`Bạn có chắc chắn muốn hoàn thành hồ sơ ${code} không?`, () => {
                 row[row.length - 1] = 'Hoàn thành';
                 const d = new Date(), p2 = n => String(n).padStart(2, '0');
                 const rec = hdRec(code);
@@ -1889,8 +1867,7 @@
                 closeForm();
                 renderTable();
                 showToast(`Đã hoàn thành hồ sơ ${code}.`);
-            };
-            document.getElementById('confirmModal').classList.add('visible');
+            });
         }
         // Icon Hoàn thành trên lưới
         // - Hướng dẫn nghiệp vụ: mở popup xác nhận Hoàn thành ngay (không mở form)

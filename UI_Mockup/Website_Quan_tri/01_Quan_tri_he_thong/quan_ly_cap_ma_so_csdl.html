@@ -541,8 +541,9 @@
         }
     </style>
     <!-- Quy tắc Font chữ và Cỡ chữ chung (18/12/2026) - Tai_lieu_thiet_ke/De_xuat_Quy_tac_Font_chu.md -->
-    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261225a">
-    <script src="../../Common/quy_tac_font_chu.js?v=20261225a" defer></script>
+    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261225b">
+    <script src="../../Common/quy_tac_font_chu.js?v=20261225b" defer></script>
+    <script src="../02_Bien_phap_bao_dam/bpbd_popup_xac_nhan.js?v=20261225b"></script>
 </head>
 <body>
 
@@ -1003,23 +1004,6 @@
     </div>
 </div>
 
-<!-- Modal: POPUP-CFM-001 - Popup Xác nhận dùng chung -->
-<div class="modal-overlay" id="confirmModal">
-    <div class="modal-content modal-sm">
-        <div class="modal-header">
-            <h3><i class="fa-solid fa-triangle-exclamation"></i> Xác nhận</h3>
-            <button class="close-modal" onclick="closeConfirmModal()">&times;</button>
-        </div>
-        <div class="modal-body">
-            <p id="confirmModalMessage" style="font-size: 13.5px; color: var(--text-main); line-height: 1.6;"></p>
-        </div>
-        <div class="modal-footer">
-            <button class="btn btn-secondary" onclick="closeConfirmModal()">Hủy</button>
-            <button class="btn btn-danger" id="confirmModalOkBtn" onclick="handleConfirmModalOk()"><i class="fa-solid fa-check"></i> Đồng ý</button>
-        </div>
-    </div>
-</div>
-
 <!-- Toast Container -->
 <div class="toast-container" id="toastContainer"></div>
 
@@ -1360,24 +1344,9 @@
     function closeModal(id) { document.getElementById(id).classList.remove('active'); }
 
     // ==================== POPUP-CFM-001 - Popup Xác nhận dùng chung ====================
-    let confirmModalCallback = null;
 
     function showConfirmModal(message, onConfirm) {
-        document.getElementById('confirmModalMessage').textContent = message;
-        confirmModalCallback = onConfirm;
-        openModal('confirmModal');
-    }
-
-    function closeConfirmModal() {
-        closeModal('confirmModal');
-        confirmModalCallback = null;
-    }
-
-    function handleConfirmModalOk() {
-        const cb = confirmModalCallback;
-        closeModal('confirmModal');
-        confirmModalCallback = null;
-        if (typeof cb === 'function') cb();
+        bpbdXacNhan(message, onConfirm);
     }
 
     // Xóa yêu cầu cấp mã số sử dụng CSDL (chỉ khả dụng ở trạng thái "Lưu nháp") - mục 4.3.2.15.2.3 STT 7

@@ -719,8 +719,8 @@
             color: white;
             padding: 6px 12px;
             border-radius: var(--border-radius-sm);
-            font-weight: 700;
-            font-size: 15px;
+            font-weight: 600;
+            font-size: 14px;
             text-align: center;
             box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
         }
@@ -1002,8 +1002,9 @@
         }
     </style>
     <!-- Quy tắc Font chữ và Cỡ chữ chung (18/12/2026) - Tai_lieu_thiet_ke/De_xuat_Quy_tac_Font_chu.md -->
-    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261225a">
-    <script src="../../Common/quy_tac_font_chu.js?v=20261225a" defer></script>
+    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261225b">
+    <script src="../../Common/quy_tac_font_chu.js?v=20261225b" defer></script>
+    <script src="../02_Bien_phap_bao_dam/bpbd_popup_xac_nhan.js?v=20261225b"></script>
 </head>
 
 <body>
@@ -2809,7 +2810,7 @@
         }
 
         function removeUploadedFile(code, idx, suffix = "") {
-            if (confirm("Bạn có chắc chắn muốn xóa tệp tin đính kèm kiểm chứng này không?")) {
+            bpbdXacNhan("Bạn có chắc chắn muốn xóa tệp tin đính kèm kiểm chứng này không?", () => {
                 scoringData[`files_${code}`].splice(idx, 1);
                 const elementId = suffix ? `${suffix}FilesList_${code}` : `filesList_${code}`;
                 const container = document.getElementById(elementId);
@@ -2818,7 +2819,7 @@
                 }
                 showToast("Đã xóa tệp tin thành công!");
                 calculateTotals();
-            }
+            });
         }
 
         // TOGGLE NO ISSUE (Happy-path Auto scores)
@@ -3067,12 +3068,12 @@
             }
 
             function removeInitiative(idx) {
-                if (confirm("Bạn có chắc chắn muốn xóa sáng kiến kinh nghiệm này không?")) {
+                bpbdXacNhan("Bạn có chắc chắn muốn xóa sáng kiến kinh nghiệm này không?", () => {
                     initiativeList.splice(idx, 1);
                     calculateTotals();
                     renderStepContent();
                     showToast("Đã xóa sáng kiến thành công!");
-                }
+                });
             }
 
             // VIEW MODE TOGGLE (Stepper vs Big Table)
@@ -3343,11 +3344,11 @@
             }
 
             function removeBtpUploadedFile(code, idx) {
-                if (confirm("Bạn có chắc chắn muốn xóa tệp tin đính kèm thẩm định này không?")) {
+                bpbdXacNhan("Bạn có chắc chắn muốn xóa tệp tin đính kèm thẩm định này không?", () => {
                     selectedPeriod.btpDetails[`files_${code}`].splice(idx, 1);
                     document.getElementById(`btpFilesList_${code}`).innerHTML = renderBtpFileList(code);
                     showToast("Đã xóa tệp tin thẩm định thành công!");
-                }
+                });
             }
 
             function switchToEvaluationMode() {

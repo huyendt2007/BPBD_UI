@@ -751,8 +751,9 @@
         .modal-content.view-mode .upload-area, .modal-content.view-mode .rich-text-toolbar, .modal-content.view-mode .form-label > span[style*="danger"] { display: none !important; }
     </style>
     <!-- Quy tắc Font chữ và Cỡ chữ chung (18/12/2026) - Tai_lieu_thiet_ke/De_xuat_Quy_tac_Font_chu.md -->
-    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261225a">
-    <script src="../../Common/quy_tac_font_chu.js?v=20261225a" defer></script>
+    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261225b">
+    <script src="../../Common/quy_tac_font_chu.js?v=20261225b" defer></script>
+    <script src="../02_Bien_phap_bao_dam/bpbd_popup_xac_nhan.js?v=20261225b"></script>
 </head>
 <body>
     <style>
@@ -882,22 +883,6 @@
             </div>
             <div class="modal-body" id="historyBody"></div>
             <div class="modal-footer" id="historyFooter"><button class="btn btn-secondary" onclick="closeModal('historyModal')">Đóng</button></div>
-        </div>
-    </div>
-
-    <div class="modal-overlay" id="confirmModal" style="z-index: 3000;">
-        <div class="modal-content" style="max-width: 480px;">
-            <div class="modal-header">
-                <h3 id="confirmTitle">Xác nhận</h3>
-                <button class="modal-close-btn" onclick="closeConfirm()"><i class="fa-solid fa-xmark"></i></button>
-            </div>
-            <div class="modal-body" style="padding: 24px;">
-                <p id="confirmMessage" style="margin: 0; font-size: 14px; line-height: 1.6; white-space: pre-line;"></p>
-            </div>
-            <div class="modal-footer">
-                <button class="btn btn-secondary" onclick="closeConfirm()">Hủy</button>
-                <button class="btn btn-primary" id="confirmOkBtn">Đồng ý</button>
-            </div>
         </div>
     </div>
 
@@ -1306,15 +1291,9 @@
 
         // HELPERS
         function closeModal(id) { document.getElementById(id).classList.remove('active'); }
-        let confirmCallback = null;
         function openConfirm(message, onOk, title) {
-            document.getElementById('confirmTitle').innerText = title || 'Xác nhận';
-            document.getElementById('confirmMessage').innerText = message;
-            confirmCallback = onOk;
-            document.getElementById('confirmOkBtn').onclick = () => { const cb = confirmCallback; closeConfirm(); if (cb) cb(); };
-            document.getElementById('confirmModal').classList.add('active');
+            bpbdXacNhan(message, onOk, { tieuDe: title });
         }
-        function closeConfirm() { confirmCallback = null; document.getElementById('confirmModal').classList.remove('active'); }
         function showToast(message, type = 'info') {
             const toast = document.getElementById('toast');
             toast.className = 'toast ' + type;
@@ -1328,6 +1307,6 @@
     <script src="admin-ui-standardizer.js?v=20261221e"></script>
     <script src="../../Common/grid_align.js?v=20261030s2"></script>
     <script src="btnn_tieu_de_man.js?v=20261103td2"></script>
-    <script src="btnn_form_trang.js?v=20261104ft1" data-pages="detailModal"></script>
+    <script src="btnn_form_trang.js?v=20261225a" data-pages="detailModal"></script>
 </body>
 </html>

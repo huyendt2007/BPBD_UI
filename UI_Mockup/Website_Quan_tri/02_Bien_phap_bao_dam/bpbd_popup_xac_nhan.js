@@ -5,8 +5,8 @@
    - Kiểu xóa: icon cảnh báo (fa-circle-exclamation), tiêu đề và nút "Đồng ý" màu đỏ (mặc định "Xác nhận xóa").
      Popup là kiểu xóa khi tiêu đề hoặc nội dung là thao tác xóa, gỡ tệp; nơi gọi có thể chỉ định bằng tuyChon.xoa.
    - Luôn 02 nút: "Hủy bỏ" (viền xanh, bên trái) đóng popup, không làm gì;
-     "Đồng ý" (nền xanh, cùng màu nút "Tìm kiếm", bên phải) đóng popup rồi thực hiện thao tác. Không có dấu ×.
-   - Cỡ chữ theo Quy tắc font chữ (kg/ui-mau/QUY_TAC_FONT_CHU.md): tiêu đề 20px đậm 600, nội dung 14px, nút 14px đậm 600.
+     "Đồng ý" (nền xanh, cùng màu nút "Tìm kiếm", bên phải) đóng popup rồi thực hiện thao tác. Không có dấu ×. Phím Esc tương đương "Hủy bỏ".
+   - Cỡ chữ theo Quy tắc font chữ (kg/ui-mau/QUY_TAC_FONT_CHU.md): tiêu đề 16px đậm 600, nội dung 14px, nút 14px chữ thường, icon 22px.
    Cách gọi:
      BpbdXacNhan.mo({ tieuDe, noiDung | html, xoa, dongY, huy, rong, truocDongY })
      bpbdXacNhan(noiDung, dongY, { tieuDe, html, xoa, huy, rong })
@@ -69,6 +69,11 @@
         document.body.appendChild(ov);
         ov.querySelector('#bpbdCfmBtnNo').addEventListener('click', function () { dong(false); });
         ov.querySelector('#bpbdCfmBtnYes').addEventListener('click', function () { dong(true); });
+        // Esc tương đương Hủy bỏ; chặn lan truyền để không đóng luôn popup, màn hình phía sau
+        window.addEventListener('keydown', function (e) {
+            if (e.key !== 'Escape' || !dangMo) return;
+            e.preventDefault(); e.stopImmediatePropagation(); dong(false);
+        }, true);
         return ov;
     }
 

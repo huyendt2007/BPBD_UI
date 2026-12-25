@@ -1354,8 +1354,8 @@
         .qdx-status-note { margin-top:12px; font-size:12.5px; color:#1e3a8a; background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; padding:9px 12px; line-height:1.55; }
     </style>
     <!-- Quy tắc Font chữ và Cỡ chữ chung (18/12/2026) - Tai_lieu_thiet_ke/De_xuat_Quy_tac_Font_chu.md -->
-    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261225a">
-    <script src="../../Common/quy_tac_font_chu.js?v=20261225a" defer></script>
+    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261225b">
+    <script src="../../Common/quy_tac_font_chu.js?v=20261225b" defer></script>
 </head>
 
 <body>
@@ -2487,6 +2487,13 @@
             const cb = confirmCallback; confirmCallback = null;
             if (result && cb) cb();
         }
+        // Phím Esc tương đương Click `Hủy bỏ` của popup xác nhận [POPUP-CFM-001]
+        document.addEventListener('keydown', e => {
+            const ov = document.getElementById('customConfirmOverlay');
+            if (e.key !== 'Escape' || !ov || !ov.classList.contains('visible')) return;
+            e.preventDefault(); e.stopPropagation();
+            ov.querySelector('.cfm-no').click();
+        }, true);
         function openModal(id) { $(id).classList.add('open'); }
         function closeModal(id) { $(id).classList.remove('open'); }
 

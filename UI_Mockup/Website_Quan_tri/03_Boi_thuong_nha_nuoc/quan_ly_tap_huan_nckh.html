@@ -499,39 +499,6 @@
             line-height: 1.6;
             color: black;
         }
-
-        /* Delete Confirm Popup */
-        .confirm-popup {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background-color: rgba(0,0,0,0.5);
-            display: none;
-            align-items: center;
-            justify-content: center;
-            z-index: 10001;
-        }
-        .confirm-popup.active {
-            display: flex;
-        }
-        .confirm-content {
-            background-color: white;
-            border-radius: var(--border-radius-lg);
-            width: 450px;
-            padding: 20px;
-            box-shadow: var(--box-shadow);
-        }
-        .confirm-title {
-            font-size: 16px;
-            color: var(--danger-color);
-            font-weight: 700;
-            margin-bottom: 12px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
     </style>
     <!-- DDC-BAT-DAU -->
     <!-- FORMAT CHUNG nhóm «Quản lý nghiệp vụ chuyên ngành» (18/12/2026, nanvt yêu cầu). Giống hệt ở 6 trang; sửa thì sửa cả 6:
@@ -755,8 +722,9 @@
     </script>
     <!-- DDC-KET-THUC -->
     <!-- Quy tắc Font chữ và Cỡ chữ chung (18/12/2026) - Tai_lieu_thiet_ke/De_xuat_Quy_tac_Font_chu.md -->
-    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261225a">
-    <script src="../../Common/quy_tac_font_chu.js?v=20261225a" defer></script>
+    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261225b">
+    <script src="../../Common/quy_tac_font_chu.js?v=20261225b" defer></script>
+    <script src="../02_Bien_phap_bao_dam/bpbd_popup_xac_nhan.js?v=20261225b"></script>
 </head>
 <body>
 
@@ -1580,33 +1548,6 @@
             <div class="preview-paper" id="preview-paper-content">
                 <!-- Injected dynamically -->
             </div>
-        </div>
-    </div>
-</div>
-
-<!-- Delete Result Confirm Popup (UC257) -->
-<div id="delete-result-popup" class="confirm-popup">
-    <div class="confirm-content">
-        <div class="confirm-title">
-            <i class="fa-solid fa-triangle-exclamation" style="font-size: 20px;"></i>
-            <span>Xác nhận xóa kết quả nghiệm thu</span>
-        </div>
-        <p style="font-size: 13px; color: var(--text-main); margin-bottom: 15px; line-height: 1.4;">
-            Hành động này sẽ thực hiện <strong>Xóa logic (Soft Delete)</strong> kết quả nghiệm thu đề tài khoa học và trả trạng thái đề tài về <strong>"Đã hoàn thành tiến độ - Chờ nghiệm thu"</strong>. Hành động này yêu cầu quyền quản trị cấp cao.
-        </p>
-        
-        <div class="form-group">
-            <label class="form-label">Lý do xóa kết quả <span class="required">*</span></label>
-            <textarea id="del-reason" class="form-control" style="min-height: 60px;" placeholder="Vui lòng nhập lý do xóa kết quả (tối thiểu 10 ký tự)..."></textarea>
-        </div>
-        <div class="form-group">
-            <label class="form-label">Mật khẩu xác nhận quản trị <span class="required">*</span></label>
-            <input type="password" id="del-password" class="form-control" placeholder="Nhập mật khẩu tài khoản...">
-        </div>
-        
-        <div class="search-actions" style="margin-top: 15px; padding-top: 15px;">
-            <button type="button" class="btn btn-secondary btn-sm" onclick="closeDeleteResultPopup()">Hủy bỏ</button>
-            <button type="button" class="btn btn-danger btn-sm" onclick="confirmDeleteResult()"><i class="fa-solid fa-trash-can"></i> Xác nhận xóa</button>
         </div>
     </div>
 </div>
@@ -2617,11 +2558,11 @@
     }
 
     function deleteFormFile(linkEl, inputId) {
-        if(confirm("Bạn có chắc chắn muốn gỡ bỏ file đính kèm này?")) {
+        bpbdXacNhan("Bạn có chắc chắn muốn gỡ bỏ file đính kèm này?", () => {
             const item = linkEl.closest(".file-item");
             item.remove();
             showToast("Đã gỡ file đính kèm.");
-        }
+        }, { xoa: true });
     }
 
     // DOCUMENT PREVIEW MODAL
@@ -3042,11 +2983,11 @@
     }
 
     function deleteTh(id) {
-        if(confirm(`Bạn có chắc chắn muốn xóa kế hoạch ${id}?`)) {
+        bpbdXacNhan(`Bạn có chắc chắn muốn xóa bản ghi ${id} không?`, () => {
             thData = thData.filter(item => item.id !== id);
             renderThTable(thData);
             showToast("Đã xóa kế hoạch thành công.");
-        }
+        }, { xoa: true });
     }
 
     function exportExcelTh() {
@@ -3708,11 +3649,11 @@
     }
 
     function deleteKh(id) {
-        if(confirm(`Bạn có chắc chắn muốn xóa đề tài NCKH ${id}?`)) {
+        bpbdXacNhan(`Bạn có chắc chắn muốn xóa bản ghi ${id} không?`, () => {
             khData = khData.filter(item => item.id !== id);
             renderKhTable(khData);
             showToast("Đã xóa đề tài khoa học thành công.");
-        }
+        }, { xoa: true });
     }
 
     function exportExcelKh() {
@@ -3727,28 +3668,40 @@
     // DELETE SCIENTIFIC RESULT POPUP (UC257 Action C)
     // ========================================================
     function triggerDeleteResult() {
-        document.getElementById("del-reason").value = "";
-        document.getElementById("del-password").value = "";
-        document.getElementById("delete-result-popup").classList.add("active");
+        BpbdXacNhan.mo({
+            tieuDe: "Xác nhận xóa kết quả nghiệm thu", xoa: true, rong: 480,
+            html: `<p>Hành động này sẽ thực hiện <strong>Xóa logic (Soft Delete)</strong> kết quả nghiệm thu đề tài khoa học và trả trạng thái đề tài về <strong>"Đã hoàn thành tiến độ - Chờ nghiệm thu"</strong>. Hành động này yêu cầu quyền quản trị cấp cao.</p>
+                <div class="form-group" style="margin-top: 12px;">
+                    <label class="form-label">Lý do xóa kết quả <span class="required">*</span></label>
+                    <textarea id="del-reason" class="form-control" style="min-height: 60px;" placeholder="Vui lòng nhập lý do xóa kết quả (tối thiểu 10 ký tự)..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Mật khẩu xác nhận quản trị <span class="required">*</span></label>
+                    <input type="password" id="del-password" class="form-control" placeholder="Nhập mật khẩu tài khoản...">
+                </div>`,
+            truocDongY: checkDeleteResult,
+            dongY: confirmDeleteResult
+        });
     }
 
-    function closeDeleteResultPopup() {
-        document.getElementById("delete-result-popup").classList.remove("active");
-    }
-
-    function confirmDeleteResult() {
-        const id = document.getElementById("kh-id").value;
+    // Thiếu lý do hoặc mật khẩu: giữ popup để nhập tiếp
+    function checkDeleteResult() {
         const reason = document.getElementById("del-reason").value.trim();
         const pwd = document.getElementById("del-password").value;
 
         if(!reason || reason.length < 10) {
             showToast("Lý do xóa bắt buộc phải nhập và dài từ 10 ký tự trở lên!", true);
-            return;
+            return false;
         }
         if(!pwd) {
             showToast("Vui lòng nhập mật khẩu xác nhận quyền quản trị!", true);
-            return;
+            return false;
         }
+        return true;
+    }
+
+    function confirmDeleteResult() {
+        const id = document.getElementById("kh-id").value;
 
         // Soft Delete simulation for results in DB
         const kh = khData.find(item => item.id === id);
@@ -3768,7 +3721,6 @@
         }
 
         renderKhTable(khData);
-        closeDeleteResultPopup();
         closeKhForm();
         showToast("Đã xóa logic (Soft Delete) kết quả nghiệm thu thành công. Đề tài quay về Chờ nghiệm thu.");
     }
@@ -4057,11 +4009,11 @@
     }
 
     function deleteLk(id) {
-        if (confirm(`Bạn có chắc chắn muốn xóa nội dung liên quan ${id}?`)) {
+        bpbdXacNhan(`Bạn có chắc chắn muốn xóa bản ghi ${id} không?`, () => {
             lkData = lkData.filter(item => item.id !== id);
             renderLkTable(lkData);
             showToast("Đã xóa logic nội dung liên quan thành công.");
-        }
+        }, { xoa: true });
     }
 </script>
 <!-- Flatpickr JS -->

@@ -154,7 +154,6 @@
         .chl-sec-title { font-weight: 700; font-size: 13.5px; margin: 6px 0 8px; color: #0F172A; }
         .chl-changes { margin: 0 0 12px 18px; font-size: 13px; line-height: 1.6; }
         .chl-meta { color: #64748B; font-size: 12.5px; margin-top: 8px; }
-        .chl-confirm-text { font-size: 14px; line-height: 1.55; color: #0F172A; }
         /* Toast */
         .toast { position: fixed; top: 20px; right: 20px; background: #fff; color: var(--text-main); padding: 12px 18px; border-radius: 6px; box-shadow: 0 6px 16px rgba(0, 0, 0, .15); z-index: 9999; display: flex; align-items: center; gap: 10px; font-size: 13px; border-left: 4px solid #10B981; transform: translateY(-80px); opacity: 0; transition: all .3s; max-width: 520px; }
         .toast.visible { transform: translateY(0); opacity: 1; }
@@ -165,8 +164,9 @@
         @media (max-width: 640px) { .chl-filter-grid, .chl-row2, .chl-row-code { grid-template-columns: minmax(0, 1fr); } .chl-desc { grid-template-columns: 120px minmax(0, 1fr); } .chl-desc .full { grid-column: span 1; } }
     </style>
     <!-- Quy tắc Font chữ và Cỡ chữ chung (18/12/2026) - Tai_lieu_thiet_ke/De_xuat_Quy_tac_Font_chu.md -->
-    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261225a">
-    <script src="../../Common/quy_tac_font_chu.js?v=20261225a" defer></script>
+    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261225b">
+    <script src="../../Common/quy_tac_font_chu.js?v=20261225b" defer></script>
+    <script src="../02_Bien_phap_bao_dam/bpbd_popup_xac_nhan.js?v=20261225b"></script>
 </head>
 <body>
 <div class="container">
@@ -353,25 +353,10 @@
     </div>
 </div>
 
-<!-- Popup xác nhận dùng chung -->
-<div class="modal-overlay" id="chlConfirmModal" style="z-index:1200; align-items:center">
-    <div class="modal-content" style="max-width:460px">
-        <div class="modal-header">
-            <h3 id="chlConfirmTitle">Xác nhận</h3>
-            <button type="button" class="close-modal" title="Đóng" onclick="chlConfirmClose(false)"><i class="fa fa-times"></i></button>
-        </div>
-        <div class="modal-body"><div class="chl-confirm-text" id="chlConfirmText"></div></div>
-        <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" onclick="chlConfirmClose(false)">Hủy bỏ</button>
-            <button type="button" class="btn btn-primary" id="chlConfirmOk" onclick="chlConfirmClose(true)">Đồng ý</button>
-        </div>
-    </div>
-</div>
-
 <div class="toast" id="chlToast"><i class="fa-solid fa-circle-check"></i><span id="chlToastText"></span></div>
 
 <script src="dm_loai_co_quan.js?v=20261214lcq2"></script>
-<script src="cau_hinh_luong_phan_cong_ky_duyet.js?v=20261207a"></script>
+<script src="cau_hinh_luong_phan_cong_ky_duyet.js?v=20261225a"></script>
 <script src="bpbd_filter_toggle.js"></script>
 <script src="filter_toggle_auto.js"></script>
 <script src="admin-ui-standardizer.js?v=20261221e"></script>

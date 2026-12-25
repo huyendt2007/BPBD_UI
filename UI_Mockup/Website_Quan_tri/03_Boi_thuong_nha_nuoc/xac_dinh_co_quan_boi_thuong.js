@@ -3413,6 +3413,13 @@ function closeConfirmModal(result) {
     }
     confirmCallback = null;
 }
+// Phím Esc tương đương Click `Hủy bỏ` của popup xác nhận [POPUP-CFM-001]
+document.addEventListener('keydown', e => {
+    const ov = document.getElementById('customConfirmOverlay');
+    if (e.key !== 'Escape' || !ov || !ov.classList.contains('visible')) return;
+    e.preventDefault(); e.stopPropagation();
+    ov.querySelector('.cfm-no').click();
+}, true);
 
 
 // Bỏ đánh dấu lỗi khi người dùng nhập/chọn lại giá trị cho trường bắt buộc

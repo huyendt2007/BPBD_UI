@@ -61,8 +61,9 @@
         @media (max-width: 900px) { .filter-grid { grid-template-columns: 1fr; } .tabs-card { margin-right: 0; margin-top: 40px; } .info-grid { grid-template-columns: 1fr; } }
     </style>
     <!-- Quy tắc Font chữ và Cỡ chữ chung (18/12/2026) - Tai_lieu_thiet_ke/De_xuat_Quy_tac_Font_chu.md -->
-    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261225a">
-    <script src="../../Common/quy_tac_font_chu.js?v=20261225a" defer></script>
+    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261225b">
+    <script src="../../Common/quy_tac_font_chu.js?v=20261225b" defer></script>
+    <script src="../02_Bien_phap_bao_dam/bpbd_popup_xac_nhan.js?v=20261225b"></script>
 </head>
 
 <body>
@@ -268,18 +269,6 @@
             <div class="wf-modal-footer">
                 <button class="btn btn-secondary" onclick="closeOverlay('ktlOverlay')">Hủy bỏ</button>
                 <button class="btn btn-danger" style="background:#ef4444; color:#fff; border:none;" onclick="submitKtl()"><i class="fa-solid fa-ban"></i> Xác nhận không thụ lý</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Popup xác nhận -->
-    <div class="wf-overlay" id="confirmOverlay">
-        <div class="wf-modal" style="width:460px;">
-            <div class="wf-modal-header"><h3><i class="fa-solid fa-circle-exclamation"></i> Xác nhận</h3><span class="wf-close" onclick="closeOverlay('confirmOverlay')">&times;</span></div>
-            <div class="wf-modal-body" id="confirmMsg"></div>
-            <div class="wf-modal-footer">
-                <button class="btn btn-secondary" onclick="closeOverlay('confirmOverlay')">Hủy bỏ</button>
-                <button class="btn btn-primary" id="confirmOk">Đồng ý</button>
             </div>
         </div>
     </div>
@@ -774,14 +763,11 @@
             if (!info) { showToast('Không thể thu hồi: bên nhận đã xử lý hồ sơ.', 'error'); renderAll(); return; }
             let viewed = '';
             if (info.kind === 'route' && info.route.viewedAt) viewed = ` Bên nhận đã xem lúc ${info.route.viewedAt}.`;
-            document.getElementById('confirmMsg').textContent = `Bạn có chắc chắn muốn thu hồi hồ sơ ${code}?${viewed}`;
-            document.getElementById('confirmOk').onclick = () => {
-                closeOverlay('confirmOverlay');
+            bpbdXacNhan(`Bạn có chắc chắn muốn thu hồi hồ sơ ${code}?${viewed}`, () => {
                 const res = WF.recall(code);
                 showToast(res.ok ? `Đã thu hồi hồ sơ ${code}. Trạng thái: [${res.record.status}].` : res.message, res.ok ? 'success' : 'error');
                 renderAll();
-            };
-            openOverlay('confirmOverlay');
+            });
         }
 
         function openOverlay(id) { document.getElementById(id).classList.add('open'); }

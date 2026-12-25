@@ -197,7 +197,7 @@
         if (act === 'sua') return moFormDT(d);
         if (act === 'secret' || act === 'capkhoa') return UI.toast(`Mockup chưa mô phỏng thao tác «${act === 'secret' ? 'Lấy client secret Keycloak' : 'Cấp khóa bí mật'}»: nội dung popup chưa khảo sát trên môi trường Dev.`, 'info');
         if (act === 'xoa') {
-            const ok = await UI.xacNhan({ tieuDe: 'Xác nhận', noiDung: `Bạn có chắc chắn muốn xóa bản ghi "${d.ten}" không?`, loai: 'danger' });
+            const ok = await UI.xacNhan({ tieuDe: 'Xác nhận xóa', noiDung: `Bạn có chắc chắn muốn xóa bản ghi "${d.ten}" không?`, loai: 'danger' });
             if (!ok) return;
             DL.doiTac = DL.doiTac.filter(x => x.ma !== ma); luu(); taiLaiDT(); luoiApi.ve();
             UI.toast('Xóa bản ghi thành công.');
@@ -317,7 +317,7 @@
         if (act === 'xem') return xemApi(a);
         if (act === 'sua') return moFormApi(a);
         if (act === 'xoa') {
-            const ok = await UI.xacNhan({ tieuDe: 'Xác nhận', noiDung: `Bạn có chắc chắn muốn xóa bản ghi "${a.vi}" không?`, loai: 'danger' });
+            const ok = await UI.xacNhan({ tieuDe: 'Xác nhận xóa', noiDung: `Bạn có chắc chắn muốn xóa bản ghi "${a.vi}" không?`, loai: 'danger' });
             if (!ok) return;
             DL.api = DL.api.filter(x => x.ma !== ma);
             DL.doiTac.forEach(d => d.apis = d.apis.filter(m => m !== ma));

@@ -705,8 +705,9 @@
         .up-chip i { cursor: pointer; color: #64748b; }
     </style>
     <!-- Quy tắc Font chữ và Cỡ chữ chung (18/12/2026) - Tai_lieu_thiet_ke/De_xuat_Quy_tac_Font_chu.md -->
-    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261225a">
-    <script src="../../Common/quy_tac_font_chu.js?v=20261225a" defer></script>
+    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261225b">
+    <script src="../../Common/quy_tac_font_chu.js?v=20261225b" defer></script>
+    <script src="../02_Bien_phap_bao_dam/bpbd_popup_xac_nhan.js?v=20261225b"></script>
 </head>
 <body>
 
@@ -1013,61 +1014,6 @@
         <div class="modal-footer">
             <button type="button" class="btn btn-secondary" onclick="closeModal('importModal')">Hủy</button>
             <button type="button" class="btn btn-primary" onclick="executeImport()"><i class="fas fa-upload"></i> Xác nhận Import</button>
-        </div>
-    </div>
-</div>
-
-<!-- Modal Xác nhận Xóa -->
-<div class="modal-overlay" id="confirmDeleteModal">
-    <div class="modal-content modal-sm">
-        <div class="modal-header">
-            <h3>Xác nhận xóa tài khoản</h3>
-            <button class="close-modal" onclick="closeModal('confirmDeleteModal')"><i class="fas fa-times"></i></button>
-        </div>
-        <div class="modal-body">
-            <p>Bạn có chắc chắn muốn xóa tài khoản <strong id="deleteTargetName"></strong>?</p>
-            <p style="color: var(--danger-color); margin-top: 10px; font-size: 13px;">Hành động này không thể hoàn tác!</p>
-            <input type="hidden" id="deleteTargetId">
-        </div>
-        <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" onclick="closeModal('confirmDeleteModal')">Hủy</button>
-            <button type="button" class="btn btn-danger" onclick="executeDelete()"><i class="fas fa-trash"></i> Xác nhận Xóa</button>
-        </div>
-    </div>
-</div>
-
-<!-- Modal Xác nhận Đóng -->
-<div class="modal-overlay" id="confirmCloseAccountModal">
-    <div class="modal-content modal-sm">
-        <div class="modal-header">
-            <h3>Xác nhận đóng tài khoản</h3>
-            <button class="close-modal" onclick="closeModal('confirmCloseAccountModal')"><i class="fas fa-times"></i></button>
-        </div>
-        <div class="modal-body">
-            <p>Bạn có chắc chắn muốn đóng tài khoản <strong id="closeTargetName"></strong>?</p>
-            <p style="color: var(--warning-color); margin-top: 10px; font-size: 13px;">Tài khoản sau khi đóng sẽ không được phép đăng nhập.</p>
-        </div>
-        <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" onclick="closeModal('confirmCloseAccountModal')">Hủy</button>
-            <button type="button" class="btn btn-primary" onclick="executeCloseAccount()"><i class="fas fa-user-slash"></i> Xác nhận đóng</button>
-        </div>
-    </div>
-</div>
-
-<!-- Modal Xác nhận Khóa -->
-<div class="modal-overlay" id="confirmLockModal">
-    <div class="modal-content modal-sm">
-        <div class="modal-header">
-            <h3>Xác nhận <span id="lockActionText">Khóa</span> tài khoản</h3>
-            <button class="close-modal" onclick="closeModal('confirmLockModal')"><i class="fas fa-times"></i></button>
-        </div>
-        <div class="modal-body">
-            <p>Bạn có chắc chắn muốn thay đổi trạng thái của tài khoản <strong id="lockTargetName"></strong>?</p>
-            <input type="hidden" id="lockTargetId">
-        </div>
-        <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" onclick="closeModal('confirmLockModal')">Hủy</button>
-            <button type="button" class="btn btn-primary" onclick="executeLock()"><i class="fas fa-check"></i> Xác nhận</button>
         </div>
     </div>
 </div>
@@ -2036,15 +1982,13 @@
         if (!item) return;
         
         currentDeleteId = id;
-        document.getElementById('deleteTargetName').innerText = `${item.name} (${item.username})`;
-        document.getElementById('confirmDeleteModal').classList.add('active');
+        bpbdXacNhan(`Bạn có chắc chắn muốn xóa tài khoản ${item.name} (${item.username})?\nHành động này không thể hoàn tác.`, executeDelete, { tieuDe: 'Xác nhận xóa tài khoản' });
     }
 
     function executeDelete() {
         accounts = accounts.filter(a => a.id !== currentDeleteId);
         showToast('Xóa tài khoản thành công!');
         searchData();
-        closeModal('confirmDeleteModal');
     }
 
     // --- Đóng tài khoản logic ---
@@ -2053,8 +1997,7 @@
         const item = accounts.find(a => a.id === id);
         if (!item) return;
         currentCloseId = id;
-        document.getElementById('closeTargetName').innerText = `${item.name} (${item.username})`;
-        document.getElementById('confirmCloseAccountModal').classList.add('active');
+        BpbdXacNhan.mo({ tieuDe: 'Xác nhận đóng tài khoản', noiDung: `Bạn có chắc chắn muốn đóng tài khoản ${item.name} (${item.username})?\nTài khoản sau khi đóng sẽ không được phép đăng nhập.`, xoa: false, dongY: executeCloseAccount });
     }
 
     function executeCloseAccount() {
@@ -2064,7 +2007,6 @@
             showToast('Đóng tài khoản thành công!');
             searchData();
         }
-        closeModal('confirmCloseAccountModal');
     }
 
     // --- Khóa/Mở khóa logic ---
@@ -2074,22 +2016,19 @@
         if (!item) return;
         
         currentLockId = id;
-        document.getElementById('lockTargetName').innerText = `${item.name} (${item.username})`;
-        document.getElementById('lockActionText').innerText = item.status === 1 ? 'Khóa' : 'Mở khóa';
-        document.getElementById('confirmLockModal').classList.add('active');
+        const thaoTac = item.status === 1 ? 'khóa' : 'mở khóa';
+        BpbdXacNhan.mo({ tieuDe: `Xác nhận ${thaoTac} tài khoản`, noiDung: `Bạn có chắc chắn muốn ${thaoTac} tài khoản ${item.name} (${item.username})?`, xoa: false, dongY: executeLock });
     }
 
     function executeLock() {
         const item = accounts.find(a => a.id === currentLockId);
         if (item.status === 2) {
             showToast('Tài khoản đã đóng, không thực hiện khóa/mở khóa.', 'error');
-            closeModal('confirmLockModal');
             return;
         }
         item.status = item.status === 1 ? 0 : 1;
         showToast('Cập nhật trạng thái thành công!');
         searchData();
-        closeModal('confirmLockModal');
     }
 
     // --- Reset Password logic ---

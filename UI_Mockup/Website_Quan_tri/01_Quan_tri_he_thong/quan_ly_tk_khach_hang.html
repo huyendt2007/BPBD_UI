@@ -787,8 +787,9 @@
         }
     </style>
     <!-- Quy tắc Font chữ và Cỡ chữ chung (18/12/2026) - Tai_lieu_thiet_ke/De_xuat_Quy_tac_Font_chu.md -->
-    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261225a">
-    <script src="../../Common/quy_tac_font_chu.js?v=20261225a" defer></script>
+    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261225b">
+    <script src="../../Common/quy_tac_font_chu.js?v=20261225b" defer></script>
+    <script src="../02_Bien_phap_bao_dam/bpbd_popup_xac_nhan.js?v=20261225b"></script>
     <style>/* Tên Trung tâm dài: popup rộng hơn để ô Trung tâm Đăng ký mặc định không bị cắt chữ */ @media (min-width: 1181px) { #accountModal .modal-content { width: 1080px; max-width: 95vw; } }</style>
 </head>
 <body>
@@ -1440,31 +1441,6 @@
     </div>
 </div>
 
-<!-- MH03: POPUP XÁC NHẬN KHÓA / MỞ KHÓA / ĐÓNG / XÓA TÀI KHOẢN -->
-<div class="modal-overlay" id="confirmActionModal">
-    <div class="modal-content modal-sm">
-        <div class="modal-header">
-            <h3 id="lblConfirmModalTitle"><i class="fa-solid fa-triangle-exclamation"></i> Xác nhận thao tác</h3>
-            <button class="close-modal" onclick="closeModal('confirmActionModal')"><i class="fa-solid fa-times"></i></button>
-        </div>
-        <div class="modal-body">
-            <div style="background:#F8FAFC; border:1px solid #CBD5E1; border-radius:6px; padding:12px; margin-bottom:14px;">
-                <div style="font-size:12px; color:var(--text-muted); margin-bottom:4px;">Tài khoản thao tác:</div>
-                <strong id="lblConfirmAccountInfo" style="font-size:14px; color:#0F172A;">-</strong>
-                <div id="lblConfirmParentInfo" style="font-size:12px; color:#64748B; margin-top:4px; display:none;"></div>
-            </div>
-            <div style="background:#FFFBEB; border:1px solid #FCD34D; color:#92400E; border-radius:6px; padding:12px; font-size:13px; display:flex; gap:10px; align-items:flex-start;">
-                <i class="fa-solid fa-circle-exclamation" style="font-size:16px; margin-top:2px;"></i>
-                <div id="lblConfirmWarningText">Nội dung xác nhận thao tác</div>
-            </div>
-        </div>
-        <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" onclick="closeModal('confirmActionModal')">Hủy</button>
-            <button type="button" class="btn btn-primary" id="btnConfirmActionOk" onclick="executePendingAction()"><i class="fa-solid fa-check"></i> Đồng ý</button>
-        </div>
-    </div>
-</div>
-
 <div class="toast" id="toastNotification"><i class="fa-solid fa-circle-check"></i> <span id="toastMessage">Thông báo thành công</span></div>
 
 <script>
@@ -1512,7 +1488,6 @@
 
     let tempSubsInForm = [];
     let editingSubIndexInTab = null;
-    let pendingActionData = null;
 
     // --- DATEPICKER STATE ---
     let activeDatePickerInput = null;
@@ -2826,38 +2801,22 @@
         const item = customerAccounts.find(x => x.id === id);
         if (!item) return;
 
-        pendingActionData = { actionType, item };
-        document.getElementById('lblConfirmModalTitle').innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> Xác nhận ${actionType.toLowerCase()} tài khoản`;
-        document.getElementById('lblConfirmAccountInfo').innerText = `${item.name} (${item.email}) - ${item.accountType}`;
-
-        const parentInfo = document.getElementById('lblConfirmParentInfo');
-        if (item.parentId) {
-            const p = customerAccounts.find(x => x.id === item.parentId);
-            parentInfo.innerText = p ? `Thuộc tổ chức: ${p.name}` : '';
-            parentInfo.style.display = p ? 'block' : 'none';
-        } else {
-            parentInfo.style.display = 'none';
-        }
-
+        const p = item.parentId ? customerAccounts.find(x => x.id === item.parentId) : null;
         const warningTexts = {
             'Khóa': `Bạn có chắc chắn muốn khóa tài khoản này? (Nếu là tài khoản chính tổ chức, toàn bộ tài khoản phụ trực thuộc cũng sẽ bị tạm khóa).`,
             'Mở khóa': `Bạn có chắc chắn muốn mở khóa tài khoản này?`,
             'Đóng': `Bạn có chắc chắn muốn đóng vĩnh viễn tài khoản này? (Sau khi đóng, tài khoản sẽ không thể đăng nhập hoặc thực hiện giao dịch).`,
             'Xóa': `Bạn có chắc chắn muốn xóa tài khoản này khỏi hệ thống?`
         };
-        document.getElementById('lblConfirmWarningText').innerText = warningTexts[actionType] || 'Bạn có chắc chắn muốn thực hiện thao tác này?';
-
-        const btnOk = document.getElementById('btnConfirmActionOk');
-        btnOk.className = (actionType === 'Xóa' || actionType === 'Đóng') ? 'btn btn-danger' : 'btn btn-primary';
-
-        document.getElementById('confirmActionModal').classList.add('active');
+        BpbdXacNhan.mo({
+            tieuDe: `Xác nhận ${actionType.toLowerCase()} tài khoản`,
+            noiDung: `${warningTexts[actionType] || 'Bạn có chắc chắn muốn thực hiện thao tác này?'}\n\nTài khoản: ${item.name} (${item.email}) - ${item.accountType}${p ? `\nThuộc tổ chức: ${p.name}` : ''}`,
+            xoa: actionType === 'Xóa',
+            dongY: () => executePendingAction(actionType, item)
+        });
     }
 
-    function executePendingAction() {
-        if (!pendingActionData) return;
-        const { actionType, item } = pendingActionData;
-        pendingActionData = null;
-        closeModal('confirmActionModal');
+    function executePendingAction(actionType, item) {
 
         if (actionType === 'Khóa') {
             item.status = 'Bị khóa';

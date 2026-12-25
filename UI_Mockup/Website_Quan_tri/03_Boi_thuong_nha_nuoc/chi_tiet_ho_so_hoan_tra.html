@@ -1082,8 +1082,9 @@
         html { scroll-padding-bottom: 96px; }
     </style>
     <!-- Quy tắc Font chữ và Cỡ chữ chung (18/12/2026) - Tai_lieu_thiet_ke/De_xuat_Quy_tac_Font_chu.md -->
-    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261225a">
-    <script src="../../Common/quy_tac_font_chu.js?v=20261225a" defer></script>
+    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261225b">
+    <script src="../../Common/quy_tac_font_chu.js?v=20261225b" defer></script>
+    <script src="../02_Bien_phap_bao_dam/bpbd_popup_xac_nhan.js?v=20261225b"></script>
 </head>
 
 <body>
@@ -2512,23 +2513,6 @@
             <div class="modal-footer" style="padding: 16px 24px 24px 24px;">
                 <button type="button" class="btn btn-secondary" onclick="closeOfficerStep2Modal()">Đóng</button>
                 <button type="button" class="btn btn-primary" onclick="saveOfficerStep2()"><i class="fa-solid fa-floppy-disk"></i> Lưu</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- CUSTOM CONFIRMATION MODAL -->
-    <div class="modal" id="customConfirmModal" style="z-index: 1060;">
-        <div class="modal-content" style="max-width: 450px; margin-top: 15%;">
-            <div class="modal-header" style="border-bottom: none; padding: 20px 24px 10px 24px;">
-                <h3 class="modal-title" style="color:var(--danger-color);"><i class="fa-solid fa-circle-question"></i> Xác nhận xóa</h3>
-                <button type="button" class="close-modal" onclick="closeCustomConfirm()">&times;</button>
-            </div>
-            <div class="modal-body" style="padding: 10px 24px 20px 24px; font-size:14px; color:#475569;" id="customConfirmMessage">
-                Bạn có chắc chắn muốn xóa bản ghi này không? Hành động này không thể hoàn tác.
-            </div>
-            <div class="modal-footer" style="border-top: none; padding: 10px 24px 20px 24px; justify-content: flex-end; gap: 8px;">
-                <button type="button" class="btn btn-secondary" onclick="closeCustomConfirm()">Hủy bỏ</button>
-                <button type="button" class="btn btn-danger" id="customConfirmBtn">Xác nhận xóa</button>
             </div>
         </div>
     </div>
@@ -6952,28 +6936,10 @@
             // BƯỚC 2: QUẢN LÝ KẾT LUẬN NGƯỜI THI HÀNH CÔNG VỤ GÂY THIỆT HẠI
             // ==========================================
             let postponeAttachedFile = null;
-            let confirmActionCallback = null;
 
-            function showCustomConfirm(message, onConfirm) {
-                document.getElementById('customConfirmMessage').innerText = message;
-                confirmActionCallback = onConfirm;
-                document.getElementById('customConfirmModal').classList.add('visible');
-            }
-
-            function closeCustomConfirm() {
-                document.getElementById('customConfirmModal').classList.remove('visible');
-                confirmActionCallback = null;
-            }
-
-            // Bind confirm confirmation click handler
-            const confirmBtn = document.getElementById('customConfirmBtn');
-            if (confirmBtn) {
-                confirmBtn.addEventListener('click', () => {
-                    if (confirmActionCallback) {
-                        confirmActionCallback();
-                    }
-                    closeCustomConfirm();
-                });
+            // Popup Xác nhận dùng chung (bpbd_popup_xac_nhan.js) [POPUP-CFM-001]; tuyChon: { tieuDe, xoa }
+            function showCustomConfirm(message, onConfirm, tuyChon) {
+                bpbdXacNhan(message, onConfirm, tuyChon);
             }
 
             // Cây đơn vị công tác phân cấp phục vụ tìm kiếm MH10
@@ -8106,7 +8072,7 @@
         </script>
     <!-- Popup Thành lập Hội đồng xem xét trách nhiệm hoàn trả (Mẫu 33/BTNN) - bố cục như Popup Không thụ lý hồ sơ -->
     <script src="../01_Quan_tri_he_thong/dm_loai_co_quan.js?v=20261214lcq2"></script>
-    <script src="chi_tiet_ho_so_hoan_tra_tlhd.js?v=20261118sk1"></script>
+    <script src="chi_tiet_ho_so_hoan_tra_tlhd.js?v=20261225a"></script>
     <script src="chi_tiet_ho_so_hoan_tra_dcht.js?v=20261123hta1"></script>
     <!-- Dữ liệu mẫu bổ sung phủ các trạng thái của Ma trận chuyển trạng thái (dùng chung màn Danh sách) -->
     <script src="ht_du_lieu_mau.js?v=20261125ton"></script>
@@ -8114,7 +8080,7 @@
     <script src="btnn_noi_thu_ly.js?v=20261104ntl1"></script>
     <script src="ht_toa_an_mau.js?v=20261124hta3"></script>
     <!-- Bước 1 / Bước 2 Ý kiến của Hội đồng, Stepper 04 bước, phạm vi người xem theo đơn vị -->
-    <script src="chi_tiet_ho_so_hoan_tra_ykhd.js?v=20261217yk1"></script>
+    <script src="chi_tiet_ho_so_hoan_tra_ykhd.js?v=20261225a"></script>
     <!-- Bước 3: trình ký 02 tầng tại đơn vị (QĐ hoàn trả Mẫu 36; QĐ miễn Mẫu 38 / QĐ giảm Mẫu 37; QĐ đình chỉ Mẫu 39 cấp cán bộ) -->
     <script src="chi_tiet_ho_so_hoan_tra_qd.js?v=20261125cd1"></script>
     <!-- Bước 4: thu tiền hoàn trả theo phần đơn vị (nộp tiền nhiều đợt, miễn / giảm bổ sung, trả lại tiền) -->

@@ -276,7 +276,7 @@
     /* ------------------------------------------------------------ Xóa lịch */
     async function xoaLich(d) {
         if (!d) return;
-        const ok = await UI.xacNhan({ tieuDe: 'Xác nhận', noiDung: `Bạn có chắc chắn muốn xóa bản ghi "${d.ten}" không?`, loai: 'danger' });   // [MSG-CFM-SYS-001]
+        const ok = await UI.xacNhan({ tieuDe: 'Xác nhận xóa', noiDung: `Bạn có chắc chắn muốn xóa bản ghi "${d.ten}" không?`, loai: 'danger' });   // [MSG-CFM-SYS-001]
         if (!ok) return;
         if (d.tt === 'Đang hoạt động') { UI.toast('Không xóa được lịch đang hoạt động. Chuyển lịch sang Ngừng hoạt động trước khi xóa.', 'error'); return; }
         ds.splice(ds.indexOf(d), 1); luu(); luoi.ve();

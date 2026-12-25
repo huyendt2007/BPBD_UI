@@ -946,8 +946,9 @@
     </script>
     <!-- DDC-KET-THUC -->
     <!-- Quy tắc Font chữ và Cỡ chữ chung (18/12/2026) - Tai_lieu_thiet_ke/De_xuat_Quy_tac_Font_chu.md -->
-    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261225a">
-    <script src="../../Common/quy_tac_font_chu.js?v=20261225a" defer></script>
+    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261225b">
+    <script src="../../Common/quy_tac_font_chu.js?v=20261225b" defer></script>
+    <script src="../02_Bien_phap_bao_dam/bpbd_popup_xac_nhan.js?v=20261225b"></script>
 </head>
 <body>
 
@@ -1535,84 +1536,6 @@
 <!-- ======================================================= -->
 <!-- MODAL HỘP THOẠI XÁC NHẬN HÀNH ĐỘNG (UC262) -->
 <!-- ======================================================= -->
-
-<!-- Modal Xóa mềm -->
-<div class="modal" id="modal-soft-delete">
-    <div class="modal-content">
-        <div class="modal-title danger">
-            <i class="fa-solid fa-trash-can"></i>
-            <span>Xác nhận xóa mềm hồ sơ</span>
-        </div>
-        <div class="modal-body">
-            <p style="margin-bottom: 12px;">Bạn có chắc chắn muốn xóa mềm hồ sơ tiếp công dân <strong id="soft-delete-code">TCD-2026-06-0001</strong>?</p>
-            <p style="color: var(--text-muted); margin-bottom: 12px;">Hồ sơ sẽ bị ẩn khỏi danh sách chính nhưng vẫn có thể khôi phục trong vòng 30 ngày.</p>
-            
-            <div class="form-group">
-                <label class="form-label">Lý do xóa hồ sơ tiếp dân <span class="required">*</span></label>
-                <textarea id="soft-delete-reason" class="form-control" placeholder="Nhập lý do nhập sai, nhập trùng lặp..."></textarea>
-            </div>
-        </div>
-        <div class="modal-footer">
-            <button class="btn btn-secondary btn-sm" onclick="closeSoftDeleteModal()">Hủy</button>
-            <button class="btn btn-danger btn-sm" onclick="confirmSoftDelete()">Xác nhận</button>
-        </div>
-    </div>
-</div>
-
-<!-- Modal Khôi phục -->
-<div class="modal" id="modal-restore">
-    <div class="modal-content">
-        <div class="modal-title success">
-            <i class="fa-solid fa-arrows-rotate"></i>
-            <span>Khôi phục hồ sơ đã xóa mềm</span>
-        </div>
-        <div class="modal-body">
-            <p style="margin-bottom: 12px;">Khôi phục hồ sơ tiếp công dân <strong id="restore-code">TCD-2026-06-0001</strong> về danh sách theo dõi bình thường?</p>
-            
-            <div class="form-group">
-                <label class="form-label">Lý do khôi phục dữ liệu <span class="required">*</span></label>
-                <textarea id="restore-reason" class="form-control" placeholder="Nhập lý do khôi phục..."></textarea>
-            </div>
-        </div>
-        <div class="modal-footer">
-            <button class="btn btn-secondary btn-sm" onclick="closeRestoreModal()">Hủy</button>
-            <button class="btn btn-success btn-sm" onclick="confirmRestore()">Xác nhận</button>
-        </div>
-    </div>
-</div>
-
-<!-- Modal Xóa vĩnh viễn (Hard Delete) -->
-<div class="modal" id="modal-hard-delete">
-    <div class="modal-content">
-        <div class="modal-title danger">
-            <i class="fa-solid fa-triangle-exclamation"></i>
-            <span>CẢNH BÁO: XÓA VĨNH VIỄN HỒ SƠ</span>
-        </div>
-        <div class="modal-body">
-            <div style="background-color: #FEF2F2; padding: 12px; border-radius: var(--border-radius-md); border: 1px solid #FCA5A5; margin-bottom: 12px; color: #991B1B;">
-                <i class="fa-solid fa-circle-exclamation"></i> <strong>HÀNH ĐỘNG KHÔNG THỂ KHÔI PHỤC!</strong> Dữ liệu hồ sơ sẽ bị xóa sạch khỏi cơ sở dữ liệu và lưu vết snapshot lịch sử.
-            </div>
-            <p style="margin-bottom: 12px;">Hồ sơ thực hiện: <strong id="hard-delete-code">TCD-2026-06-0001</strong></p>
-            
-            <div class="form-group">
-                <label class="form-label">Nhập mật khẩu xác thực quản trị <span class="required">*</span></label>
-                <input type="password" id="hard-delete-password" class="form-control" placeholder="Nhập mật khẩu cán bộ...">
-            </div>
-            
-            <div class="form-group">
-                <label class="form-label">Mã xác thực OTP gửi qua Email <span class="required">*</span></label>
-                <div style="display: flex; gap: 5px;">
-                    <input type="text" id="hard-delete-otp" class="form-control" placeholder="Mã 6 chữ số">
-                    <button type="button" class="btn btn-outline-primary btn-sm" onclick="sendHardDeleteOtp()">Nhận OTP</button>
-                </div>
-            </div>
-        </div>
-        <div class="modal-footer">
-            <button class="btn btn-secondary btn-sm" onclick="closeHardDeleteModal()">Hủy</button>
-            <button class="btn btn-danger btn-sm" onclick="confirmHardDelete()">Xóa vĩnh viễn</button>
-        </div>
-    </div>
-</div>
 
 <!-- Modal Xem trước tài liệu -->
 <div class="modal" id="modal-preview-doc">
@@ -2435,9 +2358,6 @@
 
     let currentSelectedId = null;
     let fileUploadMockStore = [];
-    let softDeleteTargetId = null;
-    let restoreTargetId = null;
-    let hardDeleteTargetId = null;
     let currentPage = 1;
     let pageSize = 10;
     let filteredDataList = null;
@@ -3557,124 +3477,106 @@
 
     // Modal Xóa mềm (Soft delete UC262)
     function openSoftDeleteModal(id) {
-        softDeleteTargetId = id;
         const record = mockDatabase.find(x => x.id == id);
         if (!record) return;
-
-        document.getElementById('soft-delete-code').innerText = record.maHoso;
-        document.getElementById('soft-delete-reason').value = '';
-        document.getElementById('modal-soft-delete').classList.add('active');
-    }
-
-    function closeSoftDeleteModal() {
-        document.getElementById('modal-soft-delete').classList.remove('active');
-        softDeleteTargetId = null;
-    }
-
-    function confirmSoftDelete() {
-        const reason = document.getElementById('soft-delete-reason').value.trim();
-        if (!reason) {
-            showToast("Vui lòng nhập lý do xóa hồ sơ tiếp dân!", "error");
-            return;
-        }
-
-        const record = mockDatabase.find(x => x.id == softDeleteTargetId);
-        if (record) {
-            record.isDeleted = 1;
-            record.deleteReason = reason;
-            record.deletedAt = new Date();
-            
-            showToast(`Đã xóa mềm hồ sơ ${record.maHoso} thành công!`, "success");
-            closeSoftDeleteModal();
-            renderTableList();
-        }
+        BpbdXacNhan.mo({
+            tieuDe: 'Xác nhận xóa mềm hồ sơ', xoa: true, rong: 480,
+            html: `<p>Bạn có chắc chắn muốn xóa mềm hồ sơ tiếp công dân <strong>${record.maHoso}</strong>?</p>
+                <p>Hồ sơ sẽ bị ẩn khỏi danh sách chính nhưng vẫn có thể khôi phục trong vòng 30 ngày.</p>
+                <div class="form-group">
+                    <label class="form-label">Lý do xóa hồ sơ tiếp dân <span class="required">*</span></label>
+                    <textarea id="soft-delete-reason" class="form-control" placeholder="Nhập lý do nhập sai, nhập trùng lặp..."></textarea>
+                </div>`,
+            truocDongY: () => {
+                if (document.getElementById('soft-delete-reason').value.trim()) return true;
+                showToast("Vui lòng nhập lý do xóa hồ sơ tiếp dân!", "error");
+                return false;
+            },
+            dongY: () => {
+                record.isDeleted = 1;
+                record.deleteReason = document.getElementById('soft-delete-reason').value.trim();
+                record.deletedAt = new Date();
+                showToast(`Đã xóa mềm hồ sơ ${record.maHoso} thành công!`, "success");
+                renderTableList();
+            }
+        });
     }
 
     // Modal Khôi phục (Restore UC262)
     function openRestoreModal(id) {
-        restoreTargetId = id;
         const record = mockDatabase.find(x => x.id == id);
         if (!record) return;
-
-        document.getElementById('restore-code').innerText = record.maHoso;
-        document.getElementById('restore-reason').value = '';
-        document.getElementById('modal-restore').classList.add('active');
-    }
-
-    function closeRestoreModal() {
-        document.getElementById('modal-restore').classList.remove('active');
-        restoreTargetId = null;
-    }
-
-    function confirmRestore() {
-        const reason = document.getElementById('restore-reason').value.trim();
-        if (!reason) {
-            showToast("Vui lòng nhập lý do khôi phục hồ sơ tiếp dân!", "error");
-            return;
-        }
-
-        const record = mockDatabase.find(x => x.id == restoreTargetId);
-        if (record) {
-            record.isDeleted = 0;
-            record.restoreReason = reason;
-            record.restoredAt = new Date();
-            
-            showToast(`Đã khôi phục hồ sơ ${record.maHoso} thành công!`, "success");
-            closeRestoreModal();
-            renderTableList();
-        }
+        BpbdXacNhan.mo({
+            tieuDe: 'Xác nhận khôi phục hồ sơ', xoa: false, rong: 480,
+            html: `<p>Khôi phục hồ sơ tiếp công dân <strong>${record.maHoso}</strong> về danh sách theo dõi bình thường?</p>
+                <div class="form-group">
+                    <label class="form-label">Lý do khôi phục dữ liệu <span class="required">*</span></label>
+                    <textarea id="restore-reason" class="form-control" placeholder="Nhập lý do khôi phục..."></textarea>
+                </div>`,
+            truocDongY: () => {
+                if (document.getElementById('restore-reason').value.trim()) return true;
+                showToast("Vui lòng nhập lý do khôi phục hồ sơ tiếp dân!", "error");
+                return false;
+            },
+            dongY: () => {
+                record.isDeleted = 0;
+                record.restoreReason = document.getElementById('restore-reason').value.trim();
+                record.restoredAt = new Date();
+                showToast(`Đã khôi phục hồ sơ ${record.maHoso} thành công!`, "success");
+                renderTableList();
+            }
+        });
     }
 
     // Modal Xóa vĩnh viễn (Hard delete UC262)
     function openHardDeleteModal(id) {
-        hardDeleteTargetId = id;
         const record = mockDatabase.find(x => x.id == id);
         if (!record) return;
-
-        document.getElementById('hard-delete-code').innerText = record.maHoso;
-        document.getElementById('hard-delete-password').value = '';
-        document.getElementById('hard-delete-otp').value = '';
-        document.getElementById('modal-hard-delete').classList.add('active');
-    }
-
-    function closeHardDeleteModal() {
-        document.getElementById('modal-hard-delete').classList.remove('active');
-        hardDeleteTargetId = null;
+        BpbdXacNhan.mo({
+            tieuDe: 'Xác nhận xóa vĩnh viễn hồ sơ', xoa: true, rong: 480,
+            html: `<p>Bạn có chắc chắn muốn xóa vĩnh viễn hồ sơ tiếp công dân <strong>${record.maHoso}</strong>?</p>
+                <p>Dữ liệu hồ sơ sẽ bị xóa khỏi cơ sở dữ liệu và không thể khôi phục.</p>
+                <div class="form-group">
+                    <label class="form-label">Nhập mật khẩu xác thực quản trị <span class="required">*</span></label>
+                    <input type="password" id="hard-delete-password" class="form-control" placeholder="Nhập mật khẩu cán bộ...">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Mã xác thực OTP gửi qua Email <span class="required">*</span></label>
+                    <div style="display: flex; gap: 8px;">
+                        <input type="text" id="hard-delete-otp" class="form-control" placeholder="Mã 6 chữ số">
+                        <button type="button" class="btn btn-outline-primary btn-sm" style="white-space: nowrap;" onclick="sendHardDeleteOtp()">Nhận OTP</button>
+                    </div>
+                </div>`,
+            truocDongY: () => {
+                const password = document.getElementById('hard-delete-password').value;
+                const otp = document.getElementById('hard-delete-otp').value.trim();
+                if (!password || !otp) {
+                    showToast("Vui lòng nhập mật khẩu quản trị và mã OTP xác thực!", "error");
+                    return false;
+                }
+                if (password !== "admin" && password !== "123456") {
+                    showToast("Mật khẩu xác nhận không chính xác!", "error");
+                    return false;
+                }
+                if (otp !== "482019") {
+                    showToast("Mã xác thực OTP không chính xác hoặc đã hết hạn!", "error");
+                    return false;
+                }
+                return true;
+            },
+            dongY: () => {
+                const recordIdx = mockDatabase.findIndex(x => x.id == id);
+                if (recordIdx < 0) return;
+                mockDatabase.splice(recordIdx, 1);
+                showToast(`Đã xóa vĩnh viễn hồ sơ ${record.maHoso} khỏi cơ sở dữ liệu. Lịch sử snapshot được lưu vào TCD_HardDeleteLog!`, "success");
+                renderTableList();
+            }
+        });
     }
 
     function sendHardDeleteOtp() {
         showToast("Mã OTP xác minh 6 chữ số đã được gửi qua email quản trị viên của bạn.", "info");
         document.getElementById('hard-delete-otp').value = "482019"; // Prefill mock OTP
-    }
-
-    function confirmHardDelete() {
-        const password = document.getElementById('hard-delete-password').value;
-        const otp = document.getElementById('hard-delete-otp').value.trim();
-
-        if (!password || !otp) {
-            showToast("Vui lòng nhập mật khẩu quản trị và mã OTP xác thực!", "error");
-            return;
-        }
-
-        if (password !== "admin" && password !== "123456") {
-            showToast("Mật khẩu xác nhận không chính xác!", "error");
-            return;
-        }
-
-        if (otp !== "482019") {
-            showToast("Mã xác thực OTP không chính xác hoặc đã hết hạn!", "error");
-            return;
-        }
-
-        // hard delete record
-        const recordIdx = mockDatabase.findIndex(x => x.id == hardDeleteTargetId);
-        if (recordIdx > -1) {
-            const code = mockDatabase[recordIdx].maHoso;
-            mockDatabase.splice(recordIdx, 1);
-            showToast(`Đã xóa vĩnh viễn hồ sơ ${code} khỏi cơ sở dữ liệu. Lịch sử snapshot được lưu vào TCD_HardDeleteLog!`, "success");
-            closeHardDeleteModal();
-            renderTableList();
-        }
     }
 
     // Document Preview Mock Logic

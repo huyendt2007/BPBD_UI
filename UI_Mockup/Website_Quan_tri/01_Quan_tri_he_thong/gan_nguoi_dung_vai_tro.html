@@ -90,8 +90,9 @@
         .toast.show { display: block; }
     </style>
     <!-- Quy tắc Font chữ và Cỡ chữ chung (18/12/2026) - Tai_lieu_thiet_ke/De_xuat_Quy_tac_Font_chu.md -->
-    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261225a">
-    <script src="../../Common/quy_tac_font_chu.js?v=20261225a" defer></script>
+    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261225b">
+    <script src="../../Common/quy_tac_font_chu.js?v=20261225b" defer></script>
+    <script src="../02_Bien_phap_bao_dam/bpbd_popup_xac_nhan.js?v=20261225b"></script>
 </head>
 <body>
 
@@ -174,23 +175,6 @@
             <div class="modal-footer">
                 <button class="btn btn-secondary" onclick="closeModal('assignModal')">Hủy</button>
                 <button class="btn btn-primary" onclick="handleAssign()">Lưu</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Modal Delete Confirm -->
-    <div class="modal-overlay" id="deleteModal">
-        <div class="modal-content" style="width: 400px;">
-            <div class="modal-header">
-                <h3>Xác nhận Bỏ gán quyền</h3>
-                <button style="background:none;border:none;font-size:20px;cursor:pointer;" onclick="closeModal('deleteModal')">×</button>
-            </div>
-            <div class="modal-body">
-                Bạn có chắc chắn muốn bỏ quyền <strong id="delRoleName"></strong> của cán bộ <strong id="delUserName"></strong> không?
-            </div>
-            <div class="modal-footer">
-                <button class="btn btn-secondary" onclick="closeModal('deleteModal')">Hủy</button>
-                <button class="btn btn-danger" onclick="confirmDelete()">Đồng ý</button>
             </div>
         </div>
     </div>
@@ -355,18 +339,13 @@
             removeUserId = userId;
             const user = users.find(u => u.id === userId);
             const role = roles.find(r => r.id === activeRoleId);
-            
-            document.getElementById('delUserName').innerText = user.name;
-            document.getElementById('delRoleName').innerText = role.name;
-            
-            document.getElementById('deleteModal').classList.add('active');
+            BpbdXacNhan.mo({ tieuDe: 'Xác nhận bỏ gán quyền', noiDung: `Bạn có chắc chắn muốn bỏ quyền ${role.name} của cán bộ ${user.name} không?`, xoa: true, dongY: confirmDelete });
         }
 
         function confirmDelete() {
             const user = users.find(u => u.id === removeUserId);
             user.roleIds = user.roleIds.filter(id => id !== activeRoleId);
             
-            closeModal('deleteModal');
             showToast("Gỡ quyền thành công!");
             renderAssignedUsers();
         }

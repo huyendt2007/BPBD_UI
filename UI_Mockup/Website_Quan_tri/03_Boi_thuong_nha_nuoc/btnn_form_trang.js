@@ -32,6 +32,7 @@
     function keep(el) {
         if (!el || el.nodeType !== 1) return true;
         if (/^(SCRIPT|STYLE|LINK|TEMPLATE)$/.test(el.tagName)) return true;
+        if (el.id === 'bpbdCfmOverlay') return true; // popup xác nhận dùng chung (bpbd_popup_xac_nhan.js)
         if (el.classList.contains('modal-overlay') || el.classList.contains('toast') || el.classList.contains('btnn-page-head') || el.classList.contains('page-header')) return true;
         if (el.id === 'wfUserSwitcher' || el.id === 'btnnDocViewer') return true;
         return !!el.querySelector('.btnn-page-head, .page-header');

@@ -324,10 +324,21 @@
         .cqms .cqms-dong:hover { background: #F1F5F9; }
         .cqms .cqms-dong input { flex: 0 0 auto; width: 14px; height: 14px; min-height: 0; margin: 2px 0 0; padding: 0; accent-color: #2563EB; }
         .cqms-rong { padding: 10px 8px; color: #94A3B8; font-size: 13px; font-style: italic; text-align: center; }
+        /* Popup Xác nhận dùng chung (như Giải quyết yêu cầu bồi thường): Hủy bỏ viền xanh, Đồng ý nền xanh; popup xóa màu đỏ */
+        .confirm-modal-header { background: #fff; color: #1e293b; font-size: 16px; font-weight: 600; }
+        .confirm-modal-header i { color: #1e3a8a; font-size: 22px; }
+        .confirm-modal-container.is-danger .confirm-modal-header,
+        .confirm-modal-container.is-danger .confirm-modal-header i { color: #dc2626; }
+        .confirm-modal-footer .cfm-btn { min-width: 88px; padding: 7px 16px; border-radius: 6px; font-size: 14px; font-weight: 400; cursor: pointer; justify-content: center; }
+        .confirm-modal-footer .cfm-no { background: #fff; color: #1e3a8a; border: 1px solid #1e3a8a; }
+        .confirm-modal-footer .cfm-no:hover { background: #eff6ff; }
+        .confirm-modal-footer .cfm-yes { background: #1e3a8a !important; color: #fff; border: 1px solid #1e3a8a !important; }
+        .confirm-modal-footer .cfm-yes:hover { filter: brightness(1.12); }
+        .confirm-modal-container.is-danger .cfm-yes { background: #dc2626 !important; border-color: #dc2626 !important; }
     </style>
     <!-- Quy tắc Font chữ và Cỡ chữ chung (18/12/2026) - Tai_lieu_thiet_ke/De_xuat_Quy_tac_Font_chu.md -->
-    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261225a">
-    <script src="../../Common/quy_tac_font_chu.js?v=20261225a" defer></script>
+    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261225b">
+    <script src="../../Common/quy_tac_font_chu.js?v=20261225b" defer></script>
 </head>
 
 <body>
@@ -966,12 +977,12 @@
     <div id="confirmOverlay" class="confirm-modal-overlay">
         <div class="confirm-modal-container">
             <div class="confirm-modal-header" id="confirmTitle">
-                <i class="fa-solid fa-circle-exclamation"></i> Xác nhận
+                <i class="fa-solid fa-circle-question"></i> Xác nhận
             </div>
             <div class="confirm-modal-body" id="confirmMessage"></div>
             <div class="confirm-modal-footer">
-                <button class="btn btn-secondary btn-sm" id="confirmNoBtn" onclick="closeConfirm(false)">Hủy bỏ</button>
-                <button class="btn btn-danger btn-sm" id="confirmOkBtn" onclick="closeConfirm(true)">Đồng ý</button>
+                <button class="btn btn-sm cfm-btn cfm-no" id="confirmNoBtn" onclick="closeConfirm(false)">Hủy bỏ</button>
+                <button class="btn btn-sm cfm-btn cfm-yes" id="confirmOkBtn" onclick="closeConfirm(true)">Đồng ý</button>
             </div>
         </div>
     </div>
@@ -2116,15 +2127,13 @@
         }
 
         // ===== Xác nhận / Thông báo =====
-        // opts: { yes: nhãn nút đồng ý, no: nhãn nút hủy, yesClass: class nút đồng ý } (mặc định Đồng ý / Hủy bỏ / btn-danger)
-        function showConfirm(message, callback, title, opts) {
-            opts = opts || {};
+        // Popup Xác nhận dùng chung: nhãn nút luôn Hủy bỏ / Đồng ý. Kiểu thường: icon dấu hỏi, nút Đồng ý màu xanh.
+        // Kiểu xóa (tiêu đề là thao tác xóa, gỡ): icon cảnh báo, tiêu đề và nút Đồng ý màu đỏ.
+        function showConfirm(message, callback, title) {
             pendingConfirmCallback = callback;
-            const okBtn = document.getElementById("confirmOkBtn"), noBtn = document.getElementById("confirmNoBtn");
-            okBtn.textContent = opts.yes || "Đồng ý";
-            okBtn.className = `btn ${opts.yesClass || "btn-danger"} btn-sm`;
-            if (noBtn) noBtn.textContent = opts.no || "Hủy bỏ";
-            document.getElementById("confirmTitle").innerHTML = `<i class="fa-solid fa-circle-exclamation"></i> ${escapeHtml(title || "Xác nhận")}`;
+            const danger = /(^|\s)(xóa|gỡ)(?=\s|$)/i.test(title || "");
+            document.querySelector("#confirmOverlay .confirm-modal-container").classList.toggle("is-danger", danger);
+            document.getElementById("confirmTitle").innerHTML = `<i class="fa-solid ${danger ? "fa-circle-exclamation" : "fa-circle-question"}"></i> ${escapeHtml(title || "Xác nhận")}`;
             document.getElementById("confirmMessage").textContent = message;
             const overlay = document.getElementById("confirmOverlay");
             overlay.style.display = "flex";
@@ -2300,7 +2309,7 @@
     <!-- [tdta] Vụ việc liên kết (Tìm kiếm / Tìm kiếm nâng cao), khối Người yêu cầu Cá nhân/Tổ chức, lưới + bộ lọc theo cột -->
     <script src="btnn_tim_kiem_vu_viec.js?v=20261223pvx"></script>
     <script src="tra_cuu_seed_tcvv.js?v=20261223pvx"></script>
-    <script src="theo_doi_vu_viec_toa_an_tdta.js?v=20261224tatl10"></script>
+    <script src="theo_doi_vu_viec_toa_an_tdta.js?v=20261225a"></script>
     <!-- [hta] Dòng vụ việc tại Tòa án mẫu của Xem xét trách nhiệm hoàn trả (chỉ dùng khi mở bằng ?id=) -->
     <script src="ht_toa_an_mau.js?v=20261124hta3"></script>
     <script src="../../Common/grid_align.js?v=20261030s2"></script>
