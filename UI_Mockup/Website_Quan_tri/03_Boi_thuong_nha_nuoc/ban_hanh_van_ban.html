@@ -1979,8 +1979,11 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
         const m = BC_MAU.find(x => x.id === fid) || BC_MAU[0], pg = $('bhTrang'), k = ((r.viTri && r.viTri.kyBc) || BC_KY)[m.id];
         Object.assign(pg.style, m.ngang ? { maxWidth: '1123px', width: '1123px', minHeight: '794px' } : { maxWidth: '', width: '', minHeight: '' });
         const b = r.baoCao, dv = b.donVi.toUpperCase();
+        // [nbh] 29/12/2026 (SRS Báo cáo quy tắc 7): dòng ngày để trống khi chờ Văn thư, đã ban hành thì in ngày ban hành
+        const nbh = r.trangThai === 'ban_hanh' ? /^(\d{2})\/(\d{2})\/(\d{4})/.exec(r.thoiDiemXuLy || '') : null;
+        const dongNgay = nbh ? `ngày ${nbh[1]} tháng ${nbh[2]} năm ${nbh[3]}` : 'ngày … tháng … năm …';
         const nd = (m41) => `<p style="text-align:right;font-style:italic;font-size:12.5px;margin:0">(Ban hành kèm theo Nghị định số ..../…../NĐ-CP ngày …../…../….. của Chính phủ)</p>`;
-        const quocHieu = `<div class="bh-dau-trang" style="margin-top:8px"><div class="trai"><b>${esc(dv)}</b><div class="bh-gach"></div></div><div class="phai"><b>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</b><br><b><u>Độc lập - Tự do - Hạnh phúc</u></b>${m.id === 'm42' ? '<div style="height:10px"></div><i>Hà Nội, ngày ..... tháng ..... năm ' + (b.nam + (b.ky.indexOf('chính thức') >= 0 ? 1 : 0)) + '</i>' : ''}</div></div>`;
+        const quocHieu = `<div class="bh-dau-trang" style="margin-top:8px"><div class="trai"><b>${esc(dv)}</b><div class="bh-gach"></div></div><div class="phai"><b>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</b><br><b><u>Độc lập - Tự do - Hạnh phúc</u></b>${m.id === 'm42' ? '<div style="height:10px"></div><i>Hà Nội, ' + dongNgay + '</i>' : ''}</div></div>`;
         const bang = (cot, dong) => `<table class="bh-bc-bang"><thead><tr>${cot.map(c => `<th>${c}</th>`).join('')}</tr><tr>${cot.map((c, i) => `<th style="font-weight:400">(${i + 1})</th>`).join('')}</tr></thead><tbody>${dong.map(d => `<tr>${d.map((x, i) => `<td${i === 1 ? ' class="l"' : ''}>${x}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
         const nhom = ['I. Trong hoạt động quản lý hành chính', 'II. Trong hoạt động tố tụng hình sự', 'III. Trong hoạt động tố tụng dân sự'];
         let than = '';
@@ -2011,8 +2014,9 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
                 <div style="position:absolute;left:150px;top:${k.y - 52}px;text-align:center;font-weight:700;font-size:14px">Người lập biểu<br><i style="font-weight:400;font-size:13px">(Ký, ghi rõ họ tên)</i><div style="height:92px"></div>${esc(r.canBoTrinh)}</div>`;
         }
         const tieuDeKy = m.id === 'm41' ? 'THỦ TRƯỞNG CƠ QUAN LẬP DANH MỤC' : (m.id === 'm04' ? 'THỦ TRƯỞNG CƠ QUAN' : 'THỦ TRƯỞNG ĐƠN VỊ');
+        const coNgay = m.id === 'm43' || m.id === 'm04';
         pg.innerHTML = than
-            + `<div class="bh-ky-cv" style="left:${k.x - 40}px;top:${k.y - 52}px;width:${k.w + 80}px">${tieuDeKy}<br><i style="font-weight:400;font-size:13px">(Ký, ghi rõ họ tên và đóng dấu)</i></div>
+            + `<div class="bh-ky-cv" style="left:${k.x - 40}px;top:${k.y - (coNgay ? 72 : 52)}px;width:${k.w + 80}px">${coNgay ? `<i style="font-weight:400;font-size:13px">N${dongNgay.slice(1)}</i><br>` : ''}${tieuDeKy}<br><i style="font-weight:400;font-size:13px">(Ký, ghi rõ họ tên và đóng dấu)</i></div>
             <div class="bh-o-ky" style="left:${k.x}px;top:${k.y}px;width:${k.w}px;height:${k.h}px"><i class="fa-solid fa-file-signature"></i><b>Đã ký số - Cấp cuối</b><span>${esc(r.nguoiKy)} - ${esc(r.thoiDiemKy)}</span></div>
             <div class="bh-ky-ten" style="left:${k.x - 20}px;top:${k.y + k.h + 8}px;width:${k.w + 40}px">${esc(r.nguoiKy)}</div>`
             // 16/12/2026: Ô Chức danh ký (ký thừa lệnh) tại vị trí Cán bộ đặt khi trình, nền trắng che dòng chức danh in sẵn; Văn thư không kéo, không sửa

@@ -2874,7 +2874,7 @@
             + '<div class="m42-f"><label>Cơ quan báo cáo</label><div class="m42-ro">' + esc(dvBc(r)) + '</div></div>'
             + '<div class="m42-f"><label>Địa danh</label><div class="m42-ro">' + esc(placeOf(r)) + '</div></div>'
             + '<div class="m42-f"><label for="bcttM42Nam">Năm báo cáo</label><input class="form-control" id="bcttM42Nam" value="' + esc(r.year) + '" readonly title="Lấy theo Năm báo cáo của báo cáo" style="background:#f8fafc;"><div class="bctt-err" id="bcttM42NamErr">Đây là trường bắt buộc</div></div>'
-            + '<div class="m42-f"><label for="bcttM42Ngay">Ngày báo cáo' + (ed ? '<span style="color:red;">*</span>' : '') + '</label><div class="bctt-ngay"><input class="form-control" id="bcttM42Ngay" value="' + esc(m.ngay) + '" placeholder="dd/mm/yyyy" autocomplete="off"' + dis + '><i class="fa-regular fa-calendar" aria-hidden="true"></i></div><div class="bctt-err" id="bcttM42NgayErr">Đây là trường bắt buộc</div></div>'
+            + '<div class="m42-f"><label for="bcttM42Ngay">Ngày báo cáo' + (ed ? '<span style="color:red;">*</span>' : '') + '</label><div class="bctt-ngay"><input class="form-control" id="bcttM42Ngay" value="' + esc(m.ngay) + '" placeholder="dd/mm/yyyy" autocomplete="off"' + dis + '><i class="fa-regular fa-calendar" aria-hidden="true"></i></div><div class="bctt-err" id="bcttM42NgayErr">Đây là trường bắt buộc</div>' + (ed && !btp ? '<div class="formula-hint" style="margin-top:4px;">Ngày in trên bản xem trước và bản Ký ngoài. Khi Ký số trên hệ thống, văn bản in theo ngày ban hành.</div>' : '') + '</div>'
             + '</div>';
         M42_SECTIONS.forEach(function (s) {
             var body = s.sub ? s.sub.map(function (b) { return m42Toggle(b.h, 'm42-blk', b.items.map(item).join('')); }).join('') : s.items.map(item).join('');
@@ -3838,8 +3838,17 @@
             + '<div style="display:flex;justify-content:space-around;margin-top:22px;" class="c"><div><div class="b">NGƯỜI LẬP DANH MỤC</div><div class="i">(Ký, ghi rõ họ tên)</div>' + nlBlock(r, d, sign, 'm41') + '</div>'
             + '<div><div class="b">THỦ TRƯỞNG CƠ QUAN LẬP DANH MỤC</div><div class="i">(Ký, ghi rõ họ tên và đóng dấu)</div>' + signBlock(r, sign) + '</div></div>' + knBlock(sign) + '</div>';
     }
+    // [nbh] 29/12/2026 (người dùng chốt, SRS Báo cáo quy tắc 7 «Dòng ngày của văn bản»; thay [nbc] 18/11/2026): ngày in trên Mẫu 42/BTNN, Mẫu 43/BTNN, Mẫu số 04.
+    // Bản đã ký số ban hành: ngày ban hành (signDate). Đang trình ký số (màn trình, Chờ duyệt): để trống. Còn lại (xem trước, tải về để ký ngoài, báo cáo tổng hợp của Bộ): Ngày báo cáo
+    function ngayIn(r, d, sign) {
+        var nb = dateParts((d.m42 && d.m42.ngay) || (r.m42 && r.m42.ngay) || '');
+        if (isBtpReport(r)) return nb;
+        if (d.trongNgay || (sign && sign.keoTha)) return null;
+        if (d.kySo || (sign && r.status === ST.BH)) return dateParts(d.signDate) || nb;
+        return sign && r.status === ST.CHO ? null : nb;
+    }
     function docM42(r, d, sign) {
-        var m = d.m42, p = dateParts(m.ngay);
+        var m = d.m42, p = ngayIn(r, d, sign);
         var body = '';
         M42_SECTIONS.forEach(function (s) {
             body += '<p class="b" style="margin:10px 0 4px;">' + esc(m42Head(s.h, m)) + '</p>';
@@ -3861,7 +3870,7 @@
             + '<td class="c" style="vertical-align:top;"><div class="b">THỦ TRƯỞNG ĐƠN VỊ</div><div class="i">(ký, ghi rõ họ tên và đóng dấu)</div>' + signBlock(r, sign) + '</td></tr></table>' + knBlock(sign) + '</div>';
     }
     function docM43(r, d, sign) {
-        var m43 = d.m43, tot = m43Total(m43), p = dateParts((d.m42 && d.m42.ngay) || (r.m42 && r.m42.ngay) || '');   // [nbc] 18/11/2026 (nhanhl2): dòng ngày ở vị trí ký Thủ trưởng lấy theo Ngày báo cáo của Mẫu 42/BTNN, in cả bản dự thảo
+        var m43 = d.m43, tot = m43Total(m43), p = ngayIn(r, d, sign);   // [nbh] 29/12/2026: xem ngayIn
         function cells(o) { var s = ''; for (var c = 2; c <= 27; c++) s += '<td>' + fmt(o[c], M43_MONEY[c]) + '</td>'; return s; }
         var head = m43Head().replace(/ style="min-width:150px;"/, '');
         var rows = '<tr><td></td>' + cells(tot) + '</tr>' + GROUPS.map(function (g) { return '<tr><td class="b">' + g.k + '</td><td class="l b" colspan="26">' + g.name + '</td></tr><tr><td></td>' + cells(m43Row(m43[g.k])) + '</tr>'; }).join('');
@@ -3873,7 +3882,7 @@
     }
     // Văn bản Mẫu số 04 theo đúng Biểu mẫu số 04 - Thông tư số 08/2019/TT-BTP: dòng tổng (không nhãn) ngay dưới dòng số cột, ký Người lập biểu / Thủ trưởng cơ quan, mục Nguồn lấy số liệu
     function docM04(r, d, sign) {
-        var m04 = d.m04 || emptyM04(), p = dateParts((d.m42 && d.m42.ngay) || (r.m42 && r.m42.ngay) || '');   // [nbc] 18/11/2026 (nhanhl2): dòng ngày ở vị trí ký Thủ trưởng lấy theo Ngày báo cáo của Mẫu 42/BTNN, in cả bản dự thảo
+        var m04 = d.m04 || emptyM04(), p = ngayIn(r, d, sign);   // [nbh] 29/12/2026: xem ngayIn
         function cells(o) { var s = ''; for (var c = 2; c <= 15; c++) s += '<td style="text-align:right;">' + fmt(o[c], M04_MONEY[c]) + '</td>'; return s; }
         var head = m04Head().replace(/ style="min-width:150px;"/, '');
         var rows = '<tr><td></td>' + cells(m04Total(m04)) + '</tr>' + GROUPS.map(function (g) { return '<tr><td class="b">' + g.k + '</td><td class="l b" colspan="14">' + g.name + '</td></tr><tr><td></td>' + cells(m04Row(m04[g.k])) + '</tr>'; }).join('');
@@ -4114,7 +4123,7 @@
             + '<div id="bcttSubTlkt"></div>';
         $('bcttSubBody1').innerHTML = html;
         if (typeof window.tlktMount === 'function') window.tlktMount('bctt', 'bcttSubTlkt', { rows: sub.tlkt.length ? sub.tlkt : [{ name: '', file: null }], secClass: 'bctt-sec', titleClass: 'h' });
-        onClk($('bcttSubForms'), function (e) { var v = e.target.closest('[data-fview]'); if (v) openViewer(r, v.getAttribute('data-fview'), 'Xem trước PDF'); });
+        onClk($('bcttSubForms'), function (e) { var v = e.target.closest('[data-fview]'); if (v) openViewer(r, v.getAttribute('data-fview'), 'Xem trước PDF', Object.assign(docData(r), { sign: null, trongNgay: true, title: tdNam(r) })); });   // [nbh] văn bản trình ký số: dòng ngày để trống
         // [tl4] 16/11/2026: bảng 04 tệp tải lên của nguồn Tải lên từ máy, giống bảng Tài liệu đính kèm của Tiếp nhận hồ sơ (btnn_tai_lieu_kem_theo.js, lớp tlkt-*):
         // 04 dòng cố định theo FORMS, không có «Thêm tài liệu», không xóa dòng; mỗi dòng nhãn «Bắt buộc», nhận 01 tệp .pdf tối đa 50MB.
         // Thao tác: Xem file (fa-eye) mở tệp trong popup Xem file, Xóa (fa-trash) gỡ tệp không hỏi xác nhận (BR-FILE-014); dòng chưa có tệp thì 02 icon mờ
