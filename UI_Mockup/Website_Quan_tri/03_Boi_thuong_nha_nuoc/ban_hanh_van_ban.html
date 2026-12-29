@@ -1562,7 +1562,7 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
     const luu = () => { try { localStorage.setItem(KHOA_LUU, JSON.stringify(DS)); } catch (e) { /* bộ nhớ trình duyệt đầy: không chặn thao tác */ } };
 
     // ---------------- [vt1] 12/11/2026: Báo cáo công tác BTNN (SRS Báo cáo công tác BTNN quy tắc 4 - Đóng dấu cơ quan và bước Văn thư ban hành) ----------------
-    // 01 dòng = bộ 04 biểu mẫu của 01 báo cáo; không có Số, ký hiệu, Địa danh, Ngày văn bản và ô Số, ô Ngày; ô Dấu đặt, đóng riêng trên từng biểu mẫu;
+    // 01 dòng = bộ 04 biểu mẫu của 01 báo cáo; không có Số, ký hiệu và ô Số; [ngvb] 29/12/2026: có Địa danh, Ngày văn bản, ô Ngày riêng trên Mẫu 42, Mẫu 43, Mẫu số 04; ô Dấu đặt, đóng riêng trên từng biểu mẫu;
     // ban hành xong báo cáo chuyển `Đã gửi BTP`. Văn bản mẫu thuộc Văn thư của con dấu Ủy ban nhân dân thành phố Hà Nội (người dùng giả lập VT-UBND)
     const BC_MAU = [{ id: 'm42', ma: 'Mẫu 42/BTNN', ngang: false }, { id: 'm41', ma: 'Mẫu 41/BTNN', ngang: true }, { id: 'm43', ma: 'Mẫu 43/BTNN', ngang: true }, { id: 'm04', ma: 'Mẫu số 04 (TT 08/2019)', ngang: true }];
     // Ô ký số cấp cuối (Lãnh đạo UBND tỉnh) cán bộ đặt trên từng biểu mẫu khi trình (px trên trang A4: dọc 794 x 1123, ngang 1123 x 794)
@@ -1572,7 +1572,7 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
         const dauTrinh = {}; Object.keys(BC_KY).forEach(f => { const k = BC_KY[f]; dauTrinh[f] = { x: Math.round(k.x + k.w / 3 - 150), y: Math.round(k.y + k.h / 2 - 75), d: 150 }; });
         const chung = {
             donViBanHanh: 'UBND-HN', phanHe: 'Báo cáo công tác BTNN', loaiTrinh: 'Báo cáo công tác BTNN', tenVanBan: 'Báo cáo công tác bồi thường nhà nước', trangThaiSau: 'Đã gửi BTP',
-            maVuViec: '', maHoSo: '', nguoiYc: '', soKyHieu: '', diaDanh: '', ngayVanBan: '',
+            maVuViec: '', maHoSo: '', nguoiYc: '', soKyHieu: '', diaDanh: 'Hà Nội', ngayVanBan: '',
             nguoiKy: 'Trần Quốc Minh', chucVuKy: 'Phó Chủ tịch UBND', donViTrinh: 'Phòng Hành chính tư pháp - Sở Tư pháp Thành phố Hà Nội', canBoTrinh: 'Đỗ Văn Chung', capTrungGian: null
         };
         const nd = nam => `Kính trình Lãnh đạo xem xét, ký duyệt Báo cáo công tác bồi thường nhà nước năm ${nam} (Mẫu 42/BTNN, Mẫu 41/BTNN, Mẫu 43/BTNN, Mẫu số 04 (TT 08/2019)).`;
@@ -1588,12 +1588,14 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
                 viTri: { so: null, ngay: null, dau: null, ky: Object.assign({}, BC_KY.m42), kyBc: JSON.parse(JSON.stringify(BC_KY)), dauBc: dauTrinh },
                 thoiDiemTrinh: '12/01/2026 09:00', capTrungGianDs: [['Vũ Thị Thanh', '12/01/2026 14:10'], ['Phạm Quang Huy', '13/01/2026 08:30']], thoiDiemKy: '14/01/2026 16:05',
                 noiDungTrinh: nd(2025), taiLieu: [], trangThai: 'ban_hanh', nguoiXuLy: 'Lê Thị Mai', thoiDiemXuLy: '15/01/2026 09:20',
-                soChinhThuc: '', diaDanhChinhThuc: '', ngayChinhThuc: '', conDau: 'Con dấu Ủy ban nhân dân thành phố Hà Nội', conDauMa: 'SEL_201', kichThuocDau: 150, viTriDong: null
+                soChinhThuc: '', diaDanhChinhThuc: 'Hà Nội', ngayChinhThuc: '15/01/2026', conDau: 'Con dấu Ủy ban nhân dân thành phố Hà Nội', conDauMa: 'SEL_201', kichThuocDau: 150, viTriDong: null
             })
         ];
     }
     // Dữ liệu đã lưu trước khi có văn bản Báo cáo: bổ sung văn bản mẫu còn thiếu (theo mã)
     taoMauBaoCao().forEach(x => { if (!DS.some(r => r.id === x.id)) DS.push(x); });
+    // [ngvb] Dữ liệu đã lưu trước 29/12/2026: báo cáo chưa có Địa danh, Ngày văn bản
+    DS.forEach(r => { if (!r.baoCao || r.diaDanh) return; r.diaDanh = 'Hà Nội'; if (r.trangThai === 'ban_hanh' && !r.ngayChinhThuc) { r.diaDanhChinhThuc = 'Hà Nội'; r.ngayChinhThuc = String(r.thoiDiemXuLy || '').slice(0, 10); } });
 
     // ---------------- Tiện ích ----------------
     const $ = id => document.getElementById(id);
@@ -1615,7 +1617,7 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
     const ngayCho = diaDanh => (String(diaDanh || '').trim() ? `${String(diaDanh).trim()}, ` : '') + 'ngày … tháng … năm …';
     // Trạng thái hiển thị = trạng thái hiện tại của hồ sơ tại phân hệ (người dùng chốt 12/11/2026: không thêm trạng thái mới).
     // r.trangThai chỉ là kết quả xử lý nội bộ của Văn thư: cho (chưa xử lý) / ban_hanh / tra_lai
-    const MAU_TT = { 'Đã ban hành': 'badge-success', 'Đã chuyển CQGQBT': 'badge-success', 'Không thụ lý': 'badge-secondary', 'Dừng giải quyết': 'badge-secondary', 'Hủy quyết định': 'badge-secondary', 'Yêu cầu bổ sung': 'badge-purple' };
+    const MAU_TT = { 'Đã ban hành': 'badge-success', 'Đã chuyển CQGQBT': 'badge-success', 'Không thụ lý': 'badge-secondary', 'Dừng giải quyết': 'badge-secondary', 'Hủy quyết định': 'badge-secondary', 'Yêu cầu bổ sung': 'badge-purple', 'Yêu cầu hiệu chỉnh': 'badge-purple' };
     function trangThaiHs(r) {
         // Phiếu tiếp nhận: hồ sơ Tiếp nhận chờ ở trạng thái `Chờ duyệt tiếp nhận` (SRS Ban hành văn bản c.4)
         if (r.trangThai === 'cho') return { ten: r.loaiTrinh === 'Phiếu tiếp nhận' ? 'Chờ duyệt tiếp nhận' : 'Chờ duyệt', lop: 'badge-warning', phu: `${r.loaiTrinh} - Chờ Văn thư ban hành` };
@@ -1705,9 +1707,10 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
         return {
             id: `BC-${r.id}-${maTg(vt.at)}`, lienKet: { loai: 'bc', ma: r.id, at: vt.at },
             donViBanHanh: vt.donViBanHanh || bh.donViBanHanh || '', phanHe: 'Báo cáo công tác BTNN', loaiTrinh: 'Báo cáo công tác BTNN', tenVanBan: 'Báo cáo công tác bồi thường nhà nước', trangThaiSau: 'Đã gửi BTP',
-            maVuViec: '', maHoSo: '', nguoiYc: '', soKyHieu: '', diaDanh: '', ngayVanBan: '',
+            maVuViec: '', maHoSo: '', nguoiYc: '', soKyHieu: '', diaDanh: bh.diaDanh !== undefined ? bh.diaDanh : (r.place || String(r.province || '').replace(/^(Thành phố|Tỉnh)\s+/, '')), ngayVanBan: bh.ngayVanBan || '',
+            taiLen: s.nguon === 'tl',
             baoCao: { nam: r.year, ky: KY_BC[r.period] || r.period || '', donVi: r.dvBc || r.unitName || '' },
-            viTri: { so: null, ngay: null, dau: null, ky: Object.assign({}, kyBc.m42), kyBc, dauBc },
+            viTri: { so: null, ngay: null, dau: null, ky: Object.assign({}, kyBc.m42), kyBc, dauBc, ngayBc: Object.assign({}, bh.viTri && bh.viTri.ngay) },
             nguoiKy: vt.by || cuoi.leaderName || '', chucVuKy: vt.byTitle || '', thoiDiemKy: vt.at || cuoi.at || '',
             donViTrinh: vt.donViTrinh || r.unitName || '', canBoTrinh: s.by || '', thoiDiemTrinh: s.at || '',
             capTrungGianDs: lv.slice(0, -1).map(l => [l.leaderName, l.at]),
@@ -1717,6 +1720,37 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
             kyt: k ? { cq: k.cqTen || '', td: k.td || '', viTri: k.viTri || {} } : null,
             trangThai: 'cho'
         };
+    }
+    // [ycvt] 29/12/2026 (người dùng chốt; SRS Tổng hợp báo cáo quy tắc 15): Văn bản yêu cầu hiệu chỉnh báo cáo công tác BTNN của Bộ Tư pháp, 01 tệp cán bộ tải lên.
+    // Phiếu trình nằm ở lượt phân công hiện hành của báo cáo (pcBo[mã].luot, vb.choVanThu). Đóng dấu, ban hành: ghi vb.vtXong, trang Báo cáo chuyển trạng thái khi tải dữ liệu.
+    const LOAI_YC = 'Yêu cầu hiệu chỉnh báo cáo công tác BTNN';
+    const ycPhieu = (d, id) => { const h = d && d.pcBo && d.pcBo[id], c = h && (h.luot || []).filter(l => l.tt !== 'thay').slice(-1)[0], v = c && c.vb; return v && v.tt === 'cho' && v.choVanThu && !v.vtXong ? { h, v } : null; };
+    function dongYc(b, v) {
+        const vt = v.choVanThu, bh = v.bh || {}, vtr = bh.vt || {};
+        return {
+            id: `YC-${b.id}-${maTg(vt.at)}`, lienKet: { loai: 'yc', ma: b.id, at: vt.at }, donViBanHanh: vt.donViBanHanh, phanHe: 'Tổng hợp báo cáo Công tác BTNN', loaiTrinh: LOAI_YC,
+            tenVanBan: 'Văn bản yêu cầu hiệu chỉnh báo cáo công tác BTNN', trangThaiSau: 'Yêu cầu hiệu chỉnh', maVuViec: '', maHoSo: '', nguoiYc: '',
+            ycBc: { nam: b.year, donVi: vt.donViBaoCao, nd: v.nd, tep: (v.tep || {}).ten || '' }, soKyHieu: v.so || '', diaDanh: bh.dia || '', ngayVanBan: v.ngay || '',
+            viTri: { so: vtr.so || null, ngay: vtr.ngay || null, dau: vtr.dau ? Object.assign({ d: 150 }, vtr.dau) : null, ky: Object.assign({}, KY_MAC_DINH) },
+            nguoiKy: vt.by, chucVuKy: vt.byTitle || '', thoiDiemKy: vt.at, donViTrinh: vt.donViTrinh, canBoTrinh: vt.canBoTrinh, thoiDiemTrinh: v.at, capTrungGianDs: vt.capTruoc || [], noiDungTrinh: v.nt || '',
+            taiLieu: (v.tlkt || []).filter(x => x && x.scope === 'issued' && x.name).map(x => ({ ten: x.name, tep: (x.file && x.file.name) || '', kb: x.file && x.file.size ? Math.round(x.file.size / 1024) : 0 })), trangThai: 'cho'
+        };
+    }
+    function xuLyYc(r, kq, tt) {
+        const d = docBc(), b = d && d.reports.find(x => x && x.id === r.lienKet.ma), p = b && ycPhieu(d, b.id);
+        if (!p || p.v.choVanThu.at !== r.lienKet.at) return { ok: false, message: MSG_022 };
+        const at = bayGio(), ten = toi().hoTen, v = p.v;
+        if (kq === 'tra_lai') {
+            v.tt = 'tralai'; v.traLai = { lyDo: tt, ai: ten + ' (Văn thư)', at };
+            const hd = 'Văn thư trả lại - trả lại cán bộ trình';
+            (v.lsTk = v.lsTk || []).push({ at, ai: ten, hd, nd: tt }); p.h.ls.push({ at, ai: ten, tt: 'Văn thư trả lại', hd, nd: tt });
+        } else {
+            if (b.status !== 'Đã gửi BTP') return { ok: false, giu: true, message: 'Đơn vị đang trình phê duyệt lại báo cáo. Chưa thể ban hành văn bản yêu cầu hiệu chỉnh.' };   // [MSG-ERR-BTNN-LXL-031]
+            v.so = tt.soKyHieu; v.ngay = tt.ngayVanBan || at.slice(0, 10); v.vtXong = { at, by: ten, nguoiKy: v.choVanThu.by };
+            (v.lsTk = v.lsTk || []).push({ at, ai: ten, hd: 'Đóng dấu, ban hành', nd: '' });
+        }
+        delete v.choVanThu;
+        return ghiBc(d) ? { ok: true } : { ok: false, message: 'Không lưu được dữ liệu. Vui lòng thử lại.' };
     }
     // Báo cáo còn chờ Văn thư ban hành (kiểm tra đồng thời trước khi ghi): cùng lượt Ký duyệt cấp cuối
     function bcChoNguon(d, rr) { const r = d && d.reports.find(x => x && x.id === rr.lienKet.ma); return bcCho(r) && r.submit.choVanThu.at === rr.lienKet.at ? r : null; }
@@ -1728,7 +1762,7 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
         docKp().forEach(it => { const a = it && it.kptbApproval, n = (it && it.kptbNotice) || {}; if (it && it.status === 'Chờ duyệt' && a && a.choVanThu && n.dongDau) them.push(dongKp(it)); });
         // Báo cáo công tác BTNN thật: thay dòng chờ mẫu cố định (BC-UBND-HN-2026) khi trang Báo cáo đã có dữ liệu
         const dBc = docBc();
-        if (dBc) { DS = DS.filter(r => !(r.id === 'BC-UBND-HN-2026' && r.trangThai === 'cho')); dBc.reports.forEach(r => { if (bcCho(r)) them.push(dongBc(r)); }); }
+        if (dBc) { DS = DS.filter(r => !(r.id === 'BC-UBND-HN-2026' && r.trangThai === 'cho')); dBc.reports.forEach(r => { if (bcCho(r)) them.push(dongBc(r)); const p = r && ycPhieu(dBc, r.id); if (p) them.push(dongYc(r, p.v)); }); }
         them.forEach(r => { if (!DS.some(x => x.id === r.id)) DS.push(r); });
     }
     dongBoHoSo();
@@ -1741,6 +1775,7 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
     function traLaiNguon(r, lyDo) {
         const ten = toi().hoTen;
         if (r.lienKet.loai === 'wf') return WF ? WF.vanThuReturn(r.lienKet.ma, lyDo, ten) : { ok: false, message: MSG_022 };
+        if (r.lienKet.loai === 'yc') return xuLyYc(r, 'tra_lai', lyDo);
         if (r.lienKet.loai === 'bc') {
             const d = docBc(), b = bcChoNguon(d, r);
             if (!b) return { ok: false, message: MSG_022 };
@@ -1772,6 +1807,7 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
             const kq = WF.vanThuIssue(r.lienKet.ma, Object.assign({ vanThu: ten }, tt));
             return kq.ok ? { ok: true, trangThai: kq.record.status } : kq;
         }
+        if (r.lienKet.loai === 'yc') return xuLyYc(r, 'ban_hanh', tt);
         if (r.lienKet.loai === 'bc') {
             const d = docBc(), b = bcChoNguon(d, r);
             if (!b) return { ok: false, message: MSG_022 };
@@ -1803,7 +1839,7 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
         return ghiKp(ds) ? { ok: true, trangThai: 'Chờ chi trả' } : { ok: false, message: 'Không lưu được dữ liệu. Vui lòng thử lại.' };
     }
     // Hồ sơ gốc đã được xử lý ở nơi khác (Cán bộ thu hồi, người khác xử lý trước): đóng màn hình, tải lại danh sách
-    function loiNguon(kq) { UI.dong('bhMan'); UI.toast((kq && kq.message) || MSG_022, 'error'); dongBoHoSo(); luu(); napLoc(); ve(); }
+    function loiNguon(kq) { if (kq && kq.giu) { UI.toast(kq.message, 'error'); return; } UI.dong('bhMan'); UI.toast((kq && kq.message) || MSG_022, 'error'); dongBoHoSo(); luu(); napLoc(); ve(); }
 
     // ---------------- Phạm vi dữ liệu và 02 tab ----------------
     let maToi = VAI_TRO[0].ma, tab = 'cho', loc = {};
@@ -1861,7 +1897,8 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
     // ---------------- MH01 - Lưới ----------------
     const chuaCo = '<span class="text-muted" style="font-style:italic">Chưa có</span>';
     // Dòng chữ nhỏ dưới Tên văn bản: Mã vụ việc; [vt1] Báo cáo công tác BTNN: "Kỳ báo cáo [Năm] - [Đơn vị báo cáo]"
-    const cotTen = r => `<span class="cell-strong">${esc(r.tenVanBan)}</span><span class="cell-sub">${esc(r.baoCao ? kyBc(r) : r.maVuViec)}</span>`;
+    const kyPhu = r => r.baoCao ? kyBc(r) : r.ycBc ? `Kỳ báo cáo ${r.ycBc.nam} - ${r.ycBc.donVi}` : '';
+    const cotTen = r => `<span class="cell-strong">${esc(r.tenVanBan)}</span><span class="cell-sub">${esc(kyPhu(r) || r.maVuViec)}</span>`;
     const cotKy = r => `${esc(r.nguoiKy)}<span class="cell-sub">${esc(r.chucVuKy)}</span>`;
     const cotDvbh = r => esc(tenDonVi(r.donViBanHanh));
     const badge = r => { const t = trangThaiHs(r); return `<span class="badge ${t.lop}">${esc(t.ten)}</span>${t.phu ? `<span class="badge-sub">${esc(t.phu)}</span>` : ''}`; };
@@ -1870,9 +1907,9 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
         cot: [
             { hien: (r, stt) => stt },
             { hien: cotTen },
-            // [vt1] Báo cáo công tác BTNN: cột Số, ký hiệu và Ngày văn bản để trống
+            // [vt1] Báo cáo công tác BTNN: cột Số, ký hiệu để trống
             { hien: r => r.soKyHieu ? `<span class="nowrap">${esc(r.soKyHieu)}</span>` : (r.baoCao ? '' : chuaCo) },
-            { hien: r => r.ngayVanBan ? esc(r.ngayVanBan) : (r.baoCao ? '' : chuaCo) },
+            { hien: r => r.ngayVanBan ? esc(r.ngayVanBan) : chuaCo },
             { hien: cotKy },
             { hien: r => `<span class="nowrap">${esc(r.thoiDiemKy)}</span>` },
             { hien: cotDvbh },
@@ -1959,12 +1996,13 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
                 <div class="phai"><b>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</b><br><b><u>Độc lập - Tự do - Hạnh phúc</u></b><div style="height:12px"></div><i class="bh-dong-ngay">..........., ngày ..... tháng ..... năm 20...</i></div>
             </div>
             <p style="text-align:center;margin-top:26px"><b>${esc(r.tenVanBan.toUpperCase())}</b></p>
+            ${r.ycBc ? `<p style="text-align:center;margin-top:-6px"><i>Kính gửi: ${esc(r.ycBc.donVi)}</i></p><p style="text-indent:1cm;text-align:justify;margin-top:16px;white-space:pre-wrap">${esc(r.ycBc.nd)}</p>` : `
             <p style="text-align:center;margin-top:-6px"><i>Vụ việc ${esc(r.maVuViec)} - Người yêu cầu bồi thường: ${esc(r.nguoiYc)}</i></p>
             <p style="text-indent:1cm;text-align:justify;margin-top:16px">Căn cứ Luật Trách nhiệm bồi thường của Nhà nước số 10/2017/QH14 và các văn bản quy định chi tiết thi hành;</p>
             <p style="text-indent:1cm;text-align:justify">Xét hồ sơ yêu cầu bồi thường ${esc(r.maHoSo)} và kết quả xử lý của ${esc(r.donViTrinh)},</p>
             <p style="text-indent:1cm;text-align:justify">${esc(dv.ten)} ban hành ${esc(r.tenVanBan.toLowerCase())} với nội dung như sau:</p>
             <p style="text-indent:1cm">1. ...............................................................................................</p>
-            <p style="text-indent:1cm">2. ...............................................................................................</p>
+            <p style="text-indent:1cm">2. ...............................................................................................</p>`}
             <div style="font-size:12.5px;margin-top:36px"><b><i>Nơi nhận:</i></b><br>- Như trên;<br>- Lưu: VT, ${esc(dv.ky)}.</div>
             <div class="bh-ky-cv" style="left:${k.x - 20}px;top:${k.y - 30}px;width:${k.w + 40}px">${esc(r.chucVuKy.toUpperCase())}</div>
             <div class="bh-o-ky" style="left:${k.x}px;top:${k.y}px;width:${k.w}px;height:${k.h}px"><i class="fa-solid fa-file-signature"></i><b>Đã ký số - Cấp cuối</b><span>${esc(r.nguoiKy)} - ${esc(r.thoiDiemKy)}</span></div>
@@ -1975,15 +2013,19 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
         viTriTrinh.so.w = viTriTrinh.so.w || (dSo && dSo.w) || 0; viTriTrinh.ngay.w = viTriTrinh.ngay.w || (dNgay && dNgay.w) || 0;
     }
     // [vt1] Báo cáo công tác BTNN: biểu mẫu đang xem (tab) - bố cục giản lược của biểu mẫu, ô ký số cấp cuối theo vị trí cán bộ đặt trên biểu mẫu đó
+    // [ngvb] Mẫu 42/BTNN: "[Địa danh], ngày dd tháng mm năm yyyy"; Mẫu 43/BTNN, Mẫu số 04: "Ngày dd tháng mm năm yyyy"
+    function chuNgayBc(r, fid, dia, ngay) {
+        const t = fid === 'm42' ? (ngayChu(dia, ngay) || ngayCho(dia)) : (ngayChu('', ngay) || ngayCho(''));
+        return fid === 'm42' ? t : t.charAt(0).toUpperCase() + t.slice(1);
+    }
     function veVanBanBc(r, fid) {
         const m = BC_MAU.find(x => x.id === fid) || BC_MAU[0], pg = $('bhTrang'), k = ((r.viTri && r.viTri.kyBc) || BC_KY)[m.id];
         Object.assign(pg.style, m.ngang ? { maxWidth: '1123px', width: '1123px', minHeight: '794px' } : { maxWidth: '', width: '', minHeight: '' });
         const b = r.baoCao, dv = b.donVi.toUpperCase();
-        // [nbh] 29/12/2026 (SRS Báo cáo quy tắc 7): dòng ngày để trống khi chờ Văn thư, đã ban hành thì in ngày ban hành
-        const nbh = r.trangThai === 'ban_hanh' ? /^(\d{2})\/(\d{2})\/(\d{4})/.exec(r.thoiDiemXuLy || '') : null;
-        const dongNgay = nbh ? `ngày ${nbh[1]} tháng ${nbh[2]} năm ${nbh[3]}` : 'ngày … tháng … năm …';
+        // [ngvb] 29/12/2026 (SRS Báo cáo quy tắc 7): dòng ngày để trống khi chờ Văn thư, đã ban hành thì in Địa danh, Ngày văn bản Văn thư chốt
+        const dongNgay = `<span class="bh-dong-ngay">${esc(chuNgayBc(r, m.id, r.trangThai === 'ban_hanh' ? r.diaDanhChinhThuc : r.diaDanh, r.trangThai === 'ban_hanh' ? r.ngayChinhThuc : ''))}</span>`;
         const nd = (m41) => `<p style="text-align:right;font-style:italic;font-size:12.5px;margin:0">(Ban hành kèm theo Nghị định số ..../…../NĐ-CP ngày …../…../….. của Chính phủ)</p>`;
-        const quocHieu = `<div class="bh-dau-trang" style="margin-top:8px"><div class="trai"><b>${esc(dv)}</b><div class="bh-gach"></div></div><div class="phai"><b>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</b><br><b><u>Độc lập - Tự do - Hạnh phúc</u></b>${m.id === 'm42' ? '<div style="height:10px"></div><i>Hà Nội, ' + dongNgay + '</i>' : ''}</div></div>`;
+        const quocHieu = `<div class="bh-dau-trang" style="margin-top:8px"><div class="trai"><b>${esc(dv)}</b><div class="bh-gach"></div></div><div class="phai"><b>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</b><br><b><u>Độc lập - Tự do - Hạnh phúc</u></b>${m.id === 'm42' ? '<div style="height:10px"></div><i>' + dongNgay + '</i>' : ''}</div></div>`;
         const bang = (cot, dong) => `<table class="bh-bc-bang"><thead><tr>${cot.map(c => `<th>${c}</th>`).join('')}</tr><tr>${cot.map((c, i) => `<th style="font-weight:400">(${i + 1})</th>`).join('')}</tr></thead><tbody>${dong.map(d => `<tr>${d.map((x, i) => `<td${i === 1 ? ' class="l"' : ''}>${x}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
         const nhom = ['I. Trong hoạt động quản lý hành chính', 'II. Trong hoạt động tố tụng hình sự', 'III. Trong hoạt động tố tụng dân sự'];
         let than = '';
@@ -2016,7 +2058,7 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
         const tieuDeKy = m.id === 'm41' ? 'THỦ TRƯỞNG CƠ QUAN LẬP DANH MỤC' : (m.id === 'm04' ? 'THỦ TRƯỞNG CƠ QUAN' : 'THỦ TRƯỞNG ĐƠN VỊ');
         const coNgay = m.id === 'm43' || m.id === 'm04';
         pg.innerHTML = than
-            + `<div class="bh-ky-cv" style="left:${k.x - 40}px;top:${k.y - (coNgay ? 72 : 52)}px;width:${k.w + 80}px">${coNgay ? `<i style="font-weight:400;font-size:13px">N${dongNgay.slice(1)}</i><br>` : ''}${tieuDeKy}<br><i style="font-weight:400;font-size:13px">(Ký, ghi rõ họ tên và đóng dấu)</i></div>
+            + `<div class="bh-ky-cv" style="left:${k.x - 40}px;top:${k.y - (coNgay ? 72 : 52)}px;width:${k.w + 80}px">${coNgay ? `<i style="font-weight:400;font-size:13px">${dongNgay}</i><br>` : ''}${tieuDeKy}<br><i style="font-weight:400;font-size:13px">(Ký, ghi rõ họ tên và đóng dấu)</i></div>
             <div class="bh-o-ky" style="left:${k.x}px;top:${k.y}px;width:${k.w}px;height:${k.h}px"><i class="fa-solid fa-file-signature"></i><b>Đã ký số - Cấp cuối</b><span>${esc(r.nguoiKy)} - ${esc(r.thoiDiemKy)}</span></div>
             <div class="bh-ky-ten" style="left:${k.x - 20}px;top:${k.y + k.h + 8}px;width:${k.w + 40}px">${esc(r.nguoiKy)}</div>`
             // 16/12/2026: Ô Chức danh ký (ký thừa lệnh) tại vị trí Cán bộ đặt khi trình, nền trắng che dòng chức danh in sẵn; Văn thư không kéo, không sửa
@@ -2041,10 +2083,20 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
             if (d) Object.assign(o.style, { width: d + 'px', height: d + 'px' });
             o.innerHTML = html; pg.appendChild(o); return o;
         };
-        // [vt1] Báo cáo công tác BTNN: không có ô Số, ô Ngày; ô Dấu riêng của biểu mẫu đang xem
+        // [vt1] Báo cáo công tác BTNN: không có ô Số; ô Ngày (trừ Mẫu 41/BTNN), ô Dấu riêng của biểu mẫu đang xem
         if (r.baoCao) {
-            const fid = (dang && dang.fid) || 'm42';
+            const fid = (dang && dang.fid) || 'm42', dong = pg.querySelector('.bh-dong-ngay'), vtNgay = (r.viTri && r.viTri.ngayBc) || {};
+            // [ngvb] ô Ngày: vị trí cán bộ đặt khi trình, chưa đặt thì đúng dòng ngày của biểu mẫu; tệp tải lên chỉ có ô Ngày khi cán bộ đã đặt vị trí
             if (cheDo === 'ban_hanh') {
+                const dia = $('bhDiaDanh').value.trim(), ngay = $('bhNgay').value.trim(), nc = ngayChu(dia, ngay);
+                $('bhXemTruoc').textContent = nc; $('bhXemTruoc').classList.toggle('hidden', !nc);
+                if (dong && (!r.taiLen || vtNgay[fid])) {
+                    const md = viTriDong('.bh-dong-ngay') || { x: 420, y: 112 };
+                    if (!viTriO.ngayBc[fid]) viTriO.ngayBc[fid] = vtNgay[fid] && !vtNgay[fid].mau ? { x: vtNgay[fid].x, y: vtNgay[fid].y } : { x: md.x, y: md.y, mau: true };
+                    viTriO.ngay = viTriO.ngayBc[fid];
+                    dong.style.visibility = 'hidden';
+                    keoO(them('bh-o keo ngay' + (nc ? '' : ' cho'), viTriO.ngay, esc(chuNgayBc(r, fid, dia, ngay)), 0), 'ngay');
+                }
                 const dau = dauDangChon();
                 if (dau) {
                     const d = dau.kichThuoc || 150;
@@ -2055,6 +2107,8 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
                     keoO(o, 'dau');
                 }
             } else if (cheDo === 'xem' && r.trangThai === 'ban_hanh') {
+                const ng = r.viTriDong && r.viTriDong.ngayBc && r.viTriDong.ngayBc[fid];
+                if (dong && ng) { dong.style.visibility = 'hidden'; them('bh-o ngay', ng, esc(dong.textContent), 0); }
                 const dv = DON_VI[r.donViBanHanh] || {}, d = r.kichThuocDau || 150, v = (r.viTriDong && r.viTriDong.dauBc) || {};
                 them('bh-dau da-dong', v[fid] || dauMacDinhBc(r, fid, d), `<span>${esc((dv.tenIn || '').length > 26 ? dv.ky : dv.tenIn)}<span class="bh-dau-sao">★</span>${esc(dv.tinh || '')}</span>`, 0, d);
             }
@@ -2095,6 +2149,7 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
                 const x = Math.round(Math.max(4, Math.min(pg.clientWidth - o.offsetWidth - 4, ox + ev.clientX - sx)));
                 const y = Math.round(Math.max(4, Math.min(pg.clientHeight - o.offsetHeight - 4, oy + ev.clientY - sy)));
                 viTriO[k] = { x, y }; o.style.left = x + 'px'; o.style.top = y + 'px';
+                if (k === 'ngay' && dang && dang.fid && viTriO.ngayBc) viTriO.ngayBc[dang.fid] = viTriO[k];   // [ngvb] Báo cáo: ô Ngày riêng từng biểu mẫu
                 if (k === 'dau' && dang && dang.fid && viTriO.dauBc) viTriO.dauBc[dang.fid] = viTriO[k];   // [vt1] Báo cáo: ô Dấu riêng từng biểu mẫu
             };
             const tha = () => { document.removeEventListener('mousemove', di); document.removeEventListener('mouseup', tha); };
@@ -2121,7 +2176,7 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
     function tongQuanHtml(r) {
         const o = (k, v) => `<div><label>${k}</label><strong>${v}</strong></div>`;
         // [vt1] Báo cáo công tác BTNN: không hiển thị Mã vụ việc, Mã hồ sơ
-        return (r.baoCao ? '' : o('Mã vụ việc', esc(r.maVuViec)) + o('Mã hồ sơ', esc(r.maHoSo))) + o('Tên văn bản', esc(r.tenVanBan)) + o('Loại trình', esc(r.loaiTrinh))
+        return (r.baoCao || r.ycBc ? '' : o('Mã vụ việc', esc(r.maVuViec)) + o('Mã hồ sơ', esc(r.maHoSo))) + o('Tên văn bản', esc(r.tenVanBan)) + o('Loại trình', esc(r.loaiTrinh))
             + o('Đơn vị trình', esc(r.donViTrinh)) + o('Cán bộ trình', `${esc(r.canBoTrinh)} - ${esc(r.thoiDiemTrinh)}`)
             + o('Người ký', `${esc(r.nguoiKy)} - ${esc(r.chucVuKy)}${r.kyt ? ' - TL.' : ''} - ${esc(r.thoiDiemKy)}`)
             // 16/12/2026 (SRS Ban hành văn bản, QDDA_057): phiếu trình có tích Ký thừa lệnh
@@ -2138,17 +2193,18 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
         if (!r || !trongPhamVi(r) || (cheDo !== 'xem' && r.trangThai !== 'cho')) { UI.toast(MSG_022, 'error'); ve(); return; }
         const bc = !!r.baoCao;
         dang = { id, cheDo, fid: bc ? 'm42' : '' };
-        viTriO = { so: null, ngay: null, dau: null, dauBc: {} };
+        viTriO = { so: null, ngay: null, dau: null, dauBc: {}, ngayBc: {} };
         $('bhTieuDe').textContent = (cheDo === 'ban_hanh' ? 'Đóng dấu, ban hành ' : cheDo === 'tra_lai' ? 'Trả lại ' : 'Xem ') + r.tenVanBan.charAt(0).toLowerCase() + r.tenVanBan.slice(1);
         // [vt1] Báo cáo công tác BTNN: "Kỳ báo cáo [Năm] - [Đơn vị báo cáo] - Đơn vị ban hành: [Tên Đơn vị ban hành]"
-        $('bhPhu').textContent = `${bc ? kyBc(r) : 'Mã vụ việc ' + r.maVuViec} - Đơn vị ban hành: ${tenDonVi(r.donViBanHanh)}`;
+        $('bhPhu').textContent = `${kyPhu(r) || 'Mã vụ việc ' + r.maVuViec} - Đơn vị ban hành: ${tenDonVi(r.donViBanHanh)}`;
         $('bhTongQuan').innerHTML = tongQuanHtml(r);
         // [vt1] Thanh tab 04 biểu mẫu phía trên vùng xem (chỉ Báo cáo công tác BTNN)
         $('bhTabs').classList.toggle('on', bc);
         $('bhTabs').innerHTML = bc ? BC_MAU.map(m => `<button type="button" data-bc="${m.id}"${m.id === 'm42' ? ' class="on"' : ''}>${esc(m.ma)}</button>`).join('') : '';
-        // Thông tin ban hành; [vt1] Báo cáo: không có Số, ký hiệu; Địa danh; Ngày văn bản
-        ['bhSo', 'bhDiaDanh', 'bhNgay'].forEach(x => $(x).closest('.form-group').classList.toggle('hidden', bc));
-        $('bhDatLai').title = bc ? 'Đưa ô Dấu của biểu mẫu đang xem về vị trí cán bộ đặt khi trình' : 'Đưa ô Số, ô Ngày, ô Dấu về vị trí cán bộ đặt khi trình';
+        // Thông tin ban hành; [vt1] Báo cáo: không có Số, ký hiệu; [ngvb] Ngày văn bản bắt buộc
+        $('bhSo').closest('.form-group').classList.toggle('hidden', bc);
+        document.querySelector('label[for="bhNgay"]').innerHTML = 'Ngày văn bản' + (bc ? '<span class="required-mark">*</span>' : '');
+        $('bhDatLai').title = bc ? 'Đưa ô Ngày, ô Dấu của biểu mẫu đang xem về vị trí cán bộ đặt khi trình' : 'Đưa ô Số, ô Ngày, ô Dấu về vị trí cán bộ đặt khi trình';
         const nhap = cheDo === 'ban_hanh';
         $('bhTheBanHanh').classList.toggle('hidden', !(nhap || (cheDo === 'xem' && r.trangThai === 'ban_hanh')));
         $('bhNhapBanHanh').classList.toggle('hidden', !nhap);
@@ -2157,15 +2213,15 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
             // Tự điền theo giá trị cán bộ nhập khi trình; cán bộ không nhập thì để trống để Văn thư nhập
             $('bhSo').value = r.soKyHieu || '';
             $('bhDiaDanh').value = r.diaDanh || '';
-            datNgay(r.ngayVanBan || '');
+            datNgay(r.ngayVanBan || (bc ? homNay() : ''));   // [ngvb] Báo cáo: cán bộ không nhập thì mặc định ngày hiện tại
             // Con dấu: con dấu Hoạt động của Đơn vị ban hành mà người dùng là Văn thư; mặc định con dấu đầu tiên
             const ds = dauCuaToi(r.donViBanHanh);
             $('bhDau').innerHTML = ds.length ? ds.map(d => `<option value="${esc(d.ma)}">${esc(d.ten)}</option>`).join('') : '<option value="">-- Chọn con dấu --</option>';
             ['bhSo', 'bhNgay', 'bhDau'].forEach(x => UI.xoaLoi($(x)));
         } else if (r.trangThai === 'ban_hanh') {
             const o = (k, v) => `<div><label>${k}</label><strong>${esc(v)}</strong></div>`;
-            // [vt1] Báo cáo công tác BTNN: chỉ Con dấu, Người ban hành, Thời điểm ban hành
-            $('bhXemBanHanh').innerHTML = (bc ? '' : o('Số, ký hiệu văn bản', r.soChinhThuc || '-') + o('Địa danh', r.diaDanhChinhThuc || '-') + o('Ngày văn bản', r.ngayChinhThuc || '-')) + o('Con dấu', r.conDau) + o('Người ban hành', r.nguoiXuLy) + o('Thời điểm ban hành', r.thoiDiemXuLy);
+            // [vt1] Báo cáo công tác BTNN: không có Số, ký hiệu
+            $('bhXemBanHanh').innerHTML = (bc ? '' : o('Số, ký hiệu văn bản', r.soChinhThuc || '-')) + (o('Địa danh', r.diaDanhChinhThuc || '-') + o('Ngày văn bản', r.ngayChinhThuc || '-')) + o('Con dấu', r.conDau) + o('Người ban hành', r.nguoiXuLy) + o('Thời điểm ban hành', r.thoiDiemXuLy);
         }
         // Lý do trả lại (Xem văn bản đã trả lại)
         $('bhTheTraLai').classList.toggle('hidden', !(cheDo === 'xem' && r.trangThai === 'tra_lai'));
@@ -2190,7 +2246,7 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
         Object.assign($('bhTrang').style, { maxWidth: '', width: '', minHeight: '' });
         // Vẽ văn bản sau khi màn hình hiển thị (cần đo vị trí dòng số, dòng ngày của mẫu); vị trí mặc định = vị trí cán bộ đặt khi trình
         veVanBan(r, cheDo);
-        viTriO = { so: { x: viTriTrinh.so.x, y: viTriTrinh.so.y }, ngay: { x: viTriTrinh.ngay.x, y: viTriTrinh.ngay.y }, dau: null, dauBc: {} };
+        viTriO = { so: { x: viTriTrinh.so.x, y: viTriTrinh.so.y }, ngay: { x: viTriTrinh.ngay.x, y: viTriTrinh.ngay.y }, dau: null, dauBc: {}, ngayBc: {} };
         veO(r, cheDo);
     }
     // [vt1] Chuyển tab biểu mẫu (Báo cáo công tác BTNN): hiển thị biểu mẫu được chọn và ô Dấu của biểu mẫu đó
@@ -2222,9 +2278,9 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
     $('bhDatLai').addEventListener('click', () => {
         if (!dang) return;
         const r = DS.find(x => x.id === dang.id);
-        // [vt1] Báo cáo công tác BTNN: chỉ ô Dấu của biểu mẫu đang xem
-        if (r && r.baoCao) { delete viTriO.dauBc[dang.fid]; viTriO.dau = null; veLai(); return; }
-        viTriO = { so: { x: viTriTrinh.so.x, y: viTriTrinh.so.y }, ngay: { x: viTriTrinh.ngay.x, y: viTriTrinh.ngay.y }, dau: null, dauBc: {} };
+        // [vt1] Báo cáo công tác BTNN: chỉ ô Ngày, ô Dấu của biểu mẫu đang xem
+        if (r && r.baoCao) { delete viTriO.dauBc[dang.fid]; delete viTriO.ngayBc[dang.fid]; viTriO.dau = null; viTriO.ngay = null; veLai(); return; }
+        viTriO = { so: { x: viTriTrinh.so.x, y: viTriTrinh.so.y }, ngay: { x: viTriTrinh.ngay.x, y: viTriTrinh.ngay.y }, dau: null, dauBc: {}, ngayBc: {} };
         veLai();
     });
 
@@ -2232,6 +2288,7 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
     const DAU_TAT = new URLSearchParams(location.search).get('tatdau') || '';
     function kiemTraBanHanh(r) {
         if (!UI.kiemTra('#bhNhapBanHanh')) return false;   // TH1 - Bỏ trống Con dấu; Ngày văn bản sai định dạng
+        if (r.baoCao && !$('bhNgay').value.trim()) { baoLoiNgay('Đây là trường bắt buộc'); return false; }   // [ngvb] TH1 - Báo cáo: bắt buộc Ngày văn bản
         // TH2, TH3: chỉ kiểm tra khi có Ngày văn bản (Số, ký hiệu và Ngày văn bản không bắt buộc ở bước Văn thư)
         const n = ngaySo($('bhNgay').value);
         if (n && n > ngaySo(homNay())) { UI.xoaLoi($('bhNgay')); baoLoiNgay('Ngày nhập vào không được lớn hơn ngày hiện tại'); return false; }   // TH2
@@ -2252,14 +2309,17 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
         setTimeout(() => {
             $('bhCho').classList.remove('active');
             const dau = dauDangChon();
-            // [vt1] Báo cáo công tác BTNN: đóng dấu cả 04 biểu mẫu (ô Dấu riêng từng biểu mẫu), không có Số, ký hiệu, Ngày văn bản; báo cáo chuyển Đã gửi BTP
+            // [vt1] Báo cáo công tác BTNN: đóng dấu cả 04 biểu mẫu (ô Dấu, ô Ngày riêng từng biểu mẫu), không có Số, ký hiệu; báo cáo chuyển Đã gửi BTP
             if (r.baoCao) {
                 // 16/12/2026: báo cáo thật (trang Báo cáo) - ghi về báo cáo gốc trước: báo cáo chuyển Đã gửi BTP
-                if (r.lienKet) { const kq = banHanhNguon(r, { soKyHieu: '', diaDanh: '', ngayVanBan: '', conDau: dau.ten }); if (!kq.ok) { loiNguon(kq); return; } }
+                const diaBh = $('bhDiaDanh').value.trim(), nBh = $('bhNgay').value.trim(), vtNg = {};
+                // Ô Ngày còn đúng dòng ngày của biểu mẫu (cán bộ không đặt, Văn thư không kéo) thì không lưu vị trí
+                BC_MAU.forEach(m => { const p = viTriO.ngayBc[m.id] || (r.viTri && r.viTri.ngayBc && r.viTri.ngayBc[m.id]); if (p && !p.mau) vtNg[m.id] = { x: p.x, y: p.y }; });
+                if (r.lienKet) { const kq = banHanhNguon(r, { soKyHieu: '', diaDanh: diaBh, ngayVanBan: nBh, viTriNgay: vtNg, conDau: dau.ten }); if (!kq.ok) { loiNguon(kq); return; } }
                 const d = dau.kichThuoc || 150, vt = {};
                 BC_MAU.forEach(m => { vt[m.id] = Object.assign({}, viTriO.dauBc[m.id] || dauMacDinhBc(r, m.id, d)); });
-                Object.assign(r, { trangThai: 'ban_hanh', soChinhThuc: '', diaDanhChinhThuc: '', ngayChinhThuc: '', conDau: dau.ten, conDauMa: dau.ma, kichThuocDau: d,
-                    viTriDong: { so: null, ngay: null, dau: null, dauBc: vt }, nguoiXuLy: toi().hoTen, thoiDiemXuLy: bayGio() });
+                Object.assign(r, { trangThai: 'ban_hanh', soChinhThuc: '', diaDanhChinhThuc: diaBh, ngayChinhThuc: nBh, conDau: dau.ten, conDauMa: dau.ma, kichThuocDau: d,
+                    viTriDong: { so: null, ngay: null, dau: null, dauBc: vt, ngayBc: vtNg }, nguoiXuLy: toi().hoTen, thoiDiemXuLy: bayGio() });
                 luu();
                 UI.dong('bhMan');
                 UI.toast(`Đã đóng dấu, ban hành Báo cáo công tác bồi thường nhà nước. Báo cáo năm ${r.baoCao.nam} - ${r.baoCao.donVi}: ${r.trangThaiSau}.`);
@@ -2282,7 +2342,7 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
             });
             luu();
             UI.dong('bhMan');
-            UI.toast(`Đã đóng dấu, ban hành ${r.tenVanBan}${r.soChinhThuc ? ' số ' + r.soChinhThuc : ''}. Hồ sơ ${r.maHoSo}: ${r.trangThaiSau}.`);
+            UI.toast(`Đã đóng dấu, ban hành ${r.tenVanBan}${r.soChinhThuc ? ' số ' + r.soChinhThuc : ''}. ${r.ycBc ? `Báo cáo năm ${r.ycBc.nam} - ${r.ycBc.donVi}` : 'Hồ sơ ' + r.maHoSo}: ${r.trangThaiSau}.`);
             napLoc(); ve();
         }, 1200);
     });
@@ -2295,7 +2355,7 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
         Object.assign(r, { trangThai: 'tra_lai', lyDoTraLai: $('bhLyDo').value.trim(), nguoiXuLy: toi().hoTen, thoiDiemXuLy: bayGio() });
         luu();
         UI.dong('bhMan');
-        UI.toast(r.baoCao ? `Đã trả lại Báo cáo công tác bồi thường nhà nước cho cán bộ trình. Báo cáo năm ${r.baoCao.nam} - ${r.baoCao.donVi}: Bị trả lại.` : `Đã trả lại ${r.tenVanBan} cho cán bộ trình. Hồ sơ ${r.maHoSo}: Bị trả lại.`);
+        UI.toast(r.baoCao ? `Đã trả lại Báo cáo công tác bồi thường nhà nước cho cán bộ trình. Báo cáo năm ${r.baoCao.nam} - ${r.baoCao.donVi}: Bị trả lại.` : `Đã trả lại ${r.tenVanBan} cho cán bộ trình. ${r.ycBc ? `Báo cáo năm ${r.ycBc.nam} - ${r.ycBc.donVi}` : 'Hồ sơ ' + r.maHoSo}: Bị trả lại.`);
         napLoc(); ve();
     });
     function taiVanBan(r) {

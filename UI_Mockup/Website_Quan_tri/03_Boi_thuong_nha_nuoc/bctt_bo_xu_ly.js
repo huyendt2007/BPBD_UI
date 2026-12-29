@@ -24,7 +24,7 @@
     function ngayGuiBo(r) { return (r.issued && r.issued.at) || r.sentAt || ''; }
     // 16/11/2026 (câu hỏi 1, nhanhl2 duyệt đợt 2): gửi chậm tính từ ngày bắt đầu quá hạn (quaTu, ngày liền sau ngày cuối cùng còn được gửi),
     // nên báo cáo ban hành đúng ngày cuối cùng (07/12, 30/01 năm sau, hoặc ngày làm việc được lùi tới) vẫn đúng hạn
-    function guiCham(r) { const d = toDate(ngayGuiBo(r)); return !!d && d >= B.hanGui(r.year, r.period).quaTu; }
+    function guiCham(r) { const d = toDate(B.guiDau(r)); return !!d && d >= B.hanGui(r.year, r.period).quaTu; }
 
     // Dữ liệu mẫu: năm 2025 có 02 Sở gửi chậm kỳ thực tế (thời hạn gửi chậm nhất là ngày 08/12/2025 vì 07/12/2025 là Chủ nhật, ban hành 15/12 và 16/12/2025) để có dữ liệu «Gửi chậm» (giữ từ bản 04/11/2026)
     // 16/11/2026 (lỗi U3 phiếu Tổng hợp): trả về true khi vừa đổi dữ liệu, để init vẽ lại MH01 (cột «Gửi chậm» không còn ghi 0 lúc đầu)
@@ -76,8 +76,7 @@
     // 07/12/2026 lần 3 (nhanhl2, SRS MH07 ô Đơn vị báo cáo): danh sách hiển thị dạng cây cha, con của cơ cấu tổ chức dùng chung (cctc_du_lieu.js)
     // 07/12/2026 lần 6: ô lọc dạng cây dùng chung với MH08 (bctt_cay_don_vi.js)
     const TV = window.BCTT_TV, tvBoDau = TV.boDau, tvTen = TV.ten, tvTien = TV.tien;
-    // 07/12/2026 lần 7 (nhanhl2, SRS MH07): ô «Ngày gửi BTP: Đến ngày» mặc định là ngày hiện tại
-    const homNay = () => { const d = new Date(), h = n => String(n).padStart(2, '0'); return h(d.getDate()) + '/' + h(d.getMonth() + 1) + '/' + d.getFullYear(); };
+    // 29/12/2026: ô «Ngày gửi BTP: Đến ngày» mặc định Trống, để bấm thẻ «Chưa gửi BTP» ra đúng danh sách đơn vị
     function dsKy(y, p) { const bR = B.btpReportOf(y, p); return bR ? (bR.dsDv || B.dsDvTatCa()) : null; }
     function veTinhHinh() {
         const db = B.db();
@@ -87,7 +86,7 @@
         // chưa có kỳ nào đã lập thì năm lớn nhất, kỳ số liệu thực tế
         if (!st.thKy.nam) {
             const lap = db.reports.filter(B.isBtpReport).sort((a, b) => b.year - a.year || (a.period === 'chinh_thuc' ? -1 : 1) - (b.period === 'chinh_thuc' ? -1 : 1))[0];
-            st.thKy = { nam: String(lap && nam.indexOf(lap.year) >= 0 ? lap.year : nam[0]), ky: lap && nam.indexOf(lap.year) >= 0 ? lap.period : 'thuc_te', tg: '', dv: '', tu: '', den: homNay() };
+            st.thKy = { nam: String(lap && nam.indexOf(lap.year) >= 0 ? lap.year : nam[0]), ky: lap && nam.indexOf(lap.year) >= 0 ? lap.period : 'thuc_te', tg: '', dv: '', tu: '', den: '' };
         }
         const y = +st.thKy.nam, p = st.thKy.ky, han = B.hanGui(y, p), quaHan = new Date() >= han.quaTu;   // 16/11/2026: quá hạn từ ngày liền sau ngày cuối cùng còn được gửi
         const ds = dsKy(y, p), coDs = !!ds;
