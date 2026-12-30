@@ -835,7 +835,7 @@
     // Mockup: Sở Tư pháp Hà Nội gồm Sở (Lãnh đạo Sở có quyền Phân công, Thu hồi) và Phòng Hành chính tư pháp (Lãnh đạo Phòng có quyền Phân công, Thu hồi; Cán bộ)
     // [ycbh] 29/12/2026 (SRS quy tắc 20): mọi báo cáo `Yêu cầu hiệu chỉnh` chờ phân công tại đơn vị báo cáo (đơn vị ban hành) của lần gửi trước, gồm Ký số, Ký ngoài, ký thừa lệnh (cơ quan giao ký) và tạo thay;
     // ai có quyền Phân công của đơn vị đó đều phân công được. Lượt «he» chỉ còn ở dữ liệu cũ.
-    // Chỉ người tham gia lần phân công thấy báo cáo `Yêu cầu hiệu chỉnh` (ycThamGia); chỉ người đã chuyển lượt gần nhất thu hồi được.
+    // [xem30] 30/12/2026 (SRS MH01, Phạm vi xem): ai xem được báo cáo khi `Đã gửi BTP` thì vẫn xem được khi `Yêu cầu hiệu chỉnh`; người chưa được giao (không ycThamGia) thấy ở tab Đã xử lý, chỉ xem. Chỉ người đã chuyển lượt gần nhất thu hồi được.
     var YC_DV = { UBND: { ten: 'Ủy ban nhân dân Thành phố Hà Nội', cha: null }, BCA: { ten: 'Bộ Công an', cha: null }, BCA_VPC: { ten: 'Vụ Pháp chế - Bộ Công an', cha: 'BCA' }, SO: { ten: 'Sở Tư pháp Thành phố Hà Nội', cha: 'UBND' }, PHONG: { ten: 'Phòng Hành chính tư pháp', cha: 'SO' } };
     var YC_DV_VT = { ld_ubnd: 'UBND', ld_so: 'SO', ld_phong: 'PHONG', cb_stp: 'PHONG', ld_bca: 'BCA', cb_bca: 'BCA_VPC' };
     // Đơn vị ngoài cây giả lập (tỉnh, cơ quan trung ương khác): khóa «DV:[Tên đơn vị]»
@@ -1872,7 +1872,7 @@
     }
     // 07/12/2026 (nhanhl2, SRS quy tắc 9): mọi Lãnh đạo thuộc Nhóm Lãnh đạo của đơn vị gửi báo cáo xem báo cáo `Đã gửi BTP` của đơn vị, kể cả khi không ký
     // (thay một phần QDDA_029). Báo cáo đang trình phê duyệt lại (`Chờ duyệt`) thì lại theo lượt trình mới
-    function inScope(r) { if (!cuaToi(r)) return false; if (laYC(r)) return ycThamGia(r); if (laCanBo()) return true; return r.status !== ST.DANG && (lienQuan(r) || r.status === ST.BH); }   // 16/12/2026 (QDDA_057): Yêu cầu hiệu chỉnh chỉ người tham gia lần phân công thấy   // 15/12/2026: báo cáo Yêu cầu hiệu chỉnh xem như Đã gửi BTP
+    function inScope(r) { if (!cuaToi(r)) return false; if (laYC(r) || laCanBo()) return true; return r.status !== ST.DANG && (lienQuan(r) || r.status === ST.BH); }   // [xem30] 30/12/2026: Yêu cầu hiệu chỉnh xem như Đã gửi BTP (trước chỉ người tham gia lần phân công thấy)
     // 04/11/2026 (nhanhl2): báo cáo «Bị trả lại» (Bộ Tư pháp trả lại) nằm ở Chờ xử lý của cả Lãnh đạo Phòng và Lãnh đạo Sở (chỉ xem, không sửa)
     // 07/12/2026 (nhanhl2, SRS quy tắc 9): tab Chờ xử lý của Cán bộ gồm `Chờ nhập liệu`, `Chờ duyệt`, `Bị trả lại`; Đã xử lý chỉ `Đã gửi BTP`.
     // Badge chỉ đếm `Chờ nhập liệu` và `Bị trả lại` (báo cáo Cán bộ cần xử lý)
