@@ -1561,7 +1561,7 @@ function cnlMigrateHonor() {
     claimsList.forEach(function (c) {
         if (!cnlHonorNew(c)) return;
         var r0 = cnlRec(c);
-        // Hồ sơ luồng đã ở Cử người phục hồi danh dự nhưng chưa có đơn vị đang phân công (dữ liệu mẫu chuyển từ Xác định CQGQBT): gán đơn vị phê duyệt cấp cuối
+        // Hồ sơ luồng đã ở Cử người phục hồi danh dự nhưng chưa có đơn vị đang phân công (dữ liệu mẫu chuyển từ Xác định CQGQBT): gán cơ quan giải quyết bồi thường của hồ sơ
         if (r0 && r0.status === CNL_PHDD_ST && !r0.phddUnitId) {
             W.startPhddAssign(r0);
             W.upsertRecord(r0);

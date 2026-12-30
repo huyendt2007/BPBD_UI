@@ -2863,10 +2863,11 @@
         upsertRecord(rec);
         return { ok: true, record: rec };
     }
-    // Bắt đầu bước Cử người phục hồi danh dự tại đơn vị phê duyệt cấp cuối
+    // Bắt đầu bước Cử người phục hồi danh dự: đơn vị đang phân công ban đầu là cơ quan giải quyết bồi thường của hồ sơ (như Cử lại),
+    // không theo cấp ký, không phân biệt văn bản ban hành Ký số hay Ký ngoài
     function startPhddAssign(rec) {
         rec.status = STATUS_CU_NGUOI_PHDD;
-        rec.phddUnitId = thuLyUnitOf(rec);
+        rec.phddUnitId = cuLaiQdUnitOf(rec);
         rec.phddRoutes = [];
         return rec;
     }

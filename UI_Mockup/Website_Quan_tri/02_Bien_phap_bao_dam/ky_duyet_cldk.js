@@ -24,7 +24,7 @@
     const isCldk = () => leaderWorkType === WORK_TYPE;
     const pageSize = () => +(($('cb-pagesize') || {}).value || 20);
     const fmtDate = d => `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
-    const defaultFrom = () => { const d = new Date(); return fmtDate(new Date(d.getFullYear(), d.getMonth() - 3, d.getDate())); };
+    const defaultFrom = () => ''; // Từ ngày mặc định để trống (không giới hạn ngày bắt đầu)
     const defaultTo = () => fmtDate(new Date());
 
     // Phạm vi Tab: Chờ duyệt đề nghị thuộc đơn vị + Chờ ký số được trình tới đúng Lãnh đạo đăng nhập

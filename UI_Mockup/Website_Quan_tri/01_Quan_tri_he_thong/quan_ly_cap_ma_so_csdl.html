@@ -2428,33 +2428,9 @@
     }
 
     function clearFilters() {
+        // Xóa bộ lọc: mọi trường lọc về mặc định; Từ ngày để trống, Đến ngày là ngày hiện tại
         document.getElementById('filterForm').reset();
-        
-        const today = new Date();
-        const twoMonthsAgo = new Date();
-        twoMonthsAgo.setMonth(today.getMonth() - 2);
-
-        const formatDate = (date) => {
-            let dd = date.getDate();
-            let mm = date.getMonth() + 1;
-            const yyyy = date.getFullYear();
-            if (dd < 10) dd = '0' + dd;
-            if (mm < 10) mm = '0' + mm;
-            return `${dd}/${mm}/${yyyy}`;
-        };
-
-        const defaultFrom = formatDate(twoMonthsAgo);
-        const defaultTo = formatDate(today);
-
-        document.getElementById('filterTuNgay').value = defaultFrom;
-        document.getElementById('filterDenNgay').value = defaultTo;
-
-        if (document.getElementById('filterTuNgay')._flatpickr) {
-            document.getElementById('filterTuNgay')._flatpickr.setDate(defaultFrom);
-        }
-        if (document.getElementById('filterDenNgay')._flatpickr) {
-            document.getElementById('filterDenNgay')._flatpickr.setDate(defaultTo);
-        }
+        datNgayMacDinh();
 
         currentPage = 1;
         applyFiltersSilent();
@@ -2481,31 +2457,22 @@
         }, 3000);
     }
 
+    // Mặc định bộ lọc ngày: Từ ngày để trống (không giới hạn ngày bắt đầu), Đến ngày là ngày hiện tại
+    function datNgayMacDinh() {
+        const d = new Date();
+        const homNay = `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
+        const tu = document.getElementById('filterTuNgay'), den = document.getElementById('filterDenNgay');
+        if (tu._flatpickr) tu._flatpickr.clear(false); else tu.value = '';
+        if (den._flatpickr) den._flatpickr.setDate(homNay, false, 'd/m/Y'); else den.value = homNay;
+    }
+
     // ==================== INIT ====================
     document.addEventListener('DOMContentLoaded', () => {
-        const today = new Date();
-        const twoMonthsAgo = new Date();
-        twoMonthsAgo.setMonth(today.getMonth() - 2);
-
-        const formatDate = (date) => {
-            let dd = date.getDate();
-            let mm = date.getMonth() + 1;
-            const yyyy = date.getFullYear();
-            if (dd < 10) dd = '0' + dd;
-            if (mm < 10) mm = '0' + mm;
-            return `${dd}/${mm}/${yyyy}`;
-        };
-
-        const defaultFrom = formatDate(twoMonthsAgo);
-        const defaultTo = formatDate(today);
-
-        document.getElementById('filterTuNgay').value = defaultFrom;
-        document.getElementById('filterDenNgay').value = defaultTo;
-
         if (typeof flatpickr !== 'undefined') {
             flatpickr("#filterTuNgay", { dateFormat: "d/m/Y", allowInput: true, onChange: applyFiltersSilent });
             flatpickr("#filterDenNgay", { dateFormat: "d/m/Y", allowInput: true, onChange: applyFiltersSilent });
         }
+        datNgayMacDinh();
 
         applyFiltersSilent();
     });

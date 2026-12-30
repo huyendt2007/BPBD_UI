@@ -2023,8 +2023,6 @@
             document.getElementById('filterCustomerType').value = '';
 
             const now = new Date();
-            const twoMonthsAgo = new Date();
-            twoMonthsAgo.setMonth(now.getMonth() - 2);
 
             const formatDate = (date) => {
                 let dd = date.getDate();
@@ -2035,14 +2033,14 @@
                 return `${dd}/${mm}/${yyyy}`;
             };
 
-            const defaultFrom = formatDate(twoMonthsAgo);
+            // Mặc định: Từ ngày để trống (không giới hạn ngày bắt đầu), Đến ngày là ngày hiện tại
             const defaultTo = formatDate(now);
 
             const elStart = document.getElementById('filterFromDate');
             const elEnd = document.getElementById('filterToDate');
             if (elStart) {
-                elStart.value = defaultFrom;
-                if (elStart._flatpickr) elStart._flatpickr.setDate(defaultFrom);
+                if (elStart._flatpickr) elStart._flatpickr.clear(false);
+                elStart.value = '';
             }
             if (elEnd) {
                 elEnd.value = defaultTo;
@@ -2264,9 +2262,6 @@
             } else {
                 initMockDossiersIfEmpty();
 
-                const twoMonthsAgo = new Date();
-                twoMonthsAgo.setMonth(now.getMonth() - 2);
-
                 const formatDate = (date) => {
                     let dd = date.getDate();
                     let mm = date.getMonth() + 1;
@@ -2276,10 +2271,10 @@
                     return `${dd}/${mm}/${yyyy}`;
                 };
 
-                const defaultFrom = formatDate(twoMonthsAgo);
+                // Mặc định: Từ ngày để trống (không giới hạn ngày bắt đầu), Đến ngày là ngày hiện tại
                 const defaultTo = formatDate(now);
 
-                document.getElementById('filterFromDate').value = defaultFrom;
+                document.getElementById('filterFromDate').value = '';
                 document.getElementById('filterToDate').value = defaultTo;
 
                 if (typeof flatpickr !== 'undefined') {

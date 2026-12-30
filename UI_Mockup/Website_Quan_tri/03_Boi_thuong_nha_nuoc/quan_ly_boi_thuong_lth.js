@@ -1410,7 +1410,7 @@
     // Hồ sơ Nguồn hồ sơ = Dịch vụ công đổi Trạng thái vụ việc qua bước gửi (Tài liệu kết nối, chia sẻ dữ liệu với Dịch vụ công quốc gia (Ket_noi_chia_se_Dich_vu_cong_BTNN.md) - mục 3.2):
     // ghi 01 bản tin vào localStorage 'btnn_dvc_sync_log_new'; màn Nhật ký đồng bộ Dịch vụ công (nhat_ky_dong_bo_dvc.js) nạp vào danh sách.
     // Mockup chỉ suy bước theo đổi trạng thái tại trang Giải quyết YCBT; Quyết định GQBT, Hủy / Sửa chữa QĐ, Thông báo chi trả, Thông báo PHDD phát sinh ở trang khác.
-    var DVC_CASE = { 'Cử người giải quyết bồi thường': 'CU_NGUOI_GIAI_QUYET', 'Xác minh thiệt hại': 'XAC_MINH_THIET_HAI', 'Thương lượng': 'THUONG_LUONG', 'Chờ ban hành QĐ': 'CHO_BAN_HANH_QD',
+    var DVC_CASE = { 'Cử người giải quyết bồi thường': 'CU_NGUOI_GIAI_QUYET', 'Cử người phục hồi danh dự': 'CU_NGUOI_PHUC_HOI_DANH_DU', 'Xác minh thiệt hại': 'XAC_MINH_THIET_HAI', 'Thương lượng': 'THUONG_LUONG', 'Chờ ban hành QĐ': 'CHO_BAN_HANH_QD',
         'Chờ chi trả': 'CHO_CHI_TRA', 'Hoàn thành': 'HOAN_THANH', 'Đang phục hồi danh dự': 'DANG_PHUC_HOI_DANH_DU', 'Hoãn phục hồi danh dự': 'HOAN_PHUC_HOI_DANH_DU', 'Từ chối phục hồi danh dự': 'TU_CHOI_PHUC_HOI_DANH_DU',
         'Hoãn giải quyết': 'HOAN_GIAI_QUYET', 'Tạm đình chỉ': 'TAM_DINH_CHI', 'Đình chỉ giải quyết': 'DINH_CHI_GIAI_QUYET', 'Dừng giải quyết': 'DUNG_GIAI_QUYET',
         'Đã chuyển CQGQBT': 'DA_CHUYEN_CQGQBT', 'Không thụ lý': 'KHONG_THU_LY', 'Yêu cầu bổ sung': 'YEU_CAU_BO_SUNG' };
@@ -1433,6 +1433,13 @@
         var u = id && W && W.getUnit ? W.getUnit(id) : null;
         return u ? (u.code || u.id) : id;
     }
+    // [dvc26] Vụ việc đã có bản tin của bước (theo Mã hồ sơ DVC, hoặc Mã hồ sơ khi chưa có mã)
+    function dvcSentStep(c, step) {
+        var key = window.BTNN_DVC && BTNN_DVC.dvcKey ? BTNN_DVC.dvcKey(c) : '';
+        var all = [];
+        try { all = JSON.parse(localStorage.getItem('btnn_dvc_sync_log') || '[]').concat(JSON.parse(localStorage.getItem('btnn_dvc_sync_log_new') || '[]')); } catch (e) { all = []; }
+        return all.some(function (x) { return x && x.stepCode === step && (key ? x.dvcCode === key : x.dossierCode === c.code); });
+    }
     function dvcStepOf(prev, c) {
         var cur = c.status, paused = prev === 'Hoãn giải quyết' || prev === 'Tạm đình chỉ';
         if (cur === 'Hoãn giải quyết') return 'QUYET_DINH_HOAN';
@@ -1440,17 +1447,44 @@
         if (cur === 'Đình chỉ giải quyết') return 'QUYET_DINH_DINH_CHI';
         if (cur === 'Dừng giải quyết') return 'THONG_BAO_DUNG_GIAI_QUYET';
         if (paused) return 'QUYET_DINH_TIEP_TUC';
-        if (cur === 'Cử người giải quyết bồi thường') return 'THONG_BAO_THU_LY';
+        // [dvc26] Vụ việc chỉ yêu cầu phục hồi danh dự không vào Cử người giải quyết bồi thường; trang lưu trạng thái trung gian này trước khi chuyển
+        // Cử người phục hồi danh dự, nên bước 3 chỉ ghi ở lần lưu Cử người phục hồi danh dự (tránh gửi 02 bản tin)
+        if (cur === 'Cử người giải quyết bồi thường') return c.requestType === 'honor' ? '' : 'THONG_BAO_THU_LY';
+        // [dvc26] Vụ việc chỉ yêu cầu phục hồi danh dự: Thông báo thụ lý ban hành -> Cử người phục hồi danh dự (bước 3);
+        // Thu hồi lượt Chuyển chuyên viên phụ trách trực tiếp (Đang phục hồi danh dự -> Cử người phục hồi danh dự): không gửi
+        if (cur === 'Cử người phục hồi danh dự') return prev === 'Đang phục hồi danh dự' ? '' : 'THONG_BAO_THU_LY';
         if (cur === 'Yêu cầu bổ sung') return 'YEU_CAU_BO_SUNG';
         if (cur === 'Không thụ lý') return 'THONG_BAO_KHONG_THU_LY';
         // Không thụ lý lý do "Yêu cầu bồi thường không thuộc thẩm quyền giải quyết của mình": hồ sơ chuyển Đã chuyển CQGQBT (bước 2, mã 4)
         if (cur === 'Đã chuyển CQGQBT' && (c.ktlReasonCode === 'KTL_01' || /không thụ lý/i.test(JSON.stringify((c.timeline || []).slice(-2))))) return 'THONG_BAO_KHONG_THU_LY';
         if (cur === 'Đã chuyển CQGQBT') return 'CHUYEN_CQGQBT'; // [dvc12] bước 21: thao tác Chuyển CQGQBT, mã 4
-        if (cur === 'Xác minh thiệt hại' || (cur === 'Đang phục hồi danh dự' && /Cử người|Chờ duyệt|Bị trả lại/.test(prev))) return 'QUYET_DINH_CU_NGUOI';
+        if (cur === 'Xác minh thiệt hại') return 'QUYET_DINH_CU_NGUOI';
+        // [dvc26] Bước 26: Chuyển chuyên viên phụ trách trực tiếp tại Popup Cử người phục hồi danh dự (Cử người phục hồi danh dự -> Đang phục hồi danh dự);
+        // chỉ gửi lần đầu, lượt chuyển lại sau khi thu hồi không gửi lại. Vụ việc chỉ yêu cầu phục hồi danh dự không có Quyết định cử người giải quyết bồi thường.
+        if (cur === 'Đang phục hồi danh dự' && prev === 'Cử người phục hồi danh dự') return dvcSentStep(c, 'CU_NGUOI_PHUC_HOI_DANH_DU') ? '' : 'CU_NGUOI_PHUC_HOI_DANH_DU';
+        // [dvc27] Vụ việc chỉ yêu cầu phục hồi danh dự: Ý kiến phản hồi Từ chối (bước 17, mã 8), Đề nghị chưa thực hiện (bước 18, Hoãn phục hồi danh dự),
+        // Tiếp tục thực hiện phục hồi danh dự sau hoãn (bước 27, Đang phục hồi danh dự); mỗi lần hoãn, mỗi lần tiếp tục gửi 01 lần
+        if (c.requestType === 'honor') {
+            if (cur === 'Từ chối phục hồi danh dự') return 'Y_KIEN_TU_CHOI_PHUC_HOI_DANH_DU';
+            if (cur === 'Hoãn phục hồi danh dự') return 'Y_KIEN_DE_NGHI_CHUA_THUC_HIEN_PHDD';
+            if (cur === 'Đang phục hồi danh dự' && prev === 'Hoãn phục hồi danh dự') return 'TIEP_TUC_PHUC_HOI_DANH_DU';
+        }
         if (cur === 'Thương lượng' && prev === 'Xác minh thiệt hại') return 'BAO_CAO_XAC_MINH';
         if (cur === 'Chờ ban hành QĐ' && prev === 'Thương lượng' && c.negotiation && c.negotiation.participation === 'DONG_Y') return 'BIEN_BAN_THUONG_LUONG';
         if (cur === 'Chờ chi trả' && prev === 'Chờ ban hành QĐ') return 'QUYET_DINH_GIAI_QUYET';
         return '';
+    }
+    // [dvc27] Tệp gửi kèm bước 17, 18 (bảng Tài liệu đính kèm của bước Ý kiến phản hồi) và bước 27 (Form Tiếp tục thực hiện phục hồi danh dự, lần tiếp tục gần nhất)
+    var DVC_PHDD_STEP = { Y_KIEN_TU_CHOI_PHUC_HOI_DANH_DU: 1, Y_KIEN_DE_NGHI_CHUA_THUC_HIEN_PHDD: 1, TIEP_TUC_PHUC_HOI_DANH_DU: 1 };
+    function dvcPhddFile(c, step) {
+        var rows = [];
+        if (step === 'TIEP_TUC_PHUC_HOI_DANH_DU') {
+            var logs = (c.phddHoanLogs || []).filter(function (l) { return l && l.resumeDate; });
+            rows = logs.length ? (logs[logs.length - 1].resumeFiles || []) : [];
+        } else {
+            rows = typeof ctvvFromLegacy === 'function' ? ctvvFromLegacy(c.phddStep2Files || []) : (c.phddStep2Files || []);
+        }
+        return pdfNorm(rows[0]);
     }
     function dvcRecord(c, step) {
         // [dvc11] Chặn tập trung (btnn_dvc_sync.js): bước 8, 9, 20 không gửi; hồ sơ đã gửi mã kết thúc 8/9/10 không gửi bản tin nào khác
@@ -1461,8 +1495,11 @@
         var f = step === 'BAO_CAO_XAC_MINH' ? pdfNorm((c.xmReportFiles || [])[0]) : (step === 'BIEN_BAN_THUONG_LUONG' ? pdfNorm(c.negotiation && c.negotiation.bienBan) : null);
         var trq = (c.gqData && c.gqData.transferRequest) || c.transferRequest || {};
         // [dvc12] Bước 21 Chuyển CQGQBT: gửi kèm văn bản chuyển cơ quan đã ký (Ký số: tệp đã ký số; Ký ngoài: tệp PDF đã ký, đóng dấu tải lên)
-        var fileName = f ? f.name : (step === 'CHUYEN_CQGQBT' && (trq.signedFile || trq.fileName) ? (trq.signedFile || trq.fileName) : step.toLowerCase() + '_' + c.code + '_da_ky.pdf');
-        var size = f && Number(f.size) ? Number(f.size) : 200000 + (Number(dig) % 300000);
+        if (DVC_PHDD_STEP[step]) f = dvcPhddFile(c, step);
+        // [dvc26] bước 26: không gửi tệp; [dvc27] bước 17, 18, 27 không có tệp: chỉ gửi trạng thái
+        var noFile = step === 'CU_NGUOI_PHUC_HOI_DANH_DU' || (!!DVC_PHDD_STEP[step] && !f);
+        var fileName = noFile ? '' : f ? f.name : (step === 'CHUYEN_CQGQBT' && (trq.signedFile || trq.fileName) ? (trq.signedFile || trq.fileName) : step.toLowerCase() + '_' + c.code + '_da_ky.pdf');
+        var size = noFile ? 0 : f && Number(f.size) ? Number(f.size) : 200000 + (Number(dig) % 300000);
         var entry = {
             transactionId: 'KQ-' + c.code + '-' + step + '-' + n.getTime().toString(36).toUpperCase(),
             dvcCode: (window.BTNN_DVC && BTNN_DVC.dvcKey ? BTNN_DVC.dvcKey(c) : c.dvcDossierCode) || ('H48.12.2026.' + dig), receiptNo: c.dvcReceiptNo || ('API-2026-' + dig),
@@ -1470,7 +1507,7 @@
             processingUnit: c.agency || '', content: (step === 'CHUYEN_CQGQBT' || c.status === 'Đã chuyển CQGQBT') ? dvcTransferContent(c) : '',
             caseStatus: DVC_CASE[c.status] || '', caseStatusName: c.status, eventTime: now,
             dvcStatusCode: window.BTNN_DVC ? BTNN_DVC.dvcCodeOf(c, step, DVC_CASE[c.status] || '') : 0,
-            document: (step === 'BAO_CAO_XAC_MINH' || step === 'BIEN_BAN_THUONG_LUONG') ? null : { docNo: '', docDate: now.slice(0, 10), signingMethod: (step === 'CHUYEN_CQGQBT' && /ngoài/i.test(trq.signingMethod || '')) ? 'KY_NGOAI' : 'KY_SO', signerName: '', signerPosition: '' },
+            document: (step === 'BAO_CAO_XAC_MINH' || step === 'BIEN_BAN_THUONG_LUONG' || noFile || DVC_PHDD_STEP[step]) ? null : { docNo: '', docDate: now.slice(0, 10), signingMethod: (step === 'CHUYEN_CQGQBT' && /ngoài/i.test(trq.signingMethod || '')) ? 'KY_NGOAI' : 'KY_SO', signerName: '', signerPosition: '' },
             fileName: fileName, fileSize: size, result: 'SUCCESS', sentAt: now
         };
         // [dvc15] Tên trạng thái gửi kèm mã (TenTrangThai): mã 4 -> tên trạng thái của hồ sơ sau bước; mã khác -> tên trạng thái Dịch vụ công

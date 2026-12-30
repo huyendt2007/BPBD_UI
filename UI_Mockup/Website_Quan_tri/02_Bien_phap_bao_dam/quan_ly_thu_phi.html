@@ -283,14 +283,14 @@
                 <div class="field" style="position:relative">
                     <label id="lblDateFrom">Từ ngày tiếp nhận</label>
                     <div style="position:relative">
-                        <input id="fFrom" placeholder="dd/mm/yyyy" value="01/07/2026" oninput="clearFieldError(this)" style="padding-right:32px">
+                        <input id="fFrom" placeholder="dd/mm/yyyy" value="" oninput="clearFieldError(this)" style="padding-right:32px">
                         <i class="fa-regular fa-calendar" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);color:#94a3b8;pointer-events:none"></i>
                     </div>
                 </div>
                 <div class="field" style="position:relative">
                     <label id="lblDateTo">Đến ngày tiếp nhận</label>
                     <div style="position:relative">
-                        <input id="fTo" placeholder="dd/mm/yyyy" value="31/07/2026" oninput="clearFieldError(this)" style="padding-right:32px">
+                        <input id="fTo" placeholder="dd/mm/yyyy" value="" oninput="clearFieldError(this)" style="padding-right:32px">
                         <i class="fa-regular fa-calendar" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);color:#94a3b8;pointer-events:none"></i>
                     </div>
                 </div>
@@ -570,6 +570,11 @@ function clearAllErrors(container) {
     const root = container || document;
     root.querySelectorAll('.is-invalid').forEach(el => el.classList.remove('is-invalid'));
     root.querySelectorAll('.invalid-feedback').forEach(el => el.style.display = 'none');
+}
+
+function todayDmy(){
+    const d=new Date();
+    return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear();
 }
 
 function parseDate(v){
@@ -926,8 +931,9 @@ function resetFilters(){
     clearAllErrors(document.querySelector('.card[data-bpbd-filter]'));
     ['fCode','fPaper','fRequester','fType','fMethod','fRefund'].forEach(id=>{const node=el(id); if(node){node.value='';node.classList.remove('is-invalid')}});
     const fromEl=el('fFrom'), toEl=el('fTo');
-    if(fromEl){fromEl.value='01/07/2026'; fromEl.classList.remove('is-invalid');}
-    if(toEl){toEl.value='31/07/2026'; toEl.classList.remove('is-invalid');}
+    // Mặc định: Từ ngày để trống (không giới hạn ngày bắt đầu), Đến ngày là ngày hiện tại
+    if(fromEl){fromEl.value=''; fromEl.classList.remove('is-invalid');}
+    if(toEl){toEl.value=todayDmy(); toEl.classList.remove('is-invalid');}
     const feeEl=el('fFee'); if(feeEl)feeEl.value='Chờ thu phí';
     currentPage=1;
     refundPage=1;
@@ -1173,6 +1179,7 @@ localStorage.removeItem('ucps013_refunds');
 const initialData = load();
 save(initialData);
 if (el('fFee')) el('fFee').value = 'Chờ thu phí';
+if (el('fTo') && !el('fTo').value) el('fTo').value = todayDmy(); // Đến ngày mặc định ngày hiện tại, Từ ngày để trống
 currentPage = 1;
 refundPage = 1;
 renderList();

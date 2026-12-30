@@ -1546,7 +1546,9 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
     function locMacDinh() {
         ['locSo', 'locDt'].forEach(i => $(i).value = '');
         ['locLoai', 'locCq', 'locTt'].forEach(i => $(i).selectedIndex = 0);
-        const n = ngayNay(); $('locTu').value = '01/01/' + n.slice(6); $('locDen').value = n;
+        // Ngày tiếp nhận từ ngày để trống (không giới hạn ngày bắt đầu), đến ngày là ngày hiện tại
+        const tuEl = $('locTu'); if (tuEl._flatpickr) tuEl._flatpickr.clear(false); tuEl.value = '';
+        $('locDen').value = ngayNay();
     }
     function tim() {
         xoaVung('#vungLoc');

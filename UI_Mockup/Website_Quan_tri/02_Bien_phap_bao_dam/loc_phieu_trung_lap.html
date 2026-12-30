@@ -1127,11 +1127,10 @@
         currentPage = 1;
         load();
     }
+    // Mặc định: Từ ngày để trống (không giới hạn ngày bắt đầu), Đến ngày là ngày hiện tại
     function defaultDates() {
-        const now = new Date();
-        const from = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 30);
-        $('fTuNgay').value = fmtD(from);
-        $('fDenNgay').value = fmtD(now);
+        $('fTuNgay').value = '';
+        $('fDenNgay').value = fmtD(new Date());
     }
     function clearFilter() {
         TEXT_FIELDS.forEach(id => { $(id).value = ''; });

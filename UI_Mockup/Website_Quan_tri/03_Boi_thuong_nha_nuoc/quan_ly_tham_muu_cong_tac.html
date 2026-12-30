@@ -850,6 +850,10 @@
         @keyframes toastIn {
             to { opacity: 1; transform: translateY(0); }
         }
+        /* Trường hệ thống tự sinh, chỉ đọc: nền xám như trường bị khóa để không nhầm là ô nhập */
+        #t1-form-ma[readonly], #t2-form-ma[readonly], #t3-ma[readonly], #t3-ngaylap[readonly], #t3-hth-thoidiem[readonly] { background-color: #F3F4F6 !important; color: #4B5563; cursor: not-allowed; }
+        /* Lưới 03 cột đều của form Thêm mới: không để admin-ui-standardizer.js ép thành 04 cột */
+        .admin-compact-filter .grid-3.luoi-deu, .grid-3.luoi-deu { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
     </style>
     <!-- DDC-BAT-DAU -->
     <!-- FORMAT CHUNG nhóm «Quản lý nghiệp vụ chuyên ngành» (18/12/2026, nanvt yêu cầu). Giống hệt ở 6 trang; sửa thì sửa cả 6:
@@ -1044,6 +1048,11 @@
             const th = t.querySelectorAll(':scope > thead > tr:last-child > th');
             const n = th.length; if (!n || !/Thao tác/i.test(th[n - 1].textContent)) return;
             t.classList.add('ddc-bang'); t.parentElement.classList.add('ddc-khung');
+            // Thanh phân trang đặt ngoài khung cuộn ngang, ngay dưới thanh cuộn, để không trôi theo khi cuộn bảng
+            const khung = t.parentElement; let sau = khung;
+            [...khung.querySelectorAll('[id$="pagination"], .pagination-container, .pagination-bar, .pt-chung')]
+                .filter(e => !t.contains(e) && !e.parentElement.closest('[id$="pagination"], .pagination-container, .pagination-bar, .pt-chung'))
+                .forEach(e => { sau.after(e); sau = e; });
             th[n - 1].classList.add('ddc-tt');
             const nen = getComputedStyle(th[0]).backgroundColor;
             if (nen && nen !== 'rgba(0, 0, 0, 0)') th[n - 1].style.setProperty('background', nen, 'important');
@@ -1110,38 +1119,34 @@
         <!-- TAB 1: XÂY DỰNG VĂN BẢN QPPL (UC231, UC232) -->
         <div id="tab-content-vbqppl" class="tab-pane">
             
-            <!-- Statistics Cards -->
-            <div class="kpi-grid" id="t1-kpi-grid">
-                <div class="kpi-card">
-                    <div class="kpi-info">
-                        <h5>Tổng số dự thảo</h5>
-                        <h2 id="t1-kpi-total">4</h2>
-                    </div>
-                    <i class="fa-solid fa-gavel kpi-icon"></i>
-                </div>
-                <div class="kpi-card warning">
-                    <div class="kpi-info">
-                        <h5>Đang soạn thảo</h5>
-                        <h2 id="t1-kpi-drafting">2</h2>
-                    </div>
-                    <i class="fa-solid fa-pen-nib kpi-icon"></i>
-                </div>
-                <div class="kpi-card success">
-                    <div class="kpi-info">
-                        <h5>Đã ban hành</h5>
-                        <h2 id="t1-kpi-published">1</h2>
-                    </div>
-                    <i class="fa-solid fa-circle-check kpi-icon"></i>
-                </div>
-            </div>
 
             <!-- Filter Panel -->
             <div class="card-section" id="t1-search-card" data-bpbd-filter>
                 <div class="section-title" data-bpbd-filter-title>Bộ lọc tìm kiếm</div>
                 <div class="filter-grid">
                     <div class="form-group">
-                        <label class="form-label">Từ khóa tìm kiếm</label>
-                        <input type="text" id="t1-filter-keyword" class="form-control" placeholder="Mã hồ sơ hoặc tên văn bản...">
+                        <label class="form-label">Mã hồ sơ</label>
+                        <input type="text" id="t1-filter-keyword" class="form-control" maxlength="50" placeholder="Nhập mã hồ sơ">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Đơn vị chủ trì</label>
+                        <select id="t1-filter-chutri" class="form-select">
+                            <option value="">Tất cả</option>
+                            <option value="Phòng Quản lý nghiệp vụ">Phòng Quản lý nghiệp vụ</option>
+                            <option value="Phòng Hướng dẫn chuyên môn">Phòng Hướng dẫn chuyên môn</option>
+                            <option value="Phòng Công nghệ thông tin">Phòng Công nghệ thông tin</option>
+                            <option value="Phòng Thanh tra pháp chế">Phòng Thanh tra pháp chế</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Đơn vị phối hợp</label>
+                        <select id="t1-filter-phoihop" class="form-select">
+                            <option value="">Tất cả</option>
+                            <option value="Phòng Quản lý nghiệp vụ">Phòng Quản lý nghiệp vụ</option>
+                            <option value="Phòng Hướng dẫn chuyên môn">Phòng Hướng dẫn chuyên môn</option>
+                            <option value="Phòng Công nghệ thông tin">Phòng Công nghệ thông tin</option>
+                            <option value="Phòng Thanh tra pháp chế">Phòng Thanh tra pháp chế</option>
+                        </select>
                     </div>
                     <div class="form-group">
                         <label class="form-label">Loại văn bản</label>
@@ -1166,24 +1171,12 @@
                         </select>
                     </div>
                     <div class="form-group">
-                        <label class="form-label">Người phụ trách</label>
-                        <select id="t1-filter-officer" class="form-select">
-                            <option value="">Tất cả</option>
-                            <option value="Nguyễn Văn Cán Bộ">Nguyễn Văn Cán Bộ</option>
-                            <option value="Lê Văn Thanh Tra">Lê Văn Thanh Tra</option>
-                        </select>
-                    </div>
-                </div>
-                <div class="filter-grid" style="grid-template-columns: 1fr 1fr 1fr;">
-                    <div class="form-group">
-                        <label class="form-label">Bắt đầu từ ngày</label>
+                        <label class="form-label">Ngày bắt đầu thực hiện từ ngày</label>
                         <input type="text" id="t1-filter-start" class="form-control" placeholder="dd/mm/yyyy">
                     </div>
                     <div class="form-group">
-                        <label class="form-label">Đến ngày</label>
+                        <label class="form-label">Ngày bắt đầu thực hiện đến ngày</label>
                         <input type="text" id="t1-filter-end" class="form-control" placeholder="dd/mm/yyyy">
-                    </div>
-                    <div class="form-group">
                     </div>
                 </div>
                 <div class="search-actions">
@@ -1194,9 +1187,6 @@
 
             <!-- Grid Results -->
             <div class="card-section" id="t1-list-card">
-                <div class="section-title">
-                    <span>Danh sách văn bản QPPL đang xây dựng</span>
-                </div>
                 <div class="grid-action-toolbar">
                     <button class="btn btn-primary" id="t1-btn-add" onclick="openAddModalTab1()"><i class="fa fa-plus"></i> Thêm mới</button>
                     <button class="btn btn-outline-primary" onclick="exportTab1Excel()"><i class="fa-solid fa-file-excel"></i> Kết xuất Excel</button>
@@ -1210,12 +1200,12 @@
                                 <th style="min-width: 250px;">Tên văn bản/dự thảo</th>
                                 <th>Đơn vị chủ trì</th>
                                 <th>Đơn vị phối hợp</th>
-                                <th style="width: 100px;">Loại VB</th>
+                                <th style="width: 100px;">Loại văn bản</th>
                                 <th>Cán bộ phụ trách</th>
-                                <th style="width: 130px;">Trạng thái</th>
-                                <th style="width: 110px;">Ngày bắt đầu</th>
-                                <th style="width: 110px;">Hạn trình</th>
-                                <th style="width: 110px;">Ngày ban hành</th>
+                                <th style="width: 150px;">Trạng thái tiến độ</th>
+                                <th style="width: 170px;">Ngày bắt đầu thực hiện</th>
+                                <th style="width: 180px;">Ngày hoàn thành dự kiến</th>
+                                <th style="width: 170px;">Ngày ban hành thực tế</th>
                                 <th class="text-center" style="width: 110px;">Thao tác</th>
                             </tr>
                         </thead>
@@ -1232,14 +1222,14 @@
             <!-- Form Card Tab 1 (Inline Form) -->
             <div class="card-section" id="t1-form-card" style="display: none;">
                 <div class="section-title">
-                    <span id="t1-form-title"><i class="fa fa-plus"></i> Lập hồ sơ tham mưu xây dựng văn bản QPPL mới</span>
+                    <span id="t1-form-title"><i class="fa fa-plus"></i> Thêm mới hồ sơ tham mưu xây dựng văn bản quy phạm pháp luật</span>
                     <button class="btn btn-secondary btn-sm" onclick="closeTab1Form()"><i class="fa-solid fa-times"></i> Đóng</button>
                 </div>
                 <form id="t1-form" onsubmit="event.preventDefault(); saveTab1Data();" style="background-color: #FAFAFA; border: 1px solid var(--border-color); padding: 20px; border-radius: var(--border-radius-md);">
                     <div id="t1-form-fields"></div>
                     <div class="search-actions" id="t1-form-footer" style="margin-top: 20px;">
                         <button type="button" class="btn btn-secondary" onclick="closeTab1Form()">Hủy bỏ</button>
-                        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-save"></i> Lưu dữ liệu</button>
+                        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Lưu</button>
                     </div>
                 </form>
             </div>
@@ -1248,38 +1238,14 @@
         <!-- TAB 2: CHƯƠNG TRÌNH, KẾ HOẠCH CÔNG TÁC (UC233, UC234) -->
         <div id="tab-content-kehoach" class="tab-pane hidden">
             
-            <!-- Statistics Cards -->
-            <div class="kpi-grid" id="t2-kpi-grid">
-                <div class="kpi-card">
-                    <div class="kpi-info">
-                        <h5>Tổng số kế hoạch</h5>
-                        <h2 id="t2-kpi-total">4</h2>
-                    </div>
-                    <i class="fa-solid fa-calendar-days kpi-icon"></i>
-                </div>
-                <div class="kpi-card warning">
-                    <div class="kpi-info">
-                        <h5>Đang triển khai</h5>
-                        <h2 id="t2-kpi-progress">2</h2>
-                    </div>
-                    <i class="fa-solid fa-spinner kpi-icon"></i>
-                </div>
-                <div class="kpi-card success">
-                    <div class="kpi-info">
-                        <h5>Đã hoàn thành</h5>
-                        <h2 id="t2-kpi-completed">1</h2>
-                    </div>
-                    <i class="fa-solid fa-circle-check kpi-icon"></i>
-                </div>
-            </div>
 
             <!-- Filter Panel -->
             <div class="card-section" id="t2-search-card" data-bpbd-filter>
                 <div class="section-title" data-bpbd-filter-title>Bộ lọc tìm kiếm</div>
                 <div class="filter-grid">
                     <div class="form-group">
-                        <label class="form-label">Từ khóa tìm kiếm</label>
-                        <input type="text" id="t2-filter-keyword" class="form-control" placeholder="Mã chương trình hoặc tên kế hoạch...">
+                        <label class="form-label">Mã chương trình/kế hoạch</label>
+                        <input type="text" id="t2-filter-keyword" class="form-control" placeholder="Nhập mã chương trình/kế hoạch">
                     </div>
                     <div class="form-group">
                         <label class="form-label">Đơn vị chủ trì</label>
@@ -1292,7 +1258,7 @@
                         </select>
                     </div>
                     <div class="form-group">
-                        <label class="form-label">Trạng thái kế hoạch</label>
+                        <label class="form-label">Trạng thái công tác</label>
                         <select id="t2-filter-status" class="form-select">
                             <option value="">Tất cả</option>
                             <option value="Chưa thực hiện">Chưa thực hiện</option>
@@ -1310,9 +1276,6 @@
 
             <!-- Grid Results -->
             <div class="card-section" id="t2-list-card">
-                <div class="section-title">
-                    <span>Danh sách chương trình, kế hoạch công tác</span>
-                </div>
                 <div class="grid-action-toolbar">
                     <button class="btn btn-primary" id="t2-btn-add" onclick="openAddModalTab2()"><i class="fa fa-plus"></i> Thêm mới</button>
                     <button class="btn btn-outline-primary" onclick="exportTab2Excel()"><i class="fa-solid fa-file-excel"></i> Kết xuất Excel</button>
@@ -1322,16 +1285,15 @@
                         <thead>
                             <tr>
                                 <th class="text-center" style="width: 50px;">STT</th>
-                                <th style="width: 140px;">Mã chương trình/KH</th>
+                                <th style="width: 140px;">Mã chương trình/kế hoạch</th>
                                 <th style="min-width: 220px;">Tên Chương trình/kế hoạch</th>
                                 <th>Đơn vị chủ trì</th>
                                 <th>Đơn vị thực hiện</th>
-                                <th style="width: 110px;">Số Quyết định</th>
-                                <th style="width: 100px;">Ngày ban hành</th>
-                                <th style="width: 100px;">Bắt đầu</th>
+                                <th style="width: 245px;">Số hiệu Quyết định ban hành</th>
+                                <th style="width: 222px;">Ngày quyết định ban hành</th>
+                                <th style="width: 215px;">Ngày bắt đầu triển khai</th>
                                 <th style="width: 100px;">Hạn hoàn thành</th>
-                                <th style="width: 130px;">Tỷ lệ (%)</th>
-                                <th style="width: 110px;">Trạng thái</th>
+                                <th style="width: 184px;">Trạng thái công tác</th>
                                 <th class="text-center" style="width: 110px;">Thao tác</th>
                             </tr>
                         </thead>
@@ -1348,14 +1310,14 @@
             <!-- Form Card Tab 2 (Inline Form) -->
             <div class="card-section" id="t2-form-card" style="display: none;">
                 <div class="section-title">
-                    <span id="t2-form-title"><i class="fa fa-plus"></i> Khởi tạo chương trình, kế hoạch công tác mới</span>
+                    <span id="t2-form-title"><i class="fa fa-plus"></i> Thêm mới chương trình, kế hoạch công tác</span>
                     <button class="btn btn-secondary btn-sm" onclick="closeTab2Form()"><i class="fa-solid fa-times"></i> Đóng</button>
                 </div>
                 <form id="t2-form" onsubmit="event.preventDefault(); saveTab2Data();" style="background-color: #FAFAFA; border: 1px solid var(--border-color); padding: 20px; border-radius: var(--border-radius-md);">
                     <div id="t2-form-fields"></div>
                     <div class="search-actions" id="t2-form-footer" style="margin-top: 20px;">
                         <button type="button" class="btn btn-secondary" onclick="closeTab2Form()">Hủy bỏ</button>
-                        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-save"></i> Lưu dữ liệu</button>
+                        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Lưu</button>
                     </div>
                 </form>
             </div>
@@ -1364,45 +1326,14 @@
         <!-- TAB 3: RÀ SOÁT, HỆ THỐNG HÓA, HỢP NHẤT & PHÁP ĐIỂN (UC235, UC236) -->
         <div id="tab-content-raosoat" class="tab-pane hidden">
             
-            <!-- KPI stats dynamically linked (UC236.MH01 requirement) -->
-            <div class="kpi-grid" id="t3-kpi-grid">
-                <div class="kpi-card">
-                    <div class="kpi-info">
-                        <h5>Tổng số hồ sơ tìm thấy</h5>
-                        <h2 id="t3-kpi-total">4</h2>
-                    </div>
-                    <i class="fa-solid fa-magnifying-glass kpi-icon"></i>
-                </div>
-                <div class="kpi-card success">
-                    <div class="kpi-info">
-                        <h5>Hồ sơ hoàn thành</h5>
-                        <h2 id="t3-kpi-completed">3</h2>
-                    </div>
-                    <i class="fa-solid fa-square-check kpi-icon"></i>
-                </div>
-                <div class="kpi-card warning">
-                    <div class="kpi-info">
-                        <h5>Hồ sơ cần sửa đổi</h5>
-                        <h2 id="t3-kpi-needs-edit">1</h2>
-                    </div>
-                    <i class="fa-solid fa-wrench kpi-icon"></i>
-                </div>
-                <div class="kpi-card danger">
-                    <div class="kpi-info">
-                        <h5>Hồ sơ cần bãi bỏ</h5>
-                        <h2 id="t3-kpi-needs-delete">0</h2>
-                    </div>
-                    <i class="fa-solid fa-trash-can kpi-icon"></i>
-                </div>
-            </div>
 
             <!-- Filter Panel -->
             <div class="card-section" id="t3-search-card">
                 <div class="section-title">Bộ lọc tra cứu</div>
                 <div class="filter-grid">
                     <div class="form-group">
-                        <label class="form-label">Từ khóa tìm kiếm</label>
-                        <input type="text" id="t3-filter-keyword" class="form-control" placeholder="Tên VB, Số hiệu hoặc Mã hồ sơ...">
+                        <label class="form-label">Mã hồ sơ</label>
+                        <input type="text" id="t3-filter-keyword" class="form-control" placeholder="Nhập mã hồ sơ">
                     </div>
                     <div class="form-group">
                         <label class="form-label">Loại tham mưu</label>
@@ -1415,17 +1346,7 @@
                         </select>
                     </div>
                     <div class="form-group">
-                        <label class="form-label">Lĩnh vực pháp luật</label>
-                        <select id="t3-filter-domain" class="form-select">
-                            <option value="">Tất cả</option>
-                            <option value="GDBĐ">GDBĐ (Giao dịch bảo đảm)</option>
-                            <option value="Bồi thường NN">Bồi thường NN (Bồi thường nhà nước)</option>
-                            <option value="Hộ tịch">Hộ tịch</option>
-                            <option value="THADS">THADS</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label">Kết quả rà soát</label>
+                        <label class="form-label">Kết quả rà soát tổng thể</label>
                         <select id="t3-filter-result" class="form-select">
                             <option value="">Tất cả</option>
                             <option value="Còn phù hợp">Còn phù hợp</option>
@@ -1439,7 +1360,7 @@
                 </div>
                 <div class="filter-grid">
                     <div class="form-group">
-                        <label class="form-label">Trạng thái hồ sơ</label>
+                        <label class="form-label">Trạng thái hồ sơ tham mưu</label>
                         <select id="t3-filter-status" class="form-select">
                             <option value="">Tất cả</option>
                             <option value="Mới tạo">Mới tạo</option>
@@ -1457,11 +1378,11 @@
                         </select>
                     </div>
                     <div class="form-group">
-                        <label class="form-label">Từ ngày ban hành VB</label>
+                        <label class="form-label">Ngày ban hành văn bản từ ngày</label>
                         <input type="text" id="t3-filter-startdate" class="form-control" placeholder="dd/mm/yyyy">
                     </div>
                     <div class="form-group">
-                        <label class="form-label">Đến ngày ban hành VB</label>
+                        <label class="form-label">Ngày ban hành văn bản đến ngày</label>
                         <input type="text" id="t3-filter-enddate" class="form-control" placeholder="dd/mm/yyyy">
                     </div>
                 </div>
@@ -1473,25 +1394,22 @@
 
             <!-- Grid Results -->
             <div class="card-section" id="t3-list-card">
-                <div class="section-title">
-                    <span>Danh sách kết quả rà soát, hệ thống hóa, hợp nhất và pháp điển</span>
-                </div>
                 <div class="grid-action-toolbar">
                     <button class="btn btn-primary" id="t3-btn-add" onclick="openAddStepperModal()"><i class="fa fa-plus"></i> Thêm mới</button>
+                    <button class="btn btn-outline-primary" onclick="exportTab3Excel()"><i class="fa-solid fa-file-excel"></i> Kết xuất Excel</button>
                 </div>
                 
                 <div class="table-responsive">
                     <table class="data-table">
                         <thead>
                             <tr>
-                                <th class="text-center" style="width: 40px;"><input type="checkbox" id="t3-select-all-checkbox" onchange="toggleSelectAllTab3(this.checked)"></th>
-                                <th style="width: 120px;">Số hồ sơ</th>
+                                <th style="width: 120px;">Mã hồ sơ</th>
                                 <th style="min-width: 250px;">Tên văn bản QPPL</th>
                                 <th style="width: 130px;">Loại tham mưu</th>
                                 <th style="width: 100px;">Năm thực hiện</th>
-                                <th style="width: 140px;">Kết quả rà soát</th>
-                                <th style="width: 130px;">Trạng thái hồ sơ</th>
-                                <th class="text-center" style="width: 110px;">Thao tác nhanh</th>
+                                <th style="width: 222px;">Kết quả rà soát tổng thể</th>
+                                <th style="width: 230px;">Trạng thái hồ sơ tham mưu</th>
+                                <th class="text-center" style="width: 110px;">Thao tác</th>
                             </tr>
                         </thead>
                         <tbody id="t3-table-body">
@@ -1503,38 +1421,15 @@
                     </div>
                 </div>
 
-                <!-- Batch Actions (UC236 requirement) -->
-                <div class="btn-row" style="justify-content: flex-start; margin-top: 15px;">
-                    <span style="font-size: 13px; color: var(--text-muted); display: inline-flex; align-items: center; margin-right: 15px; font-weight: 500;">
-                        <i class="fa-solid fa-circle-info" style="color: var(--secondary-color); margin-right: 6px;"></i>
-                        Tích chọn dòng để xuất file theo lô:
-                    </span>
-                    <button class="btn btn-outline-secondary btn-sm" onclick="exportBatchTab3('Excel')"><i class="fa-solid fa-file-excel" style="color: var(--success-color);"></i> Kết xuất Excel</button>
-                    <button class="btn btn-outline-secondary btn-sm" onclick="exportBatchTab3('Word')"><i class="fa-solid fa-file-word" style="color: var(--secondary-color);"></i> Xuất Word</button>
-                    <button class="btn btn-outline-secondary btn-sm" onclick="exportBatchTab3('PDF')"><i class="fa-solid fa-file-pdf" style="color: var(--danger-color);"></i> Xuất PDF</button>
-                </div>
             </div>
             
-            <!-- Details inline viewer (UC235.MH03 requirement: opening below grid on row click) -->
-            <div id="t3-detail-pane" class="card-section hidden" style="border-top: 4px solid var(--primary-color);">
-                <div class="section-title">
-                    <span><i class="fa-solid fa-circle-info"></i> Thông tin chi tiết hồ sơ tham mưu rà soát</span>
-                    <div style="display: flex; gap: 8px;">
-                        <button class="btn btn-outline-primary btn-sm" onclick="printDetailTab3()"><i class="fa-solid fa-print"></i> In hồ sơ (PDF)</button>
-                        <button class="btn btn-secondary btn-sm" onclick="openEditStepperModalFromDetail()"><i class="fa-solid fa-edit"></i> Chỉnh sửa</button>
-                        <button class="btn btn-danger btn-sm" onclick="deleteRecordTab3FromDetail()"><i class="fa-solid fa-trash"></i> Xóa</button>
-                        <button class="btn btn-outline-secondary btn-sm" onclick="closeDetailTab3()"><i class="fa-solid fa-times"></i> Quay lại</button>
-                    </div>
-                </div>
-                <div id="t3-detail-body">
-                    <!-- Dynamic loaded detail grid -->
-                </div>
-            </div>
+            <!-- Màn chi tiết hồ sơ (UC235.MH03): màn riêng, thay chỗ bộ lọc và danh sách; nội dung do viewDetailTab3 dựng -->
+            <div id="t3-detail-pane" class="ct-man hidden"></div>
 
             <!-- Form Card Tab 3 (Inline Stepper Form) -->
             <div class="card-section" id="t3-form-card" style="display: none;">
                 <div class="section-title">
-                    <span id="t3-form-title"><i class="fa-solid fa-book-open"></i> Lập hồ sơ tham mưu rà soát, hệ thống hóa, hợp nhất & pháp điển mới</span>
+                    <span id="t3-form-title"><i class="fa-solid fa-book-open"></i> Thêm mới hồ sơ tham mưu rà soát, hệ thống hóa, hợp nhất và pháp điển</span>
                     <button class="btn btn-secondary btn-sm" onclick="closeTab3Form()"><i class="fa-solid fa-times"></i> Đóng</button>
                 </div>
                 <div style="background-color: #FAFAFA; border: 1px solid var(--border-color); padding: 20px; border-radius: var(--border-radius-md);">
@@ -1572,7 +1467,7 @@
                         <!-- BƯỚC 1: ĐỊNH DANH HỒ SƠ -->
                         <div class="step-pane" id="step-pane-1">
                             <h4 style="margin-bottom: 15px; color: var(--primary-color); border-bottom: 1px solid #EEF2F6; padding-bottom: 6px;">Bước 1: Định danh hồ sơ tham mưu</h4>
-                            <div class="grid-2">
+                            <div class="grid-3 luoi-deu">
                                 <div class="form-group">
                                     <label class="form-label">Mã hồ sơ tham mưu</label>
                                     <input type="text" id="t3-ma" class="form-control" readonly placeholder="Mã tự động sinh...">
@@ -1581,8 +1476,6 @@
                                     <label class="form-label">Ngày lập hồ sơ</label>
                                     <input type="text" id="t3-ngaylap" class="form-control" readonly>
                                 </div>
-                            </div>
-                            <div class="grid-3" style="margin-top: 15px;">
                                 <div class="form-group">
                                     <label class="form-label">Loại tham mưu <span class="required">*</span></label>
                                     <select id="t3-loai" class="form-select" onchange="onLoaiThamMuuChange(this.value)">
@@ -1590,15 +1483,6 @@
                                         <option value="Hệ thống hóa">Hệ thống hóa</option>
                                         <option value="Hợp nhất">Hợp nhất</option>
                                         <option value="Pháp điển">Pháp điển</option>
-                                    </select>
-                                </div>
-                                <div class="form-group">
-                                    <label class="form-label">Lĩnh vực pháp luật <span class="required">*</span></label>
-                                    <select id="t3-linhvuc" class="form-select">
-                                        <option value="GDBĐ">GDBĐ (Giao dịch bảo đảm)</option>
-                                        <option value="Bồi thường NN">Bồi thường NN (Bồi thường nhà nước)</option>
-                                        <option value="Hộ tịch">Hộ tịch</option>
-                                        <option value="THADS">THADS</option>
                                     </select>
                                 </div>
                                 <div class="form-group">
@@ -1615,11 +1499,11 @@
                         <!-- BƯỚC 2: THÔNG TIN VĂN BẢN QPPL -->
                         <div class="step-pane hidden" id="step-pane-2">
                             <h4 style="margin-bottom: 15px; color: var(--primary-color); border-bottom: 1px solid #EEF2F6; padding-bottom: 6px;">Bước 2: Thông tin văn bản quy phạm pháp luật gốc</h4>
-                            <div class="form-group">
+                            <div class="grid-3 luoi-deu">
+                            <div class="form-group" style="grid-column: span 2;">
                                 <label class="form-label">Tên văn bản QPPL <span class="required">*</span></label>
                                 <input type="text" id="t3-vb-ten" class="form-control" placeholder="Nhập tên chính thức của văn bản...">
                             </div>
-                            <div class="grid-2" style="margin-top: 15px;">
                                 <div class="form-group">
                                     <label class="form-label">Số, ký hiệu văn bản <span class="required">*</span></label>
                                     <input type="text" id="t3-vb-so" class="form-control" placeholder="Ví dụ: 99/2022/NĐ-CP">
@@ -1634,8 +1518,6 @@
                                         <option value="Quyết định">Quyết định</option>
                                     </select>
                                 </div>
-                            </div>
-                            <div class="grid-2" style="margin-top: 15px;">
                                 <div class="form-group">
                                     <label class="form-label">Cơ quan ban hành <span class="required">*</span></label>
                                     <select id="t3-vb-coquan" class="form-select">
@@ -1655,7 +1537,7 @@
                         <!-- BƯỚC 3: KẾT QUẢ RÀ SOÁT & ĐÁNH GIÁ -->
                         <div class="step-pane hidden" id="step-pane-3">
                             <h4 style="margin-bottom: 15px; color: var(--primary-color); border-bottom: 1px solid #EEF2F6; padding-bottom: 6px;">Bước 3: Đánh giá và Kiến nghị rà soát</h4>
-                            <div class="grid-2">
+                            <div class="grid-3 luoi-deu">
                                 <div class="form-group">
                                     <label class="form-label">Kết quả rà soát tổng thể <span class="required">*</span></label>
                                     <select id="t3-kq-raosoat" class="form-select" onchange="onKqRaoSoatChange(this.value)">
@@ -1671,31 +1553,26 @@
                                     <label class="form-label">Kiến nghị xử lý <span class="required">*</span></label>
                                     <select id="t3-kq-kiennghi" class="form-select">
                                         <option value="Giữ nguyên hiệu lực">Giữ nguyên hiệu lực văn bản</option>
-                                        <option value="Lập kế hoạch sửa đổi">Lập kế hoạch soạn thảo VB sửa đổi</option>
+                                        <option value="Lập kế hoạch sửa đổi">Lập kế hoạch soạn thảo văn bản sửa đổi</option>
                                         <option value="Thay thế văn bản">Trình ban hành văn bản thay thế</option>
                                         <option value="Bãi bỏ văn bản">Quyết định bãi bỏ</option>
                                     </select>
                                 </div>
                             </div>
-                            
                             <!-- Trường động: hiển thị khi Kq rà soát là Cần sửa đổi -->
-                            <div class="form-group hidden" id="t3-group-needs-edit-desc" style="margin-top: 15px;">
+                            <div class="grid-3 luoi-deu">
+                            <div class="form-group hidden" style="grid-column: 1 / -1;" id="t3-group-needs-edit-desc">
                                 <label class="form-label">Nội dung chi tiết đề xuất sửa đổi, bổ sung <span class="required">*</span></label>
                                 <textarea id="t3-kq-noidungsang" class="form-control" placeholder="Nêu rõ các điều, khoản cần sửa đổi và lý do vướng mắc..."></textarea>
                             </div>
-                            
-                            <div class="grid-2" style="margin-top: 15px;">
-                                <div class="form-group">
+                                <div class="form-group" style="grid-column: 1 / -1;">
                                     <label class="form-label">Mâu thuẫn/chồng chéo với văn bản khác</label>
                                     <textarea id="t3-kq-chongcheo" class="form-control" placeholder="Ghi nhận số hiệu các văn bản xung đột (nếu có)..."></textarea>
                                 </div>
-                                <div class="form-group">
+                                <div class="form-group" style="grid-column: 1 / -1;">
                                     <label class="form-label">Bất cập, vướng mắc thực tiễn</label>
                                     <textarea id="t3-kq-batcap" class="form-control" placeholder="Nêu khó khăn thực tiễn trong công tác thi hành..."></textarea>
                                 </div>
-                            </div>
-                            
-                            <div class="grid-3" style="margin-top: 15px;">
                                 <div class="form-group col-span-2">
                                     <label class="form-label">Cơ quan có thẩm quyền xử lý kiến nghị</label>
                                     <input type="text" id="t3-kq-coquanthamquyen" class="form-control" placeholder="Bộ Tư pháp / Chính phủ...">
@@ -1717,7 +1594,7 @@
                             <!-- 4.1 Khối Hệ thống hóa -->
                             <div id="t3-block-hethonghoa" class="hidden">
                                 <h4 style="margin-bottom: 15px; color: var(--primary-color); border-bottom: 1px solid #EEF2F6; padding-bottom: 6px;">Bước 4: Nghiệp vụ Hệ thống hóa văn bản</h4>
-                                <div class="grid-2">
+                                <div class="grid-3 luoi-deu">
                                     <div class="form-group">
                                         <label class="form-label">Tên kỳ hệ thống hóa <span class="required">*</span></label>
                                         <select id="t3-hth-ky" class="form-select" onchange="onKyHethonghoaChange(this.value)">
@@ -1731,8 +1608,6 @@
                                         <label class="form-label">Thời điểm hệ thống hóa</label>
                                         <input type="text" id="t3-hth-thoidiem" class="form-control" readonly placeholder="Tính theo kỳ...">
                                     </div>
-                                </div>
-                                <div class="grid-2" style="margin-top: 15px;">
                                     <div class="form-group">
                                         <label class="form-label">Kết quả xếp loại trong danh mục <span class="required">*</span></label>
                                         <select id="t3-hth-xeploai" class="form-select">
@@ -1756,7 +1631,7 @@
                             <!-- 4.2 Khối Pháp điển hệ thống -->
                             <div id="t3-block-phapdien" class="hidden">
                                 <h4 style="margin-bottom: 15px; color: var(--primary-color); border-bottom: 1px solid #EEF2F6; padding-bottom: 6px;">Bước 4: Nghiệp vụ Pháp điển hệ thống QPPL</h4>
-                                <div class="grid-2">
+                                <div class="grid-3 luoi-deu">
                                     <div class="form-group">
                                         <label class="form-label">Hình thức thực hiện pháp điển <span class="required">*</span></label>
                                         <select id="t3-pd-hinhthuc" class="form-select" onchange="onPdHinhthucChange(this.value)">
@@ -1772,8 +1647,6 @@
                                             <option value="Bồi thường nhà nước">Đề mục Trách nhiệm bồi thường nhà nước (Chủ đề 25)</option>
                                         </select>
                                     </div>
-                                </div>
-                                <div class="grid-3" style="margin-top: 15px;">
                                     <div class="form-group">
                                         <label class="form-label">Chủ đề pháp điển liên quan <span class="required">*</span></label>
                                         <select id="t3-pd-chude" class="form-select">
@@ -1786,8 +1659,6 @@
                                         <label class="form-label">Tên đề mục pháp điển <span class="required">*</span></label>
                                         <input type="text" id="t3-pd-ten" class="form-control" placeholder="Ví dụ: Đăng ký biện pháp bảo đảm bằng động sản">
                                     </div>
-                                </div>
-                                <div class="grid-3" style="margin-top: 15px;">
                                     <div class="form-group">
                                         <label class="form-label">Mã số đề mục <span class="required">*</span></label>
                                         <input type="text" id="t3-pd-ma" class="form-control" placeholder="Ví dụ: 22.2.B">
@@ -1806,7 +1677,7 @@
                             <!-- 4.3 Khối Hợp nhất văn bản -->
                             <div id="t3-block-hopnhat" class="hidden">
                                 <h4 style="margin-bottom: 15px; color: var(--primary-color); border-bottom: 1px solid #EEF2F6; padding-bottom: 6px;">Bước 4: Nghiệp vụ Hợp nhất văn bản quy phạm</h4>
-                                <div class="grid-2">
+                                <div class="grid-3 luoi-deu">
                                     <div class="form-group">
                                         <label class="form-label">Văn bản gốc pháp điển/hợp nhất <span class="required">*</span></label>
                                         <input type="text" id="t3-hn-vbgoc" class="form-control" placeholder="Số hiệu/tên văn bản gốc...">
@@ -1815,8 +1686,6 @@
                                         <label class="form-label">Văn bản sửa đổi, bổ sung liên quan <span class="required">*</span></label>
                                         <input type="text" id="t3-hn-vbsuadoi" class="form-control" placeholder="Số hiệu/tên văn bản sửa đổi...">
                                     </div>
-                                </div>
-                                <div class="grid-3" style="margin-top: 15px;">
                                     <div class="form-group">
                                         <label class="form-label">Số hiệu Văn bản hợp nhất <span class="required">*</span></label>
                                         <input type="text" id="t3-hn-so" class="form-control" placeholder="Ví dụ: 02/VBHN-BTP">
@@ -1829,8 +1698,6 @@
                                         <label class="form-label">Ngày ký văn bản hợp nhất <span class="required">*</span></label>
                                         <input type="text" id="t3-hn-ngayky" class="form-control" placeholder="dd/mm/yyyy">
                                     </div>
-                                </div>
-                                <div class="grid-2" style="margin-top: 15px;">
                                     <div class="form-group">
                                         <label class="form-label">Thời hạn hoàn thành kỹ thuật <span class="required">*</span></label>
                                         <input type="text" id="t3-hn-thoihanqd" class="form-control" placeholder="Trong vòng 5 ngày làm việc...">
@@ -1856,7 +1723,7 @@
                         <!-- BƯỚC 5: TIẾN ĐỘ THỰC HIỆN -->
                         <div class="step-pane hidden" id="step-pane-5">
                             <h4 style="margin-bottom: 15px; color: var(--primary-color); border-bottom: 1px solid #EEF2F6; padding-bottom: 6px;">Bước 5: Tiến độ triển khai nghiệp vụ</h4>
-                            <div class="grid-3">
+                            <div class="grid-3 luoi-deu">
                                 <div class="form-group">
                                     <label class="form-label">Trạng thái hồ sơ tham mưu <span class="required">*</span></label>
                                     <select id="t3-tiendo-trangthai" class="form-select" onchange="onTiendoTrangthaiChange(this.value)">
@@ -1882,8 +1749,6 @@
                                         <option value="Hoàn thành báo cáo">Hoàn thành ký ban hành báo cáo rà soát</option>
                                     </select>
                                 </div>
-                            </div>
-                            <div class="grid-3" style="margin-top: 15px;">
                                 <div class="form-group">
                                     <label class="form-label">Ngày bắt đầu thực hiện <span class="required">*</span></label>
                                     <input type="text" id="t3-tiendo-ngaybatdau" class="form-control" placeholder="dd/mm/yyyy">
@@ -1896,10 +1761,10 @@
                                     <label class="form-label">Ngày thực tế hoàn thành</label>
                                     <input type="text" id="t3-tiendo-ngaythucte" class="form-control" placeholder="dd/mm/yyyy" disabled>
                                 </div>
-                            </div>
-                            <div class="form-group" style="margin-top: 15px;">
+                            <div class="form-group">
                                 <label class="form-label">Ghi chú tiến độ</label>
                                 <input type="text" id="t3-tiendo-ghichu" class="form-control" placeholder="Nhập các vướng mắc phát sinh (nếu có)...">
+                            </div>
                             </div>
                         </div>
 
@@ -1920,11 +1785,11 @@
                     </form>
                     
                     <div class="search-actions" style="margin-top: 20px;">
-                        <button type="button" class="btn btn-secondary" style="margin-right: auto;" onclick="saveDraftTab3()"><i class="fa-solid fa-eraser"></i> Lưu nháp</button>
-                        <button type="button" id="stepper-btn-prev" class="btn btn-outline-secondary hidden" onclick="navigateStep(-1)"><i class="fa fa-arrow-left"></i> Quay lại</button>
-                        <button type="button" id="stepper-btn-next" class="btn btn-primary" onclick="navigateStep(1)">Tiếp tục <i class="fa fa-arrow-right"></i></button>
-                        <button type="button" id="stepper-btn-save" class="btn btn-success hidden" onclick="saveStepperForm()"><i class="fa-solid fa-circle-check"></i> Hoàn thành</button>
                         <button type="button" class="btn btn-secondary" onclick="closeTab3Form()">Hủy bỏ</button>
+                        <button type="button" class="btn btn-outline-primary" onclick="saveDraftTab3()"><i class="fa-solid fa-floppy-disk"></i> Lưu nháp</button>
+                        <button type="button" id="stepper-btn-prev" class="btn btn-outline-secondary hidden" onclick="navigateStep(-1)"><i class="fa fa-arrow-left"></i> Quay lại</button>
+                        <button type="button" id="stepper-btn-next" class="btn btn-primary" onclick="navigateStep(1)">Tiếp theo <i class="fa fa-arrow-right"></i></button>
+                        <button type="button" id="stepper-btn-save" class="btn btn-success hidden" onclick="saveStepperForm()"><i class="fa-solid fa-circle-check"></i> Lưu &amp; Hoàn thành</button>
                     </div>
                 </div>
             </div>
@@ -2061,7 +1926,6 @@
                 coquanBanhanh: "Chính phủ",
                 ngayBanhanh: "30/11/2022",
                 loaiThamMuu: "Rà soát", 
-                linhVuc: "GDBĐ", 
                 namThuchien: "2026", 
                 kqRasoat: "Còn phù hợp", 
                 kqKiennghi: "Giữ nguyên hiệu lực",
@@ -2091,7 +1955,6 @@
                 coquanBanhanh: "Bộ Tư pháp",
                 ngayBanhanh: "15/02/2023",
                 loaiThamMuu: "Rà soát", 
-                linhVuc: "GDBĐ", 
                 namThuchien: "2026", 
                 kqRasoat: "Cần sửa đổi", 
                 kqKiennghi: "Lập kế hoạch sửa đổi",
@@ -2115,28 +1978,27 @@
             { 
                 id: 3, 
                 maHoso: "HN-2026-0001", 
-                tenVanban: "Hợp nhất Luật Trách nhiệm bồi thường của Nhà nước 2017 và Luật sửa đổi liên quan", 
-                soKieu: "Luật số 10/2017/QH14",
-                loaiVanban: "Luật",
-                coquanBanhanh: "Quốc hội",
-                ngayBanhanh: "20/06/2017",
+                tenVanban: "Hợp nhất Nghị định về đăng ký biện pháp bảo đảm và Nghị định sửa đổi, bổ sung liên quan", 
+                soKieu: "Nghị định số 99/2022/NĐ-CP",
+                loaiVanban: "Nghị định",
+                coquanBanhanh: "Chính phủ",
+                ngayBanhanh: "30/11/2022",
                 loaiThamMuu: "Hợp nhất", 
-                linhVuc: "Bồi thường NN", 
                 namThuchien: "2026", 
                 kqRasoat: "Cần ban hành mới", 
                 kqKiennghi: "Thay thế văn bản",
                 kqNoidungsang: "",
                 kqChongcheo: "",
                 kqBatcap: "",
-                kqCoquanthamquyen: "Quốc hội",
+                kqCoquanthamquyen: "Bộ Tư pháp",
                 kqUutien: "Khẩn cấp",
                 kqThoihan: "",
-                hnVbgoc: "Luật Trách nhiệm bồi thường của Nhà nước 2017",
-                hnVbsuadoi: "Luật sửa đổi, bổ sung một số điều của Luật Đất đai, Luật bồi thường năm 2024",
+                hnVbgoc: "Nghị định số 99/2022/NĐ-CP về đăng ký biện pháp bảo đảm",
+                hnVbsuadoi: "Nghị định số 18/2026/NĐ-CP sửa đổi, bổ sung Nghị định số 99/2022/NĐ-CP",
                 hnSo: "02/VBHN-BTP",
                 hnNguoiky: "Trần Minh Cục Trưởng",
                 hnNgayky: "25/04/2026",
-                hnThoihanqd: "Trong vòng 5 ngày kể từ ngày công bố luật sửa đổi",
+                hnThoihanqd: "Trong vòng 5 ngày kể từ ngày công bố nghị định sửa đổi",
                 hnGhichu: "Ký thông qua hoàn chỉnh văn bản hợp nhất số 02.",
                 tiendoTrangthai: "Hoàn thành", 
                 tiendoCancu: "Theo văn bản quy phạm mới ban hành",
@@ -2145,7 +2007,7 @@
                 tiendoNgaydukien: "30/04/2026",
                 tiendoNgaythucte: "25/04/2026",
                 tiendoGhichu: "Văn bản hợp nhất đã được bàn giao số hóa lên Công báo chính phủ.",
-                files: ["VBHN_02_BTP_Luat_Boiduong.pdf"], 
+                files: ["VBHN_02_BTP_ND_Dang_ky_BPBD.pdf"], 
                 canboPhutrach: "Nguyễn Văn Cán Bộ",
                 isDeleted: 0 
             },
@@ -2158,7 +2020,6 @@
                 coquanBanhanh: "Chính phủ",
                 ngayBanhanh: "30/11/2022",
                 loaiThamMuu: "Pháp điển", 
-                linhVuc: "GDBĐ", 
                 namThuchien: "2026", 
                 kqRasoat: "Cần ban hành mới", 
                 kqKiennghi: "Thay thế văn bản",
@@ -2190,13 +2051,12 @@
             { 
                 id: 5, 
                 maHoso: "PD-2026-0002", 
-                tenVanban: "Pháp điển Đề mục Bồi thường nhà nước trong hoạt động quản lý hành chính", 
-                soKieu: "Luật TNBTCNN 2017",
+                tenVanban: "Pháp điển Đề mục Giao dịch bảo đảm trong Chủ đề Dân sự", 
+                soKieu: "Bộ luật Dân sự 2015",
                 loaiVanban: "Luật",
                 coquanBanhanh: "Quốc hội",
-                ngayBanhanh: "20/06/2017",
+                ngayBanhanh: "24/11/2015",
                 loaiThamMuu: "Pháp điển", 
-                linhVuc: "Bồi thường NN", 
                 namThuchien: "2026", 
                 kqRasoat: "Còn phù hợp", 
                 kqKiennghi: "Giữ nguyên hiệu lực",
@@ -2207,11 +2067,11 @@
                 kqUutien: "Bình thường",
                 kqThoihan: "",
                 pdHinhthuc: "Pháp điển cập nhật đề mục",
-                pdDemuccapnhat: "Đề mục 2. Bồi thường nhà nước",
+                pdDemuccapnhat: "Đề mục 4. Giao dịch bảo đảm",
                 pdChude: "Chủ đề 22 - Dân sự",
-                pdTen: "Trách nhiệm bồi thường của Nhà nước",
-                pdMa: "22.3.C",
-                pdVitri: "Đề mục số 3 trong Chủ đề Dân sự",
+                pdTen: "Giao dịch bảo đảm",
+                pdMa: "22.4.D",
+                pdVitri: "Đề mục số 4 trong Chủ đề Dân sự",
                 pdCoquans: "Bộ Tư pháp",
                 pdNgayhoanthanh: "25/05/2026",
                 tiendoTrangthai: "Hoàn thành", 
@@ -2234,7 +2094,6 @@
                 coquanBanhanh: "Quốc hội",
                 ngayBanhanh: "25/11/2015",
                 loaiThamMuu: "Hợp nhất", 
-                linhVuc: "GDBĐ", 
                 namThuchien: "2026", 
                 kqRasoat: "Cần sửa đổi", 
                 kqKiennghi: "Lập kế hoạch sửa đổi",
@@ -2264,7 +2123,6 @@
                 coquanBanhanh: "Quốc hội",
                 ngayBanhanh: "18/01/2024",
                 loaiThamMuu: "Rà soát", 
-                linhVuc: "GDBĐ", 
                 namThuchien: "2026", 
                 kqRasoat: "Cần sửa đổi", 
                 kqKiennghi: "Lập kế hoạch sửa đổi",
@@ -2294,7 +2152,6 @@
                 coquanBanhanh: "Chính phủ",
                 ngayBanhanh: "30/11/2022",
                 loaiThamMuu: "Rà soát", 
-                linhVuc: "GDBĐ", 
                 namThuchien: "2026", 
                 kqRasoat: "Cần sửa đổi", 
                 kqKiennghi: "Lập kế hoạch sửa đổi",
@@ -2324,7 +2181,6 @@
                 coquanBanhanh: "Bộ Tư pháp",
                 ngayBanhanh: "15/02/2023",
                 loaiThamMuu: "Hợp nhất", 
-                linhVuc: "GDBĐ", 
                 namThuchien: "2026", 
                 kqRasoat: "Còn phù hợp", 
                 kqKiennghi: "Giữ nguyên hiệu lực",
@@ -2361,7 +2217,6 @@
                 coquanBanhanh: "Quốc hội",
                 ngayBanhanh: "24/11/2015",
                 loaiThamMuu: "Pháp điển", 
-                linhVuc: "GDBĐ", 
                 namThuchien: "2026", 
                 kqRasoat: "Còn phù hợp", 
                 kqKiennghi: "Giữ nguyên hiệu lực",
@@ -2393,20 +2248,19 @@
             { 
                 id: 11, 
                 maHoso: "RS-2026-0005", 
-                tenVanban: "Nghị định 59/2012/NĐ-CP về theo dõi thi hành pháp luật (phần bồi thường nhà nước)", 
-                soKieu: "59/2012/NĐ-CP",
-                loaiVanban: "Nghị định",
-                coquanBanhanh: "Chính phủ",
-                ngayBanhanh: "23/07/2012",
+                tenVanban: "Thông tư hướng dẫn trao đổi thông tin về biện pháp bảo đảm giữa cơ quan đăng ký và cơ quan thi hành án dân sự", 
+                soKieu: "12/2023/TT-BTP",
+                loaiVanban: "Thông tư",
+                coquanBanhanh: "Bộ Tư pháp",
+                ngayBanhanh: "15/06/2023",
                 loaiThamMuu: "Rà soát", 
-                linhVuc: "Bồi thường NN", 
                 namThuchien: "2026", 
                 kqRasoat: "Cần sửa đổi", 
                 kqKiennghi: "Lập kế hoạch sửa đổi",
-                kqNoidungsang: "Quy định quy trình phối hợp xác minh thiệt hại trong theo dõi thi hành pháp luật bồi thường.",
-                kqChongcheo: "Không thống nhất giữa thời hạn xác minh thiệt hại của Nghị định 59 và Luật TNBTCNN.",
-                kqBatcap: "Cơ quan giải quyết bồi thường kéo dài thời gian xác minh gây bức xúc cho công dân.",
-                kqCoquanthamquyen: "Chính phủ",
+                kqNoidungsang: "Quy định trình tự trao đổi thông tin về tài sản bảo đảm bị kê biên giữa cơ quan đăng ký và cơ quan thi hành án dân sự.",
+                kqChongcheo: "Chưa thống nhất thời hạn cung cấp thông tin giữa Thông tư và Nghị định số 99/2022/NĐ-CP đã được sửa đổi.",
+                kqBatcap: "Thông tin kê biên tài sản bảo đảm cập nhật chậm, ảnh hưởng tới việc đăng ký biện pháp bảo đảm.",
+                kqCoquanthamquyen: "Bộ Tư pháp",
                 kqUutien: "Cao",
                 kqThoihan: "15/12/2026",
                 tiendoTrangthai: "Đang thực hiện", 
@@ -2429,7 +2283,6 @@
                 coquanBanhanh: "Thủ tướng Chính phủ",
                 ngayBanhanh: "20/03/2014",
                 loaiThamMuu: "Rà soát", 
-                linhVuc: "GDBĐ", 
                 namThuchien: "2026", 
                 kqRasoat: "Cần ban hành mới", 
                 kqKiennghi: "Thay thế văn bản",
@@ -2480,8 +2333,8 @@
                 return `${dd}/${mm}/${yyyy}`;
             };
 
-            const defaultFrom = formatDate(twoMonthsAgo);
-            const defaultTo = formatDate(today);
+            const defaultFrom = ''; // Từ ngày để trống (không giới hạn ngày bắt đầu)
+            const defaultTo = formatDate(today); // Đến ngày là ngày hiện tại
             
             const elT1Start = document.getElementById("t1-filter-start");
             if (elT1Start) elT1Start.value = defaultFrom;
@@ -2671,17 +2524,13 @@
                     <td>${item.ngayThucte || '-'}</td>
                     <td class="text-center">
                         <button class="action-icon" title="Xem chi tiết" onclick="event.stopPropagation(); viewDetailTab1(${item.id})">Xem</button>
-                        <button class="action-icon ${canEdit ? '' : 'disabled'}" style="${canEdit ? '' : 'opacity: 0.4; cursor: not-allowed;'}" title="Cập nhật" onclick="event.stopPropagation(); ${canEdit ? `openEditModalTab1(${item.id})` : `showToast('Bạn không có quyền chỉnh sửa hồ sơ này (chỉ Lãnh đạo hoặc cán bộ phụ trách mới có quyền chỉnh sửa)', 'error')`}"><i class="fa-solid fa-edit"></i></button>
-                        <button class="action-icon delete ${canEdit ? '' : 'disabled'}" style="${canEdit ? '' : 'opacity: 0.4; cursor: not-allowed;'}" title="Xóa" onclick="event.stopPropagation(); ${canEdit ? `openDeleteConfirmModal('vbqppl', ${item.id})` : `showToast('Bạn không có quyền xóa hồ sơ này (chỉ Lãnh đạo hoặc cán bộ phụ trách mới có quyền xóa)', 'error')`}"><i class="fa-solid fa-trash"></i></button>
+                        <button class="action-icon ${canEdit ? '' : 'disabled'}" style="${canEdit ? '' : 'opacity: 0.4; cursor: not-allowed;'}" title="${canEdit ? 'Cập nhật' : 'Chỉ cán bộ phụ trách hồ sơ hoặc Lãnh đạo đơn vị được cập nhật'}" onclick="event.stopPropagation(); ${canEdit ? `openEditModalTab1(${item.id})` : `showToast('Bạn không có quyền chỉnh sửa hồ sơ này (chỉ Lãnh đạo hoặc cán bộ phụ trách mới có quyền chỉnh sửa)', 'error')`}"><i class="fa-solid fa-edit"></i></button>
+                        <button class="action-icon delete ${canEdit ? '' : 'disabled'}" style="${canEdit ? '' : 'opacity: 0.4; cursor: not-allowed;'}" title="${canEdit ? 'Xóa' : 'Chỉ cán bộ phụ trách hồ sơ hoặc Lãnh đạo đơn vị được xóa'}" onclick="event.stopPropagation(); ${canEdit ? `openDeleteConfirmModal('vbqppl', ${item.id})` : `showToast('Bạn không có quyền xóa hồ sơ này (chỉ Lãnh đạo hoặc cán bộ phụ trách mới có quyền xóa)', 'error')`}"><i class="fa-solid fa-trash"></i></button>
                     </td>
                 `;
                 tbody.appendChild(tr);
             });
             
-            // Sync kpi
-            document.getElementById('t1-kpi-total').innerText = dbTab1.filter(item => item.isDeleted === 0).length;
-            document.getElementById('t1-kpi-drafting').innerText = dbTab1.filter(item => item.isDeleted === 0 && item.trangThai === 'Đang soạn thảo').length;
-            document.getElementById('t1-kpi-published').innerText = dbTab1.filter(item => item.isDeleted === 0 && item.trangThai === 'Đã ban hành').length;
 
             renderT1PaginationControls(total);
         }
@@ -2706,18 +2555,20 @@
             const kw = document.getElementById('t1-filter-keyword').value.trim().toLowerCase();
             const type = document.getElementById('t1-filter-type').value;
             const status = document.getElementById('t1-filter-status').value;
-            const officer = document.getElementById('t1-filter-officer').value;
             const start = document.getElementById('t1-filter-start').value.trim();
             const end = document.getElementById('t1-filter-end').value.trim();
             
             let filtered = dbTab1.filter(item => item.isDeleted === 0);
             
             if (kw) {
-                filtered = filtered.filter(item => item.maHoso.toLowerCase().includes(kw) || item.tenDuthao.toLowerCase().includes(kw));
+                filtered = filtered.filter(item => item.maHoso.toLowerCase().includes(kw)); // Chỉ tìm theo mã hồ sơ
             }
+            const chutri = document.getElementById('t1-filter-chutri').value;
+            const phoihop = document.getElementById('t1-filter-phoihop').value;
+            if (chutri) filtered = filtered.filter(item => item.donviChutri === chutri);
+            if (phoihop) filtered = filtered.filter(item => (item.donviPhoihop || []).includes(phoihop));
             if (type) filtered = filtered.filter(item => item.loaiVanban === type);
             if (status) filtered = filtered.filter(item => item.trangThai === status);
-            if (officer) filtered = filtered.filter(item => item.canboPhutrach === officer);
             
             if (start) {
                 const sDate = parseDate(start);
@@ -2746,8 +2597,9 @@
         function resetTab1() {
             document.getElementById('t1-filter-keyword').value = '';
             document.getElementById('t1-filter-type').value = '';
+            document.getElementById('t1-filter-chutri').value = '';
+            document.getElementById('t1-filter-phoihop').value = '';
             document.getElementById('t1-filter-status').value = '';
-            document.getElementById('t1-filter-officer').value = '';
             
             const today = new Date();
             const twoMonthsAgo = new Date();
@@ -2762,8 +2614,8 @@
                 return `${dd}/${mm}/${yyyy}`;
             };
 
-            const defaultFrom = formatDate(twoMonthsAgo);
-            const defaultTo = formatDate(today);
+            const defaultFrom = ''; // Từ ngày để trống (không giới hạn ngày bắt đầu)
+            const defaultTo = formatDate(today); // Đến ngày là ngày hiện tại
 
             const elStart = document.getElementById('t1-filter-start');
             const elEnd = document.getElementById('t1-filter-end');
@@ -2916,23 +2768,22 @@
             selectedUnitsTab1 = [];
             fileUploadMockStoreTab1 = [];
             
-            document.getElementById('t1-form-title').innerHTML = '<i class="fa fa-plus"></i> Lập hồ sơ tham mưu xây dựng văn bản QPPL mới';
+            document.getElementById('t1-form-title').innerHTML = '<i class="fa fa-plus"></i> Thêm mới hồ sơ tham mưu xây dựng văn bản quy phạm pháp luật';
             
             const nextCode = `TM-VB-2026-${String(dbTab1.length + 1).padStart(4, '0')}`;
             const todayStr = formatDate(new Date());
             
             document.getElementById('t1-form-fields').innerHTML = `
-                <div class="grid-2">
+                <!-- Lưới 03 cột rộng bằng nhau: mỗi ô nhập chiếm 01 cột, riêng Tên văn bản/dự thảo chiếm 02 cột; Đơn vị chủ trì và Đơn vị phối hợp cùng một hàng, cùng chiều rộng -->
+                <div class="grid-3">
                     <div class="form-group">
                         <label class="form-label">Mã hồ sơ tham mưu</label>
                         <input type="text" id="t1-form-ma" class="form-control" readonly value="${nextCode}">
                     </div>
-                    <div class="form-group">
+                    <div class="form-group" style="grid-column: span 2;">
                         <label class="form-label">Tên văn bản/dự thảo <span class="required">*</span></label>
                         <input type="text" id="t1-form-ten" class="form-control" placeholder="Nhập tên dự thảo văn bản...">
                     </div>
-                </div>
-                <div class="grid-3" style="margin-top: 15px;">
                     <div class="form-group">
                         <label class="form-label">Loại văn bản <span class="required">*</span></label>
                         <select id="t1-form-loai" class="form-select">
@@ -2950,44 +2801,6 @@
                         </select>
                     </div>
                     <div class="form-group">
-                        <label class="form-label">Đơn vị chủ trì soạn thảo <span class="required">*</span></label>
-                        <select id="t1-form-chutri" class="form-select">
-                            <option value="Phòng Quản lý nghiệp vụ">Phòng Quản lý nghiệp vụ</option>
-                            <option value="Phòng Hướng dẫn chuyên môn">Phòng Hướng dẫn chuyên môn</option>
-                            <option value="Phòng Công nghệ thông tin">Phòng Công nghệ thông tin</option>
-                            <option value="Phòng Thanh tra pháp chế">Phòng Thanh tra pháp chế</option>
-                        </select>
-                    </div>
-                </div>
-                <div class="form-group" style="margin-top: 15px;">
-                    <label class="form-label">Đơn vị phối hợp soạn thảo</label>
-                    <div class="multi-select-container">
-                        <div class="multi-select-box" id="t1-multi-box" onclick="toggleMultiSelectTab1Dropdown(event)">
-                            <span style="color: #94a3b8;">Chọn các đơn vị phối hợp...</span>
-                        </div>
-                        <div class="multi-select-dropdown" id="t1-multi-dropdown"></div>
-                    </div>
-                </div>
-                <div class="grid-3" style="margin-top: 15px;">
-                    <div class="form-group">
-                        <label class="form-label">Cán bộ phụ trách <span class="required">*</span></label>
-                        <select id="t1-form-canbo" class="form-select">
-                            <option value="Nguyễn Văn Cán Bộ">Nguyễn Văn Cán Bộ</option>
-                            <option value="Lê Văn Thanh Tra">Lê Văn Thanh Tra</option>
-                            <option value="Trần Minh Cục Trưởng">Trần Minh Cục Trưởng</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label">Ngày bắt đầu thực hiện <span class="required">*</span></label>
-                        <input type="text" id="t1-form-batdau" class="form-control" value="${todayStr}" placeholder="dd/mm/yyyy">
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label">Ngày hoàn thành dự kiến <span class="required">*</span></label>
-                        <input type="text" id="t1-form-dukien" class="form-control" placeholder="dd/mm/yyyy">
-                    </div>
-                </div>
-                <div class="grid-2" style="margin-top: 15px;">
-                    <div class="form-group">
                         <label class="form-label">Trạng thái tiến độ <span class="required">*</span></label>
                         <select id="t1-form-trangthai" class="form-select" onchange="onTab1TrangthaiChange(this.value)">
                             <option value="Đang soạn thảo">Đang soạn thảo</option>
@@ -2997,6 +2810,36 @@
                             <option value="Đã ban hành">Đã ban hành</option>
                             <option value="Tạm dừng/Hủy bỏ">Tạm dừng/Hủy bỏ</option>
                         </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Đơn vị chủ trì soạn thảo <span class="required">*</span></label>
+                        <select id="t1-form-chutri" class="form-select">
+                            <option value="Phòng Quản lý nghiệp vụ">Phòng Quản lý nghiệp vụ</option>
+                            <option value="Phòng Hướng dẫn chuyên môn">Phòng Hướng dẫn chuyên môn</option>
+                            <option value="Phòng Công nghệ thông tin">Phòng Công nghệ thông tin</option>
+                            <option value="Phòng Thanh tra pháp chế">Phòng Thanh tra pháp chế</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Đơn vị phối hợp soạn thảo</label>
+                        <div class="multi-select-container">
+                            <div class="multi-select-box" id="t1-multi-box" onclick="toggleMultiSelectTab1Dropdown(event)">
+                                <span style="color: #94a3b8;">Chọn các đơn vị phối hợp...</span>
+                            </div>
+                            <div class="multi-select-dropdown" id="t1-multi-dropdown"></div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Cán bộ phụ trách <span class="required">*</span></label>
+                        <input type="text" id="t1-form-canbo" class="form-control" maxlength="255" placeholder="Nhập tên cán bộ phụ trách...">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Ngày bắt đầu thực hiện <span class="required">*</span></label>
+                        <input type="text" id="t1-form-batdau" class="form-control" value="${todayStr}" placeholder="dd/mm/yyyy">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Ngày hoàn thành dự kiến <span class="required">*</span></label>
+                        <input type="text" id="t1-form-dukien" class="form-control" placeholder="dd/mm/yyyy">
                     </div>
                     <div class="form-group">
                         <label class="form-label">Ngày ban hành thực tế</label>
@@ -3025,7 +2868,6 @@
             
             document.getElementById('t1-form-canbo').value = currentUser;
             
-            document.getElementById('t1-kpi-grid').style.display = 'none';
             document.getElementById('t1-search-card').style.display = 'none';
             document.getElementById('t1-list-card').style.display = 'none';
             document.getElementById('t1-form-card').style.display = 'block';
@@ -3052,7 +2894,7 @@
             openAddModalTab1(); // Build fields
             
             standardEditTargetIdTab1 = id;
-            document.getElementById('t1-form-title').innerHTML = `<i class="fa fa-edit"></i> Cập nhật hồ sơ tham mưu: <strong>${item.maHoso}</strong>`;
+            document.getElementById('t1-form-title').innerHTML = `<i class="fa fa-edit"></i> Chỉnh sửa hồ sơ tham mưu xây dựng văn bản quy phạm pháp luật: <strong>${item.maHoso}</strong>`;
             
             document.getElementById('t1-form-ma').value = item.maHoso;
             document.getElementById('t1-form-ten').value = item.tenDuthao;
@@ -3090,8 +2932,9 @@
             openAddModalTab1(); // build
             
             // Set all fields to read only view (UC231.MH03)
-            document.getElementById('t1-form-title').innerHTML = `Xem chi tiết hồ sơ tham mưu: <strong>${item.maHoso}</strong>`;
+            document.getElementById('t1-form-title').innerHTML = `Chi tiết hồ sơ tham mưu xây dựng văn bản quy phạm pháp luật: <strong>${item.maHoso}</strong>`;
             
+            document.getElementById('t1-form-ma').value = item.maHoso;
             document.getElementById('t1-form-ten').value = item.tenDuthao;
             document.getElementById('t1-form-loai').value = item.loaiVanban;
             document.getElementById('t1-form-vaitro').value = item.vaiTro;
@@ -3128,14 +2971,13 @@
 
         function closeTab1Form() {
             document.getElementById('t1-form-card').style.display = 'none';
-            document.getElementById('t1-kpi-grid').style.display = '';
             document.getElementById('t1-search-card').style.display = '';
             document.getElementById('t1-list-card').style.display = '';
             
             const footer = document.getElementById('t1-form-footer');
             footer.innerHTML = `
                 <button type="button" class="btn btn-secondary" onclick="closeTab1Form()">Hủy bỏ</button>
-                <button type="submit" class="btn btn-primary"><i class="fa-solid fa-save"></i> Lưu dữ liệu</button>
+                <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Lưu</button>
             `;
             const inputs = document.querySelectorAll('#t1-form input, #t1-form select, #t1-form textarea');
             inputs.forEach(input => {
@@ -3149,14 +2991,13 @@
 
         function closeTab2Form() {
             document.getElementById('t2-form-card').style.display = 'none';
-            document.getElementById('t2-kpi-grid').style.display = '';
             document.getElementById('t2-search-card').style.display = '';
             document.getElementById('t2-list-card').style.display = '';
             
             const footer = document.getElementById('t2-form-footer');
             footer.innerHTML = `
                 <button type="button" class="btn btn-secondary" onclick="closeTab2Form()">Hủy bỏ</button>
-                <button type="submit" class="btn btn-primary"><i class="fa-solid fa-save"></i> Lưu dữ liệu</button>
+                <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Lưu</button>
             `;
             const inputs = document.querySelectorAll('#t2-form input, #t2-form select, #t2-form textarea');
             inputs.forEach(input => {
@@ -3175,7 +3016,7 @@
             const loai = document.getElementById('t1-form-loai').value;
             const vaitro = document.getElementById('t1-form-vaitro').value;
             const chutri = document.getElementById('t1-form-chutri').value;
-            const canbo = document.getElementById('t1-form-canbo').value;
+            const canbo = document.getElementById('t1-form-canbo').value.trim();
             const batdau = document.getElementById('t1-form-batdau').value.trim();
             const dukien = document.getElementById('t1-form-dukien').value.trim();
             const trangthai = document.getElementById('t1-form-trangthai').value;
@@ -3310,7 +3151,7 @@
             tbody.innerHTML = '';
             
             if (pageData.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="12" style="text-align: center; color: var(--text-muted);">Không tìm thấy kết quả phù hợp</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="11" style="text-align: center; color: var(--text-muted);">Không tìm thấy kết quả phù hợp</td></tr>`;
                 renderT2PaginationControls(0);
                 return;
             }
@@ -3324,11 +3165,6 @@
                     case "Tạm dừng/Hủy bỏ": badgeColor = 'bg-rejected'; break;
                 }
                 
-                // Color progress fill based on value
-                let progressColor = 'var(--secondary-color)';
-                if (item.phantram === 100) progressColor = 'var(--success-color)';
-                else if (item.trangThai === 'Tạm dừng/Hủy bỏ') progressColor = 'var(--danger-color)';
-                
                 const canEdit = (currentUserRole === "Lãnh đạo đơn vị" || item.canboPhutrach === currentUser);
                 const tr = document.createElement('tr');
                 tr.innerHTML = `
@@ -3341,28 +3177,16 @@
                     <td>${item.ngayBanhanh || '-'}</td>
                     <td>${item.ngayTrienkai}</td>
                     <td>${item.ngayHandinh}</td>
-                    <td>
-                        <div class="progress-bar-container">
-                            <div class="progress-track">
-                                <div class="progress-fill" style="width: ${item.phantram}%; background-color: ${progressColor};"></div>
-                            </div>
-                            <span style="font-size: 11px; font-weight: 600; min-width: 30px; text-align: right;">${item.phantram}%</span>
-                        </div>
-                    </td>
                     <td><span class="badge ${badgeColor}">${item.trangThai}</span></td>
                     <td class="text-center">
                         <button class="action-icon" title="Xem chi tiết" onclick="event.stopPropagation(); viewDetailTab2(${item.id})">Xem</button>
-                        <button class="action-icon ${canEdit ? '' : 'disabled'}" style="${canEdit ? '' : 'opacity: 0.4; cursor: not-allowed;'}" title="Cập nhật" onclick="event.stopPropagation(); ${canEdit ? `openEditModalTab2(${item.id})` : `showToast('Bạn không có quyền chỉnh sửa kế hoạch này (chỉ Lãnh đạo hoặc cán bộ phụ trách mới có quyền chỉnh sửa)', 'error')`}"><i class="fa-solid fa-edit"></i></button>
-                        <button class="action-icon delete ${canEdit ? '' : 'disabled'}" style="${canEdit ? '' : 'opacity: 0.4; cursor: not-allowed;'}" title="Xóa" onclick="event.stopPropagation(); ${canEdit ? `openDeleteConfirmModal('kehoach', ${item.id})` : `showToast('Bạn không có quyền xóa kế hoạch này (chỉ Lãnh đạo hoặc cán bộ phụ trách mới có quyền xóa)', 'error')`}"><i class="fa-solid fa-trash"></i></button>
+                        <button class="action-icon ${canEdit ? '' : 'disabled'}" style="${canEdit ? '' : 'opacity: 0.4; cursor: not-allowed;'}" title="${canEdit ? 'Cập nhật' : 'Chỉ cán bộ phụ trách hồ sơ hoặc Lãnh đạo đơn vị được cập nhật'}" onclick="event.stopPropagation(); ${canEdit ? `openEditModalTab2(${item.id})` : `showToast('Bạn không có quyền chỉnh sửa kế hoạch này (chỉ Lãnh đạo hoặc cán bộ phụ trách mới có quyền chỉnh sửa)', 'error')`}"><i class="fa-solid fa-edit"></i></button>
+                        <button class="action-icon delete ${canEdit ? '' : 'disabled'}" style="${canEdit ? '' : 'opacity: 0.4; cursor: not-allowed;'}" title="${canEdit ? 'Xóa' : 'Chỉ cán bộ phụ trách hồ sơ hoặc Lãnh đạo đơn vị được xóa'}" onclick="event.stopPropagation(); ${canEdit ? `openDeleteConfirmModal('kehoach', ${item.id})` : `showToast('Bạn không có quyền xóa kế hoạch này (chỉ Lãnh đạo hoặc cán bộ phụ trách mới có quyền xóa)', 'error')`}"><i class="fa-solid fa-trash"></i></button>
                     </td>
                 `;
                 tbody.appendChild(tr);
             });
             
-            // Sync kpi
-            document.getElementById('t2-kpi-total').innerText = dbTab2.filter(item => item.isDeleted === 0).length;
-            document.getElementById('t2-kpi-progress').innerText = dbTab2.filter(item => item.isDeleted === 0 && item.trangThai === 'Đang triển khai').length;
-            document.getElementById('t2-kpi-completed').innerText = dbTab2.filter(item => item.isDeleted === 0 && item.trangThai === 'Đã hoàn thành').length;
 
             renderT2PaginationControls(total);
         }
@@ -3391,7 +3215,7 @@
             let filtered = dbTab2.filter(item => item.isDeleted === 0);
             
             if (kw) {
-                filtered = filtered.filter(item => item.maKehoach.toLowerCase().includes(kw) || item.tenKehoach.toLowerCase().includes(kw));
+                filtered = filtered.filter(item => item.maKehoach.toLowerCase().includes(kw)); // Chỉ tìm theo mã chương trình/kế hoạch
             }
             if (unit) filtered = filtered.filter(item => item.donviChutri === unit);
             if (status) filtered = filtered.filter(item => item.trangThai === status);
@@ -3455,27 +3279,26 @@
             standardEditTargetIdTab2 = null;
             fileUploadMockStoreTab2 = [];
             
-            document.getElementById('t2-form-title').innerHTML = '<i class="fa fa-plus"></i> Khởi tạo chương trình, kế hoạch công tác mới';
+            document.getElementById('t2-form-title').innerHTML = '<i class="fa fa-plus"></i> Thêm mới chương trình, kế hoạch công tác';
             
             const nextCode = `KH-CT-2026-${String(dbTab2.length + 1).padStart(4, '0')}`;
             const todayStr = formatDate(new Date());
             
             document.getElementById('t2-form-fields').innerHTML = `
-                <div class="grid-2">
+                <!-- Lưới 03 cột rộng bằng nhau: mỗi ô nhập chiếm 01 cột, tên chiếm 02 cột, ô nhập dài và tài liệu chiếm cả hàng -->
+                <div class="grid-3 luoi-deu">
                     <div class="form-group">
                         <label class="form-label">Mã chương trình/kế hoạch</label>
                         <input type="text" id="t2-form-ma" class="form-control" readonly value="${nextCode}">
                     </div>
-                    <div class="form-group">
+                    <div class="form-group" style="grid-column: span 2;">
                         <label class="form-label">Tên Chương trình/kế hoạch <span class="required">*</span></label>
                         <input type="text" id="t2-form-ten" class="form-control" placeholder="Nhập tên chính thức của kế hoạch...">
                     </div>
-                </div>
-                <div class="form-group" style="margin-top: 15px;">
+                <div class="form-group" style="grid-column: 1 / -1;">
                     <label class="form-label">Nội dung chương trình/kế hoạch <span class="required">*</span></label>
                     <textarea id="t2-form-noidung" class="form-control" placeholder="Mô tả nội dung chi tiết hoặc mục tiêu đề ra..."></textarea>
                 </div>
-                <div class="grid-2" style="margin-top: 15px;">
                     <div class="form-group">
                         <label class="form-label">Đơn vị chủ trì <span class="required">*</span></label>
                         <select id="t2-form-chutri" class="form-select">
@@ -3494,8 +3317,15 @@
                             <option value="Phòng Thanh tra pháp chế">Phòng Thanh tra pháp chế</option>
                         </select>
                     </div>
-                </div>
-                <div class="grid-2" style="margin-top: 15px;">
+                    <div class="form-group">
+                        <label class="form-label">Trạng thái công tác <span class="required">*</span></label>
+                        <select id="t2-form-trangthai" class="form-select" onchange="onTab2TrangthaiChange(this.value)">
+                            <option value="Chưa thực hiện">Chưa thực hiện</option>
+                            <option value="Đang triển khai">Đang triển khai</option>
+                            <option value="Đã hoàn thành">Đã hoàn thành</option>
+                            <option value="Tạm dừng/Hủy bỏ">Tạm dừng/Hủy bỏ</option>
+                        </select>
+                    </div>
                     <div class="form-group">
                         <label class="form-label">Số hiệu Quyết định ban hành</label>
                         <input type="text" id="t2-form-soqd" class="form-control" placeholder="Ví dụ: 124/QĐ-BTP">
@@ -3504,8 +3334,6 @@
                         <label class="form-label">Ngày quyết định ban hành</label>
                         <input type="text" id="t2-form-ngayqd" class="form-control" placeholder="dd/mm/yyyy">
                     </div>
-                </div>
-                <div class="grid-3" style="margin-top: 15px;">
                     <div class="form-group">
                         <label class="form-label">Ngày bắt đầu triển khai <span class="required">*</span></label>
                         <input type="text" id="t2-form-trienkai" class="form-control" value="${todayStr}" placeholder="dd/mm/yyyy">
@@ -3518,26 +3346,7 @@
                         <label class="form-label">Ngày thực tế hoàn thành</label>
                         <input type="text" id="t2-form-hoanthanh" class="form-control" placeholder="dd/mm/yyyy" disabled>
                     </div>
-                </div>
-                <div class="grid-2" style="margin-top: 15px;">
-                    <div class="form-group">
-                        <label class="form-label">Tỉ lệ hoàn thành (%) <span class="required">*</span></label>
-                        <div style="display: flex; gap: 10px; align-items: center; height: 36px;">
-                            <input type="range" id="t2-form-range" min="0" max="100" value="0" style="flex: 1; cursor: pointer;" oninput="document.getElementById('t2-form-range-text').value = this.value">
-                            <input type="text" id="t2-form-range-text" class="form-control" value="0" style="width: 60px; text-align: center;" oninput="document.getElementById('t2-form-range').value = this.value">
-                        </div>
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label">Trạng thái công tác <span class="required">*</span></label>
-                        <select id="t2-form-trangthai" class="form-select" onchange="onTab2TrangthaiChange(this.value)">
-                            <option value="Chưa thực hiện">Chưa thực hiện</option>
-                            <option value="Đang triển khai">Đang triển khai</option>
-                            <option value="Đã hoàn thành">Đã hoàn thành</option>
-                            <option value="Tạm dừng/Hủy bỏ">Tạm dừng/Hủy bỏ</option>
-                        </select>
-                    </div>
-                </div>
-                <div class="form-group" style="margin-top: 15px;">
+                <div class="form-group" style="grid-column: 1 / -1;">
                     <label class="form-label">Tài liệu đính kèm</label>
                     <div class="upload-drop-zone" onclick="triggerTab2FileUpload()">
                         <i class="fa-solid fa-cloud-arrow-up"></i>
@@ -3547,11 +3356,11 @@
                     </div>
                     <div id="tab2-files-list" class="file-list"></div>
                 </div>
+                </div>
             `;
             
             renderTab2FileList();
             
-            document.getElementById('t2-kpi-grid').style.display = 'none';
             document.getElementById('t2-search-card').style.display = 'none';
             document.getElementById('t2-list-card').style.display = 'none';
             document.getElementById('t2-form-card').style.display = 'block';
@@ -3559,21 +3368,13 @@
 
         function onTab2TrangthaiChange(val) {
             const input = document.getElementById('t2-form-hoanthanh');
-            const slider = document.getElementById('t2-form-range');
-            const sliderText = document.getElementById('t2-form-range-text');
             
             if (val === "Đã hoàn thành") {
                 input.disabled = false;
                 input.value = formatDate(new Date());
-                slider.value = 100;
-                sliderText.value = 100;
             } else {
                 input.disabled = true;
                 input.value = '';
-                if (val === "Chưa thực hiện") {
-                    slider.value = 0;
-                    sliderText.value = 0;
-                }
             }
         }
 
@@ -3587,7 +3388,7 @@
             openAddModalTab2(); // build
             
             standardEditTargetIdTab2 = id;
-            document.getElementById('t2-form-title').innerHTML = `<i class="fa fa-edit"></i> Cập nhật kế hoạch công tác: <strong>${item.maKehoach}</strong>`;
+            document.getElementById('t2-form-title').innerHTML = `<i class="fa fa-edit"></i> Chỉnh sửa chương trình, kế hoạch công tác: <strong>${item.maKehoach}</strong>`;
             
             document.getElementById('t2-form-ma').value = item.maKehoach;
             document.getElementById('t2-form-ten').value = item.tenKehoach;
@@ -3609,8 +3410,6 @@
                 document.getElementById('t2-form-hoanthanh').value = '';
             }
             
-            document.getElementById('t2-form-range').value = item.phantram;
-            document.getElementById('t2-form-range-text').value = item.phantram;
             
             fileUploadMockStoreTab2 = [...item.files];
             renderTab2FileList();
@@ -3622,8 +3421,9 @@
             
             openAddModalTab2(); // build
             
-            document.getElementById('t2-form-title').innerHTML = `Xem chi tiết chương trình, kế hoạch: <strong>${item.maKehoach}</strong>`;
+            document.getElementById('t2-form-title').innerHTML = `Chi tiết chương trình, kế hoạch công tác: <strong>${item.maKehoach}</strong>`;
             
+            document.getElementById('t2-form-ma').value = item.maKehoach;
             document.getElementById('t2-form-ten').value = item.tenKehoach;
             document.getElementById('t2-form-noidung').value = item.noidung;
             document.getElementById('t2-form-chutri').value = item.donviChutri;
@@ -3636,8 +3436,6 @@
             document.getElementById('t2-form-hoanthanh').value = item.ngayHoanthanh || '';
             document.getElementById('t2-form-trangthai').value = item.trangThai;
             
-            document.getElementById('t2-form-range').value = item.phantram;
-            document.getElementById('t2-form-range-text').value = item.phantram;
             
             fileUploadMockStoreTab2 = [...item.files];
             renderTab2FileList(true); // readonly view
@@ -3670,10 +3468,9 @@
             const handinh = document.getElementById('t2-form-handinh').value.trim();
             const hoanthanh = document.getElementById('t2-form-hoanthanh').value.trim();
             const trangthai = document.getElementById('t2-form-trangthai').value;
-            const rangeVal = parseInt(document.getElementById('t2-form-range-text').value, 10);
             
             // TH1: Check fields
-            if (!ten || !noidung || !chutri || !thuchien || !trienkai || !handinh || !trangthai || isNaN(rangeVal)) {
+            if (!ten || !noidung || !chutri || !thuchien || !trienkai || !handinh || !trangthai) {
                 showToast("Vui lòng điền đầy đủ các thông tin bắt buộc (*)", "error");
                 return;
             }
@@ -3736,11 +3533,6 @@
                 }
             }
             
-            if (rangeVal < 0 || rangeVal > 100) {
-                showToast("Tỉ lệ hoàn thành phải là số nguyên từ 0 đến 100", "error");
-                return;
-            }
-            
             // Saving
             if (standardEditTargetIdTab2) {
                 // Update
@@ -3756,7 +3548,6 @@
                     item.ngayHandinh = handinh;
                     item.ngayHoanthanh = (trangthai === "Đã hoàn thành") ? hoanthanh : "";
                     item.trangThai = trangthai;
-                    item.phantram = rangeVal;
                     item.files = [...fileUploadMockStoreTab2];
                     showToast("Cập nhật kế hoạch công tác thành công", "success");
                 }
@@ -3776,7 +3567,6 @@
                     ngayHandinh: handinh,
                     ngayHoanthanh: (trangthai === "Đã hoàn thành") ? hoanthanh : "",
                     trangThai: trangthai,
-                    phantram: rangeVal,
                     files: [...fileUploadMockStoreTab2],
                     canboPhutrach: currentUser,
                     isDeleted: 0
@@ -3819,7 +3609,7 @@
             tbody.innerHTML = '';
             
             if (pageData.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="8" style="text-align: center; color: var(--text-muted);">Không tìm thấy hồ sơ phù hợp</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--text-muted);">Không tìm thấy hồ sơ phù hợp</td></tr>`;
                 renderT3PaginationControls(0);
                 return;
             }
@@ -3856,7 +3646,6 @@
                 };
                 
                 tr.innerHTML = `
-                    <td class="text-center" onclick="event.stopPropagation();"><input type="checkbox" class="t3-row-checkbox" value="${item.id}"></td>
                     <td style="font-weight:600; color:var(--primary-color);">${item.maHoso}</td>
                     <td><a href="#" class="row-link" onclick="event.stopPropagation(); viewDetailTab3(${item.id})">${item.tenVanban}</a></td>
                     <td><span class="badge ${badgeType}">${item.loaiThamMuu}</span></td>
@@ -3865,16 +3654,13 @@
                     <td><span class="badge ${badgeStatus}">${item.tiendoTrangthai}</span></td>
                     <td class="text-center">
                         <button class="action-icon" title="Xem chi tiết" onclick="event.stopPropagation(); viewDetailTab3(${item.id})">Xem</button>
-                        <button class="action-icon ${canEdit ? '' : 'disabled'}" style="${canEdit ? '' : 'opacity: 0.4; cursor: not-allowed;'}" title="Cập nhật" onclick="event.stopPropagation(); ${canEdit ? `openAddStepperModal(${item.id})` : `showToast('Bạn không có quyền chỉnh sửa hồ sơ này (chỉ Lãnh đạo hoặc cán bộ phụ trách mới có quyền chỉnh sửa)', 'error')`}"><i class="fa-solid fa-edit"></i></button>
-                        <button class="action-icon" title="Tải file kết quả" onclick="event.stopPropagation(); downloadResultFileTab3(${item.id})"><i class="fa-solid fa-download"></i></button>
+                        <button class="action-icon ${canEdit ? '' : 'disabled'}" style="${canEdit ? '' : 'opacity: 0.4; cursor: not-allowed;'}" title="${canEdit ? 'Cập nhật' : 'Chỉ cán bộ phụ trách hồ sơ hoặc Lãnh đạo đơn vị được cập nhật'}" onclick="event.stopPropagation(); ${canEdit ? `openAddStepperModal(${item.id})` : `showToast('Bạn không có quyền chỉnh sửa hồ sơ này (chỉ Lãnh đạo hoặc cán bộ phụ trách mới có quyền chỉnh sửa)', 'error')`}"><i class="fa-solid fa-edit"></i></button>
+                        <button class="action-icon delete ${canEdit ? '' : 'disabled'}" style="${canEdit ? '' : 'opacity: 0.4; cursor: not-allowed;'}" title="${canEdit ? 'Xóa' : 'Chỉ cán bộ phụ trách hồ sơ hoặc Lãnh đạo đơn vị được xóa'}" onclick="event.stopPropagation(); ${canEdit ? `openDeleteConfirmModal('raosoat', ${item.id})` : `showToast('Bạn không có quyền xóa hồ sơ này (chỉ Lãnh đạo hoặc cán bộ phụ trách mới có quyền xóa)', 'error')`}">Xóa</button>
                     </td>
                 `;
                 tbody.appendChild(tr);
             });
             
-            const headerCheck = document.getElementById('t3-select-all-checkbox');
-            if (headerCheck) headerCheck.checked = false;
-
             renderT3PaginationControls(total);
         }
 
@@ -3896,21 +3682,11 @@
 
         function updateKPIs() {
             const list = dbTab3.filter(item => item.isDeleted === 0);
-            document.getElementById('t3-kpi-total').innerText = list.length;
-            document.getElementById('t3-kpi-completed').innerText = list.filter(x => x.tiendoTrangthai === 'Hoàn thành').length;
-            document.getElementById('t3-kpi-needs-edit').innerText = list.filter(x => x.kqRasoat === 'Cần sửa đổi').length;
-            document.getElementById('t3-kpi-needs-delete').innerText = list.filter(x => x.kqRasoat === 'Cần bãi bỏ').length;
-        }
-
-        function toggleSelectAllTab3(checked) {
-            const boxes = document.querySelectorAll('.t3-row-checkbox');
-            boxes.forEach(box => box.checked = checked);
         }
 
         function searchTab3() {
             const kw = document.getElementById('t3-filter-keyword').value.trim().toLowerCase();
             const type = document.getElementById('t3-filter-type').value;
-            const domain = document.getElementById('t3-filter-domain').value;
             const result = document.getElementById('t3-filter-result').value;
             const status = document.getElementById('t3-filter-status').value;
             const year = document.getElementById('t3-filter-year').value;
@@ -3920,10 +3696,9 @@
             let filtered = dbTab3.filter(item => item.isDeleted === 0);
             
             if (kw) {
-                filtered = filtered.filter(item => item.maHoso.toLowerCase().includes(kw) || item.tenVanban.toLowerCase().includes(kw) || (item.soKieu && item.soKieu.toLowerCase().includes(kw)));
+                filtered = filtered.filter(item => item.maHoso.toLowerCase().includes(kw)); // Chỉ tìm theo số hồ sơ
             }
             if (type) filtered = filtered.filter(item => item.loaiThamMuu === type);
-            if (domain) filtered = filtered.filter(item => item.linhVuc === domain);
             if (result) filtered = filtered.filter(item => item.kqRasoat === result);
             if (status) filtered = filtered.filter(item => item.tiendoTrangthai === status);
             if (year) filtered = filtered.filter(item => item.namThuchien === year);
@@ -3951,17 +3726,11 @@
             renderTab3Table(filtered);
             showToast("Đã tìm kiếm và làm mới danh mục thống kê", "success");
             
-            // Sync KPI cards dynamically to matched list count
-            document.getElementById('t3-kpi-total').innerText = filtered.length;
-            document.getElementById('t3-kpi-completed').innerText = filtered.filter(x => x.tiendoTrangthai === 'Hoàn thành').length;
-            document.getElementById('t3-kpi-needs-edit').innerText = filtered.filter(x => x.kqRasoat === 'Cần sửa đổi').length;
-            document.getElementById('t3-kpi-needs-delete').innerText = filtered.filter(x => x.kqRasoat === 'Cần bãi bỏ').length;
         }
 
         function resetTab3() {
             document.getElementById('t3-filter-keyword').value = '';
             document.getElementById('t3-filter-type').value = '';
-            document.getElementById('t3-filter-domain').value = '';
             document.getElementById('t3-filter-result').value = '';
             document.getElementById('t3-filter-status').value = '';
             document.getElementById('t3-filter-year').value = '';
@@ -3979,8 +3748,8 @@
                 return `${dd}/${mm}/${yyyy}`;
             };
 
-            const defaultFrom = formatDate(twoMonthsAgo);
-            const defaultTo = formatDate(today);
+            const defaultFrom = ''; // Từ ngày để trống (không giới hạn ngày bắt đầu)
+            const defaultTo = formatDate(today); // Đến ngày là ngày hiện tại
 
             const elStart = document.getElementById('t3-filter-startdate');
             const elEnd = document.getElementById('t3-filter-enddate');
@@ -4008,22 +3777,11 @@
             }
         }
 
-        function exportBatchTab3(format) {
-            const checkedBoxes = document.querySelectorAll('.t3-row-checkbox:checked');
-            if (checkedBoxes.length === 0) {
-                if (format === 'Excel') {
-                    // Excel exports all by default in search list (UC236 requirement)
-                    showToast("Hệ thống đang kết xuất toàn bộ kết quả tìm kiếm ra file Excel (.xlsx)...", "info");
-                    setTimeout(() => showToast("Kết xuất file Excel thành công!", "success"), 1000);
-                } else {
-                    showToast(`Vui lòng chọn ít nhất một hồ sơ để kết xuất ${format}.`, "error");
-                }
-                return;
-            }
-            
-            showToast(`Đang xuất dữ liệu lô cho ${checkedBoxes.length} hồ sơ đã chọn ra định dạng ${format}...`, "info");
+        function exportTab3Excel() {
+            if (!t3FilteredData || t3FilteredData.length === 0) { showToast("Không có dữ liệu để kết xuất Excel", "error"); return; }
+            showToast("Hệ thống đang kết xuất danh sách hồ sơ tham mưu rà soát, hệ thống hóa, hợp nhất và pháp điển ra file Excel (.xlsx)...", "info");
             setTimeout(() => {
-                showToast(`Kết xuất lô ${format} thành công! Trình duyệt bắt đầu tải xuống.`, "success");
+                showToast("Kết xuất file Excel thành công! Trình duyệt bắt đầu tải xuống.", "success");
             }, 1000);
         }
 
@@ -4050,11 +3808,10 @@
                 const item = dbTab3.find(x => x.id === id);
                 if (item) {
                     
-                    document.getElementById('t3-form-title').innerHTML = `<i class="fa-solid fa-edit"></i> Cập nhật hồ sơ tham mưu rà soát: <strong>${item.maHoso}</strong>`;
+                    document.getElementById('t3-form-title').innerHTML = `<i class="fa-solid fa-edit"></i> Chỉnh sửa hồ sơ tham mưu rà soát, hệ thống hóa, hợp nhất và pháp điển: <strong>${item.maHoso}</strong>`;
                     document.getElementById('t3-ma').value = item.maHoso;
                     document.getElementById('t3-ngaylap').value = item.ngayBanhanh || todayStr;
                     document.getElementById('t3-loai').value = item.loaiThamMuu;
-                    document.getElementById('t3-linhvuc').value = item.linhVuc;
                     document.getElementById('t3-nam').value = item.namThuchien;
                     
                     // Step 2
@@ -4115,7 +3872,7 @@
                     renderStepperFileList();
                 }
             } else {
-                document.getElementById('t3-form-title').innerHTML = '<i class="fa-solid fa-book-open"></i> Lập hồ sơ tham mưu rà soát, hệ thống hóa, hợp nhất & pháp điển mới';
+                document.getElementById('t3-form-title').innerHTML = '<i class="fa-solid fa-book-open"></i> Thêm mới hồ sơ tham mưu rà soát, hệ thống hóa, hợp nhất và pháp điển';
                 onLoaiThamMuuChange("Rà soát");
                 onKqRaoSoatChange("Còn phù hợp");
                 onTiendoTrangthaiChange("Mới tạo");
@@ -4128,7 +3885,6 @@
             
             jumpToStep(1);
             closeDetailTab3(); // hide detail pane if open
-            document.getElementById('t3-kpi-grid').style.display = 'none';
             document.getElementById('t3-search-card').style.display = 'none';
             document.getElementById('t3-list-card').style.display = 'none';
             document.getElementById('t3-form-card').style.display = 'block';
@@ -4233,9 +3989,8 @@
                 // Perform step validations
                 if (currentStepperStep === 1) {
                     const loai = document.getElementById('t3-loai').value;
-                    const lv = document.getElementById('t3-linhvuc').value;
                     const nam = document.getElementById('t3-nam').value;
-                    if (!loai || !lv || !nam) {
+                    if (!loai || !nam) {
                         showToast("Vui lòng nhập đầy đủ thông tin định danh hồ sơ", "error");
                         return;
                     }
@@ -4419,7 +4174,6 @@
 
         function closeStepperModal() {
             document.getElementById('t3-form-card').style.display = 'none';
-            document.getElementById('t3-kpi-grid').style.display = '';
             document.getElementById('t3-search-card').style.display = '';
             document.getElementById('t3-list-card').style.display = '';
         }
@@ -4431,7 +4185,6 @@
             // Save temporary data with "Mới tạo" state (UC235 requirement)
             const code = document.getElementById('t3-ma').value;
             const loai = document.getElementById('t3-loai').value;
-            const lv = document.getElementById('t3-linhvuc').value;
             const nam = document.getElementById('t3-nam').value;
             const ten = document.getElementById('t3-vb-ten').value.trim() || "Bản nháp rà soát văn bản";
             
@@ -4439,7 +4192,6 @@
                 const item = dbTab3.find(x => x.id === standardEditTargetIdTab3);
                 if (item) {
                     item.loaiThamMuu = loai;
-                    item.linhVuc = lv;
                     item.namThuchien = nam;
                     item.tenVanban = ten;
                     item.files = [...fileUploadMockStoreTab3];
@@ -4450,7 +4202,6 @@
                     maHoso: code,
                     tenVanban: ten,
                     loaiThamMuu: loai,
-                    linhVuc: lv,
                     namThuchien: nam,
                     kqRasoat: "Còn phù hợp",
                     kqKiennghi: "Giữ nguyên hiệu lực",
@@ -4477,7 +4228,6 @@
             // Triggered at Step 6, final checks
             const code = document.getElementById('t3-ma').value;
             const loai = document.getElementById('t3-loai').value;
-            const lv = document.getElementById('t3-linhvuc').value;
             const nam = document.getElementById('t3-nam').value;
             const ten = document.getElementById('t3-vb-ten').value.trim();
             const so = document.getElementById('t3-vb-so').value.trim();
@@ -4551,7 +4301,6 @@
                 const item = dbTab3.find(x => x.id === standardEditTargetIdTab3);
                 if (item) {
                     item.loaiThamMuu = loai;
-                    item.linhVuc = lv;
                     item.namThuchien = nam;
                     item.tenVanban = ten;
                     item.soKieu = so;
@@ -4604,7 +4353,6 @@
                     coquanBanhanh: cq,
                     ngayBanhanh: ngay,
                     loaiThamMuu: loai,
-                    linhVuc: lv,
                     namThuchien: nam,
                     kqRasoat: kq,
                     kqKiennghi: kn,
@@ -4635,169 +4383,97 @@
             renderTab3Table();
             updateKPIs();
             
-            // if detail view is open, refresh it
-            if (!document.getElementById('t3-detail-pane').classList.contains('hidden')) {
-                viewDetailTab3(standardEditTargetIdTab3 || dbTab3.length);
-            }
         }
 
-        // Details inline pane viewer (UC235.MH03)
+        // Màn chi tiết hồ sơ (UC235.MH03)
         let currentDetailViewIdTab3 = null;
 
         function viewDetailTab3(id) {
-            currentDetailViewIdTab3 = id;
             const item = dbTab3.find(x => x.id === id);
             if (!item) return;
-            
-            const detailBody = document.getElementById('t3-detail-body');
-            
-            // Generate dynamic specialization labels
-            let specHtml = '';
-            if (item.loaiThamMuu === "Hệ thống hóa") {
-                specHtml = `
-                    <div class="detail-item detail-val-block">
-                        <span class="detail-label">Thông tin Hệ thống hóa:</span>
-                        <div style="background-color:#F8FAFC; padding: 10px; border-radius: var(--border-radius-sm); border: 1px solid var(--border-color); margin-top:5px; font-size:12px;">
-                            <div>Kỳ hệ thống hóa: <strong>${item.hnVbgoc || '-'}</strong></div>
-                            <div style="margin-top: 4px;">Thời điểm hệ thống hóa: <span>${item.hnVbsuadoi || '-'}</span></div>
-                            <div style="margin-top: 4px;">Kết quả xếp loại: <span>${item.hnSo || '-'}</span></div>
-                            <div style="margin-top: 4px;">Loại danh mục đầu ra: <span>${item.hnNguoiky || '-'}</span></div>
-                        </div>
-                    </div>
-                `;
-            } else if (item.loaiThamMuu === "Pháp điển") {
-                specHtml = `
-                    <div class="detail-item detail-val-block">
-                        <span class="detail-label">Thông tin Pháp điển hệ thống:</span>
-                        <div style="background-color:#F8FAFC; padding: 10px; border-radius: var(--border-radius-sm); border: 1px solid var(--border-color); margin-top:5px; font-size:12px;">
-                            <div>Hình thức thực hiện: <strong>${item.pdHinhthuc || '-'}</strong></div>
-                            <div style="margin-top: 4px;">Chủ đề pháp điển: <span>${item.pdChude || '-'}</span></div>
-                            <div style="margin-top: 4px;">Đề mục pháp điển: <span>${item.pdTen || '-'} (Mã số: ${item.pdMa || '-'})</span></div>
-                            <div style="margin-top: 4px;">Vị trí chèn trong đề mục: <span>${item.pdVitri || '-'}</span></div>
-                            <div style="margin-top: 4px;">Cơ quan thực hiện/phối hợp: <span>${item.pdCoquans || '-'}</span></div>
-                        </div>
-                    </div>
-                `;
-            } else if (item.loaiThamMuu === "Hợp nhất") {
-                specHtml = `
-                    <div class="detail-item detail-val-block">
-                        <span class="detail-label">Thông tin Văn bản Hợp nhất:</span>
-                        <div style="background-color:#F8FAFC; padding: 10px; border-radius: var(--border-radius-sm); border: 1px solid var(--border-color); margin-top:5px; font-size:12px;">
-                            <div>Văn bản gốc: <span>${item.hnVbgoc || '-'}</span></div>
-                            <div style="margin-top: 4px;">Văn bản sửa đổi bổ sung: <span>${item.hnVbsuadoi || '-'}</span></div>
-                            <div style="margin-top: 4px;">Số hiệu văn bản hợp nhất: <strong>${item.hnSo || '-'}</strong></div>
-                            <div style="margin-top: 4px;">Người ký / Ngày ký: <span>${item.hnNguoiky || '-'} (Ngày ký: ${item.hnNgayky || '-'})</span></div>
-                            <div style="margin-top: 4px;">Thời hạn hoàn thành: <span>${item.hnThoihanqd || '-'}</span></div>
-                        </div>
-                    </div>
-                `;
+            currentDetailViewIdTab3 = id;
+
+            const an = v => String(v == null ? '' : v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+            // Trường trống thì không hiện
+            const o = (nhan, v, rong) => v ? `<div class="${rong ? 'rong' : ''}"><span class="nhan">${nhan}</span><span class="gt">${an(v)}</span></div>` : '';
+            const the = (nhan, v, lop) => `<div><span class="nhan">${nhan}</span><span class="badge ${lop}">${an(v)}</span></div>`;
+            const khoi = (ten, noiDung) => `<div class="ct-the"><h4>${ten}</h4>${noiDung}</div>`;
+            const luoi = (...cacO) => `<div class="ct-luoi">${cacO.join('')}</div>`;
+
+            const lopLoai = { 'Rà soát': 'bg-processing' };
+            const lopKq = { 'Còn phù hợp': 'bg-resolved', 'Cần sửa đổi': 'bg-pending', 'Cần bãi bỏ': 'bg-rejected' };
+            const lopTt = { 'Mới tạo': 'bg-new', 'Đang thực hiện': 'bg-processing', 'Hoàn thành': 'bg-resolved' };
+
+            let chuyenMon = '';
+            if (item.loaiThamMuu === 'Hệ thống hóa') {
+                chuyenMon = khoi('Thông tin hệ thống hóa', luoi(
+                    o('Tên kỳ hệ thống hóa', item.hnVbgoc), o('Thời điểm hệ thống hóa', item.hnVbsuadoi),
+                    o('Kết quả xếp loại trong danh mục', item.hnSo), o('Loại danh mục đầu ra của kỳ hệ thống hóa', item.hnNguoiky)));
+            } else if (item.loaiThamMuu === 'Pháp điển') {
+                chuyenMon = khoi('Thông tin pháp điển', luoi(
+                    o('Hình thức thực hiện pháp điển', item.pdHinhthuc), o('Đề mục cần cập nhật bổ sung', item.pdDemuccapnhat),
+                    o('Chủ đề pháp điển liên quan', item.pdChude), o('Tên đề mục pháp điển', item.pdTen),
+                    o('Mã số đề mục', item.pdMa), o('Vị trí chèn quy phạm', item.pdVitri), o('Cơ quan thực hiện chính', item.pdCoquans)));
+            } else if (item.loaiThamMuu === 'Hợp nhất') {
+                chuyenMon = khoi('Thông tin văn bản hợp nhất', luoi(
+                    o('Văn bản gốc pháp điển/hợp nhất', item.hnVbgoc), o('Văn bản sửa đổi, bổ sung liên quan', item.hnVbsuadoi),
+                    o('Số hiệu văn bản hợp nhất', item.hnSo), o('Người ký xác thực văn bản hợp nhất', item.hnNguoiky),
+                    o('Ngày ký văn bản hợp nhất', item.hnNgayky), o('Thời hạn hoàn thành kỹ thuật', item.hnThoihanqd),
+                    o('Ghi chú nội dung hợp nhất', item.hnGhichu, true)));
             }
 
-            // Create file list display
-            let filesHtml = '<span style="color:var(--text-muted); font-size:12px;">Không có tệp tài liệu đính kèm</span>';
-            if (item.files.length > 0) {
-                filesHtml = '<div style="display:flex; flex-wrap:wrap; gap:8px;">';
-                item.files.forEach(file => {
-                    filesHtml += `
-                        <div class="file-item" style="min-width: 180px;">
-                            <div class="file-name-container">
-                                <i class="fa-solid fa-file-pdf" style="color:#EF4444; font-size:15px;"></i>
-                                <span class="file-name" style="max-width:130px;">${file}</span>
-                            </div>
-                            <button type="button" class="file-btn file-btn-view" onclick="previewFile('${file}')">Xem</button>
-                        </div>
-                    `;
-                });
-                filesHtml += '</div>';
-            }
+            const tep = item.files || [];
+            const bangTep = !tep.length ? '<div class="ct-trong">Chưa có tài liệu đính kèm.</div>'
+                : `<table class="ct-bang"><thead><tr><th class="giua" style="width:60px">STT</th><th>Tên tài liệu, văn bản</th><th style="width:260px">File đính kèm</th><th class="giua" style="width:110px">Thao tác</th></tr></thead><tbody>${tep.map((f, i) => `
+                    <tr><td class="giua">${i + 1}</td><td>${an(f.replace(/\.[^.]+$/, '').replace(/_/g, ' '))}</td>
+                    <td><a href="#" class="ct-tepten" data-tep="${an(f)}" title="Xem ${an(f)}" onclick="event.preventDefault(); previewFile(this.dataset.tep)"><i class="fa-solid ${/pdf$/i.test(f) ? 'fa-file-pdf' : 'fa-file-word'}"></i>${an(f)}</a></td>
+                    <td class="giua"><button type="button" class="ct-tai" title="Tải xuống" data-tep="${an(f)}" onclick="showToast('Đang tải tài liệu: ' + this.dataset.tep, 'success')"><i class="fa-solid fa-download"></i></button></td></tr>`).join('')}</tbody></table>`;
 
-            detailBody.innerHTML = `
-                <div class="detail-grid">
-                    <div class="detail-item">
-                        <span class="detail-label">Số hồ sơ / Mã hồ sơ</span>
-                        <div class="detail-val" style="font-weight:600; color:var(--primary-color);">${item.maHoso}</div>
-                    </div>
-                    <div class="detail-item">
-                        <span class="detail-label">Lĩnh vực pháp luật / Năm</span>
-                        <div class="detail-val">${item.linhVuc} / Năm thực hiện ${item.namThuchien}</div>
-                    </div>
-                    
-                    <div class="detail-item detail-val-block">
-                        <span class="detail-label">Tên văn bản quy phạm pháp luật</span>
-                        <div class="detail-val" style="font-weight: 500;">${item.tenVanban}</div>
-                    </div>
-                    
-                    <div class="detail-item">
-                        <span class="detail-label">Số hiệu văn bản gốc / Loại văn bản</span>
-                        <div class="detail-val">${item.soKieu || '-'} (${item.loaiVanban || '-'})</div>
-                    </div>
-                    <div class="detail-item">
-                        <span class="detail-label">Cơ quan ban hành / Ngày ban hành</span>
-                        <div class="detail-val">${item.coquanBanhanh || '-'} (${item.ngayBanhanh || '-'})</div>
-                    </div>
+            // Quyền sửa, xóa giống cột «Thao tác» của danh sách
+            const duocSua = currentUserRole === "Lãnh đạo đơn vị" || item.canboPhutrach === currentUser;
+            const nut = (lop, goi, icon, chu, khoa) => khoa
+                ? `<button type="button" class="btn ${lop} ct-khoa" aria-disabled="true" title="${khoa}" onclick="showToast(this.title, 'error')"><i class="fa-solid ${icon}"></i> ${chu}</button>`
+                : `<button type="button" class="btn ${lop}" onclick="${goi}"><i class="fa-solid ${icon}"></i> ${chu}</button>`;
 
-                    <div class="detail-item">
-                        <span class="detail-label">Kết quả rà soát / Kiến nghị</span>
-                        <div class="detail-val">
-                            <span class="badge bg-pending" style="font-weight:600;">${item.kqRasoat}</span>
-                            $\rightarrow$ <span style="font-weight: 500;">${item.kqKiennghi}</span>
-                        </div>
-                    </div>
-                    <div class="detail-item">
-                        <span class="detail-label">Mức độ ưu tiên / Cán bộ rà soát</span>
-                        <div class="detail-val">${item.kqUutien || 'Bình thường'} (${currentUser})</div>
-                    </div>
+            document.getElementById('t3-detail-pane').innerHTML = `
+                <div class="ct-the ct-dau"><h3>Chi tiết hồ sơ tham mưu rà soát, hệ thống hóa, hợp nhất và pháp điển: ${an(item.maHoso)}</h3></div>
+                ${khoi('Thông tin định danh hồ sơ', luoi(
+                    o('Mã hồ sơ tham mưu', item.maHoso), the('Loại tham mưu', item.loaiThamMuu, lopLoai[item.loaiThamMuu] || 'bg-purple'),
+                    o('Năm thực hiện', item.namThuchien), o('Cán bộ phụ trách', item.canboPhutrach)))}
+                ${khoi('Thông tin văn bản quy phạm pháp luật', luoi(
+                    o('Tên văn bản quy phạm pháp luật', item.tenVanban, true), o('Số, ký hiệu văn bản', item.soKieu), o('Loại văn bản', item.loaiVanban),
+                    o('Cơ quan ban hành', item.coquanBanhanh), o('Ngày ban hành văn bản', item.ngayBanhanh)))}
+                ${khoi('Kết quả rà soát và kiến nghị', luoi(
+                    the('Kết quả rà soát tổng thể', item.kqRasoat, lopKq[item.kqRasoat] || 'bg-new'), o('Kiến nghị xử lý', item.kqKiennghi),
+                    o('Cơ quan có thẩm quyền xử lý kiến nghị', item.kqCoquanthamquyen), o('Mức độ ưu tiên', item.kqUutien || 'Bình thường'),
+                    item.kqRasoat === 'Cần sửa đổi' ? o('Nội dung chi tiết đề xuất sửa đổi, bổ sung', item.kqNoidungsang, true) : '',
+                    o('Mâu thuẫn/chồng chéo với văn bản khác', item.kqChongcheo, true), o('Bất cập, vướng mắc thực tiễn', item.kqBatcap, true)))}
+                ${chuyenMon}
+                ${khoi('Tiến độ thực hiện', luoi(
+                    the('Trạng thái hồ sơ tham mưu', item.tiendoTrangthai, lopTt[item.tiendoTrangthai] || 'bg-new'), o('Giai đoạn thực hiện hiện tại', item.tiendoGiaidoan),
+                    o('Căn cứ thực hiện rà soát', item.tiendoCancu), o('Ngày bắt đầu thực hiện', item.tiendoNgaybatdau),
+                    o('Ngày hoàn thành dự kiến', item.tiendoNgaydukien), o('Ngày thực tế hoàn thành', item.tiendoNgaythucte), o('Ghi chú tiến độ', item.tiendoGhichu, true)))}
+                ${khoi('Tài liệu đính kèm', bangTep)}
+                <div class="ct-chan">
+                    <button type="button" class="btn btn-secondary" onclick="closeDetailTab3()">Đóng</button>
+                    ${nut('btn-outline-primary', 'printDetailTab3()', 'fa-print', 'In hồ sơ (PDF)')}
+                    ${nut('btn-danger', 'deleteRecordTab3FromDetail()', 'fa-trash', 'Xóa', duocSua ? '' : 'Chỉ cán bộ phụ trách hồ sơ hoặc Lãnh đạo đơn vị được xóa')}
+                    ${nut('btn-primary', 'openEditStepperModalFromDetail()', 'fa-pen-to-square', 'Chỉnh sửa', duocSua ? '' : 'Chỉ cán bộ phụ trách hồ sơ hoặc Lãnh đạo đơn vị được cập nhật')}
+                </div>`;
 
-                    ${item.kqRasoat === "Cần sửa đổi" ? `
-                        <div class="detail-item detail-val-block">
-                            <span class="detail-label">Nội dung chi tiết kiến nghị sửa đổi</span>
-                            <div class="detail-val" style="background-color:#FFFBEB; padding:6px; border-radius:var(--border-radius-sm); border-left:2px solid var(--accent-color); font-size:12px;">${item.kqNoidungsang || '-'}</div>
-                        </div>
-                    ` : ''}
-
-                    ${item.kqChongcheo || item.kqBatcap ? `
-                        <div class="detail-item">
-                            <span class="detail-label">Xung đột mâu thuẫn văn bản</span>
-                            <div class="detail-val" style="font-size:12px;">${item.kqChongcheo || '-'}</div>
-                        </div>
-                        <div class="detail-item">
-                            <span class="detail-label">Bất cập vướng mắc thực tiễn</span>
-                            <div class="detail-val" style="font-size:12px;">${item.kqBatcap || '-'}</div>
-                        </div>
-                    ` : ''}
-
-                    <!-- Specialized attributes block -->
-                    ${specHtml}
-
-                    <div class="detail-item">
-                        <span class="detail-label">Tiến độ thực hiện / Giai đoạn</span>
-                        <div class="detail-val">
-                            <span class="badge bg-processing">${item.tiendoTrangthai}</span>
-                            - Giai đoạn: <strong>${item.tiendoGiaidoan}</strong>
-                        </div>
-                    </div>
-                    <div class="detail-item">
-                        <span class="detail-label">Thời gian thực hiện</span>
-                        <div class="detail-val">Bắt đầu: ${item.tiendoNgaybatdau} | Hạn dự kiến: ${item.tiendoNgaydukien} ${item.tiendoNgaythucte ? `| Thực tế hoàn thành: <strong>${item.tiendoNgaythucte}</strong>` : ''}</div>
-                    </div>
-                    
-                    <div class="detail-item detail-val-block">
-                        <span class="detail-label">Tài liệu đính kèm kết quả đầu ra</span>
-                        <div class="detail-val" style="border:none; margin-top:5px;">
-                            ${filesHtml}
-                        </div>
-                    </div>
-                </div>
-            `;
-
+            document.getElementById('t3-search-card').style.display = 'none';
+            document.getElementById('t3-list-card').style.display = 'none';
             document.getElementById('t3-detail-pane').classList.remove('hidden');
-            // scroll detail panel into view smoothly
-            document.getElementById('t3-detail-pane').scrollIntoView({ behavior: 'smooth' });
+            window.scrollTo(0, 0);
         }
 
         function closeDetailTab3() {
-            document.getElementById('t3-detail-pane').classList.add('hidden');
+            const man = document.getElementById('t3-detail-pane');
             currentDetailViewIdTab3 = null;
+            if (man.classList.contains('hidden')) return;
+            man.classList.add('hidden');
+            document.getElementById('t3-search-card').style.display = '';
+            document.getElementById('t3-list-card').style.display = '';
         }
 
         function openEditStepperModalFromDetail() {
@@ -4946,5 +4622,416 @@
     <script src="admin-ui-standardizer.js?v=20261221e"></script>
     <script src="btnn_gia_lap_bar.js?v=20261026gl"></script>
     <script src="../../Common/grid_align.js?v=20261029ga7"></script>
+<style data-dong-bo-form>
+/* Tiêu đề cột của lưới danh sách chỉ trên một dòng; bảng rộng thì cuộn ngang */
+body .table-responsive > table > thead th, body .table-container > table > thead th, html body table.uxu-fit > thead > tr > th, html body table.uxu-fit > thead > tr > th:not(.btnn-sticky-act) { white-space: nowrap !important; }
+.table-responsive, .table-container { overflow-x: auto; }
+/* Ô ngày của bộ lọc: icon lịch ở góc phải */
+#t1-filter-start.form-control, #t1-filter-end.form-control, #t3-filter-startdate.form-control, #t3-filter-enddate.form-control { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 448 512'%3E%3Cpath fill='%236B7280' d='M152 24c0-13.3-10.7-24-24-24s-24 10.7-24 24V64H64C28.7 64 0 92.7 0 128v16 48V448c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V192 144 128c0-35.3-28.7-64-64-64H344V24c0-13.3-10.7-24-24-24s-24 10.7-24 24V64H152V24zM48 192H400V448c0 8.8-7.2 16-16 16H64c-8.8 0-16-7.2-16-16V192z'/%3E%3C/svg%3E") !important; background-repeat: no-repeat !important; background-position: right 10px center !important; background-size: 14px 14px !important; padding-right: 32px !important; }
+/* Đồng nhất form Thêm mới theo màn «Thêm mới Kiểm tra công tác BTNN»: tiêu đề «Thêm mới + tên», nút «Quay lại» bên phải */
+.section-title:has(> [id$="form-title"]), .form-page-header:has(> #fpTieuDe) { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.section-title > [id$="form-title"], .form-page-header > #fpTieuDe { font-size: 20px !important; font-weight: 600 !important; color: #1E3A8A !important; }
+.section-title > [id$="form-title"] > i, .form-page-header > #fpTieuDe > i { display: none !important; }
+.nut-quay-lai { background: #fff !important; color: #374151 !important; border: 1px solid #D1D5DB !important; border-radius: 6px; padding: 6px 14px !important; font-size: 14px !important; font-weight: 400 !important; display: inline-flex; align-items: center; gap: 6px; }
+.nut-quay-lai:hover { background: #F3F4F6 !important; }
+/* Vùng tải tệp cũ được thay bằng bảng tài liệu chuẩn BTNN */
+html body .tlkt-an.tlkt-an.tlkt-an.tlkt-an { display: none !important; } /* đủ mạnh để thắng luật .admin-compact-filter của admin-ui-standardizer.js */
+.tlkt-vung { border: 0 !important; padding: 0 !important; background: none !important; cursor: default !important; text-align: left !important; min-height: 0 !important; box-shadow: none !important; }
+.tlkt-vung > :not(.tlkt-host) { display: none !important; }
+/* Luật CSS cũ của vùng kéo thả (biểu tượng to, màu xám) không áp vào bảng tài liệu */
+.tlkt-vung .tlkt-host i { font-size: inherit !important; color: inherit !important; margin: 0 !important; display: inline !important; }
+.tlkt-trong { color: #6B7280; font-style: italic; font-size: 13px; padding: 6px 0; }
+.form-page-header > #fpTieuDe { text-transform: none !important; }
+#fp .tlkt-host .tlkt-sec-title { display: none; } /* trang Hợp tác đã có tiêu đề nhóm «Tài liệu đính kèm» */
+/* Nhiều bảng tài liệu liền nhau: tách mỗi loại tài liệu thành khối riêng cho dễ nhìn */
+html body .form-group:has(.tlkt-host) ~ .form-group:has(.tlkt-host) { margin-top: 24px !important; padding-top: 18px !important; border-top: 1px dashed #CBD5E1 !important; }
+html body .tlkt-host .tlkt-sec-title { margin-bottom: 8px; }
+/* Bảng tài liệu đính kèm: độ rộng cột cố định, các bảng trên cùng màn hình thẳng cột với nhau dù tên tệp dài ngắn khác nhau */
+html body .tlkt-host .tlkt-table { table-layout: fixed; width: 100%; }
+html body .tlkt-host .tlkt-table th:nth-child(1) { width: 60px !important; }
+html body .tlkt-host .tlkt-table th:nth-child(2) { width: auto !important; }
+html body .tlkt-host .tlkt-table th:nth-child(3) { width: 260px !important; }
+html body .tlkt-host .tlkt-table.tlkt-table th { background: #F1F5F9 !important; color: #475569 !important; font-size: 14px !important; font-weight: 600 !important; padding: 11px 12px !important; }
+html body .tlkt-host .tlkt-table.tlkt-table td { padding: 12px !important; font-size: 14px !important; vertical-align: middle !important; }
+html body .tlkt-host .tlkt-sec-title.tlkt-sec-title { font-size: 16px !important; font-weight: 600 !important; color: #1E3A8A !important; margin-bottom: 12px !important; }
+html body .tlkt-host .tlkt-sec-title.tlkt-sec-title i { color: #1E3A8A !important; }
+html body .tlkt-host .tlkt-table.tlkt-table.tlkt-table.tlkt-table tr > th:nth-child(4) { width: 110px !important; min-width: 110px !important; max-width: none !important; }
+html body .tlkt-host .tlkt-table .tlkt-file { display: flex !important; align-items: center; min-width: 0; }
+html body .tlkt-host .tlkt-table .tlkt-file span { min-width: 0; white-space: normal !important; overflow-wrap: anywhere; } /* tên tệp dài thì xuống dòng, không đẩy rộng cột */
+html body .tlkt-host .tlkt-table .tlkt-file i, html body .tlkt-host .tlkt-table .tlkt-file small { flex: none; }
+</style>
+<script src="btnn_tai_lieu_kem_theo.js?v=20261109tl1"></script>
+<script data-dong-bo-form>
+/* Đồng nhất form Thêm mới theo màn «Thêm mới Kiểm tra công tác BTNN»:
+   - Nút «Đóng» ở tiêu đề form đổi thành «Quay lại».
+   - Vùng «Click để chọn tài liệu», nút «Tải tài liệu lên» thay bằng bảng tài liệu chuẩn BTNN (btnn_tai_lieu_kem_theo.js):
+     STT | Tên tài liệu, văn bản | File đính kèm (Tải file) | Thao tác (Xem file, Xóa), nút «Thêm tài liệu» dưới bảng.
+     Tệp đã có của hồ sơ (khi Sửa) hiện thành các dòng của bảng. */
+(function () {
+    var dem = 0;
+    var DUOI = /\.(pdf|docx?|xlsx?|zip|rar|jpe?g|png)$/i;
+    function tenTep(dss) {
+        var ten = [];
+        dss.forEach(function (ds) { ds.querySelectorAll('*').forEach(function (e) {
+            if (e.children.length) return;
+            var t = (e.textContent || '').trim();
+            if (DUOI.test(t) && ten.indexOf(t) < 0) ten.push(t);
+        }); });
+        return ten;
+    }
+    function quayLai() {
+        document.querySelectorAll('.section-title > button').forEach(function (b) {
+            if (b.dataset.quayLai || !b.parentElement.querySelector('[id$="form-title"]')) return;
+            if (!/Đóng|Quay lại/.test(b.textContent)) return;
+            b.dataset.quayLai = '1';
+            b.className = 'btn nut-quay-lai';
+            b.innerHTML = '<i class="fa-solid fa-arrow-left"></i> Quay lại';
+        });
+        var h = document.querySelector('.form-page-header');
+        var huy = document.getElementById('btnHuyForm');
+        if (h && huy && document.getElementById('fpTieuDe') && !h.querySelector('.nut-quay-lai')) {
+            var b = document.createElement('button');
+            b.type = 'button'; b.className = 'btn nut-quay-lai';
+            b.innerHTML = '<i class="fa-solid fa-arrow-left"></i> Quay lại';
+            b.addEventListener('click', function () { huy.click(); });
+            h.appendChild(b);
+        }
+    }
+    function thay(vung, laNut) {
+        if (vung.dataset.tlktThay || vung.closest('.tlkt-host, .tlkt-sec') || typeof window.tlktMount !== 'function') return; /* bỏ qua nút nằm trong bảng chuẩn */
+        vung.dataset.tlktThay = '1';
+        var nhom = vung.closest('.form-group') || vung.parentElement;
+        var nhan = nhom.querySelector(':scope > label, :scope > .form-label');
+        var chu = nhan ? nhan.textContent : '';
+        var tieuDe = chu.replace(/\*/g, '').replace(/\([^)]*MB[^)]*\)/i, '').replace(/\(khi lưu\)/i, '').trim() || 'Tài liệu đính kèm';
+        /* Mọi danh sách tệp cũ của nhóm (có trang có 02 danh sách: tệp đã lưu và tệp vừa chọn) */
+        var dss = Array.prototype.filter.call(nhom.querySelectorAll('.file-list, [id*="list"], #tepCu'), function (e) { return !vung.contains(e) && !e.parentElement.closest('.file-list, [id*="list"]'); });
+        var host = document.createElement('div');
+        host.id = 'tlkt-host-' + (++dem); host.className = 'tlkt-host';
+        host.addEventListener('click', function (e) { e.stopPropagation(); });
+        if (laNut) { vung.insertAdjacentElement('beforebegin', host); vung.classList.add('tlkt-an'); }
+        else { vung.removeAttribute('onclick'); vung.classList.add('tlkt-vung'); vung.appendChild(host); }
+        if (nhan) nhan.classList.add('tlkt-an');
+        dss.forEach(function (ds) { ds.classList.add('tlkt-an'); });
+        var key = 'dbf' + dem;
+        var oTep = vung.querySelector('input[type=file]');
+        var m = !oTep && /getElementById\('([^']+)'\)/.exec(vung.getAttribute('onclick') || '');
+        if (m) oTep = document.getElementById(m[1]);
+        function nap() {
+            /* Trang tự ẩn vùng tải tệp (chế độ xem): giữ danh sách tệp cũ của trang như trước */
+            var trangAn = !laNut && (vung.style.display === 'none' || vung.classList.contains('hidden') || vung.classList.contains('d-none'));
+            dss.forEach(function (ds) { ds.classList.toggle('tlkt-an', !trangAn); });
+            if (nhan) nhan.classList.toggle('tlkt-an', !trangAn);
+            var rows = tenTep(dss).map(function (t) { return { name: t.replace(/\.[^.]+$/, ''), file: { id: 'cu-' + t, name: t, size: 0 } }; });
+            if (oTep && oTep.disabled) {
+                /* Ô chọn tệp bị khóa (chế độ xem, hồ sơ đã đóng): bảng chỉ đọc, chỉ Xem file, Tải file */
+                var h = typeof window.tlktViewHtml === 'function' ? window.tlktViewHtml(rows, { split: false, title: tieuDe }) : '';
+                host.innerHTML = h || ('<div class="tlkt-sec"><div class="tlkt-sec-title"><i class="fa-solid fa-paperclip"></i> ' + tieuDe + '</div><div class="tlkt-trong">Chưa có tài liệu đính kèm.</div></div>');
+            } else {
+                window.tlktMount(key, host.id, { split: false, noLeader: true, noHint: true, title: tieuDe, required: chu.indexOf('*') >= 0, rows: rows });
+            }
+        }
+        nap();
+        dss.forEach(function (ds) { new MutationObserver(nap).observe(ds, { childList: true, subtree: true, characterData: true }); });
+        if (oTep) new MutationObserver(nap).observe(oTep, { attributes: true, attributeFilter: ['disabled'] });
+        if (!laNut) new MutationObserver(nap).observe(vung, { attributes: true, attributeFilter: ['style', 'class'] });
+        /* Mở lại form (Thêm mới lần sau) thì bảng về trạng thái của hồ sơ đang mở */
+        var dangHien = host.offsetParent !== null;
+        var cha = []; for (var e = vung.parentElement; e && e !== document.body; e = e.parentElement) cha.push(e);
+        var mo = new MutationObserver(function () {
+            var hien = host.offsetParent !== null;
+            if (hien && !dangHien) nap();
+            dangHien = hien;
+        });
+        cha.forEach(function (e) { mo.observe(e, { attributes: true, attributeFilter: ['style', 'class'] }); });
+    }
+    function quet() {
+        quayLai();
+        document.querySelectorAll('.upload-drop-zone, .file-upload-container, .upload-dropzone').forEach(function (v) { thay(v, false); });
+        document.querySelectorAll('button[onclick*=".click()"]').forEach(function (b) { if (b.querySelector('.fa-cloud-arrow-up')) thay(b, true); });
+    }
+    var hen = false;
+    function henQuet() { if (hen) return; hen = true; setTimeout(function () { hen = false; quet(); }, 0); }
+    function khoi() { quet(); new MutationObserver(henQuet).observe(document.body, { childList: true, subtree: true }); }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', khoi); else khoi();
+})();
+</script>
+<style data-dien-mau>
+.nut-dien-mau { background: #fff !important; color: #1E3A8A !important; border: 1px dashed #1E3A8A !important; border-radius: 6px; padding: 6px 14px !important; font-size: 14px !important; font-weight: 400 !important; display: inline-flex; align-items: center; gap: 6px; margin-left: auto; }
+.nut-dien-mau:hover { background: #EFF6FF !important; }
+.nut-dien-mau + .nut-quay-lai { margin-left: 8px; }
+</style>
+<script data-dien-mau>
+/* Chỉ có trong bản mẫu (mockup): nút «Điền dữ liệu mẫu» ở đầu form Thêm mới, Chỉnh sửa, Cập nhật, tự điền các ô còn trống
+   bằng dữ liệu giả để xem thử giao diện, không phải nhập tay. Không thuộc yêu cầu của hệ thống thật. */
+(function () {
+    function dd(d) { return String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + d.getFullYear(); }
+    function cong(n) { var d = new Date(); d.setDate(d.getDate() + n); return d; }
+    function ban(s) { return (s || '').replace(/\*/g, '').replace(/\s+/g, ' ').trim(); }
+    function nhan(el) {
+        var l = el.id && document.querySelector('label[for="' + el.id + '"]');
+        if (!l) { var g = el.closest('.form-group, .mb-3, .field, .fg, td'); if (g) l = g.querySelector('label, .form-label'); }
+        if (!l) { var p = el.previousElementSibling; if (p && /LABEL/.test(p.tagName)) l = p; }
+        return ban(l ? l.textContent : (el.placeholder || el.name || '')).toLowerCase();
+    }
+    function bao(el) { ['input', 'change'].forEach(function (t) { el.dispatchEvent(new Event(t, { bubbles: true })); }); }
+    function laNgay(el) { return el._flatpickr || /dd\/mm/i.test(el.placeholder || '') || el.type === 'date' || /date|ngay/i.test(el.className); }
+    function ngay(l) {
+        if (/sinh/.test(l)) return '15/05/1985';
+        if (/ngày cấp|cấp định danh/.test(l)) return '10/03/2021';
+        if (/thực tế|ban hành|ký|quyết định|văn bản|nghiệm thu/.test(l)) return dd(new Date());
+        if (/kết thúc|đến ngày|hạn|hoàn thành/.test(l)) return dd(cong(30));
+        if (/dự kiến/.test(l)) return dd(cong(7));
+        return dd(new Date());
+    }
+    function so(l, el) {
+        var v = /tỷ lệ|tỉ lệ|%|triệu đồng/.test(l) ? 50 : /kinh phí|tiền|giá trị|vnđ/.test(l) ? 50000000 : /tháng/.test(l) ? 12 : /năm/.test(l) ? new Date().getFullYear() : /số lượng|đại biểu|người/.test(l) ? 20 : 5;
+        if (el.max !== '' && +el.max < v) v = +el.max;
+        if (el.min !== '' && +el.min > v) v = +el.min;
+        return String(v);
+    }
+    function chu(l) {
+        if (/email|thư điện tử/.test(l)) return 'nguyenvanan@example.com';
+        if (/điện thoại|sđt/.test(l)) return '0912345678';
+        if (/cccd|cmnd|định danh|hộ chiếu/.test(l)) return '001085012345';
+        if (/mã số thuế|đăng ký doanh nghiệp/.test(l)) return '0101234567';
+        if (/số đăng ký/.test(l)) return 'DK-2026-000123';
+        if (/hợp đồng/.test(l)) return '15/2026/HĐTC';
+        if (/số hiệu văn bản hợp nhất/.test(l)) return '05/VBHN-BTP';
+        if (/số hiệu|số quyết định|số văn bản|ký hiệu|số, ký hiệu|số qđ/.test(l)) return '125/QĐ-CĐKGDBĐ';
+        if (/mã số đề mục/.test(l)) return '14.1';
+        if (/mã/.test(l)) return 'MAU-2026-001';
+        if (/họ|tên người|cán bộ|người|chủ nhiệm|lãnh đạo|thành viên|đại diện|bên bảo đảm|bên nhận/.test(l)) return /bên nhận/.test(l) ? 'Ngân hàng TMCP Mẫu Việt Nam' : 'Nguyễn Văn An';
+        if (/chức vụ/.test(l)) return 'Phó Trưởng phòng';
+        if (/địa chỉ/.test(l)) return 'Số 58 Trần Phú, phường Ba Đình, Hà Nội';
+        if (/địa điểm/.test(l)) return 'Hội trường Cục, số 58 Trần Phú, Hà Nội';
+        if (/cơ quan|đơn vị|tổ chức/.test(l)) return 'Sở Tư pháp thành phố Hà Nội';
+        if (/tài sản/.test(l)) return 'Xe ô tô con biển số 30A-123.45';
+        if (/từ khóa|chủ đề/.test(l)) return 'Đăng ký biện pháp bảo đảm bằng động sản';
+        if (/tiêu đề|sự kiện/.test(l)) return 'Hội nghị tổng kết công tác đăng ký biện pháp bảo đảm năm 2026';
+        if (/đề tài/.test(l)) return 'Nghiên cứu hoàn thiện pháp luật về đăng ký biện pháp bảo đảm bằng động sản';
+        if (/kế hoạch|chương trình|kỳ/.test(l)) return 'Kế hoạch công tác đăng ký biện pháp bảo đảm năm 2026';
+        if (/công việc|nhiệm vụ/.test(l)) return 'Tổ chức hội thảo trao đổi kinh nghiệm đăng ký biện pháp bảo đảm';
+        if (/văn bản|dự thảo|đề án|dự án|qppl/.test(l)) return 'Thông tư sửa đổi, bổ sung Thông tư hướng dẫn đăng ký biện pháp bảo đảm bằng động sản';
+        if (/căn cứ/.test(l)) return 'Nghị định số 99/2022/NĐ-CP về đăng ký biện pháp bảo đảm';
+        return 'Dữ liệu mẫu';
+    }
+    function doan(l) {
+        if (/kết quả|kết luận|đánh giá/.test(l)) return 'Hoàn thành đúng tiến độ, đáp ứng yêu cầu đề ra.';
+        if (/lý do/.test(l)) return 'Điều chỉnh theo chỉ đạo của Lãnh đạo Cục.';
+        if (/mục tiêu|yêu cầu/.test(l)) return 'Đánh giá việc thực hiện quy định về đăng ký biện pháp bảo đảm, đề xuất giải pháp hoàn thiện.';
+        if (/ghi chú/.test(l)) return 'Dữ liệu mẫu để xem thử giao diện.';
+        return 'Đề nghị hướng dẫn thủ tục đăng ký thay đổi nội dung biện pháp bảo đảm đã đăng ký đối với tài sản là phương tiện giao thông.';
+    }
+    function trong(el) { return !el.value || !String(el.value).trim(); }
+    var soKhoi = 0;
+    function hien(el) { return (el.closest('.form-group, td') || el).getClientRects().length > 0; }
+    function dien(c, chiO) { /* chiO: màn Chỉnh sửa, Cập nhật chỉ điền ô đang hiện, không điền ngầm ô đang ẩn */
+        var dem = 0, els = Array.prototype.slice.call(c.querySelectorAll('input, select, textarea'));
+        els = els.filter(function (el) { return !el.disabled && !el.readOnly && !/^(hidden|file|button|submit|reset|image)$/.test(el.type) && !el.closest('.tlkt-an') && !el.classList.contains('tlkt-name') && !/filter/i.test(el.id || '') && !el.closest('.dd-tim-o') && !/^\s*tìm/i.test(el.placeholder || '') && (!chiO || hien(el)); });
+        /* 1. Ô chọn, nút chọn một, nhóm ô đánh dấu (để hiện các ô phụ thuộc) */
+        els.filter(function (el) { return el.tagName === 'SELECT'; }).forEach(function (el) {
+            var op = el.options[el.selectedIndex];
+            if (!el.multiple && op && op.value !== '' && !/^\s*(--|chọn|lựa chọn)/i.test(op.text)) return;
+            var tot = Array.prototype.filter.call(el.options, function (o) { return o.value !== '' && !o.disabled && !/^\s*(--|chọn|lựa chọn)/i.test(o.text); })[0];
+            if (tot) { tot.selected = true; bao(el); dem++; }
+        });
+        var nhom = {};
+        els.filter(function (el) { return el.type === 'radio' || el.type === 'checkbox'; }).forEach(function (el) {
+            var kh = el.closest('.multiselect-box, .multi-select-dropdown, .checkbox-group, .form-group') || el.parentElement; if (!kh.__dm) kh.__dm = ++soKhoi;
+            var k = el.type + ':' + (el.name || '') + ':' + (el.name ? '' : kh.__dm);
+            (nhom[k] = nhom[k] || []).push(el);
+        });
+        Object.keys(nhom).forEach(function (k) {
+            var g = nhom[k];
+            if (g.some(function (e) { return e.checked; })) return;
+            if (g[0].type === 'checkbox' && g.length < 2) return; /* ô đánh dấu đơn lẻ (ủy quyền, bảo mật…) giữ nguyên */
+            g[0].click(); if (!g[0].checked) { g[0].checked = true; bao(g[0]); } dem++;
+        });
+        /* 2. Ô chữ, ô số, ô ngày, ô đoạn văn */
+        els.forEach(function (el) {
+            if (el.tagName === 'SELECT' || el.type === 'radio' || el.type === 'checkbox' || !trong(el)) return;
+            var l = nhan(el), v;
+            if (el.tagName === 'TEXTAREA') v = doan(l);
+            else if (/tháng\s*\/\s*năm/i.test(el.placeholder || '')) { var dt = cong(/kết thúc/i.test(el.placeholder) ? 365 : 0); v = String(dt.getMonth() + 1).padStart(2, '0') + '/' + dt.getFullYear(); }
+            else if (laNgay(el)) v = ngay(l);
+            else if (el.type === 'number' || /Integer|Decimal/.test(el.dataset.kieu || '') || el.dataset.tien) v = so(l, el);
+            else if (el.type === 'email') v = 'nguyenvanan@example.com';
+            else if (el.type === 'tel') v = '0912345678';
+            else v = chu(l);
+            if (el.maxLength > 0 && v.length > el.maxLength) v = v.slice(0, el.maxLength);
+            if (el._flatpickr) el._flatpickr.setDate(v, true, 'd/m/Y');
+            else if (el.type === 'date') { var p = v.split('/'); el.value = p[2] + '-' + p[1] + '-' + p[0]; bao(el); }
+            else { el.value = v; bao(el); }
+            dem++;
+        });
+        /* 3. Bảng tài liệu đính kèm chuẩn: tên tài liệu và một tệp giả */
+        c.querySelectorAll('.tlkt-host:not(.tlkt-an)').forEach(function (h) {
+            if (chiO && !h.getClientRects().length) return;
+            var tr = h.querySelector('.tlkt-table tbody tr'); if (!tr) return;
+            var td = ban((h.querySelector('.tlkt-sec-title') || {}).textContent) || 'Tài liệu đính kèm';
+            var n = tr.querySelector('input.tlkt-name');
+            if (n && trong(n)) { n.value = td; bao(n); dem++; }
+            var f = tr.querySelector('input[type=file]');
+            if (f && !tr.querySelector('.tlkt-file') && window.DataTransfer) {
+                try { var dt = new DataTransfer(); dt.items.add(new File(['Tệp mẫu'], td.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/[^a-z0-9]+/g, '_').slice(0, 40).replace(/_+$/, '') + '.pdf', { type: 'application/pdf' })); f.files = dt.files; f.dispatchEvent(new Event('change', { bubbles: true })); dem++; } catch (e) {}
+            }
+        });
+        return dem;
+    }
+    function bam(nut) {
+        var c = nut.closest('.card-section, .form-page, #fp, .modal-content, .ct-man') || document.body;
+        var td = nut.parentElement.querySelector('[id$="form-title"], #fpTieuDe, h3'), chiO = !(td && /Thêm mới/.test(td.textContent));
+        var n = typeof window.dienMauRieng === 'function' ? window.dienMauRieng(c) : 0; n += dien(c, chiO);
+        setTimeout(function () { n += dien(c, chiO); /* lượt 2: ô vừa hiện ra sau khi chọn */
+            var tb = !n ? 'Không còn ô trống nào để điền dữ liệu mẫu.' : 'Đã điền dữ liệu mẫu vào ' + n + ' ô còn trống. Kiểm tra lại rồi bấm Lưu.';
+            if (typeof window.showToast === 'function') { if (/isError/.test(String(window.showToast))) window.showToast(tb); else window.showToast(tb, 'success'); }
+            else if (window.UI && typeof window.UI.toast === 'function') window.UI.toast(tb, 'success');
+        }, 150);
+    }
+    function gan() {
+        document.querySelectorAll('.nut-quay-lai').forEach(function (q) {
+            var cha = q.parentElement, td = cha.querySelector('[id$="form-title"], #fpTieuDe');
+            var laThem = td && /^\s*(Thêm mới|Chỉnh sửa|Cập nhật)/.test(td.textContent.trim());
+            var nut = cha.querySelector('.nut-dien-mau');
+            if (!nut && laThem) {
+                nut = document.createElement('button');
+                nut.type = 'button'; nut.className = 'btn nut-dien-mau';
+                nut.title = 'Tự điền dữ liệu giả vào các ô còn trống để xem thử (chỉ có trong bản mẫu)';
+                nut.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i> Điền dữ liệu mẫu';
+                nut.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); bam(nut); });
+                cha.insertBefore(nut, q);
+            }
+            if (nut) nut.style.display = laThem ? '' : 'none';
+        });
+    }
+    var hen = false;
+    function henGan() { if (hen) return; hen = true; setTimeout(function () { hen = false; gan(); }, 0); }
+    function khoi() { gan(); new MutationObserver(henGan).observe(document.body, { childList: true, subtree: true, characterData: true }); }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', khoi); else khoi();
+})();
+</script>
+<script data-an-quay-lai>
+/* Form đã có nút «Hủy bỏ» (hoặc «Đóng» ở màn xem chi tiết) ở chân form thì ẩn nút «Quay lại» ở tiêu đề (hai nút cùng việc: đóng form, về danh sách).
+   Form không có «Hủy bỏ» (ví dụ màn xem chi tiết chỉ đọc) vẫn giữ «Quay lại» để có lối ra.
+   «Quay lại» trong chân form có nhiều bước là lùi về bước trước, không bị ẩn. */
+(function () {
+    function chay() {
+        document.querySelectorAll('.nut-quay-lai').forEach(function (q) {
+            var c = q.closest('.card-section, .form-page, #fp') || q.parentElement;
+            var coHuy = Array.prototype.some.call(c.querySelectorAll('button'), function (b) {
+                return b !== q && b.offsetParent && /^(Hủy bỏ|Đóng)$/.test(b.textContent.trim());
+            });
+            var muon = coHuy ? 'none' : '';
+            if (q.style.display !== muon) { if (muon) q.style.setProperty('display', 'none', 'important'); else q.style.removeProperty('display'); }
+        });
+    }
+    var hen = false;
+    function henChay() { if (hen) return; hen = true; setTimeout(function () { hen = false; chay(); }, 0); }
+    function khoi() { chay(); new MutationObserver(henChay).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['style', 'class'] }); }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', khoi); else khoi();
+})();
+</script>
+<style data-o-ngay>
+/* Ô ngày trong form Thêm mới, Sửa, Xem chi tiết: icon lịch bên phải, giống ô ngày của bộ lọc */
+input.o-ngay.form-control { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 448 512'%3E%3Cpath fill='%236B7280' d='M152 24c0-13.3-10.7-24-24-24s-24 10.7-24 24V64H64C28.7 64 0 92.7 0 128v16 48V448c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V192 144 128c0-35.3-28.7-64-64-64H344V24c0-13.3-10.7-24-24-24s-24 10.7-24 24V64H152V24zM48 192H400V448c0 8.8-7.2 16-16 16H64c-8.8 0-16-7.2-16-16V192z'/%3E%3C/svg%3E") !important; background-repeat: no-repeat !important; background-position: right 10px center !important; background-size: 14px 14px !important; padding-right: 32px !important; }
+/* Ô ngày bị khóa (hệ thống tự điền, màn xem chi tiết): nền xám, icon nhạt, không mở lịch */
+input.o-ngay.form-control[readonly], input.o-ngay.form-control:disabled { background-color: #F3F4F6 !important; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 448 512'%3E%3Cpath fill='%23C4C9D2' d='M152 24c0-13.3-10.7-24-24-24s-24 10.7-24 24V64H64C28.7 64 0 92.7 0 128v16 48V448c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V192 144 128c0-35.3-28.7-64-64-64H344V24c0-13.3-10.7-24-24-24s-24 10.7-24 24V64H152V24zM48 192H400V448c0 8.8-7.2 16-16 16H64c-8.8 0-16-7.2-16-16V192z'/%3E%3C/svg%3E") !important; cursor: not-allowed; }
+</style>
+<script data-o-ngay>
+/* Gắn lịch chọn ngày (dd/mm/yyyy) cho mọi ô ngày trong form; ô ngày của bộ lọc đã có lịch riêng nên bỏ qua.
+   Ô ngày: chữ gợi ý dd/mm/yyyy, hoặc ô bị khóa có nhãn bắt đầu bằng «Ngày» (ví dụ «Ngày tạo», «Ngày lập hồ sơ»). */
+(function () {
+    function nhan(el) {
+        var g = el.closest('.form-group'); var l = g && g.querySelector('label');
+        return l ? l.textContent.replace(/\*/g, '').trim() : '';
+    }
+    function laONgay(el) {
+        if (el.type !== 'text' || /filter/i.test(el.id || '') || el.dataset.oNgay) return false;
+        if (/^dd\/mm\/yyyy$/i.test(el.placeholder || '')) return true;
+        return el.readOnly && /^Ngày/.test(nhan(el));
+    }
+    function khoa(el) { return el.readOnly || el.disabled; }
+    function gan() {
+        document.querySelectorAll('input.form-control').forEach(function (el) {
+            if (!laONgay(el)) return;
+            el.dataset.oNgay = '1';
+            el.classList.add('o-ngay');
+            if (!el.placeholder) el.placeholder = 'dd/mm/yyyy';
+            if (typeof window.flatpickr !== 'function' || el._flatpickr) return;
+            window.flatpickr(el, {
+                dateFormat: 'd/m/Y', allowInput: true, disableMobile: true,
+                onOpen: function (d, s, fp) { if (khoa(el)) fp.close(); },
+                onChange: function () { el.dispatchEvent(new Event('change', { bubbles: true })); }
+            });
+        });
+    }
+    var hen = false;
+    function henGan() { if (hen) return; hen = true; setTimeout(function () { hen = false; gan(); }, 0); }
+    function khoi() { gan(); new MutationObserver(henGan).observe(document.body, { childList: true, subtree: true }); }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', khoi); else khoi();
+})();
+</script>
+<style data-nut-dong>
+/* Cột «Thao tác»: bấm vào dòng để xem chi tiết nên không hiện nút «Xem»; màu nút Sửa, Xóa đặt ngay tại trang để không phụ thuộc tệp dùng chung */
+html body td .action-icon[title^="Xem chi tiết"] { display: none !important; }
+html body td .action-icon:has(> .fa-pen-to-square), html body td .action-icon:has(> .fa-trash) { width: 32px !important; height: 32px !important; padding: 0 !important; display: inline-flex !important; align-items: center; justify-content: center; border-radius: 6px !important; }
+html body td .action-icon:has(> .fa-pen-to-square) { background: #ECFDF5 !important; border: 1px solid #A7F3D0 !important; color: #047857 !important; }
+html body td .action-icon:has(> .fa-trash) { background: #FEF2F2 !important; border: 1px solid #FECACA !important; color: #DC2626 !important; }
+html body tr:has(.action-icon[title^="Xem chi tiết"]) { cursor: pointer; }
+/* Khung thông báo nổi không che các nút ở góc dưới bên phải */
+.toast-container { pointer-events: none !important; }
+.toast-container .toast.active { pointer-events: auto; }
+</style>
+<script data-nut-dong>
+/* Bấm vào dòng mở chi tiết, kể cả khi tệp admin-ui-standardizer.js không tải được */
+document.addEventListener('click', function (e) {
+    var tr = e.target.closest && e.target.closest('tbody tr');
+    if (!tr || tr.classList.contains('admin-row-clickable') || e.target.closest('button, a, input, select, textarea, label')) return;
+    var b = tr.querySelector('.action-icon[title^="Xem chi tiết"]');
+    if (b && b.closest('tr') === tr) b.click();
+});
+</script>
+<!-- Nút khóa trong cột «Thao tác»: rê chuột vẫn hiện lý do, bấm vào không mở màn chi tiết của dòng -->
+<style data-nut-khoa>
+html body table tbody td:last-child button:is([disabled], .disabled, [style*="pointer-events: none"]) { pointer-events: auto !important; cursor: not-allowed !important; }
+</style>
+<script data-nut-khoa>
+document.addEventListener('click', function (e) {
+    var o = e.target.closest ? e.target.closest('table tbody td:last-child') : null;
+    if (!o || !o.querySelector('button[title], button[aria-label]') || o.querySelector('input, select, textarea')) return;
+    var n = e.target.closest('button, a');
+    if (n && !n.disabled && !n.classList.contains('disabled') && !/pointer-events: *none/.test(n.getAttribute('style') || '')) return;
+    e.stopPropagation(); e.preventDefault();
+}, true);
+</script>
+<!-- Màn chi tiết hồ sơ rà soát: khối trắng xếp dọc, giống màn chi tiết Hướng dẫn chuyên môn -->
+<style data-ct3>
+html body .ct-man { background: transparent !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; margin: 0 !important; }
+html body .ct-the { background: #fff; border: 1px solid #E2E8F0; border-radius: 8px; padding: 18px 20px; margin-bottom: 14px; box-shadow: 0 1px 2px rgba(15,23,42,.04); }
+html body .ct-dau h3 { font-size: 20px !important; font-weight: 600 !important; color: #1E3A8A !important; margin: 0 !important; }
+html body .ct-dau p { font-size: 15px !important; color: #334155; margin: 6px 0 0 !important; }
+html body .ct-the > h4 { font-size: 16px !important; font-weight: 600 !important; color: #1E3A8A !important; margin: 0 0 16px !important; padding: 0 0 10px !important; border: 0 !important; border-bottom: 1px solid #E2E8F0 !important; }
+html body .ct-luoi { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px 24px; grid-auto-flow: dense; }
+html body .ct-luoi .rong { grid-column: 1 / -1; }
+html body .ct-luoi .nhan { display: block; font-size: 13px; font-weight: 500; color: #64748B; margin-bottom: 4px; }
+html body .ct-luoi .gt { display: block; font-size: 14px; font-weight: 500; line-height: 1.55; color: #1E293B; overflow-wrap: anywhere; white-space: pre-line; }
+html body .ct-the table.ct-bang { width: 100%; table-layout: fixed; border-collapse: collapse; margin: 0; }
+html body .ct-the table.ct-bang th { background: #F1F5F9 !important; color: #334155 !important; font-size: 13px !important; font-weight: 600 !important; text-align: left !important; padding: 10px 12px !important; border-bottom: 1px solid #E2E8F0; white-space: nowrap; }
+html body .ct-the table.ct-bang td { font-size: 14px !important; color: #1E293B; padding: 10px 12px !important; border-bottom: 1px solid #F1F5F9; overflow-wrap: anywhere; vertical-align: middle; }
+html body .ct-the table.ct-bang th.giua, html body .ct-the table.ct-bang td.giua { text-align: center !important; }
+html body .ct-tai { display: inline-flex !important; visibility: visible !important; align-items: center; justify-content: center; width: 28px; height: 28px; border: 1px solid #BFDBFE; border-radius: 6px; background: #EFF6FF; color: #2563EB; cursor: pointer; }
+html body .ct-chan { position: sticky; bottom: 0; z-index: 20; display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; background: #fff; border: 1px solid #E2E8F0; border-radius: 8px; padding: 12px 20px; box-shadow: 0 -2px 8px rgba(15,23,42,.05); }
+@media (max-width: 1100px) { html body .ct-luoi { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+html body .ct-the .ct-phu { font-size: 14px; font-weight: 600; color: #334155; margin: 20px 0 10px; }
+html body .ct-the > h4 + .ct-phu { margin-top: 0; }
+html body .ct-the .ct-luoi + .ct-luoi, html body .ct-the .ct-bang + .ct-luoi, html body .ct-the .ct-trong + .ct-luoi { margin-top: 20px; }
+html body .ct-the .ct-trong { font-size: 14px; color: #64748B; }
+html body .ct-the .ct-tepten { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html body .ct-the a.ct-tepten { color: #1E3A8A; text-decoration: none; }
+html body .ct-the a.ct-tepten:hover { text-decoration: underline; }
+html body .ct-the a.ct-tepten i { margin-right: 8px; }
+html body .ct-chan .ct-khoa { opacity: .45; cursor: not-allowed; }
+</style>
 </body>
 </html>

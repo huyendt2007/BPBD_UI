@@ -7844,16 +7844,15 @@
             }
 
             // Sinh Văn bản kiến nghị theo Mẫu 35/BTNN (khối lặp theo từng người thi hành công vụ gây thiệt hại)
+            // Không bắt buộc nhập người thi hành công vụ gây thiệt hại trước khi tải (SRS MH04 chức năng 11):
+            // chưa có cán bộ hoặc Kết quả = Không xác định được: vẫn tải mẫu, khối cán bộ để trống; có cán bộ: mỗi người 01 khối
             function ykhdDownloadMau35() {
-                const officers = activeDossier.refundOfficers || [];
-                if (!officers.length) {
-                    // [MSG-ERR-BTNN-HT-007] dưới bảng danh sách cán bộ; không tải (SRS sửa 16/11/2026, câu 1 đợt 2)
-                    const e = document.getElementById('ht2OfficerError');
-                    if (e) { e.innerText = 'Vui lòng ghi nhận tối thiểu một người thi hành công vụ gây thiệt hại trước khi thực hiện thao tác này.'; e.style.display = 'block'; e.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
-                    return;
-                }
+                const kq = document.querySelector('input[name="ht2KetQua"]:checked');
+                const khongXd = (kq ? kq.value : (activeDossier.ketQuaXacDinh || '')) === 'Không xác định được người thi hành công vụ gây thiệt hại';
+                const officers = khongXd ? [] : (activeDossier.refundOfficers || []);
                 const code = activeDossier.maVuViec || activeDossier.code || '';
-                showToast(`Đang tải Mau_35_BTNN_Van_ban_kien_nghi_hoan_tra_${code}.docx (${officers.length} cán bộ)...`, 'success');
+                const ghiChu = officers.length ? `${officers.length} cán bộ` : 'khối cán bộ để trống để tự điền';
+                showToast(`Đang tải Mau_35_BTNN_Van_ban_kien_nghi_hoan_tra_${code}.docx (${ghiChu})...`, 'success');
             }
 
             function ykhdPrepareOfficerModal(o) {

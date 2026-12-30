@@ -33,6 +33,9 @@ var NKDV_STEPS = [
     ['Y_KIEN_DE_NGHI_CHUA_THUC_HIEN_PHDD', 'Ý kiến đề nghị chưa thực hiện phục hồi danh dự (vụ việc chỉ yêu cầu phục hồi danh dự)', 18],
     ['VU_VIEC_HOAN_THANH', 'Hoàn thành phục hồi danh dự (vụ việc chỉ yêu cầu phục hồi danh dự)', 19],
     ['CHUYEN_CQGQBT', 'Văn bản chuyển hồ sơ sang cơ quan giải quyết bồi thường khác', 21],
+    // [dvc26] Vụ việc chỉ yêu cầu phục hồi danh dự: Chuyển chuyên viên phụ trách trực tiếp lần đầu, không gửi tệp
+    ['CU_NGUOI_PHUC_HOI_DANH_DU', 'Chuyển chuyên viên phụ trách trực tiếp tại Cử người phục hồi danh dự (vụ việc chỉ yêu cầu phục hồi danh dự)', 26],
+    ['TIEP_TUC_PHUC_HOI_DANH_DU', 'Tiếp tục thực hiện phục hồi danh dự (vụ việc chỉ yêu cầu phục hồi danh dự)', 27],
     // [dvc14] Xác định CQGQBT: hồ sơ XD- có Mã hồ sơ DVC (Hình thức tiếp nhận Dịch vụ công)
     ['KET_QUA_XDCQ', 'Văn bản kết quả xác định cơ quan giải quyết bồi thường', 22],
     ['XDCQ_YEU_CAU_BO_SUNG', 'Văn bản yêu cầu bổ sung hồ sơ (Xác định cơ quan giải quyết bồi thường)', 23],

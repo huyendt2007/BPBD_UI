@@ -510,21 +510,18 @@ function fillStaticOptions() {
     document.querySelectorAll('[data-officer-select]').forEach(s => { s.innerHTML = optionsHtml; });
 }
 
-// Mặc định: Tab Phiếu đăng ký 3 tháng gần nhất; Tab Yêu cầu cung cấp thông tin / bản sao từ ngày 01 của tháng hiện tại
+// Mặc định mọi tab: Từ ngày để trống (không giới hạn ngày bắt đầu), Đến ngày là ngày hiện tại
 function setDefaultDates(group) {
-    const today = new Date();
     const prefix = group === 'registration' ? 'cb' : serviceState[group].prefix;
-    const from = group === 'registration'
-        ? new Date(today.getFullYear(), today.getMonth() - 3, today.getDate())
-        : new Date(today.getFullYear(), today.getMonth(), 1);
-    setDateValue(`${prefix}-fromDate`, from);
-    setDateValue(`${prefix}-toDate`, today);
+    setDateValue(`${prefix}-fromDate`, null);
+    setDateValue(`${prefix}-toDate`, new Date());
 }
 
 function setDateValue(id, date) {
     const el = document.getElementById(id);
     if (!el) return;
-    if (el._flatpickr) el._flatpickr.setDate(date, false);
+    if (!date) { if (el._flatpickr) el._flatpickr.clear(false); el.value = ''; }
+    else if (el._flatpickr) el._flatpickr.setDate(date, false);
     else el.value = fmtDate(date);
     el.style.borderColor = '';
 }

@@ -3277,7 +3277,61 @@ const systemPermissions = [
                                                   "id":  "WebAdmin-24-03",
                                                   "name":  "Kiểm tra thử nghiệm ứng dụng hỏi đáp về lĩnh vực nghiệp vụ Bồi thường nhà nước",
                                                   "children":  [
+                                                                   {
+                                                                       "id":  "WebAdmin-24-03-01",
+                                                                       "name":  "Tra cứu kết quả kiểm tra",
+                                                                       "children":  [
 
+                                                                                    ]
+                                                                   },
+                                                                   {
+                                                                       "id":  "WebAdmin-24-03-02",
+                                                                       "name":  "Kiểm tra câu hỏi",
+                                                                       "children":  [
+
+                                                                                    ]
+                                                                   },
+                                                                   {
+                                                                       "id":  "WebAdmin-24-03-03",
+                                                                       "name":  "Đánh giá câu trả lời",
+                                                                       "children":  [
+
+                                                                                    ]
+                                                                   },
+                                                                   {
+                                                                       "id":  "WebAdmin-24-03-04",
+                                                                       "name":  "Cập nhật câu trả lời mong muốn vào thư viện câu hỏi",
+                                                                       "children":  [
+
+                                                                                    ]
+                                                                   }
+                                                               ]
+                                              },
+                                              {
+                                                  "id":  "WebAdmin-24-04",
+                                                  "name":  "Hỏi đáp tự động về lĩnh vực Bồi thường nhà nước",
+                                                  "children":  [
+                                                                   {
+                                                                       "id":  "WebAdmin-24-04-01",
+                                                                       "name":  "Đặt câu hỏi và nhận câu trả lời",
+                                                                       "children":  [
+
+                                                                                    ]
+                                                                   },
+                                                                   {
+                                                                       "id":  "WebAdmin-24-04-02",
+                                                                       "name":  "Chấm điểm, đánh giá câu trả lời",
+                                                                       "children":  [
+
+                                                                                    ]
+                                                                   },
+                                                                   {
+                                                                       "id":  "WebAdmin-24-04-03",
+                                                                       "name":  "Tra cứu lịch sử hỏi đáp",
+                                                                       "children":  [
+
+                                                                                    ]
+                                                                   }
                                                                ]
                                               }
                                           ]

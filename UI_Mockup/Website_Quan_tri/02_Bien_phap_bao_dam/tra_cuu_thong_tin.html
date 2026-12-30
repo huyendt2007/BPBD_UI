@@ -409,6 +409,8 @@
                                 <option value="Bị từ chối">Bị từ chối</option>
                             </select>
                         </div>
+                        <div class="form-group"><label class="form-label">Từ ngày</label><div class="date-filter-wrap"><input type="text" class="form-control flatpickr-input" id="cb-fromDate" placeholder="dd/mm/yyyy"><i class="fa-regular fa-calendar-days"></i></div></div>
+                        <div class="form-group"><label class="form-label">Đến ngày</label><div class="date-filter-wrap"><input type="text" class="form-control flatpickr-input" id="cb-toDate" placeholder="dd/mm/yyyy"><i class="fa-regular fa-calendar-days"></i></div></div>
                         <div class="form-group"><label class="form-label">Loại đăng ký</label>
                             <select class="form-select" id="cb-regType">
                                 <option value="Tất cả" selected>Tất cả</option>
@@ -436,10 +438,8 @@
                         <div class="form-group"><label class="form-label">Loại tài sản</label>
                             <select class="form-select" id="cb-assetType" onchange="onCbAssetTypeChange()"><option value="Tất cả" selected>Tất cả</option></select>
                         </div>
-                        <!-- Bố trí BTNN (07/12/2026): mọi ô lọc nằm trong 01 lưới 04 cột liên tục; khối lọc động theo Loại tài sản (không tiêu đề) và cặp Từ ngày, Đến ngày tiếp nối, không tách hàng lẻ -->
+                        <!-- Bố trí BTNN (07/12/2026): mọi ô lọc nằm trong 01 lưới 04 cột liên tục; Từ ngày, Đến ngày đặt trước Loại đăng ký (cùng một hàng, không đổi chỗ khi chọn loại tài sản); khối lọc động theo Loại tài sản (không tiêu đề) tiếp nối ngay sau Loại tài sản -->
                         <div id="cb-dynamic-filter" hidden></div>
-                        <div class="form-group"><label class="form-label">Từ ngày</label><div class="date-filter-wrap"><input type="text" class="form-control flatpickr-input" id="cb-fromDate" placeholder="dd/mm/yyyy"><i class="fa-regular fa-calendar-days"></i></div></div>
-                        <div class="form-group"><label class="form-label">Đến ngày</label><div class="date-filter-wrap"><input type="text" class="form-control flatpickr-input" id="cb-toDate" placeholder="dd/mm/yyyy"><i class="fa-regular fa-calendar-days"></i></div></div>
                     </div>
                     <div class="lookup-filter-actions">
                         <button class="btn btn-secondary" onclick="resetCanBoSearch()"><i class="fa-solid fa-filter-circle-xmark"></i> Xóa bộ lọc</button>
@@ -714,7 +714,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 <script src="bpbd_yeu_cau_dich_vu_mock.js"></script>
-<script src="tra_cuu_thong_tin.js"></script>
+<script src="tra_cuu_thong_tin.js?v=20261230tn"></script>
     <script src="admin-ui-standardizer.js?v=20261221e"></script>
     <script src="bpbd_filter_toggle.js"></script>
     <script src="../../Common/grid_align.js?v=20261030s2"></script>

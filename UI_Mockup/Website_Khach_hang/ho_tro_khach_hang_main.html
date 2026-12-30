@@ -861,7 +861,7 @@
     <script src="../Common/quy_tac_font_chu.js?v=20261225b" defer></script>
 </head>
 
-<body class="in-iframe" style="background: #FFFFFF; margin: 0; padding: 6px 12px; font-family: var(--font-family, 'Inter', system-ui, -apple-system, sans-serif); height: 100vh; overflow: hidden; box-sizing: border-box;">
+<body class="in-iframe" style="background: #FFFFFF; margin: 0; padding: 6px 12px; font-family: var(--font-family, 'Inter', system-ui, -apple-system, sans-serif); height: 100vh; overflow-y: auto; box-sizing: border-box;">
 
     <style>
         /* REQ-UI-SUPPORT-MODAL-03: Single Screen Layout & Fixed Modal Centering */
@@ -1143,6 +1143,10 @@
         }
         .nut-xoa-tu-khoa:hover { background: #E2E8F0; color: var(--text-main); }
         .o-tim-xoa.co-chu .nut-xoa-tu-khoa { display: inline-flex; }
+        /* Tab Bồi thường nhà nước (UC513) giữ cách cũ: nút Xóa bộ lọc, không có icon × trong ô tìm */
+        #nut-xoa-loc-faq-btnn { display: none; }
+        body.faq-btnn #nut-xoa-loc-faq-btnn { display: inline-flex; }
+        body.faq-btnn #faq-filter-wrap .nut-xoa-tu-khoa { display: none !important; }
 
         /* Màn chi tiết câu hỏi thường gặp, mở trong cùng tab (UC280_UC513.MH02) */
         #screen-faq-detail { display: none; height: 100%; overflow-y: auto; }
@@ -1657,6 +1661,7 @@
 
                 <div
                     style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 15px; border-top: 1px solid var(--border-color); padding-top: 15px;">
+                    <button class="btn btn-outline-primary" id="nut-xoa-loc-faq-btnn" onclick="resetFaqsFilter()">Xóa bộ lọc</button>
                     <button class="btn btn-primary" onclick="searchFaqs()"><i class="fa fa-search"></i> Tìm
                         kiếm</button>
                 </div>
@@ -1669,7 +1674,7 @@
                         <tr>
                             <th style="width: 60px; text-align: center;">STT</th>
                             <th style="width: 35%;">Tiêu đề câu hỏi</th>
-                            <th>Nội dung tóm tắt</th>
+                            <th id="faq-cot-noi-dung">Nội dung trả lời</th>
                         </tr>
                     </thead>
                     <tbody id="faqs-table-body">
@@ -2288,6 +2293,9 @@
             currentFaqTab = category;
             document.getElementById('tab-faq-bpbd').className = `tab-btn ${category === 'BPBD' ? 'active' : ''}`;
             document.getElementById('tab-faq-btnn').className = `tab-btn ${category === 'BTNN' ? 'active' : ''}`;
+            document.body.classList.toggle('faq-btnn', category === 'BTNN');
+            // Tab Biện pháp bảo đảm: cột "Nội dung trả lời"; tab Bồi thường nhà nước giữ tên cũ "Nội dung tóm tắt"
+            document.getElementById('faq-cot-noi-dung').textContent = category === 'BTNN' ? 'Nội dung tóm tắt' : 'Nội dung trả lời';
             applyFaqsFilter();
         }
 
@@ -2351,7 +2359,12 @@
             document.getElementById('faq-filter-wrap').classList.remove('co-chu');
             faqFilter = { title: '' };
             applyFaqsFilter();
-            o.focus();
+            if (currentFaqTab === 'BTNN') {
+                // Tab Bồi thường nhà nước: giữ cách cũ của nút Xóa bộ lọc
+                showToast('Đã xóa bộ lọc và hiển thị danh sách câu hỏi mặc định', 'success');
+            } else {
+                o.focus();
+            }
         }
 
         function changeFaqsPageSize() {
@@ -2471,6 +2484,11 @@
         function openFaqDetail(id) {
             const faq = mockFaqs.find(f => f.id === id);
             if (!faq) return;
+            if (faq.category === 'BTNN') {
+                // Bồi thường nhà nước (UC513) giữ cách cũ: mở chi tiết tại tab mới
+                window.open('chi_tiet_faq.html?id=' + id, '_blank');
+                return;
+            }
             fdCuonDanhSach = document.scrollingElement ? document.scrollingElement.scrollTop : 0;
             renderFaqDetail(faq);
             document.body.classList.add('faq-detail-open');

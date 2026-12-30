@@ -1609,11 +1609,17 @@
             renderPagination(totalPages);
         }
 
+        function todayDmy() {
+            const d = new Date();
+            return String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + d.getFullYear();
+        }
+
         function resetFilters() {
             ['fCode', 'fPaper', 'fRequester'].forEach(id => { const node = el(id); if (node) node.value = ''; });
             ['fType', 'fChannel', 'fStatus'].forEach(id => { const node = el(id); if (node) node.value = ''; });
+            // Mặc định: Từ ngày tiếp nhận để trống, Đến ngày tiếp nhận là ngày hiện tại
             const fFrom = el('fFrom'); if (fFrom) fFrom.value = '';
-            const fTo = el('fTo'); if (fTo) fTo.value = '';
+            const fTo = el('fTo'); if (fTo) fTo.value = todayDmy();
             currentPage = 1;
             renderList();
         }
@@ -2451,6 +2457,7 @@
 
         // Initialize page
         bindWardField();
+        if (el('fTo') && !el('fTo').value) el('fTo').value = todayDmy(); // Đến ngày tiếp nhận mặc định ngày hiện tại
         renderList();
         syncProfiles(load());
         const initParams = new URLSearchParams(window.location.search);

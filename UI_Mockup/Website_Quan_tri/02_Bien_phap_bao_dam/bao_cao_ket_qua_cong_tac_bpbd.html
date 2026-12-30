@@ -1408,6 +1408,8 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
     const TT4 = [['Chưa thực hiện', 'chua'], ['Đang thực hiện', 'dang'], ['Đã hoàn thành', 'xong'], ['Hủy', 'huy']];
 
     /* ================= Cấu hình 8 báo cáo ================= */
+    const MAU_PC = ['Chuẩn bị báo cáo phục vụ đoàn giám sát', 'Tổng hợp số liệu đăng ký phục vụ họp báo của Bộ', 'Xây dựng tài liệu phục vụ hội nghị giao ban', 'Chuẩn bị nội dung làm việc với Ngân hàng Nhà nước',
+        'Rà soát danh sách hồ sơ tồn đọng tại các Trung tâm', 'Trả lời phỏng vấn báo chí về đăng ký biện pháp bảo đảm', 'Chuẩn bị bài phát biểu của Lãnh đạo Cục'];
     const BC = {
         uc293: {
             uc: 'UC293', menu: 'Báo cáo công tác tham mưu xây dựng văn bản & KH',
@@ -1482,7 +1484,7 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
             ten: 'Báo cáo kết quả công tác theo lĩnh vực tiếp công dân, giải quyết khiếu nại, tố cáo, kiến nghị, phản ánh trong đăng ký, cung cấp thông tin về BPBĐ',
             linhVuc: 'Tiếp công dân, giải quyết khiếu nại, tố cáo, kiến nghị, phản ánh',
             nguon: 'Quản lý tiếp công dân và giải quyết khiếu nại, tố cáo (UC247, UC248)',
-            nhomNhan: 'Loại vụ việc', loaiNhan: 'Hình thức tiếp nhận', dvt: 'Vụ việc', nhan: { bd: 'Ngày tiếp nhận', han: 'Hạn giải quyết', ht: 'Ngày trả lời' },
+            nhomNhan: 'Loại vụ việc', loaiNhan: 'Hình thức tiếp nhận', dvt: 'Vụ việc', nhan: { bd: 'Ngày tiếp nhận', han: 'Hạn giải quyết', ht: 'Ngày giải quyết' },
             hinhThuc: ['Trực tiếp tại trụ sở', 'Qua bưu điện', 'Qua email', 'Qua điện thoại'],
             nhom: [
                 { ma: 'kn', ten: 'Khiếu nại', tienTo: 'TCD-KN', hanCoDinh: 30, mau: ['Khiếu nại việc từ chối đăng ký thay đổi', 'Khiếu nại về thời hạn giải quyết hồ sơ đăng ký', 'Khiếu nại việc thu phí cung cấp thông tin'] },
@@ -1490,7 +1492,7 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
                 { ma: 'kg', ten: 'Kiến nghị', tienTo: 'TCD-KG', hanCoDinh: 20, mau: ['Kiến nghị bổ sung hướng dẫn kê khai số khung', 'Kiến nghị kéo dài thời gian tiếp nhận hồ sơ giấy'] },
                 { ma: 'pa', ten: 'Phản ánh', tienTo: 'TCD-PA', hanCoDinh: 20, mau: ['Phản ánh hệ thống đăng ký trực tuyến chậm', 'Phản ánh thông tin tra cứu chưa cập nhật'] },
                 { ma: 'yc', ten: 'Yêu cầu cung cấp thông tin', tienTo: 'TCD-YC', hanCoDinh: 10, mau: ['Yêu cầu cung cấp thông tin về biện pháp bảo đảm của phương tiện', 'Yêu cầu cấp bản sao văn bản chứng nhận nội dung đăng ký'] }
-            ].map(n => Object.assign(n, { tt: [['Mới tiếp nhận', 'chua'], ['Đang xử lý', 'dang'], ['Chờ bổ sung hồ sơ', 'dang'], ['Đã trả lời', 'xong'], ['Đã chuyển đơn', 'xong'], ['Không thụ lý', 'xong']] })),
+            ].map(n => Object.assign(n, { tt: [['Mới tiếp nhận', 'chua'], ['Đang xử lý', 'dang'], ['Chờ bổ sung hồ sơ', 'dang'], ['Đã giải quyết', 'xong']] })),
             chiSo: [{ ma: 'luot', ten: 'Số lượt tiếp công dân trực tiếp' }],
             tinhChiSo: r => ({ luot: r.loai === 'Trực tiếp tại trụ sở' ? 1 : 0 })
         },
@@ -1516,13 +1518,8 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
             ten: 'Báo cáo kết quả công tác theo lĩnh vực khác theo phân công của lãnh đạo đơn vị',
             linhVuc: 'Công tác khác theo phân công của lãnh đạo đơn vị',
             nguon: 'Quản lý công tác khác theo phân công (UC251, UC252)',
-            nhomNhan: 'Nguồn giao việc', loaiNhan: 'Lãnh đạo giao việc', dvt: 'Nhiệm vụ',
-            lanhDao: ['Cục trưởng', 'Phó Cục trưởng phụ trách'],
-            nhom: [
-                { ma: 'vb', ten: 'Giao theo văn bản chỉ đạo', tienTo: 'PC-VB', han: [5, 45], tt: TT4, mau: ['Chuẩn bị báo cáo phục vụ đoàn giám sát', 'Tổng hợp số liệu đăng ký phục vụ họp báo của Bộ', 'Xây dựng tài liệu phục vụ hội nghị giao ban'] },
-                { ma: 'ch', ten: 'Giao tại cuộc họp', tienTo: 'PC-CH', han: [5, 30], tt: TT4, mau: ['Chuẩn bị nội dung làm việc với Ngân hàng Nhà nước', 'Rà soát danh sách hồ sơ tồn đọng tại các Trung tâm'] },
-                { ma: 'tt', ten: 'Giao trực tiếp', tienTo: 'PC-TT', han: [2, 15], tt: TT4, mau: ['Trả lời phỏng vấn báo chí về đăng ký biện pháp bảo đảm', 'Chuẩn bị bài phát biểu của Lãnh đạo Cục'] }
-            ],
+            nhomNhan: 'Lãnh đạo giao việc', dvt: 'Công tác', khongLoai: true,
+            nhom: ['Cục trưởng', 'Phó Cục trưởng phụ trách'].map((ten, i) => ({ ma: 'ld' + (i + 1), ten, tienTo: 'PC', han: [3, 45], tt: TT4, mau: MAU_PC })),
             chiSo: [], tinhChiSo: () => ({})
         }
     };
@@ -1551,7 +1548,7 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
         for (let i = 0; i < n; i++) {
             const nh = one(c.nhom);
             const m = one(nh.mau);
-            const loai = c.hinhThuc ? one(c.hinhThuc) : c.lanhDao ? one(c.lanhDao) : m[0];
+            const loai = c.hinhThuc ? one(c.hinhThuc) : c.khongLoai ? '' : m[0];
             const tenCv = Array.isArray(m) ? m[1] : m;
             const bd = ngayCong(BAT_DAU, ri(0, SO_NGAY));
             const thoiHan = nh.hanCoDinh || ri(nh.han[0], nh.han[1]);
@@ -1591,7 +1588,8 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
     $('bcTieuDe').textContent = C.ten;
     $('bcDvt').textContent = 'Đơn vị tính: ' + C.dvt;
     $('lblNhom').textContent = C.nhomNhan;
-    $('lblLoai').textContent = C.loaiNhan;
+    $('lblLoai').textContent = C.loaiNhan || '';
+    if (C.khongLoai) $('lblLoai').closest('.form-group').remove(); // báo cáo này chỉ chia theo một trường
 
     // Thanh chọn báo cáo (chỉ phục vụ xem mockup, hệ thống thật mở từng báo cáo từ menu)
     const thanh = document.createElement('div'); thanh.className = 'ui-gia-lap bc-no-print';
@@ -1607,7 +1605,7 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
     const opts = (sel, ds, tatCa) => { sel.innerHTML = (tatCa ? '<option value="">Tất cả</option>' : '') + ds.map(o => Array.isArray(o) ? `<option value="${esc(o[0])}">${esc(o[1])}</option>` : `<option>${esc(o)}</option>`).join(''); };
     const loaiDs = [...new Set(C.nhom.flatMap(n => THU_TU_CON(n.ma)))];
     opts($('fNhom'), C.nhom.map(n => [n.ma, n.ten]), true);
-    opts($('fLoai'), loaiDs, true);
+    if ($('fLoai')) opts($('fLoai'), loaiDs, true);
     opts($('fDonVi'), MA === 'uc297' ? DON_VI.slice(1) : DON_VI, true);
     opts($('fCanBo'), CAN_BO, true);
     opts($('fTheo'), [['nhom', C.nhomNhan], ['donVi', 'Đơn vị thực hiện'], ['canBo', 'Cán bộ phụ trách'], ['thang', 'Tháng']], false);
@@ -1653,7 +1651,7 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
 
     function datMacDinh() {
         $('fKy').value = 'nam'; $('fNam').value = String(TODAY.getFullYear());
-        ['fNhom', 'fLoai', 'fDonVi', 'fCanBo', 'fTinhHinh'].forEach(id => { $(id).value = ''; });
+        ['fNhom', 'fLoai', 'fDonVi', 'fCanBo', 'fTinhHinh'].forEach(id => { if ($(id)) $(id).value = ''; });
         $('fTheo').value = 'nhom'; $('fTuKhoa').value = '';
         capNhatKy(true);
     }
@@ -1685,7 +1683,7 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
         const k = kiemTraLoc(); if (!k) return false;
         const { tu, den } = k; const moc = den < TODAY ? den : TODAY;
         const tk = $('fTuKhoa').value.trim().toLowerCase();
-        const f = { nhom: $('fNhom').value, loai: $('fLoai').value, donVi: $('fDonVi').value, canBo: $('fCanBo').value, th: $('fTinhHinh').value };
+        const f = { nhom: $('fNhom').value, loai: $('fLoai') ? $('fLoai').value : '', donVi: $('fDonVi').value, canBo: $('fCanBo').value, th: $('fTinhHinh').value };
         const ds = [];
         DATA[MA].forEach(r => {
             if (r.cat === 'huy' || r.bd > den || (r.ht && r.ht < tu)) return;
@@ -1731,7 +1729,7 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
         const uniq = a => [...new Set(a)];
         if (MA === 'uc292') return BC[maNhom].nhom.map(n => n.ten);
         if (C.hinhThuc) return C.hinhThuc;
-        if (C.lanhDao) return C.lanhDao;
+        if (C.khongLoai) return [];
         const nh = C.nhom.find(n => n.ma === maNhom);
         return uniq(nh.mau.map(m => m[0]));
     }
@@ -1759,7 +1757,7 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
         const pv = [];
         if ($('fNhom').value) pv.push(C.nhomNhan + ': ' + $('fNhom').selectedOptions[0].text);
         if ($('fDonVi').value) pv.push('Đơn vị thực hiện: ' + $('fDonVi').value); else pv.push('Đơn vị thực hiện: Tất cả đơn vị');
-        if ($('fLoai').value) pv.push(C.loaiNhan + ': ' + $('fLoai').value);
+        if ($('fLoai') && $('fLoai').value) pv.push(C.loaiNhan + ': ' + $('fLoai').value);
         if ($('fCanBo').value) pv.push('Cán bộ phụ trách: ' + $('fCanBo').value);
         if ($('fTinhHinh').value) pv.push('Tình hình: ' + TH_NHAN[$('fTinhHinh').value][0]);
         $('bcPhamVi').textContent = pv.join('; ');
@@ -1807,7 +1805,7 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
     const COT_CT = [
         { t: 'STT', hien: (d, stt) => stt },
         { t: 'Mã hồ sơ', sx: 'ma', hien: d => `<span class="cell-strong nowrap">${esc(d.ma)}</span>` },
-        { t: MA === 'uc297' ? 'Người yêu cầu, nội dung' : 'Tên công việc', hien: d => `<span class="cell-strong">${esc(d.ten)}</span><span class="cell-sub">${esc(d.loai)}</span>` },
+        { t: MA === 'uc297' ? 'Người yêu cầu, nội dung' : MA === 'uc299' ? 'Tên công tác' : 'Tên công việc', hien: d => `<span class="cell-strong">${esc(d.ten)}</span>${d.loai ? `<span class="cell-sub">${esc(d.loai)}</span>` : ''}` },
         { t: C.nhomNhan, hien: d => esc(MA === 'uc292' ? BC[d.nhom].linhVuc : d.nhomTen) },
         { t: 'Đơn vị thực hiện', hien: d => esc(d.donVi) },
         { t: 'Cán bộ phụ trách', hien: d => esc(d.canBo) },
@@ -1845,8 +1843,8 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
         $('popupCtTieuDe').textContent = 'Thông tin chi tiết ' + d.ma;
         $('popupCtSub').textContent = MA === 'uc292' ? BC[d.nhom].linhVuc : C.linhVuc;
         const dong = [
-            ['Mã hồ sơ', d.ma], [MA === 'uc297' ? 'Người yêu cầu, nội dung' : 'Tên công việc', d.ten],
-            [C.nhomNhan, MA === 'uc292' ? BC[d.nhom].linhVuc : d.nhomTen], [C.loaiNhan, d.loai],
+            ['Mã hồ sơ', d.ma], [MA === 'uc297' ? 'Người yêu cầu, nội dung' : MA === 'uc299' ? 'Tên công tác' : 'Tên công việc', d.ten],
+            [C.nhomNhan, MA === 'uc292' ? BC[d.nhom].linhVuc : d.nhomTen], ...(C.khongLoai ? [] : [[C.loaiNhan, d.loai]]),
             ['Đơn vị thực hiện', d.donVi], ['Cán bộ phụ trách', d.canBo],
             [NH.bd, fmt(d.bd)], [NH.han, fmt(d.han)], [NH.ht, d.ht ? fmt(d.ht) : 'Chưa hoàn thành'],
             ['Trạng thái hiện tại', d.tt], ['Tình hình thực hiện', TH_NHAN[d.th][0] + ' (tính đến ' + fmt(KQ.moc) + ')']

@@ -1469,11 +1469,11 @@ function getRegSourceLabel(channel) {
     return v; // Hồ sơ giấy do Cán bộ nhập liệu gửi duyệt ghi nhận "Trực tiếp"
 }
 
+// Mặc định bộ lọc ngày: Từ ngày để trống (không giới hạn ngày bắt đầu), Đến ngày là ngày hiện tại
 function getRegDefaultDateRange() {
     const today = new Date();
-    const from = new Date(today.getFullYear(), today.getMonth() - 3, today.getDate());
     const fmt = d => `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
-    return { from: fmt(from), to: fmt(today) };
+    return { from: '', to: fmt(today) };
 }
 
 // Bộ lọc tìm kiếm MH01 - Danh sách Phiếu đăng ký (dùng chung cho các Tab trạng thái của nhóm Phiếu đăng ký)
@@ -2208,8 +2208,8 @@ function renderFilterPanel() {
     const month = String(today.getMonth() + 1).padStart(2, '0');
     const year = today.getFullYear();
     
-    // Default from date: first day of current month
-    const defFromDate = `01/${month}/${year}`;
+    // Từ ngày mặc định để trống (không giới hạn ngày bắt đầu), Đến ngày là ngày hiện tại
+    const defFromDate = '';
     const defToDate = `${String(today.getDate()).padStart(2, '0')}/${month}/${year}`;
 
     if (isRegInputLayout()) {
@@ -2598,10 +2598,10 @@ function resetFilters() {
     const today = new Date();
     const month = String(today.getMonth() + 1).padStart(2, '0');
     const year = today.getFullYear();
-    const defFromDate = `01/${month}/${year}`;
+    const defFromDate = '';
     const defToDate = `${String(today.getDate()).padStart(2, '0')}/${month}/${year}`;
 
-    // Danh sách Phiếu đăng ký: Từ ngày là ngày hiện tại trừ 3 tháng, Đến ngày là ngày hiện tại
+    // Mọi danh sách: Từ ngày để trống, Đến ngày là ngày hiện tại
     const regRange = getRegDefaultDateRange();
     const isRegList = !isRegInputLayout();
     const elFrom = document.getElementById('filter-tungay');
@@ -4532,7 +4532,7 @@ renderFilterPanel = function () {
             const today = new Date();
             const month = String(today.getMonth() + 1).padStart(2, '0');
             const year = today.getFullYear();
-            const defFromDate = `01/${month}/${year}`;
+            const defFromDate = ''; // Từ ngày mặc định để trống
             const defToDate = `${String(today.getDate()).padStart(2, '0')}/${month}/${year}`;
             container.innerHTML = `
                 ${renderCopyFilterFields(defFromDate, defToDate)}
@@ -5024,7 +5024,8 @@ function getCopyDefaultDateRange() {
     const today = new Date();
     const month = String(today.getMonth() + 1).padStart(2, '0');
     const year = today.getFullYear();
-    return { from: `01/${month}/${year}`, to: `${String(today.getDate()).padStart(2, '0')}/${month}/${year}` };
+    // Từ ngày mặc định để trống (không giới hạn ngày bắt đầu), Đến ngày là ngày hiện tại
+    return { from: '', to: `${String(today.getDate()).padStart(2, '0')}/${month}/${year}` };
 }
 
 // Lưu điều kiện tìm kiếm để khi Đóng màn Xem chi tiết (MH02) quay về vẫn giữ nguyên điều kiện tìm kiếm trước đó

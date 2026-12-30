@@ -364,9 +364,8 @@
         <button class="btn btn-primary" onclick="LeaderUI.search()"><i class="fa-solid fa-magnifying-glass"></i> Tìm kiếm</button>
     </div>`;
     const officerOptions = () => `<option value="">Tất cả</option>${OFFICERS.map(o => `<option value="${o}">${o}</option>`).join('')}`;
-    const firstOfMonth = () => { const d = new Date(); return fmtDate(new Date(d.getFullYear(), d.getMonth(), 1)); };
+    // Mặc định bộ lọc ngày: Từ ngày để trống (không giới hạn ngày bắt đầu), Đến ngày là ngày hiện tại
     const today = () => fmtDate(new Date());
-    const threeMonthsAgo = () => { const d = new Date(); return fmtDate(new Date(d.getFullYear(), d.getMonth() - 3, d.getDate())); };
 
     // ============================ PHIẾU ĐĂNG KÝ ============================
     const PDK_TYPES = [
@@ -445,7 +444,7 @@
                 <div class="form-group"><label class="form-label">Loại biện pháp / Hợp đồng</label><select class="form-select" id="cb-loaibienphap"><option value="">Tất cả</option></select></div>
                 <div class="form-group"><label class="form-label">Số biên lai</label><input type="text" class="form-control" id="ld-pdk-bienlai" placeholder="Nhập số biên lai..." autocomplete="off"></div>
                 <div class="form-group"><label class="form-label">Cán bộ xử lý</label><select class="form-select" id="ld-pdk-officer">${officerOptions()}</select></div>
-                ${dateInputs(threeMonthsAgo(), today())}
+                ${dateInputs('', today())}
                 <div class="form-group"><label class="form-label">Loại tài sản</label><select class="form-select" id="filter-loaitaisan" onchange="LeaderUI.assetChange()"><option value="">Tất cả</option>${ASSET_TYPES.map(a => `<option value="${a.key}">${a.label}</option>`).join('')}</select></div>
                 <div class="form-group"><label class="form-label">Trùng lặp</label><select class="form-select" id="ld-pdk-trunglap"><option value="">Tất cả</option><option value="chua">Có hồ sơ trùng chưa rà soát</option><option value="da">Có hồ sơ trùng đã rà soát</option><option value="khong">Không trùng lặp</option></select></div>
                 <!-- Bố trí BTNN (07/12/2026): mọi ô lọc rộng bằng nhau trong lưới 04 cột; khối lọc động theo Loại tài sản nằm chung lưới, tiếp sau ô Trùng lặp -->
@@ -817,7 +816,7 @@
                 <div class="form-group"><label class="form-label">Nguồn tiếp nhận</label><select class="form-select" id="ld-cc-source"><option value="">Tất cả</option><option>Trực tuyến</option><option>Trực tiếp</option></select></div>
                 <div class="form-group"><label class="form-label">Cán bộ xử lý</label><select class="form-select" id="ld-cc-officer">${officerOptions()}</select></div>
                 <div class="form-group"><label class="form-label">Tiêu chí yêu cầu cung cấp thông tin</label><select class="form-select" id="ld-cc-criteria"><option value="">Tất cả</option><option>Số đăng ký</option><option>Bên bảo đảm</option><option>Số khung</option></select></div>
-                ${dateInputs(firstOfMonth(), today())}
+                ${dateInputs('', today())}
             </div>${filterButtons}`;
     }
 
@@ -1073,7 +1072,7 @@
                 <div class="form-group"><label class="form-label">Mã khách hàng</label><input type="text" class="form-control" id="ld-bs-makh" placeholder="Nhập mã khách hàng..." autocomplete="off"></div>
                 <div class="form-group"><label class="form-label">Nguồn tiếp nhận</label><select class="form-select" id="ld-bs-source"><option value="">Tất cả</option><option>Dịch vụ công</option><option>Trực tuyến</option><option>Trực tiếp</option></select></div>
                 <div class="form-group"><label class="form-label">Cán bộ xử lý</label><select class="form-select" id="ld-bs-officer">${officerOptions()}</select></div>
-                ${dateInputs(firstOfMonth(), today())}
+                ${dateInputs('', today())}
                 <div class="form-group"><label class="form-label">Loại cung cấp bản sao</label><select class="form-select" id="ld-bs-type"><option value="">Tất cả</option><option>Bản sao điện tử</option><option>Bản sao giấy</option></select></div>
             </div>${filterButtons}`;
     }

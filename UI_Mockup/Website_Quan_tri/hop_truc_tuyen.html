@@ -1102,6 +1102,7 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
             <div class="alert alert-info"><div class="alert-body"><i class="fa-solid fa-circle-info"></i><div><span class="alert-text" style="margin-top:0" id="huyThongBao"></span></div></div></div>
         </div>
         <div class="modal-footer">
+            <label class="check-item chan-trai" for="huyGuiTb"><input type="checkbox" id="huyGuiTb" checked> <span>Gửi thông báo hủy cho người tham dự</span></label>
             <button type="button" class="btn btn-secondary" data-dong><i class="fa-solid fa-xmark"></i> Đóng</button>
             <button type="button" class="btn btn-danger" id="nutXacNhanHuy"><i class="fa-solid fa-ban"></i> Hủy cuộc họp</button>
         </div>
@@ -1940,21 +1941,31 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
     $('#ctNutHuy').onclick = () => moHuy(timHop(CT));
 
     // ---------------------------------------------------------------- Popup Hủy cuộc họp
+    // Ô «Gửi thông báo hủy cho người tham dự» ở chân popup, mặc định tích: chỉ gửi thông báo hủy khi ô được tích (cấu hình email EM-20)
     let HUY = null;
+    function veHuyThongBao() {
+        const h = timHop(HUY); if (!h) return;
+        const n = nguoiThamDu(h.chuTri, h.tp).length;
+        $('#huyThongBao').textContent = $('#huyGuiTb').checked
+            ? `Hệ thống gửi thông báo hủy cuộc họp tới ${n} người tham dự (gồm Chủ trì). Thao tác không hoàn tác được.`
+            : 'Hệ thống không gửi thông báo hủy cuộc họp tới người tham dự. Thao tác không hoàn tác được.';
+    }
+    $('#huyGuiTb').addEventListener('change', veHuyThongBao);
     function moHuy(h) {
         HUY = h.id;
-        const n = nguoiThamDu(h.chuTri, h.tp).length;
         $('#huyCauHoi').innerHTML = `Bạn có chắc chắn muốn hủy cuộc họp <b>«${esc(h.tieuDe)}»</b> (${khoangGio(h)}, ${THU[h.batDau.getDay()]}, ${fNgay(h.batDau)}) không?`;
-        $('#huyThongBao').textContent = `Hệ thống gửi thông báo hủy cuộc họp tới ${n} người tham dự (gồm Chủ trì). Thao tác không hoàn tác được.`;
+        $('#huyGuiTb').checked = true;
+        veHuyThongBao();
         const el = $('#fLyDoHuy'); el.value = ''; UI.xoaLoi(el); el.dispatchEvent(new Event('input'));
         UI.mo('popupHuy');
     }
     $('#nutXacNhanHuy').onclick = () => {
         if (!UI.kiemTra('#formHuy')) return;
         const h = timHop(HUY); if (!h) return;
+        const guiTb = $('#huyGuiTb').checked;
         h.huy = { lyDo: $('#fLyDoHuy').value.trim(), nguoi: ND, luc: new Date() };
         UI.dong('popupHuy');
-        UI.toast(`Hủy cuộc họp thành công. Đã gửi thông báo hủy tới ${nguoiThamDu(h.chuTri, h.tp).length} người tham dự.`, 'success');
+        UI.toast('Hủy cuộc họp thành công.' + (guiTb ? ` Đã gửi thông báo hủy tới ${nguoiThamDu(h.chuTri, h.tp).length} người tham dự.` : ''), 'success');
         veDanhSach(false);
         if ($('#popupChiTiet').classList.contains('active') && CT === h.id) veChiTiet();
     };

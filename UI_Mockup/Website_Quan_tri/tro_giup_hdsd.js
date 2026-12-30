@@ -1,13 +1,14 @@
 /*
  * Thanh trên cùng Website Quản trị (SRS: Tài liệu tổng hợp/04_Danh_muc_va_Phu_luc.md#quy-tac-tai-hdsd)
  * 27/11/2026 (BA chọn): lối vào tải tài liệu Hướng dẫn sử dụng (HDSD).
- *  - Icon «Trợ giúp» (dấu ?) đặt ngay trước chuông thông báo; bấm mở danh sách HDSD theo phân hệ.
+ *  - Icon «Trợ giúp» (dấu ?) đặt ngay trước chuông thông báo; bấm mở danh sách tài liệu và video hướng dẫn khai tại Quản lý cấu hình, hạng mục USER_GUIDE.
  *  - Không đặt mục «Hướng dẫn sử dụng» trong menu ảnh đại diện (BA bỏ ngày 27/11/2026).
  * 27/11/2026 (BA chọn): giữ chuông thông báo; thêm biểu tượng Đổi ngôn ngữ (quả địa cầu, cờ ngôn ngữ đang dùng) ngay sau chuông.
  *   Thứ tự: Tìm nhanh | Trợ giúp | Chuông thông báo | Ngôn ngữ | Ảnh đại diện.
  * Trang khai báo trước khi nạp tệp này:
  *   <div class="lang-container" id="langContainer"></div> trong .header-controls, ngay sau .notification-container
- *   window.HDSD_DS = [{ ten: 'Bồi thường nhà nước', tep: '<đường dẫn .docx>', tai: 'HDSD_BTNN.docx' }, { ten: 'Biện pháp bảo đảm' }];
+ *   window.HDSD_DS = [{ ten: 'Hướng dẫn sử dụng Phân hệ Bồi thường nhà nước', tep: '<đường dẫn tệp>', tai: 'HDSD_BTNN_v1.0.docx' }, { ten: 'Hướng dẫn sử dụng Phân hệ Biện pháp bảo đảm' }];
+ *   Icon đầu dòng theo đuôi của `tai`: .pdf, .doc, .docx, video .mp4, .mov, .avi, .wmv, .mkv, .webm, .flv, .mpeg, .mpg, .3gp.
  *   Dòng không có `tep` hiển thị mờ, nhãn «Đang cập nhật», không tải được.
  */
 (function () {
@@ -111,12 +112,15 @@
         veNgonNgu();
 
         // Icon Trợ giúp, ngay trước biểu tượng Đổi ngôn ngữ
+        var IC = { pdf: 'fa-file-pdf', doc: 'fa-file-word', docx: 'fa-file-word' };
+        ['mp4', 'mov', 'avi', 'wmv', 'mkv', 'webm', 'flv', 'mpeg', 'mpg', '3gp'].forEach(function (d) { IC[d] = 'fa-file-video'; });
         var rows = DS.map(function (x) {
+            var ic = '<span class="hdsd-ic"><i class="fa-solid ' + (IC[String(x.tai || '').split('.').pop().toLowerCase()] || 'fa-file-lines') + '"></i></span><span class="hdsd-ten">' + esc(x.ten) + '</span>';
             if (x.tep) {
-                return '<a class="hdsd-item" href="' + esc(x.tep) + '" download="' + esc(x.tai || '') + '" onclick="event.stopPropagation()" title="Tải tài liệu Hướng dẫn sử dụng ' + esc(x.ten) + '">'
-                    + '<span class="hdsd-ic"><i class="fa-solid fa-file-word"></i></span><span class="hdsd-ten">Hướng dẫn sử dụng ' + esc(x.ten) + '</span><i class="fa-solid fa-download hdsd-dl"></i></a>';
+                return '<a class="hdsd-item" href="' + esc(x.tep) + '" download="' + esc(x.tai || '') + '" onclick="event.stopPropagation()" title="Tải về ' + esc(x.tai || x.ten) + '">'
+                    + ic + '<i class="fa-solid fa-download hdsd-dl"></i></a>';
             }
-            return '<div class="hdsd-item hdsd-tat" onclick="event.stopPropagation()"><span class="hdsd-ic"><i class="fa-solid fa-file-word"></i></span><span class="hdsd-ten">Hướng dẫn sử dụng ' + esc(x.ten) + '</span><span class="hdsd-nhan">Đang cập nhật</span></div>';
+            return '<div class="hdsd-item hdsd-tat" onclick="event.stopPropagation()">' + ic + '<span class="hdsd-nhan">Đang cập nhật</span></div>';
         }).join('');
         var wrap = document.createElement('div');
         wrap.className = 'hdsd-container';

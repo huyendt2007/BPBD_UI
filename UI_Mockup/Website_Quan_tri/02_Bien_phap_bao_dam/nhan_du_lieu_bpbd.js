@@ -30,6 +30,7 @@ fillSelect('fLoaiDK', ['Tất cả'].concat(NDL.lists(TYPE).LOAI_DK || [LDK.LAN_
 if (!NDL.hasCol(TYPE, 'HO_SO', 'loaiDK')) document.getElementById('fLoaiDK').closest('.form-group').style.display = 'none';
 // Bộ lọc Cơ quan đăng ký theo cấu hình cơ quan đăng ký của Loại tài sản
 fillSelect('fCoQuan', ['Tất cả'].concat(NDL.agencies(st, TYPE)), true);
+setDefaultDKDates();
 applyFilter();
 
 function fillSelect(id, values, firstEmpty) {
@@ -49,6 +50,12 @@ function goEdit(id) { location.href = `nhan_du_lieu_bpbd_form.html?loai=${TYPE}&
 
 // ---------- MH01: Tìm kiếm ----------
 function val(id) { return document.getElementById(id).value.trim(); }
+// Bộ lọc Thời điểm đăng ký: Từ ngày để trống (không giới hạn ngày bắt đầu), Đến ngày là ngày hiện tại
+function setDefaultDKDates() {
+    const d = new Date(), p = n => String(n).padStart(2, '0');
+    document.getElementById('fDKTu').value = '';
+    document.getElementById('fDKDen').value = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
 function inRange(dt, from, to) {
     if (!dt) return !from && !to;
     const d = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate());
@@ -89,6 +96,7 @@ function resetFilter() {
     ['fSoDK', 'fBBD', 'fBNBD', 'fTS', 'fDKTu', 'fDKDen', 'fLo'].concat(AF_IDS).forEach(id => { document.getElementById(id).value = ''; });
     ['fLoaiDK', 'fCoQuan', 'fNguon'].forEach(id => { document.getElementById(id).value = ''; });
     document.getElementById('fTrangThai').value = 'Hiệu lực';
+    setDefaultDKDates();
     applyFilter();
 }
 function partyCell(rows) {
@@ -161,6 +169,7 @@ function renderPager() {
 function gotoPage(p) { page = p; renderRecords(); }
 function resetFilterSilent() {
     ['fSoDK', 'fBBD', 'fBNBD', 'fTS', 'fDKTu', 'fDKDen', 'fLo', 'fLoaiDK', 'fCoQuan', 'fNguon'].concat(AF_IDS).forEach(id => { document.getElementById(id).value = ''; });
+    setDefaultDKDates();
 }
 
 // ---------- Hủy bản ghi / Hủy nhiều bản ghi ----------

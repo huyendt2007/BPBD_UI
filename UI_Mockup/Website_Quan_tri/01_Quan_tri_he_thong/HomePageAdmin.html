@@ -1097,7 +1097,8 @@
                         title: "Hỏi đáp", children: [
                             { title: "Hỏi đáp nghiệp vụ", url: "../03_Boi_thuong_nha_nuoc/hoi_dap_nghiep_vu.html?v=20261209pb1" },
                             { title: "Câu hỏi và trả lời thường gặp", url: "quan_ly_cau_hoi_faq.html?system=btnn&v=20261203tn1" },
-                            { title: "Kiểm tra thử nghiệm ứng dụng hỏi đáp", url: "../temp_placeholder.html", hidden: true }
+                            { title: "Hỏi đáp tự động", url: "../03_Boi_thuong_nha_nuoc/hoi_dap_tu_dong.html?v=20261230a" },
+                            { title: "Kiểm tra thử nghiệm ứng dụng hỏi đáp", url: "../03_Boi_thuong_nha_nuoc/kiem_tra_thu_nghiem_hoi_dap.html?v=20261230a" }
                         ]
                     }
                 ]
@@ -1688,7 +1689,9 @@
             'tap_huan_boi_duong_btnn.html': '../03_Boi_thuong_nha_nuoc/tap_huan_boi_duong_btnn.html',
             'xu_ly_bao_cao_cong_tac_btnn.html': '../03_Boi_thuong_nha_nuoc/xu_ly_bao_cao_cong_tac_btnn.html',
             'dau_moi_theo_tinh.html': '../03_Boi_thuong_nha_nuoc/dau_moi_theo_tinh.html',
-            'hoi_dap_nghiep_vu.html': '../03_Boi_thuong_nha_nuoc/hoi_dap_nghiep_vu.html'
+            'hoi_dap_nghiep_vu.html': '../03_Boi_thuong_nha_nuoc/hoi_dap_nghiep_vu.html',
+            'hoi_dap_tu_dong.html': '../03_Boi_thuong_nha_nuoc/hoi_dap_tu_dong.html',
+            'kiem_tra_thu_nghiem_hoi_dap.html': '../03_Boi_thuong_nha_nuoc/kiem_tra_thu_nghiem_hoi_dap.html'
         };
         function resolveModuleUrl(url) {
             const s = String(url || '');
@@ -2065,9 +2068,12 @@
     </script>
     <script src="admin-ui-standardizer.js?v=20261221e"></script>
     <script src="../../Common/grid_align.js?v=20261030s2"></script>
-    <!-- 27/11 (BA chọn): icon «Trợ giúp» trước chuông thông báo, biểu tượng Đổi ngôn ngữ sau chuông; danh sách HDSD theo phân hệ được phân quyền -->
-    <script>window.HDSD_DS = [{ ten: 'Bồi thường nhà nước', tep: '../../../H%C6%B0%E1%BB%9Bng%20d%E1%BA%ABn%20s%E1%BB%AD%20d%E1%BB%A5ng/BTNN/HDSD_BTNN.docx', tai: 'HDSD_BTNN.docx' }, { ten: 'Biện pháp bảo đảm' }, { ten: 'Quản trị hệ thống' }];</script>
-    <script src="../tro_giup_hdsd.js?v=20261127lang3"></script>
+    <!-- 27/11 (BA chọn): icon «Trợ giúp» trước chuông thông báo, biểu tượng Đổi ngôn ngữ sau chuông; danh sách tài liệu, video hướng dẫn theo phân hệ được phân quyền (khai tại Quản lý cấu hình, hạng mục USER_GUIDE) -->
+    <script>window.HDSD_DS = [{ ten: 'Hướng dẫn sử dụng Phân hệ Bồi thường nhà nước', tep: '../../../H%C6%B0%E1%BB%9Bng%20d%E1%BA%ABn%20s%E1%BB%AD%20d%E1%BB%A5ng/BTNN/18.%20BTP_GDB%C4%90_S7_2026_PM_TaiLieuHuongDanSuDung_v1.0.docx', tai: 'HDSD_BTNN_v1.0.docx' },
+        { ten: 'Video hướng dẫn Tiếp nhận hồ sơ', tep: '../../../H%C6%B0%E1%BB%9Bng%20d%E1%BA%ABn%20s%E1%BB%AD%20d%E1%BB%A5ng/BTNN/Video01_TiepNhanHoSo.mp4', tai: 'Video01_TiepNhanHoSo.mp4' },
+        { ten: 'Video hướng dẫn Giải quyết yêu cầu bồi thường', tep: '../../../H%C6%B0%E1%BB%9Bng%20d%E1%BA%ABn%20s%E1%BB%AD%20d%E1%BB%A5ng/BTNN/Video03_GiaiQuyetBoiThuong.mp4', tai: 'Video03_GiaiQuyetBoiThuong.mp4' },
+        { ten: 'Hướng dẫn sử dụng Phân hệ Biện pháp bảo đảm' }, { ten: 'Hướng dẫn sử dụng Phân hệ Quản trị hệ thống' }];</script>
+    <script src="../tro_giup_hdsd.js?v=20261230video2"></script>
     <!-- 01/12/2026 (BA duyệt): Trang chủ mới - lối vào Trang chủ (ngôi nhà, breadcrumb, logo) và ghi số lần mở menu cho khối Truy cập nhanh -->
     <script src="../trang_chu_dung.js?v=20261203tc9"></script>
 </body>

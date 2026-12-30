@@ -723,6 +723,10 @@
             margin-right: 4px;
             color: #10B981;
         }
+        /* Trường hệ thống tự sinh, chỉ đọc: nền xám như trường bị khóa để không nhầm là ô nhập */
+        #a-ma-hoso[readonly], #a-canbo-tiepnhan[readonly], #a-donvi-tiepnhan[readonly] { background-color: #F3F4F6 !important; color: #4B5563; cursor: not-allowed; }
+        /* Lưới 03 cột đều của form Thêm mới: không để admin-ui-standardizer.js ép thành 04 cột */
+        .admin-compact-filter .grid-3.luoi-deu, .grid-3.luoi-deu { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
     </style>
     <!-- DDC-BAT-DAU -->
     <!-- FORMAT CHUNG nhóm «Quản lý nghiệp vụ chuyên ngành» (18/12/2026, nanvt yêu cầu). Giống hệt ở 6 trang; sửa thì sửa cả 6:
@@ -818,7 +822,7 @@
             tim: ['Đang trình ký', 'Đã chuyển đơn'],
             vang: ['Chờ bổ sung hồ sơ', 'Hoãn', 'Tạm dừng', 'Cần sửa đổi', 'Đã hoàn thành tiến độ - Chờ nghiệm thu', 'Trung bình', 'Khá / Cơ bản đáp ứng'],
             'xanh-la': ['Hoàn thành', 'Đã hoàn thành', 'Đã ban hành', 'Đã ban hành văn bản trả lời', 'Đã hoàn thành ban hành văn bản góp ý',
-                'Đã nghiệm thu/Kết thúc', 'Đã nghiệm thu', 'Kết thúc', 'Đã trả lời', 'Đã khắc phục', 'Còn phù hợp', 'Trong hạn', 'Tốt / Nghiêm túc', 'Tốt', 'Nghiêm túc', 'Đạt chất lượng', 'Đạt nhưng cần chỉnh sửa'],
+                'Đã nghiệm thu/Kết thúc', 'Đã nghiệm thu', 'Kết thúc', 'Đã trả lời', 'Đã giải quyết', 'Đã khắc phục', 'Còn phù hợp', 'Trong hạn', 'Tốt / Nghiêm túc', 'Tốt', 'Nghiêm túc', 'Đạt chất lượng', 'Đạt nhưng cần chỉnh sửa'],
             do: ['Hủy', 'Hủy bỏ', 'Tạm dừng/Hủy bỏ', 'Hoãn/Hủy', 'Quá hạn', 'Không thụ lý', 'Cần bãi bỏ', 'Chậm tiến độ', 'Chậm tiến độ / Tạm dừng',
                 'Chưa đáp ứng / Yếu / Vi phạm', 'Vi phạm nghiêm trọng', 'Không đạt'],
             cam: ['Đã xóa mềm', 'Đã xóa', 'Yếu', 'Chưa đáp ứng', 'Yếu/Chưa đáp ứng', 'Không khắc phục']
@@ -917,6 +921,11 @@
             const th = t.querySelectorAll(':scope > thead > tr:last-child > th');
             const n = th.length; if (!n || !/Thao tác/i.test(th[n - 1].textContent)) return;
             t.classList.add('ddc-bang'); t.parentElement.classList.add('ddc-khung');
+            // Thanh phân trang đặt ngoài khung cuộn ngang, ngay dưới thanh cuộn, để không trôi theo khi cuộn bảng
+            const khung = t.parentElement; let sau = khung;
+            [...khung.querySelectorAll('[id$="pagination"], .pagination-container, .pagination-bar, .pt-chung')]
+                .filter(e => !t.contains(e) && !e.parentElement.closest('[id$="pagination"], .pagination-container, .pagination-bar, .pt-chung'))
+                .forEach(e => { sau.after(e); sau = e; });
             th[n - 1].classList.add('ddc-tt');
             const nen = getComputedStyle(th[0]).backgroundColor;
             if (nen && nen !== 'rgba(0, 0, 0, 0)') th[n - 1].style.setProperty('background', nen, 'important');
@@ -987,7 +996,7 @@
             
             <div class="grid-4">
                 <div class="form-group">
-                    <label class="form-label">Mã hồ sơ tiếp công dân</label>
+                    <label class="form-label">Mã hồ sơ</label>
                     <input type="text" id="filter-ma-hoso" class="form-control" placeholder="Ví dụ: TCD-2026-06-0001" autocomplete="off">
                 </div>
                 <div class="form-group">
@@ -1002,19 +1011,17 @@
                     </select>
                 </div>
                 <div class="form-group">
-                    <label class="form-label">Trạng thái hồ sơ</label>
+                    <label class="form-label">Trạng thái xử lý hồ sơ</label>
                     <select id="filter-trangthai" class="form-select">
                         <option value="">Tất cả</option>
                         <option value="Mới tiếp nhận">Mới tiếp nhận</option>
                         <option value="Đang xử lý">Đang xử lý</option>
                         <option value="Chờ bổ sung hồ sơ">Chờ bổ sung hồ sơ</option>
-                        <option value="Đã trả lời">Đã trả lời</option>
-                        <option value="Đã chuyển đơn">Đã chuyển đơn</option>
-                        <option value="Không thụ lý">Không thụ lý</option>
+                        <option value="Đã giải quyết">Đã giải quyết</option>
                     </select>
                 </div>
                 <div class="form-group">
-                    <label class="form-label">Họ tên/Tên tổ chức gửi đơn</label>
+                    <label class="form-label">Họ tên / Tổ chức</label>
                     <input type="text" id="filter-hoten" class="form-control" placeholder="Nhập tên người gửi..." autocomplete="off">
                 </div>
             </div>
@@ -1030,11 +1037,11 @@
                 </div>
                 <!-- 18/12/2026: tách ô «Ngày tiếp nhận» thành hai ô có nhãn riêng -->
                 <div class="form-group">
-                    <label class="form-label" for="filter-tungay">Từ ngày</label>
+                    <label class="form-label" for="filter-tungay">Ngày tiếp nhận từ ngày</label>
                     <input type="text" id="filter-tungay" class="form-control" placeholder="dd/mm/yyyy" readonly onfocus="this.removeAttribute('readonly');" autocomplete="new-password">
                 </div>
                 <div class="form-group">
-                    <label class="form-label" for="filter-denngay">Đến ngày</label>
+                    <label class="form-label" for="filter-denngay">Ngày tiếp nhận đến ngày</label>
                     <input type="text" id="filter-denngay" class="form-control" placeholder="dd/mm/yyyy" readonly onfocus="this.removeAttribute('readonly');" autocomplete="new-password">
                 </div>
                 <div class="form-group" style="display: flex; align-items: flex-end; padding-bottom: 8px;">
@@ -1047,18 +1054,15 @@
             </div>
 
             <div class="search-actions">
-                <button type="button" class="btn btn-secondary" onclick="resetFilters()">Xóa bộ lọc</button>
-                <button type="button" class="btn btn-primary" onclick="executeSearch()"><i class="fa fa-search"></i> Tìm kiếm</button>
+                <button type="button" class="btn btn-outline-primary" onclick="resetFilters()">Xóa bộ lọc</button>
+                <button type="button" class="btn btn-primary" onclick="executeSearch(true)"><i class="fa fa-search"></i> Tìm kiếm</button>
             </div>
         </div>
 
         <!-- GridView -->
         <div class="card-section">
-            <div class="section-title">
-                <span><i class="fa-solid fa-list-check"></i> Sổ theo dõi tiếp công dân và giải quyết KNTC</span>
-            </div>
             <div class="grid-action-toolbar">
-                <button class="btn btn-primary" onclick="openCreateForm()"><i class="fa fa-plus"></i> Thêm mới hồ sơ</button>
+                <button class="btn btn-primary" onclick="openCreateForm()"><i class="fa fa-plus"></i> Thêm mới</button>
                 <button class="btn btn-outline-primary" onclick="exportExcel()"><i class="fa-solid fa-file-excel"></i> Kết xuất Excel</button>
             </div>
             
@@ -1071,11 +1075,11 @@
                             <th width="125px">Ngày tiếp nhận</th>
                             <th width="110px">Loại vụ việc</th>
                             <th>Họ tên / Tổ chức</th>
-                            <th width="130px">Số ĐK BPBĐ</th>
+                            <th width="230px">Số đăng ký BPBĐ liên quan</th>
                             <th>Tóm tắt nội dung yêu cầu, phản ánh</th>
-                            <th width="140px">Trạng thái</th>
-                            <th width="105px">Hạn xử lý</th>
-                            <th width="130px">Cán bộ xử lý</th>
+                            <th width="207px">Trạng thái xử lý hồ sơ</th>
+                            <th width="298px">Thời hạn giải quyết theo luật định</th>
+                            <th width="245px">Cán bộ được phân công xử lý</th>
                             <th width="110px" class="text-center">Thao tác</th>
                         </tr>
                     </thead>
@@ -1094,28 +1098,25 @@
     <!-- FORM NHẬP MỚI / CHI TIẾT & XỬ LÝ HỒ SƠ TIẾP DÂN (UC260) -->
     <!-- ======================================================= -->
     <div id="section-form" class="card-section hidden">
+        <!-- Lưới 03 cột rộng bằng nhau: mỗi ô nhập chiếm 01 cột, ô nhập dài và tài liệu chiếm cả hàng -->
         <div class="section-title">
             <span id="form-title"><i class="fa-solid fa-edit"></i> Hồ sơ tiếp công dân và giải quyết khiếu nại, tố cáo</span>
             <button class="btn btn-secondary btn-sm" onclick="closeForm()"><i class="fa-solid fa-times"></i> Quay lại danh sách</button>
         </div>
-
         <!-- Overdue warning banner if close to deadline -->
         <div id="due-warning-banner" class="alert-banner warning hidden">
             <i class="fa-solid fa-triangle-exclamation"></i>
             <span>Hồ sơ sắp đến hạn xử lý! Thời hạn xử lý còn lại dưới 5 ngày.</span>
         </div>
-
         <form id="hoso-form" onsubmit="event.preventDefault();" style="background-color: #FAFAFA; border: 1px solid var(--border-color); padding: 20px; border-radius: var(--border-radius-md);">
             <input type="hidden" id="hoso-id">
-
             <!-- ======================================================= -->
             <!-- KHỐI A – THÔNG TIN TIẾP NHẬN -->
             <!-- ======================================================= -->
             <div class="form-section-header">
-                <span>Khối A – Thông tin tiếp nhận hồ sơ</span>
+                <span>Thông tin tiếp nhận hồ sơ</span>
             </div>
-
-            <div class="grid-3">
+        <div class="grid-3 luoi-deu">
                 <div class="form-group">
                     <label class="form-label">Mã hồ sơ tiếp công dân</label>
                     <input type="text" id="a-ma-hoso" class="form-control" readonly value="TCD-2026-06-0001">
@@ -1134,9 +1135,6 @@
                         <option value="Khác">Khác</option>
                     </select>
                 </div>
-            </div>
-
-            <div class="grid-3">
                 <div class="form-group">
                     <label class="form-label">Loại vụ việc <span class="required">*</span></label>
                     <select id="a-loai-vuviec" class="form-select" onchange="onLoaiVuViecChange(this.value)">
@@ -1155,16 +1153,15 @@
                     <label class="form-label">Đơn vị tiếp nhận</label>
                     <input type="text" id="a-donvi-tiepnhan" class="form-control" readonly value="Cục Đăng ký giao dịch bảo đảm và Bồi thường nhà nước - Bộ Tư pháp">
                 </div>
-            </div>
-
+        </div>
             <!-- ======================================================= -->
             <!-- KHỐI B – THÔNG TIN NGƯỜI ĐẾN (CÔNG DÂN / TỔ CHỨC) -->
             <!-- ======================================================= -->
             <div class="form-section-header">
-                <span>Khối B – Thông tin người gửi phản ánh, khiếu nại, tố cáo</span>
+                <span>Thông tin người gửi phản ánh, khiếu nại, tố cáo</span>
             </div>
-
-            <div class="grid-3">
+        <!-- Một lưới 03 cột: cá nhân và tổ chức đều đủ 03 ô mỗi hàng -->
+        <div class="grid-3 luoi-deu" id="b-luoi-nguoigui">
                 <div class="form-group">
                     <label class="form-label">Loại đối tượng <span class="required">*</span></label>
                     <div class="radio-group">
@@ -1176,26 +1173,23 @@
                         </label>
                     </div>
                 </div>
-                <div class="form-group">
+                <div class="form-group" id="b-group-hoten">
                     <label class="form-label" id="b-lbl-hoten">Họ và tên công dân <span class="required">*</span></label>
                     <input type="text" id="b-hoten" class="form-control" placeholder="Nhập họ và tên...">
                 </div>
-                <div class="form-group" id="b-group-cccd">
+                <div class="form-group" data-doituong="Cá nhân">
                     <label class="form-label">Số CMND/CCCD/Hộ chiếu <span class="required">*</span></label>
                     <input type="text" id="b-cccd" class="form-control" placeholder="Nhập số CMND/CCCD...">
                 </div>
-                <div class="form-group hidden" id="b-group-mst">
-                    <label class="form-label">Mã số thuế / Số đăng ký doanh nghiệp <span class="required">*</span></label>
-                    <input type="text" id="b-mst" class="form-control" placeholder="Nhập mã số thuế...">
+                <div class="form-group" data-doituong="Cá nhân">
+                    <label class="form-label">Ngày cấp định danh</label>
+                    <input type="text" id="b-ngaycap" class="form-control" placeholder="dd/mm/yyyy">
                 </div>
-            </div>
-
-            <div class="grid-3" id="b-group-canhan-fields">
-                <div class="form-group">
+                <div class="form-group" data-doituong="Cá nhân">
                     <label class="form-label">Ngày sinh <span class="required">*</span></label>
                     <input type="text" id="b-ngaysinh" class="form-control" placeholder="dd/mm/yyyy">
                 </div>
-                <div class="form-group">
+                <div class="form-group" data-doituong="Cá nhân">
                     <label class="form-label">Giới tính <span class="required">*</span></label>
                     <select id="b-gioitinh" class="form-select">
                         <option value="Nam">Nam</option>
@@ -1203,25 +1197,18 @@
                         <option value="Khác">Khác</option>
                     </select>
                 </div>
-                <div class="form-group">
-                    <label class="form-label">Ngày cấp định danh</label>
-                    <input type="text" id="b-ngaycap" class="form-control" placeholder="dd/mm/yyyy">
+                <div class="form-group hidden" data-doituong="Tổ chức">
+                    <label class="form-label">Mã số thuế / Số đăng ký doanh nghiệp <span class="required">*</span></label>
+                    <input type="text" id="b-mst" class="form-control" placeholder="Nhập mã số thuế...">
                 </div>
-            </div>
-
-            <div class="grid-3 hidden" id="b-group-tochuc-fields">
-                <div class="form-group">
+                <div class="form-group hidden" data-doituong="Tổ chức">
                     <label class="form-label">Người đại diện pháp luật <span class="required">*</span></label>
                     <input type="text" id="b-daidien-phapluat" class="form-control" placeholder="Nhập người đại diện...">
                 </div>
-                <div class="form-group">
+                <div class="form-group hidden" data-doituong="Tổ chức">
                     <label class="form-label">Chức vụ đại diện</label>
                     <input type="text" id="b-chucvu-daidien" class="form-control" placeholder="Ví dụ: Giám đốc...">
                 </div>
-                <div class="form-group"></div>
-            </div>
-
-            <div class="grid-3">
                 <div class="form-group">
                     <label class="form-label">Số điện thoại liên hệ <span class="required">*</span></label>
                     <input type="text" id="b-sodienthoai" class="form-control" placeholder="Nhập số điện thoại...">
@@ -1241,21 +1228,18 @@
                         <option value="Cần Thơ">Thành phố Cần Thơ</option>
                     </select>
                 </div>
-            </div>
-
-            <div class="form-group">
-                <label class="form-label">Địa chỉ liên hệ / Thường trú <span class="required">*</span></label>
+            <div class="form-group" style="grid-column: 1 / -1;">
+                <label class="form-label">Địa chỉ chi tiết <span class="required">*</span></label>
                 <input type="text" id="b-diachi" class="form-control" placeholder="Nhập số nhà, tên đường, phường/xã...">
             </div>
-
-            <div class="form-group">
+            <div class="form-group" style="grid-column: 1 / -1;">
                 <div class="checkbox-group">
                     <label class="checkbox-label">
                         <input type="checkbox" id="b-co-uyquyen" onchange="toggleUyQuyen(this.checked)"> Có văn bản ủy quyền hợp pháp của bên liên quan
                     </label>
                 </div>
             </div>
-
+        </div>
             <div class="grid-3 hidden" id="b-group-uyquyen-fields">
                 <div class="form-group">
                     <label class="form-label">Họ tên người được ủy quyền <span class="required">*</span></label>
@@ -1270,20 +1254,18 @@
                     <input type="file" id="b-file-uyquyen" class="form-control">
                 </div>
             </div>
-
             <!-- ======================================================= -->
             <!-- KHỐI C – NỘI DUNG VỤ VIỆC LIÊN QUAN ĐẾN BPBĐ -->
             <!-- ======================================================= -->
             <div class="form-section-header">
-                <span>Khối C – Nội dung vụ việc liên quan đăng ký biện pháp bảo đảm</span>
+                <span>Nội dung vụ việc liên quan đăng ký biện pháp bảo đảm</span>
             </div>
-
-            <div class="grid-3">
+        <div class="grid-3 luoi-deu">
                 <div class="form-group autocomplete-wrapper">
                     <label class="form-label">Số đăng ký BPBĐ liên quan</label>
                     <div style="display: flex; gap: 5px;">
                         <input type="text" id="c-sodangky-bpbd" class="form-control" placeholder="Nhập để tìm liên thông..." oninput="showSuggestions(this.value)">
-                        <button type="button" class="btn btn-outline-primary btn-sm" onclick="lienthongDuLieu()"><i class="fa fa-sync"></i> Liên thông</button>
+                        <button type="button" class="btn btn-outline-primary btn-sm sc-an-khi-xem" style="flex: none;" onclick="lienthongDuLieu()"><i class="fa fa-sync"></i> Liên thông</button>
                     </div>
                     <div id="suggestions-box" class="autocomplete-suggestions hidden"></div>
                 </div>
@@ -1295,9 +1277,6 @@
                     <label class="form-label">Loại hình giao dịch</label>
                     <input type="text" id="c-loaihinh-giaodich" class="form-control" placeholder="Thế chấp/Cầm cố/Thông báo xử lý tài sản...">
                 </div>
-            </div>
-
-            <div class="grid-3">
                 <div class="form-group">
                     <label class="form-label">Bên bảo đảm</label>
                     <input type="text" id="c-ben-baodam" class="form-control" placeholder="Tên bên bảo đảm (Bên thế chấp)...">
@@ -1310,30 +1289,23 @@
                     <label class="form-label">Tài sản bảo đảm mô tả</label>
                     <input type="text" id="c-taisan-baodam" class="form-control" placeholder="Mô tả tài sản bảo đảm liên quan...">
                 </div>
-            </div>
-
-            <div class="form-group">
+            <div class="form-group" style="grid-column: 1 / -1;">
                 <label class="form-label">Tóm tắt nội dung yêu cầu, phản ánh <span class="required">*</span></label>
                 <input type="text" id="c-tomtat-noidung" class="form-control" placeholder="Tóm tắt ngắn gọn nội dung vụ việc (tối đa 250 ký tự)..." maxlength="250">
             </div>
-
-            <div class="form-group">
+            <div class="form-group" style="grid-column: 1 / -1;">
                 <label class="form-label">Nội dung chi tiết vụ việc <span class="required">*</span></label>
                 <textarea id="c-noidung-chitiet" class="form-control" placeholder="Trình bày chi tiết vụ việc, nội dung phản ánh, khiếu nại hoặc tố cáo..."></textarea>
             </div>
-
-            <div class="grid-2">
-                <div class="form-group">
+                <div class="form-group" style="grid-column: 1 / -1;">
                     <label class="form-label">Căn cứ pháp lý do công dân nêu</label>
                     <textarea id="c-cancu-phaply" class="form-control" placeholder="Ví dụ: Khoản 2 Điều 10 Luật Tiếp công dân..."></textarea>
                 </div>
-                <div class="form-group">
+                <div class="form-group" style="grid-column: 1 / -1;">
                     <label class="form-label">Yêu cầu cụ thể của công dân</label>
                     <textarea id="c-yeucau-cuthe" class="form-control" placeholder="Yêu cầu cụ thể đề nghị giải quyết..."></textarea>
                 </div>
-            </div>
-
-            <div class="form-group">
+            <div class="form-group" style="grid-column: 1 / -1;">
                 <label class="form-label">Tài liệu, tài sản chứng minh đính kèm</label>
                 <div class="file-upload-container" onclick="triggerFormFileUpload()">
                     <i class="fa-solid fa-cloud-arrow-up" style="font-size: 24px; color: var(--text-muted); margin-bottom: 5px;"></i>
@@ -1344,15 +1316,14 @@
                     <!-- Dynamic loaded -->
                 </div>
             </div>
-
+        </div>
             <!-- ======================================================= -->
             <!-- KHỐI D – PHÂN CÔNG VÀ THEO DÕI XỬ LÝ (DÀNH CHO CÁN BỘ) -->
             <!-- ======================================================= -->
             <div class="form-section-header">
-                <span>Khối D – Phân công, theo dõi giải quyết và cập nhật kết quả</span>
+                <span>Phân công, theo dõi giải quyết và cập nhật kết quả</span>
             </div>
-
-            <div class="grid-3">
+        <div class="grid-3 luoi-deu">
                 <div class="form-group">
                     <label class="form-label">Cán bộ được phân công xử lý <span class="required">*</span></label>
                     <select id="d-canbo-xuly" class="form-select">
@@ -1367,41 +1338,25 @@
                         <option value="Mới tiếp nhận">Mới tiếp nhận</option>
                         <option value="Đang xử lý">Đang xử lý</option>
                         <option value="Chờ bổ sung hồ sơ">Chờ bổ sung hồ sơ</option>
-                        <option value="Đã trả lời">Đã trả lời</option>
+                        <option value="Đã giải quyết">Đã giải quyết</option>
                     </select>
                 </div>
                 <div class="form-group">
                     <label class="form-label">Thời hạn giải quyết theo luật định</label>
                     <input type="text" id="d-han-giaiquyet" class="form-control" value="23/07/2026" placeholder="dd/mm/yyyy">
                 </div>
-            </div>
-
-            <div class="grid-3">
-                <div class="form-group">
-                    <label class="form-label">Phân loại nội dung xử lý <span class="required">*</span></label>
-                    <select id="d-phanloai-xuly" class="form-select" onchange="onPhanLoaiXulyChange(this.value)">
-                        <option value="">-- Vui lòng chọn phân loại --</option>
-                        <option value="Thuộc thẩm quyền">Thuộc thẩm quyền giải quyết</option>
-                        <option value="Chuyển cơ quan khác">Chuyển cơ quan có thẩm quyền khác</option>
-                        <option value="Không đủ điều kiện thụ lý">Không đủ điều kiện thụ lý (Trả hồ sơ)</option>
-                    </select>
-                </div>
-                <div class="form-group"></div>
-                <div class="form-group"></div>
-            </div>
-
+        </div>
             <!-- DYNAMIC BLOCKS BASED ON OFFICER ACTIONS -->
-            
             <!-- 1. Yêu cầu bổ sung hồ sơ Block -->
             <div id="block-yeucau-bosung" class="card-section hidden" style="background-color: #FEF3C7; border: 1px solid #FCD34D;">
+                <!-- Lưới 03 cột rộng bằng nhau: mỗi ô nhập chiếm 01 cột, ô nhập dài và tài liệu chiếm cả hàng -->
                 <h4 style="font-size: 13px; color: #92400E; font-weight: 600; margin-bottom: 10px;">Yêu cầu người dân hoàn thiện, bổ sung tài liệu</h4>
-                
-                <div class="grid-2">
-                    <div class="form-group">
+                <div class="grid-3 luoi-deu">
+                    <div class="form-group" style="grid-column: 1 / -1;">
                         <label class="form-label" style="color: #92400E;">Hình thức thông báo yêu cầu bổ sung <span class="required">*</span></label>
                         <div class="checkbox-group">
                             <label class="checkbox-label" style="color: #92400E;">
-                                <input type="checkbox" id="d-bs-email" checked> Gửi Email tự động cho người dân
+                                <input type="checkbox" id="d-bs-email" checked onchange="capNhatSaoEmail()"> Gửi Email tự động cho người dân
                             </label>
                             <label class="checkbox-label" style="color: #92400E;">
                                 <input type="checkbox" id="d-bs-giay" onchange="toggleNutInPhieu(this.checked)"> In Phiếu yêu cầu bổ sung hồ sơ (Bản giấy)
@@ -1411,60 +1366,17 @@
                     <div class="form-group" style="display: flex; align-items: flex-end; justify-content: flex-end;">
                         <button type="button" id="btn-in-phieu-bs" class="btn btn-outline-primary btn-sm hidden" onclick="exportPhieuYeuCauBS()"><i class="fa fa-print"></i> In Phiếu yêu cầu bổ sung (Mẫu 02/TCD)</button>
                     </div>
-                </div>
-
-                <div class="form-group">
+                <div class="form-group" style="grid-column: 1 / -1;">
                     <label class="form-label" style="color: #92400E;">Nội dung yêu cầu bổ sung chi tiết <span class="required">*</span></label>
                     <textarea id="d-noidung-yeucau-bs" class="form-control" placeholder="Liệt kê chi tiết danh mục hồ sơ thiếu, tài liệu không hợp lệ..."></textarea>
                 </div>
-            </div>
-
-            <!-- 2. Chuyển cơ quan khác Block -->
-            <div id="block-chuyen-coquan" class="card-section hidden" style="background-color: #F0F9FF; border: 1px solid #BAE6FD;">
-                <h4 style="font-size: 13px; color: #0369A1; font-weight: 600; margin-bottom: 10px;">Chuyển cơ quan có thẩm quyền xử lý</h4>
-                
-                <div class="grid-3">
-                    <div class="form-group">
-                        <label class="form-label" style="color: #0369A1;">Cơ quan được chuyển đến <span class="required">*</span></label>
-                        <select id="d-chuyen-coquan" class="form-select">
-                            <option value="">-- Chọn đơn vị --</option>
-                            <option value="Sở Tư pháp TP Hà Nội">Sở Tư pháp TP Hà Nội</option>
-                            <option value="Văn phòng Đăng ký Đất đai">Văn phòng Đăng ký Đất đai</option>
-                            <option value="Thanh tra Bộ Tư pháp">Thanh tra Bộ Tư pháp</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label" style="color: #0369A1;">Số văn bản chuyển đơn <span class="required">*</span></label>
-                        <input type="text" id="d-chuyen-sovanban" class="form-control" placeholder="Ví dụ: 125/CĐ-DKBPBD">
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label" style="color: #0369A1;">Tải lên Công văn chuyển đơn (.pdf) <span class="required">*</span></label>
-                        <input type="file" id="d-chuyen-file" class="form-control">
-                    </div>
                 </div>
             </div>
-
-            <!-- 3. Không thụ lý giải quyết Block -->
-            <div id="block-khong-thuly" class="card-section hidden" style="background-color: #FEF2F2; border: 1px solid #FCA5A5;">
-                <h4 style="font-size: 13px; color: #991B1B; font-weight: 600; margin-bottom: 10px;">Từ chối thụ lý hồ sơ tiếp công dân</h4>
-                
-                <div class="grid-2">
-                    <div class="form-group">
-                        <label class="form-label" style="color: #991B1B;">Lý do từ chối thụ lý (nêu rõ căn cứ) <span class="required">*</span></label>
-                        <textarea id="d-khongthuly-lydo" class="form-control" placeholder="Không thuộc phạm vi điều chỉnh của Luật Khiếu nại/Tố cáo..."></textarea>
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label" style="color: #991B1B;">Đính kèm Văn bản từ chối thụ lý (.pdf) <span class="required">*</span></label>
-                        <input type="file" id="d-khongthuly-file" class="form-control">
-                    </div>
-                </div>
-            </div>
-
-            <!-- 4. Ban hành Kết quả giải quyết Block -->
+            <!-- 2. Ban hành Kết quả giải quyết Block -->
             <div id="block-kethuc-giaiquyet" class="card-section hidden" style="background-color: #F0FDF4; border: 1px solid #BBF7D0;">
+                <!-- Lưới 03 cột rộng bằng nhau: mỗi ô nhập chiếm 01 cột, ô nhập dài và tài liệu chiếm cả hàng -->
                 <h4 style="font-size: 13px; color: #166534; font-weight: 600; margin-bottom: 10px;">Kết quả giải quyết vụ việc</h4>
-                
-                <div class="grid-4">
+                <div class="grid-3 luoi-deu">
                     <div class="form-group">
                         <label class="form-label" style="color: #166534;">Kết luận giải quyết <span class="required">*</span></label>
                         <select id="d-kq-ketluan" class="form-select">
@@ -1473,6 +1385,7 @@
                             <option value="Chấp nhận một phần">Chấp nhận một phần</option>
                             <option value="Bác đơn">Bác đơn phản ánh</option>
                             <option value="Đình chỉ">Đình chỉ giải quyết</option>
+                            <option value="Chuyển cơ quan khác">Chuyển cơ quan khác</option>
                         </select>
                     </div>
                     <div class="form-group">
@@ -1483,51 +1396,45 @@
                         <label class="form-label" style="color: #166534;">Ngày ban hành kết quả <span class="required">*</span></label>
                         <input type="text" id="d-kq-ngaybanhanh" class="form-control" placeholder="dd/mm/yyyy">
                     </div>
-                    <div class="form-group">
+                    <div class="form-group" style="grid-column: 1 / -1;">
                         <label class="form-label" style="color: #166534;">Hình thức gửi kết quả <span class="required">*</span></label>
                         <div class="checkbox-group" style="padding-top: 4px;">
                             <label class="checkbox-label" style="color: #166534;">
-                                <input type="checkbox" id="d-kq-send-email" checked> Email
+                                <input type="checkbox" id="d-kq-send-email" checked onchange="capNhatSaoEmail()"> Email
                             </label>
                             <label class="checkbox-label" style="color: #166534;">
                                 <input type="checkbox" id="d-kq-send-giay"> Bản giấy
                             </label>
                         </div>
                     </div>
-                </div>
-
-                <div class="form-group">
+                <div class="form-group" style="grid-column: 1 / -1;">
                     <label class="form-label" style="color: #166534;">Tóm tắt kết luận trả lời công dân <span class="required">*</span></label>
                     <textarea id="d-kq-noidung-kl" class="form-control" placeholder="Tóm tắt nội dung xử lý của Cục để phản hồi qua email của người dân..."></textarea>
                 </div>
-
                 <div class="form-group">
-                    <label class="form-label" style="color: #166534;">Tải lên Quyết định giải quyết chính thức (.pdf) <span class="required">*</span></label>
+                    <label class="form-label" style="color: #166534;">Văn bản kết quả giải quyết (.pdf) <span class="required">*</span></label>
                     <input type="file" id="d-kq-file" class="form-control">
                 </div>
+                </div>
             </div>
-
             <!-- Ghi chú nội bộ & Bảo mật -->
-            <div class="form-group">
+        <div class="grid-3 luoi-deu">
+            <div class="form-group" style="grid-column: 1 / -1;">
                 <label class="form-label">Ghi chú nội bộ cơ quan (Chỉ hiển thị cho cán bộ, ẩn với người dân)</label>
                 <textarea id="d-ghichu-noibo" class="form-control" placeholder="Nhập diễn biến xử lý, ý kiến chỉ đạo của lãnh đạo Cục..."></textarea>
             </div>
-
-            <div class="grid-2">
-                <div class="form-group" id="group-co-baomat" style="display: flex; align-items: center;">
+                <div class="form-group" id="group-co-baomat" style="grid-column: 1 / -1; display: flex; align-items: center;">
                     <div class="checkbox-group">
                         <label class="checkbox-label">
-                            <input type="checkbox" id="d-co-baomat"> **Bảo mật thông tin danh tính người tố cáo** (Ẩn tên/thông tin liên hệ trên mọi biểu mẫu kết xuất)
+                            <input type="checkbox" id="d-co-baomat"> Bảo mật thông tin danh tính người tố cáo (Ẩn tên/thông tin liên hệ trên mọi biểu mẫu kết xuất)
                         </label>
                     </div>
                 </div>
-            </div>
-
+        </div>
             <!-- Form Actions buttons sticky footer style -->
             <div class="search-actions" style="margin-top: 25px;">
                 <button type="button" id="btn-cancel-form" class="btn btn-secondary" onclick="closeForm()">Hủy bỏ</button>
-                <button type="button" id="btn-save-draft" class="btn btn-secondary" onclick="saveDraft()"><i class="fa-solid fa-floppy-disk"></i> Lưu nháp</button>
-                <button type="button" id="btn-complete" class="btn btn-success" onclick="completeProcess()"><i class="fa-solid fa-circle-check"></i> Hoàn thành giải quyết</button>
+                <button type="button" id="btn-save-hoso" class="btn btn-primary" onclick="saveHoso()"><i class="fa-solid fa-floppy-disk"></i> Lưu</button>
             </div>
         </form>
     </div>
@@ -1536,6 +1443,84 @@
 <!-- ======================================================= -->
 <!-- MODAL HỘP THOẠI XÁC NHẬN HÀNH ĐỘNG (UC262) -->
 <!-- ======================================================= -->
+
+<!-- Modal Xóa mềm -->
+<div class="modal" id="modal-soft-delete">
+    <div class="modal-content">
+        <div class="modal-title danger">
+            <i class="fa-solid fa-trash-can"></i>
+            <span>Xác nhận xóa</span>
+        </div>
+        <div class="modal-body">
+            <p style="margin-bottom: 12px;">Bạn có chắc chắn muốn xóa hồ sơ tiếp công dân <strong id="soft-delete-code">TCD-2026-06-0001</strong>?</p>
+            <p style="color: var(--text-muted); margin-bottom: 12px;">Hồ sơ sẽ bị ẩn khỏi danh sách chính nhưng vẫn có thể khôi phục trong vòng 30 ngày.</p>
+            
+            <div class="form-group">
+                <label class="form-label">Lý do xóa hồ sơ tiếp dân <span class="required">*</span></label>
+                <textarea id="soft-delete-reason" class="form-control" placeholder="Nhập lý do nhập sai, nhập trùng lặp..."></textarea>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary btn-sm" onclick="closeSoftDeleteModal()">Hủy bỏ</button>
+            <button class="btn btn-danger btn-sm" onclick="confirmSoftDelete()">Đồng ý</button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Khôi phục -->
+<div class="modal" id="modal-restore">
+    <div class="modal-content">
+        <div class="modal-title success">
+            <i class="fa-solid fa-arrows-rotate"></i>
+            <span>Khôi phục hồ sơ đã xóa</span>
+        </div>
+        <div class="modal-body">
+            <p style="margin-bottom: 12px;">Khôi phục hồ sơ tiếp công dân <strong id="restore-code">TCD-2026-06-0001</strong> về danh sách theo dõi bình thường?</p>
+            
+            <div class="form-group">
+                <label class="form-label">Lý do khôi phục dữ liệu <span class="required">*</span></label>
+                <textarea id="restore-reason" class="form-control" placeholder="Nhập lý do khôi phục..."></textarea>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary btn-sm" onclick="closeRestoreModal()">Hủy bỏ</button>
+            <button class="btn btn-success btn-sm" onclick="confirmRestore()">Đồng ý</button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Xóa vĩnh viễn (Hard Delete) -->
+<div class="modal" id="modal-hard-delete">
+    <div class="modal-content">
+        <div class="modal-title danger">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            <span>CẢNH BÁO: XÓA VĨNH VIỄN HỒ SƠ</span>
+        </div>
+        <div class="modal-body">
+            <div style="background-color: #FEF2F2; padding: 12px; border-radius: var(--border-radius-md); border: 1px solid #FCA5A5; margin-bottom: 12px; color: #991B1B;">
+                <i class="fa-solid fa-circle-exclamation"></i> <strong>HÀNH ĐỘNG KHÔNG THỂ KHÔI PHỤC!</strong> Dữ liệu hồ sơ sẽ bị xóa sạch khỏi cơ sở dữ liệu và lưu vết snapshot lịch sử.
+            </div>
+            <p style="margin-bottom: 12px;">Hồ sơ thực hiện: <strong id="hard-delete-code">TCD-2026-06-0001</strong></p>
+            
+            <div class="form-group">
+                <label class="form-label">Nhập mật khẩu xác thực quản trị <span class="required">*</span></label>
+                <input type="password" id="hard-delete-password" class="form-control" placeholder="Nhập mật khẩu cán bộ...">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Mã xác thực OTP gửi qua Email <span class="required">*</span></label>
+                <div style="display: flex; gap: 5px;">
+                    <input type="text" id="hard-delete-otp" class="form-control" placeholder="Mã 6 chữ số">
+                    <button type="button" class="btn btn-outline-primary btn-sm" onclick="sendHardDeleteOtp()">Nhận OTP</button>
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary btn-sm" onclick="closeHardDeleteModal()">Hủy</button>
+            <button class="btn btn-danger btn-sm" onclick="confirmHardDelete()">Xóa vĩnh viễn</button>
+        </div>
+    </div>
+</div>
 
 <!-- Modal Xem trước tài liệu -->
 <div class="modal" id="modal-preview-doc">
@@ -1649,7 +1634,6 @@
             canboXuly: "Nguyễn Văn Cán Bộ",
             trangThai: "Đang xử lý",
             hanGiaiQuyet: "15/07/2026",
-            phanLoaiXuly: "Thuộc thẩm quyền",
             files: ["Don_khieu_nai_goc.pdf", "Giay_to_dang_ky_xe_oto.jpg"],
             ghiChuNoibo: "Đã kiểm tra liên thông CSDL thế chấp, hồ sơ bị chậm do lỗi hệ thống thanh toán. Đang xử lý chuyển tiếp.",
             coBaomat: false,
@@ -1686,7 +1670,6 @@
             canboXuly: "Trần Thị Nghiệp Vụ",
             trangThai: "Chờ bổ sung hồ sơ",
             hanGiaiQuyet: "10/07/2026",
-            phanLoaiXuly: "Thuộc thẩm quyền",
             files: ["Cong_van_kien_nghi.docx", "Giay_uy_quyen_hop_phap.pdf"],
             ghiChuNoibo: "Cần công dân bổ sung bản sao hợp đồng sửa đổi để chứng minh có thỏa thuận được bán hàng hóa luân chuyển.",
             coBaomat: false,
@@ -1722,7 +1705,6 @@
             canboXuly: "Lê Văn Thanh Tra",
             trangThai: "Mới tiếp nhận",
             hanGiaiQuyet: "22/07/2026",
-            phanLoaiXuly: "",
             files: ["Don_to_cao.pdf", "Ban_sao_hop_dong_goc.pdf"],
             ghiChuNoibo: "",
             coBaomat: true,
@@ -1758,7 +1740,6 @@
             canboXuly: "Nguyễn Văn Cán Bộ",
             trangThai: "Đang xử lý",
             hanGiaiQuyet: "15/06/2026",
-            phanLoaiXuly: "Thuộc thẩm quyền",
             files: ["Don_khieu_nai_tau.pdf"],
             ghiChuNoibo: "Hồ sơ bị chậm do phía ngân hàng Agribank chưa xác nhận giao dịch liên thông. Cần liên hệ thúc giục.",
             coBaomat: false,
@@ -1793,7 +1774,6 @@
             canboXuly: "Trần Thị Nghiệp Vụ",
             trangThai: "Mới tiếp nhận",
             hanGiaiQuyet: "30/05/2026",
-            phanLoaiXuly: "",
             files: ["Van_ban_kien_nghi_HTX.pdf"],
             ghiChuNoibo: "Đã trễ hạn do hồ sơ lưu nhầm thư mục. Cần ưu tiên xử lý gấp.",
             coBaomat: false,
@@ -1827,9 +1807,8 @@
             cancuPhaply: "Luật Tiếp công dân 2013.",
             yeucauCuthe: "Đề nghị kiểm tra và chấn chỉnh tác phong làm việc của cán bộ tại quầy.",
             canboXuly: "Lê Văn Thanh Tra",
-            trangThai: "Đã trả lời",
+            trangThai: "Đã giải quyết",
             hanGiaiQuyet: "21/06/2026",
-            phanLoaiXuly: "Thuộc thẩm quyền",
             kqKetLuan: "Chấp nhận toàn bộ",
             kqSovanban: "182/KL-TTR",
             kqNgaybanhanh: "18/06/2026",
@@ -1866,11 +1845,12 @@
             cancuPhaply: "Luật Đất đai 2024.",
             yeucauCuthe: "Chuyển đơn thư kiến nghị đến cơ quan có thẩm quyền xử lý.",
             canboXuly: "Trần Thị Nghiệp Vụ",
-            trangThai: "Đã chuyển đơn",
+            trangThai: "Đã giải quyết",
             hanGiaiQuyet: "25/06/2026",
-            phanLoaiXuly: "Chuyển cơ quan khác",
-            chuyenCoquan: "Thanh tra Bộ Tài nguyên và Môi trường",
-            chuyenSovanban: "88/CV-CĐ",
+            kqKetLuan: "Chuyển cơ quan khác",
+            kqSovanban: "88/CV-CĐ",
+            kqNgaybanhanh: "15/06/2026",
+            kqNoidungKl: "Nội dung kiến nghị thuộc thẩm quyền của cơ quan quản lý đất đai. Cục đã chuyển đơn đến cơ quan có thẩm quyền và thông báo cho người gửi đơn.",
             files: ["Don_kien_nghi_thanh_tra.pdf"],
             ghiChuNoibo: "Vấn đề thuộc quản lý của Bộ TN&MT nên đã làm thủ tục chuyển đơn.",
             coBaomat: false,
@@ -1904,12 +1884,14 @@
             cancuPhaply: "Luật Khiếu nại 2011.",
             yeucauCuthe: "Đề nghị Cục giải quyết hủy quyết định xử phạt hành chính của UBND quận.",
             canboXuly: "Nguyễn Văn Cán Bộ",
-            trangThai: "Không thụ lý",
+            trangThai: "Đã giải quyết",
             hanGiaiQuyet: "02/07/2026",
-            phanLoaiXuly: "Không đủ điều kiện thụ lý",
-            khongthulyLydo: "Nội dung đơn thư khiếu nại không thuộc thẩm quyền giải quyết của Cục Đăng ký giao dịch bảo đảm và Bồi thường nhà nước (thuộc thẩm quyền của UBND TP Hải Phòng).",
+            kqKetLuan: "Chuyển cơ quan khác",
+            kqSovanban: "91/CV-CĐ",
+            kqNgaybanhanh: "12/06/2026",
+            kqNoidungKl: "Nội dung khiếu nại không thuộc thẩm quyền giải quyết của Cục. Cục đã chuyển đơn đến Ủy ban nhân dân thành phố Hải Phòng và thông báo cho công dân.",
             files: ["Quyet_dinh_phat_UBND.pdf"],
-            ghiChuNoibo: "Đơn gửi sai địa chỉ cơ quan, đã hướng dẫn công dân gửi lại đúng nơi có thẩm quyền.",
+            ghiChuNoibo: "Đơn gửi sai cơ quan, đã chuyển đến cơ quan có thẩm quyền.",
             coBaomat: false,
             isDeleted: 0
         },
@@ -1944,7 +1926,6 @@
             canboXuly: "Trần Thị Nghiệp Vụ",
             trangThai: "Mới tiếp nhận",
             hanGiaiQuyet: "03/07/2026",
-            phanLoaiXuly: "",
             files: ["Cong_van_yeu_cau_VIB.pdf", "Quyet_dinh_toa_an.pdf"],
             ghiChuNoibo: "",
             coBaomat: false,
@@ -1980,7 +1961,6 @@
             canboXuly: "Nguyễn Văn Cán Bộ",
             trangThai: "Đang xử lý",
             hanGiaiQuyet: "18/07/2026",
-            phanLoaiXuly: "Thuộc thẩm quyền",
             files: ["Phieu_nhan_giai_chap.pdf"],
             ghiChuNoibo: "Lỗi hệ thống đồng bộ CSDL của Sở Xây dựng dẫn đến hồ sơ treo. Đang khắc phục thủ công.",
             coBaomat: false,
@@ -2016,7 +1996,6 @@
             canboXuly: "Lê Văn Thanh Tra",
             trangThai: "Chờ bổ sung hồ sơ",
             hanGiaiQuyet: "09/07/2026",
-            phanLoaiXuly: "Thuộc thẩm quyền",
             files: ["Anh_chup_man_hinh_loi.jpg"],
             ghiChuNoibo: "Đã chuyển phản ánh đến phòng hạ tầng CNTT xác minh thời gian gián đoạn.",
             coBaomat: false,
@@ -2051,7 +2030,6 @@
             canboXuly: "Trần Thị Nghiệp Vụ",
             trangThai: "Đang xử lý",
             hanGiaiQuyet: "02/07/2026",
-            phanLoaiXuly: "Thuộc thẩm quyền",
             files: ["Cong_van_kien_nghi_MinhPhu.pdf"],
             ghiChuNoibo: "Đang soạn dự thảo văn bản trả lời hướng dẫn doanh nghiệp theo hướng mở rộng danh mục mô tả.",
             coBaomat: false,
@@ -2087,7 +2065,6 @@
             canboXuly: "Nguyễn Văn Cán Bộ",
             trangThai: "Mới tiếp nhận",
             hanGiaiQuyet: "30/06/2026",
-            phanLoaiXuly: "",
             files: ["Phieu_yeu_cau_thong_tin.pdf"],
             ghiChuNoibo: "",
             coBaomat: false,
@@ -2122,7 +2099,6 @@
             canboXuly: "Lê Văn Thanh Tra",
             trangThai: "Đang xử lý",
             hanGiaiQuyet: "27/06/2026",
-            phanLoaiXuly: "Thuộc thẩm quyền",
             files: ["Don_khieu_nai_du_an.pdf", "Ho_so_phap_ly_kem_theo.zip"],
             ghiChuNoibo: "Vụ việc phức tạp liên quan đến Luật Nhà ở mới có hiệu lực. Đang xin ý kiến chỉ đạo của Cục trưởng.",
             coBaomat: false,
@@ -2158,7 +2134,6 @@
             canboXuly: "Lê Văn Thanh Tra",
             trangThai: "Đang xử lý",
             hanGiaiQuyet: "22/07/2026",
-            phanLoaiXuly: "Thuộc thẩm quyền",
             files: ["Don_to_cao_tieu_cuc.pdf", "File_ghi_am_kem_theo.mp3"],
             ghiChuNoibo: "Vụ việc nhạy cảm liên quan đến đạo đức công vụ. Đã niêm phong camera giám sát tại quầy số 3 ngày 18/06 để trích xuất hình ảnh.",
             coBaomat: true,
@@ -2194,7 +2169,6 @@
             canboXuly: "Trần Thị Nghiệp Vụ",
             trangThai: "Đang xử lý",
             hanGiaiQuyet: "25/05/2026",
-            phanLoaiXuly: "Thuộc thẩm quyền",
             files: ["Kien_nghi_sua_luat.docx"],
             ghiChuNoibo: "Hồ sơ tồn đọng do chuyển phòng ban chuyên môn chậm trễ. Đang khẩn trương chuẩn bị công văn phúc đáp.",
             coBaomat: false,
@@ -2229,7 +2203,6 @@
             canboXuly: "Nguyễn Văn Cán Bộ",
             trangThai: "Mới tiếp nhận",
             hanGiaiQuyet: "11/07/2026",
-            phanLoaiXuly: "",
             files: ["Phan_anh_logistics.pdf"],
             ghiChuNoibo: "",
             coBaomat: false,
@@ -2263,9 +2236,8 @@
             cancuPhaply: "Điều 43 Nghị định 99/2022/NĐ-CP.",
             yeucauCuthe: "Yêu cầu đính chính lại thông tin và cấp lại bản chứng nhận đăng ký thế chấp đúng thực tế.",
             canboXuly: "Trần Thị Nghiệp Vụ",
-            trangThai: "Đã trả lời",
+            trangThai: "Đã giải quyết",
             hanGiaiQuyet: "08/07/2026",
-            phanLoaiXuly: "Thuộc thẩm quyền",
             kqKetLuan: "Chấp nhận toàn bộ",
             kqSovanban: "152/QĐ-ĐC",
             kqNgaybanhanh: "15/06/2026",
@@ -2304,7 +2276,6 @@
             canboXuly: "Nguyễn Văn Cán Bộ",
             trangThai: "Đang xử lý",
             hanGiaiQuyet: "04/07/2026",
-            phanLoaiXuly: "Thuộc thẩm quyền",
             files: ["Lich_su_chuyen_tien.pdf"],
             ghiChuNoibo: "Đang phối hợp với VNPT để tra soát giao dịch ngân hàng và xuất hóa đơn bổ sung cho doanh nghiệp.",
             coBaomat: false,
@@ -2340,7 +2311,6 @@
             canboXuly: "Trần Thị Nghiệp Vụ",
             trangThai: "Chờ bổ sung hồ sơ",
             hanGiaiQuyet: "26/06/2026",
-            phanLoaiXuly: "Thuộc thẩm quyền",
             files: ["Ho_so_thiet_ke.pdf"],
             ghiChuNoibo: "Cần công dân bổ sung bản sao văn bản chấp thuận của chủ đầu tư dự án đối với việc chuyển nhượng quyền đòi nợ.",
             coBaomat: false,
@@ -2431,8 +2401,7 @@
     // Helper functions to calculate overdue state
     function isRecordOverdue(item) {
         if (item.isDeleted === 1) return false;
-        const completedStatuses = ["Đã trả lời", "Đã chuyển đơn", "Không thụ lý"];
-        if (completedStatuses.includes(item.trangThai)) return false;
+        if (item.trangThai === "Đã giải quyết") return false;
         if (!item.hanGiaiQuyet) return false;
         
         const parts = item.hanGiaiQuyet.split('/');
@@ -2451,8 +2420,7 @@
 
     function isRecordNearDeadline(item) {
         if (item.isDeleted === 1) return false;
-        const completedStatuses = ["Đã trả lời", "Đã chuyển đơn", "Không thụ lý"];
-        if (completedStatuses.includes(item.trangThai)) return false;
+        if (item.trangThai === "Đã giải quyết") return false;
         if (!item.hanGiaiQuyet) return false;
         
         const parts = item.hanGiaiQuyet.split('/');
@@ -2492,8 +2460,8 @@
                 return `${dd}/${mm}/${yyyy}`;
             };
 
-            const defFromDate = formatDate(twoMonthsAgo);
-            const defToDate = formatDate(today);
+            const defFromDate = ''; // Từ ngày để trống (không giới hạn ngày bắt đầu)
+            const defToDate = formatDate(today); // Đến ngày là ngày hiện tại
 
             if (tun) {
                 tun.value = defFromDate;
@@ -2562,14 +2530,12 @@
             let statusName = item.trangThai;
             if (item.isDeleted === 1) {
                 badgeClass = "bg-deleted";
-                statusName = "Đã xóa mềm";
+                statusName = "Đã xóa";
             } else {
                 switch(item.trangThai) {
                     case "Đang xử lý": badgeClass = "bg-processing"; break;
                     case "Chờ bổ sung hồ sơ": badgeClass = "bg-pending"; break;
-                    case "Đã trả lời": badgeClass = "bg-resolved"; break;
-                    case "Đã chuyển đơn": badgeClass = "bg-transferred"; break;
-                    case "Không thụ lý": badgeClass = "bg-rejected"; break;
+                    case "Đã giải quyết": badgeClass = "bg-resolved"; break;
                 }
             }
             // Secure identity check
@@ -2591,8 +2557,8 @@
             } else {
                 actionsHtml = `
                     <button class="action-icon" title="Xem chi tiết" onclick="openViewForm(${item.id})">Xem</button>
-                    <button class="action-icon" title="Chỉnh sửa" onclick="openEditForm(${item.id})"><i class="fa-solid fa-edit"></i></button>
-                    <button class="action-icon delete" title="Xóa mềm" onclick="openSoftDeleteModal(${item.id})"><i class="fa-solid fa-trash"></i></button>
+                    <button class="action-icon" title="${lyDoKhoaSua(item) || 'Chỉnh sửa'}" onclick="openEditForm(${item.id})" ${lyDoKhoaSua(item) ? "disabled style='opacity:0.3; cursor:not-allowed;'" : ""}><i class="fa-solid fa-edit"></i></button>
+                    <button class="action-icon delete" title="Xóa" onclick="openSoftDeleteModal(${item.id})"><i class="fa-solid fa-trash"></i></button>
                 `;
             }
 
@@ -2605,13 +2571,13 @@
             }
 
             tr.innerHTML = `
-                <td class="text-center">${idx + 1}</td>
-                <td><a href="#" style="text-decoration:none; font-weight:600; color:var(--primary-color);" onclick="openEditForm(${item.id})">${item.maHoso}</a></td>
+                <td class="text-center">${startIndex + idx + 1}</td>
+                <td><a href="#" style="text-decoration:none; font-weight:600; color:var(--primary-color);" onclick="openViewForm(${item.id}); return false;">${item.maHoso}</a></td>
                 <td>${item.ngayTiepNhan}</td>
                 <td>${item.loaiVuViec}</td>
                 <td>${citizenName}</td>
                 <td>${item.sodangkyBpbd || '-'}</td>
-                <td style="max-width: 250px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${item.tomtatNoidung}">${item.tomtatNoidung}</td>
+                <td style="max-width: 250px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${item.tomtatNoidung}"><div class="tdan-tomtat">${item.tomtatNoidung}</div></td>
                 <td><span class="badge ${badgeClass}">${statusName}</span></td>
                 <td>${deadlineHtml}</td>
                 <td>${item.canboXuly || 'Chưa phân công'}</td>
@@ -2620,6 +2586,12 @@
 
             tbody.appendChild(tr);
         });
+        renderPaginationControls(total);
+    }
+
+    // Hồ sơ đã kết thúc thì không sửa được nữa
+    function lyDoKhoaSua(item) {
+        return item.trangThai === "Đã giải quyết" ? `Hồ sơ «${item.trangThai}», không được sửa` : "";
     }
 
     // Toggle overdue filter checkbox
@@ -2649,8 +2621,8 @@
             return `${dd}/${mm}/${yyyy}`;
         };
 
-        const defFromDate = formatDate(twoMonthsAgo);
-        const defToDate = formatDate(today);
+        const defFromDate = ''; // Từ ngày để trống (không giới hạn ngày bắt đầu)
+        const defToDate = formatDate(today); // Đến ngày là ngày hiện tại
 
         const elStart = document.getElementById("filter-tungay");
         const elEnd = document.getElementById("filter-denngay");
@@ -2665,10 +2637,12 @@
         
         document.getElementById('filter-quahan').checked = false;
         executeSearch();
+        showToast('Đã xóa bộ lọc.', 'success');
     }
 
     // Execute mock filters
-    function executeSearch() {
+    function executeSearch(baoKq) {
+        if (!SC.kiemNgay('filter-tungay', 'filter-denngay')) return;
         const ma = document.getElementById('filter-ma-hoso').value.trim().toLowerCase();
         const loai = document.getElementById('filter-loai-vuviec').value;
         const trangthai = document.getElementById('filter-trangthai').value;
@@ -2720,7 +2694,7 @@
 
         currentPage = 1;
         renderTableList(filtered);
-        showToast("Đã lọc danh sách kết quả", "success");
+        if (baoKq === true) showToast(`Tìm thấy ${filtered.length} hồ sơ.`, "success");
     }
 
     function renderPaginationControls(total) {
@@ -2742,8 +2716,10 @@
     // Open detail form for viewing only (Read-only mode)
     function openViewForm(id) {
         openEditForm(id);
+        const item = mockDatabase.find(x => x.id === id);
         setFormFieldsReadOnly(true);
-        document.getElementById('form-title').innerHTML = `Chi tiết hồ sơ tiếp công dân: <strong style="color:var(--primary-color);">${document.getElementById('a-ma-hoso').value}</strong>`;
+        document.getElementById('form-title').innerText = "Chi tiết hồ sơ tiếp công dân và giải quyết khiếu nại, tố cáo: " + item.maHoso;
+        SC.xem('section-form', { sua: () => openEditForm(id), lyDo: lyDoKhoaSua(item) });
     }
 
     // Open detail form for editing
@@ -2751,6 +2727,7 @@
         currentSelectedId = id;
         const item = mockDatabase.find(x => x.id === id);
         if (!item) return;
+        SC.boXem('section-form');
 
         // Reset
         document.getElementById('hoso-form').reset();
@@ -2839,7 +2816,6 @@
         document.getElementById('d-canbo-xuly').value = item.canboXuly || "Nguyễn Văn Cán Bộ";
         document.getElementById('d-trangthai-hoso').value = item.trangThai;
         document.getElementById('d-han-giaiquyet').value = item.hanGiaiQuyet;
-        document.getElementById('d-phanloai-xuly').value = item.phanLoaiXuly || '';
         document.getElementById('d-ghichu-noibo').value = item.ghiChuNoibo || '';
         document.getElementById('d-co-baomat').checked = item.coBaomat;
 
@@ -2854,35 +2830,31 @@
             document.getElementById('d-bs-giay').checked = item.bsSendGiay;
             toggleNutInPhieu(item.bsSendGiay);
         }
-        if (item.chuyenCoquan) document.getElementById('d-chuyen-coquan').value = item.chuyenCoquan;
-        if (item.chuyenSovanban) document.getElementById('d-chuyen-sovanban').value = item.chuyenSovanban;
-        if (item.khongthulyLydo) document.getElementById('d-khongthuly-lydo').value = item.khongthulyLydo;
 
         // Triggers UI states
         onLoaiVuViecChange(item.loaiVuViec);
         onTrangThaiXulyChange(item.trangThai);
-        onPhanLoaiXulyChange(item.phanLoaiXuly);
+        document.getElementById('d-han-giaiquyet').value = item.hanGiaiQuyet || ''; // giữ đúng thời hạn của hồ sơ
 
         // Under deadline alert
-        if (item.maHoso === "TCD-2026-06-0001" && item.trangThai !== "Đã trả lời") {
-            document.getElementById('due-warning-banner').classList.remove('hidden');
-        } else {
-            document.getElementById('due-warning-banner').classList.add('hidden');
-        }
+        const quaHan = isRecordOverdue(item), banner = document.getElementById('due-warning-banner');
+        banner.classList.toggle('hidden', !(quaHan || isRecordNearDeadline(item)));
+        banner.classList.toggle('danger', quaHan);
+        banner.classList.toggle('warning', !quaHan);
+        banner.querySelector('span').innerText = quaHan ? `Hồ sơ đã quá hạn giải quyết (thời hạn ${item.hanGiaiQuyet}).` : `Hồ sơ sắp đến hạn giải quyết (thời hạn ${item.hanGiaiQuyet}).`;
 
         // Show/Hide page views
         document.getElementById('section-list').classList.add('hidden');
         document.getElementById('section-form').classList.remove('hidden');
         
-        document.getElementById('form-title').innerHTML = `<i class="fa-solid fa-edit"></i> Xem & Xử lý hồ sơ: <strong style="color:var(--primary-color);">${item.maHoso}</strong>`;
+        document.getElementById('form-title').innerText = "Chỉnh sửa hồ sơ tiếp công dân và giải quyết khiếu nại, tố cáo: " + item.maHoso;
         
-        // Show Cancel and complete buttons
-        document.getElementById('btn-save-draft').classList.remove('hidden');
-        document.getElementById('btn-complete').classList.remove('hidden');
+        // Hiện nút Lưu
+        document.getElementById('btn-save-hoso').classList.remove('hidden');
         
         // Check standard cancel logic: if list has items, show cancel/close.
         // Form fields state locking (if resolved)
-        setFormFieldsReadOnly(item.trangThai === "Đã trả lời" || item.trangThai === "Đã chuyển đơn" || item.trangThai === "Không thụ lý");
+        setFormFieldsReadOnly(item.trangThai === "Đã giải quyết");
     }    // Lock/Unlock form inputs
     function setFormFieldsReadOnly(isLocked) {
         const inputs = document.querySelectorAll('#hoso-form input, #hoso-form select, #hoso-form textarea');
@@ -2904,16 +2876,14 @@
         
         // Buttons
         if (isLocked) {
-            document.getElementById('btn-save-draft').classList.add('hidden');
-            document.getElementById('btn-complete').classList.add('hidden');
+            document.getElementById('btn-save-hoso').classList.add('hidden');
         } else {
-            document.getElementById('btn-save-draft').classList.remove('hidden');
-            document.getElementById('btn-complete').classList.remove('hidden');
+            document.getElementById('btn-save-hoso').classList.remove('hidden');
         }
         
         const btnCancel = document.getElementById('btn-cancel-form');
         if (btnCancel) {
-            btnCancel.innerHTML = isLocked ? '<i class="fa-solid fa-times"></i> Đóng' : 'Hủy bỏ';
+            btnCancel.innerHTML = isLocked ? 'Đóng' : 'Hủy bỏ';
         }
 
         // Re-render file list to adapt to isLocked mode
@@ -2921,18 +2891,15 @@
     }
     // Toggle subjects Cá nhân/Tổ chức
     function toggleLoaiDoiTuong(val) {
+        document.querySelectorAll('#b-luoi-nguoigui [data-doituong]').forEach(g => g.classList.toggle('hidden', g.dataset.doituong !== val));
+        // Tên tổ chức thường dài nên chiếm 02 cột
+        document.getElementById('b-group-hoten').style.gridColumn = val === "Tổ chức" ? 'span 2' : '';
         if (val === "Cá nhân") {
-            document.getElementById('b-lbl-hoten').innerText = "Họ và tên công dân *";
-            document.getElementById('b-group-cccd').classList.remove('hidden');
-            document.getElementById('b-group-canhan-fields').classList.remove('hidden');
-            document.getElementById('b-group-mst').classList.add('hidden');
-            document.getElementById('b-group-tochuc-fields').classList.add('hidden');
+            document.getElementById('b-lbl-hoten').innerHTML = 'Họ và tên công dân <span class="required">*</span>';
+            document.getElementById('b-hoten').placeholder = 'Nhập họ và tên...';
         } else {
-            document.getElementById('b-lbl-hoten').innerText = "Tên tổ chức/doanh nghiệp *";
-            document.getElementById('b-group-cccd').classList.add('hidden');
-            document.getElementById('b-group-canhan-fields').classList.add('hidden');
-            document.getElementById('b-group-mst').classList.remove('hidden');
-            document.getElementById('b-group-tochuc-fields').classList.remove('hidden');
+            document.getElementById('b-lbl-hoten').innerHTML = 'Tên tổ chức/doanh nghiệp <span class="required">*</span>';
+            document.getElementById('b-hoten').placeholder = 'Nhập tên tổ chức, doanh nghiệp...';
         }
     }
 
@@ -2961,82 +2928,35 @@
         if (val === "Kiến nghị" || val === "Phản ánh") days = 20;
         else if (val === "Yêu cầu cung cấp thông tin") days = 10;
 
-        const due = new Date();
-        due.setDate(today.getDate() + days);
+        const due = parseDate(document.getElementById('a-ngay-tiepnhan').value) || new Date(today);
+        due.setDate(due.getDate() + days);
         const dd = String(due.getDate()).padStart(2, '0');
         const mm = String(due.getMonth() + 1).padStart(2, '0');
         const yyyy = due.getFullYear();
         document.getElementById('d-han-giaiquyet').value = `${dd}/${mm}/${yyyy}`;
     }
 
-    // Phân loại xử lý logic (locks blocks A, B, C and enables/opens D)
-    function onPhanLoaiXulyChange(val) {
-        // Khóa các trường A, B, C khi thuộc thẩm quyền thụ lý
-        if (val === "Thuộc thẩm quyền") {
-            setABCBlocksState(true);
-            document.getElementById('block-chuyen-coquan').classList.add('hidden');
-            document.getElementById('block-khong-thuly').classList.add('hidden');
-        } 
-        else if (val === "Chuyển cơ quan khác") {
-            setABCBlocksState(false);
-            document.getElementById('block-chuyen-coquan').classList.remove('hidden');
-            document.getElementById('block-khong-thuly').classList.add('hidden');
-            document.getElementById('block-kethuc-giaiquyet').classList.add('hidden');
-        } 
-        else if (val === "Không đủ điều kiện thụ lý") {
-            setABCBlocksState(false);
-            document.getElementById('block-chuyen-coquan').classList.add('hidden');
-            document.getElementById('block-khong-thuly').classList.remove('hidden');
-            document.getElementById('block-kethuc-giaiquyet').classList.add('hidden');
-        } 
-        else {
-            setABCBlocksState(false);
-            document.getElementById('block-chuyen-coquan').classList.add('hidden');
-            document.getElementById('block-khong-thuly').classList.add('hidden');
-        }
-    }
-
-    // Set locks on Blocks A, B, C
-    function setABCBlocksState(isLocked) {
-        const abcInputs = document.querySelectorAll('#hoso-form input[id^="a-"], #hoso-form select[id^="a-"], #hoso-form input[id^="b-"], #hoso-form select[id^="b-"], #hoso-form textarea[id^="b-"], #hoso-form input[id^="c-"], #hoso-form select[id^="c-"], #hoso-form textarea[id^="c-"], input[name="b-loai-doituong"]');
-        abcInputs.forEach(el => {
-            if (el.id !== 'a-ma-hoso' && el.id !== 'a-canbo-tiepnhan' && el.id !== 'a-donvi-tiepnhan') {
-                el.disabled = isLocked;
-                if (el.classList.contains('form-control')) el.readOnly = isLocked;
-            }
-        });
-    }
-
-    // Trạng thái xử lý change trigger blocks display
+    // Trạng thái xử lý quyết định khối nào hiện ra: «Chờ bổ sung hồ sơ» hiện khối yêu cầu bổ sung, «Đã giải quyết» hiện khối kết quả
     function onTrangThaiXulyChange(val) {
-        const phanLoai = document.getElementById('d-phanloai-xuly').value;
-
-        if (val === "Chờ bổ sung hồ sơ") {
-            document.getElementById('block-yeucau-bosung').classList.remove('hidden');
-            document.getElementById('block-kethuc-giaiquyet').classList.add('hidden');
-            
-            // Set Email as strongly required if notifying by email
-            document.getElementById('email-req-star').classList.remove('hidden');
-        } 
-        else if (val === "Đã trả lời") {
-            document.getElementById('block-yeucau-bosung').classList.add('hidden');
-            if (phanLoai === "Thuộc thẩm quyền") {
-                document.getElementById('block-kethuc-giaiquyet').classList.remove('hidden');
-                
-                // Prefill date of result standard
-                const today = new Date();
-                const dd = String(today.getDate()).padStart(2, '0');
-                const mm = String(today.getMonth() + 1).padStart(2, '0');
-                const yyyy = today.getFullYear();
-                document.getElementById('d-kq-ngaybanhanh').value = `${dd}/${mm}/${yyyy}`;
-            } else {
-                document.getElementById('block-kethuc-giaiquyet').classList.add('hidden');
-            }
-        } 
-        else {
-            document.getElementById('block-yeucau-bosung').classList.add('hidden');
-            document.getElementById('block-kethuc-giaiquyet').classList.add('hidden');
+        document.getElementById('block-yeucau-bosung').classList.toggle('hidden', val !== "Chờ bổ sung hồ sơ");
+        document.getElementById('block-kethuc-giaiquyet').classList.toggle('hidden', val !== "Đã giải quyết");
+        const oNgay = document.getElementById('d-kq-ngaybanhanh');
+        if (val === "Đã giải quyết" && !oNgay.value) {
+            const n = new Date(), v = `${String(n.getDate()).padStart(2, '0')}/${String(n.getMonth() + 1).padStart(2, '0')}/${n.getFullYear()}`;
+            if (oNgay._flatpickr) oNgay._flatpickr.setDate(v, false, 'd/m/Y'); else oNgay.value = v;
         }
+        capNhatSaoEmail();
+    }
+
+    // Email của người dân chỉ bắt buộc khi hệ thống phải gửi email cho họ
+    function canEmail() {
+        const tt = document.getElementById('d-trangthai-hoso').value;
+        return (tt === "Chờ bổ sung hồ sơ" && document.getElementById('d-bs-email').checked)
+            || (tt === "Đã giải quyết" && document.getElementById('d-kq-send-email').checked);
+    }
+    function capNhatSaoEmail() {
+        document.getElementById('email-req-star').classList.toggle('hidden', !canEmail());
+        if (!canEmail()) SC.xoaLoi('b-email');
     }
 
     // Toggle supplementary print button
@@ -3050,6 +2970,7 @@
 
     // Open Create Form at counter
     function openCreateForm() {
+        SC.boXem('section-form');
         currentSelectedId = null;
         document.getElementById('hoso-form').reset();
         document.getElementById('hoso-id').value = '';
@@ -3072,13 +2993,12 @@
         toggleUyQuyen(false);
         onLoaiVuViecChange("Khiếu nại");
         onTrangThaiXulyChange("Mới tiếp nhận");
-        onPhanLoaiXulyChange("");
 
         document.getElementById('due-warning-banner').classList.add('hidden');
         document.getElementById('section-list').classList.add('hidden');
         document.getElementById('section-form').classList.remove('hidden');
         
-        document.getElementById('form-title').innerHTML = `<i class="fa-solid fa-plus"></i> Thêm mới hồ sơ tiếp công dân`;
+        document.getElementById('form-title').innerText = "Thêm mới hồ sơ tiếp công dân và giải quyết khiếu nại, tố cáo";
         
         setFormFieldsReadOnly(false);
         
@@ -3108,8 +3028,8 @@
 
     function renderFormFileList(isReadOnly) {
         if (isReadOnly === undefined) {
-            // Determine dynamically from save draft button status
-            const btnSave = document.getElementById('btn-save-draft');
+            // Theo nút Lưu đang ẩn hay hiện
+            const btnSave = document.getElementById('btn-save-hoso');
             isReadOnly = btnSave ? btnSave.classList.contains('hidden') : false;
         }
 
@@ -3164,251 +3084,73 @@
         renderFormFileList();
         showToast("Đã gỡ bỏ tệp đính kèm", "info");
     }
-    // Save Draft logic
-    function saveDraft() {
-        const hoten = document.getElementById('b-hoten').value.trim();
-        const loai = document.getElementById('a-loai-vuviec').value;
-        const tomtat = document.getElementById('c-tomtat-noidung').value.trim();
+    // Lưu hồ sơ: một nút Lưu cho mọi trạng thái
+    const O_HOSO = { hoten: 'b-hoten', cccd: 'b-cccd', mst: 'b-mst', ngaySinh: 'b-ngaysinh', gioiTinh: 'b-gioitinh', ngayCap: 'b-ngaycap',
+        daidienPhapluat: 'b-daidien-phapluat', chucvuDaidien: 'b-chucvu-daidien', sodienthoai: 'b-sodienthoai', email: 'b-email', tinhthanh: 'b-tinhthanh', diachi: 'b-diachi',
+        hotenUyQuyen: 'b-hoten-uyquyen', cccdUyQuyen: 'b-cccd-uyquyen', ngayTiepNhan: 'a-ngay-tiepnhan', hinhThucTiepNhan: 'a-hinhthuc-tiepnhan', loaiVuViec: 'a-loai-vuviec',
+        sodangkyBpbd: 'c-sodangky-bpbd', soHopDong: 'c-sohopdong', loaihinhGiaodich: 'c-loaihinh-giaodich', benBaodam: 'c-ben-baodam', benNhanBaodam: 'c-ben-nhanbaodam',
+        taisanBaodam: 'c-taisan-baodam', tomtatNoidung: 'c-tomtat-noidung', noidungChitiet: 'c-noidung-chitiet', cancuPhaply: 'c-cancu-phaply', yeucauCuthe: 'c-yeucau-cuthe',
+        canboXuly: 'd-canbo-xuly', trangThai: 'd-trangthai-hoso', hanGiaiQuyet: 'd-han-giaiquyet', ghiChuNoibo: 'd-ghichu-noibo' };
 
-        if (!hoten) {
-            showToast("Vui lòng nhập Họ tên công dân trước khi lưu nháp", "error");
-            return;
-        }
+    function saveHoso() {
+        const o = id => document.getElementById(id).value.trim();
+        const trangthai = o('d-trangthai-hoso'), loai = o('a-loai-vuviec');
+        // Khối yêu cầu bổ sung, khối kết quả chỉ kiểm khi đang hiện
+        if (!SC.batBuoc('hoso-form', { caKhoa: true, them: canEmail() ? ['b-email'] : [] })) return;
 
-        // Validate draft date if provided
-        const dateReceived = parseDate(document.getElementById('a-ngay-tiepnhan').value);
-        const dateDue = parseDate(document.getElementById('d-han-giaiquyet').value);
-        if (dateReceived && dateDue) {
-            const diffTime = dateDue - dateReceived;
-            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-            let maxDays = 30;
-            if (loai === "Kiến nghị" || loai === "Phản ánh") maxDays = 20;
-            else if (loai === "Yêu cầu cung cấp thông tin") maxDays = 10;
-            
-            if (diffDays > maxDays) {
-                showToast(`Hạn giải quyết không được vượt quá thời hạn tối đa ${maxDays} ngày kể từ Ngày tiếp nhận`, "error");
-                return;
-            }
-            if (diffDays < 0) {
-                showToast(`Hạn giải quyết không được trước Ngày tiếp nhận`, "error");
-                return;
-            }
-        }
-        const id = document.getElementById('hoso-id').value;
-        
-        if (id) {
-            // Update
-            const record = mockDatabase.find(x => x.id == id);
-            if (record) {
-                record.hoten = hoten;
-                record.loaiVuViec = loai;
-                record.tomtatNoidung = tomtat;
-                record.trangThai = document.getElementById('d-trangthai-hoso').value;
-                record.phanLoaiXuly = document.getElementById('d-phanloai-xuly').value;
-                record.ghiChuNoibo = document.getElementById('d-ghichu-noibo').value;
-                record.files = [...fileUploadMockStore];
-            }
-        } else {
-            // Insert new draft
-            const code = document.getElementById('a-ma-hoso').value;
-            const today = new Date();
-            const dateStr = `${String(today.getDate()).padStart(2, '0')}/${String(today.getMonth() + 1).padStart(2, '0')}/${today.getFullYear()}`;
-            
-            const newRecord = {
-                id: mockDatabase.length + 1,
-                maHoso: code,
-                ngayTiepNhan: dateStr,
-                hinhThucTiepNhan: document.getElementById('a-hinhthuc-tiepnhan').value,
-                loaiVuViec: loai,
-                loaiDoituong: document.querySelector('input[name="b-loai-doituong"]:checked').value,
-                hoten: hoten,
-                sodienthoai: document.getElementById('b-sodienthoai').value,
-                email: document.getElementById('b-email').value,
-                diachi: document.getElementById('b-diachi').value,
-                tomtatNoidung: tomtat || "Hồ sơ tiếp dân lưu nháp",
-                noidungChitiet: document.getElementById('c-noidung-chitiet').value,
-                trangThai: document.getElementById('d-trangthai-hoso').value,
-                hanGiaiQuyet: document.getElementById('d-han-giaiquyet').value,
-                canboXuly: "Nguyễn Văn Cán Bộ",
-                canboTiepNhan: currentUser,
-                files: [...fileUploadMockStore],
-                isDeleted: 0
-            };
-            mockDatabase.push(newRecord);
-        }
+        // Thời hạn giải quyết: không trước Ngày tiếp nhận, không quá số ngày tối đa theo loại vụ việc
+        const nhan = parseDate(o('a-ngay-tiepnhan')), han = parseDate(o('d-han-giaiquyet'));
+        const baoLoi = (id, tb) => { SC.datLoi(id, tb); SC.toiO(document.getElementById(id)); };
+        if (!nhan) return baoLoi('a-ngay-tiepnhan', 'Ngày không hợp lệ (dd/mm/yyyy)');
+        if (!han) return baoLoi('d-han-giaiquyet', 'Ngày không hợp lệ (dd/mm/yyyy)');
+        const toiDa = (loai === "Kiến nghị" || loai === "Phản ánh") ? 20 : loai === "Yêu cầu cung cấp thông tin" ? 10 : 30;
+        const soNgay = Math.round((han - nhan) / 86400000);
+        if (soNgay > toiDa) return baoLoi('d-han-giaiquyet', `Hạn giải quyết không được vượt quá thời hạn tối đa ${toiDa} ngày kể từ Ngày tiếp nhận đối với vụ việc: ${loai}`);
+        if (soNgay < 0) return baoLoi('d-han-giaiquyet', 'Hạn giải quyết không được trước Ngày tiếp nhận');
 
-        showToast("Đã lưu nháp dữ liệu hồ sơ tiếp công dân thành công!", "success");
-        closeForm();
+        if (trangthai !== "Đã giải quyết") return ghiHoso();
+        const ngayKq = parseDate(o('d-kq-ngaybanhanh'));
+        if (!ngayKq) return baoLoi('d-kq-ngaybanhanh', 'Ngày không hợp lệ (dd/mm/yyyy)');
+        if (ngayKq > new Date()) return baoLoi('d-kq-ngaybanhanh', 'Ngày ban hành kết quả không được sau ngày hiện tại');
+        if (ngayKq < nhan) return baoLoi('d-kq-ngaybanhanh', 'Ngày ban hành kết quả không được trước Ngày tiếp nhận');
+        // Lưu ở trạng thái này thì hồ sơ bị khóa, nên hỏi lại
+        SC.hoiXoa(`Sau khi lưu, hồ sơ ${o('a-ma-hoso')} chuyển sang trạng thái «Đã giải quyết» và không sửa được nữa. Bạn có chắc chắn muốn lưu?`, ghiHoso, 'Xác nhận lưu kết quả giải quyết');
+        const nut = document.querySelector('.sc-nen .sc-hop-chan [data-sc="ok"]');
+        if (nut) nut.className = 'btn btn-primary';
     }
 
-    // Complete processing & validate standard
-    function completeProcess() {
-        // Validate required fields
-        const hoten = document.getElementById('b-hoten').value.trim();
-        const sdt = document.getElementById('b-sodienthoai').value.trim();
-        const email = document.getElementById('b-email').value.trim();
-        const diachi = document.getElementById('b-diachi').value.trim();
-        const tomtat = document.getElementById('c-tomtat-noidung').value.trim();
-        const noidung = document.getElementById('c-noidung-chitiet').value.trim();
-        const phanloai = document.getElementById('d-phanloai-xuly').value;
-        const trangthai = document.getElementById('d-trangthai-hoso').value;
-        
-        // Subject details
-        const isCaNhan = document.querySelector('input[name="b-loai-doituong"]:checked').value === "Cá nhân";
-        const cccd = document.getElementById('b-cccd').value.trim();
-        const mst = document.getElementById('b-mst').value.trim();
-
-        if (!hoten || !sdt || !diachi || !tomtat || !noidung || !phanloai) {
-            showToast("Vui lòng điền đầy đủ các thông tin bắt buộc (*)", "error");
-            return;
-        }
-
-        // Validate Hạn giải quyết logic (exceeds max limit based on type)
-        const dateReceived = parseDate(document.getElementById('a-ngay-tiepnhan').value);
-        const dateDue = parseDate(document.getElementById('d-han-giaiquyet').value);
-        if (!dateReceived || !dateDue) {
-            showToast("Định dạng Ngày tiếp nhận hoặc Hạn giải quyết không hợp lệ (dd/mm/yyyy)", "error");
-            return;
-        }
-        const diffTime = dateDue - dateReceived;
-        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-        const loaiVuViec = document.getElementById('a-loai-vuviec').value;
-        
-        let maxDays = 30;
-        if (loaiVuViec === "Kiến nghị" || loaiVuViec === "Phản ánh") maxDays = 20;
-        else if (loaiVuViec === "Yêu cầu cung cấp thông tin") maxDays = 10;
-
-        if (diffDays > maxDays) {
-            showToast(`Hạn giải quyết không được vượt quá thời hạn tối đa ${maxDays} ngày kể từ Ngày tiếp nhận đối với vụ việc: ${loaiVuViec}`, "error");
-            return;
-        }
-        if (diffDays < 0) {
-            showToast(`Hạn giải quyết không được trước Ngày tiếp nhận`, "error");
-            return;
-        }
-
-        if (isCaNhan && !cccd) {
-            showToast("Vui lòng nhập Số CMND/CCCD/Hộ chiếu", "error");
-            return;
-        }
-        if (!isCaNhan && !mst) {
-            showToast("Vui lòng nhập Mã số thuế của tổ chức", "error");
-            return;
-        }
-
-        // Email is strictly required when notifying via Email or for electronic delivery
-        if (!email) {
-            showToast("Vui lòng nhập Email để hệ thống gửi thông báo kết quả/bổ sung hồ sơ tự động", "error");
-            return;
-        }
-
-        // Validate dynamic blocks based on selection
-        if (trangthai === "Chờ bổ sung hồ sơ") {
-            const noidungBs = document.getElementById('d-noidung-yeucau-bs').value.trim();
-            if (!noidungBs) {
-                showToast("Vui lòng điền nội dung yêu cầu bổ sung hồ sơ chi tiết", "error");
-                return;
-            }
-        } 
-        else if (trangthai === "Đã trả lời" && phanloai === "Thuộc thẩm quyền") {
-            const ketluan = document.getElementById('d-kq-ketluan').value;
-            const sovanban = document.getElementById('d-kq-sovanban').value.trim();
-            const noidungKq = document.getElementById('d-kq-noidung-kl').value.trim();
-
-            if (!ketluan || !sovanban || !noidungKq) {
-                showToast("Vui lòng điền kết luận giải quyết, số văn bản và nội dung tóm tắt kết quả", "error");
-                return;
-            }
-        }
-        else if (phanloai === "Chuyển cơ quan khác") {
-            const cq = document.getElementById('d-chuyen-coquan').value;
-            const vb = document.getElementById('d-chuyen-sovanban').value.trim();
-            if (!cq || !vb) {
-                showToast("Vui lòng nhập cơ quan nhận chuyển giao và số văn bản chuyển đơn", "error");
-                return;
-            }
-        }
-        else if (phanloai === "Không đủ điều kiện thụ lý") {
-            const lydo = document.getElementById('d-khongthuly-lydo').value.trim();
-            if (!lydo) {
-                showToast("Vui lòng nhập lý do từ chối thụ lý", "error");
-                return;
-            }
-        }
-
-        // Update database record
+    function ghiHoso() {
         const id = document.getElementById('hoso-id').value;
-        let record = mockDatabase.find(x => x.id == id);
-        
-        if (!record) {
-            // Create new complete record directly
-            const code = document.getElementById('a-ma-hoso').value;
-            record = {
-                id: mockDatabase.length + 1,
-                maHoso: code,
-                ngayTiepNhan: document.getElementById('a-ngay-tiepnhan').value,
-                hinhThucTiepNhan: document.getElementById('a-hinhthuc-tiepnhan').value,
-                loaiVuViec: document.getElementById('a-loai-vuviec').value,
-                loaiDoituong: document.querySelector('input[name="b-loai-doituong"]:checked').value,
-                hoten: hoten,
-                cccd: cccd,
-                mst: mst,
-                sodienthoai: sdt,
-                email: email,
-                diachi: diachi,
-                tomtatNoidung: tomtat,
-                noidungChitiet: noidung,
-                canboTiepNhan: currentUser,
-                files: [...fileUploadMockStore],
-                isDeleted: 0
-            };
-            mockDatabase.push(record);
+        let r = mockDatabase.find(x => x.id == id);
+        const laMoi = !r;
+        if (laMoi) {
+            r = { id: Math.max(...mockDatabase.map(x => x.id)) + 1, maHoso: document.getElementById('a-ma-hoso').value, canboTiepNhan: currentUser, isDeleted: 0 };
+            mockDatabase.unshift(r);
         }
+        // Người không được xem danh tính (tố cáo bảo mật) thì giữ nguyên thông tin đang bị che
+        Object.entries(O_HOSO).forEach(([k, o]) => { const v = document.getElementById(o).value.trim(); if (v !== "[Được bảo mật danh tính]") r[k] = v; });
+        r.loaiDoituong = document.querySelector('input[name="b-loai-doituong"]:checked').value;
+        r.coUyQuyen = document.getElementById('b-co-uyquyen').checked;
+        r.coBaomat = document.getElementById('d-co-baomat').checked;
+        r.files = SC.tep('form-files-list');
 
-        // Save data to record
-        record.trangThai = trangthai;
-        record.phanLoaiXuly = phanloai;
-        record.ghiChuNoibo = document.getElementById('d-ghichu-noibo').value;
-        record.coBaomat = document.getElementById('d-co-baomat').checked;
-
-        // Sub-flows updates
-        if (trangthai === "Chờ bổ sung hồ sơ") {
-            record.bsYeuCauNoidung = document.getElementById('d-noidung-yeucau-bs').value;
-            record.bsSendEmail = document.getElementById('d-bs-email').checked;
-            record.bsSendGiay = document.getElementById('d-bs-giay').checked;
-            
-            let message = "Hồ sơ đã chuyển trạng thái chờ bổ sung.";
-            if (record.bsSendEmail) {
-                message += " Đã gửi Email tự động yêu cầu tài liệu đính kèm đến công dân thành công!";
-            }
-            showToast(message, "success");
-        } 
-        else if (trangthai === "Đã trả lời") {
-            if (phanloai === "Thuộc thẩm quyền") {
-                record.kqKetLuan = document.getElementById('d-kq-ketluan').value;
-                record.kqSovanban = document.getElementById('d-kq-sovanban').value;
-                record.kqNgaybanhanh = document.getElementById('d-kq-ngaybanhanh').value;
-                record.kqNoidungKl = document.getElementById('d-kq-noidung-kl').value;
-                
-                showToast("Ban hành quyết định giải quyết thành công! Đã gửi Email kết quả PDF tự động đến công dân.", "success");
-            } 
-            else if (phanloai === "Chuyển cơ quan khác") {
-                record.trangThai = "Đã chuyển đơn";
-                record.chuyenCoquan = document.getElementById('d-chuyen-coquan').value;
-                record.chuyenSovanban = document.getElementById('d-chuyen-sovanban').value;
-                showToast("Đã chuyển đơn thư đến cơ quan có thẩm quyền. Đã gửi Email thông báo kèm bản sao công văn.", "success");
-            } 
-            else if (phanloai === "Không đủ điều kiện thụ lý") {
-                record.trangThai = "Không thụ lý";
-                record.khongthulyLydo = document.getElementById('d-khongthuly-lydo').value;
-                showToast("Từ chối thụ lý giải quyết hồ sơ thành công. Đã gửi Email thông báo kèm file PDF.", "success");
-            }
-        } 
-        else {
-            showToast("Cập nhật tiến trình xử lý hồ sơ tiếp công dân thành công!", "success");
+        let tb = laMoi ? `Đã thêm mới hồ sơ ${r.maHoso}.` : `Đã cập nhật hồ sơ ${r.maHoso}.`;
+        if (r.trangThai === "Chờ bổ sung hồ sơ") {
+            r.bsYeuCauNoidung = document.getElementById('d-noidung-yeucau-bs').value;
+            r.bsSendEmail = document.getElementById('d-bs-email').checked;
+            r.bsSendGiay = document.getElementById('d-bs-giay').checked;
+            if (r.bsSendEmail) tb += ' Đã gửi email yêu cầu bổ sung đến người dân.';
         }
-
+        if (r.trangThai === "Đã giải quyết") {
+            r.kqKetLuan = document.getElementById('d-kq-ketluan').value;
+            r.kqSovanban = document.getElementById('d-kq-sovanban').value;
+            r.kqNgaybanhanh = document.getElementById('d-kq-ngaybanhanh').value;
+            r.kqNoidungKl = document.getElementById('d-kq-noidung-kl').value;
+            if (document.getElementById('d-kq-send-email').checked) tb += ' Đã gửi email kết quả đến người dân.';
+        }
+        if (laMoi) currentPage = 1;
         closeForm();
+        showToast(tb, 'success');
     }
 
     // Autocomplete mock logic for BPBD registry
@@ -3479,27 +3221,34 @@
     function openSoftDeleteModal(id) {
         const record = mockDatabase.find(x => x.id == id);
         if (!record) return;
-        BpbdXacNhan.mo({
-            tieuDe: 'Xác nhận xóa mềm hồ sơ', xoa: true, rong: 480,
-            html: `<p>Bạn có chắc chắn muốn xóa mềm hồ sơ tiếp công dân <strong>${record.maHoso}</strong>?</p>
-                <p>Hồ sơ sẽ bị ẩn khỏi danh sách chính nhưng vẫn có thể khôi phục trong vòng 30 ngày.</p>
-                <div class="form-group">
-                    <label class="form-label">Lý do xóa hồ sơ tiếp dân <span class="required">*</span></label>
-                    <textarea id="soft-delete-reason" class="form-control" placeholder="Nhập lý do nhập sai, nhập trùng lặp..."></textarea>
-                </div>`,
-            truocDongY: () => {
-                if (document.getElementById('soft-delete-reason').value.trim()) return true;
-                showToast("Vui lòng nhập lý do xóa hồ sơ tiếp dân!", "error");
-                return false;
-            },
-            dongY: () => {
-                record.isDeleted = 1;
-                record.deleteReason = document.getElementById('soft-delete-reason').value.trim();
-                record.deletedAt = new Date();
-                showToast(`Đã xóa mềm hồ sơ ${record.maHoso} thành công!`, "success");
-                renderTableList();
-            }
-        });
+
+        document.getElementById('soft-delete-code').innerText = record.maHoso;
+        document.getElementById('soft-delete-reason').value = ''; SC.xoaLoi('soft-delete-reason');
+        document.getElementById('modal-soft-delete').classList.add('active');
+    }
+
+    function closeSoftDeleteModal() {
+        document.getElementById('modal-soft-delete').classList.remove('active');
+        softDeleteTargetId = null;
+    }
+
+    function confirmSoftDelete() {
+        const reason = document.getElementById('soft-delete-reason').value.trim();
+        if (!reason) {
+            SC.datLoi("soft-delete-reason", "Đây là trường bắt buộc"); SC.toiO(document.getElementById("soft-delete-reason"));
+            return;
+        }
+
+        const record = mockDatabase.find(x => x.id == softDeleteTargetId);
+        if (record) {
+            record.isDeleted = 1;
+            record.deleteReason = reason;
+            record.deletedAt = new Date();
+            
+            showToast(`Đã xóa hồ sơ ${record.maHoso}.`, "success");
+            closeSoftDeleteModal();
+            renderTableList();
+        }
     }
 
     // Modal Khôi phục (Restore UC262)
@@ -3630,6 +3379,7 @@
     // Global Toast Area Helper
     function showToast(message, type = 'info') {
         const area = document.getElementById('toast-area');
+        area.innerHTML = ''; // mỗi lúc chỉ hiện một thông báo
         
         const toast = document.createElement('div');
         toast.className = `toast toast-${type}`;
@@ -3663,5 +3413,818 @@
     <script src="admin-ui-standardizer.js?v=20261221e"></script>
     <script src="btnn_gia_lap_bar.js?v=20261026gl"></script>
     <script src="../../Common/grid_align.js?v=20261029ga7"></script>
+<style data-dong-bo-form>
+/* Tiêu đề cột của lưới danh sách chỉ trên một dòng; bảng rộng thì cuộn ngang */
+body .table-responsive > table > thead th, body .table-container > table > thead th, html body table.uxu-fit > thead > tr > th, html body table.uxu-fit > thead > tr > th:not(.btnn-sticky-act) { white-space: nowrap !important; }
+.table-responsive, .table-container { overflow-x: auto; }
+/* Ô ngày của bộ lọc: icon lịch ở góc phải */
+#filter-tungay.form-control, #filter-denngay.form-control { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 448 512'%3E%3Cpath fill='%236B7280' d='M152 24c0-13.3-10.7-24-24-24s-24 10.7-24 24V64H64C28.7 64 0 92.7 0 128v16 48V448c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V192 144 128c0-35.3-28.7-64-64-64H344V24c0-13.3-10.7-24-24-24s-24 10.7-24 24V64H152V24zM48 192H400V448c0 8.8-7.2 16-16 16H64c-8.8 0-16-7.2-16-16V192z'/%3E%3C/svg%3E") !important; background-repeat: no-repeat !important; background-position: right 10px center !important; background-size: 14px 14px !important; padding-right: 32px !important; }
+/* Đồng nhất form Thêm mới theo màn «Thêm mới Kiểm tra công tác BTNN»: tiêu đề «Thêm mới + tên», nút «Quay lại» bên phải */
+.section-title:has(> [id$="form-title"]), .form-page-header:has(> #fpTieuDe) { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.section-title > [id$="form-title"], .form-page-header > #fpTieuDe { font-size: 20px !important; font-weight: 600 !important; color: #1E3A8A !important; }
+.section-title > [id$="form-title"] > i, .form-page-header > #fpTieuDe > i { display: none !important; }
+.nut-quay-lai { background: #fff !important; color: #374151 !important; border: 1px solid #D1D5DB !important; border-radius: 6px; padding: 6px 14px !important; font-size: 14px !important; font-weight: 400 !important; display: inline-flex; align-items: center; gap: 6px; }
+.nut-quay-lai:hover { background: #F3F4F6 !important; }
+/* Vùng tải tệp cũ được thay bằng bảng tài liệu chuẩn BTNN */
+html body .tlkt-an.tlkt-an.tlkt-an.tlkt-an { display: none !important; } /* đủ mạnh để thắng luật .admin-compact-filter của admin-ui-standardizer.js */
+.tlkt-vung { border: 0 !important; padding: 0 !important; background: none !important; cursor: default !important; text-align: left !important; min-height: 0 !important; box-shadow: none !important; }
+.tlkt-vung > :not(.tlkt-host) { display: none !important; }
+/* Luật CSS cũ của vùng kéo thả (biểu tượng to, màu xám) không áp vào bảng tài liệu */
+.tlkt-vung .tlkt-host i { font-size: inherit !important; color: inherit !important; margin: 0 !important; display: inline !important; }
+.tlkt-trong { color: #6B7280; font-style: italic; font-size: 13px; padding: 6px 0; }
+.form-page-header > #fpTieuDe { text-transform: none !important; }
+#fp .tlkt-host .tlkt-sec-title { display: none; } /* trang Hợp tác đã có tiêu đề nhóm «Tài liệu đính kèm» */
+/* Nhiều bảng tài liệu liền nhau: tách mỗi loại tài liệu thành khối riêng cho dễ nhìn */
+html body .form-group:has(.tlkt-host) ~ .form-group:has(.tlkt-host) { margin-top: 24px !important; padding-top: 18px !important; border-top: 1px dashed #CBD5E1 !important; }
+html body .tlkt-host .tlkt-sec-title { margin-bottom: 8px; }
+</style>
+<script src="btnn_tai_lieu_kem_theo.js?v=20261109tl1"></script>
+<script data-dong-bo-form>
+/* Đồng nhất form Thêm mới theo màn «Thêm mới Kiểm tra công tác BTNN»:
+   - Nút «Đóng» ở tiêu đề form đổi thành «Quay lại».
+   - Vùng «Click để chọn tài liệu», nút «Tải tài liệu lên» thay bằng bảng tài liệu chuẩn BTNN (btnn_tai_lieu_kem_theo.js):
+     STT | Tên tài liệu, văn bản | File đính kèm (Tải file) | Thao tác (Xem file, Xóa), nút «Thêm tài liệu» dưới bảng.
+     Tệp đã có của hồ sơ (khi Sửa) hiện thành các dòng của bảng. */
+(function () {
+    var dem = 0;
+    var DUOI = /\.(pdf|docx?|xlsx?|zip|rar|jpe?g|png)$/i;
+    function tenTep(dss) {
+        var ten = [];
+        dss.forEach(function (ds) { ds.querySelectorAll('*').forEach(function (e) {
+            if (e.children.length) return;
+            var t = (e.textContent || '').trim();
+            if (DUOI.test(t) && ten.indexOf(t) < 0) ten.push(t);
+        }); });
+        return ten;
+    }
+    function quayLai() {
+        document.querySelectorAll('.section-title > button').forEach(function (b) {
+            if (b.dataset.quayLai || !b.parentElement.querySelector('[id$="form-title"]')) return;
+            if (!/Đóng|Quay lại/.test(b.textContent)) return;
+            b.dataset.quayLai = '1';
+            b.className = 'btn nut-quay-lai';
+            b.innerHTML = '<i class="fa-solid fa-arrow-left"></i> Quay lại';
+        });
+        var h = document.querySelector('.form-page-header');
+        var huy = document.getElementById('btnHuyForm');
+        if (h && huy && document.getElementById('fpTieuDe') && !h.querySelector('.nut-quay-lai')) {
+            var b = document.createElement('button');
+            b.type = 'button'; b.className = 'btn nut-quay-lai';
+            b.innerHTML = '<i class="fa-solid fa-arrow-left"></i> Quay lại';
+            b.addEventListener('click', function () { huy.click(); });
+            h.appendChild(b);
+        }
+    }
+    function thay(vung, laNut) {
+        if (vung.dataset.tlktThay || vung.closest('.tlkt-host, .tlkt-sec') || typeof window.tlktMount !== 'function') return; /* bỏ qua nút nằm trong bảng chuẩn */
+        vung.dataset.tlktThay = '1';
+        var nhom = vung.closest('.form-group') || vung.parentElement;
+        var nhan = nhom.querySelector(':scope > label, :scope > .form-label');
+        var chu = nhan ? nhan.textContent : '';
+        var tieuDe = chu.replace(/\*/g, '').replace(/\([^)]*MB[^)]*\)/i, '').replace(/\(khi lưu\)/i, '').trim() || 'Tài liệu đính kèm';
+        /* Mọi danh sách tệp cũ của nhóm (có trang có 02 danh sách: tệp đã lưu và tệp vừa chọn) */
+        var dss = Array.prototype.filter.call(nhom.querySelectorAll('.file-list, [id*="list"], #tepCu'), function (e) { return !vung.contains(e) && !e.parentElement.closest('.file-list, [id*="list"]'); });
+        var host = document.createElement('div');
+        host.id = 'tlkt-host-' + (++dem); host.className = 'tlkt-host';
+        host.addEventListener('click', function (e) { e.stopPropagation(); });
+        if (laNut) { vung.insertAdjacentElement('beforebegin', host); vung.classList.add('tlkt-an'); }
+        else { vung.removeAttribute('onclick'); vung.classList.add('tlkt-vung'); vung.appendChild(host); }
+        if (nhan) nhan.classList.add('tlkt-an');
+        dss.forEach(function (ds) { ds.classList.add('tlkt-an'); });
+        var key = 'dbf' + dem; host.dataset.khoa = key;
+        var oTep = vung.querySelector('input[type=file]');
+        var m = !oTep && /getElementById\('([^']+)'\)/.exec(vung.getAttribute('onclick') || '');
+        if (m) oTep = document.getElementById(m[1]);
+        function nap() {
+            /* Trang tự ẩn vùng tải tệp (chế độ xem): giữ danh sách tệp cũ của trang như trước */
+            var trangAn = !laNut && (vung.style.display === 'none' || vung.classList.contains('hidden') || vung.classList.contains('d-none'));
+            dss.forEach(function (ds) { ds.classList.toggle('tlkt-an', !trangAn); });
+            if (nhan) nhan.classList.toggle('tlkt-an', !trangAn);
+            var rows = tenTep(dss).map(function (t) { return { name: t.replace(/\.[^.]+$/, ''), file: { id: 'cu-' + t, name: t, size: 0 } }; });
+            if (oTep && oTep.disabled) {
+                /* Ô chọn tệp bị khóa (chế độ xem, hồ sơ đã đóng): bảng chỉ đọc, chỉ Xem file, Tải file */
+                var h = typeof window.tlktViewHtml === 'function' ? window.tlktViewHtml(rows, { split: false, title: tieuDe }) : '';
+                host.innerHTML = h || ('<div class="tlkt-sec"><div class="tlkt-sec-title"><i class="fa-solid fa-paperclip"></i> ' + tieuDe + '</div><div class="tlkt-trong">Chưa có tài liệu đính kèm.</div></div>');
+            } else {
+                window.tlktMount(key, host.id, { split: false, noLeader: true, noHint: true, title: tieuDe, required: chu.indexOf('*') >= 0, rows: rows });
+            }
+        }
+        nap();
+        dss.forEach(function (ds) { new MutationObserver(nap).observe(ds, { childList: true, subtree: true, characterData: true }); });
+        if (oTep) new MutationObserver(nap).observe(oTep, { attributes: true, attributeFilter: ['disabled'] });
+        if (!laNut) new MutationObserver(nap).observe(vung, { attributes: true, attributeFilter: ['style', 'class'] });
+        /* Mở lại form (Thêm mới lần sau) thì bảng về trạng thái của hồ sơ đang mở */
+        var dangHien = host.offsetParent !== null;
+        var cha = []; for (var e = vung.parentElement; e && e !== document.body; e = e.parentElement) cha.push(e);
+        var mo = new MutationObserver(function () {
+            var hien = host.offsetParent !== null;
+            if (hien && !dangHien) nap();
+            dangHien = hien;
+        });
+        cha.forEach(function (e) { mo.observe(e, { attributes: true, attributeFilter: ['style', 'class'] }); });
+    }
+    function quet() {
+        quayLai();
+        document.querySelectorAll('.upload-drop-zone, .file-upload-container, .upload-dropzone').forEach(function (v) { thay(v, false); });
+        document.querySelectorAll('button[onclick*=".click()"]').forEach(function (b) { if (b.querySelector('.fa-cloud-arrow-up')) thay(b, true); });
+    }
+    var hen = false;
+    function henQuet() { if (hen) return; hen = true; setTimeout(function () { hen = false; quet(); }, 0); }
+    function khoi() { quet(); new MutationObserver(henQuet).observe(document.body, { childList: true, subtree: true }); }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', khoi); else khoi();
+})();
+</script>
+<script data-dien-mau-rieng>
+/* Chỉ có trong bản mẫu: nút «Điền dữ liệu mẫu» chọn sẵn một tệp giả cho ô «Văn bản kết quả giải quyết» khi ô đang hiện */
+window.dienMauRieng = function () {
+    var o = document.getElementById('d-kq-file');
+    if (!o || !o.getClientRects().length || o.disabled || o.files.length || !window.DataTransfer) return 0;
+    var dt = new DataTransfer(); dt.items.add(new File(['Tệp mẫu'], 'van_ban_ket_qua_giai_quyet.pdf', { type: 'application/pdf' }));
+    o.files = dt.files; o.dispatchEvent(new Event('change', { bubbles: true })); return 1;
+};
+</script>
+<style data-dien-mau>
+.nut-dien-mau { background: #fff !important; color: #1E3A8A !important; border: 1px dashed #1E3A8A !important; border-radius: 6px; padding: 6px 14px !important; font-size: 14px !important; font-weight: 400 !important; display: inline-flex; align-items: center; gap: 6px; margin-left: auto; }
+.nut-dien-mau:hover { background: #EFF6FF !important; }
+.nut-dien-mau + .nut-quay-lai { margin-left: 8px; }
+</style>
+<script data-dien-mau>
+/* Chỉ có trong bản mẫu (mockup): nút «Điền dữ liệu mẫu» ở đầu form Thêm mới, Chỉnh sửa, Cập nhật, tự điền các ô còn trống
+   bằng dữ liệu giả để xem thử giao diện, không phải nhập tay. Không thuộc yêu cầu của hệ thống thật. */
+(function () {
+    function dd(d) { return String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + d.getFullYear(); }
+    function cong(n) { var d = new Date(); d.setDate(d.getDate() + n); return d; }
+    function ban(s) { return (s || '').replace(/\*/g, '').replace(/\s+/g, ' ').trim(); }
+    function nhan(el) {
+        var l = el.id && document.querySelector('label[for="' + el.id + '"]');
+        if (!l) { var g = el.closest('.form-group, .mb-3, .field, .fg, td'); if (g) l = g.querySelector('label, .form-label'); }
+        if (!l) { var p = el.previousElementSibling; if (p && /LABEL/.test(p.tagName)) l = p; }
+        return ban(l ? l.textContent : (el.placeholder || el.name || '')).toLowerCase();
+    }
+    function bao(el) { ['input', 'change'].forEach(function (t) { el.dispatchEvent(new Event(t, { bubbles: true })); }); }
+    function laNgay(el) { return el._flatpickr || /dd\/mm/i.test(el.placeholder || '') || el.type === 'date' || /date|ngay/i.test(el.className); }
+    function ngay(l) {
+        if (/sinh/.test(l)) return '15/05/1985';
+        if (/ngày cấp|cấp định danh/.test(l)) return '10/03/2021';
+        if (/thực tế|ban hành|ký|quyết định|văn bản|nghiệm thu/.test(l)) return dd(new Date());
+        if (/kết thúc|đến ngày|hạn|hoàn thành/.test(l)) return dd(cong(30));
+        if (/dự kiến/.test(l)) return dd(cong(7));
+        return dd(new Date());
+    }
+    function so(l, el) {
+        var v = /tỷ lệ|tỉ lệ|%|triệu đồng/.test(l) ? 50 : /kinh phí|tiền|giá trị|vnđ/.test(l) ? 50000000 : /tháng/.test(l) ? 12 : /năm/.test(l) ? new Date().getFullYear() : /số lượng|đại biểu|người/.test(l) ? 20 : 5;
+        if (el.max !== '' && +el.max < v) v = +el.max;
+        if (el.min !== '' && +el.min > v) v = +el.min;
+        return String(v);
+    }
+    function chu(l) {
+        if (/email|thư điện tử/.test(l)) return 'nguyenvanan@example.com';
+        if (/điện thoại|sđt/.test(l)) return '0912345678';
+        if (/cccd|cmnd|định danh|hộ chiếu/.test(l)) return '001085012345';
+        if (/mã số thuế|đăng ký doanh nghiệp/.test(l)) return '0101234567';
+        if (/số đăng ký/.test(l)) return 'DK-2026-000123';
+        if (/hợp đồng/.test(l)) return '15/2026/HĐTC';
+        if (/số hiệu văn bản hợp nhất/.test(l)) return '05/VBHN-BTP';
+        if (/số hiệu|số quyết định|số văn bản|ký hiệu|số, ký hiệu|số qđ/.test(l)) return '125/QĐ-CĐKGDBĐ';
+        if (/mã số đề mục/.test(l)) return '14.1';
+        if (/mã/.test(l)) return 'MAU-2026-001';
+        if (/họ|tên người|cán bộ|người|chủ nhiệm|lãnh đạo|thành viên|đại diện|bên bảo đảm|bên nhận/.test(l)) return /bên nhận/.test(l) ? 'Ngân hàng TMCP Mẫu Việt Nam' : 'Nguyễn Văn An';
+        if (/chức vụ/.test(l)) return 'Phó Trưởng phòng';
+        if (/địa chỉ/.test(l)) return 'Số 58 Trần Phú, phường Ba Đình, Hà Nội';
+        if (/địa điểm/.test(l)) return 'Hội trường Cục, số 58 Trần Phú, Hà Nội';
+        if (/cơ quan|đơn vị|tổ chức/.test(l)) return 'Sở Tư pháp thành phố Hà Nội';
+        if (/tài sản/.test(l)) return 'Xe ô tô con biển số 30A-123.45';
+        if (/từ khóa|chủ đề/.test(l)) return 'Đăng ký biện pháp bảo đảm bằng động sản';
+        if (/tiêu đề|sự kiện/.test(l)) return 'Hội nghị tổng kết công tác đăng ký biện pháp bảo đảm năm 2026';
+        if (/đề tài/.test(l)) return 'Nghiên cứu hoàn thiện pháp luật về đăng ký biện pháp bảo đảm bằng động sản';
+        if (/kế hoạch|chương trình|kỳ/.test(l)) return 'Kế hoạch công tác đăng ký biện pháp bảo đảm năm 2026';
+        if (/công việc|nhiệm vụ/.test(l)) return 'Tổ chức hội thảo trao đổi kinh nghiệm đăng ký biện pháp bảo đảm';
+        if (/văn bản|dự thảo|đề án|dự án|qppl/.test(l)) return 'Thông tư sửa đổi, bổ sung Thông tư hướng dẫn đăng ký biện pháp bảo đảm bằng động sản';
+        if (/căn cứ/.test(l)) return 'Nghị định số 99/2022/NĐ-CP về đăng ký biện pháp bảo đảm';
+        return 'Dữ liệu mẫu';
+    }
+    function doan(l) {
+        if (/kết quả|kết luận|đánh giá/.test(l)) return 'Hoàn thành đúng tiến độ, đáp ứng yêu cầu đề ra.';
+        if (/lý do/.test(l)) return 'Điều chỉnh theo chỉ đạo của Lãnh đạo Cục.';
+        if (/mục tiêu|yêu cầu/.test(l)) return 'Đánh giá việc thực hiện quy định về đăng ký biện pháp bảo đảm, đề xuất giải pháp hoàn thiện.';
+        if (/ghi chú/.test(l)) return 'Dữ liệu mẫu để xem thử giao diện.';
+        return 'Đề nghị hướng dẫn thủ tục đăng ký thay đổi nội dung biện pháp bảo đảm đã đăng ký đối với tài sản là phương tiện giao thông.';
+    }
+    function trong(el) { return !el.value || !String(el.value).trim(); }
+    var soKhoi = 0;
+    function hien(el) { return (el.closest('.form-group, td') || el).getClientRects().length > 0; }
+    function dien(c, chiO) { /* chiO: màn Chỉnh sửa, Cập nhật chỉ điền ô đang hiện, không điền ngầm ô đang ẩn */
+        var dem = 0, els = Array.prototype.slice.call(c.querySelectorAll('input, select, textarea'));
+        els = els.filter(function (el) { return !el.disabled && !el.readOnly && !/^(hidden|file|button|submit|reset|image)$/.test(el.type) && !el.closest('.tlkt-an') && !el.classList.contains('tlkt-name') && !/filter/i.test(el.id || '') && !el.closest('.dd-tim-o') && !/^\s*tìm/i.test(el.placeholder || '') && (!chiO || hien(el)); });
+        /* 1. Ô chọn, nút chọn một, nhóm ô đánh dấu (để hiện các ô phụ thuộc) */
+        els.filter(function (el) { return el.tagName === 'SELECT'; }).forEach(function (el) {
+            var op = el.options[el.selectedIndex];
+            if (!el.multiple && op && op.value !== '' && !/^\s*(--|chọn|lựa chọn)/i.test(op.text)) return;
+            var tot = Array.prototype.filter.call(el.options, function (o) { return o.value !== '' && !o.disabled && !/^\s*(--|chọn|lựa chọn)/i.test(o.text); })[0];
+            if (tot) { tot.selected = true; bao(el); dem++; }
+        });
+        var nhom = {};
+        els.filter(function (el) { return el.type === 'radio' || el.type === 'checkbox'; }).forEach(function (el) {
+            var kh = el.closest('.multiselect-box, .multi-select-dropdown, .checkbox-group, .form-group') || el.parentElement; if (!kh.__dm) kh.__dm = ++soKhoi;
+            var k = el.type + ':' + (el.name || '') + ':' + (el.name ? '' : kh.__dm);
+            (nhom[k] = nhom[k] || []).push(el);
+        });
+        Object.keys(nhom).forEach(function (k) {
+            var g = nhom[k];
+            if (g.some(function (e) { return e.checked; })) return;
+            if (g[0].type === 'checkbox' && g.length < 2) return; /* ô đánh dấu đơn lẻ (ủy quyền, bảo mật…) giữ nguyên */
+            g[0].click(); if (!g[0].checked) { g[0].checked = true; bao(g[0]); } dem++;
+        });
+        /* 2. Ô chữ, ô số, ô ngày, ô đoạn văn */
+        els.forEach(function (el) {
+            if (el.tagName === 'SELECT' || el.type === 'radio' || el.type === 'checkbox' || !trong(el)) return;
+            var l = nhan(el), v;
+            if (el.tagName === 'TEXTAREA') v = doan(l);
+            else if (/tháng\s*\/\s*năm/i.test(el.placeholder || '')) { var dt = cong(/kết thúc/i.test(el.placeholder) ? 365 : 0); v = String(dt.getMonth() + 1).padStart(2, '0') + '/' + dt.getFullYear(); }
+            else if (laNgay(el)) v = ngay(l);
+            else if (el.type === 'number' || /Integer|Decimal/.test(el.dataset.kieu || '') || el.dataset.tien) v = so(l, el);
+            else if (el.type === 'email') v = 'nguyenvanan@example.com';
+            else if (el.type === 'tel') v = '0912345678';
+            else v = chu(l);
+            if (el.maxLength > 0 && v.length > el.maxLength) v = v.slice(0, el.maxLength);
+            if (el._flatpickr) el._flatpickr.setDate(v, true, 'd/m/Y');
+            else if (el.type === 'date') { var p = v.split('/'); el.value = p[2] + '-' + p[1] + '-' + p[0]; bao(el); }
+            else { el.value = v; bao(el); }
+            dem++;
+        });
+        /* 3. Bảng tài liệu đính kèm chuẩn: tên tài liệu và một tệp giả */
+        c.querySelectorAll('.tlkt-host:not(.tlkt-an)').forEach(function (h) {
+            if (chiO && !h.getClientRects().length) return;
+            var tr = h.querySelector('.tlkt-table tbody tr'); if (!tr) return;
+            var td = ban((h.querySelector('.tlkt-sec-title') || {}).textContent) || 'Tài liệu đính kèm';
+            var n = tr.querySelector('input.tlkt-name');
+            if (n && trong(n)) { n.value = td; bao(n); dem++; }
+            var f = tr.querySelector('input[type=file]');
+            if (f && !tr.querySelector('.tlkt-file') && window.DataTransfer) {
+                try { var dt = new DataTransfer(); dt.items.add(new File(['Tệp mẫu'], td.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/[^a-z0-9]+/g, '_').slice(0, 40).replace(/_+$/, '') + '.pdf', { type: 'application/pdf' })); f.files = dt.files; f.dispatchEvent(new Event('change', { bubbles: true })); dem++; } catch (e) {}
+            }
+        });
+        return dem;
+    }
+    function bam(nut) {
+        var c = nut.closest('.card-section, .form-page, #fp, .modal-content, .ct-man') || document.body;
+        var td = nut.parentElement.querySelector('[id$="form-title"], #fpTieuDe, h3'), chiO = !(td && /Thêm mới/.test(td.textContent));
+        var n = typeof window.dienMauRieng === 'function' ? window.dienMauRieng(c) : 0; n += dien(c, chiO);
+        setTimeout(function () { n += dien(c, chiO); /* lượt 2: ô vừa hiện ra sau khi chọn */
+            var tb = !n ? 'Không còn ô trống nào để điền dữ liệu mẫu.' : 'Đã điền dữ liệu mẫu vào ' + n + ' ô còn trống. Kiểm tra lại rồi bấm Lưu.';
+            if (typeof window.showToast === 'function') { if (/isError/.test(String(window.showToast))) window.showToast(tb); else window.showToast(tb, 'success'); }
+            else if (window.UI && typeof window.UI.toast === 'function') window.UI.toast(tb, 'success');
+        }, 150);
+    }
+    function gan() {
+        document.querySelectorAll('.nut-quay-lai').forEach(function (q) {
+            var cha = q.parentElement, td = cha.querySelector('[id$="form-title"], #fpTieuDe');
+            var laThem = td && /^\s*(Thêm mới|Chỉnh sửa|Cập nhật)/.test(td.textContent.trim());
+            var nut = cha.querySelector('.nut-dien-mau');
+            if (!nut && laThem) {
+                nut = document.createElement('button');
+                nut.type = 'button'; nut.className = 'btn nut-dien-mau';
+                nut.title = 'Tự điền dữ liệu giả vào các ô còn trống để xem thử (chỉ có trong bản mẫu)';
+                nut.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i> Điền dữ liệu mẫu';
+                nut.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); bam(nut); });
+                cha.insertBefore(nut, q);
+            }
+            if (nut) nut.style.display = laThem ? '' : 'none';
+        });
+    }
+    var hen = false;
+    function henGan() { if (hen) return; hen = true; setTimeout(function () { hen = false; gan(); }, 0); }
+    function khoi() { gan(); new MutationObserver(henGan).observe(document.body, { childList: true, subtree: true, characterData: true }); }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', khoi); else khoi();
+})();
+</script>
+<script data-an-quay-lai>
+/* Form đã có nút «Hủy bỏ» (hoặc «Đóng» ở màn xem chi tiết) ở chân form thì ẩn nút «Quay lại» ở tiêu đề (hai nút cùng việc: đóng form, về danh sách).
+   Form không có «Hủy bỏ» (ví dụ màn xem chi tiết chỉ đọc) vẫn giữ «Quay lại» để có lối ra.
+   «Quay lại» trong chân form có nhiều bước là lùi về bước trước, không bị ẩn. */
+(function () {
+    function chay() {
+        document.querySelectorAll('.nut-quay-lai').forEach(function (q) {
+            var c = q.closest('.card-section, .form-page, #fp') || q.parentElement;
+            var coHuy = Array.prototype.some.call(c.querySelectorAll('button'), function (b) {
+                return b !== q && b.offsetParent && /^(Hủy bỏ|Đóng)$/.test(b.textContent.trim());
+            });
+            var muon = coHuy ? 'none' : '';
+            if (q.style.display !== muon) { if (muon) q.style.setProperty('display', 'none', 'important'); else q.style.removeProperty('display'); }
+        });
+    }
+    var hen = false;
+    function henChay() { if (hen) return; hen = true; setTimeout(function () { hen = false; chay(); }, 0); }
+    function khoi() { chay(); new MutationObserver(henChay).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['style', 'class'] }); }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', khoi); else khoi();
+})();
+</script>
+<style data-o-ngay>
+/* Ô ngày trong form Thêm mới, Sửa, Xem chi tiết: icon lịch bên phải, giống ô ngày của bộ lọc */
+input.o-ngay.form-control { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 448 512'%3E%3Cpath fill='%236B7280' d='M152 24c0-13.3-10.7-24-24-24s-24 10.7-24 24V64H64C28.7 64 0 92.7 0 128v16 48V448c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V192 144 128c0-35.3-28.7-64-64-64H344V24c0-13.3-10.7-24-24-24s-24 10.7-24 24V64H152V24zM48 192H400V448c0 8.8-7.2 16-16 16H64c-8.8 0-16-7.2-16-16V192z'/%3E%3C/svg%3E") !important; background-repeat: no-repeat !important; background-position: right 10px center !important; background-size: 14px 14px !important; padding-right: 32px !important; }
+/* Ô ngày bị khóa (hệ thống tự điền, màn xem chi tiết): nền xám, icon nhạt, không mở lịch */
+input.o-ngay.form-control[readonly], input.o-ngay.form-control:disabled { background-color: #F3F4F6 !important; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 448 512'%3E%3Cpath fill='%23C4C9D2' d='M152 24c0-13.3-10.7-24-24-24s-24 10.7-24 24V64H64C28.7 64 0 92.7 0 128v16 48V448c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V192 144 128c0-35.3-28.7-64-64-64H344V24c0-13.3-10.7-24-24-24s-24 10.7-24 24V64H152V24zM48 192H400V448c0 8.8-7.2 16-16 16H64c-8.8 0-16-7.2-16-16V192z'/%3E%3C/svg%3E") !important; cursor: not-allowed; }
+</style>
+<script data-o-ngay>
+/* Gắn lịch chọn ngày (dd/mm/yyyy) cho mọi ô ngày trong form; ô ngày của bộ lọc đã có lịch riêng nên bỏ qua.
+   Ô ngày: chữ gợi ý dd/mm/yyyy, hoặc ô bị khóa có nhãn bắt đầu bằng «Ngày» (ví dụ «Ngày tạo», «Ngày lập hồ sơ»). */
+(function () {
+    function nhan(el) {
+        var g = el.closest('.form-group'); var l = g && g.querySelector('label');
+        return l ? l.textContent.replace(/\*/g, '').trim() : '';
+    }
+    function laONgay(el) {
+        if (el.type !== 'text' || /filter/i.test(el.id || '') || el.dataset.oNgay) return false;
+        if (/^dd\/mm\/yyyy$/i.test(el.placeholder || '')) return true;
+        return el.readOnly && /^Ngày/.test(nhan(el));
+    }
+    function khoa(el) { return el.readOnly || el.disabled; }
+    function gan() {
+        document.querySelectorAll('input.form-control').forEach(function (el) {
+            if (!laONgay(el)) return;
+            el.dataset.oNgay = '1';
+            el.classList.add('o-ngay');
+            if (!el.placeholder) el.placeholder = 'dd/mm/yyyy';
+            if (typeof window.flatpickr !== 'function' || el._flatpickr) return;
+            window.flatpickr(el, {
+                dateFormat: 'd/m/Y', allowInput: true, disableMobile: true,
+                onOpen: function (d, s, fp) { if (khoa(el)) fp.close(); },
+                onChange: function () { el.dispatchEvent(new Event('change', { bubbles: true })); }
+            });
+        });
+    }
+    var hen = false;
+    function henGan() { if (hen) return; hen = true; setTimeout(function () { hen = false; gan(); }, 0); }
+    function khoi() { gan(); new MutationObserver(henGan).observe(document.body, { childList: true, subtree: true }); }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', khoi); else khoi();
+})();
+</script>
+<style data-nvcn-chung>
+/* Phần dùng chung của các trang Quản lý nghiệp vụ chuyên ngành: tab, báo lỗi trường bắt buộc, popup xóa, màn xem chi tiết */
+html body .nav-tabs { display: flex; gap: 10px; padding: 0; margin-bottom: 20px; background: none; border-radius: 0; border-bottom: 2px solid var(--border-color); }
+html body .nav-tab { padding: 12px 18px; margin-bottom: -2px; border: 0; border-bottom: 3px solid transparent; border-radius: 0; color: var(--text-muted); }
+html body .nav-tab:hover { background-color: rgba(30, 58, 138, .05); border-radius: 6px 6px 0 0; }
+html body .nav-tab.active { margin-bottom: -2px; color: var(--primary-color); background-color: rgba(30, 58, 138, .03); border: 0; border-bottom: 3px solid var(--primary-color); border-radius: 6px 6px 0 0; }
+/* Nút không bị bẻ thành hai dòng; thanh nút cách bảng */
+/* Bảng nhập liệu: các cột chia theo chiều rộng khung, cột «Thao tác» không đè lên ô nhập */
+/* Bảng tài liệu đính kèm: độ rộng cột cố định, các bảng trên cùng màn hình thẳng cột với nhau dù tên tệp dài ngắn khác nhau */
+html body .tlkt-host .tlkt-table { table-layout: fixed; width: 100%; }
+html body .tlkt-host .tlkt-table th:nth-child(1) { width: 60px !important; }
+html body .tlkt-host .tlkt-table th:nth-child(2) { width: auto !important; }
+html body .tlkt-host .tlkt-table th:nth-child(3) { width: 260px !important; }
+html body .tlkt-host .tlkt-table.tlkt-table th { background: #F1F5F9 !important; color: #475569 !important; font-size: 14px !important; font-weight: 600 !important; padding: 11px 12px !important; }
+html body .tlkt-host .tlkt-table.tlkt-table td { padding: 12px !important; font-size: 14px !important; vertical-align: middle !important; }
+html body .tlkt-host .tlkt-sec-title.tlkt-sec-title { font-size: 16px !important; font-weight: 600 !important; color: #1E3A8A !important; margin-bottom: 12px !important; }
+html body .tlkt-host .tlkt-sec-title.tlkt-sec-title i { color: #1E3A8A !important; }
+html body .tlkt-host .tlkt-table.tlkt-table.tlkt-table.tlkt-table tr > th:nth-child(4) { width: 110px !important; min-width: 110px !important; max-width: none !important; }
+html body .tlkt-host .tlkt-table .tlkt-file { display: flex !important; align-items: center; min-width: 0; }
+html body .tlkt-host .tlkt-table .tlkt-file span { min-width: 0; white-space: normal !important; overflow-wrap: anywhere; } /* tên tệp dài thì xuống dòng, không đẩy rộng cột */
+html body .tlkt-host .tlkt-table .tlkt-file i, html body .tlkt-host .tlkt-table .tlkt-file small { flex: none; }
+html body .sc-xem ::placeholder { color: transparent !important; -webkit-text-fill-color: transparent !important; }
+html body table.bang-nhap { table-layout: fixed; width: 100%; }
+html body table.bang-nhap td input, html body table.bang-nhap td select { width: 100%; min-width: 0; }
+.section-title > span { min-width: 0; }
+.section-title .btn, .autocomplete-wrapper .btn { white-space: nowrap !important; flex: 0 0 auto; }
+html body .grid-action-toolbar { margin-bottom: 12px !important; }
+/* Báo lỗi trường bắt buộc: viền đỏ và dòng chữ đỏ dưới ô, giống màn Hợp tác quốc tế */
+html body .sc-sai.sc-sai, html body .sc-sai.sc-sai:focus { border: 1px solid #DC2626 !important; box-shadow: 0 0 0 2px rgba(220, 38, 38, .10) !important; }
+html body .sc-loi { display: block !important; color: #DC2626 !important; font-size: 12px !important; font-weight: 400 !important; line-height: 1.4; margin-top: 4px; white-space: normal; }
+/* Popup xác nhận xóa */
+.sc-nen { position: fixed; inset: 0; z-index: 9500; background: rgba(15, 23, 42, .5); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.sc-hop { width: 100%; max-width: 440px; background: #fff; border-radius: 10px; box-shadow: 0 20px 40px rgba(15, 23, 42, .25); overflow: hidden; }
+.sc-hop-dau { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; border-bottom: 1px solid #E2E8F0; font-size: 16px; font-weight: 600; color: #1E3A8A; }
+.sc-hop-dau button { background: none; border: 0; font-size: 16px; color: #64748B; cursor: pointer; }
+.sc-hop-than { display: flex; gap: 12px; align-items: flex-start; padding: 20px 18px; font-size: 14px; line-height: 1.5; color: #1E293B; }
+.sc-hop-than > i { color: #DC2626; font-size: 22px; margin-top: 1px; }
+.sc-hop-chan { display: flex; justify-content: flex-end; gap: 10px; padding: 12px 18px; background: #F8FAFC; border-top: 1px solid #E2E8F0; }
+/* Màn xem chi tiết: ẩn nút lưu, thanh định dạng, dấu bắt buộc và các nút thêm, xóa dòng */
+.sc-xem [id*="btn-save"], .sc-xem .editor-toolbar, .sc-xem .required, .sc-xem #kh-btn-add-milestone, .sc-xem #kh-btn-delete-result, .sc-xem .sc-an-khi-xem { display: none !important; }
+.sc-xem #kh-milestone-table tr > :last-child { display: none !important; }
+.sc-xem ::placeholder { color: transparent !important; }
+.sc-xem input:disabled, .sc-xem select:disabled, .sc-xem textarea:disabled, .sc-xem .sc-soan[contenteditable="false"] { color: #1E293B !important; -webkit-text-fill-color: #1E293B; background-color: #F8FAFC !important; opacity: 1 !important; cursor: default !important; }
+.sc-xem select.sc-trong:disabled { color: transparent !important; -webkit-text-fill-color: transparent; }
+/* Ô soạn thảo có định dạng chữ */
+.sc-soan { min-height: 100px; padding: 10px; font-size: 14px; line-height: 1.5; outline: none; background: #fff; overflow-wrap: anywhere; }
+.sc-soan ul { padding-left: 22px; margin: 4px 0; list-style: disc; }
+.sc-soan:empty::before { content: attr(data-goi-y); color: #94A3B8; }
+.sc-xem .sc-soan:empty::before { content: ''; }
+.toolbar-btn.sc-bat { background: #DBEAFE !important; color: #1E3A8A !important; }
+
+/* Màn chi tiết: mỗi khối một thẻ trắng, xếp từ trên xuống; nhãn nhỏ ở trên, giá trị ở dưới */
+html body .ct-man { background: transparent !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; margin: 0 !important; }
+html body .ct-the { background: #fff; border: 1px solid #E2E8F0; border-radius: 8px; padding: 18px 20px; margin-bottom: 14px; box-shadow: 0 1px 2px rgba(15,23,42,.04); }
+html body .ct-dau h3 { font-size: 20px !important; font-weight: 600 !important; color: #1E3A8A !important; margin: 0 !important; }
+html body .ct-dau p { font-size: 15px !important; color: #334155; margin: 6px 0 0 !important; }
+html body .ct-the > h4 { font-size: 16px !important; font-weight: 600 !important; color: #1E3A8A !important; margin: 0 0 16px !important; padding: 0 0 10px !important; border: 0 !important; border-bottom: 1px solid #E2E8F0 !important; }
+html body .ct-luoi { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px 24px; grid-auto-flow: dense; }
+html body .ct-luoi .rong { grid-column: 1 / -1; }
+html body .ct-luoi .nhan { display: block; font-size: 13px; font-weight: 500; color: #64748B; margin-bottom: 4px; }
+html body .ct-luoi .gt { display: block; font-size: 14px; font-weight: 500; line-height: 1.55; color: #1E293B; overflow-wrap: anywhere; white-space: pre-line; }
+html body .ct-the table.ct-bang { width: 100%; table-layout: fixed; border-collapse: collapse; margin: 0; }
+html body .ct-the table.ct-bang th { background: #F1F5F9 !important; color: #334155 !important; font-size: 13px !important; font-weight: 600 !important; text-align: left !important; padding: 10px 12px !important; border-bottom: 1px solid #E2E8F0; white-space: nowrap; }
+html body .ct-the table.ct-bang td { font-size: 14px !important; color: #1E293B; padding: 10px 12px !important; border-bottom: 1px solid #F1F5F9; overflow-wrap: anywhere; vertical-align: middle; }
+html body .ct-the table.ct-bang th.giua, html body .ct-the table.ct-bang td.giua { text-align: center !important; }
+html body .ct-tai { display: inline-flex !important; visibility: visible !important; align-items: center; justify-content: center; width: 28px; height: 28px; border: 1px solid #BFDBFE; border-radius: 6px; background: #EFF6FF; color: #2563EB; cursor: pointer; }
+html body .ct-chan { position: sticky; bottom: 0; z-index: 20; display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; background: #fff; border: 1px solid #E2E8F0; border-radius: 8px; padding: 12px 20px; box-shadow: 0 -2px 8px rgba(15,23,42,.05); }
+@media (max-width: 1100px) { html body .ct-luoi { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+html body .ct-the .ct-phu { font-size: 14px; font-weight: 600; color: #334155; margin: 20px 0 10px; }
+html body .ct-the > h4 + .ct-phu { margin-top: 0; }
+html body .ct-the .ct-luoi + .ct-luoi, html body .ct-the .ct-bang + .ct-luoi, html body .ct-the .ct-trong + .ct-luoi { margin-top: 20px; }
+html body .ct-the .ct-trong { font-size: 14px; color: #64748B; }
+html body .ct-the .ct-tepten { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html body .ct-luoi .gt ul, html body .ct-luoi .gt ol { margin: 4px 0; padding-left: 22px; }
+html body .sc-khoi.sc-khoi { background: transparent !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; }
+html body .sc-khoi.sc-khoi > *:not([data-ct]) { display: none !important; }
+html body [data-ct] > .alert-banner { margin: 0 0 14px !important; }
+</style>
+<script data-nvcn-chung>
+/* Phần dùng chung của các trang Quản lý nghiệp vụ chuyên ngành (window.SC) */
+window.SC = (function () {
+    var $ = function (x) { return typeof x === 'string' ? document.getElementById(x) : x; };
+    function bao(tb, laLoi) { if (/isError/.test(String(window.showToast))) window.showToast(tb, !!laLoi); else window.showToast(tb, laLoi ? 'error' : 'success'); }
+    function hien(e) { return !!e && e.getClientRects().length > 0; }
+    function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+    /* ---- Báo lỗi tại ô ---- */
+    function cho(el) { return el.closest('td') || el.closest('.form-group') || el.parentElement; }
+    function khung(el) { /* phần tử được viền đỏ */
+        if (el._soan) return el.closest('.rich-text-editor') || el._soan;
+        var dd = el.closest('.dd-tim'); if (dd) return dd.querySelector('.dd-tim-nut');
+        return el;
+    }
+    function xoaLoi(el) {
+        var c = cho($(el)); if (!c) return;
+        c.querySelectorAll('.sc-sai').forEach(function (e) { e.classList.remove('sc-sai'); });
+        c.querySelectorAll('.sc-loi').forEach(function (e) { e.remove(); });
+    }
+    function datLoi(el, tb) {
+        el = $(el); var c = cho(el);
+        khung(el).classList.add('sc-sai');
+        var cu = c.querySelector('.sc-loi');
+        if (!cu) { cu = document.createElement('div'); cu.className = 'sc-loi'; c.appendChild(cu); }
+        cu.textContent = tb;
+    }
+    function toiO(el) {
+        var o = el._soan || khung(el);
+        o.scrollIntoView({ block: 'center' });
+        try { o.focus({ preventScroll: true }); } catch (e) {}
+    }
+    function coSao(g) {
+        var l = g.querySelector('.form-label');
+        return !!l && Array.prototype.some.call(l.querySelectorAll('.required, .required-mark'), function (s) { return getComputedStyle(s).display !== 'none'; });
+    }
+    function boLoi(vung) {
+        vung = $(vung);
+        vung.querySelectorAll('.sc-sai').forEach(function (e) { e.classList.remove('sc-sai'); });
+        vung.querySelectorAll('.sc-loi').forEach(function (e) { e.remove(); });
+    }
+    /* Kiểm tra trường bắt buộc trong một vùng. tc.boQua: bộ chọn vùng không kiểm; tc.them: mã các ô bắt buộc thêm; tc.caKhoa: kiểm cả ô đang khóa */
+    function batBuoc(vung, tc) {
+        vung = $(vung); tc = tc || {};
+        var sai = [], TB = 'Đây là trường bắt buộc';
+        vung.querySelectorAll('.sc-sai').forEach(function (e) { e.classList.remove('sc-sai'); });
+        vung.querySelectorAll('.sc-loi').forEach(function (e) { e.remove(); });
+        var them = (tc.them || []).map(function (id) { return $(id).closest('.form-group'); });
+        vung.querySelectorAll('.form-group').forEach(function (g) {
+            if (!hien(g) || (tc.boQua && g.closest(tc.boQua))) return;
+            if (!coSao(g) && them.indexOf(g) < 0) return;
+            var host = g.querySelector('.tlkt-host');
+            var oTep = g.querySelector('input[type=file]');
+            if (host && oTep && oTep.disabled && !tc.caKhoa) return;
+            if (host) { if (!tepHost(host).length) { sai.push(host.querySelector('.tlkt-table') || host); theoTep(host, g); } return; }
+            var os = Array.prototype.filter.call(g.querySelectorAll('input, select, textarea'), function (e) {
+                return e.type !== 'hidden' && !e.closest('.dd-tim-o') && (tc.caKhoa || !(e.disabled || e.readOnly)) && (hien(e) || e._soan || e.closest('.dd-tim'));
+            });
+            var chon = os.filter(function (e) { return e.type === 'checkbox' || e.type === 'radio'; });
+            if (chon.length) { if (!chon.some(function (e) { return e.checked; })) sai.push(chon[0]); return; }
+            os.forEach(function (e) { if (e.type === 'file' ? !e.files.length : !String(e.value).trim()) sai.push(e); });
+        });
+        vung.querySelectorAll('[data-bat-buoc]').forEach(function (e) { if (hien(e) && !e.disabled && !e.value.trim()) sai.push(e); });
+        if (!sai.length) return true;
+        sai.forEach(function (e) { datLoi(e, TB); });
+        toiO(sai[0]);
+        bao('Vui lòng nhập đầy đủ các trường bắt buộc.', true);
+        return false;
+    }
+    function theoTep(host, g) { /* đã chọn tệp thì tắt báo lỗi của bảng tài liệu */
+        var q = new MutationObserver(function () {
+            if (!g.querySelector('.sc-loi')) return q.disconnect();
+            if (!tepHost(host).length) return;
+            q.disconnect(); g.querySelectorAll('.sc-sai').forEach(function (e) { e.classList.remove('sc-sai'); }); g.querySelectorAll('.sc-loi').forEach(function (e) { e.remove(); });
+        });
+        q.observe(host, { childList: true, subtree: true });
+    }
+    /* Đặt giá trị ô chọn; bản ghi có giá trị ngoài danh sách thì vẫn hiện đúng giá trị đó */
+    function chon(id, v) {
+        var s = $(id);
+        s.querySelectorAll('[data-sc-them]').forEach(function (o) { o.remove(); });
+        if (v && !Array.prototype.some.call(s.options, function (o) { return o.value === v; })) { var o = new Option(v, v); o.dataset.scThem = '1'; s.add(o); }
+        s.value = v || '';
+    }
+    ['input', 'change'].forEach(function (t) {
+        document.addEventListener(t, function (e) { var c = e.target.closest && cho(e.target); if (c && c.querySelector('.sc-loi')) xoaLoi(e.target); }, true);
+    });
+    document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-dd]'); if (b) xoaLoi(b); });
+    /* Kiểm một số ô cụ thể (dùng khi Lưu nháp chỉ cần vài ô) */
+    function cacO(ids) {
+        var sai = ids.map($).filter(function (e) { xoaLoi(e); return !String(e.value).trim(); });
+        if (!sai.length) return true;
+        sai.forEach(function (e) { datLoi(e, 'Đây là trường bắt buộc'); });
+        toiO(sai[0]); bao('Vui lòng nhập đầy đủ các trường bắt buộc.', true);
+        return false;
+    }
+    function ngay(s) { var p = String(s || '').split('/'); return p.length === 3 ? new Date(+p[2], +p[1] - 1, +p[0]) : null; }
+    /* Bộ lọc: Từ ngày không được lớn hơn Đến ngày */
+    function kiemNgay(tu, den) {
+        xoaLoi(tu); xoaLoi(den);
+        var a = ngay($(tu).value), b = ngay($(den).value);
+        if (a && b && a > b) { datLoi(tu, 'Từ ngày không được lớn hơn Đến ngày'); return false; }
+        return true;
+    }
+
+    /* ---- Tệp của bảng tài liệu ---- */
+    function tepHost(h) {
+        if (h.dataset.khoa && h.querySelector('.tlkt-name')) return (window.tlktGet(h.dataset.khoa) || []).filter(function (r) { return r.file; }).map(function (r) { return r.file.name; });
+        return Array.prototype.map.call(h.querySelectorAll('.tlkt-file'), function (e) { return e.textContent.trim(); });
+    }
+    function tep(id) {
+        var ds = $(id), h = (ds.closest('.form-group') || ds.parentElement).querySelector('.tlkt-host');
+        if (h) return tepHost(h);
+        return Array.prototype.map.call(ds.querySelectorAll('.file-name, .file-upload-name'), function (s) { return s.textContent.trim(); });
+    }
+
+    /* ---- Popup xác nhận xóa ---- */
+    function hoiXoa(noiDung, lam, tieuDe) {
+        var n = document.createElement('div'), truoc = document.activeElement;
+        n.className = 'sc-nen';
+        n.innerHTML = '<div class="sc-hop" role="dialog" aria-modal="true"><div class="sc-hop-dau"><span>' + esc(tieuDe || 'Xác nhận xóa') + '</span><button type="button" data-sc="huy" aria-label="Đóng"><i class="fa-solid fa-xmark"></i></button></div>'
+            + '<div class="sc-hop-than"><i class="fa-solid fa-triangle-exclamation"></i><div>' + esc(noiDung) + '</div></div>'
+            + '<div class="sc-hop-chan"><button type="button" class="btn btn-secondary" data-sc="huy">Hủy bỏ</button><button type="button" class="btn btn-danger" data-sc="ok">Đồng ý</button></div></div>';
+        function dong() { n.remove(); document.removeEventListener('keydown', phim, true); if (truoc && truoc.focus) truoc.focus(); }
+        function phim(e) { if (e.key === 'Escape') { e.stopPropagation(); dong(); } }
+        n.addEventListener('click', function (e) {
+            var b = e.target.closest('[data-sc]');
+            if (e.target === n || (b && b.dataset.sc === 'huy')) dong();
+            else if (b) { dong(); lam(); }
+        });
+        document.addEventListener('keydown', phim, true);
+        document.body.appendChild(n);
+        n.querySelector('.sc-hop-chan [data-sc="huy"]').focus();
+    }
+
+    /* ---- Màn xem chi tiết (chỉ đọc) dùng lại form ---- */
+    function nutHuy(the) { return the.querySelector('[data-sc-huy]') || Array.prototype.filter.call(the.querySelectorAll('.search-actions button'), function (b) { return /^(Hủy bỏ|Đóng)$/.test(b.textContent.trim()); })[0]; }
+    function xem(the, tc) {
+        the = $(the); tc = tc || {};
+        the.classList.add('sc-xem');
+        the.querySelectorAll('input, select, textarea').forEach(function (e) {
+            if (e.type === 'hidden' || e.closest('.tlkt-host')) return;
+            if (!e.disabled) { e.disabled = true; e.dataset.scKhoa = '1'; }
+            if (e.tagName === 'SELECT') e.classList.toggle('sc-trong', !e.value);
+        });
+        var h = nutHuy(the);
+        if (h) {
+            h.dataset.scHuy = '1'; h.textContent = 'Đóng';
+            var s = the.querySelector('.sc-nut-sua');
+            if (!s) { s = document.createElement('button'); s.type = 'button'; s.className = 'btn btn-primary sc-nut-sua'; s.innerHTML = '<i class="fa-solid fa-pen-to-square"></i> Chỉnh sửa'; h.parentElement.appendChild(s); }
+            s.style.display = tc.sua ? '' : 'none';
+            s.disabled = !!tc.lyDo; s.title = tc.lyDo || ''; s.style.opacity = tc.lyDo ? '.45' : ''; s.style.cursor = tc.lyDo ? 'not-allowed' : '';
+            s.onclick = tc.sua || null;
+        }
+        capNhatSoan(); capNhatDd();
+        dungKhoi(the, tc);
+        setTimeout(function () { if (the.classList.contains('sc-xem')) dungKhoi(the, tc); }, 80); /* bảng tài liệu vẽ chậm hơn form một nhịp */
+        window.scrollTo(0, 0);
+    }
+
+    /* ---- Màn chi tiết: đọc giá trị trong form rồi dựng thành các khối xếp từ trên xuống ---- */
+    function esc(v) { return String(v == null ? '' : v).replace(/[&<>"]/g, function (x) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[x]; }); }
+    function hien(e) { return e.getClientRects().length > 0; }
+    function chuSach(e) { var b = e.cloneNode(true); b.querySelectorAll('.required, .required-mark, button, input, select, textarea').forEach(function (x) { x.remove(); }); return b.textContent.replace(/\s+/g, ' ').trim(); }
+    function boDuoi(t) { var i = t.lastIndexOf('.'); return i > 0 ? t.slice(0, i) : t; }
+    function giaTri(e) {
+        if (e.tagName === 'SELECT') { var o = e.options[e.selectedIndex]; return e.value && o ? o.text.trim() : ''; }
+        return e.type === 'range' ? e.value + '%' : e.value.trim();
+    }
+    function bangTep(ds) {
+        if (!ds.length) return '<div class="ct-trong">Chưa có tài liệu đính kèm.</div>';
+        return '<table class="ct-bang"><thead><tr><th class="giua" style="width:60px">STT</th><th>Tên tài liệu, văn bản</th><th style="width:260px">File đính kèm</th><th class="giua" style="width:104px">Thao tác</th></tr></thead><tbody>'
+            + ds.map(function (f, i) {
+                return '<tr><td class="giua">' + (i + 1) + '</td><td>' + esc(f.ten || boDuoi(f.tep)) + '</td><td><span class="ct-tepten" title="' + esc(f.tep) + '"><i class="fa-solid ' + (/pdf$/i.test(f.tep) ? 'fa-file-pdf' : 'fa-file-word') + '" style="color:#1E3A8A;margin-right:8px"></i>' + esc(f.tep) + (f.co ? ' <span style="color:#64748B">(' + esc(f.co) + ')</span>' : '') + '</span></td>'
+                    + '<td class="giua"><button type="button" class="ct-tai" title="Tải xuống" onclick="showToast(&quot;Đang tải file...&quot;)"><i class="fa-solid fa-download"></i></button></td></tr>';
+            }).join('') + '</tbody></table>';
+    }
+    function docTep(h) {
+        return Array.prototype.filter.call(h.querySelectorAll('.tlkt-table tbody tr'), function (r) { return r.querySelector('.tlkt-file'); }).map(function (r) {
+            var f = r.querySelector('.tlkt-file'), n = r.querySelector('.tlkt-name'), co = f.querySelector('small');
+            return { tep: (f.querySelector('span') || f).textContent.trim(), ten: (n ? n.value : r.cells[1].textContent).trim(), co: co ? co.textContent.replace(/[()]/g, '').trim() : '' };
+        });
+    }
+    function dungKhoi(the, tc) {
+        the.classList.remove('sc-khoi');
+        var cu = the.querySelector(':scope > [data-ct]'); if (cu) cu.remove();
+        var khoi = [], k = null, luoi = null, khoiDau = tc.khoiDau || 'Thông tin chung';
+        function moKhoi(ten) { dongLuoi(); k = { ten: ten, h: '', co: false }; khoi.push(k); }
+        function dongLuoi() { if (luoi !== null) { k.h += '<div class="ct-luoi">' + luoi + '</div>'; luoi = null; } }
+        function them(h) { if (!k) moKhoi(khoiDau); dongLuoi(); k.h += h; k.co = true; }
+        function o(nhan, gt, rong) { if (!k) moKhoi(khoiDau); luoi = (luoi || '') + '<div class="' + (rong ? 'rong' : '') + '"><span class="nhan">' + esc(nhan) + '</span><span class="gt">' + (gt || '-') + '</span></div>'; k.co = true; }
+        function nhom(g) {
+            var nh = g.querySelector('.form-label') || g.querySelector('label'), ten = nh ? chuSach(nh) : '';
+            var h = g.querySelector('.tlkt-host'), tepGoc = g.querySelector('input[type=file]');
+            if (h || tepGoc) {
+                ten = (ten || 'Tài liệu đính kèm').replace(/^Tải lên /, '').replace(/ *[(][.][^)]*[)]/g, '');
+                ten = ten.charAt(0).toUpperCase() + ten.slice(1);
+                var ds = h ? docTep(h) : Array.prototype.map.call(g.querySelectorAll('.file-name'), function (x) { return { tep: x.textContent.trim() }; }).filter(function (x) { return x.tep; });
+                them('<div class="ct-phu">' + esc(ten) + '</div>' + bangTep(ds)); return;
+            }
+            var ta = g.querySelector('textarea');
+            if (ta) {
+                var trong = !(ta._soan ? ta._soan.textContent : ta.value).trim();
+                o(ten, trong ? '' : ta._soan ? ta._soan.innerHTML : esc(ta.value.trim()), true); return;
+            }
+            var tich = Array.prototype.slice.call(g.querySelectorAll('input[type=checkbox], input[type=radio]'));
+            function chuTich(x) { return chuSach(x.closest('label') || g.querySelector('label[for="' + x.id + '"]') || x.parentElement); }
+            if (tich.length === 1 && tich[0].type === 'checkbox') { o(chuTich(tich[0]) || ten, tich[0].checked ? 'Có' : 'Không'); return; }
+            if (tich.length) { o(ten, esc(tich.filter(function (x) { return x.checked; }).map(chuTich).join(', '))); return; }
+            var ds2 = Array.prototype.filter.call(g.querySelectorAll('input, select'), function (x) { return x.type !== 'hidden'; });
+            if (!ds2.length || !ten || ds2[0].id === tc.ten) return;
+            var v = ds2.map(giaTri).filter(Boolean).join(' - ');
+            o(ten, esc(v), v.length > 70);
+        }
+        function bang(t) {
+            var dau = Array.prototype.slice.call(t.tHead.rows[0].cells), giu = dau.map(function (x) { return hien(x) && !/^Thao tác/.test(x.textContent.trim()); });
+            var than = Array.prototype.map.call(t.tBodies[0].rows, function (r) {
+                return '<tr>' + Array.prototype.map.call(r.cells, function (c, i) {
+                    if (!giu[i]) return '';
+                    var e = c.querySelector('input, select, textarea');
+                    return '<td>' + (esc(e ? giaTri(e) : c.textContent.trim()) || '-') + '</td>';
+                }).join('') + '</tr>';
+            }).join('');
+            them('<table class="ct-bang"><thead><tr>' + dau.map(function (x, i) { return giu[i] ? '<th' + (x.style.width ? ' style="width:' + x.style.width + '"' : '') + '>' + esc(chuSach(x)) + '</th>' : ''; }).join('') + '</tr></thead><tbody>' + than + '</tbody></table>');
+        }
+        function di(cha) {
+            Array.prototype.forEach.call(cha.children, function (e) {
+                if (!hien(e) || e.matches('input, script, style, .search-actions, .section-title, .alert-banner, button')) return;
+                if (e.matches('.form-section-header, h4')) moKhoi(chuSach(e));
+                else if (e.matches('.form-group')) nhom(e);
+                else if (e.matches('.form-label')) them('<div class="ct-phu">' + esc(chuSach(e)) + '</div>');
+                else if (e.matches('table')) bang(e);
+                else { di(e); if (e.matches('.card-section')) { dongLuoi(); k = null; khoiDau = 'Ghi chú'; } }
+            });
+        }
+        var tenO = tc.ten && $(tc.ten), td = the.querySelector('.section-title [id$="form-title"]') || the.querySelector('.section-title');
+        di(the); dongLuoi();
+        var m = document.createElement('div'); m.className = 'ct-man'; m.setAttribute('data-ct', '');
+        m.innerHTML = '<div class="ct-the ct-dau"><h3>' + esc(chuSach(td)) + '</h3>' + (tenO && tenO.value ? '<p>' + esc(tenO.value) + '</p>' : '') + '</div>'
+            + khoi.filter(function (x) { return x.co; }).map(function (x) { return '<div class="ct-the"><h4>' + esc(x.ten) + '</h4>' + x.h + '</div>'; }).join('') + '<div class="ct-chan"></div>';
+        Array.prototype.forEach.call(the.querySelectorAll('.alert-banner'), function (a) { if (hien(a)) { var b = a.cloneNode(true); b.removeAttribute('id'); m.insertBefore(b, m.children[1]); } });
+        Array.prototype.forEach.call(the.querySelectorAll('.search-actions button'), function (n) {
+            if (!hien(n)) return;
+            var b = n.cloneNode(true); b.removeAttribute('id'); b.removeAttribute('onclick');
+            if (b.classList.contains('sc-nut-sua')) { b.classList.remove('sc-nut-sua'); b.classList.add('ct-sua'); }
+            b.addEventListener('click', function () { n.click(); });
+            m.lastChild.appendChild(b);
+        });
+        the.appendChild(m); the.classList.add('sc-khoi');
+    }
+    function boXem(the) {
+        the = $(the);
+        the.classList.remove('sc-khoi');
+        var ctCu = the.querySelector(':scope > [data-ct]'); if (ctCu) ctCu.remove();
+        the.classList.remove('sc-xem');
+        the.querySelectorAll('[data-sc-khoa]').forEach(function (e) { e.disabled = false; delete e.dataset.scKhoa; });
+        the.querySelectorAll('.sc-trong').forEach(function (e) { e.classList.remove('sc-trong'); });
+        the.querySelectorAll('.sc-sai').forEach(function (e) { e.classList.remove('sc-sai'); });
+        the.querySelectorAll('.sc-loi').forEach(function (e) { e.remove(); });
+        var h = nutHuy(the); if (h) h.textContent = 'Hủy bỏ';
+        var s = the.querySelector('.sc-nut-sua'); if (s) s.style.display = 'none';
+        window.scrollTo(0, 0);
+    }
+
+    /* ---- Ô tiền có dấu chấm phân cách hàng nghìn ---- */
+    function dinhDang(v) { return String(v == null ? '' : v).replace(/\D/g, '').replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+    function tien(ids) {
+        ids.forEach(function (id) {
+            var e = $(id); if (!e) return;
+            e.type = 'text'; e.inputMode = 'numeric'; e.maxLength = 19; e.dataset.tien = '1';
+            e.placeholder = e.placeholder.replace(/\d{4,}/, dinhDang);
+            e.addEventListener('input', function () { e.value = dinhDang(e.value); });
+        });
+    }
+    function datTien() { document.querySelectorAll('[data-tien]').forEach(function (e) { e.value = dinhDang(e.value); }); }
+    function soTien(id) { return $(id).value.replace(/\D/g, ''); }
+
+    /* ---- Ô soạn thảo: chữ đậm, nghiêng, gạch chân, danh sách ---- */
+    var LENH = ['bold', 'italic', 'underline', 'insertUnorderedList'], TEN = ['Chữ đậm', 'Chữ nghiêng', 'Gạch chân', 'Danh sách gạch đầu dòng'];
+    function raHtml(s) { return esc(s).replace(/\n/g, '<br>'); }
+    function soan(id) {
+        var ta = $(id); if (!ta || ta._soan) return;
+        var d = document.createElement('div');
+        d.className = 'sc-soan'; d.contentEditable = 'true'; d.dataset.goiY = ta.placeholder;
+        d.setAttribute('role', 'textbox'); d.setAttribute('aria-multiline', 'true');
+        ta._soan = d; ta.style.setProperty('display', 'none', 'important'); ta.insertAdjacentElement('beforebegin', d);
+        d.addEventListener('input', function () { ta.value = d.innerText.replace(/\n+$/, ''); if (!ta.value.trim() && !d.querySelector('li')) d.innerHTML = ''; ta._tu = 1; ta.dispatchEvent(new Event('input', { bubbles: true })); ta._tu = 0; });
+        ta.addEventListener('input', function () { if (!ta._tu) d.innerHTML = raHtml(ta.value); });
+        var nut = ta.closest('.rich-text-editor').querySelectorAll('.toolbar-btn');
+        nut.forEach(function (b, i) {
+            b.title = TEN[i]; b.setAttribute('aria-label', TEN[i]);
+            b.addEventListener('mousedown', function (e) { e.preventDefault(); });
+            b.addEventListener('click', function (e) { e.preventDefault(); if (d.contentEditable !== 'true') return; d.focus(); document.execCommand(LENH[i], false, null); trangThai(); });
+        });
+        function trangThai() { var o = document.activeElement === d; nut.forEach(function (b, i) { b.classList.toggle('sc-bat', o && document.queryCommandState(LENH[i])); }); }
+        document.addEventListener('selectionchange', trangThai);
+    }
+    function soanNap(id, html) { var ta = $(id); ta._soan.innerHTML = html || raHtml(ta.value); capNhatSoan(); }
+    function soanHtml(id) { return $(id)._soan.innerHTML; }
+    function capNhatSoan() { document.querySelectorAll('.sc-soan').forEach(function (d) { var ta = d.nextElementSibling; d.contentEditable = String(!ta.disabled); }); }
+
+    /* ---- Danh sách ô tích đổi thành dropdown chọn nhiều có ô tìm kiếm ---- */
+    var DD = [];
+    function khongDau(s) { return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd'); }
+    function ddNhieu(id, trong, tim) {
+        var hop = $(id); if (!hop || hop.closest('.dd-tim')) return;
+        var dd = document.createElement('div'); dd.className = 'dd-tim'; dd.dataset.trong = trong;
+        dd.innerHTML = '<button type="button" class="form-select dd-tim-nut" aria-haspopup="listbox" aria-expanded="false"><span class="dd-tim-chu"></span><i class="fa-solid fa-chevron-down dd-tim-mui" aria-hidden="true"></i></button>'
+            + '<div class="dd-tim-khung" hidden><div class="dd-tim-o"><i class="fa-solid fa-magnifying-glass"></i><input type="text" placeholder="' + tim + '" aria-label="' + tim + '"></div>'
+            + '<div class="dd-tim-dau"><button type="button" data-dd="chon">Chọn tất cả</button><button type="button" data-dd="bo">Bỏ chọn</button></div><div class="dd-tim-rong" hidden>Không tìm thấy giá trị phù hợp.</div></div>';
+        hop.insertAdjacentElement('beforebegin', dd);
+        var nut = dd.querySelector('.dd-tim-nut'), kh = dd.querySelector('.dd-tim-khung'), o = dd.querySelector('.dd-tim-o input'), rong = dd.querySelector('.dd-tim-rong');
+        hop.style.maxHeight = ''; kh.insertBefore(hop, rong);
+        function chu() {
+            var c = Array.prototype.map.call(hop.querySelectorAll('input:checked'), function (cb) { return cb.parentElement.textContent.trim(); });
+            dd.querySelector('.dd-tim-chu').textContent = !c.length ? trong : c.slice(0, 2).join(', ') + (c.length > 2 ? ' (+' + (c.length - 2) + ')' : '');
+            nut.title = c.length ? 'Đã chọn: ' + c.join(', ') : trong;
+            nut.classList.toggle('dd-tim-trong', !c.length);
+            var cb = hop.querySelector('input'); nut.disabled = !!cb && Array.prototype.every.call(hop.querySelectorAll('input'), function (x) { return x.disabled; });
+        }
+        function loc() { var q = khongDau(o.value.trim()), n = 0; hop.querySelectorAll('.multiselect-option').forEach(function (x) { var h = khongDau(x.textContent).indexOf(q) >= 0; x.style.display = h ? '' : 'none'; if (h) n++; }); rong.hidden = n > 0; }
+        function dong() { dd.classList.remove('mo'); kh.hidden = true; nut.setAttribute('aria-expanded', 'false'); }
+        nut.addEventListener('click', function () { if (!kh.hidden) return dong(); o.value = ''; loc(); dd.classList.add('mo'); kh.hidden = false; nut.setAttribute('aria-expanded', 'true'); o.focus(); });
+        hop.addEventListener('change', chu);
+        dd.querySelector('.dd-tim-dau').addEventListener('click', function (e) { var b = e.target.closest('[data-dd]'); if (!b) return; hop.querySelectorAll('.multiselect-option').forEach(function (x) { if (x.style.display !== 'none') x.querySelector('input').checked = b.dataset.dd === 'chon'; }); chu(); });
+        o.addEventListener('input', loc);
+        dd.addEventListener('keydown', function (e) { if (e.key === 'Escape') { dong(); nut.focus(); } if (e.key === 'Enter' && e.target === o) e.preventDefault(); });
+        document.addEventListener('mousedown', function (e) { if (!dd.contains(e.target)) dong(); });
+        new MutationObserver(chu).observe(hop, { childList: true });
+        DD.push(chu); chu();
+    }
+    function capNhatDd() { DD.forEach(function (f) { f(); }); }
+
+    return { bangTep: bangTep, chon: chon, boLoi: boLoi, bao: bao, batBuoc: batBuoc, cacO: cacO, datLoi: datLoi, xoaLoi: xoaLoi, toiO: toiO, kiemNgay: kiemNgay, ngay: ngay, tep: tep, hoiXoa: hoiXoa, xem: xem, boXem: boXem, tien: tien, datTien: datTien, soTien: soTien, soan: soan, soanNap: soanNap, soanHtml: soanHtml, capNhatSoan: capNhatSoan, ddNhieu: ddNhieu, capNhatDd: capNhatDd };
+})();
+
+</script>
+<style data-nut-dong>
+/* Cột «Thao tác»: bấm vào dòng để xem chi tiết nên không hiện nút «Xem»; màu nút Sửa, Xóa đặt ngay tại trang để không phụ thuộc tệp dùng chung */
+html body td .action-icon[title^="Xem chi tiết"] { display: none !important; }
+html body td .action-icon:has(> .fa-pen-to-square), html body td .action-icon:has(> .fa-trash) { width: 32px !important; height: 32px !important; padding: 0 !important; display: inline-flex !important; align-items: center; justify-content: center; border-radius: 6px !important; }
+html body td .action-icon:has(> .fa-pen-to-square) { background: #ECFDF5 !important; border: 1px solid #A7F3D0 !important; color: #047857 !important; }
+html body td .action-icon:has(> .fa-trash) { background: #FEF2F2 !important; border: 1px solid #FECACA !important; color: #DC2626 !important; }
+html body tr:has(.action-icon[title^="Xem chi tiết"]) { cursor: pointer; }
+/* Khung thông báo nổi không che các nút ở góc dưới bên phải */
+.toast-container { pointer-events: none !important; }
+.toast-container .toast.active { pointer-events: auto; }
+</style>
+<script data-nut-dong>
+/* Bấm vào dòng mở chi tiết, kể cả khi tệp admin-ui-standardizer.js không tải được */
+document.addEventListener('click', function (e) {
+    var tr = e.target.closest && e.target.closest('tbody tr');
+    if (!tr || tr.classList.contains('admin-row-clickable') || e.target.closest('button, a, input, select, textarea, label')) return;
+    var b = tr.querySelector('.action-icon[title^="Xem chi tiết"]');
+    if (b && b.closest('tr') === tr) b.click();
+});
+</script>
+<!-- Độ rộng cột của danh sách tiếp công dân: bảng vừa khung, tiêu đề dài xuống dòng -->
+<style data-tdan-cot>
+html body table#hoso-table.custom-table { table-layout: fixed !important; width: 100% !important; min-width: 1270px !important; }
+html body table#hoso-table.custom-table > thead > tr > th { white-space: normal !important; text-wrap: balance; line-height: 1.35 !important; vertical-align: middle !important; padding: 10px 8px !important; min-width: 0 !important; max-width: none !important; }
+html body table#hoso-table.custom-table > tbody > tr > td { white-space: normal !important; padding: 10px 8px !important; min-width: 0 !important; max-width: none !important; overflow-wrap: break-word; vertical-align: middle !important; }
+html body table#hoso-table.custom-table > tbody > tr > td:nth-child(2) { white-space: nowrap !important; }
+html body table#hoso-table.custom-table .tdan-tomtat { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+html body table#hoso-table.custom-table > thead > tr > th:nth-child(1) { width: 46px !important; }
+html body table#hoso-table.custom-table > thead > tr > th:nth-child(2) { width: 146px !important; }
+html body table#hoso-table.custom-table > thead > tr > th:nth-child(3) { width: 98px !important; }
+html body table#hoso-table.custom-table > thead > tr > th:nth-child(4) { width: 100px !important; }
+html body table#hoso-table.custom-table > thead > tr > th:nth-child(5) { width: 12% !important; }
+html body table#hoso-table.custom-table > thead > tr > th:nth-child(6) { width: 112px !important; }
+html body table#hoso-table.custom-table > thead > tr > th:nth-child(7) { width: auto !important; }
+html body table#hoso-table.custom-table > thead > tr > th:nth-child(8) { width: 146px !important; }
+html body table#hoso-table.custom-table > thead > tr > th:nth-child(9) { width: 126px !important; }
+html body table#hoso-table.custom-table > thead > tr > th:nth-child(10) { width: 130px !important; }
+html body table#hoso-table.custom-table > thead > tr > th:nth-child(11) { width: 104px !important; }
+</style>
+<!-- Nút khóa trong cột «Thao tác»: rê chuột vẫn hiện lý do, bấm vào không mở màn chi tiết của dòng -->
+<style data-nut-khoa>
+html body table tbody td:last-child button:is([disabled], .disabled, [style*="pointer-events: none"]) { pointer-events: auto !important; cursor: not-allowed !important; }
+</style>
+<script data-nut-khoa>
+document.addEventListener('click', function (e) {
+    var o = e.target.closest ? e.target.closest('table tbody td:last-child') : null;
+    if (!o || !o.querySelector('button[title], button[aria-label]') || o.querySelector('input, select, textarea')) return;
+    var n = e.target.closest('button, a');
+    if (n && !n.disabled && !n.classList.contains('disabled') && !/pointer-events: *none/.test(n.getAttribute('style') || '')) return;
+    e.stopPropagation(); e.preventDefault();
+}, true);
+</script>
 </body>
 </html>

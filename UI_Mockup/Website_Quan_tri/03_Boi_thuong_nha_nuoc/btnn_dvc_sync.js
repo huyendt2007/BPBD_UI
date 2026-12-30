@@ -26,12 +26,15 @@
  *   không thuộc thẩm quyền, bước 21 Chuyển CQGQBT, bước 22 Kết quả xác định CQGQBT); mã cơ quan nhận: receiverCode().
  * - [dvc18] Chốt 20/11/2026: Lưu hồ sơ tồn không gửi (window.BTNN_DVC_MUTE); hồ sơ tồn Giải quyết YCBT đang dở có Mã hồ sơ DVC: bước làm tiếp gửi như hồ sơ thường.
  * - [dvc19] Chốt 20/11/2026: hồ sơ tồn Xác định CQGQBT không gửi Dịch vụ công ở mọi bước (isTonXd).
+ * - [dvc26] Vụ việc chỉ yêu cầu phục hồi danh dự: Thông báo thụ lý -> Cử người phục hồi danh dự (bước 3, mã 2; hồ sơ chuyển đến: mã 4);
+ *   Chuyển chuyên viên phụ trách trực tiếp lần đầu tại Popup Cử người phục hồi danh dự -> bước 26 (CU_NGUOI_PHUC_HOI_DANH_DU), mã 4 Đang phục hồi danh dự,
+ *   không gửi tệp; Phân công, Thu hồi và lượt chuyển lại sau khi thu hồi không gửi (quan_ly_boi_thuong_lth.js dvcStepOf).
  * Bước, mã trạng thái: Tài liệu kết nối, chia sẻ dữ liệu với Dịch vụ công quốc gia (Ket_noi_chia_se_Dich_vu_cong_BTNN.md) - mục 3.1, 3.2, 3.3.
  */
 (function () {
     if (window.BTNN_DVC) return;
     var KEY_NEW = 'btnn_dvc_sync_log_new';
-    var CASE = { 'Cử người giải quyết bồi thường': 'CU_NGUOI_GIAI_QUYET', 'Xác minh thiệt hại': 'XAC_MINH_THIET_HAI', 'Thương lượng': 'THUONG_LUONG', 'Chờ ban hành QĐ': 'CHO_BAN_HANH_QD',
+    var CASE = { 'Cử người giải quyết bồi thường': 'CU_NGUOI_GIAI_QUYET', 'Cử người phục hồi danh dự': 'CU_NGUOI_PHUC_HOI_DANH_DU', 'Xác minh thiệt hại': 'XAC_MINH_THIET_HAI', 'Thương lượng': 'THUONG_LUONG', 'Chờ ban hành QĐ': 'CHO_BAN_HANH_QD',
         'Chờ chi trả': 'CHO_CHI_TRA', 'Hoàn thành': 'HOAN_THANH', 'Đang phục hồi danh dự': 'DANG_PHUC_HOI_DANH_DU', 'Hoãn phục hồi danh dự': 'HOAN_PHUC_HOI_DANH_DU', 'Từ chối phục hồi danh dự': 'TU_CHOI_PHUC_HOI_DANH_DU',
         'Hoãn giải quyết': 'HOAN_GIAI_QUYET', 'Tạm đình chỉ': 'TAM_DINH_CHI', 'Đình chỉ giải quyết': 'DINH_CHI_GIAI_QUYET', 'Dừng giải quyết': 'DUNG_GIAI_QUYET',
         'Đã chuyển CQGQBT': 'DA_CHUYEN_CQGQBT', 'Không thụ lý': 'KHONG_THU_LY', 'Yêu cầu bổ sung': 'YEU_CAU_BO_SUNG' };
@@ -90,7 +93,7 @@
         return u ? (u.code || u.id) : id;
     }
     function transferName(code, st, rc) { return Number(code) === 4 && st === 'Đã chuyển CQGQBT' && rc ? st + ' ' + rc : statusNameOf(code, st); }
-    var DVC_OF = { CU_NGUOI_GIAI_QUYET: 2, KHONG_THU_LY: 3, YEU_CAU_BO_SUNG: 5, TU_CHOI_PHUC_HOI_DANH_DU: 8, DINH_CHI_GIAI_QUYET: 8, DUNG_GIAI_QUYET: 8, HOAN_THANH: 9, CHO_CHI_TRA: 10 };
+    var DVC_OF = { CU_NGUOI_GIAI_QUYET: 2, CU_NGUOI_PHUC_HOI_DANH_DU: 2, KHONG_THU_LY: 3, YEU_CAU_BO_SUNG: 5, TU_CHOI_PHUC_HOI_DANH_DU: 8, DINH_CHI_GIAI_QUYET: 8, DUNG_GIAI_QUYET: 8, HOAN_THANH: 9, CHO_CHI_TRA: 10 };
     // [dvc11] Mã kết thúc: sau mã 8, 9, 10 không gửi bản tin nào khác của hồ sơ
     var END_CODES = { 8: 1, 9: 1, 10: 1 };
     var NEVER_STEPS = { QUYET_DINH_HUY: 1, QUYET_DINH_SUA_DOI_BO_SUNG: 1, GIAI_QUYET_LAI: 1 }; // bước 8, 9, 20: luôn sau mã 10
@@ -159,7 +162,8 @@
         var st = opt.caseStatusName || c.status || '';
         var dvcCode = dvcCodeOf(c, step, CASE[st] || '');
         var rc = st === 'Đã chuyển CQGQBT' ? (opt.receiverCode || receiverCode(c, step)) : '';
-        var noDoc = step === 'BAO_CAO_XAC_MINH' || step === 'BIEN_BAN_THUONG_LUONG' || step === 'VU_VIEC_HOAN_THANH';
+        var noFile = step === 'VU_VIEC_HOAN_THANH' || step === 'CU_NGUOI_PHUC_HOI_DANH_DU'; // [dvc26] bước 19, 26: không gửi tệp
+        var noDoc = step === 'BAO_CAO_XAC_MINH' || step === 'BIEN_BAN_THUONG_LUONG' || noFile;
         var entry = {
             transactionId: 'KQ-' + c.code + '-' + step + '-' + Date.now().toString(36).toUpperCase(),
             dvcCode: dvcKey(c) || ('H48.12.2026.' + dig), receiptNo: c.dvcReceiptNo || ('API-2026-' + dig),
@@ -167,8 +171,8 @@
             processingUnit: opt.processingUnit || c.agency || '', content: opt.content || '',
             caseStatus: CASE[st] || '', caseStatusName: st, dvcStatusCode: dvcCode, dvcStatusName: transferName(dvcCode, st, rc), receiverCode: rc, eventTime: now,
             document: noDoc ? null : Object.assign({ docNo: '', docDate: now.slice(0, 10), signingMethod: 'KY_SO', signerName: '', signerPosition: '' }, opt.doc || {}),
-            fileName: step === 'VU_VIEC_HOAN_THANH' ? '' : (opt.fileName || (step.toLowerCase() + '_' + c.code + '_da_ky.pdf')),
-            fileSize: step === 'VU_VIEC_HOAN_THANH' ? 0 : (Number(opt.fileSize) || (200000 + (Number(dig) % 300000))),
+            fileName: noFile ? '' : (opt.fileName || (step.toLowerCase() + '_' + c.code + '_da_ky.pdf')),
+            fileSize: noFile ? 0 : (Number(opt.fileSize) || (200000 + (Number(dig) % 300000))),
             result: 'SUCCESS', sentAt: now
         };
         try { var l = parse(localStorage.getItem(KEY_NEW)) || []; l.push(entry); origSet.call(localStorage, KEY_NEW, JSON.stringify(l)); } catch (e) { /* mockup */ }

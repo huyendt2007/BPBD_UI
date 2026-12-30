@@ -1667,11 +1667,11 @@
         return `${dd}/${mm}/${yyyy}`;
     }
 
+    // Mặc định bộ lọc ngày: Từ ngày để trống (không giới hạn ngày bắt đầu), Đến ngày là ngày hiện tại
     function getDefaultFilterDates() {
         const today = new Date();
-        const fromDate = new Date(today.getFullYear(), today.getMonth() - 1, 1);
         return {
-            defaultFrom: formatDateForFilter(fromDate),
+            defaultFrom: '',
             defaultTo: formatDateForFilter(today)
         };
     }
@@ -1742,7 +1742,7 @@
     // Active selected ticket ID for modal transactions
     let activeTicketId = "";
 
-    // Load initial date values (first day of previous month to current date)
+    // Giá trị ngày ban đầu: Từ ngày để trống, Đến ngày là ngày hiện tại
     window.addEventListener('DOMContentLoaded', () => {
         const { defaultFrom, defaultTo } = getDefaultFilterDates();
 
@@ -1796,7 +1796,7 @@
         document.getElementById('filter-to-date').value = defaultTo;
 
         if (document.getElementById('filter-from-date')._flatpickr) {
-            document.getElementById('filter-from-date')._flatpickr.setDate(defaultFrom);
+            document.getElementById('filter-from-date')._flatpickr.clear(false);
         }
         if (document.getElementById('filter-to-date')._flatpickr) {
             document.getElementById('filter-to-date')._flatpickr.setDate(defaultTo);

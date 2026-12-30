@@ -1775,7 +1775,7 @@
                 .map(tr => keep.map(i => { const c = tr.cells.length === ths.length ? tr.cells[i] : tr.cells[vis.indexOf(i)]; return { v: cellText(c), al: c ? getComputedStyle(c).textAlign : 'left' }; }));
             const headers = keep.map(i => ths[i].textContent.replace(/\s+/g, ' ').trim());
             pageSize = sz; currentPage = pg; refreshTable();
-            if (!rows.length) { showToast(IS_BTNN ? 'Không có dữ liệu để xuất Excel.' : 'Không có dữ liệu để kết xuất Excel. [MSG-WRN-SYS-001]', IS_BTNN ? 'warning' : 'error'); return; } // [MSG-WRN-SYS-001]
+            if (!rows.length) { showToast('Không có dữ liệu để xuất Excel.', 'warning'); return; } // [MSG-WRN-SYS-001]
             const p2 = x => String(x).padStart(2, '0'), now = new Date();
             const stamp = `${p2(now.getDate())}/${p2(now.getMonth() + 1)}/${now.getFullYear()} ${p2(now.getHours())}:${p2(now.getMinutes())}`;
             const ymd = `${now.getFullYear()}${p2(now.getMonth() + 1)}${p2(now.getDate())}`;
@@ -2303,6 +2303,335 @@
                 toast.classList.remove('visible');
             }, 3000);
         }
+    </script>
+    <!-- Menu Biện pháp bảo đảm (không có ?system=btnn): danh sách theo format chung của nhóm Quản lý nghiệp vụ chuyên ngành;
+         Thêm mới, Chỉnh sửa, Chi tiết là màn riêng, không phải popup. Menu Bồi thường nhà nước không dùng khối này. -->
+    <style data-vb-bpbd>
+        html body.vb-bpbd .vb-an.vb-an.vb-an { display: none !important; }
+        /* Tiêu đề màn hình */
+        html body.vb-bpbd :is(.page-header.page-header, .vb-dau-ct.vb-dau-ct) { display: flex !important; justify-content: space-between !important; align-items: center !important; min-height: 0 !important; margin: 0 0 20px !important; padding: 20px !important; border: 0 !important; border-radius: 8px !important; background: linear-gradient(135deg, #1E3A8A 0%, #3B82F6 100%) !important; color: #fff !important; box-shadow: 0 1px 3px rgba(0,0,0,.1) !important; }
+        html body.vb-bpbd :is(.page-header.page-header, .vb-dau-ct.vb-dau-ct) h1 { font-size: 22px !important; font-weight: 700 !important; line-height: 1.3 !important; color: #fff !important; margin: 0 !important; }
+        html body.vb-bpbd :is(.page-header.page-header, .vb-dau-ct.vb-dau-ct) p { display: block !important; font-size: 13px !important; color: #fff !important; opacity: .9; margin: 4px 0 0 !important; }
+        /* Bộ lọc: một lưới 4 cột rộng bằng nhau */
+        html body.vb-bpbd .loc-4.loc-4.loc-4 { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 12px 16px !important; margin: 0 0 16px !important; }
+        html body.vb-bpbd .loc-4 > .form-group { margin: 0 !important; min-width: 0; }
+        html body.vb-bpbd .form-label.form-label { font-size: 13px !important; font-weight: 600 !important; color: #334155 !important; }
+        html body.vb-bpbd .container .form-group .form-control:not(textarea), html body.vb-bpbd .container .form-group .form-select { width: 100% !important; height: 38px !important; min-height: 38px !important; font-size: 13px !important; }
+        html body.vb-bpbd textarea.form-control { font-size: 13px !important; }
+        html body.vb-bpbd .date-input-container { position: relative; }
+        html body.vb-bpbd .vb-loi { display: block; color: #DC2626; font-size: 12px; line-height: 1.4; margin-top: 4px; }
+        html body.vb-bpbd .btn.vb-nut, html body.vb-bpbd .filter-actions .btn { height: 38px !important; min-height: 38px !important; padding: 0 20px !important; font-size: 13px !important; font-weight: 600 !important; border-radius: 6px !important; display: inline-flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap; }
+        html body.vb-bpbd .btn.vb-nut-trang { background: #fff !important; color: #1E293B !important; border: 1px solid #CBD5E1 !important; }
+        html body.vb-bpbd .btn.vb-nut-trang:hover { background: #F8FAFC !important; }
+        html body.vb-bpbd #btnExportExcel { background: #fff !important; color: #334155 !important; border: 1px solid #CBD5E1 !important; font-size: 14px !important; font-weight: 400 !important; }
+        html body.vb-bpbd #btnExportExcel:hover { background: #F8FAFC !important; }
+        html body.vb-bpbd #btnExportExcel i { color: #16A34A !important; }
+        /* Khối danh sách */
+        html body.vb-bpbd .vb-khoi-ds { padding: 20px !important; }
+        html body.vb-bpbd .vb-thanh { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px 16px; margin: 0 0 12px; }
+        html body.vb-bpbd .vb-thanh > .action-toolbar { display: flex !important; gap: 10px; margin: 0 0 0 auto !important; }
+        html body.vb-bpbd .vb-thanh > .stats-badge-row { display: flex !important; flex-wrap: wrap; gap: 8px; margin: 0 !important; }
+        html body.vb-bpbd .vb-thanh .stat-badge-btn { height: 34px; white-space: nowrap; }
+        html body.vb-bpbd #btnExportExcel:disabled { opacity: .5; cursor: not-allowed !important; }
+        html body.vb-bpbd .badge.vb-chua { background: #DBEAFE !important; color: #1D4ED8 !important; }
+        html body.vb-bpbd .vb-khoi-ds > .table-container { margin: 0 !important; overflow-x: auto !important; border: 1px solid #E2E8F0 !important; border-radius: 8px 8px 0 0 !important; box-shadow: none !important; }
+        html body.vb-bpbd table#docTable.custom-table { table-layout: fixed !important; width: 100% !important; min-width: 1270px !important; border-collapse: separate !important; border-spacing: 0; }
+        html body.vb-bpbd table#docTable.custom-table th { background: #F1F5F9 !important; color: #334155 !important; font-size: 13px !important; font-weight: 600 !important; line-height: 1.35 !important; white-space: normal !important; text-wrap: balance; padding: 10px 8px !important; min-width: 0 !important; border-bottom: 1px solid #E2E8F0; }
+        html body.vb-bpbd table#docTable.custom-table td { font-size: 13px !important; padding: 12px 8px !important; min-width: 0 !important; max-width: none !important; white-space: normal !important; overflow-wrap: anywhere; vertical-align: middle; }
+        html body.vb-bpbd table#docTable.custom-table tr > :nth-child(1) { width: 46px !important; }
+        html body.vb-bpbd table#docTable.custom-table tr > :nth-child(2) { width: 138px !important; }
+        html body.vb-bpbd table#docTable.custom-table tr > :nth-child(3) { width: auto !important; }
+        html body.vb-bpbd table#docTable.custom-table tr > :nth-child(4) { width: 92px !important; }
+        html body.vb-bpbd table#docTable.custom-table tr > :nth-child(5) { width: 112px !important; }
+        html body.vb-bpbd table#docTable.custom-table tr > :nth-child(6) { width: 100px !important; }
+        html body.vb-bpbd table#docTable.custom-table tr > :nth-child(7) { width: 100px !important; }
+        html body.vb-bpbd table#docTable.custom-table tr > :nth-child(8) { width: 112px !important; }
+        html body.vb-bpbd table#docTable.custom-table tr > :nth-child(9) { width: 160px !important; }
+        html body.vb-bpbd table#docTable.custom-table tr > :nth-child(10) { width: 152px !important; }
+        html body.vb-bpbd table#docTable.custom-table td:is(:nth-child(6), :nth-child(7)) { white-space: nowrap !important; }
+        html body.vb-bpbd table#docTable.custom-table tr > .vb-tt { width: 104px !important; min-width: 104px !important; position: sticky !important; right: 0 !important; z-index: 2; white-space: nowrap !important; text-align: center !important; }
+        html body.vb-bpbd table#docTable.custom-table td.vb-tt { background: #fff; }
+        html body.vb-bpbd table#docTable.custom-table tr:hover td.vb-tt { background: #F8FAFC; }
+        html body.vb-bpbd #docTable tbody tr[data-id] { cursor: pointer; }
+        html body.vb-bpbd #docTable .vb-ten { font-weight: 600; color: #1E293B; }
+        html body.vb-bpbd #docTable .badge { display: inline-flex; white-space: nowrap; padding: 3px 10px !important; border-radius: 12px !important; font-size: 11.5px !important; font-weight: 600 !important; line-height: 1.4 !important; }
+        html body.vb-bpbd .vb-sua.vb-sua, html body.vb-bpbd .vb-xoa.vb-xoa { width: 32px !important; height: 32px !important; padding: 0 !important; margin: 0 !important; display: inline-flex !important; align-items: center; justify-content: center; border-radius: 6px !important; cursor: pointer; }
+        html body.vb-bpbd .vb-sua.vb-sua { background: #ECFDF5 !important; border: 1px solid #A7F3D0 !important; color: #047857 !important; margin-right: 8px !important; }
+        html body.vb-bpbd .vb-xoa.vb-xoa { background: #FEF2F2 !important; border: 1px solid #FECACA !important; color: #DC2626 !important; }
+        /* Phân trang */
+        html body.vb-bpbd #paginationBox.pt-chung { display: flex !important; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; width: 100%; margin: 0 !important; padding: 12px 16px !important; background: #fff !important; border: 1px solid #E2E8F0 !important; border-top: 0 !important; border-radius: 0 0 8px 8px !important; font-size: 13px !important; color: #64748B; }
+        html body.vb-bpbd .pt-chung .pagination-right { display: flex; align-items: center; gap: 15px; }
+        html body.vb-bpbd .pt-chung .pt-co { display: flex; align-items: center; gap: 8px; }
+        html body.vb-bpbd .pt-chung select { width: 82px !important; height: 32px !important; min-height: 32px !important; padding: 4px 10px !important; font-size: 13px !important; }
+        html body.vb-bpbd .pt-chung .pagination-buttons { display: flex; align-items: center; gap: 5px; }
+        html body.vb-bpbd .pt-chung .page-btn { display: inline-flex; align-items: center; justify-content: center; min-width: 34px !important; width: auto !important; height: 32px !important; padding: 6px 12px !important; margin: 0; background: #fff !important; border: 1px solid #E2E8F0 !important; border-radius: 4px !important; color: #1E293B !important; font-size: 13px !important; font-weight: 500 !important; cursor: pointer; box-shadow: none !important; }
+        html body.vb-bpbd .pt-chung .page-btn.active { background: #1E3A8A !important; border-color: #1E3A8A !important; color: #fff !important; }
+        html body.vb-bpbd .pt-chung .page-btn:disabled { opacity: .5; cursor: not-allowed; }
+        /* Màn Thêm mới, Chỉnh sửa */
+        html body.vb-bpbd .vb-man { position: static; background: #fff; border: 1px solid #E2E8F0; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+        html body.vb-bpbd .vb-man-dau { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 24px; background: #F8FAFC; border-bottom: 1px solid #E2E8F0; border-radius: 8px 8px 0 0; }
+        html body.vb-bpbd .vb-man-dau h3 { margin: 0; font-size: 20px !important; font-weight: 600 !important; color: #1E3A8A !important; }
+        html body.vb-bpbd .vb-dien { background: #EFF6FF !important; color: #1E3A8A !important; border: 1px dashed #1E3A8A !important; border-radius: 6px; padding: 8px 14px !important; font-size: 14px !important; font-weight: 400 !important; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; white-space: nowrap; }
+        html body.vb-bpbd .vb-man-than { padding: 20px 24px 28px; }
+        html body.vb-bpbd .vb-luoi.vb-luoi.vb-luoi { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 14px 18px !important; margin: 0 !important; }
+        html body.vb-bpbd .vb-luoi > .form-group { grid-column: auto !important; margin: 0 !important; min-width: 0; }
+        html body.vb-bpbd .vb-luoi > .form-group.vb-day { grid-column: 1 / -1 !important; }
+        html body.vb-bpbd .vb-khoi-tt { display: flex; align-items: center; gap: 8px; margin: 0 0 16px !important; padding: 0 0 10px !important; border-bottom: 1px solid #E2E8F0 !important; font-size: 16px !important; font-weight: 600 !important; color: #1E3A8A !important; }
+        html body.vb-bpbd .vb-dem { display: block; text-align: right; font-size: 12px; color: #64748B; margin-top: 4px; }
+        html body.vb-bpbd .vb-man-chan { position: sticky; bottom: 0; z-index: 20; display: flex; justify-content: flex-end; gap: 10px; padding: 16px 24px; background: #F8FAFC; border-top: 1px solid #E2E8F0; border-radius: 0 0 8px 8px; }
+        html body.vb-bpbd .vb-ct .vb-man-chan { background: #fff; border: 1px solid #E2E8F0; border-radius: 8px; }
+        @media (max-width: 900px) { html body.vb-bpbd .loc-4.loc-4.loc-4, html body.vb-bpbd .vb-luoi.vb-luoi.vb-luoi { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
+        /* Bảng tài liệu đính kèm theo mẫu chung */
+        html body.vb-bpbd .tlkt-host { margin-top: 24px; }
+        html body.vb-bpbd .vb-the .tlkt-host { margin-top: 0; }
+        html body.vb-bpbd .tlkt-host .tlkt-sec, html body.vb-bpbd .tlkt-host .gqx-sec, html body.vb-bpbd .tlkt-host .tlkt-view-box { border: 0 !important; padding: 0 !important; margin: 0 !important; background: none !important; box-shadow: none !important; }
+        html body.vb-bpbd .tlkt-host .tlkt-sec-title.tlkt-sec-title { font-size: 16px !important; font-weight: 600 !important; color: #1E3A8A !important; margin: 0 0 12px !important; padding: 0 !important; border: 0 !important; text-transform: none !important; }
+        html body.vb-bpbd .tlkt-host .tlkt-sec-title.tlkt-sec-title i { color: #1E3A8A !important; }
+        html body.vb-bpbd .tlkt-host .tlkt-wrap { border: 1px solid #E2E8F0; border-radius: 8px; overflow: hidden; }
+        html body.vb-bpbd .tlkt-host .tlkt-table { table-layout: fixed; width: 100%; }
+        html body.vb-bpbd .tlkt-host .tlkt-table.tlkt-table th { background: #F1F5F9 !important; color: #475569 !important; font-size: 14px !important; font-weight: 600 !important; padding: 11px 12px !important; }
+        html body.vb-bpbd .tlkt-host .tlkt-table.tlkt-table td { padding: 12px !important; font-size: 14px !important; vertical-align: middle !important; }
+        html body.vb-bpbd .tlkt-host .tlkt-table.tlkt-table.tlkt-table tr > th:nth-child(1) { width: 60px !important; }
+        html body.vb-bpbd .tlkt-host .tlkt-table.tlkt-table.tlkt-table tr > th:nth-child(2) { width: auto !important; }
+        html body.vb-bpbd .tlkt-host .tlkt-table.tlkt-table.tlkt-table tr > th:nth-child(3) { width: 260px !important; }
+        html body.vb-bpbd .tlkt-host .tlkt-table.tlkt-table.tlkt-table tr > th:nth-child(4) { width: 110px !important; min-width: 110px !important; max-width: none !important; }
+        html body.vb-bpbd .tlkt-host .tlkt-table .tlkt-file { display: flex !important; align-items: center; min-width: 0; }
+        html body.vb-bpbd .tlkt-host .tlkt-table .tlkt-file span { min-width: 0; white-space: normal !important; overflow-wrap: anywhere; }
+        html body.vb-bpbd .tlkt-host .tlkt-table .tlkt-file i, html body.vb-bpbd .tlkt-host .tlkt-table .tlkt-file small { flex: none; }
+        /* Màn chi tiết: mỗi khối một thẻ trắng */
+        html body.vb-bpbd .vb-the { background: #fff; border: 1px solid #E2E8F0; border-radius: 8px; padding: 18px 20px; margin-bottom: 14px; box-shadow: 0 1px 2px rgba(15,23,42,.04); }
+        html body.vb-bpbd .vb-the > h4 { font-size: 16px !important; font-weight: 600 !important; color: #1E3A8A !important; margin: 0 0 16px !important; padding: 0 0 10px !important; border-bottom: 1px solid #E2E8F0; }
+        html body.vb-bpbd .vb-ct-luoi { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px 24px; }
+        html body.vb-bpbd .vb-ct-luoi .day { grid-column: 1 / -1; }
+        html body.vb-bpbd .vb-ct-luoi .nhan { display: block; font-size: 13px; font-weight: 500; color: #64748B; margin-bottom: 4px; }
+        html body.vb-bpbd .vb-ct-luoi .gt { display: block; font-size: 14px; font-weight: 500; line-height: 1.55; color: #1E293B; overflow-wrap: anywhere; white-space: pre-line; }
+    </style>
+    <script data-vb-bpbd>
+    (function () {
+        'use strict';
+        if (IS_BTNN) return;
+        const $ = id => document.getElementById(id), body = document.body;
+        const TEN = 'Quản lý thông tin tư liệu VBQPPL', VAN_BAN = 'thông tin tư liệu văn bản quy phạm pháp luật';
+        body.classList.add('vb-bpbd');
+        document.title = TEN;
+        const khung = document.querySelector('.container'), dau = khung.querySelector('.page-header'), boLoc = khung.querySelector('.search-filters-box');
+        const nhom = id => $(id).closest('.form-group');
+        const nhan = (id, chu) => { nhom(id).querySelector('.form-label').firstChild.nodeValue = chu; };
+
+        /* ---------- Tình trạng hiệu lực: đủ 4 giá trị của danh mục; tệp danh mục dùng chung của mockup chưa có «Chưa có hiệu lực» nên bổ sung riêng cho menu này ---------- */
+        const CHUA = { typeCode: 'DM_61', code: 'TTHL_04', name: 'Chưa có hiệu lực', status: 'Hoạt động' };
+        if (!DM_TTHL.all().some(c => c.name === CHUA.name)) {
+            const g = Object.assign({}, DM_TTHL);
+            DM_TTHL.active = () => [CHUA].concat(g.active());
+            DM_TTHL.get = ma => ma === CHUA.code ? CHUA : g.get(ma);
+            DM_TTHL.name = (ma, ten) => ma === CHUA.code ? CHUA.name : g.name(ma, ten);
+            DM_TTHL.badge = (ma, ten) => ma === CHUA.code ? `<span class="badge vb-chua">${CHUA.name}</span>` : g.badge(ma, ten);
+            DM_TTHL.fillSelect = (o, dau, ma) => { g.fillSelect(o, dau, ma); if (!o) return; o.options[0].insertAdjacentHTML('afterend', `<option value="${CHUA.code}">${CHUA.name}</option>`); if (ma === CHUA.code) o.value = ma; };
+            documents.forEach(d => { if ((d.id === 11 || d.id === 12) && !d.nguoiCapNhat && !d.ngayCoHieuLuc) { d.tinhTrangMa = CHUA.code; d.tinhTrang = CHUA.name; } }); /* dữ liệu mẫu chưa có Ngày có hiệu lực */
+        }
+        const donViCua = d => d.donViThucHien || 'Cục Đăng ký giao dịch bảo đảm và Bồi thường nhà nước';
+
+        /* ---------- Bộ lọc ---------- */
+        const luoiLoc = boLoc.querySelector('.grid-layout'); luoiLoc.removeAttribute('style'); luoiLoc.classList.add('loc-4');
+        nhan('filterDocName', 'Trích yếu'); nhan('filterDocNo', 'Số, ký hiệu'); luoiLoc.prepend(nhom('filterDocNo'));
+        $('filterDocName').placeholder = 'Nhập trích yếu'; $('filterDocNo').placeholder = 'Nhập số, ký hiệu'; $('filterIssuer').placeholder = 'Nhập cơ quan ban hành';
+        $('filterDocType').options[0].text = 'Tất cả';
+        boLoc.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('input')) { e.preventDefault(); searchData(); } });
+
+        /* ---------- Khối danh sách: thanh nút, bảng, phân trang chung một thẻ ---------- */
+        const kpi = $('kpiStatsRow'), thanhCu = kpi.closest('.card-section'), thanhNut = $('btnCreateDoc').closest('.action-toolbar');
+        const the = document.createElement('div'); the.className = 'card-section vb-khoi-ds';
+        thanhCu.before(the);
+        thanhNut.removeAttribute('style');
+        const pt = $('paginationBox');
+        const thanh = document.createElement('div'); thanh.className = 'vb-thanh'; thanh.append(kpi, thanhNut);
+        the.append(thanh, khung.querySelector('.table-container'), pt);
+        thanhCu.remove();
+        const cotSo = $('sort_soHieu').parentNode, cotTen = $('sort_tenVanban').parentNode;
+        cotSo.firstChild.nodeValue = 'Số, ký hiệu '; cotTen.firstChild.nodeValue = 'Trích yếu '; cotTen.before(cotSo);
+        const cot = document.querySelectorAll('#docTable thead th');
+        cot.forEach(th => th.removeAttribute('style'));
+        cot[9].textContent = 'Tình trạng hiệu lực'; cot[10].classList.add('vb-tt');
+        pt.className = 'pt-chung'; pt.removeAttribute('style');
+        pt.innerHTML = '<div class="pagination-info" id="pageInfo"></div><div class="pagination-right"><div class="pt-co"><select id="pageSizeSelector" class="form-select" aria-label="Số bản ghi mỗi trang" onchange="changePageSize()">'
+            + [10, 20, 50, 100].map(n => `<option>${n}</option>`).join('') + '</select><span>bản ghi/trang</span></div><div class="pagination-buttons" id="paginationBtns"></div></div>';
+        pageSize = 10; sortColumn = 'ngayBanhanh'; sortOrder = 'desc';
+
+        /* ---------- Form: popup chuyển thành màn riêng ---------- */
+        const man = $('docModal'), hop = man.firstElementChild;
+        man.className = 'vb-man vb-an'; hop.className = '';
+        hop.children[0].className = 'vb-man-dau'; hop.children[1].className = 'vb-man-than'; hop.children[2].className = 'vb-man-chan';
+        hop.children[0].querySelector('.modal-close-btn').remove();
+        khung.appendChild(man);
+        const nutDien = document.createElement('button');
+        nutDien.type = 'button'; nutDien.className = 'vb-dien'; nutDien.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i> Điền dữ liệu mẫu';
+        hop.children[0].appendChild(nutDien);
+        $('btnDeleteInView').remove(); $('btnEditInView').remove();
+        $('btnCancel').className = 'btn vb-nut vb-nut-trang'; $('btnCancel').textContent = 'Hủy bỏ'; $('btnCancel').removeAttribute('onclick');
+        $('btnSave').className = 'btn btn-primary vb-nut'; $('btnSave').innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Lưu';
+        $('docForm').addEventListener('submit', e => e.preventDefault());
+        const khoiTt = document.querySelector('#docForm .form-section'); khoiTt.style.margin = '0';
+        const ttKhoi = khoiTt.querySelector('.form-section-title'); ttKhoi.className = 'vb-khoi-tt'; ttKhoi.innerHTML = '<i class="fa-solid fa-circle-info"></i> Thông tin văn bản';
+        const luoi = khoiTt.querySelector('.grid-layout'); luoi.removeAttribute('style'); luoi.className = 'vb-luoi';
+        $('docName').outerHTML = '<textarea id="docName" class="form-control" rows="3" style="resize: vertical"></textarea>'; /* Trích yếu nhập nhiều dòng */
+        nhom('docName').removeAttribute('style'); nhom('docName').classList.add('vb-day');
+        nhom('docSummary').removeAttribute('style'); nhom('docSummary').classList.add('vb-day'); $('docSummary').rows = 5;
+        ['docNum', 'docType', 'docTypeOther', 'docIssuer', 'docIssueDate', 'docEffectDate', 'docStatus', 'docName', 'docSummary'].forEach(id => luoi.appendChild(nhom(id)));
+        nhan('docStatus', 'Tình trạng hiệu lực '); nhan('docNum', 'Số, ký hiệu '); nhan('docName', 'Trích yếu ');
+        Object.entries({ filterDocName: 2000, filterDocNo: 100, filterIssuer: 255, filterFromDate: 10, filterToDate: 10, docName: 2000, docNum: 100, docIssuer: 255, docSummary: 2000 }).forEach(([id, n]) => { $(id).maxLength = n; });
+        $('docSummary').insertAdjacentHTML('afterend', '<span class="vb-dem" id="vbDem"></span>');
+        const demChu = () => { $('vbDem').textContent = $('docSummary').value.length + ' / 2000'; };
+        ['input', 'change'].forEach(t => $('docSummary').addEventListener(t, demChu));
+        $('docName').placeholder = 'Nhập trích yếu'; $('docNum').placeholder = 'Nhập số, ký hiệu'; $('docIssuer').placeholder = 'Nhập cơ quan ban hành'; $('docSummary').placeholder = 'Nhập tóm tắt nội dung';
+        ['docIssueDate', 'docEffectDate'].forEach(id => { const o = $(id); o.type = 'text'; o.placeholder = 'dd/mm/yyyy'; o.maxLength = 10; o.removeAttribute('style'); o.insertAdjacentHTML('afterend', '<i class="fa-regular fa-calendar"></i>'); });
+        $('docTlktHost').classList.add('tlkt-host');
+        ['input', 'change'].forEach(t => $('docForm').addEventListener(t, e => { /* ô đã nhập lại thì bỏ dòng báo lỗi đỏ */
+            if (!e.target.value || !e.target.id) return;
+            e.target.classList.remove('is-invalid'); const l = $('error_' + e.target.id); if (l) l.style.display = 'none';
+        }));
+        window.getFormDate = id => $(id).value.trim();
+        window.setFormDate = (id, v) => { const o = $(id); if (o._flatpickr) o._flatpickr.setDate(validDate(v) || null, false); o.value = v || ''; };
+        const bangTep = () => tlktMount(TLKT_KEY, 'docTlktHost', { split: false, noLeader: true, required: true, rows: tlktRows, exts: ['.pdf'], hintText: 'Chỉ nhận tệp .pdf.', maxBytes: 10 * 1024 * 1024,
+            fmtMsg: 'Định dạng tệp không hợp lệ. Văn bản quy phạm pháp luật chỉ nhận tệp .pdf.', sizeMsg: 'Dung lượng tệp không được vượt quá 10MB.', title: 'Tài liệu đính kèm' });
+
+        /* ---------- Màn chi tiết ---------- */
+        const ct = document.createElement('div'); ct.className = 'vb-ct vb-an';
+        /* tiêu đề riêng: script dùng chung luôn đặt tiêu đề của .page-header về tên menu */
+        ct.innerHTML = '<div class="vb-dau-ct"><div><h1 id="vbCtTen"></h1><p id="vbCtMoTa"></p></div></div><div id="vbCtThan"></div><div class="vb-man-chan"><button type="button" class="btn vb-nut vb-nut-trang" id="vbCtDong">Đóng</button><button type="button" class="btn btn-primary vb-nut" id="vbCtSua"><i class="fa-solid fa-pen-to-square"></i> Chỉnh sửa</button></div>';
+        khung.appendChild(ct);
+
+        /* ---------- Chuyển màn ---------- */
+        function hien(ten) {
+            boLoc.classList.toggle('vb-an', ten !== 'ds'); the.classList.toggle('vb-an', ten !== 'ds');
+            dau.classList.toggle('vb-an', ten !== 'ds'); man.classList.toggle('vb-an', ten !== 'form'); ct.classList.toggle('vb-an', ten !== 'ct');
+            window.scrollTo(0, 0);
+        }
+        let ctId = null, veCt = false, banDau = '';
+        const chup = () => JSON.stringify([Array.from(document.querySelectorAll('#docForm .vb-luoi input, #docForm .vb-luoi select, #docForm .vb-luoi textarea')).map(e => e.value), (tlktGet(TLKT_KEY) || []).map(r => [r.name, r.file && r.file.name])]);
+        window.showModal = tieuDe => { $('modalTitle').textContent = tieuDe; clearErrors(); bangTep(); demChu(); hien('form'); banDau = chup(); };
+        window.closeModal = () => hien('ds');
+        window.openCreateModal = () => { veCt = false; fillForm(null); showModal('Thêm mới ' + VAN_BAN); };
+        window.openEditModal = id => { const d = documents.find(x => x.id === id); if (!d) return; veCt = !ct.classList.contains('vb-an'); fillForm(d); showModal('Chỉnh sửa ' + VAN_BAN); };
+        $('btnCancel').addEventListener('click', () => {
+            const ve = () => veCt ? openDetailModal(ctId) : hien('ds');
+            if (chup() === banDau) return ve();
+            openConfirm('Dữ liệu vừa nhập chưa được lưu. Bạn có chắc chắn muốn hủy bỏ không?', ve, 'Xác nhận hủy bỏ', { okLabel: 'Đồng ý', okClass: 'btn-primary' });
+        });
+        window.openDetailModal = id => {
+            const d = documents.find(x => x.id === id); if (!d) return;
+            ctId = id;
+            const o = (n, g, day) => `<div${day ? ' class="day"' : ''}><span class="nhan">${n}</span><span class="gt">${g || '--'}</span></div>`, e = vbEsc;
+            $('vbCtTen').textContent = 'Chi tiết ' + VAN_BAN; $('vbCtMoTa').textContent = d.tenVanban;
+            $('vbCtThan').innerHTML = '<div class="vb-the"><h4>Thông tin văn bản</h4><div class="vb-ct-luoi">' + o('Số, ký hiệu', e(d.soHieu)) + o('Loại văn bản', e(typeLabel(d))) + o('Cơ quan ban hành', e(d.coquanBanhanh)) + o('Ngày ban hành', e(d.ngayBanhanh))
+                + o('Ngày có hiệu lực', e(d.ngayCoHieuLuc)) + o('Tình trạng hiệu lực', statusBadgeHtml(d.tinhTrangMa, d.tinhTrang)) + o('Trích yếu', e(d.tenVanban), 1) + o('Tóm tắt nội dung', e(d.tomTat), 1) + '</div></div>'
+                + (d.files && d.files.length ? '<div class="vb-the"><div class="tlkt-host">' + tlktViewHtml(toTlktRows(d.files), { split: false, title: 'Tài liệu đính kèm' }) + '</div></div>' : '')
+                + '<div class="vb-the"><h4>Thông tin hệ thống</h4><div class="vb-ct-luoi">' + o('Cán bộ xử lý', e(d.nguoiTao)) + o('Đơn vị thực hiện', e(donViCua(d))) + o('Ngày tạo', e(d.ngayTao)) + o('Người cập nhật gần nhất', e(d.nguoiCapNhat || d.nguoiTao)) + o('Ngày cập nhật gần nhất', e(d.ngayCapNhat || d.ngayTao)) + '</div></div>';
+            hien('ct');
+        };
+        $('vbCtDong').addEventListener('click', () => hien('ds'));
+        $('vbCtSua').addEventListener('click', () => openEditModal(ctId));
+
+        /* ---------- Tìm kiếm: chỉ áp dụng khi bấm «Tìm kiếm» ---------- */
+        const khongDau = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().replace(/\s+/g, ' ').trim();
+        let dk = {};
+        function baoNgay(id, chu) {
+            const cu = nhom(id).querySelector('.vb-loi'); if (cu) cu.remove();
+            $(id).classList.toggle('is-invalid', !!chu);
+            if (chu) nhom(id).insertAdjacentHTML('beforeend', `<span class="vb-loi">${chu}</span>`);
+        }
+        window.searchData = () => {
+            const v = id => $(id).value.trim(), tu = validDate(v('filterFromDate')), den = validDate(v('filterToDate'));
+            baoNgay('filterFromDate', v('filterFromDate') && !tu ? 'Ngày không hợp lệ (dd/mm/yyyy)' : tu && den && tu > den ? 'Từ ngày không được lớn hơn Đến ngày' : '');
+            baoNgay('filterToDate', v('filterToDate') && !den ? 'Ngày không hợp lệ (dd/mm/yyyy)' : '');
+            if (boLoc.querySelector('.vb-loi')) return;
+            dk = { ten: khongDau(v('filterDocName')), so: khongDau(v('filterDocNo')), loai: v('filterDocType'), cq: khongDau(v('filterIssuer')), tt: v('filterStatus'), tu, den };
+            currentPage = 1; refreshTable();
+        };
+        /* Nút đếm nhanh và ô lọc «Tình trạng hiệu lực» là cùng một điều kiện */
+        window.filterByKpi = ma => { $('filterStatus').value = ma === 'all' ? '' : ma; dk.tt = $('filterStatus').value; currentPage = 1; refreshTable(); };
+        /* Ngày ban hành mặc định: Từ ngày để trống (không giới hạn ngày bắt đầu), Đến ngày là ngày hiện tại */
+        function datNgayMacDinh() {
+            const n = new Date(), v = `${String(n.getDate()).padStart(2, '0')}/${String(n.getMonth() + 1).padStart(2, '0')}/${n.getFullYear()}`, den = $('filterToDate');
+            if (den._flatpickr) den._flatpickr.setDate(v, false, 'd/m/Y');
+            den.value = v; dk.den = validDate(v);
+        }
+        window.resetFilterInputs = () => {
+            ['filterDocName', 'filterDocNo', 'filterDocType', 'filterIssuer', 'filterStatus'].forEach(id => { $(id).value = ''; });
+            ['filterFromDate', 'filterToDate'].forEach(id => { if ($(id)._flatpickr) $(id)._flatpickr.clear(false); $(id).value = ''; baoNgay(id, ''); });
+            dk = {};
+            datNgayMacDinh();
+        };
+        window.clearFilters = () => { resetFilterInputs(); sortColumn = 'ngayBanhanh'; sortOrder = 'desc'; currentPage = 1; refreshTable(); };
+        window.addEventListener('DOMContentLoaded', () => { datNgayMacDinh(); refreshTable(); });
+        window.filteredList = () => {
+            const co = (a, b) => !b || khongDau(a).includes(b), ngay = s => validDate(s) || new Date(0);
+            const ds = documents.filter(d => !d.isDeleted && co(d.tenVanban, dk.ten) && co(d.soHieu, dk.so) && co(d.coquanBanhanh, dk.cq)
+                && (!dk.loai || d.loaiVanban === dk.loai) && (!dk.tt || d.tinhTrangMa === dk.tt) && (!dk.tu || ngay(d.ngayBanhanh) >= dk.tu) && (!dk.den || ngay(d.ngayBanhanh) <= dk.den));
+            if (!sortColumn) return ds.sort((a, b) => b.id - a.id); /* ngay sau khi Thêm mới: bản ghi vừa tạo đứng trước */
+            const gt = d => sortColumn === 'donViThucHien' ? donViCua(d) : String(d[sortColumn] || '');
+            const c = /^ngay/.test(sortColumn) ? d => +ngay(d[sortColumn]) : null, chieu = sortOrder === 'asc' ? 1 : -1;
+            return ds.sort((a, b) => chieu * (c ? c(a) - c(b) : gt(a).localeCompare(gt(b), 'vi')) || b.id - a.id);
+        };
+        /* Sau khi Thêm mới: về danh sách, bản ghi mới ở dòng 1; sau khi Chỉnh sửa: tới trang có bản ghi */
+        window.revealSaved = id => {
+            const moi = !$('docId').value;
+            if (moi) { resetFilterInputs(); sortColumn = ''; currentPage = 1; return; }
+            if (!filteredList().some(d => d.id === id)) resetFilterInputs();
+            currentPage = Math.floor(Math.max(0, filteredList().findIndex(d => d.id === id)) / pageSize) + 1;
+        };
+
+        /* ---------- Vẽ danh sách ---------- */
+        window.refreshTable = () => {
+            const ds = filteredList(), tong = ds.length, soTrang = Math.max(1, Math.ceil(tong / pageSize));
+            if (currentPage > soTrang) currentPage = soTrang;
+            const dauTrang = (currentPage - 1) * pageSize, trang = ds.slice(dauTrang, dauTrang + pageSize), e = vbEsc;
+            document.querySelectorAll('#docTable th i').forEach(i => { i.className = 'fa-solid fa-sort'; });
+            const i = $('sort_' + sortColumn); if (i) i.className = 'fa-solid ' + (sortOrder === 'asc' ? 'fa-sort-up' : 'fa-sort-down');
+            $('tableBody').innerHTML = trang.map((d, k) => `<tr data-id="${d.id}"><td class="cell-center">${dauTrang + k + 1}</td><td>${e(d.soHieu)}</td><td><span class="vb-ten">${e(d.tenVanban)}</span></td><td>${e(typeLabel(d))}</td><td>${e(d.coquanBanhanh)}</td>`
+                + `<td class="cell-center">${e(d.ngayBanhanh)}</td><td class="cell-center">${e(d.ngayCoHieuLuc) || '--'}</td><td>${e(d.nguoiTao) || '--'}</td><td>${e(donViCua(d))}</td><td class="cell-center">${statusBadgeHtml(d.tinhTrangMa, d.tinhTrang)}</td>`
+                + '<td class="vb-tt"><button type="button" data-admin-icon-normalized="1" class="vb-sua" title="Chỉnh sửa" aria-label="Chỉnh sửa"><i class="fa-solid fa-pen-to-square"></i></button><button type="button" data-admin-icon-normalized="1" class="vb-xoa" title="Xóa" aria-label="Xóa"><i class="fa-solid fa-trash"></i></button></td></tr>').join('')
+                || '<tr><td colspan="11" style="text-align:center;color:#64748B;padding:26px !important">Không tìm thấy dữ liệu phù hợp với điều kiện tìm kiếm.</td></tr>';
+            updateKpiCounters(); vbSyncExcelBtn(tong);
+            document.querySelectorAll('#kpiStatsRow .stat-badge-btn').forEach(b => b.classList.toggle('active', (b.dataset.tthl || '') === (dk.tt || '')));
+            $('pageInfo').textContent = `Hiển thị từ ${tong ? dauTrang + 1 : 0} đến ${dauTrang + trang.length} trong tổng số ${tong} bản ghi`;
+            const nut = (chu, t, tat, on, ten) => `<button type="button" class="page-btn${on ? ' active' : ''}" data-trang="${t}"${tat ? ' disabled' : ''} aria-label="${ten}">${chu}</button>`;
+            $('paginationBtns').innerHTML = nut('«', 1, currentPage === 1, 0, 'Trang đầu') + nut('‹', currentPage - 1, currentPage === 1, 0, 'Trang trước')
+                + Array.from({ length: soTrang }, (_, t) => nut(t + 1, t + 1, false, t + 1 === currentPage, 'Trang ' + (t + 1))).join('')
+                + nut('›', currentPage + 1, currentPage === soTrang, 0, 'Trang sau') + nut('»', soTrang, currentPage === soTrang, 0, 'Trang cuối');
+        };
+        $('paginationBtns').addEventListener('click', e => { const b = e.target.closest('[data-trang]'); if (b && !b.disabled) { currentPage = +b.dataset.trang; refreshTable(); } });
+        $('tableBody').addEventListener('click', e => {
+            const tr = e.target.closest('tr[data-id]'); if (!tr) return;
+            e.stopPropagation(); const id = +tr.dataset.id;
+            if (e.target.closest('.vb-sua')) openEditModal(id); else if (e.target.closest('.vb-xoa')) deleteDoc(id); else openDetailModal(id);
+        }, true); /* bắt sự kiện sớm vì admin-ui-standardizer.js chặn lan sự kiện bấm trong cột Thao tác */
+        renderTthlControls();
+        $('confirmCancelBtn').textContent = 'Hủy bỏ';
+        window.deleteDoc = id => {
+            const d = documents.find(x => x.id === id); if (!d) return;
+            openConfirm(`Bạn có chắc chắn muốn xóa văn bản «${d.soHieu} - ${d.tenVanban}» không?`, () => {
+                Object.assign(d, { isDeleted: 1, deletedBy: vbUserName(), deletedAt: nowStamp() });
+                localStorage.setItem(VB_KEY, JSON.stringify(documents)); refreshTable(); showToast('Xóa văn bản thành công', 'success');
+            }, 'Xác nhận xóa', { okLabel: 'Đồng ý' });
+        };
+
+        /* ---------- Nút «Điền dữ liệu mẫu» (chỉ có trong bản mẫu): chỉ điền ô còn trống ---------- */
+        nutDien.addEventListener('click', () => {
+            const n = new Date(), truoc = new Date(n.getFullYear(), n.getMonth(), n.getDate() - 30);
+            const dat = (id, v) => { const o = $(id); if (o.value.trim()) return; if (o._flatpickr) o._flatpickr.setDate(validDate(v), false); o.value = v; o.dispatchEvent(new Event('change', { bubbles: true })); };
+            dat('docName', 'Thông tư hướng dẫn nghiệp vụ đăng ký biện pháp bảo đảm bằng động sản'); dat('docNum', '21/2026/TT-BTP'); dat('docType', 'Thông tư'); dat('docIssuer', 'Bộ Tư pháp');
+            dat('docIssueDate', formatDateToString(truoc)); dat('docEffectDate', formatDateToString(n)); dat('docStatus', DM_TTHL.defaultCode()); dat('docSummary', 'Hướng dẫn trình tự tiếp nhận, giải quyết hồ sơ đăng ký và tra cứu thông tin về biện pháp bảo đảm.');
+            const cu = (tlktGet(TLKT_KEY) || []).filter(r => r.file);
+            if (!cu.length) { tlktRows = [{ name: 'Toàn văn Thông tư 21/2026/TT-BTP', file: { id: 'mau-1', name: 'TT_21_2026_BTP.pdf', size: 1024 } }]; bangTep(); }
+        });
+
+        /* ---------- Lịch chọn ngày của form ---------- */
+        window.addEventListener('DOMContentLoaded', () => {
+            if (typeof flatpickr === 'undefined') return;
+            flatpickr('#docIssueDate', { dateFormat: 'd/m/Y', allowInput: true, disableMobile: true, maxDate: 'today' });
+            flatpickr('#docEffectDate', { dateFormat: 'd/m/Y', allowInput: true, disableMobile: true });
+        });
+    })();
     </script>
     <!-- Flatpickr JS -->
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>

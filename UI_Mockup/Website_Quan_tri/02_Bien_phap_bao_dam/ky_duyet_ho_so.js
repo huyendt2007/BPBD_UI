@@ -1261,8 +1261,8 @@ function renderFilterPanel() {
     const month = String(today.getMonth() + 1).padStart(2, '0');
     const year = today.getFullYear();
     
-    // Default from date: first day of current month
-    const defFromDate = `01/${month}/${year}`;
+    // Từ ngày mặc định để trống (không giới hạn ngày bắt đầu), Đến ngày là ngày hiện tại
+    const defFromDate = '';
     const defToDate = `${String(today.getDate()).padStart(2, '0')}/${month}/${year}`;
     
     if (currentListTab === 'chonhaplieu') {
@@ -1605,7 +1605,7 @@ function resetFilters() {
     const today = new Date();
     const month = String(today.getMonth() + 1).padStart(2, '0');
     const year = today.getFullYear();
-    const defFromDate = `01/${month}/${year}`;
+    const defFromDate = '';
     const defToDate = `${String(today.getDate()).padStart(2, '0')}/${month}/${year}`;
 
     const elFrom = document.getElementById('filter-tungay');

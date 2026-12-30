@@ -1085,11 +1085,10 @@
         currentPage = 1;
         load();
     }
+    // Mặc định: Từ ngày để trống (không giới hạn ngày bắt đầu), Đến ngày là ngày hiện tại
     function defaultDates() {
-        const now = new Date();
-        const from = new Date(now.getFullYear(), now.getMonth() - 3, now.getDate());
-        $('fTuNgay').value = C.fmtDate(from);
-        $('fDenNgay').value = C.fmtDate(now);
+        const tu = $('fTuNgay'); if (tu._flatpickr) tu._flatpickr.clear(false); tu.value = '';
+        $('fDenNgay').value = C.fmtDate(new Date());
     }
     function clearFilter() {
         ['fMaDeNghi', 'fMaKhachHang', 'fSoDangKy', 'fBenBaoDam', 'fBenNhanBaoDam', 'fCanBoLap', 'fCanBoXuLy'].forEach(id => { $(id).value = ''; });

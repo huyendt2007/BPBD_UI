@@ -606,6 +606,67 @@
             box-shadow: 0 4px 8px rgba(37, 99, 235, 0.2);
         }
 
+        /* Chọn hình thức thanh toán ở MH02 và màn Chờ thanh toán MH03 (luồng 3 hình thức) */
+        .pt-chon { margin: 4px 0 16px; }
+        .pt-chon-tieu-de { font-size: 14px; font-weight: 700; color: var(--primary-color); margin-bottom: 10px; }
+        .pt-chon-ds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+        .pt-the { display: flex; gap: 10px; align-items: flex-start; border: 1px solid var(--border-color); border-radius: var(--border-radius-md); padding: 12px 14px; cursor: pointer; background: #fff; transition: border-color .15s, box-shadow .15s; }
+        .pt-the:hover { border-color: var(--secondary-color); }
+        .pt-the.chon { border: 2px solid var(--secondary-color); box-shadow: 0 0 0 3px rgba(37, 99, 235, .08); padding: 11px 13px; }
+        .pt-the input { margin-top: 3px; }
+        .pt-the b { display: block; font-size: 13.5px; color: var(--text-main); }
+        .pt-the small { display: block; font-size: 12px; color: var(--text-muted); margin-top: 3px; line-height: 1.45; }
+        .pt-the i.fa-solid { color: var(--secondary-color); margin-right: 4px; }
+        .ma-yc-khoi { border: 1px solid #BFDBFE; background: #EFF6FF; border-radius: var(--border-radius-md); padding: 16px 20px; margin-bottom: 18px; }
+        .ma-yc-nhan { font-size: 13px; font-weight: 600; color: #1E40AF; }
+        .ma-yc-dau { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+        /* Bảng thông báo phí của MH03: tiêu đề cột được xuống dòng như hệ thống cũ, nhãn trạng thái và nút một dòng */
+        .bang-tbp th { white-space: normal; padding: 10px 8px; vertical-align: bottom; }
+        .bang-tbp td { padding: 10px 8px; vertical-align: top; }
+        .bang-tbp .status-tag { white-space: nowrap; }
+        .link-bang { border: none; background: none; padding: 0 2px; color: var(--primary-color); font-weight: 600; cursor: pointer; }
+        .link-bang:hover { text-decoration: underline; }
+        .link-bang[disabled] { opacity: .6; cursor: wait; }
+        .hd-tt-cu { font-size: 14px; line-height: 1.6; color: var(--text-main); }
+        .hd-tt-cu p { margin: 0 0 6px; }
+        .hd-tt-cu .hd-muc { font-weight: 600; margin-top: 10px; }
+        .hd-tt-cu .hd-thut { padding-left: 16px; }
+        .hd-tt-cu .hd-luu-y { font-style: italic; color: #9A3412; }
+        .nut-xem-tbp { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--primary-color); background: #FFFFFF; color: var(--primary-color); border-radius: 6px; padding: 6px 12px; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+        .nut-xem-tbp:hover { background: #DBEAFE; }
+        .nut-xem-tbp[disabled] { opacity: .6; cursor: wait; }
+        /* Thông báo phí dựng ẩn để xuất PDF (mockup), khổ A4, font như văn bản hành chính */
+        #tbp-van-ban { position: fixed; left: -10000px; top: 0; }
+        .tbp-vb { box-sizing: border-box; width: 640px; padding: 4px 2px; background: #fff; color: #000; font-family: "Times New Roman", Times, serif; font-size: 15px; line-height: 1.45; text-align: justify; }
+        .tbp-vb * { font-family: "Times New Roman", Times, serif; }
+        .tbp-vb b { font-weight: 700; }
+        .tbp-vb p { margin: 0 0 5px; break-inside: avoid; page-break-inside: avoid; }
+        .tbp-vb .tbp-dau { display: flex; justify-content: space-between; text-align: center; }
+        .tbp-vb .tbp-dau b { display: block; }
+        .tbp-vb .tbp-gach { display: inline-block; border-top: 1px solid #000; width: 120px; margin: 2px 0 6px; }
+        .tbp-vb .thut { text-indent: 36px; }
+        .tbp-vb .tbp-ky { display: flex; justify-content: space-between; margin-top: 18px; font-size: 13px; }
+        .tbp-vb .tbp-ky .ben-phai { text-align: center; font-size: 15px; width: 300px; }
+        .ma-yc-so { display: flex; align-items: center; gap: 12px; margin: 6px 0 12px; }
+        .ma-yc-so strong { font-family: monospace; font-size: 24px; letter-spacing: 1px; color: #1E3A8A; }
+        .ma-yc-tt { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 16px; font-size: 13px; }
+        .ma-yc-tt span { display: block; color: var(--text-muted); font-size: 12px; }
+        .ma-yc-tt b { color: var(--text-main); }
+        .nut-sao-chep { border: 1px solid #93C5FD; background: #fff; color: #1D4ED8; border-radius: 6px; width: 28px; height: 28px; padding: 0; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; flex-shrink: 0; }
+        .nut-sao-chep:hover { background: #DBEAFE; }
+        .link-doi-pt { background-color: #FFFFFF; color: var(--primary-color); border: 1px solid var(--primary-color); }
+        .link-doi-pt:hover { background-color: #EFF6FF; }
+        .link-doi-pt { white-space: nowrap; }
+        .luu-y-doi-soat { display: flex; gap: 8px; align-items: flex-start; background: #FFF7ED; border: 1px solid #FED7AA; border-radius: 6px; padding: 8px 12px; color: #9A3412; font-size: 13px; }
+        .luu-y-doi-soat i { margin-top: 3px; }
+        .success-code-dong { display: flex; align-items: center; justify-content: center; gap: 10px; }
+        .pt-doi { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 0 6px; font-size: 13px; }
+        .pt-doi button { border: 1px solid var(--border-color); background: #fff; border-radius: 999px; padding: 5px 14px; font-size: 12.5px; cursor: pointer; color: var(--text-main); }
+        .pt-doi button.chon { background: var(--primary-color); border-color: var(--primary-color); color: #fff; }
+        .hd-pt .bank-details-card td:last-child { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+        .cho-gia-lap { background: #F5F3FF; border: 1px dashed #A78BFA; color: #5B21B6; }
+        @media (max-width: 768px) { .pt-chon-ds, .ma-yc-tt { grid-template-columns: 1fr; } }
+
         /* BLOCKER CONTAINER FOR UNPAID REGULAR CODES */
         .blocker-container {
             background-color: var(--bg-surface);
@@ -841,6 +902,79 @@
             letter-spacing: 1px;
         }
 
+        /* CỔNG THANH TOÁN (MH07, minh họa theo Hệ thống đăng ký trực tuyến đang vận hành): màn của đơn vị cung cấp dịch vụ thanh toán */
+        /* Cổng thanh toán là trang riêng của bên cung cấp dịch vụ nên rộng hơn khung tra cứu */
+        #csdl-qr-panel { width: min(1040px, calc(100vw - 40px)); position: relative; left: 50%; transform: translateX(-50%); padding: 0; background: none; box-shadow: none; border: none; }
+        .gw-wrap { background: #F1F5F9; border: 1px solid var(--border-color); border-radius: var(--border-radius-md); overflow: hidden; }
+        .gw-top { display: flex; justify-content: space-between; align-items: center; gap: 20px; background: #FFFFFF; padding: 14px 22px; border-bottom: 3px solid var(--primary-color); }
+        .gw-brand { font-weight: 800; font-size: 18px; color: var(--primary-color); letter-spacing: .5px; }
+        .gw-brand small { display: block; font-size: 11px; font-weight: 500; color: var(--text-muted); letter-spacing: 0; }
+        .gw-steps { display: flex; gap: 0; flex: 1; max-width: 560px; }
+        .gw-step { flex: 1; text-align: center; font-size: 11px; color: var(--text-muted); position: relative; }
+        .gw-step::before { content: ''; display: block; width: 20px; height: 20px; margin: 0 auto 4px auto; border-radius: 50%; border: 2px solid #CBD5E1; background: #FFFFFF; position: relative; z-index: 1; }
+        .gw-step::after { content: ''; position: absolute; top: 10px; left: 50%; width: 100%; height: 2px; background: #CBD5E1; }
+        .gw-step:last-child::after { display: none; }
+        .gw-step.xong::before { background: var(--primary-color); border-color: var(--primary-color); }
+        .gw-step.xong::after { background: var(--primary-color); }
+        .gw-step.dang::before { border-color: var(--primary-color); }
+        .gw-step.dang { color: #0F172A; font-weight: 600; }
+        .gw-title { text-align: center; font-size: 18px; font-weight: 700; color: #0F172A; margin: 22px 0 18px 0; }
+        .gw-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; padding: 0 24px 24px 24px; }
+        .gw-card { background: #FFFFFF; border-radius: 8px; padding: 20px 22px; box-shadow: 0 1px 4px rgba(15, 23, 42, .08); }
+        .gw-card h4 { margin: 0 0 12px 0; font-size: 16px; color: #0F172A; }
+        .gw-row { display: flex; justify-content: space-between; gap: 16px; font-size: 13.5px; padding: 6px 0; }
+        .gw-row span:first-child { color: var(--text-muted); flex-shrink: 0; }
+        .gw-row span:last-child { font-weight: 600; text-align: right; }
+        .gw-sep { border-top: 1px solid var(--border-color); margin: 12px 0; }
+        .gw-tong { display: flex; justify-content: space-between; align-items: center; font-size: 17px; font-weight: 700; }
+        .gw-tong span:last-child { color: var(--primary-color); font-size: 19px; }
+        .gw-pt { display: flex; align-items: center; gap: 10px; border: 1px solid var(--border-color); border-radius: 6px; padding: 11px 14px; margin-bottom: 10px; cursor: pointer; font-size: 14px; }
+        .gw-pt input { accent-color: var(--primary-color); width: 16px; height: 16px; }
+        .gw-pt i { margin-left: auto; color: var(--text-muted); font-size: 18px; }
+        .gw-pt.chon { border-color: var(--primary-color); background: #EFF6FF; }
+        .gw-time { text-align: center; color: var(--primary-color); font-size: 13px; margin-top: 10px; }
+        .gw-time b { display: block; font-size: 22px; color: #0F172A; font-family: monospace; }
+        .gw-time.het-han b { color: #DC2626; }
+        .gw-btn { width: 100%; margin-top: 12px; background: var(--primary-color); color: #FFFFFF; border: none; border-radius: 6px; padding: 11px; font-weight: 700; font-size: 14px; cursor: pointer; }
+        .gw-btn:hover:not(:disabled) { background: var(--primary-hover); }
+        .gw-btn:disabled { background: #CBD5E1; cursor: not-allowed; }
+        .gw-note { text-align: center; font-size: 11.5px; color: var(--text-muted); margin-top: 8px; }
+        .gw-qr { max-width: 430px; margin: 22px auto; }
+        .gw-qr .gw-tien { color: var(--primary-color); font-size: 18px; }
+        .gw-qr-img { text-align: center; margin: 14px 0; }
+        .gw-qr-img img { width: 190px; height: 190px; border: 1px solid var(--border-color); border-radius: 8px; padding: 8px; background: #FFFFFF; }
+        .gw-qr-han { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+        .gw-chip { background: #EFF6FF; color: #1E3A8A; border-radius: 6px; padding: 5px 10px; font-size: 12.5px; }
+        .gw-chip b { font-family: monospace; }
+        .gw-chip.het-han { background: #FEF2F2; color: #B91C1C; }
+        .gw-mini { border: 1px solid #93C5FD; color: var(--primary-color); background: #FFFFFF; border-radius: 6px; padding: 4px 10px; font-size: 12.5px; cursor: pointer; }
+        .gw-thong-bao { text-align: center; font-size: 13px; color: #B91C1C; margin-top: 10px; }
+        .gw-actions { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 24px; background: #FFFFFF; border-top: 1px solid var(--border-color); }
+        .gw-the label { display: block; font-size: 13px; color: var(--text-muted); margin: 10px 0 4px 0; }
+
+        /* Popup xem nội dung email (chỉ có trong mockup) */
+        .email-mau-link { margin-top: 10px; border: none; background: none; color: var(--primary-color); font-size: 13px; cursor: pointer; text-decoration: underline; }
+        .email-mau-nen { position: fixed; inset: 0; background: rgba(15, 23, 42, .45); z-index: 9500; display: flex; align-items: center; justify-content: center; padding: 20px; }
+        .email-mau-nen.hidden { display: none; }
+        .email-mau-hop { background: #FFFFFF; border-radius: 10px; width: min(680px, 100%); max-height: 90vh; overflow: auto; box-shadow: 0 10px 30px rgba(0, 0, 0, .2); text-align: left; }
+        .email-mau-dau { display: flex; justify-content: space-between; align-items: center; padding: 14px 20px; border-bottom: 1px solid var(--border-color); font-weight: 700; color: var(--primary-color); }
+        .email-mau-dong { border: none; background: none; font-size: 18px; cursor: pointer; color: var(--text-muted); }
+        .email-mau-than { padding: 16px 20px; font-size: 13.5px; line-height: 1.6; color: #0F172A; }
+        .email-mau-dong-tt span { color: var(--text-muted); display: inline-block; min-width: 100px; }
+        .email-mau-than ul { margin: 6px 0 10px 0; padding-left: 20px; }
+
+        /* Nút chỉ dùng trong mockup để giả lập ngân hàng báo đã nhận tiền */
+        .qr-pay-gia-lap {
+            border: 1.5px dashed var(--success-color);
+            color: #047857;
+            background: #ECFDF5;
+        }
+
+        @media (max-width: 760px) {
+            .gw-body { grid-template-columns: 1fr; }
+            .gw-steps { display: none; }
+        }
+
         /* FLOATING SIMULATOR CONTROL PANEL WIDGET */
         .simulator-widget {
             position: fixed;
@@ -952,62 +1086,6 @@
             margin: 3px 0;
         }
 
-        /* Choice Cards & Panels styles */
-        .choice-cards-container {
-            display: flex;
-            gap: 25px;
-            justify-content: center;
-            margin: 25px 0;
-        }
-        @media(max-width: 768px) {
-            .choice-cards-container {
-                flex-direction: column;
-                align-items: center;
-            }
-        }
-        .choice-card {
-            background: white;
-            border: 1.5px solid var(--border-color);
-            border-radius: var(--border-radius-lg);
-            padding: 24px;
-            width: 320px;
-            text-align: center;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
-            box-sizing: border-box;
-        }
-        .choice-card:hover {
-            border-color: var(--secondary-color);
-            transform: translateY(-4px);
-            box-shadow: 0 8px 16px rgba(59, 130, 246, 0.1);
-        }
-        .choice-card-icon {
-            font-size: 36px;
-            color: var(--secondary-color);
-            margin-bottom: 15px;
-        }
-        .choice-card-title {
-            font-size: 16px;
-            font-weight: 700;
-            color: var(--primary-color);
-            margin-bottom: 10px;
-        }
-        .choice-card-price {
-            font-size: 20px;
-            font-weight: 800;
-            color: #B91C1C;
-            margin-bottom: 15px;
-        }
-        .choice-card-desc {
-            font-size: 12.5px;
-            color: var(--text-muted);
-            line-height: 1.5;
-            flex-grow: 1;
-        }
     </style>
     <!-- Quy tắc Font chữ và Cỡ chữ chung (18/12/2026) - kg/ui-mau/QUY_TAC_FONT_CHU.md -->
     <link rel="stylesheet" href="../Common/quy_tac_font_chu.css?v=20261225b">
@@ -1028,8 +1106,8 @@
                 <option value="guest_no_code">Vãng lai chưa đăng nhập: Hiển thị Yêu cầu cấp mã số sử dụng CSDL: Một lần hoặc Thường xuyên</option>
                 <option value="guest_has_code">Khách vãng lai - Có mã 1 lần (1L-002931)</option>
                 <option value="logged_no_code">Đã đăng nhập - Chưa có mã CSDL</option>
-                <option value="logged_pending_before_july">Đã đăng nhập - Mã thường xuyên đang chờ kích hoạt (Trước 1/7)</option>
-                <option value="logged_pending_after_july">Đã đăng nhập - Mã thường xuyên đang chờ kích hoạt (Sau 1/7)</option>
+                <option value="logged_pending_before_july">Đã đăng nhập - Yêu cầu mã thường xuyên đang chờ thanh toán (Trước 1/7)</option>
+                <option value="logged_pending_after_july">Đã đăng nhập - Yêu cầu mã thường xuyên đang chờ thanh toán (Sau 1/7)</option>
                 <option value="logged_active_code">Đã đăng nhập - Mã thường xuyên đang hoạt động (TX-839210)</option>
                 <option value="logged_expired_code">Đã đăng nhập - Mã thường xuyên đã hết hạn (TX-839210, hạn 31/12/2025)</option>
                 <option value="logged_locked_code">Đã đăng nhập - Mã thường xuyên đang bị khóa (TX-839210)</option>
@@ -1057,7 +1135,7 @@
             </button>
         </div>
         <div style="font-size: 11px; color: var(--text-muted); line-height: 1.4; background-color: #F8FAFC; padding: 6px; border-radius: 4px; border: 1px solid #E2E8F0;">
-            <strong>Gợi ý:</strong> Chuyển sang trạng thái "Chờ kích hoạt" để xem màn hình chặn nộp phí & chi tiết hướng dẫn chuyển khoản.
+            <strong>Gợi ý:</strong> Chuyển sang trạng thái "Chờ thanh toán" để xem màn hình chặn nộp phí & chi tiết hướng dẫn chuyển khoản.
         </div>
     </div>
 </div>
@@ -1085,37 +1163,6 @@
         </div>
     </div>
 
-    <!-- MÀN HÌNH CHỌN HÌNH THỨC CẤP MÃ (MH CHOICE) -->
-    <div id="csdl-choice-panel" class="request-panel hidden">
-        <div class="request-header">
-            <h2>YÊU CẦU CẤP MÃ SỐ SỬ DỤNG CƠ SỞ DỮ LIỆU</h2>
-            <p>Vui lòng lựa chọn hình thức cấp mã số tra cứu CSDL phù hợp với nhu cầu của bạn</p>
-        </div>
-        
-        <div class="choice-cards-container">
-            <!-- Card 1: Một lần -->
-            <div class="choice-card" onclick="selectCodeType('onetime')">
-                <div class="choice-card-icon"><i class="fa-solid fa-ticket"></i></div>
-                <div class="choice-card-title">Cấp mã tra cứu Một lần</div>
-                <div class="choice-card-price">10.000 VNĐ</div>
-                <div class="choice-card-desc">Áp dụng cho khách vãng lai thực hiện duy nhất 01 lượt tra cứu thông tin thành công. Không yêu cầu đăng ký tài khoản.</div>
-                <button class="btn btn-primary" style="margin-top: 15px; width: 100%;">Chọn cấp mã Một lần</button>
-            </div>
-            
-            <!-- Card 2: Thường xuyên -->
-            <div class="choice-card" onclick="selectCodeType('regular')">
-                <div class="choice-card-icon"><i class="fa-solid fa-calendar-days"></i></div>
-                <div class="choice-card-title">Cấp mã thường xuyên</div>
-                <div class="choice-card-price">300.000 VNĐ <span style="font-size: 12px; font-weight: normal; color: var(--text-muted);">/ năm</span></div>
-                <div class="choice-card-desc">Liên kết trực tiếp với tài khoản cá nhân/tổ chức. Tra cứu thường xuyên không giới hạn lượt, có biên lai điện tử gửi qua email.</div>
-                <button class="btn btn-secondary" style="margin-top: 15px; width: 100%; border-color: var(--primary-color); color: var(--primary-color);">Chọn cấp mã Thường xuyên</button>
-            </div>
-        </div>
-        
-        <div class="action-footer" style="margin-top: 25px; border-top: 1px solid var(--border-color); padding-top: 15px;">
-            <button class="btn btn-secondary" onclick="cancelChoice()"><i class="fa-solid fa-arrow-left"></i> Quay lại</button>
-        </div>
-    </div>
 
     <!-- MÀN HÌNH ĐĂNG NHẬP GIẢ LẬP (MH LOGIN) -->
     <div id="csdl-login-panel" class="request-panel hidden" style="max-width: 450px; margin: 0 auto;">
@@ -1159,7 +1206,6 @@
                         <th style="width: 60px; text-align: center;">STT</th>
                         <th>Loại yêu cầu cấp</th>
                         <th style="width: 220px; text-align: right;">Mức phí</th>
-                        <th style="width: 200px; text-align: center;">Thao tác trực tuyến</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -1167,22 +1213,130 @@
                         <td style="text-align: center; vertical-align: middle;">1</td>
                         <td style="vertical-align: middle;"><strong id="request-fee-type">Mã tra cứu cơ sở dữ liệu (Một lần)</strong></td>
                         <td style="text-align: right; vertical-align: middle;"><strong style="font-size: 15px; color: var(--primary-color);" id="request-fee-amount">10.000 VNĐ</strong></td>
-                        <td style="text-align: center; vertical-align: middle;">
-                            <button class="btn btn-primary" onclick="payCodeRequest()" style="background-color: var(--success-color); padding: 8px 16px; border: none; font-size: 13px;">
-                                <i class="fa-solid fa-credit-card"></i> THANH TOÁN
-                            </button>
-                        </td>
                     </tr>
                 </tbody>
             </table>
         </div>
 
-        <div class="request-footer-notes" id="request-fee-footnote">
+        <!-- Mã thường xuyên không chọn phương thức ở MH02 (như hệ thống cũ): TIẾP TỤC tạo yêu cầu Chờ thanh toán, MH03 hiện đủ 3 cách thanh toán -->
+        <div class="request-footer-notes hidden" id="request-fee-footnote">
             * Lưu ý: Sau khi thanh toán thành công, mã số sẽ hiển thị trực tiếp trên màn hình để sử dụng ngay. Mã số sử dụng một lần chỉ áp dụng cho 1 lượt tra cứu thông tin.
+        </div>
+        <!-- Ghi chú phí thanh toán không dùng tiền mặt: dùng chung MH02 và MH04, theo hệ thống đang vận hành -->
+        <div class="request-footer-notes" id="request-fee-ghi-chu-phi">
+            * Theo quy định tại điểm b khoản 2 Điều 9 Nghị định số 99/2022/NĐ-CP: Người yêu cầu cung cấp thông tin thanh toán phí sử dụng dịch vụ thanh toán không bằng tiền mặt (nếu có).
         </div>
 
         <div class="action-footer" style="margin-top: 25px; border-top: 1px solid var(--border-color); padding-top: 15px;">
-            <button class="btn btn-secondary" onclick="cancelCodeRequest()"><i class="fa-solid fa-arrow-left"></i> Quay lại</button>
+            <button class="btn btn-secondary" onclick="cancelCodeRequest()" style="margin-right: auto;"><i class="fa-solid fa-arrow-left"></i> Quay lại</button>
+            <button class="btn btn-primary" id="request-submit" onclick="payCodeRequest()" style="background-color: var(--success-color); border: none;">TIẾP TỤC <i class="fa-solid fa-arrow-right"></i></button>
+        </div>
+    </div>
+
+    <!-- MÀN HÌNH CỔNG THANH TOÁN (MH07): hiển thị sau khi bấm THANH TOÁN ở MH02, MH03, MH04. Đây là màn của Cổng thanh toán, mockup chỉ minh họa theo Hệ thống đăng ký trực tuyến đang vận hành -->
+    <div id="csdl-qr-panel" class="request-panel hidden">
+        <div id="gw-redirect" class="request-footer-notes hidden" style="text-align: center; padding: 30px 0;">
+            <i class="fa-solid fa-spinner fa-spin"></i> Đang chuyển sang Cổng thanh toán...
+        </div>
+        <div class="gw-wrap" id="gw-wrap">
+            <div class="gw-top">
+                <div class="gw-brand">CỔNG THANH TOÁN<small>Màn hình minh họa của đơn vị cung cấp dịch vụ thanh toán</small></div>
+                <div class="gw-steps">
+                    <div class="gw-step xong" id="gw-s1">Xác nhận thông tin</div>
+                    <div class="gw-step dang" id="gw-s2">Lựa chọn phương thức thanh toán</div>
+                    <div class="gw-step" id="gw-s3">Nhập thông tin thẻ</div>
+                    <div class="gw-step" id="gw-s4">Thanh toán thành công</div>
+                </div>
+            </div>
+
+            <!-- Bước 2: Lựa chọn phương thức thanh toán -->
+            <div id="gw-chon">
+                <div class="gw-title">BẠN ĐANG THANH TOÁN GIAO DỊCH TẠI BỘ TƯ PHÁP</div>
+                <div class="gw-body">
+                    <div class="gw-card">
+                        <h4>Thông tin giao dịch</h4>
+                        <div class="gw-row"><span>Mã giao dịch</span><span id="gw-ma-gd">TT-20261223-000123</span></div>
+                        <div class="gw-row"><span>Mô tả</span><span id="gw-mo-ta">Yêu cầu cung cấp mã tra cứu cơ sở dữ liệu một lần</span></div>
+                        <div class="gw-sep"></div>
+                        <h4>Thông tin thanh toán</h4>
+                        <div class="gw-row"><span>Mức phí/lệ phí</span><span id="gw-le-phi">10.000 ₫</span></div>
+                        <div class="gw-row"><span>Phí thanh toán không dùng tiền mặt</span><span id="gw-phi-tt">1.848 ₫</span></div>
+                        <div class="gw-sep"></div>
+                        <div class="gw-tong"><span>Tổng</span><span id="gw-tong">11.848 ₫</span></div>
+                    </div>
+                    <div class="gw-card">
+                        <h4 style="font-size: 18px;">Lựa chọn hình thức thanh toán</h4>
+                        <label class="gw-pt chon"><input type="radio" name="gw-pt" value="noi_dia" checked onchange="chonHinhThuc()"> Thẻ nội địa <i class="fa-regular fa-credit-card"></i></label>
+                        <label class="gw-pt"><input type="radio" name="gw-pt" value="vietqr" onchange="chonHinhThuc()"> VietQR <i class="fa-solid fa-qrcode"></i></label>
+                        <label class="gw-pt"><input type="radio" name="gw-pt" value="quoc_te" onchange="chonHinhThuc()"> Thẻ quốc tế <i class="fa-brands fa-cc-visa"></i></label>
+                        <div class="gw-time" id="gw-time-chon">Thời gian giao dịch<b class="gw-dem">15 : 00</b></div>
+                        <button class="gw-btn" id="gw-btn-tt" onclick="gwThanhToan()">TIẾP TỤC <i class="fa-solid fa-arrow-right"></i></button>
+                        <div class="gw-note">Bấm Tiếp tục là quý khách đã chấp nhận điều khoản và chính sách thanh toán của Cổng thanh toán</div>
+                        <div class="gw-thong-bao hidden" id="gw-het-han-chon">Phiên giao dịch đã hết hạn sau 15 phút. Giao dịch chưa thành công.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bước 3 với VietQR: Thanh toán qua mã VietQR -->
+            <div id="gw-qr" class="hidden">
+                <div class="gw-card gw-qr">
+                    <h4>Thanh toán qua mã VietQR</h4>
+                    <div class="gw-row"><span>Số tiền thanh toán</span><span class="gw-tien" id="gw-qr-tien">10.726 VNĐ</span></div>
+                    <div class="gw-row"><span>Mã đơn hàng</span><span id="gw-qr-don">DH-20261223-0001</span></div>
+                    <div class="gw-row"><span>Nội dung</span><span id="gw-qr-nd">Nop phi cap ma CSDL RQ-20261223-0001</span></div>
+                    <div class="gw-qr-img"><img src="https://upload.wikimedia.org/wikipedia/commons/d/d0/QR_code_for_mobile_English_Wikipedia.svg" alt="Mã VietQR thanh toán"></div>
+                    <div class="gw-qr-han">
+                        <span class="gw-chip" id="gw-time-qr"><i class="fa-regular fa-clock"></i> Giao dịch hết hạn trong <b class="gw-dem">15:00</b></span>
+                        <button type="button" class="gw-mini" onclick="alert('Mockup: tải ảnh mã QR về máy.')"><i class="fa-solid fa-download"></i> Tải mã QR</button>
+                    </div>
+                    <div class="gw-sep"></div>
+                    <div class="gw-row"><span>Ngân hàng thụ hưởng</span><span>Ngân hàng TMCP (minh họa)</span></div>
+                    <div class="gw-row"><span>Tên tài khoản</span><span>CUC DKGDBD BTNN</span></div>
+                    <div class="gw-row"><span>Số tài khoản</span><span><span id="gw-stk">GD0000123456</span> <button type="button" class="gw-mini" onclick="copyQrContent()">Sao chép</button></span></div>
+                    <div class="gw-thong-bao hidden" id="gw-het-han-qr">Phiên giao dịch đã hết hạn sau 15 phút. Giao dịch chưa thành công.</div>
+                </div>
+            </div>
+
+            <!-- Bước 3 với thẻ: Nhập thông tin thẻ -->
+            <div id="gw-the" class="hidden">
+                <div class="gw-card gw-qr gw-the">
+                    <h4 id="gw-the-tieu-de">Nhập thông tin thẻ nội địa</h4>
+                    <div class="gw-row"><span>Số tiền thanh toán</span><span class="gw-tien" id="gw-the-tien">11.848 VNĐ</span></div>
+                    <label>Số thẻ</label><input type="text" class="form-control gw-the-o" id="gw-the-so" inputmode="numeric" placeholder="Nhập số thẻ in trên mặt thẻ">
+                    <label>Tên chủ thẻ</label><input type="text" class="form-control gw-the-o" id="gw-the-ten" placeholder="Nhập tên chủ thẻ (không dấu)">
+                    <label id="gw-the-ngay">Ngày phát hành (MM/YY)</label><input type="text" class="form-control gw-the-o" id="gw-the-han" placeholder="MM/YY">
+                    <span class="gw-chip" id="gw-time-the" style="display: inline-block; margin-top: 12px;"><i class="fa-regular fa-clock"></i> Giao dịch hết hạn trong <b class="gw-dem">15:00</b></span>
+                    <div class="gw-thong-bao hidden" id="gw-het-han-the">Phiên giao dịch đã hết hạn sau 15 phút. Giao dịch chưa thành công.</div>
+                    <div class="gw-thong-bao hidden" id="gw-the-loi">Vui lòng nhập đầy đủ Số thẻ, Tên chủ thẻ và ngày trên thẻ.</div>
+                    <button type="button" class="gw-btn" id="gw-the-tt" onclick="gwThanhToanThe()">THANH TOÁN</button>
+                    <div class="gw-note">Ngân hàng có thể gửi mã OTP để xác thực giao dịch (mockup bỏ qua bước này).</div>
+                </div>
+            </div>
+
+            <div class="gw-actions">
+                <button class="btn btn-secondary" onclick="cancelQrPayment()"><i class="fa-solid fa-xmark"></i> Hủy giao dịch</button>
+                <div style="display: flex; gap: 10px;">
+                    <button class="btn btn-primary hidden" id="qr-pay-again" onclick="restartQrPayment()"><i class="fa-solid fa-rotate-right"></i> Thanh toán lại</button>
+                    <button class="btn qr-pay-gia-lap hidden" id="qr-pay-simulate" title="Chỉ có trong mockup: giả lập Cổng thanh toán báo giao dịch thành công" onclick="finishQrPayment()"><i class="fa-solid fa-wand-magic-sparkles"></i> Giả lập: thanh toán thành công</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Popup xem nội dung email kích hoạt mã thường xuyên (chỉ có trong mockup) -->
+    <div id="email-mau-modal" class="email-mau-nen hidden" onclick="if (event.target === this) dongEmailMau()">
+        <div class="email-mau-hop" role="dialog" aria-label="Nội dung email thông báo kích hoạt mã số">
+            <div class="email-mau-dau">
+                <div><i class="fa-regular fa-envelope"></i> Email Thông báo kích hoạt mã số sử dụng CSDL</div>
+                <button type="button" class="email-mau-dong" onclick="dongEmailMau()" title="Đóng"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="email-mau-than">
+                <div class="email-mau-dong-tt"><span>Tiêu đề:</span> <strong id="email-mau-tieu-de"></strong></div>
+                <div class="email-mau-dong-tt"><span>Đến:</span> nguyenvanan@example.com</div>
+                <div class="email-mau-dong-tt"><span>Tệp đính kèm:</span> <i class="fa-regular fa-file-pdf" style="color: #DC2626;"></i> Bien_lai_thu_phi_dien_tu.pdf</div>
+                <hr>
+                <div id="email-mau-noi-dung"></div>
+            </div>
         </div>
     </div>
 
@@ -1198,7 +1352,7 @@
 
         <div class="success-code-box">
             <span class="success-code-label">Mã số sử dụng CSDL của bạn</span>
-            <span class="success-code-value" id="success-code-value">1L-002931</span>
+            <div class="success-code-dong"><span class="success-code-value" id="success-code-value">1L-002931</span> <button type="button" class="nut-sao-chep" title="Sao chép Mã số sử dụng CSDL" aria-label="Sao chép Mã số sử dụng CSDL" onclick="saoChep(document.getElementById('success-code-value').innerText, 'Mã số sử dụng CSDL')"><i class="fa-regular fa-copy"></i></button></div>
         </div>
 
         <div style="margin-bottom: 25px;" id="success-panel-extra-info">
@@ -1230,85 +1384,61 @@
 
         <div class="tab-content">
             <!-- BLOCKER VIEW FOR UNPAID CODES -->
+            <!-- Văn bản Thông báo phí dựng ẩn để tạo tệp PDF khi bấm «Xem thông báo phí» (dữ liệu minh họa) -->
+            <div id="tbp-van-ban" aria-hidden="true"></div>
             <div id="csdl-blocker-panel" class="blocker-container hidden">
                 <div class="blocker-alert">
                     <i class="fa-solid fa-circle-exclamation"></i>
                     <div class="blocker-alert-content">
-                        <div class="blocker-alert-title">Yêu cầu cấp mã số đang chờ kích hoạt</div>
+                        <div class="blocker-alert-title">Yêu cầu cấp mã số đang chờ thanh toán</div>
                         Tổ chức/cá nhân cần thanh toán phí cấp mã số sử dụng cơ sở dữ liệu trước khi kích hoạt!
                     </div>
                 </div>
-                
-                <h3 class="section-title" style="font-size: 14px; border-bottom: 1px solid var(--border-color); padding-bottom: 8px; margin-bottom: 15px;"><i class="fa-solid fa-receipt"></i> Thông tin đối soát phí cần nộp</h3>
-                <div class="table-responsive" style="margin-bottom: 20px;">
-                    <table class="table payment-info-table">
+
+                <!-- Khối 1: Thông báo phí, theo hệ thống đăng ký trực tuyến đang vận hành -->
+                <div class="table-responsive" style="margin-bottom: 18px;">
+                    <table class="table bang-tbp">
                         <thead>
                             <tr>
-                                <th>Mã yêu cầu</th>
-                                <th>Ngày tạo</th>
+                                <th>Số thông báo phí</th>
+                                <th>Ngày</th>
                                 <th>Tên khách hàng</th>
-                                <th>Mức phí</th>
+                                <th style="text-align: right;">Mức phí</th>
                                 <th>Trạng thái</th>
-                                <th style="text-align: center;">Thao tác trực tuyến</th>
+                                <th style="text-align: center;">Thanh toán trực tuyến</th>
                             </tr>
                         </thead>
                         <tbody>
                             <tr>
-                                <td style="vertical-align: middle;"><strong id="blocker-fee-num">RQ-20260529-001</strong></td>
-                                <td style="vertical-align: middle;" id="blocker-fee-date">29/05/2026</td>
-                                <td style="vertical-align: middle;"><strong id="blocker-fee-name">Đào Thị Huyền (VNeID)</strong></td>
-                                <td style="vertical-align: middle;"><strong id="blocker-fee-amount">300.000 VNĐ / năm</strong></td>
-                                <td style="vertical-align: middle;"><span class="status-tag status-processing">Chờ thanh toán</span></td>
-                                <td style="text-align: center; vertical-align: middle;">
-                                    <a href="javascript:void(0)" style="color: var(--secondary-color); font-weight: 600; text-decoration: none; margin-right: 12px; font-size: 12.5px;" onclick="viewHistory('RQ-20260529-001')">XEM</a>
-                                    <button class="btn-pay-online" onclick="payPendingRegularCode()">
-                                        <i class="fa-solid fa-credit-card"></i> THANH TOÁN
-                                    </button>
-                                </td>
+                                <td><strong id="blocker-fee-num">200529001</strong></td>
+                                <td id="blocker-fee-date">29/05/2026</td>
+                                <td id="blocker-fee-name">Nguyễn Văn An</td>
+                                <td style="text-align: right;" id="blocker-fee-amount">300.000 VNĐ / năm</td>
+                                <td><span class="status-tag status-processing">Chờ thanh toán</span></td>
+                                <td style="text-align: center; white-space: nowrap;"><button type="button" class="link-bang" id="nut-xem-tbp" onclick="taiThongBaoPhi()" title="Tải Thông báo thu, nộp phí cấp mã số sử dụng CSDL (PDF) về máy">XEM</button> | <button type="button" class="link-bang" onclick="payPendingRegularCode()" title="Chuyển sang Cổng thanh toán">THANH TOÁN</button></td>
                             </tr>
                         </tbody>
                     </table>
                 </div>
 
-                <div class="payment-instructions">
-                    <div class="payment-instructions-title">
-                        <i class="fa-solid fa-circle-info"></i> HƯỚNG DẪN THANH TOÁN PHÍ
-                    </div>
-                    <div class="instruction-step">
-                        <div class="instruction-step-title">1. Thanh toán trực tuyến</div>
-                        <div>Nhấn nút <strong>THANH TOÁN</strong> trực tiếp trên cột Thao tác trực tuyến để hoàn tất nộp phí qua Cổng thanh toán quốc gia (VNPAY / Foxpay). Sau khi thanh toán thành công, mã số sử dụng CSDL sẽ được kích hoạt tức thì.</div>
-                    </div>
-                    <div class="instruction-step">
-                        <div class="instruction-step-title">2. Chuyển khoản ngân hàng (Internet Banking / Smart Banking)</div>
-                        <div>Chuyển khoản qua số tài khoản chuyên thu của Cục Đăng ký giao dịch bảo đảm và Bồi thường nhà nước tại ngân hàng VietinBank:</div>
-                        <div class="bank-details-card">
-                            <table>
-                                <tr>
-                                    <td>Tên tài khoản:</td>
-                                    <td>Cục Đăng ký giao dịch bảo đảm và Bồi thường nhà nước</td>
-                                </tr>
-                                <tr>
-                                    <td>Số tài khoản:</td>
-                                    <td>115618556886</td>
-                                </tr>
-                                <tr>
-                                    <td>Ngân hàng:</td>
-                                    <td>VietinBank - Chi nhánh Hà Nội</td>
-                                </tr>
-                                <tr>
-                                    <td>Nội dung chuyển:</td>
-                                    <td style="color: #B91C1C; font-family: monospace; font-weight: 700;" id="blocker-transfer-desc">Nop phi cap ma CSDL RQ-20260529-001</td>
-                                </tr>
-                            </table>
-                        </div>
-                    </div>
-                    <div class="instruction-step">
-                        <div class="instruction-step-title">3. Nộp tiền mặt</div>
-                        <div>Nộp trực tiếp tại Văn phòng Cục Đăng ký giao dịch bảo đảm và Bồi thường nhà nước.</div>
-                    </div>
+                <!-- Khối 2: Hướng dẫn 3 cách thanh toán, câu chữ theo hệ thống đang vận hành -->
+                <div class="hd-tt-cu">
+                    <p class="hd-muc">1. Thanh toán trực tuyến</p>
+                    <p class="hd-thut">Click vào Thanh toán trực tuyến để thanh toán phí cấp mã số sử dụng cơ sở dữ liệu. Sau khi thanh toán thành công, hệ thống tự động kích hoạt mã số.</p>
+                    <p class="hd-muc">2. Thanh toán qua hình thức nộp tiền vào tài khoản</p>
+                    <p>- Đơn vị thụ hưởng: Cục Đăng ký giao dịch bảo đảm và Bồi thường nhà nước;</p>
+                    <p>- Số tài khoản: <strong>115618556886</strong> <button type="button" class="nut-sao-chep" title="Sao chép Số tài khoản" aria-label="Sao chép Số tài khoản" onclick="saoChep('115618556886', 'Số tài khoản')"><i class="fa-regular fa-copy"></i></button> tại Ngân hàng TMCP Công thương Việt Nam – Chi nhánh Nam Thăng Long;</p>
+                    <p>- Nội dung thanh toán cần ghi rõ: Mã số sử dụng cơ sở dữ liệu; mã số thuế; tên tổ chức/cá nhân; email nhận biên lai điện tử.</p>
+                    <p class="hd-luu-y">(Lưu ý: Phương thức thanh toán này cần tối thiểu 01 ngày sau khi Cục Đăng ký giao dịch bảo đảm và Bồi thường nhà nước đối soát nhận được tiền thì mã số sử dụng cơ sở dữ liệu của tổ chức/cá nhân mới được kích hoạt.)</p>
+                    <p><span class="hd-muc">3. Tiền mặt:</span> Nộp trực tiếp Văn phòng Cục Đăng ký giao dịch bảo đảm và Bồi thường nhà nước (Bộ phận kế toán, địa chỉ: Ngõ 25, đường Nguyễn Cơ Thạch, Phường Mỹ Đình 2, Q. Nam Từ Liêm, Hà Nội)</p>
                 </div>
-                <div class="action-footer" style="margin-top: 20px;">
+
+                <div class="action-footer" style="margin-top: 20px; display: flex; justify-content: flex-start; align-items: center; gap: 10px;">
                     <button class="btn btn-secondary" onclick="backFromBlocker()"><i class="fa-solid fa-arrow-left"></i> Quay lại</button>
+                </div>
+                <!-- Nút giả lập chỉ có trong mockup, đặt hàng riêng để không lẫn với nút nghiệp vụ -->
+                <div style="margin-top: 10px; display: flex; justify-content: flex-end;">
+                    <button class="btn cho-gia-lap" id="cho-gia-lap" title="Chỉ có trong mockup: giả lập cán bộ của Cục xác nhận đã nhận tiền và kích hoạt mã" onclick="giaLapCanBoXacNhan()"><i class="fa-solid fa-wand-magic-sparkles"></i> Giả lập: Cục xác nhận đã nhận tiền</button>
                 </div>
             </div>
             <div id="content-reg" class="tab-pane">
@@ -1405,11 +1535,17 @@
                             </select>
                         </div>
                         
-                        <!-- Mỗi Loại chủ thể chỉ có 01 tiêu chí tra cứu (Mẫu số 09d1, 10d1 NĐ 99/2022): số giấy tờ, riêng Tổ chức nước ngoài tra theo tên -->
-                        <!-- Dynamic field: Tên tổ chức (Tổ chức nước ngoài) -->
+                        <!-- Trường theo hệ thống đăng ký trực tuyến cũ. Tiêu chí của Mẫu số 09d NĐ 99/2022 (số giấy tờ; riêng Tổ chức nước ngoài là tên) bắt buộc; trường thêm theo hệ thống cũ không bắt buộc, dùng để thu hẹp kết quả -->
+                        <!-- Dynamic field: Tên tổ chức (bắt buộc với Tổ chức nước ngoài, không bắt buộc với Tổ chức khác) -->
                         <div class="form-group form-group-full hidden" id="group-owner-org-name">
-                            <label class="form-label" for="owner-org-name">Tên tổ chức <span class="required-mark">*</span></label>
+                            <label class="form-label" for="owner-org-name">Tên tổ chức <span class="required-mark" id="owner-org-name-req">*</span></label>
                             <input type="text" id="owner-org-name" class="form-control" placeholder="Nhập tên đầy đủ của tổ chức nước ngoài (Ví dụ: Global Investment Group)...">
+                        </div>
+
+                        <!-- Dynamic field: Họ và tên (không bắt buộc; Công dân Việt Nam, Người nước ngoài, Người không quốc tịch) -->
+                        <div class="form-group form-group-full hidden" id="group-owner-fullname">
+                            <label class="form-label" for="owner-fullname">Họ và tên</label>
+                            <input type="text" id="owner-fullname" class="form-control" maxlength="255" placeholder="Nhập họ và tên của bên bảo đảm (không bắt buộc)...">
                         </div>
 
                         <!-- Dynamic field: Số CMND/Căn cước công dân/Chứng minh quân đội -->
@@ -1875,6 +2011,7 @@
         }
     };
     let isSearchBlocked = false;
+    let maYeuCauDangCho = null; // Số thông báo phí của yêu cầu mã thường xuyên đang Chờ thanh toán: quay lại thì dùng lại, không tạo yêu cầu mới
     let activeTab = 'reg';
 
     // Initialize layout on load
@@ -1914,13 +2051,15 @@
 
     function applySimulatedState() {
         const val = document.getElementById('sim-login-state').value;
+        if (!/pending/.test(val)) maYeuCauDangCho = null;
         purchaseType = null;
         if (val !== 'logged_no_code') loggedOneTimeCode = '';
         
         // Return to search tabs by default when state changes
         document.getElementById('csdl-request-panel').classList.add('hidden');
+        clearInterval(qrTimer);
+        document.getElementById('csdl-qr-panel').classList.add('hidden');
         document.getElementById('csdl-success-panel').classList.add('hidden');
-        if (document.getElementById('csdl-choice-panel')) document.getElementById('csdl-choice-panel').classList.add('hidden');
         if (document.getElementById('csdl-login-panel')) document.getElementById('csdl-login-panel').classList.add('hidden');
         document.getElementById('main-search-tabs').classList.remove('hidden');
 
@@ -2019,7 +2158,7 @@
                 titleEl.innerText = isUserLoggedIn && userCsdlState === 'expired'
                     ? 'Mã số sử dụng CSDL thường xuyên TX-839210 đã hết hạn ngày 31/12/2025.'
                     : (isUserLoggedIn && userCsdlState === 'rejected'
-                        ? 'Yêu cầu cấp mã số RQ-20260529-001 đã bị từ chối. Lý do: Chưa nhận được khoản chuyển khoản tương ứng sau 30 ngày.'
+                        ? 'Yêu cầu cấp mã số theo Thông báo phí số 200052901 đã bị từ chối. Lý do: Chưa nhận được khoản chuyển khoản tương ứng sau 30 ngày.'
                         : 'Bạn chưa có mã số sử dụng cơ sở dữ liệu?');
             }
             if (subtitleEl) subtitleEl.innerText = "Yêu cầu cấp mã số tra cứu phù hợp với nhu cầu của bạn:";
@@ -2040,14 +2179,16 @@
         if (isUserLoggedIn && (userCsdlState === 'pending_before_july' || userCsdlState === 'pending_after_july')) {
             isSearchBlocked = true;
             
-            const feeNum = "RQ-20260529-001";
+            const feeNum = userCsdlState === 'pending_before_july' ? '200052901' : '200071001';
             const feeDate = userCsdlState === 'pending_before_july' ? '29/05/2026' : '10/07/2026';
             const feeAmount = userCsdlState === 'pending_before_july' ? '300.000 VNĐ / năm' : '150.000 VNĐ / năm';
             
             document.getElementById('blocker-fee-num').innerText = feeNum;
             document.getElementById('blocker-fee-date').innerText = feeDate;
             document.getElementById('blocker-fee-amount').innerText = feeAmount;
-            document.getElementById('blocker-transfer-desc').innerText = "Nop phi cap ma CSDL " + feeNum;
+            document.getElementById('blocker-fee-name').innerText = (SIM_ROLES[document.getElementById('sim-role').value] || SIM_ROLES.ca_nhan).ten || 'Nguyễn Văn An';
+            ganTienCho();
+            doiPtCho();
         } else {
             isSearchBlocked = false;
         }
@@ -2098,16 +2239,6 @@
         }
     }
 
-    function openRequestCsdlModal() {
-        document.getElementById('main-search-tabs').classList.add('hidden');
-        document.getElementById('csdl-request-link-container').classList.add('hidden');
-        document.getElementById('csdl-blocker-panel').classList.add('hidden');
-        
-        // Show choice panel
-        const choicePanel = document.getElementById('csdl-choice-panel');
-        choicePanel.classList.remove('hidden');
-    }
-
     function requestCsdlDirectly(type) {
         document.getElementById('main-search-tabs').classList.add('hidden');
         document.getElementById('csdl-request-link-container').classList.add('hidden');
@@ -2117,8 +2248,6 @@
     }
 
     function selectCodeType(type) {
-        document.getElementById('csdl-choice-panel').classList.add('hidden');
-        
         purchaseType = type;
         if (type === 'onetime') {
             const reqPanel = document.getElementById('csdl-request-panel');
@@ -2127,7 +2256,9 @@
             document.getElementById('request-panel-title').innerText = "YÊU CẦU CUNG CẤP MÃ TRA CỨU CƠ SỞ DỮ LIỆU";
             document.getElementById('request-fee-type').innerText = "Mã tra cứu cơ sở dữ liệu (Một lần)";
             document.getElementById('request-fee-amount').innerText = "10.000 VNĐ";
-            document.getElementById('request-fee-footnote').innerHTML = "* Lưu ý: Sau khi thanh toán thành công, mã số sẽ hiển thị trực tiếp trên màn hình để sử dụng ngay. Mã số sử dụng một lần chỉ áp dụng cho 1 lượt tra cứu thông tin.";
+            // Mã một lần không hiển thị lời lưu ý chân trang, chỉ giữ ghi chú phí thanh toán không dùng tiền mặt
+            document.getElementById('request-fee-footnote').classList.add('hidden');
+            datNutYeuCau();
         } else if (type === 'regular') {
             if (!isUserLoggedIn) {
                 // Not logged in -> Show login panel
@@ -2142,21 +2273,22 @@
                 
                 document.getElementById('request-panel-title').innerText = "YÊU CẦU CẤP MÃ SỐ SỬ DỤNG CƠ SỞ DỮ LIỆU THƯỜNG XUYÊN";
                 document.getElementById('request-fee-type').innerText = "Mã tra cứu cơ sở dữ liệu (Thường xuyên)";
-                document.getElementById('request-fee-amount').innerText = "300.000 VNĐ / năm";
-                document.getElementById('request-fee-footnote').innerHTML = "* Lưu ý: Sau khi thanh toán thành công, mã số thường xuyên sẽ được kích hoạt liên kết với tài khoản. Đồng thời Biên lai thu phí điện tử và mã số sẽ được gửi vào email đăng ký của người dùng.";
+                document.getElementById('request-fee-amount').innerText = (new Date().getMonth() >= 6 ? '150.000' : '300.000') + ' VNĐ / năm'; // SRS MH02: từ 01/07 thu 50%
+                hienPtYeuCau();
             }
         }
     }
 
-    function cancelChoice() {
-        document.getElementById('csdl-choice-panel').classList.add('hidden');
-        document.getElementById('main-search-tabs').classList.remove('hidden');
+    // Về MH01 - Tra cứu thông tin (SRS: nút Quay lại của MH02, MH03, MH04); MH01 tự chuyển sang MH03 khi có yêu cầu Chờ thanh toán
+    function veMH01() {
+        document.getElementById('csdl-request-panel').classList.add('hidden');
+        document.getElementById('csdl-login-panel').classList.add('hidden');
         applySimulatedState();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function backToChoice() {
-        document.getElementById('csdl-login-panel').classList.add('hidden');
-        document.getElementById('csdl-choice-panel').classList.remove('hidden');
+        veMH01(); // Màn đăng nhập mở từ nút Cấp mã Thường xuyên: Quay lại về MH01
     }
 
     function submitLogin() {
@@ -2179,31 +2311,341 @@
         
         document.getElementById('request-panel-title').innerText = "YÊU CẦU CẤP MÃ SỐ SỬ DỤNG CƠ SỞ DỮ LIỆU THƯỜNG XUYÊN";
         document.getElementById('request-fee-type').innerText = "Mã tra cứu cơ sở dữ liệu (Thường xuyên)";
-        document.getElementById('request-fee-amount').innerText = "300.000 VNĐ / năm";
-        document.getElementById('request-fee-footnote').innerHTML = "* Lưu ý: Sau khi thanh toán thành công, mã số thường xuyên sẽ được kích hoạt liên kết với tài khoản. Đồng thời Biên lai thu phí điện tử và mã số sẽ được gửi vào email đăng ký của người dùng.";
+        document.getElementById('request-fee-amount').innerText = (new Date().getMonth() >= 6 ? '150.000' : '300.000') + ' VNĐ / năm'; // SRS MH02: từ 01/07 thu 50%
+        hienPtYeuCau();
+    }
+
+    // MH02 (mã thường xuyên): không chọn phương thức; nút TIẾP TỤC tạo yêu cầu Chờ thanh toán rồi sang MH03
+    function hienPtYeuCau() {
+        datNutYeuCau();
+    }
+
+    function datNutYeuCau() {
+        const nut = document.getElementById('request-submit');
+        nut.innerHTML = 'TIẾP TỤC <i class="fa-solid fa-arrow-right"></i>'; // nút THANH TOÁN chỉ có ở MH03 và Cổng thanh toán
+    }
+
+    // MH03: số tiền hiển thị trong hướng dẫn lấy theo Số tiền cần nộp
+    function ganTienCho() { /* hướng dẫn theo hệ thống cũ không ghi số tiền ở từng cách thanh toán */ }
+
+    // MH03: hướng dẫn 3 cách thanh toán luôn hiện (giữ tên hàm cũ vì applySimulatedState gọi)
+    function doiPtCho() {}
+
+    // Số thông báo phí (9 chữ số như hệ thống cũ) và mã số sử dụng CSDL ghi trong thông báo
+    function soThongBaoMoi() {
+        const d = new Date();
+        const p = n => String(n).padStart(2, '0');
+        return `200${p(d.getMonth() + 1)}${p(d.getDate())}01`;
+    }
+    const MA_SO_THONG_BAO = 'TX-839210'; // mockup: mã số được kích hoạt sau thanh toán cũng là mã này
+
+    function saoChep(text, ten) {
+        if (navigator.clipboard) navigator.clipboard.writeText(text);
+        alert('Đã sao chép ' + ten + ': ' + text);
+    }
+
+    // Mockup: cán bộ của Cục xác nhận đã nhận tiền (chuyển khoản hoặc tiền mặt) và kích hoạt mã.
+    // Lần sau khách vào trang, khối yêu cầu cấp mã không còn, hiển thị thẳng trang Tra cứu.
+    function giaLapCanBoXacNhan() {
+        document.getElementById('sim-login-state').value = 'logged_active_code';
+        applySimulatedState();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        alert('Mockup: Cục đã xác nhận nhận tiền và kích hoạt mã TX-839210. Hệ thống gửi email Thông báo kích hoạt kèm biên lai. Khách vào trang Tra cứu dùng mã ngay.');
     }
 
     function cancelCodeRequest() {
+        if (purchaseType === 'regular' && maYeuCauDangCho) { hienCho(maYeuCauDangCho); return; }
+        veMH01();
+    }
+
+    // Cổng thanh toán (MH07): bước giữa nút THANH TOÁN và MH05 - Thanh toán lệ phí thành công.
+    // Phí thanh toán không dùng tiền mặt do Cổng thanh toán tính; số dưới đây chỉ minh họa theo hệ thống cũ ngày 23/12/2026 (lệ phí 10.000 đồng).
+    var qrTimer = null;
+    var qrNguon = null; // 'request' (MH02, MH04) hoặc 'pending' (MH03)
+    var gwLePhi = 10000;
+    const GW_PHI = { noi_dia: 1848, vietqr: 726, quoc_te: 3520 };
+    const gwTien = n => n.toLocaleString('vi-VN');
+
+    function maYeuCauMoi() {
+        const d = new Date();
+        const p = n => String(n).padStart(2, '0');
+        return `RQ-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-0001`;
+    }
+
+    function gwHinhThuc() {
+        return (document.querySelector('input[name="gw-pt"]:checked') || {}).value || 'noi_dia';
+    }
+
+    function chonHinhThuc() {
+        const ht = gwHinhThuc();
+        document.querySelectorAll('.gw-pt').forEach(l => l.classList.toggle('chon', l.querySelector('input').checked));
+        document.getElementById('gw-phi-tt').innerText = gwTien(GW_PHI[ht]) + ' ₫';
+        document.getElementById('gw-tong').innerText = gwTien(gwLePhi + GW_PHI[ht]) + ' ₫';
+    }
+
+    function gwBuoc(n) {
+        ['gw-s1', 'gw-s2', 'gw-s3', 'gw-s4'].forEach((id, i) => {
+            const el = document.getElementById(id);
+            el.classList.toggle('xong', i + 1 < n);
+            el.classList.toggle('dang', i + 1 === n);
+        });
+    }
+
+    function gwHien(man) {
+        ['gw-chon', 'gw-qr', 'gw-the'].forEach(id => document.getElementById(id).classList.toggle('hidden', id !== man));
+        // Màn nhập thẻ đã có nút THANH TOÁN nên không cần nút giả lập; màn VietQR vẫn cần vì khách quét mã bằng ứng dụng ngân hàng
+        document.getElementById('qr-pay-simulate').classList.toggle('hidden', man !== 'gw-qr');
+        gwBuoc(man === 'gw-chon' ? 2 : 3);
+    }
+
+    // Màn nhập thẻ: bấm THANH TOÁN, kiểm đủ thông tin thẻ rồi báo giao dịch thành công
+    function gwThanhToanThe() {
+        const thieu = ['gw-the-so', 'gw-the-ten', 'gw-the-han'].some(id => !document.getElementById(id).value.trim());
+        document.getElementById('gw-the-loi').classList.toggle('hidden', !thieu);
+        if (thieu) return;
+        finishQrPayment();
+    }
+
+    function openQrPayment(nguon, maYeuCau, loai, soTien) {
+        qrNguon = nguon;
         document.getElementById('csdl-request-panel').classList.add('hidden');
-        document.getElementById('csdl-choice-panel').classList.remove('hidden');
+        document.getElementById('csdl-blocker-panel').classList.add('hidden');
+        document.getElementById('main-search-tabs').classList.add('hidden');
+        document.getElementById('csdl-request-link-container').classList.add('hidden');
+
+        gwLePhi = parseInt(String(soTien).replace(/\D/g, ''), 10) || 0;
+        const d = new Date();
+        const p = n => String(n).padStart(2, '0');
+        const ngay = `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}`;
+        document.getElementById('gw-ma-gd').innerText = `TT-${ngay}-000123`;
+        document.getElementById('gw-ma-gd').dataset.maYeuCau = maYeuCau;
+        document.getElementById('gw-qr-don').innerText = `DH-${ngay}-0001`;
+        const txGw = /thường xuyên/i.test(loai);
+        document.getElementById('gw-qr-nd').innerText = 'Nop phi cap ma CSDL ' + (txGw ? MA_SO_THONG_BAO : maYeuCau);
+        document.getElementById('gw-mo-ta').innerText = 'Yêu cầu cung cấp mã tra cứu cơ sở dữ liệu ' + (txGw ? 'thường xuyên (Số thông báo phí ' + maYeuCau + ')' : 'một lần (' + maYeuCau + ')');
+        document.getElementById('gw-le-phi').innerText = gwTien(gwLePhi) + ' ₫';
+        document.querySelector('input[name="gw-pt"][value="noi_dia"]').checked = true;
+        chonHinhThuc();
+
+        // Màn chờ ngắn của hệ thống trước khi chuyển sang Cổng thanh toán (MH01 của SRS Thanh toán trực tuyến)
+        const panel = document.getElementById('csdl-qr-panel');
+        panel.classList.remove('hidden');
+        document.getElementById('gw-redirect').classList.remove('hidden');
+        document.getElementById('gw-wrap').classList.add('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        setTimeout(() => {
+            document.getElementById('gw-redirect').classList.add('hidden');
+            document.getElementById('gw-wrap').classList.remove('hidden');
+            gwHien('gw-chon');
+            startQrTimer();
+        }, 700);
+    }
+
+    function gwThanhToan() {
+        const ht = gwHinhThuc();
+        const tong = gwTien(gwLePhi + GW_PHI[ht]) + ' VNĐ';
+        if (ht === 'vietqr') {
+            document.getElementById('gw-qr-tien').innerText = tong;
+            gwHien('gw-qr');
+        } else {
+            document.getElementById('gw-the-tien').innerText = tong;
+            document.getElementById('gw-the-tieu-de').innerText = ht === 'quoc_te' ? 'Nhập thông tin thẻ quốc tế' : 'Nhập thông tin thẻ nội địa';
+            document.getElementById('gw-the-ngay').innerText = ht === 'quoc_te' ? 'Ngày hết hạn (MM/YY)' : 'Ngày phát hành (MM/YY)';
+            document.querySelectorAll('.gw-the-o').forEach(o => o.value = '');
+            document.getElementById('gw-the-loi').classList.add('hidden');
+            gwHien('gw-the');
+        }
+    }
+
+    function startQrTimer() {
+        clearInterval(qrTimer);
+        let conLai = 15 * 60;
+        document.querySelectorAll('.gw-time, .gw-chip').forEach(e => e.classList.remove('het-han'));
+        document.querySelectorAll('.gw-thong-bao').forEach(e => e.classList.add('hidden'));
+        document.getElementById('gw-btn-tt').disabled = false;
+        document.getElementById('qr-pay-again').classList.add('hidden');
+        const ve = () => {
+            const mm = String(Math.floor(conLai / 60)).padStart(2, '0'), ss = String(conLai % 60).padStart(2, '0');
+            document.querySelectorAll('.gw-dem').forEach(e => { e.innerText = e.closest('.gw-time') ? mm + ' : ' + ss : mm + ':' + ss; });
+        };
+        ve();
+        qrTimer = setInterval(() => {
+            conLai--;
+            ve();
+            if (conLai <= 0) {
+                clearInterval(qrTimer);
+                document.querySelectorAll('.gw-time, .gw-chip').forEach(e => e.classList.add('het-han'));
+                document.querySelectorAll('.gw-thong-bao').forEach(e => e.classList.remove('hidden'));
+                document.getElementById('gw-btn-tt').disabled = true;
+                document.getElementById('qr-pay-again').classList.remove('hidden');
+                document.getElementById('qr-pay-simulate').classList.add('hidden');
+            }
+        }, 1000);
+    }
+
+    function restartQrPayment() {
+        // Phiên hết hạn: hệ thống tạo giao dịch mới cho đúng Mã yêu cầu và chuyển lại sang Cổng thanh toán
+        const ma = document.getElementById('gw-ma-gd').dataset.maYeuCau;
+        openQrPayment(qrNguon, ma, document.getElementById('gw-mo-ta').innerText, String(gwLePhi));
+    }
+
+    function copyQrContent() {
+        const text = document.getElementById('gw-stk').innerText;
+        if (navigator.clipboard) navigator.clipboard.writeText(text);
+        alert('Đã sao chép số tài khoản: ' + text);
+    }
+
+    function cancelQrPayment() {
+        clearInterval(qrTimer);
+        document.getElementById('csdl-qr-panel').classList.add('hidden');
+        if (qrNguon === 'pending' || purchaseType === 'regular') {
+            // Mã thường xuyên: yêu cầu vẫn Chờ thanh toán; về MH03 của đúng Mã yêu cầu, khách chọn cách thanh toán khác ở đó
+            hienCho(document.getElementById('gw-ma-gd').dataset.maYeuCau);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else {
+            // Mã một lần: quay lại MH04
+            document.getElementById('csdl-request-panel').classList.remove('hidden');
+        }
+    }
+
+    function finishQrPayment() {
+        clearInterval(qrTimer);
+        document.getElementById('csdl-qr-panel').classList.add('hidden');
+        if (qrNguon === 'pending') {
+            document.getElementById('sim-login-state').value = 'logged_active_code';
+        }
+        showSuccessPanel();
     }
 
     function payCodeRequest() {
-        alert("Hệ thống đang chuyển hướng sang Cổng thanh toán quốc gia để thực hiện giao dịch thanh toán phí...");
-        showSuccessPanel();
+        if (purchaseType === 'regular') {
+            // Mã thường xuyên: tạo yêu cầu Chờ thanh toán (dùng lại yêu cầu đang chờ nếu có), hiện MH03 với đủ 3 cách thanh toán
+            const tien = document.getElementById('request-fee-amount').innerText;
+            hienCho(maYeuCauDangCho || soThongBaoMoi());
+            document.getElementById('blocker-fee-amount').innerText = tien;
+            ganTienCho();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            return;
+        }
+        // Mã một lần: chỉ thanh toán trực tuyến, sang thẳng Cổng thanh toán
+        const soTien = document.getElementById('request-fee-amount').innerText.replace(' / năm', '');
+        openQrPayment('request', maYeuCauMoi(), document.getElementById('request-fee-type').innerText, soTien);
+    }
+
+    // Hiện MH03 cho yêu cầu mã thường xuyên đang Chờ thanh toán, với đúng Mã yêu cầu
+    function hienCho(maYeuCau) {
+        const d = new Date();
+        document.getElementById('csdl-request-panel').classList.add('hidden');
+        document.getElementById('sim-login-state').value = d.getMonth() >= 6 ? 'logged_pending_after_july' : 'logged_pending_before_july';
+        applySimulatedState();
+        maYeuCauDangCho = maYeuCau;
+        document.getElementById('blocker-fee-num').innerText = maYeuCau;
+        document.getElementById('blocker-fee-date').innerText = d.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' });
+        ganTienCho();
+    }
+
+    // ===== MH03: «Xem thông báo phí» – tải Thông báo thu, nộp phí (PDF) như nút XEM của hệ thống cũ =====
+    function docSo3(n, du) {
+        const cs = ['không','một','hai','ba','bốn','năm','sáu','bảy','tám','chín'];
+        const tr = Math.floor(n / 100), ch = Math.floor(n % 100 / 10), dv = n % 10;
+        let k = [];
+        if (du || tr) k.push(cs[tr] + ' trăm');
+        if (ch > 1) k.push(cs[ch] + ' mươi'); else if (ch === 1) k.push('mười'); else if (dv && (du || tr)) k.push('linh');
+        if (dv) k.push(dv === 1 && ch > 1 ? 'mốt' : dv === 5 && ch ? 'lăm' : cs[dv]);
+        return k.join(' ');
+    }
+    function docSoTien(n) {
+        if (!n) return 'không đồng';
+        const dv = ['', ' nghìn', ' triệu', ' tỷ'];
+        let nhom = [], i = 0;
+        while (n > 0) { nhom.push(n % 1000); n = Math.floor(n / 1000); }
+        let kq = [];
+        for (i = nhom.length - 1; i >= 0; i--) if (nhom[i]) kq.push(docSo3(nhom[i], i < nhom.length - 1) + dv[i]);
+        const c = kq.join(' ') + ' đồng';
+        return c.charAt(0).toUpperCase() + c.slice(1);
+    }
+    function dungThongBaoPhi() {
+        const so = document.getElementById('blocker-fee-num').innerText.trim();
+        const ten = document.getElementById('blocker-fee-name').innerText.replace(/\s*\(VNeID\)\s*/, '').trim();
+        const [dd, mm, yy] = document.getElementById('blocker-fee-date').innerText.trim().split('/');
+        const soTien = parseInt(document.getElementById('blocker-fee-amount').innerText.replace(/\D/g, ''), 10) || 0;
+        const tien = soTien.toLocaleString('vi-VN');
+        document.getElementById('tbp-van-ban').innerHTML = `
+            <div class="tbp-vb">
+            <div class="tbp-dau">
+                <div style="width: 46%;">BỘ TƯ PHÁP<b>CỤC ĐĂNG KÝ GIAO DỊCH BẢO ĐẢM<br>VÀ BỒI THƯỜNG NHÀ NƯỚC</b><span class="tbp-gach"></span><br>Số: ${so}/TB-CĐKGDBĐ</div>
+                <div style="width: 54%;"><b>CỘNG HOÀ XÃ HỘI CHỦ NGHĨA VIỆT NAM</b><b>Độc lập - Tự do - Hạnh phúc</b><span class="tbp-gach" style="width: 170px;"></span><br><i>Hà Nội, ngày <b style="display: inline;">${+dd}</b> tháng <b style="display: inline;">${+mm}</b> năm <b style="display: inline;">${yy}</b></i></div>
+            </div>
+            <p style="text-align: center; margin-top: 22px;"><b>THÔNG BÁO</b><br><b>Về việc thu, nộp phí cấp mã số, khai thác, sử dụng cơ sở dữ liệu<br>về giao dịch bảo đảm năm ${yy}</b></p>
+            <p style="margin: 14px 0 10px 60px;">Kính gửi: ${ten}</p>
+            <p class="thut">- Căn cứ Nghị định số 99/2022/NĐ-CP ngày 30 tháng 11 năm 2022 của Chính phủ về đăng ký biện pháp bảo đảm;</p>
+            <p class="thut">- Căn cứ Thông tư số 61/2023/TT-BTC ngày 28 tháng 09 năm 2023 của Bộ trưởng Bộ Tài chính quy định mức thu, chế độ thu, nộp, quản lý và sử dụng phí trong lĩnh vực đăng ký giao dịch bảo đảm;</p>
+            <p class="thut">- Căn cứ quy định pháp luật liên quan trong khai thác, sử dụng cơ sở dữ liệu về biện pháp bảo đảm;</p>
+            <p class="thut">Cục Đăng ký giao dịch bảo đảm và Bồi thường nhà nước thông báo đến Quý Tổ chức/Cá nhân về việc nộp phí như sau:</p>
+            <p class="thut"><b>1. Phí cấp mã số sử dụng cơ sở dữ liệu về giao dịch bảo đảm</b></p>
+            <p class="thut">- Mã số sử dụng cơ sở dữ liệu: ${MA_SO_THONG_BAO}</p>
+            <p class="thut">- Số tiền phải nộp: ${tien} đồng <i>(${docSoTien(soTien).toLowerCase()})</i></p>
+            <p class="thut"><b>2. Phương thức nộp phí:</b> Nộp một lần bằng tiền mặt, chuyển khoản hoặc thanh toán trực tuyến</p>
+            <p class="thut"><b><i>2.1. Thanh toán trực tuyến:</i></b> Quý Tổ chức/Cá nhân đăng nhập vào Hệ thống đăng ký trực tuyến, lựa chọn chức năng <b><i>“Thanh toán trực tuyến”</i></b> và thực hiện theo hướng dẫn:</p>
+            <p class="thut">Mã số sử dụng cơ sở dữ liệu sẽ được kích hoạt ngay sau khi Quý Tổ chức/Cá nhân hoàn thành xong việc thanh toán trực tuyến.</p>
+            <p class="thut"><b><i>2.2. Chuyển khoản:</i></b> Quý Tổ chức/Cá nhân vui lòng chuyển khoản vào tài khoản dưới đây:</p>
+            <p class="thut">“Cục Đăng ký giao dịch bảo đảm và Bồi thường nhà nước. Số tài khoản: 8628.72.8888 tại Ngân hàng TMCP Đầu tư và Phát triển Việt Nam - Chi nhánh Thái Bình”</p>
+            <p class="thut">Nội dung chuyển khoản cần ghi rõ: Mã số sử dụng cơ sở dữ liệu; mã số thuế; tên tổ chức/cá nhân; email nhận biên lai điện tử.</p>
+            <p class="thut"><i>(Lưu ý: Phương thức thanh toán này cần tối thiểu 01 ngày, sau khi Cục Đăng ký đối soát nhận được tiền thì Mã số sử dụng cơ sở dữ liệu của Quý Tổ chức/Cá nhân sẽ được kích hoạt).</i></p>
+            <p class="thut"><b><i>2.3. Nộp tiền mặt:</i></b> Nộp trực tiếp tại Văn phòng Cục Đăng ký giao dịch bảo đảm và Bồi thường nhà nước (Bộ phận kế toán). Địa chỉ: Ngõ 25, đường Nguyễn Cơ Thạch, phường Mỹ Đình 2, quận Nam Từ Liêm, Hà Nội.</p>
+            <p class="thut"><b>3. Biên lai thu phí:</b></p>
+            <p class="thut">Cục Đăng ký giao dịch bảo đảm và Bồi thường nhà nước sẽ phát hành biên lai thu phí điện tử cho Quý Tổ chức/Cá nhân trong vòng 30 ngày kể từ ngày nhận được Giấy báo có của Kho bạc Nhà nước.</p>
+            <p class="thut"><b>4. Thông tin liên hệ:</b></p>
+            <p class="thut">Trường hợp cần có thêm thông tin liên quan đến yêu cầu cấp tài khoản đăng ký trực tuyến, mã số sử dụng cơ sở dữ liệu, giải đáp các vướng mắc trong quá trình sử dụng hoặc thông tin có liên quan khác, đề nghị liên hệ với Cục Đăng ký giao dịch bảo đảm và Bồi thường nhà nước theo các thông tin sau đây:</p>
+            <p class="thut">- Về sử dụng tài khoản đăng ký trực tuyến, mã số sử dụng cơ sở dữ liệu: Phòng Quản lý đăng ký trực tuyến và thông tin dữ liệu, điện thoại: 024.0000.0001 (minh họa);</p>
+            <p class="thut">- Về phí cấp mã số sử dụng cơ sở dữ liệu: Văn phòng Cục (Bộ phận Tài chính - Kế toán), điện thoại: 024.0000.0002 (minh họa) hoặc email: ketoan@example.com (minh họa)</p>
+            <p class="thut">Chúng tôi trân trọng cảm ơn sự hợp tác của Quý Tổ chức/Cá nhân ./.</p>
+            <div class="tbp-ky">
+                <div><b><i>Nơi nhận:</i></b><br>- Như trên;<br>- Cục trưởng (để báo cáo);<br>- Văn phòng Cục (để thực hiện);<br>- Lưu VT, TC-KT.</div>
+                <div class="ben-phai"><b>KT. CỤC TRƯỞNG<br>PHÓ CỤC TRƯỞNG</b><br><br><i style="color: #64748B;">(Đã ký số)</i><br><br><b>Nguyễn Văn B (minh họa)</b></div>
+            </div>
+            </div>`;
+        return `Thong_bao_phi_TN_${yy}_${so}.pdf`;
+    }
+    function napThuVienPdf() {
+        if (window.html2pdf) return Promise.resolve();
+        return new Promise((ok, loi) => {
+            const sc = document.createElement('script');
+            sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';
+            sc.onload = ok; sc.onerror = loi;
+            document.head.appendChild(sc);
+        });
+    }
+    function taiThongBaoPhi() {
+        const nut = document.getElementById('nut-xem-tbp');
+        const tenTep = dungThongBaoPhi();
+        nut.disabled = true;
+        nut.innerHTML = 'Đang tải...';
+        const xong = () => { nut.disabled = false; nut.innerHTML = 'XEM'; };
+        const vb = document.getElementById('tbp-van-ban');
+        napThuVienPdf().then(() => html2pdf().set({
+            margin: [15, 20, 15, 20],
+            filename: tenTep,
+            image: { type: 'jpeg', quality: 0.95 },
+            html2canvas: { scale: 2, backgroundColor: '#ffffff' },
+            jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+            pagebreak: { mode: ['css', 'legacy'], avoid: ['p', '.tbp-ky'] }
+        }).from(vb.firstElementChild).save()).then(xong).catch(() => {
+            xong();
+            alert('Mockup: không tải được thư viện tạo PDF (cần Internet). Hệ thống thật sẽ tải tệp ' + tenTep + ' về máy.');
+        });
     }
 
     function payPendingRegularCode() {
-        alert("Hệ thống đang chuyển hướng sang Cổng thanh toán quốc gia để thanh toán Thông báo phí số 200644960...");
-        const sel = document.getElementById('sim-login-state');
-        sel.value = 'logged_active_code';
-        showSuccessPanel();
+        const soTien = document.getElementById('blocker-fee-amount').innerText.replace(' / năm', '');
+        openQrPayment('pending', document.getElementById('blocker-fee-num').innerText, 'Mã tra cứu cơ sở dữ liệu (Thường xuyên)', soTien);
     }
 
     function triggerSimulatePaymentSuccess() {
         const val = document.getElementById('sim-login-state').value;
         if (val === 'logged_pending_before_july' || val === 'logged_pending_after_july') {
-            payPendingRegularCode();
+            document.getElementById('sim-login-state').value = 'logged_active_code';
+            showSuccessPanel();
         } else if (val === 'guest_no_code') {
             document.getElementById('sim-login-state').value = 'guest_has_code';
             showSuccessPanel();
@@ -2211,11 +2653,13 @@
             if (purchaseType !== 'onetime') document.getElementById('sim-login-state').value = 'logged_active_code';
             showSuccessPanel();
         } else {
-            alert("Mã số CSDL hiện tại đã ở trạng thái Hoạt động hoặc không cần thanh toán. Hãy chọn trạng thái 'Đang xử lý/Chờ kích hoạt' để thử nghiệm.");
+            alert("Mã số CSDL hiện tại đã ở trạng thái Hoạt động hoặc không cần thanh toán. Hãy chọn trạng thái 'Chờ thanh toán' để thử nghiệm.");
         }
     }
 
     function showSuccessPanel() {
+        clearInterval(qrTimer);
+        document.getElementById('csdl-qr-panel').classList.add('hidden');
         document.getElementById('csdl-request-panel').classList.add('hidden');
         document.getElementById('main-search-tabs').classList.add('hidden');
         document.getElementById('csdl-blocker-panel').classList.add('hidden');
@@ -2249,9 +2693,42 @@
                 <div style='color: #475569; font-size: 13px; max-width: 500px; margin: 0 auto; line-height: 1.5;'>
                     Thông báo kích hoạt mã số kèm <strong>Biên lai thu phí điện tử đã nộp (đã ký số điện tử)</strong> đã được gửi thành công đến địa chỉ email đăng ký của bạn. Bạn cũng có thể bắt đầu sử dụng mã số này để tra cứu trực tiếp.
                 </div>
+                <button type='button' class='email-mau-link' onclick='moEmailMau()' title='Chỉ có trong mockup: xem nội dung email theo mẫu Email Thông báo kích hoạt mã số sử dụng CSDL'><i class='fa-regular fa-envelope'></i> Xem nội dung email (minh họa)</button>
             `;
             document.getElementById('sim-login-state').value = 'logged_active_code';
         }
+    }
+
+    // Xem nội dung email kích hoạt mã thường xuyên (mẫu email-kich-hoat-ma-csdl của 04_Danh_muc_va_Phu_luc.md)
+    function moEmailMau() {
+        const d = new Date();
+        const p = n => String(n).padStart(2, '0');
+        const ma = document.getElementById('success-code-value').innerText;
+        const soTien = d.getMonth() >= 6 ? '150.000' : '300.000';
+        const maYc = (document.getElementById('gw-ma-gd').dataset.maYeuCau) || document.getElementById('blocker-fee-num').innerText;
+        document.getElementById('email-mau-tieu-de').innerText = '[Hệ thống BPBĐ] Thông báo kích hoạt mã số sử dụng cơ sở dữ liệu ' + ma;
+        document.getElementById('email-mau-noi-dung').innerHTML = `
+            <p>Kính gửi <strong>Nguyễn Văn An</strong>,</p>
+            <p>Hệ thống đăng ký biện pháp bảo đảm xác nhận đã nhận đủ lệ phí và kích hoạt mã số sử dụng cơ sở dữ liệu của quý khách.</p>
+            <ul>
+                <li>Mã số sử dụng CSDL: <strong>${ma}</strong></li>
+                <li>Loại mã số: Sử dụng thường xuyên</li>
+                <li>Tài khoản liên kết: nguyenvanan</li>
+                <li>Thời hạn sử dụng: Đến hết ngày 31/12/${d.getFullYear()}</li>
+                <li>Số thông báo phí: ${maYc}</li>
+                <li>Số tiền thanh toán: ${soTien} VND</li>
+                <li>Mã giao dịch: TT-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-000123</li>
+                <li>Thời gian thanh toán: ${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}</li>
+            </ul>
+            <p>Quý khách đăng nhập và nhập mã số trên tại màn hình Tra cứu thông tin để tra cứu: <a href="javascript:void(0)">https://dangkytructuyen.example.vn/tra-cuu</a>. Biên lai thu phí điện tử được gửi kèm email này.</p>
+            <p>Quý khách vui lòng giữ bí mật mã số. Nếu nghi ngờ mã số bị lộ, vui lòng gửi yêu cầu hỗ trợ tại <a href="javascript:void(0)">https://dangkytructuyen.example.vn/ho-tro</a>.</p>
+            <p style="color: var(--text-muted);">Email này được gửi tự động từ hệ thống. Quý khách vui lòng không trả lời trực tiếp email này.</p>
+            <p>Trân trọng.</p>`;
+        document.getElementById('email-mau-modal').classList.remove('hidden');
+    }
+
+    function dongEmailMau() {
+        document.getElementById('email-mau-modal').classList.add('hidden');
     }
 
     function useCodeImmediately() {
@@ -2289,23 +2766,44 @@
         const residenceGroup = document.getElementById('group-owner-residence-card');
         const taxRegGroup = document.getElementById('group-owner-tax-reg-code');
         const passportGroup = document.getElementById('group-owner-passport');
+        const fullnameGroup = document.getElementById('group-owner-fullname');
+        const orgNameReq = document.getElementById('owner-org-name-req');
+        const orgNameInput = document.getElementById('owner-org-name');
 
         // Hide all dynamically rendered groups
-        [orgNameGroup, idcardGroup, residenceGroup, taxRegGroup, passportGroup].forEach(g => g.classList.add('hidden'));
+        [orgNameGroup, idcardGroup, residenceGroup, taxRegGroup, passportGroup, fullnameGroup].forEach(g => g.classList.add('hidden'));
 
-        // Mỗi Loại chủ thể chỉ có 01 tiêu chí tra cứu (Mẫu số 09d1, 10d1 NĐ 99/2022)
+        // Tiêu chí của Mẫu số 09d bắt buộc; trường thêm theo hệ thống cũ (Họ và tên, Tên tổ chức của Tổ chức khác) không bắt buộc
         if (type === 'cong_dan_vn') {
+            fullnameGroup.classList.remove('hidden');
             idcardGroup.classList.remove('hidden');
         } else if (type === 'nguoi_nuoc_ngoai') {
+            fullnameGroup.classList.remove('hidden');
             passportGroup.classList.remove('hidden');
         } else if (type === 'nguoi_khong_quoc_tich') {
+            fullnameGroup.classList.remove('hidden');
             residenceGroup.classList.remove('hidden');
-        } else if (type === 'to_chuc_trong_nuoc' || type === 'to_chuc_khac') {
+        } else if (type === 'to_chuc_trong_nuoc') {
+            taxRegGroup.classList.remove('hidden');
+        } else if (type === 'to_chuc_khac') {
+            orgNameGroup.classList.remove('hidden');
+            orgNameReq.classList.add('hidden');
+            orgNameInput.placeholder = 'Nhập tên của tổ chức (không bắt buộc)...';
             taxRegGroup.classList.remove('hidden');
         } else if (type === 'nha_dau_tu_nn') {
             orgNameGroup.classList.remove('hidden');
+            orgNameReq.classList.remove('hidden');
+            orgNameInput.placeholder = 'Nhập tên đầy đủ của tổ chức nước ngoài (Ví dụ: Global Investment Group)...';
         }
     }
+
+    // Trường không bắt buộc theo hệ thống cũ của từng Loại chủ thể
+    const OWNER_OPTIONAL_BY_TYPE = {
+        cong_dan_vn: 'owner-fullname',
+        nguoi_nuoc_ngoai: 'owner-fullname',
+        nguoi_khong_quoc_tich: 'owner-fullname',
+        to_chuc_khac: 'owner-org-name'
+    };
 
     // Reset Forms helper
     function resetForm(tab) {
@@ -2325,6 +2823,7 @@
             document.getElementById('owner-residence-card').value = '';
             document.getElementById('owner-tax-reg-code').value = '';
             document.getElementById('owner-passport').value = '';
+            document.getElementById('owner-fullname').value = '';
             toggleOwnerFields();
         } else if (tab === 'frame') {
             document.getElementById('frame-num').value = '';
@@ -2503,7 +3002,10 @@
             const sel = document.getElementById('owner-subject-type');
             const o = document.getElementById(OWNER_FIELD_BY_TYPE[sel.value]);
             const nhan = o ? (o.closest('.form-group')?.querySelector('label')?.innerText || '').replace('*', '').trim() : '';
-            tieuChi.push(['Loại chủ thể', sel.selectedOptions[0]?.text || ''], [nhan, o ? o.value.trim() : '']);
+            tieuChi.push(['Loại chủ thể', sel.selectedOptions[0]?.text || '']);
+            const phu = document.getElementById(OWNER_OPTIONAL_BY_TYPE[sel.value] || '');
+            if (phu && phu.value.trim()) tieuChi.push([(phu.closest('.form-group')?.querySelector('label')?.innerText || '').replace('*', '').trim(), phu.value.trim()]);
+            tieuChi.push([nhan, o ? o.value.trim() : '']);
         }
         const dong = (k, v) => `<div><span style="color:#64748b">${k}:</span> <b>${String(v).replace(/</g, '&lt;')}</b></div>`;
         if (container.firstElementChild) {
@@ -2663,7 +3165,7 @@
             hasError = true;
         }
 
-        // Mỗi Loại chủ thể chỉ có 01 tiêu chí tra cứu (Mẫu số 09d1, 10d1 NĐ 99/2022)
+        // Tiêu chí bắt buộc theo Mẫu số 09d NĐ 99/2022; trường không bắt buộc theo hệ thống cũ chỉ dùng để thu hẹp kết quả
         const fieldEl = document.getElementById(OWNER_FIELD_BY_TYPE[type]);
         const queryVal = fieldEl ? fieldEl.value.trim() : '';
         if (!queryVal) {
@@ -2686,13 +3188,17 @@
         // Tên tổ chức: bỏ khoảng trắng ở đầu, cuối và gộp khoảng trắng liền nhau; trùng tên thì lấy hồ sơ của tất cả các tổ chức
         const chuanTen = s => String(s || '').trim().replace(/\s+/g, ' ').toLowerCase();
         const daCo = new Set();
+        const phuEl = document.getElementById(OWNER_OPTIONAL_BY_TYPE[type] || '');
+        const phuVal = phuEl ? phuEl.value.trim() : '';
         const foundRecord = Object.values(mockRegistrations).filter(rec => (type === 'nha_dau_tu_nn'
             ? chuanTen(rec.ownerName) === chuanTen(queryVal)
-            : rec.ownerDocId === queryVal) && !daCo.has(rec.id) && daCo.add(rec.id));
+            : rec.ownerDocId === queryVal)
+            && (!phuVal || chuanTen(rec.ownerName) === chuanTen(phuVal))
+            && !daCo.has(rec.id) && daCo.add(rec.id));
 
         // Không có dữ liệu: hiển thị thông báo ngay tại khu vực Chi tiết kết quả tra cứu
         const ownerTypeLabel = document.getElementById('owner-subject-type').selectedOptions[0]?.text || '';
-        renderCsdlLookupResult('owner', foundRecord, 'Bên bảo đảm', [ownerTypeLabel, queryVal].join(' - '));
+        renderCsdlLookupResult('owner', foundRecord, 'Bên bảo đảm', [ownerTypeLabel, phuVal, queryVal].filter(Boolean).join(' - '));
         markOneTimeCodeUsed(csdlCode);
 
         showSearchResult('owner', csdlCode);

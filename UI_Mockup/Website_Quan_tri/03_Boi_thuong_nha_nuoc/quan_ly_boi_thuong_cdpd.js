@@ -691,7 +691,7 @@ function cdpdIssueOffline() {
     claim.status = CDPD_CU_NGUOI;
     if (!Array.isArray(claim.timeline)) claim.timeline = [];
     claim.timeline.push({ title: 'Ban hành Phê duyệt chủ động phục hồi danh dự (Ký ngoài)', date: gqToday(), desc: 'Ban hành văn bản đã ký ngoài hệ thống (' + cdpdOfflineFile.name + '). Hồ sơ chuyển sang trạng thái [' + CDPD_CU_NGUOI + '].', status: 'completed' });
-    // Hồ sơ luồng: tạo (hồ sơ mới) hoặc cập nhật trạng thái (hồ sơ Bị trả lại trình lại bằng Ký ngoài) -> Cử người phục hồi danh dự tại đơn vị phê duyệt cấp cuối
+    // Hồ sơ luồng: tạo (hồ sơ mới) hoặc cập nhật trạng thái (hồ sơ Bị trả lại trình lại bằng Ký ngoài) -> Cử người phục hồi danh dự tại cơ quan giải quyết bồi thường của hồ sơ
     try {
         var W = gqW();
         gqEnsureRecord(claim);

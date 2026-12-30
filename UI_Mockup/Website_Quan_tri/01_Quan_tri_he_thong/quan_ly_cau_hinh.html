@@ -724,6 +724,28 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
         .btn-vien-do:hover { background: #FEF2F2; }
         .anh-dau-loi { display: none; color: var(--danger-color); font-size: 12px; margin-top: 6px; }
         .anh-dau-loi.show { display: block; }
+        /* MH33, MH34 - Tệp tài liệu hướng dẫn: liên kết tải tệp ở lưới và ở khối Tệp tài liệu của popup */
+        .tep-lien-ket { display: inline-flex; align-items: center; gap: 6px; max-width: 320px; color: var(--primary-color); text-decoration: none; }
+        .tep-lien-ket:hover { text-decoration: underline; }
+        .tep-lien-ket span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        /* MH34: khung tệp một hàng (biểu tượng loại tệp, tên tệp, nút), lỗi ngay dưới khung, rồi tới quy định định dạng và dung lượng */
+        .xs-drop { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 96px; box-sizing: border-box; padding: 14px 16px; border: 1.5px dashed #93c5fd; border-radius: 10px; background: #f8fbff; text-align: center; cursor: pointer; transition: border-color .15s, background .15s; }
+        .xs-drop:hover, .xs-drop.drag-over { border-color: #2563eb; background: #eff6ff; }
+        .xs-drop:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+        .xs-drop.is-error { border-color: #dc2626; background: #fef2f2; }
+        .xs-drop-ico { font-size: 22px; color: #2563eb; }
+        .xs-drop-main { font-size: 14px; color: #334155; }
+        .xs-drop-main a { color: #2563eb; font-weight: 600; text-decoration: underline; cursor: pointer; }
+        .xs-drop-sub { font-size: 12px; color: #64748b; }
+        .xs-fcard { display: flex; align-items: center; gap: 12px; min-height: 96px; box-sizing: border-box; background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px 14px; }
+        .xs-fcard-ico { font-size: 30px; flex-shrink: 0; width: 32px; text-align: center; color: #2563eb; }
+        .xs-fcard-ico.pdf { color: #dc2626; }
+        .xs-fcard-info { flex: 1; min-width: 0; }
+        .xs-fcard-name { font-weight: 600; font-size: 14px; color: #1e293b; overflow-wrap: anywhere; }
+        .xs-fcard-meta { font-size: 12px; color: #64748b; margin-top: 3px; }
+        .xs-fcard-btns { display: flex; gap: 6px; flex-shrink: 0; }
+        .xs-fcard-btns .btn { min-width: 84px; justify-content: center; }
+        @media (max-width: 640px) { .xs-fcard { flex-wrap: wrap; } }
         /* MH18 - Combobox chọn nhiều có tìm kiếm (Tài khoản văn thư): mỗi tài khoản đã chọn là một thẻ có nút × */
         .combo-nhieu { position: relative; }
         .combo-nhieu .cn-o { height: auto; min-height: var(--control-height); display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 4px 34px 4px 8px; cursor: text; }
@@ -775,7 +797,7 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
         </div>
     </section>
 
-    <!-- ================================================================ Màn danh sách bản ghi dùng chung cho 11 hạng mục (MH03, MH05, MH09, MH11, MH13, MH15, MH17, MH19, MH25, MH27, MH29) -->
+    <!-- ================================================================ Màn danh sách bản ghi dùng chung cho 12 hạng mục (MH03, MH05, MH09, MH11, MH13, MH15, MH17, MH19, MH25, MH27, MH29, MH33) -->
     <section id="mhBanGhi" data-trang class="hidden">
         <button type="button" class="btn btn-secondary btn-sm btn-back" data-ve-danh-muc><i class="fa-solid fa-arrow-left"></i> Quay lại danh mục cấu hình</button>
         <div class="page-heading"><div><h2 id="bgTieuDe">Cấu hình</h2><p id="bgMoTa"></p></div></div>
@@ -864,7 +886,7 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
 
 </div>
 
-<!-- ================================================================ Popup Thêm mới / Sửa bản ghi cấu hình (MH04, MH06, MH10, MH12, MH14, MH16, MH18, MH20, MH26, MH28, MH30) -->
+<!-- ================================================================ Popup Thêm mới / Sửa bản ghi cấu hình (MH04, MH06, MH10, MH12, MH14, MH16, MH18, MH20, MH26, MH28, MH30, MH34) -->
 <div class="modal-overlay" id="ppBanGhi" role="dialog" aria-modal="true" aria-labelledby="ppBanGhiTieuDe">
     <div class="modal-content vua">
         <div class="modal-header"><h3 id="ppBanGhiTieuDe">Thêm mới</h3><button type="button" class="close-modal" data-dong aria-label="Đóng"><i class="fa-solid fa-xmark"></i></button></div>
@@ -1552,7 +1574,7 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
     }
 
     /* ------------------------------------------------------------ Sơ đồ 13 hạng mục */
-    // 11 hạng mục hiển thị ở MH01. Hai hạng mục có khóa «menu» (người ký, con dấu) mở từ menu riêng trong nhóm Cấu hình của Left Menu:
+    // 12 hạng mục hiển thị ở MH01. Hai hạng mục có khóa «menu» (người ký, con dấu) mở từ menu riêng trong nhóm Cấu hình của Left Menu:
     // quan_ly_cau_hinh.html?menu=nguoi-ky mở thẳng MH15, ?menu=con-dau mở thẳng MH17; không hiển thị ở MH01, màn danh sách không có nút «Quay lại danh mục cấu hình».
     const HD_TAT = ['Hoạt động', 'Tắt'];
     const HM = [
@@ -1620,6 +1642,12 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
           tt: ['Kích hoạt', 'Chưa kích hoạt'], ttNhan: 'Trạng thái kích hoạt', ttLocNhan: 'Trạng thái', ttLoc: true, ttMacDinh: false, mfa: true,
           luu: 'Lưu cấu hình bảo mật MFA thành công', khoaXoa: 'Tham số cốt lõi của hệ thống, không xóa được',
           truong: [{ k: 'phuongThuc', nhan: 'Phương thức xác thực MFA', loai: 'select', bb: true, cot: true, md: 'Email OTP', ds: ['Email OTP', 'Authenticator App (Google/Microsoft Authenticator)'] }] },
+        { ma: 'USER_GUIDE', loai: 'Khác', ten: 'Tài liệu hướng dẫn sử dụng', moTa: 'Tài liệu cán bộ tải về ở icon "?" đầu trang; chỉ bản ghi Hoạt động được hiển thị, chưa có tệp thì ghi Đang cập nhật',
+          maNhan: 'Mã tài liệu', tenNhan: 'Tên tài liệu', tt: ['Hoạt động', 'Không hoạt động'], luu: 'Lưu thành công.', khoaXoa: 'Tham số cốt lõi của hệ thống, không xóa được',
+          truong: [
+              { k: 'phanHe', nhan: 'Phân hệ', loai: 'select', bb: true, cot: true, ds: ['Bồi thường nhà nước', 'Biện pháp bảo đảm', 'Quản trị hệ thống'] },
+              { k: 'thuTu', nhan: 'Thứ tự hiển thị', loai: 'number', bb: true, cot: true, md: '1' },
+              { k: 'tep', nhan: 'Tệp tài liệu', loai: 'tephdsd', cot: true }] },
         { ma: 'MSG', loai: 'Khác', ten: 'Thông báo hệ thống (MessageList)', moTa: 'Nội dung thông báo hiển thị cho người dùng: lỗi, cảnh báo, thành công, xác nhận, thông tin', rieng: 'mhThongBao' }
     ];
     const hm = ma => HM.find(x => x.ma === ma);
@@ -1702,6 +1730,15 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
     THAM_SO.forEach(([m, t, n, v, kt, ht]) => DL.push(ban('UC561', m, t, { nhom: n, giaTri: v }, { ht: ht !== false, kyThuat: kt })));
     DL.push(ban('UC562', 'NHOM_QTHT', 'Nhóm Quản trị hệ thống', { phuongThuc: 'Authenticator App (Google/Microsoft Authenticator)' }, { moTa: 'Bắt buộc MFA cho quản trị' }));
     DL.push(ban('UC562', 'NHOM_LD_BTNN', 'Nhóm lãnh đạo - BTNN', { phuongThuc: 'Email OTP' }, { hd: false }));
+    // Tài liệu hướng dẫn sử dụng (USER_GUIDE): khớp danh sách ở icon «Trợ giúp» (window.HDSD_DS của HomePageAdmin.html); lưới xếp bản ghi tạo sau ở trên nên khai ngược
+    const TEP_HD = (ten, goc, co) => ({ ten, co, url: '../../../' + encodeURI('Hướng dẫn sử dụng/BTNN/' + goc) });
+    [['HDSD_QTHT', 'Hướng dẫn sử dụng Phân hệ Quản trị hệ thống', 'Quản trị hệ thống', '6', null, true],
+     ['HDSD_BPBD', 'Hướng dẫn sử dụng Phân hệ Biện pháp bảo đảm', 'Biện pháp bảo đảm', '5', null, true],
+     ['VIDEO_BTNN_HO_SO_TON', 'Video hướng dẫn Nhập hồ sơ tồn', 'Bồi thường nhà nước', '4', TEP_HD('Video08_NhapHoSoTon.mp4', 'Video08_NhapHoSoTon.mp4', '30.9 MB'), false],
+     ['VIDEO_BTNN_GIAI_QUYET', 'Video hướng dẫn Giải quyết yêu cầu bồi thường', 'Bồi thường nhà nước', '3', TEP_HD('Video03_GiaiQuyetBoiThuong.mp4', 'Video03_GiaiQuyetBoiThuong.mp4', '74.1 MB'), true],
+     ['VIDEO_BTNN_TIEP_NHAN', 'Video hướng dẫn Tiếp nhận hồ sơ', 'Bồi thường nhà nước', '2', TEP_HD('Video01_TiepNhanHoSo.mp4', 'Video01_TiepNhanHoSo.mp4', '30.4 MB'), true],
+     ['HDSD_BTNN', 'Hướng dẫn sử dụng Phân hệ Bồi thường nhà nước', 'Bồi thường nhà nước', '1', TEP_HD('HDSD_BTNN_v1.0.docx', '18. BTP_GDBĐ_S7_2026_PM_TaiLieuHuongDanSuDung_v1.0.docx', '31.0 MB'), true]
+    ].forEach(([m, t, ph, tt, tep, hd]) => DL.push(ban('USER_GUIDE', m, t, { phanHe: ph, thuTu: tt, tep }, { hd })));
     // Lượt chạy mẫu của các tiến trình (MH07)
     const LUOT = {};
     JOB.forEach(([m], j) => {
@@ -1760,9 +1797,11 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
         ['MSG-ERR-APP-3711', 'Nội dung phải giữ đúng các tham số của bản gốc: {0}.', '', 'INLINE'],
         ['MSG-ERR-APP-451', 'Thời điểm áp dụng không được nhỏ hơn ngày hiện tại.', '', 'INLINE'],
         ['MSG-ERR-APP-770', 'Nhóm đối tượng này đã được cấu hình MFA. Vui lòng cập nhật cấu hình cũ', 'This group already has an MFA configuration. Please update the existing one', 'INLINE'],
+        ['MSG-ERR-FILE-006', 'Dung lượng tệp tin [Tên tệp] vượt quá 50MB. Vui lòng kiểm tra lại.', '', 'INLINE'],
         ['MSG-ERR-FILE-007', 'Tệp không đúng định dạng. Chỉ chấp nhận [Danh sách định dạng].', '', 'INLINE'],
         ['MSG-ERR-FILE-008', 'Dung lượng tệp tin [Tên tệp] vượt quá 1MB. Vui lòng kiểm tra lại.', '', 'INLINE'],
         ['MSG-ERR-FILE-009', 'Kích thước ảnh [Tên tệp] không hợp lệ. Mỗi cạnh của ảnh phải từ 40 đến 2000 điểm ảnh.', '', 'INLINE'],
+        ['MSG-ERR-FILE-011', 'Dung lượng tệp tin [Tên tệp] vượt quá 200MB. Vui lòng kiểm tra lại.', '', 'INLINE'],
         ['MSG-ERR-UC001-008', '{0} không hợp lệ hoặc vượt quá độ dài cho phép.', '', 'INLINE'],
         ['MSG-ERR-VAL-001', 'Đây là trường bắt buộc', '', 'INLINE'],
         ['MSG-ERR-VAL-007', 'Từ ngày không được lớn hơn Đến ngày', '', 'INLINE'],
@@ -1889,9 +1928,12 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
         const v = d.p[t.k];
         if (t.loai === 'cron') { const c = docCron(v); return c ? `${esc(c)}<span class="dong-phu">${esc(v)}</span>` : esc(v || '—'); }
         if (v === undefined || v === null || v === '') return '—';
+        if (t.loai === 'tephdsd') return lienKetTep(v);
         if (t.dai) return `<span class="gia-tri-dai" title="${esc(v)}">${esc(v)}</span>`;
         return t.loai === 'number' ? `<span class="canh-phai" style="display:block">${esc(v)}</span>` : esc(v);
     }
+    // Liên kết tải tệp tài liệu hướng dẫn (cột «Tệp tài liệu» của MH33, khối «Tệp tài liệu» của MH34)
+    const lienKetTep = v => `<a class="tep-lien-ket" href="${esc(v.url)}" download="${esc(v.ten)}" title="${esc(v.ten)}"><i class="fa-solid fa-paperclip"></i><span>${esc(v.ten)}</span></a>`;
     function timBanGhi() {
         const x = hmDang;
         locBG = { tu: ($('#bgLocTu') || {}).value || '', l2: ($('#bgLoc2') || {}).value || '', tt: ($('#bgLocTT') || {}).value || '' };
@@ -1950,7 +1992,7 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
         const x = hmDang; bgSua = d;
         const ht = !!(d && d.ht), kt = !!(d && d.kyThuat);
         $('#ppBanGhiTieuDe').textContent = (d ? 'Sửa: ' : 'Thêm mới: ') + x.ten;
-        $('#ppBanGhi .modal-content').classList.toggle('con-dau', !!x.conDau);   // popup con dấu rộng như form Dev (hai cột, có khối ảnh)
+        $('#ppBanGhi .modal-content').classList.toggle('con-dau', !!x.conDau || x.ma === 'USER_GUIDE');   // popup con dấu, tài liệu hướng dẫn rộng như form Dev (hai cột, có khối ảnh hoặc khối tệp)
         let h = '';
         if (x.nguoiKy) {
             h += oNhom('Tài khoản cán bộ ký', `<input id="fTK" class="form-control" required data-kieu="Enum(String(50))" placeholder="Gõ họ tên để tìm tài khoản cán bộ"${d ? ' disabled' : ''} value="${d ? esc(d.ten + ' - ' + d.ma) : ''}">`, true, true);
@@ -1981,14 +2023,15 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
             else if (t.loai === 'taikhoanvt') o = `<div class="combo-nhieu" id="f_${t.k}"><div class="form-control cn-o"><input class="cn-tim" id="f_${t.k}Tim" placeholder="-- Chọn tài khoản văn thư --" aria-label="Tìm tài khoản văn thư" autocomplete="off"></div><i class="fa-solid fa-chevron-down"></i><div class="combo-list" role="listbox"></div></div>`;
             else if (t.loai === 'anhdau') o = `<div class="anh-dau" id="f_${t.k}"><div class="huong-dan">Ảnh PNG hoặc JPG nền trong suốt, tối đa 1 MB, mỗi cạnh từ 40 đến 2000 điểm ảnh. Ảnh được đóng lên văn bản ở bước Đóng dấu và Ban hành, theo kích thước (px) khai bên dưới.</div>`
                 + `<div data-anh-than></div><div class="anh-dau-loi" role="alert"></div><input type="file" hidden accept=".png,.jpg,.jpeg,image/png,image/jpeg"></div>`;
+            else if (t.loai === 'tephdsd') o = `<div class="anh-dau tep-hdsd" id="f_${t.k}"><div data-tep-than></div><div class="anh-dau-loi" role="alert"></div><input type="file" hidden accept="${duoiTep([...DD_TAI_LIEU, ...DD_VIDEO]).replace(/ /g, '')}"></div>`;
             else o = `<input class="form-control" maxlength="${t.max || 255}" ${attr} data-kieu="String(${t.max || 255})" value="${esc(v)}"${t.loai === 'cron' ? ' placeholder="0 0 8 * * *"' : ''}>`;
             let goiY = t.goiY ? esc(t.goiY) : '';
             if (t.loai === 'cron') goiY = 'Biểu thức Spring cron 6 trường, ví dụ 0 0/30 * * * *<div class="alert alert-info hidden" id="cronDoc" style="margin:8px 0 0"><i class="fa-solid fa-circle-info"></i><div></div></div>';
             if (t.loai === 'password' && d && d.p.goiYKhoa) goiY = `Đã lưu khóa ${esc(d.p.goiYKhoa)}. Để trống nếu giữ nguyên.`;
-            h += oNhom(t.nhan, o, t.bb && !(t.tuyKhiHT && ht), t.loai === 'textarea', goiY);
+            h += oNhom(t.nhan, o, t.bb && !(t.tuyKhiHT && ht), t.loai === 'textarea' || t.loai === 'tephdsd', goiY);
         });
         const dangHD = d ? d.hd : x.ttMacDinh !== false;
-        h += oNhom(x.ttNhan || 'Trạng thái', `<label class="check-item"><input type="checkbox" id="fHD"${dangHD ? ' checked' : ''}> ${x.tt[0]}</label>`);
+        h += oNhom(x.ttNhan || 'Trạng thái', `<label class="check-item"><input type="checkbox" id="fHD"${dangHD ? ' checked' : ''}> ${x.tt[0]}</label>`, false, x.ma === 'USER_GUIDE', x.ma === 'USER_GUIDE' ? 'Bản ghi Hoạt động hiện ở icon "?" đầu trang; chưa có tệp thì ghi Đang cập nhật.' : '');
         h += oNhom(x.moTaNhan || 'Mô tả', `<textarea id="fMoTa" class="form-control" rows="2" maxlength="500" data-kieu="Text(500)">${d ? esc(d.moTa) : ''}</textarea>`, false, true);
         $('#ppBanGhiTruong').innerHTML = h;
         UI.gan($('#ppBanGhiTruong'));
@@ -1997,6 +2040,7 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
             $('#fMa').value = tk.ma; $('#fTen').value = tk.ten; $('#f_chucVu').value = tk.cv; $('#f_donVi').value = tk.dv;
         });
         if (x.conDau) ganConDau(d);
+        if ($('#f_tep')) ganTepHD(d);
         const cron = $('#f_cron');
         if (cron) { const doc = () => { const c = docCron(cron.value), k = $('#cronDoc'); k.classList.toggle('hidden', !c); $('div', k).textContent = c ? 'Lịch chạy: ' + c : ''; }; cron.addEventListener('input', doc); doc(); }
         UI.mo('ppBanGhi');
@@ -2020,6 +2064,8 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
         if (url && url.value.trim() && !/^https?:\/\/[^\s/]+[^\s]*$/i.test(url.value.trim())) { UI.baoLoi(url, 'Endpoint URL phải là địa chỉ web http/https hợp lệ'); loi = url; }
         const phut = $('#f_phut');
         if (phut && phut.value !== '' && +phut.value < 1) { UI.baoLoi(phut, 'Thời gian chờ (phút) không hợp lệ hoặc vượt quá độ dài cho phép.'); loi = loi || phut; }
+        const thuTu = $('#f_thuTu');
+        if (thuTu && !/^[1-9]\d*$/.test(thuTu.value)) { UI.baoLoi(thuTu, 'Thứ tự hiển thị không hợp lệ hoặc vượt quá độ dài cho phép.'); loi = loi || thuTu; }
         if (!d && !x.maTuSinh && DL.some(r => r.uc === x.ma && r.ma === ma)) {
             const o = x.mfa ? $('#fNhom') : $('#fMa');
             UI.baoLoi(o, x.mfa ? 'Nhóm đối tượng này đã được cấu hình MFA. Vui lòng cập nhật cấu hình cũ' : x.ma === 'UC551' ? 'Mã kết nối API đã tồn tại' : `Mã ${ma} đã tồn tại.`);
@@ -2040,8 +2086,9 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
         }
         if (loi) { loi.focus(); return; }
         const p = d ? Object.assign({}, d.p) : {};
-        x.truong.forEach(t => { const el = $('#f_' + t.k); if (el && !['password', 'taikhoanvt', 'anhdau'].includes(t.loai)) p[t.k] = el.value.trim(); });
+        x.truong.forEach(t => { const el = $('#f_' + t.k); if (el && !['password', 'taikhoanvt', 'anhdau', 'tephdsd'].includes(t.loai)) p[t.k] = el.value.trim(); });
         if (x.conDau) Object.assign(p, { taiKhoanVT: tkChon.slice(), anh: anhTam });
+        if ($('#f_tep')) p.tep = tepTam;
         const khoa = $('#f_khoa');
         if (khoa) {
             if ($('#f_xacThuc').value === 'None') delete p.goiYKhoa;
@@ -2054,6 +2101,46 @@ textarea.form-control { height: auto; min-height: 80px; padding: 8px 12px; resiz
         UI.toast(x.luu);
         timBanGhi();
     };
+
+    /* ------------------------------------------------------------ MH34 - Tệp tài liệu hướng dẫn: tài liệu hoặc video, mỗi bản ghi 01 tệp */
+    const DD_TAI_LIEU = ['pdf', 'doc', 'docx'], DD_VIDEO = ['mp4', 'mov', 'avi', 'wmv', 'mkv', 'webm', 'flv', 'mpeg', 'mpg', '3gp'];
+    const duoiTep = ds => ds.map(x => '.' + x).join(', ');
+    const coTep = b => b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(0.1, b / 1024).toFixed(1) + ' KB';
+    let tepTam = null;   // tệp đang hiển thị ở khối Tệp tài liệu (chỉ lưu khi click Lưu)
+    function loiTepHD(s) { const e = $('#f_tep .anh-dau-loi'), v = $('#f_tep .xs-drop'); e.textContent = s; e.classList.toggle('show', !!s); if (v) v.classList.toggle('is-error', !!s); }
+    // Vùng kéo thả (chưa có tệp) / thẻ tệp (đã có tệp): cùng mẫu với Tệp văn bản trình ký ở popup Trình ký
+    function veTepHD() {
+        const hop = $('#f_tep'), than = $('[data-tep-than]', hop), oChon = $('input[type=file]', hop);
+        if (!tepTam) {
+            than.innerHTML = `<div class="xs-drop" data-tep="chon" tabindex="0" role="button"><i class="fa-solid fa-cloud-arrow-up xs-drop-ico"></i><div class="xs-drop-main">Kéo thả tệp vào đây hoặc <a>Chọn tệp từ máy</a></div>`
+                + `<div class="xs-drop-sub">Chấp nhận tệp ${duoiTep(DD_TAI_LIEU)} (tối đa 50MB)</div><div class="xs-drop-sub">Chấp nhận video ${duoiTep(DD_VIDEO)} (tối đa 200MB)</div></div>`;
+            const v = $('.xs-drop', than);
+            v.onclick = () => { oChon.value = ''; oChon.click(); };
+            v.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); v.click(); } };
+            v.ondragover = e => { e.preventDefault(); v.classList.add('drag-over'); };
+            v.ondragleave = () => v.classList.remove('drag-over');
+            v.ondrop = e => { e.preventDefault(); v.classList.remove('drag-over'); const f = e.dataTransfer && e.dataTransfer.files[0]; if (f) nhanTepHD(f); };
+            return;
+        }
+        const duoi = tepTam.ten.split('.').pop().toLowerCase(), video = DD_VIDEO.includes(duoi);
+        than.innerHTML = `<div class="xs-fcard"><i class="fa-solid ${video ? 'fa-file-video' : duoi === 'pdf' ? 'fa-file-pdf pdf' : 'fa-file-word'} xs-fcard-ico"></i><div class="xs-fcard-info"><div class="xs-fcard-name">${esc(tepTam.ten)}</div><div class="xs-fcard-meta">${esc(tepTam.co || '')}</div></div>`
+            + `<div class="xs-fcard-btns"><button type="button" class="btn btn-secondary btn-sm" data-tep="xem"><i class="fa-solid fa-eye"></i> Xem file</button><button type="button" class="btn btn-secondary btn-sm" style="color:#dc2626;" data-tep="xoa"><i class="fa-solid fa-trash"></i> Xóa</button></div></div>`;
+        $('[data-tep=xem]', than).onclick = () => window.open(tepTam.url, '_blank');
+        $('[data-tep=xoa]', than).onclick = () => { tepTam = null; loiTepHD(''); veTepHD(); $('.xs-drop', than).focus(); };
+    }
+    // Kiểm tra định dạng rồi dung lượng: tài liệu tối đa 50MB, video tối đa 200MB (MSG-ERR-FILE-007, 006, 011)
+    function nhanTepHD(f) {
+        loiTepHD('');
+        const duoi = f.name.includes('.') ? f.name.split('.').pop().toLowerCase() : '', han = DD_TAI_LIEU.includes(duoi) ? 50 : DD_VIDEO.includes(duoi) ? 200 : 0;
+        if (!han) return loiTepHD(`Tệp không đúng định dạng. Chỉ chấp nhận ${duoiTep([...DD_TAI_LIEU, ...DD_VIDEO])}.`);
+        if (f.size > han * 1048576) return loiTepHD(`Dung lượng tệp tin ${f.name} vượt quá ${han}MB. Vui lòng kiểm tra lại.`);
+        tepTam = { ten: f.name, url: URL.createObjectURL(f), co: coTep(f.size) }; veTepHD();
+    }
+    function ganTepHD(d) {
+        tepTam = d ? d.p.tep || null : null;
+        $('#f_tep input[type=file]').onchange = e => { if (e.target.files[0]) nhanTepHD(e.target.files[0]); };
+        veTepHD();
+    }
 
     /* ------------------------------------------------------------ MH18 - Con dấu: Đơn vị văn thư, Tài khoản văn thư, Hình ảnh con dấu */
     const boDau = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd');
