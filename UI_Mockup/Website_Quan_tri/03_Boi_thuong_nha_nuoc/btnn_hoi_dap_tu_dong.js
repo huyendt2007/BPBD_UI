@@ -1,6 +1,6 @@
 /*
  * btnn_hoi_dap_tu_dong.js — Trả lời tự động từ thư viện «Câu hỏi và trả lời thường gặp» của phân hệ BTNN.
- * Dùng chung cho hoi_dap_tu_dong.html (Hỏi đáp tự động) và kiem_tra_thu_nghiem_hoi_dap.html (Kiểm tra thử nghiệm ứng dụng hỏi đáp).
+ * Dùng chung cho btnn_chatbot.js (khung chat Hỏi đáp tự động) và kiem_tra_thu_nghiem_hoi_dap.html (Kiểm tra thử nghiệm ứng dụng hỏi đáp).
  * SRS: Tai_lieu_SRS/03_Website_Quan_tri/03_Cong_tac_boi_thuong/SRS_BTNN_HoiDap_TuDong.md, SRS_BTNN_KiemTra_ThuNghiem_HoiDap.md
  *
  * Thư viện đọc và ghi chung khóa localStorage faq_documents_btnn với trang quan_ly_cau_hoi_faq.html?system=btnn,

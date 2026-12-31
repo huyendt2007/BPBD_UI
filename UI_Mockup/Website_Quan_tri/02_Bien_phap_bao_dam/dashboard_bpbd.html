@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard trực quan về đăng ký BPBĐ</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link rel="stylesheet" href="dashboard_bpbd.css?v=20261231a">
+    <!-- Quy tắc Font chữ và Cỡ chữ chung -->
+    <link rel="stylesheet" href="../../Common/quy_tac_font_chu.css?v=20261225b">
+    <script src="../../Common/quy_tac_font_chu.js?v=20261225b" defer></script>
+</head>
+<body>
+<div class="page-header"><h1 id="pageTitle"></h1></div>
+<div class="card" id="filterCard">
+    <div class="card-title">
+        <span class="left"><i class="fa-solid fa-filter"></i> Lọc, tìm kiếm thông tin</span>
+        <button type="button" class="btn-link" id="nutThu" onclick="thuGonLoc()" aria-expanded="true"><i class="fa-solid fa-chevron-up"></i> <span>Thu gọn</span></button>
+    </div>
+    <div class="filter-grid" id="filterGrid"></div>
+    <div class="filter-actions">
+        <button type="button" class="btn btn-secondary" onclick="resetFilters()"><i class="fa-solid fa-filter-circle-xmark"></i> Xóa bộ lọc</button>
+        <button type="button" class="btn btn-primary" onclick="applyFilters()"><i class="fa-solid fa-magnifying-glass"></i> Tìm kiếm</button>
+    </div>
+</div>
+<div id="content"></div>
+
+<!-- Popup Thêm mới, Cập nhật cấu hình hiển thị -->
+<div class="modal-backdrop" id="cfgModal" role="dialog" aria-modal="true" aria-labelledby="cfgModalTitle">
+    <div class="modal">
+        <div class="modal-header"><h3 id="cfgModalTitle"></h3><button type="button" class="icon-btn" onclick="closeCfgModal()" aria-label="Hủy bỏ" title="Hủy bỏ"><i class="fa-solid fa-xmark"></i></button></div>
+        <div class="modal-body">
+            <div class="form-grid-3" id="cfgForm"></div>
+            <div class="cfg-xem" id="cfgXem"><div class="cfg-xem-td">Xem trước</div><div id="cfgXemHop"></div></div>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" onclick="closeCfgModal()"><i class="fa-solid fa-xmark"></i> Hủy bỏ</button>
+            <button type="button" class="btn btn-primary" onclick="saveCfg()"><i class="fa-solid fa-floppy-disk"></i> Lưu</button>
+        </div>
+    </div>
+</div>
+
+<!-- Popup xem chi tiết: tổ chức, cá nhân của danh sách TOP 10; số liệu của một biểu đồ trong báo cáo -->
+<div class="modal-backdrop" id="ctModal" role="dialog" aria-modal="true" aria-labelledby="ctModalTitle">
+    <div class="modal rong">
+        <div class="modal-header"><h3 id="ctModalTitle"></h3><button type="button" class="icon-btn" onclick="dongChiTiet()" aria-label="Đóng" title="Đóng"><i class="fa-solid fa-xmark"></i></button></div>
+        <div class="modal-body" id="ctBody"></div>
+        <div class="modal-footer"><button type="button" class="btn btn-secondary" onclick="dongChiTiet()"><i class="fa-solid fa-xmark"></i> Đóng</button></div>
+    </div>
+</div>
+<div class="toast" id="toast" role="status"><i class="fa-solid fa-circle-check"></i><span id="toastText"></span></div>
+
+<script src="dashboard_bpbd.js?v=20261231a"></script>
+</body>
+</html>

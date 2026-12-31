@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Dashboard trực quan về quản lý BTNN</title>
-<!-- Trang tổng quan thay theo bản rà soát dashboard_btnn_v2.html (13/11/2026, nhanhl2 yêu cầu): dùng chung chỉ tiêu, kỳ số liệu, đơn vị tiền và bộ lọc với trang Phân tích tình hình BTNN; các khối cố định. -->
+<!-- Trang tổng quan dùng chung chỉ tiêu, kỳ số liệu, đơn vị tiền và bộ lọc với trang Phân tích tình hình BTNN; các khối lấy theo màn hình Cấu hình lựa chọn hình thức hiển thị (UC597, bổ sung lại 31/12/2026). -->
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
@@ -166,6 +166,26 @@
     .icon-btn.edit { color: #059669; border-color: #A7F3D0; background: #ECFDF5; }
     .icon-btn.edit:hover { background: #D1FAE5; }
     .form-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    /* Cấu hình lựa chọn hình thức hiển thị */
+    .cfg-cong-cu { display: flex; justify-content: flex-end; margin-bottom: 12px; }
+    .cfg-tong { margin-top: 12px; font-size: 14px; color: #475569; }
+    #cfgBang table.tbl td { vertical-align: middle; }
+    #cfgBang table.tbl th:nth-child(5) { min-width: 190px; }
+    #cfgBang .badge { white-space: nowrap; }
+    #cfgBang table.tbl th:last-child, #cfgBang table.tbl td:last-child { position: sticky; right: 0; text-align: center; box-shadow: -1px 0 0 var(--border-color); }
+    #cfgBang table.tbl td:last-child { background: #fff; }
+    #cfgBang .giua { display: block; text-align: center; }
+    #cfgModal .modal { width: 960px; }
+    #cfgModal .modal-header { background: #F8FAFC; border-radius: 10px 10px 0 0; }
+    .form-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: start; }
+    .form-grid-3 .o2 { grid-column: span 2; }
+    #cfgForm .form-control:disabled { background: #F1F5F9; color: #475569; opacity: 1; }
+    #cfgForm .is-invalid { border-color: var(--danger-color); }
+    .cfg-xem { margin-top: 18px; border: 1px solid var(--border-color); border-radius: 8px; padding: 14px 16px; }
+    .cfg-xem-td { font-size: 14px; font-weight: 600; color: var(--primary-color); margin-bottom: 10px; }
+    .cfg-xem .chart-box { height: 260px; }
+    .cfg-xem .vn-map svg { max-width: 230px; }
+    @media (max-width: 760px) { .form-grid-3 { grid-template-columns: 1fr; } .form-grid-3 .o2 { grid-column: auto; } }
     .err-text { color: var(--danger-color); font-size: 12px; min-height: 16px; }
     .toast { position: fixed; top: 20px; right: 20px; background: #065F46; color: #fff; padding: 10px 16px; border-radius: 8px; box-shadow: var(--box-shadow); display: none; align-items: center; gap: 8px; z-index: 200; font-size: 13.5px; }
     .empty { text-align: center; color: var(--text-muted); font-style: italic; padding: 28px; }
@@ -190,14 +210,17 @@
     <div id="content"></div>
 </div>
 
-<!-- Popup Cập nhật cấu hình -->
-<div class="modal-backdrop" id="cfgModal">
+<!-- Popup Thêm mới, Cập nhật cấu hình hiển thị -->
+<div class="modal-backdrop" id="cfgModal" role="dialog" aria-modal="true" aria-labelledby="cfgModalTitle">
     <div class="modal">
-        <div class="modal-header"><h3 id="cfgModalTitle"></h3><button class="icon-btn" onclick="closeCfgModal()" aria-label="Đóng"><i class="fa-solid fa-xmark"></i></button></div>
-        <div class="modal-body"><div class="form-grid-2" id="cfgForm"></div></div>
+        <div class="modal-header"><h3 id="cfgModalTitle"></h3><button type="button" class="icon-btn" onclick="closeCfgModal()" aria-label="Hủy bỏ"><i class="fa-solid fa-xmark"></i></button></div>
+        <div class="modal-body">
+            <div class="form-grid-3" id="cfgForm"></div>
+            <div class="cfg-xem" id="cfgXem"><div class="cfg-xem-td">Xem trước</div><div id="cfgXemHop"></div></div>
+        </div>
         <div class="modal-footer">
-            <button class="btn btn-secondary" onclick="closeCfgModal()">Hủy bỏ</button>
-            <button class="btn btn-primary" onclick="saveCfg()"><i class="fa-solid fa-floppy-disk"></i> Lưu</button>
+            <button type="button" class="btn btn-secondary" onclick="closeCfgModal()"><i class="fa-solid fa-xmark"></i> Hủy bỏ</button>
+            <button type="button" class="btn btn-primary" onclick="saveCfg()"><i class="fa-solid fa-floppy-disk"></i> Lưu</button>
         </div>
     </div>
 </div>
@@ -356,35 +379,34 @@ const SCREENS = {
     pt_danh_gia: { title: 'Phân tích tình hình BTNN', icon: 'fa-magnifying-glass-chart', analysis: true }
 };
 const CHART_TYPES = [['bar', 'Biểu đồ cột', 'fa-chart-column'], ['pie', 'Biểu đồ tròn', 'fa-chart-pie'], ['line', 'Biểu đồ hình sin', 'fa-wave-square']];
-const chartTypeLabel = k => k === 'map' ? 'Bản đồ' : (CHART_TYPES.find(c => c[0] === k) || [k, k])[1];
-// Thành phần cấu hình: 06 màn phân tích + các thành phần của màn tổng quan
-const COMPONENTS = [
-    { id: 'pt_ca_nuoc', name: SCREENS.pt_ca_nuoc.title, scope: 'Màn hình phân tích', metrics: METRICS },
-    { id: 'pt_hoan_tra', name: SCREENS.pt_hoan_tra.title, scope: 'Màn hình phân tích' },
-    { id: 'pt_danh_gia', name: SCREENS.pt_danh_gia.title, scope: 'Màn hình phân tích' },
-    { id: 'w_dien_bien', name: 'Diễn biến thụ lý, giải quyết vụ việc 05 năm', scope: 'Màn hình tổng quan', link: 'pt_danh_gia' },
-    { id: 'w_pham_vi', name: 'Vụ việc thụ lý theo lĩnh vực hoạt động', scope: 'Màn hình tổng quan', link: 'pt_danh_gia' },
-    { id: 'w_xep_loai', name: 'Kết quả xếp loại công tác BTNN của các Sở Tư pháp', scope: 'Màn hình tổng quan' },
-    { id: 'w_ban_do', name: 'Bản đồ vụ việc thụ lý theo tỉnh, thành phố', scope: 'Màn hình tổng quan', link: 'pt_danh_gia', fixed: 'map' },
-    { id: 'w_cap', name: 'Vụ việc thụ lý theo cấp', scope: 'Màn hình tổng quan', link: 'pt_danh_gia' },
-    { id: 'w_co_quan', name: 'Cơ quan giải quyết bồi thường có nhiều vụ việc thụ lý nhất', scope: 'Màn hình tổng quan', link: 'pt_danh_gia' },
-    { id: 'w_hoan_tra', name: 'Tình hình xem xét trách nhiệm hoàn trả', scope: 'Màn hình tổng quan', link: 'pt_danh_gia' },
-    { id: 'w_chi_tra', name: 'Chi trả tiền bồi thường 05 năm', scope: 'Màn hình tổng quan', link: 'pt_danh_gia' }
-];
-const compById = id => COMPONENTS.find(c => c.id === id);
-const CFG_KEY = 'btnn_dashboard_cfg_v2';
+// Cấu hình hình thức hiển thị (UC597): mỗi bản ghi là 01 khối của màn hình trực quan thông tin chung, hoặc 01 màn hình phân tích.
+// Khối có sẵn (KHOI_SAN): tên, chiều xem và chỉ tiêu cố định, chỉ đổi hình thức, thứ tự, trạng thái. Khối thêm mới: đổi được mọi trường.
+const HINH_THUC = CHART_TYPES.map(x => [x[0], x[1]]).concat([['map', 'Bản đồ']]);
+const CFG_MAN = [['tong_quan', 'Màn hình trực quan thông tin chung'], ['pt_danh_gia', 'Phân tích tình hình BTNN'], ['pt_ca_nuoc', 'Phân tích tình hình giải quyết vụ việc cả nước']];
+const BA_KIEU = ['bar', 'pie', 'line'];
+const KHOI_SAN = {
+    w_dien_bien: { ten: 'Diễn biến thụ lý, giải quyết vụ việc 05 năm', xem: 'Thời gian', ct: ['Tổng số vụ việc thụ lý', 'Đã có văn bản giải quyết'], kieu: ['bar', 'line'] },   // 02 chỉ tiêu qua các năm: không vẽ dạng tròn
+    w_pham_vi: { ten: 'Vụ việc thụ lý theo lĩnh vực hoạt động', xem: 'Lĩnh vực hoạt động', ct: ['Tổng số vụ việc thụ lý'], kieu: BA_KIEU },
+    w_xep_loai: { ten: 'Kết quả xếp loại công tác BTNN của các Sở Tư pháp', xem: 'Xếp loại', ct: ['Số Sở Tư pháp'], kieu: BA_KIEU },
+    w_ban_do: { ten: 'Bản đồ vụ việc thụ lý theo tỉnh, thành phố', xem: 'Địa phương', ct: ['Tổng số vụ việc thụ lý'], kieu: ['map'] },
+    w_hoan_tra: { ten: 'Tình hình xem xét trách nhiệm hoàn trả', xem: 'Kết quả xem xét', ct: ['Số vụ việc xem xét hoàn trả'], kieu: BA_KIEU },
+    w_cap: { ten: 'Vụ việc thụ lý theo cấp', xem: 'Cấp', ct: ['Tổng số vụ việc thụ lý'], kieu: BA_KIEU },
+    w_chi_tra: { ten: 'Chi trả tiền bồi thường 05 năm', xem: 'Thời gian', ct: ['Chi trả theo quyết định', 'Chi trả theo bản án'], kieu: ['bar', 'line'] },
+    pt_danh_gia: { ten: 'Biểu đồ phân tích tình hình BTNN', man: 'pt_danh_gia', kieu: BA_KIEU },
+    pt_ca_nuoc: { ten: 'Biểu đồ phân tích tình hình giải quyết vụ việc cả nước', man: 'pt_ca_nuoc', kieu: BA_KIEU }
+};
+const CFG_KEY = 'btnn_dashboard_cfg_v3';
 function defaultCfg() {
-    const who = 'Nguyễn Văn Quản Trị', at = '01/10/2026 09:00';
-    const r = (id, chart, metric, order, on) => ({ id, chart, metric, order, status: on ? 'Áp dụng' : 'Không áp dụng', user: who, at });
-    return [
-        r('pt_ca_nuoc', 'bar', 'thuLy', 6, true), r('pt_hoan_tra', 'pie', '', 7, true), r('pt_danh_gia', 'bar', '', 8, true),
-        r('w_dien_bien', 'line', '', 1, true), r('w_pham_vi', 'bar', '', 2, true), r('w_xep_loai', 'pie', '', 3, true), r('w_ban_do', 'map', '', 4, true), r('w_hoan_tra', 'pie', '', 5, true), r('w_cap', 'pie', '', 6, true), r('w_chi_tra', 'bar', '', 7, true), r('w_co_quan', 'bar', '', 8, false)
-    ];
+    const r = (id, chart, order, them) => ({ id, man: (KHOI_SAN[id] || {}).man || 'tong_quan', ten: (KHOI_SAN[id] || {}).ten, chart, order, status: 'Áp dụng', user: 'Nguyễn Văn Quản Trị', at: '01/10/2026 09:00', ...them });
+    return [r('w_dien_bien', 'line', 1), r('w_pham_vi', 'bar', 2), r('w_xep_loai', 'pie', 3), r('w_ban_do', 'map', 4), r('w_hoan_tra', 'pie', 5), r('w_cap', 'pie', 6), r('w_chi_tra', 'bar', 7),
+        r('k_co_quan', 'bar', 8, { ten: 'Cơ quan giải quyết bồi thường có nhiều vụ việc thụ lý', chieu: 'co_quan', ct: 'tongThuLy', status: 'Không áp dụng', at: '05/10/2026 14:20' }),
+        r('pt_danh_gia', 'bar', 0), r('pt_ca_nuoc', 'bar', 0)];
 }
-function loadCfg() { try { let v = JSON.parse(localStorage.getItem(CFG_KEY) || 'null'); if (Array.isArray(v)) { v = v.filter(c => compById(c.id)); const thieu = defaultCfg().filter(d => !v.some(c => c.id === d.id)); let doi = thieu.length; v.forEach(c => { if ((c.id === 'w_hoan_tra' || c.id === 'pt_hoan_tra') && c.chart === 'bar' && c.at === '01/10/2026 09:00') { c.chart = 'pie'; c.metric = ''; doi = 1; } }); if (thieu.length) v.push(...thieu); if (doi) saveCfgStore(v); return v; } } catch (e) { } const d = defaultCfg(); saveCfgStore(d); return d; }
+function loadCfg() { try { const v = JSON.parse(localStorage.getItem(CFG_KEY) || 'null'); if (Array.isArray(v) && defaultCfg().every(d => !KHOI_SAN[d.id] || v.some(c => c.id === d.id))) return v; } catch (e) { } const d = defaultCfg(); saveCfgStore(d); return d; }
 function saveCfgStore(v) { try { localStorage.setItem(CFG_KEY, JSON.stringify(v)); } catch (e) { } }
 let CFG = loadCfg();
 const cfgOf = id => CFG.find(c => c.id === id);
+const cfgKhoi = () => CFG.filter(c => c.man === 'tong_quan').sort((a, b) => a.order - b.order);   // các khối của màn hình trực quan thông tin chung, theo thứ tự
 
 // ===================== Tiện ích giao diện =====================
 const P = new URLSearchParams(location.search);
@@ -462,7 +484,7 @@ function bindTileMap(id, tipOf, onClick) {
         t.addEventListener('mouseleave', () => { tip.style.display = 'none'; });
         if (onClick) t.addEventListener('click', () => onClick(p));
     });
-}function seqBins(values) { const max = Math.max(1, ...values); const step = Math.ceil(max / SEQ.length); return SEQ.map((c, i) => ({ from: i * step, to: (i + 1) * step - 1, color: c })); }
+}function seqBins(values) { const max = Math.max(1, ...values); const step = Math.ceil((max + 1) / SEQ.length); return SEQ.map((c, i) => ({ from: i * step, to: (i + 1) * step - 1, color: c })); }
 const seqLegend = bins => bins.map(b => `<span><span class="sw" style="background:${b.color}"></span>${fmt(b.from)} - ${fmt(b.to)}</span>`).join('');
 const levelLegend = () => LEVELS.map(l => `<span><span class="sw" style="background:${LEVEL_COLOR[l]}"></span>${l}</span>`).join('') + `<span><span class="sw" style="background:#f0efec;box-shadow:0 0 0 1px #c3c2b7 inset"></span>Chưa xếp loại</span>`;
 
@@ -509,12 +531,9 @@ const yearOpts = ys => ys.map(y => [y, 'Năm ' + y]);
 // Màn phân tích: danh sách năm chỉ ghi số năm, năm mới nhất ở đầu (nhanhl2 yêu cầu 13/11/2026)
 const namOpts = ys => ys.slice().sort((a, b) => b - a).map(y => [y, String(y)]);
 function filterDefs() {
-    const c = cfgOf(MODULE), comp = compById(MODULE), metricOpts = comp && comp.metrics;
-    const metric = (c && c.metric) || (metricOpts ? metricOpts[0][0] : '');
-    const mSel = metricOpts ? [['f_metric', 'Chỉ tiêu', metricOpts, metric]] : [];
     switch (MODULE) {
         case 'tong_quan': return [['f_year', 'Năm'], ['f_ms', 'Tỉnh/Thành phố']];
-        case 'cau_hinh': return [['f_scope', 'Áp dụng tại', [['Màn hình tổng quan', 'Màn hình tổng quan'], ['Màn hình phân tích', 'Màn hình phân tích']], '', 'Tất cả'], ['f_comp', 'Thành phần hiển thị', COMPONENTS.map(x => [x.id, x.name]), '', 'Tất cả'], ['f_chart', 'Loại biểu đồ mặc định', CHART_TYPES.map(x => [x[0], x[1]]).concat([['map', 'Bản đồ']]), '', 'Tất cả'], ['f_status', 'Trạng thái', [['Áp dụng', 'Áp dụng'], ['Không áp dụng', 'Không áp dụng']], '', 'Tất cả']];
+        case 'cau_hinh': return [['f_ten', 'Tên khối hiển thị'], ['f_man', 'Màn hình áp dụng', CFG_MAN, '', 'Tất cả'], ['f_kieu', 'Hình thức hiển thị', HINH_THUC, '', 'Tất cả'], ['f_tt', 'Trạng thái', [['Áp dụng', 'Áp dụng'], ['Không áp dụng', 'Không áp dụng']], '', 'Tất cả']];
         case 'pt_hoan_tra': return [['f_year', 'Năm', namOpts(YEARS), CUR_YEAR], ['f_period', 'Loại kỳ báo cáo', PERIODS, 'thuc_te'], ['f_prov', 'Tỉnh/Thành phố', provOptions, '', 'Toàn quốc']];
         case 'pt_danh_gia': return [['f_chieu', 'Xem theo'], ['f_from', 'Từ năm'], ['f_to', 'Đến năm'], ['f_year', 'Năm'], ['f_cap2', 'Cấp'], ['f_ms', DG_TS[DG.chieu] ? DG_TS[DG.chieu][0] : '']];
         case 'pt_ca_nuoc': return [['f_year', 'Năm'], ['f_ms', 'Tỉnh/Thành phố'], ['f_cap2', 'Cấp']];
@@ -527,6 +546,7 @@ function renderFilters(fromUrl) {
     if (MODULE === 'pt_ca_nuoc') { if (!fromUrl) cnMacDinh(); cnVeLoc(); return; }
     document.getElementById('filterGrid').innerHTML = filterDefs().map(([id, label, opts, def, all]) => {
         const urlKey = id.slice(2); const v = fromUrl && P.has(urlKey) ? P.get(urlKey) : def;
+        if (!opts) return `<div class="form-group"><span class="form-label">${label}</span><input class="form-control" id="${id}" maxlength="255" placeholder="Nhập ${label.charAt(0).toLowerCase() + label.slice(1)}" onkeydown="if (event.key === 'Enter') applyFilters()"></div>`;
         return selectHtml(id, label, opts, v, all);
     }).join('');
 }
@@ -550,8 +570,7 @@ function goDetail(module, extra) {
 // Bản nhân bản (13/11/2026): mọi số liệu lấy cùng nguồn, cùng định nghĩa, cùng kỳ số liệu (01/01 - 31/12) và cùng đơn vị tiền
 // (đồng, ký hiệu đ) với trang Phân tích tình hình BTNN; bộ lọc cùng kiểu. Biểu đồ và thẻ số liệu tính theo điều kiện của lần Tìm kiếm gần nhất.
 let TQ = {}, TQ_AP = null;
-// 07 khối cố định theo thứ tự, mỗi khối một loại biểu đồ; không phụ thuộc màn hình Cấu hình (nhanhl2 chốt 13/11/2026)
-const TQ_KHOI = [['w_dien_bien', 'line'], ['w_pham_vi', 'bar'], ['w_xep_loai', 'pie'], ['w_ban_do', 'map'], ['w_hoan_tra', 'pie'], ['w_cap', 'pie'], ['w_chi_tra', 'bar']];
+// Các khối, thứ tự và loại biểu đồ lấy theo màn hình Cấu hình lựa chọn hình thức hiển thị: chỉ vẽ khối ở trạng thái Áp dụng
 function tqMacDinh() { TQ = { year: CUR_YEAR, chon: undefined }; TQ_AP = null; }
 tqMacDinh();
 function tqVeLoc() {
@@ -578,8 +597,8 @@ function renderOverview() {
         ${kpi('fa-hourglass-half', 'Đang giải quyết', fmt(v.dangGQ || 0))}
         ${kpi('fa-sack-dollar', 'Số tiền đã chi trả', fmt((v.tienChiQD || 0) + (v.tienChiBA || 0)) + ' đ')}
     </div>`;
-    const widgets = TQ_KHOI.map(([id, chart]) => ({ id, chart }));
-    const the = w => { const comp = compById(w.id); return `<div class="card"><div class="card-title"><span class="left">${esc(comp.name)}</span><button type="button" class="btn-link" onclick="tqChiTiet('${w.id}')">Xem chi tiết <i class="fa-solid fa-arrow-right"></i></button></div>${w.chart === 'map' ? `<div id="wmap_${w.id}"></div>` : `<div class="chart-box"><canvas id="wc_${w.id}"></canvas></div>`}</div>`; };
+    const widgets = cfgKhoi().filter(c => c.status === 'Áp dụng');
+    const the = w => `<div class="card"><div class="card-title"><span class="left">${esc(w.ten)}</span><button type="button" class="btn-link" onclick="tqChiTiet('${w.id}')">Xem chi tiết <i class="fa-solid fa-arrow-right"></i></button></div>${w.chart === 'map' ? `<div id="wmap_${w.id}"></div>` : `<div class="chart-box"><canvas id="wc_${w.id}"></canvas></div>`}</div>`;
     const theTT = (w, i) => the(w).replace('<div class="card">', `<div class="card" style="order:${i}">`);   // thứ tự khối khi màn hình hẹp chỉ còn 01 cột
     h += `<div class="widget-grid">${[0, 1].map(k => `<div class="widget-col">${widgets.map((w, i) => i % 2 === k ? theTT(w, i) : '').join('')}</div>`).join('')}</div>`;
     document.getElementById('content').innerHTML = h;
@@ -588,44 +607,59 @@ function renderOverview() {
 // Xem chi tiết: mở trang chi tiết liên quan của khối, mang theo năm và tỉnh, thành phố đang áp dụng
 function tqChiTiet(id) {
     const A = tqAp(), y = A.year, tu = Math.max(YEARS[0], y - 4), tinh = A.chon ? A.chon.join(',') : '';
-    const pt = o => ({ module: 'pt_danh_gia', ...o });
+    const pt = o => ({ module: 'pt_danh_gia', ...o }), c = cfgOf(id), kieu = c.chart === 'map' ? 'bar' : c.chart;   // trang chi tiết mở đúng loại biểu đồ của khối
     const dich = {
-        w_dien_bien: pt({ chieu: 'thoi_gian', tu, den: y, nhom: 'tl', chart: 'line' }),
-        w_pham_vi: pt({ chieu: 'linh_vuc', nam: y, nhom: 'tl', ct: 'tongThuLy', chart: 'bar' }),
-        w_cap: pt({ chieu: 'cap', nam: y, nhom: 'tl', ct: 'tongThuLy', chart: 'pie' }),
-        w_co_quan: pt({ chieu: 'co_quan', nam: y, nhom: 'tl', ct: 'tongThuLy', chart: 'bar' }),
+        w_dien_bien: pt({ chieu: 'thoi_gian', tu, den: y, nhom: 'tl', chart: kieu }),
+        w_pham_vi: pt({ chieu: 'linh_vuc', nam: y, nhom: 'tl', ct: 'tongThuLy', chart: kieu }),
+        w_cap: pt({ chieu: 'cap', nam: y, nhom: 'tl', ct: 'tongThuLy', chart: kieu }),
         w_ban_do: pt({ chieu: 'dia_phuong', nam: y, tinh, nhom: 'tl', ct: 'tongThuLy', chart: 'bar' }),
         w_hoan_tra: pt({ chieu: 'dia_phuong', nam: y, tinh, nhom: 'ht', ct: 'htTong', chart: 'bar' }),
-        w_chi_tra: pt({ chieu: 'thoi_gian', tu, den: y, nhom: 'ct', ct: 'tienChiQD', chart: 'bar' }),
+        w_chi_tra: pt({ chieu: 'thoi_gian', tu, den: y, nhom: 'ct', ct: 'tienChiQD', chart: kieu }),
         w_xep_loai: { trang: 'quan_ly_cham_diem_btnn.html' }   // kết quả chấm điểm: mở Quản lý chấm điểm công tác BTNN, không đặt sẵn giá trị
-    }[id];
+    }[id] || pt({ chieu: c.chieu, ...(c.chieu === 'thoi_gian' ? { tu, den: y } : { nam: y }), tinh: c.chieu === 'dia_phuong' ? tinh : '', nhom: ctDef(c.ct).nhom, ct: c.ct, chart: kieu });   // khối thêm mới
     if (dich.trang) { location.href = dich.trang; return; }
     const q = new URLSearchParams(Object.entries(dich).filter(([, v]) => v !== '' && v !== undefined));
     location.href = location.pathname.split('/').pop() + '?' + q.toString();
 }
-function drawWidget(w, A) {
-    const id = 'wc_' + w.id, t = w.chart, year = A.year, v = tqCong(year, A), nams = YEARS.filter(y => y <= year).slice(-5);
-    const theoNam = k => nams.map(y => tqCong(y, A)[k] || 0);
-    const hai = (l1, k1, l2, k2, donVi) => {   // 02 chỉ tiêu qua 05 năm, dạng cột hoặc hình sin
-        const a = theoNam(k1), b = theoNam(k2);
-        return chart(id, { type: t === 'line' ? 'line' : 'bar', data: { labels: nams.map(String), datasets: t === 'line' ? [lineDs(l1, a, CAT[0]), lineDs(l2, b, CAT[1])] : [barDs(l1, a, CAT[0]), barDs(l2, b, CAT[1])] }, options: baseOpts({ legend: true, yTitle: donVi }) });
+// Chỉ tiêu của khối thêm mới: dùng đúng danh sách chỉ tiêu của trang Phân tích tình hình BTNN
+function ctDef(ma) { for (const n of DG_NHOM) { const c = n.ct.find(x => x[0] === ma); if (c) return { nhom: n.id, ten: c[1].replace(/ \(đ\)$/, ''), ngan: c[2].replace(/ \(đ\)$/, ''), donVi: / \(đ\)$/.test(c[1]) ? 'đ' : 'Vụ việc' }; } return null; }
+function mucChieu(chieu, A) {
+    if (chieu === 'dia_phuong') return PROVINCES.filter(p => !A.chon || A.chon.includes(p.code)).map(p => ({ ten: p.name, ngan: p.short, loc: f => f.prov === p.code }));
+    if (chieu === 'linh_vuc') return LV.map((l, i) => ({ ten: l, ngan: l, loc: f => f.li === i }));
+    if (chieu === 'co_quan') return DG_CQ.map(q => ({ ten: q, ngan: q, loc: f => f.cq === q }));
+    return CAP.map(c => ({ ten: c, ngan: c, loc: f => f.cap === c }));
+}
+function drawWidget(w, A, hau = '') {   // hau: hậu tố mã khung vẽ, dùng cho khung Xem trước của popup cấu hình
+    const id = 'wc_' + w.id + hau, t = w.chart, year = A.year, v = tqCong(year, A), nams = YEARS.filter(y => y <= year).slice(-5);
+    const theoNam = (k, loc) => nams.map(y => tqCong(y, A, loc)[k] || 0), mau = L => L.map((_, i) => CAT[i % CAT.length]);
+    const nhieu = (ds, donVi) => {   // ds: [tên, chỉ tiêu], mỗi chỉ tiêu 01 đường hoặc 01 cột trong nhóm của từng năm
+        return chart(id, { type: t === 'line' ? 'line' : 'bar', data: { labels: nams.map(String), datasets: ds.map(([l, k], i) => t === 'line' ? lineDs(l, theoNam(k), CAT[i]) : barDs(l, theoNam(k), CAT[i])) }, options: baseOpts({ legend: true, yTitle: donVi }) });
     };
-    const theoMuc = (ten, loc) => {   // số vụ việc thụ lý theo các mục của một chiều
-        const L = ten.map(x => x[1]), V = ten.map(x => tqCong(year, A, f => loc(f, x[0])).tongThuLy || 0);
-        if (t === 'pie') return chart(id, pieCfg(L, V, L.map((_, i) => CAT[i % CAT.length])));
-        if (t === 'line') return chart(id, { type: 'line', data: { labels: nams.map(String), datasets: ten.slice(0, 8).map((x, i) => lineDs(x[1], nams.map(y => tqCong(y, A, f => loc(f, x[0])).tongThuLy || 0), CAT[i])) }, options: baseOpts({ legend: true, yTitle: 'Vụ việc' }) });
-        return chart(id, { type: 'bar', data: { labels: L, datasets: [barDs('Tổng số vụ việc thụ lý', V, CAT[0], { maxBarThickness: 16 })] }, options: baseOpts({ horizontal: true, yTitle: 'Vụ việc' }) });
+    const theoMuc = (muc, k, ten, donVi) => {   // 01 chỉ tiêu chia theo các mục của một chiều
+        const so = m => tqCong(year, A, m.loc)[k] || 0, dai = muc.length > LV.length;
+        let ds = muc.map(m => ({ ...m, v: so(m) })); if (dai) ds.sort((a, b) => b.v - a.v);   // chiều nhiều mục: lấy các mục có giá trị lớn nhất
+        if (t === 'pie') {
+            const lay = dai ? ds.slice(0, 5) : ds, con = dai ? ds.slice(5).reduce((s, x) => s + x.v, 0) : 0;
+            const L = lay.map(x => x.ten).concat(con ? [DG_KHAC[w.chieu]] : []), V = lay.map(x => x.v).concat(con ? [con] : []), cf = pieCfg(L, V, mau(lay).concat(con ? ['#c3c2b7'] : []));
+            if (dai) { cf.options.plugins.legend.position = 'bottom'; cf.options.plugins.legend.align = 'start'; }
+            return chart(id, cf);
+        }
+        if (t === 'line') return chart(id, { type: 'line', data: { labels: nams.map(String), datasets: (dai ? ds.slice(0, 5) : ds).map((x, i) => lineDs(x.ten, theoNam(k, x.loc), CAT[i % CAT.length])) }, options: baseOpts({ legend: true, yTitle: donVi }) });
+        const cot = dai ? ds.slice(0, 10) : ds;
+        return chart(id, { type: 'bar', data: { labels: cot.map(x => x.ngan), datasets: [barDs(ten, cot.map(x => x.v), CAT[0], { maxBarThickness: 16 })] }, options: baseOpts({ horizontal: true, yTitle: donVi }) });
     };
-    if (w.id === 'w_dien_bien') {
-        if (t === 'pie') return chart(id, pieCfg(['Đã có văn bản giải quyết', 'Đang giải quyết', 'Đình chỉ'], [v.daGQ || 0, v.dangGQ || 0, v.dinhChi || 0], [CAT[0], CAT[1], CAT[2]]));
-        return hai('Tổng số vụ việc thụ lý', 'tongThuLy', 'Đã có văn bản giải quyết', 'daGQ', 'Vụ việc');
-    }
-    if (w.id === 'w_pham_vi') return theoMuc(LV.map((l, i) => [i, l]), (f, i) => f.li === i);
-    if (w.id === 'w_cap') return theoMuc(CAP.map(c => [c, c]), (f, c) => f.cap === c);
-    if (w.id === 'w_co_quan') {
-        const top = DG_CQ.map(q => [q, tqCong(year, A, f => f.cq === q).tongThuLy || 0]).sort((a, b) => b[1] - a[1]).slice(0, 6);
-        return theoMuc(top.map(x => [x[0], x[0]]), (f, q) => f.cq === q);
-    }
+    const banDo = (k, ten) => {
+        const m = {}; PROVINCES.forEach(p => { m[p.code] = tqTrong({ prov: p.code }, A) ? (dgCong(DG_THEO_NAM[year].filter(f => f.prov === p.code))[k] || 0) : null; });
+        const bins = seqBins(Object.values(m).filter(x => x !== null)); const colorOf = p => m[p.code] === null ? '#f0efec' : (bins.find(b => m[p.code] <= b.to) || bins[bins.length - 1]).color;
+        document.getElementById('wmap_' + w.id + hau).innerHTML = tileMapHtml('tm_' + w.id + hau, colorOf, null, seqLegend(bins) + '<span><span class="sw" style="background:#f0efec;box-shadow:0 0 0 1px #c3c2b7 inset"></span>Không thuộc điều kiện lọc</span>');
+        // Bấm tỉnh, thành phố: mở trang Phân tích tình hình BTNN, xem theo Địa phương, đúng năm và tỉnh, thành phố đó
+        bindTileMap('tm_' + w.id + hau, p => [[ten, m[p.code] === null ? '-' : fmt(m[p.code])]], hau ? null : p => { location.href = location.pathname.split('/').pop() + '?' + new URLSearchParams({ module: 'pt_danh_gia', chieu: 'dia_phuong', nam: year, tinh: p.code, nhom: ctDef(k).nhom, ct: k }).toString(); });
+    };
+    if (w.id === 'w_dien_bien') return nhieu([['Tổng số vụ việc thụ lý', 'tongThuLy'], ['Đã có văn bản giải quyết', 'daGQ']], 'Vụ việc');
+    if (w.id === 'w_chi_tra') return nhieu([['Chi trả theo quyết định', 'tienChiQD'], ['Chi trả theo bản án', 'tienChiBA']], 'đ');   // theo Mẫu 43/BTNN: Cột 26, 27
+    if (w.id === 'w_pham_vi') return theoMuc(mucChieu('linh_vuc', A), 'tongThuLy', 'Tổng số vụ việc thụ lý', 'Vụ việc');
+    if (w.id === 'w_cap') return theoMuc(mucChieu('cap', A), 'tongThuLy', 'Tổng số vụ việc thụ lý', 'Vụ việc');
+    if (w.id === 'w_ban_do') return banDo('tongThuLy', 'Tổng số vụ việc thụ lý');
     if (w.id === 'w_xep_loai') {
         const ps = PROVINCES.filter(p => !A.chon || A.chon.includes(p.code));
         const cnt = y => LEVELS.map(l => ps.filter(p => levelOf(SCORES[y][p.code].btp) === l).length);
@@ -633,68 +667,96 @@ function drawWidget(w, A) {
         if (t === 'line') return chart(id, { type: 'line', data: { labels: SCORE_YEARS.map(String), datasets: LEVELS.map((l, i) => lineDs(l, SCORE_YEARS.map(y => cnt(y)[i]), LEVEL_COLOR[l])) }, options: baseOpts({ legend: true, yTitle: 'Sở Tư pháp' }) });
         return chart(id, { type: 'bar', data: { labels: LEVELS, datasets: [barDs('Số Sở Tư pháp', cnt(CUR_SCORE_YEAR), LEVELS.map(l => LEVEL_COLOR[l]))] }, options: baseOpts({ yTitle: 'Sở Tư pháp' }) });
     }
-    if (w.id === 'w_hoan_tra') {   // theo Mẫu số 04 (TT 08/2019): Cột 4, 6, 7, 8 và Cột 5, 12
-        if (t === 'pie') return chart(id, pieCfg(['Đã có quyết định hoàn trả', 'Đang xem xét', 'Không xem xét - không có lỗi', 'Không xem xét - đã chết'], [v.htDaXet || 0, v.htDang || 0, v.htKhong || 0, v.htChet || 0], [CAT[0], CAT[1], CAT[2], CAT[3]]));
-        return hai('Số tiền phải hoàn trả', 'htPhai', 'Số tiền đã hoàn trả', 'htDaHT', 'đ');
+    if (w.id === 'w_hoan_tra') {   // theo Mẫu số 04 (TT 08/2019): Cột 4, 6, 7, 8
+        const nh = [['Đã có quyết định hoàn trả', 'htDaXet'], ['Đang xem xét', 'htDang'], ['Không xem xét - không có lỗi', 'htKhong'], ['Không xem xét - đã chết', 'htChet']], L = nh.map(x => x[0]), V = nh.map(x => v[x[1]] || 0);
+        if (t === 'pie') return chart(id, pieCfg(L, V, mau(L)));
+        if (t === 'line') return nhieu(nh, 'Vụ việc');
+        return chart(id, { type: 'bar', data: { labels: L, datasets: [barDs('Số vụ việc', V, CAT[0], { maxBarThickness: 16 })] }, options: baseOpts({ horizontal: true, yTitle: 'Vụ việc' }) });
     }
-    if (w.id === 'w_chi_tra') {   // theo Mẫu 43/BTNN: Cột 26, 27
-        if (t === 'pie') return chart(id, pieCfg(['Chi trả theo quyết định', 'Chi trả theo bản án'], [v.tienChiQD || 0, v.tienChiBA || 0], [CAT[0], CAT[1]]));
-        return hai('Chi trả theo quyết định', 'tienChiQD', 'Chi trả theo bản án', 'tienChiBA', 'đ');
-    }
-    if (w.id === 'w_ban_do') {
-        const m = {}; PROVINCES.forEach(p => { m[p.code] = tqTrong({ prov: p.code }, A) ? (dgCong(DG_THEO_NAM[year].filter(f => f.prov === p.code)).tongThuLy || 0) : null; });
-        const bins = seqBins(Object.values(m).filter(x => x !== null)); const colorOf = p => m[p.code] === null ? '#f0efec' : (bins.find(b => m[p.code] <= b.to) || bins[bins.length - 1]).color;
-        document.getElementById('wmap_' + w.id).innerHTML = tileMapHtml('tm_' + w.id, colorOf, null, seqLegend(bins) + '<span><span class="sw" style="background:#f0efec;box-shadow:0 0 0 1px #c3c2b7 inset"></span>Không thuộc điều kiện lọc</span>');
-        // Bấm tỉnh, thành phố: mở trang Phân tích tình hình BTNN, xem theo Địa phương, đúng năm và tỉnh, thành phố đó
-        bindTileMap('tm_' + w.id, p => [['Tổng số vụ việc thụ lý', m[p.code] === null ? '-' : fmt(m[p.code])]], p => { location.href = location.pathname.split('/').pop() + '?' + new URLSearchParams({ module: 'pt_danh_gia', chieu: 'dia_phuong', nam: year, tinh: p.code }).toString(); });
-    }
+    // Khối thêm mới
+    const d = ctDef(w.ct);
+    if (t === 'map') return banDo(w.ct, d.ten + (d.donVi === 'đ' ? ' (đ)' : ''));
+    if (w.chieu !== 'thoi_gian') return theoMuc(mucChieu(w.chieu, A), w.ct, d.ngan, d.donVi);
+    if (t === 'pie') return chart(id, pieCfg(nams.map(String), theoNam(w.ct), mau(nams)));
+    return nhieu([[d.ngan, w.ct]], d.donVi);
 }
 function agencyMap(rows, metric) { const m = {}; rows.forEach(r => { const tot = Object.values(r.c.agency).reduce((a, b) => a + b, 0) || 1; Object.entries(r.c.agency).forEach(([a, n]) => { m[a] = (m[a] || 0) + r.c[metric] * r.w * n / tot; }); }); Object.keys(m).forEach(k => m[k] = Math.round(m[k])); return m; }
 function agencyTotals(rows, metric) { return Object.entries(agencyMap(rows, metric)).sort((a, b) => b[1] - a[1]); }
 
-// ===================== MH02 - Cấu hình =====================
+// ===================== Cấu hình lựa chọn hình thức hiển thị =====================
+const tenHT = k => (HINH_THUC.find(x => x[0] === k) || [k, k])[1];
+const cfgXem = c => KHOI_SAN[c.id] ? KHOI_SAN[c.id].xem || '-' : DG_CHIEU.find(x => x[0] === c.chieu)[1];
+const cfgCt = c => KHOI_SAN[c.id] ? (KHOI_SAN[c.id].ct || ['-']).map(esc).join('<br>') : esc(ctDef(c.ct).ten);
 function renderConfig() {
-    // Không hiển thị tiêu đề lưới; không phân trang nên tổng số bản ghi hiển thị dưới lưới
-    const scope = val('f_scope'), comp = val('f_comp'), ct = val('f_chart'), status = val('f_status');
-    const list = CFG.filter(c => compById(c.id)).filter(c => (!scope || compById(c.id).scope === scope) && (!comp || c.id === comp) && (!ct || c.chart === ct) && (!status || c.status === status))
-        .sort((a, b) => compById(a.id).scope.localeCompare(compById(b.id).scope) || a.order - b.order);
-    const rows = list.map((c, i) => { const x = compById(c.id); const m = x.metrics ? (x.metrics.find(mm => mm[0] === c.metric) || ['', '-'])[1] : '-'; return [i + 1, esc(x.name), esc(x.scope), chartTypeLabel(c.chart), esc(m), c.order, `<span class="badge ${c.status === 'Áp dụng' ? 'on' : 'off'}">${c.status}</span>`, esc(c.user), esc(c.at), `<button class="icon-btn edit" title="Cập nhật" onclick="openCfgModal('${c.id}')"><i class="fa-solid fa-pen-to-square"></i></button>`]; });
-    const head = [{ t: 'STT' }, { t: 'Thành phần hiển thị' }, { t: 'Áp dụng tại' }, { t: 'Loại biểu đồ mặc định' }, { t: 'Chỉ tiêu mặc định' }, { t: 'Thứ tự hiển thị', num: true }, { t: 'Trạng thái' }, { t: 'Người cập nhật' }, { t: 'Thời điểm cập nhật' }, { t: 'Thao tác' }];
-    document.getElementById('content').innerHTML = `<div class="card">${tableHtml(head, rows)}<div class="cfg-total" style="margin-top:10px; font-size:12.5px; color:#64748b;">Tổng số: <strong>${list.length}</strong> bản ghi</div></div>`;
+    const ten = khongDau((val('f_ten') || '').trim()), man = val('f_man'), kieu = val('f_kieu'), tt = val('f_tt');
+    const list = CFG.filter(c => (!ten || khongDau(c.ten).includes(ten)) && (!man || c.man === man) && (!kieu || c.chart === kieu) && (!tt || c.status === tt))
+        .sort((a, b) => CFG_MAN.findIndex(x => x[0] === a.man) - CFG_MAN.findIndex(x => x[0] === b.man) || a.order - b.order);
+    const giua = x => `<span class="giua">${x}</span>`;
+    const rows = list.map((c, i) => [giua(i + 1), esc(c.ten), esc(CFG_MAN.find(x => x[0] === c.man)[1]), esc(cfgXem(c)), cfgCt(c), tenHT(c.chart), giua(c.order || '-'), `<span class="badge ${c.status === 'Áp dụng' ? 'on' : 'off'}">${c.status}</span>`, esc(c.user), esc(c.at),
+        `<button type="button" class="icon-btn edit" title="Cập nhật" onclick="openCfgModal('${c.id}')"><i class="fa-solid fa-pen-to-square"></i></button>`]);
+    const head = ['STT', 'Tên khối hiển thị', 'Màn hình áp dụng', 'Xem theo', 'Chỉ tiêu', 'Hình thức hiển thị', 'Thứ tự hiển thị', 'Trạng thái', 'Người cập nhật', 'Thời điểm cập nhật', 'Thao tác'].map(t => ({ t }));
+    document.getElementById('content').innerHTML = `<div class="card"><div class="cfg-cong-cu"><button type="button" class="btn btn-primary" onclick="openCfgModal()"><i class="fa-solid fa-plus"></i> Thêm mới</button></div><div id="cfgBang">${tableHtml(head, rows)}</div>${list.length ? `<div class="cfg-tong">Tổng số: ${list.length} bản ghi</div>` : ''}</div>`;
 }
-let editingId = null;
+let editingId = null;   // mã bản ghi đang cập nhật; null là thêm mới
 function openCfgModal(id) {
-    // Mỗi thành phần có sẵn 01 cấu hình; chỉ cho phép Cập nhật, không Thêm mới, không Xóa
-    editingId = id;
-    const c = cfgOf(id); if (!c) return;
-    document.getElementById('cfgModalTitle').innerHTML = `<i class="fa-solid fa-sliders"></i> Cập nhật cấu hình hiển thị`;
-    const compId = id;
-    document.getElementById('cfgForm').innerHTML = `
-        <div class="form-group" style="grid-column:1/-1"><span class="form-label">Thành phần hiển thị</span><select class="form-control" id="m_comp" disabled>${opt(compId, compById(compId).name, compId)}</select></div>
-        <div class="form-group"><span class="form-label">Áp dụng tại</span><input class="form-control" id="m_scope" disabled></div>
-        <div class="form-group"><span class="form-label">Loại biểu đồ mặc định <span class="req">*</span></span><select class="form-control" id="m_chart"></select></div>
-        <div class="form-group" id="m_metric_wrap"><span class="form-label">Chỉ tiêu mặc định <span class="req">*</span></span><select class="form-control" id="m_metric"></select></div>
-        <div class="form-group"><span class="form-label">Thứ tự hiển thị <span class="req">*</span></span><input class="form-control" id="m_order" type="number" min="1" max="99" value="${c.order}"><div class="err-text" id="m_err"></div></div>
-        <div class="form-group"><span class="form-label">Trạng thái <span class="req">*</span></span><select class="form-control" id="m_status">${opt('Áp dụng', 'Áp dụng', c ? c.status : 'Áp dụng')}${opt('Không áp dụng', 'Không áp dụng', c ? c.status : '')}</select></div>`;
-    refreshCfgForm(c);
+    editingId = id || null;
+    const c = id ? cfgOf(id) : null, san = c && KHOI_SAN[id], pt = san && san.man, n = cfgKhoi().length, cuoi = c ? n : n + 1;
+    document.getElementById('cfgModalTitle').textContent = c ? 'Cập nhật cấu hình hiển thị' : 'Thêm mới cấu hình hiển thị';
+    const o = (nhan, ma, ruot, bb, lop) => `<div class="form-group ${lop || ''}"><label class="form-label" for="${ma}">${nhan}${bb ? ' <span class="req">*</span>' : ''}</label>${ruot}</div>`;
+    const doc = (ma, chu) => `<input class="form-control" id="${ma}" value="${esc(chu)}" title="${esc(chu)}" disabled>`;
+    const chon = (ma, ds, gt, trong) => `<select class="form-control" id="${ma}" onchange="cfgDoi('${ma}')">${trong ? opt('', trong, gt) : ''}${ds.map(x => opt(x[0], x[1], gt)).join('')}</select>`;
+    const ct = c ? c.ct : '';
+    document.getElementById('cfgForm').innerHTML =
+        o('Màn hình áp dụng', 'm_man', doc('m_man', CFG_MAN.find(x => x[0] === (c ? c.man : 'tong_quan'))[1]))
+        + o('Tên khối hiển thị', 'm_ten', san ? doc('m_ten', c.ten) : `<input class="form-control" id="m_ten" maxlength="255" placeholder="Nhập tên khối hiển thị" value="${esc(c ? c.ten : '')}" oninput="cfgDoi('m_ten')">`, !san, 'o2')
+        + (pt ? '' : o('Xem theo', 'm_chieu', san ? doc('m_chieu', san.xem) : chon('m_chieu', DG_CHIEU, c ? c.chieu : '', '-- Chọn --'), !san)
+            + o('Chỉ tiêu', 'm_ct', san ? doc('m_ct', san.ct.join('; ')) : `<select class="form-control" id="m_ct" onchange="cfgDoi('m_ct')">${opt('', '-- Chọn --', ct)}${DG_NHOM.map(g => `<optgroup label="${esc(g.ten)}">${g.ct.map(x => opt(x[0], x[1], ct)).join('')}</optgroup>`).join('')}</select>`, !san, 'o2'))
+        + o('Hình thức hiển thị', 'm_kieu', '<select class="form-control" id="m_kieu" onchange="cfgDoi(\'m_kieu\')"></select>', true)
+        + (pt ? '' : o('Thứ tự hiển thị', 'm_tt', chon('m_tt', Array.from({ length: cuoi }, (_, i) => [i + 1, i + 1]), c ? c.order : cuoi), true)
+            + o('Trạng thái', 'm_st', chon('m_st', [['Áp dụng', 'Áp dụng'], ['Không áp dụng', 'Không áp dụng']], c ? c.status : 'Áp dụng'), true));
+    document.getElementById('cfgXem').style.display = pt ? 'none' : '';
+    cfgKieu(c ? c.chart : '');
     document.getElementById('cfgModal').classList.add('visible');
+    cfgXemTruoc();
 }
-function refreshCfgForm(c) {
-    const x = compById(val('m_comp')); c = c || cfgOf(x.id);
-    document.getElementById('m_scope').value = x.scope;
-    document.getElementById('m_chart').innerHTML = x.fixed ? opt('map', 'Bản đồ', 'map') : CHART_TYPES.map(t => opt(t[0], t[1], c ? c.chart : 'bar')).join('');
-    document.getElementById('m_chart').disabled = !!x.fixed;
-    document.getElementById('m_metric_wrap').style.display = x.metrics ? '' : 'none';
-    document.getElementById('m_metric').innerHTML = (x.metrics || []).map(m => opt(m[0], m[1], c ? c.metric : '')).join('');
+// Hình thức hiển thị chọn được: khối có sẵn theo KHOI_SAN; khối thêm mới có «Bản đồ» khi xem theo Địa phương
+function cfgKieu(gt) {
+    const san = editingId && KHOI_SAN[editingId], ds = HINH_THUC.filter(x => san ? san.kieu.includes(x[0]) : x[0] !== 'map' || val('m_chieu') === 'dia_phuong'), el = document.getElementById('m_kieu');
+    if (!ds.some(x => x[0] === gt)) gt = '';
+    el.innerHTML = (san ? '' : opt('', '-- Chọn --', gt)) + ds.map(x => opt(x[0], x[1], gt)).join('');
+    el.disabled = ds.length === 1;
 }
-function nowStr() { const d = new Date(), p = n => String(n).padStart(2, '0'); return `// :`; }
-function closeCfgModal() { document.getElementById('cfgModal').classList.remove('visible'); }
+function cfgDoi(ma) {
+    dgXoaLoi(document.getElementById(ma).closest('.form-group'));
+    if (ma === 'm_chieu') cfgKieu(val('m_kieu'));
+    if (['m_chieu', 'm_ct', 'm_kieu'].includes(ma)) cfgXemTruoc();
+}
+// Xem trước theo tham số mặc định của màn hình trực quan: năm hiện tại, tất cả tỉnh, thành phố
+function cfgXemTruoc() {
+    const hop = document.getElementById('cfgXemHop'), san = editingId && KHOI_SAN[editingId], w = { id: san ? editingId : 'moi', chieu: san ? '' : val('m_chieu'), ct: san ? '' : val('m_ct'), chart: val('m_kieu') };
+    if (san && san.man) return;
+    if (!w.chart || (!san && (!w.chieu || !w.ct))) { hop.innerHTML = '<div class="empty">Chọn Xem theo, Chỉ tiêu và Hình thức hiển thị để xem trước biểu đồ.</div>'; return; }
+    hop.innerHTML = w.chart === 'map' ? `<div id="wmap_${w.id}_xem"></div>` : `<div class="chart-box"><canvas id="wc_${w.id}_xem"></canvas></div>`;
+    drawWidget(w, { year: CUR_YEAR, chon: undefined }, '_xem');
+}
+function nowStr() { const d = new Date(), p = n => String(n).padStart(2, '0'); return p(d.getDate()) + '/' + p(d.getMonth() + 1) + '/' + d.getFullYear() + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()); }
+function closeCfgModal() { document.getElementById('cfgModal').classList.remove('visible'); document.getElementById('vizTip').style.display = 'none'; }
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('cfgModal').classList.contains('visible')) closeCfgModal(); });
 function saveCfg() {
-    const id = val('m_comp'), order = +val('m_order');
-    if (!order || order < 1) { document.getElementById('m_err').textContent = 'Trường này bắt buộc nhập.'; return; }
-    const rec = { id, chart: val('m_chart'), metric: compById(id).metrics ? val('m_metric') : '', order, status: val('m_status'), user: 'Nguyễn Văn Cán Bộ', at: nowStr() };
-    const i = CFG.findIndex(c => c.id === id); if (i >= 0) CFG[i] = rec; else CFG.push(rec);
-    saveCfgStore(CFG); closeCfgModal(); renderConfig(); showToast('Cập nhật cấu hình thành công.');
+    const cu = editingId ? cfgOf(editingId) : null, san = cu && KHOI_SAN[cu.id], pt = san && san.man, ten = san ? cu.ten : val('m_ten').trim().replace(/\s+/g, ' ');
+    dgXoaLoi(document.getElementById('cfgForm'));
+    const loi = (ma, chu) => dgLoi(document.getElementById(ma), chu);
+    if (!san) { [['m_ten', ten], ['m_chieu', val('m_chieu')], ['m_ct', val('m_ct')]].forEach(([ma, gt]) => { if (!gt) loi(ma, 'Đây là trường bắt buộc'); }); }   // [MSG-ERR-VAL-001]
+    if (!val('m_kieu')) loi('m_kieu', 'Đây là trường bắt buộc');
+    if (!san && ten && CFG.some(c => c !== cu && c.ten.toLowerCase() === ten.toLowerCase())) loi('m_ten', `Dữ liệu Tên khối hiển thị '${ten}' đã tồn tại trên hệ thống. Vui lòng kiểm tra lại.`);   // [MSG-ERR-VAL-009]
+    const dau = document.querySelector('#cfgForm .is-invalid'); if (dau) { dau.focus(); return; }
+    const c = cu || { id: 'k_' + Date.now(), man: 'tong_quan' };
+    Object.assign(c, { ten, chart: val('m_kieu'), user: 'Nguyễn Văn Cán Bộ', at: nowStr() }, san ? {} : { chieu: val('m_chieu'), ct: val('m_ct') }, pt ? {} : { status: val('m_st') });
+    if (!pt) {   // chèn vào thứ tự đã chọn, các khối đứng sau lùi xuống, rồi đánh lại thứ tự liên tục từ 1
+        const ds = cfgKhoi().filter(x => x !== c); ds.splice(+val('m_tt') - 1, 0, c); ds.forEach((x, i) => { x.order = i + 1; });
+    }
+    if (!cu) CFG.push(c);
+    saveCfgStore(CFG); closeCfgModal(); renderConfig(); showToast(cu ? 'Cập nhật cấu hình hiển thị thành công.' : 'Thêm mới cấu hình hiển thị thành công.');
 }
 
 // ===================== Phân tích =====================
@@ -1017,7 +1079,6 @@ function render() {
     renderFilters(true);
     if (!window.Chart) document.getElementById('content').insertAdjacentHTML('beforebegin', '<div class="card empty">Không tải được thư viện biểu đồ. Vui lòng kiểm tra kết nối mạng.</div>');
     render();
-    if (MODULE === 'cau_hinh' && P.get('popup') === 'sua') openCfgModal(P.get('id') || 'pt_danh_gia'); // Mở sẵn popup Cập nhật (minh họa)
 })();
 </script>
 <script src="admin-ui-standardizer.js?v=20261221e"></script>
