@@ -1128,7 +1128,11 @@
                         children: [
                             { title: "Xem màn hình trực quan thông tin chung BTNN", url: "../03_Boi_thuong_nha_nuoc/dashboard_btnn.html?module=tong_quan" },
                             { title: "Cấu hình lựa chọn hình thức hiển thị BTNN", url: "../03_Boi_thuong_nha_nuoc/dashboard_btnn.html?module=cau_hinh" },
-                            { title: "Phân tích tình hình BTNN", url: "../03_Boi_thuong_nha_nuoc/dashboard_btnn.html?module=pt_danh_gia" },
+                            { title: "Phân tích tình hình BTNN theo thời gian", url: "../03_Boi_thuong_nha_nuoc/dashboard_btnn.html?module=pt_danh_gia&chieu=thoi_gian" },
+                            { title: "Phân tích tình hình BTNN theo địa phương", url: "../03_Boi_thuong_nha_nuoc/dashboard_btnn.html?module=pt_danh_gia&chieu=dia_phuong" },
+                            { title: "Phân tích tình hình BTNN theo lĩnh vực hoạt động", url: "../03_Boi_thuong_nha_nuoc/dashboard_btnn.html?module=pt_danh_gia&chieu=linh_vuc" },
+                            { title: "Phân tích tình hình BTNN theo cơ quan giải quyết bồi thường", url: "../03_Boi_thuong_nha_nuoc/dashboard_btnn.html?module=pt_danh_gia&chieu=co_quan" },
+                            { title: "Phân tích tình hình BTNN theo cấp thực hiện", url: "../03_Boi_thuong_nha_nuoc/dashboard_btnn.html?module=pt_danh_gia&chieu=cap" },
                             { title: "Phân tích tình hình giải quyết vụ việc cả nước", url: "../03_Boi_thuong_nha_nuoc/dashboard_btnn.html?module=pt_ca_nuoc" }
                         ]
                     },
@@ -1568,6 +1572,8 @@
 
         // Tham số menu của URL (menu con dùng chung 01 trang)
         function menuParamOf(url) {
+            // Dashboard: các mục menu dùng chung 01 trang, phân biệt bằng màn hình và chiều phân tích
+            if (/dashboard_(btnn|bpbd)\.html/.test(url)) { const q = new URLSearchParams(String(url).split('#')[0].split('?')[1] || ''); return `${q.get('module') || 'tong_quan'}|${q.get('chieu') || ''}`; }
             const m = String(url || '').split('#')[0].match(/[?&]menu=([^&]*)/);
             return m ? decodeURIComponent(m[1]) : '';
         }

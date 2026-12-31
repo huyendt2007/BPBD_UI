@@ -355,8 +355,9 @@ function veBieuDo(id, { chieu, ct, kieu }, A, { soMuc = 0, sapXep = 'lon' } = {}
     hop.style.height = '';
     if (!muc.length) { hop.innerHTML = KHONG_CO; hop.style.height = 'auto'; return null; }
     const moTa = tieuDeBieuDo({ chieu, ct, kieu }, A), gt = (ma, m) => giaTri(ma, A, chieu, m.i);
-    if (so === CHUNG && kieu === 'pie') return veTron(id, d.day.map(x => x[0]), d.day.map(([, ma]) => muc.reduce((s, m) => s + gt(ma, m), 0)), CAT, d.donVi, moTa);
     if (C.tg && kieu !== 'pie') { const day = d.day.map(([t, ma]) => [t, muc.map(m => gt(ma, m))]); return kieu === 'line' ? veDuong(id, muc.map(m => m.ngan), day, d.donVi, moTa) : veCot(id, muc, day, d.donVi, { moTa }); }
+    // Biểu đồ tròn theo tháng, quý, năm: đủ mọi mốc, đúng thứ tự thời gian, không dồn vào mục «khác»
+    if (C.tg) { const M = CAT.concat('#0b7f93', '#9c6b30', '#8fb339', '#7f7f9f'); return veTron(id, muc.map(m => m.ngan), muc.map(m => d.day.reduce((s, [, ma]) => s + gt(ma, m), 0)), muc.map((m, k) => M[k % M.length]), d.donVi, moTa); }
     const co = m => d.day.reduce((s, [, ma]) => s + gt(ma, m), 0), dai = muc.length > 5;
     const mau = (m, k) => gtChieu(chieu, so).length <= CAT.length ? CAT[m.i] : CAT[k % CAT.length];   // màu đi theo giá trị danh mục, không đổi khi lọc hoặc sắp xếp
     if (dai || chieu === 'bp') muc = muc.map(m => ({ ...m, v: co(m) })).sort((a, b) => (sapXep === 'nho' ? a.v - b.v : b.v - a.v) || a.i - b.i);
@@ -373,7 +374,7 @@ function veBieuDo(id, { chieu, ct, kieu }, A, { soMuc = 0, sapXep = 'lon' } = {}
 const tenCt = ma => MODULE === 'pt_cung_cap' ? ctCua(ma).ten.replace(' của cơ quan, người có thẩm quyền', '') : ctCua(ma).ten;
 function tieuDeBieuDo({ chieu, ct, kieu }, A) {
     const t = tenCt(ct), C = CHIEU[chieu], theo = `theo ${thuong(C.ten)}${chieu === 'nam' && A.ky ? ` (${thuong(tenKy(A.ky))})` : ''}`;
-    if (kieu === 'pie') return soCua(ct) === CHUNG ? `Cơ cấu ${thuong(t)}` : `Cơ cấu ${thuong(t)} ${theo}`;
+    if (kieu === 'pie') return `Cơ cấu ${thuong(t)} ${theo}`;
     if (kieu === 'line') return `Diễn biến ${thuong(t)} ${theo}${C.tg ? '' : A.ky ? ', cùng kỳ các năm' : ' qua các tháng'}`;
     return `${t} ${theo}`;
 }
@@ -753,6 +754,8 @@ function render() { (VE[MODULE] || renderPhanTich)(); }
 (function init() {
     const s = SCREENS[MODULE], c = cfgOf(MODULE);
     document.title = s.title; $('pageTitle').innerHTML = `<i class="fa-solid ${s.icon}"></i> ${esc(s.title)}`;
+    // Báo Trang chủ đánh dấu đúng mục menu của màn hình đang xem
+    if (window.parent !== window) window.parent.postMessage({ type: 'admin:activeMenu', activeUrl: `dashboard_bpbd.html?module=${MODULE}` }, '*');
     macDinh(); if (c) KIEU = c.chart;
     if (MODULE !== 'cau_hinh') { locTuDiaChi(); chotLoc(); }
     veLoc();

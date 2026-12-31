@@ -876,13 +876,17 @@ const DG_CHIEU = [['thoi_gian', 'Thời gian'], ['dia_phuong', 'Địa phương'
 // Tham số chọn nhiều của từng chiều: [nhãn, danh sách giá trị]
 const DG_TS = { dia_phuong: ['Tỉnh/Thành phố', () => PROVINCES.map(p => [p.code, p.name])], linh_vuc: ['Lĩnh vực hoạt động', () => LV.map((l, i) => [String(i), l])], co_quan: ['Cơ quan giải quyết bồi thường', () => DG_CQ.map(c => [c, c])] };
 const DG_KHAC = { dia_phuong: 'Các tỉnh, thành phố khác', co_quan: 'Các cơ quan khác', linh_vuc: 'Các lĩnh vực khác', thoi_gian: 'Các năm khác', cap: 'Khác' };
+// Mỗi mục menu mở sẵn một chiều phân tích; tiêu đề trang theo chiều đang áp dụng, trùng tên mục menu
+const DG_TEN = { thoi_gian: 'thời gian', dia_phuong: 'địa phương', linh_vuc: 'lĩnh vực hoạt động', co_quan: 'cơ quan giải quyết bồi thường', cap: 'cấp thực hiện' };
+const DG_TU = Math.max(YEARS[0], CUR_YEAR - 4);   // Từ năm mặc định: 05 năm gần nhất có số liệu
+let DG_MO = 'thoi_gian';   // chiều lúc mở màn hình; Xóa bộ lọc đưa «Xem theo» về chiều này
 let DG = {}, DG_CHON = {}, DG_AP = null, DG_INFO = '';   // DG_CHON[chiều] = các mã đang tích chọn; chưa có thì mặc định tích hết («Tất cả» được tích khi mọi mục đều được tích)
 function dgMacDinh() {
-    const c = P.get('chieu');
+    if (DG_TEN[P.get('chieu')]) DG_MO = P.get('chieu');
     // Không có trường «Loại kỳ báo cáo» và «Năm theo dõi» (nhanhl2 chốt 13/11/2026): số liệu theo kỳ báo cáo năm mặc định
     const so = k => { const v = +P.get(k); return YEARS.includes(v) ? v : CUR_YEAR; }, nhomUrl = P.get('nhom'), ctUrl = P.get('ct');
     const tinhUrl = (P.get('tinh') || '').split(',').filter(x => provByCode[x]);
-    DG = { chieu: DG_CHIEU.some(x => x[0] === c) ? c : 'thoi_gian', period: 'chinh_thuc', year: so('nam'), from: P.has('tu') ? so('tu') : CUR_YEAR, to: P.has('den') ? so('den') : CUR_YEAR, cap: '', nhom: DG_NHOM.some(n => n.id === nhomUrl) ? nhomUrl : 'tl', ct: ctUrl || 'tongThuLy' };
+    DG = { chieu: DG_MO, period: 'chinh_thuc', year: so('nam'), from: P.has('tu') ? so('tu') : DG_TU, to: P.has('den') ? so('den') : CUR_YEAR, cap: '', nhom: DG_NHOM.some(n => n.id === nhomUrl) ? nhomUrl : 'tl', ct: ctUrl || 'tongThuLy' };
     DG_CHON = {}; DG_AP = null;
     if (tinhUrl.length && DG.chieu === 'dia_phuong') DG_CHON.dia_phuong = tinhUrl;
     ['nam', 'tinh', 'tu', 'den', 'nhom', 'ct', 'chieu'].forEach(k => P.delete(k));   // chỉ dùng lần mở trang đầu; Xóa bộ lọc về mặc định
@@ -959,7 +963,7 @@ function dgThanhVien() {
     return CAP.filter(x => !A.cap || x === A.cap).map(x => ({ k: x, ten: x, loc: f => f.cap === x }));
 }
 function renderDanhGia() {
-    const A = dgApDung();
+    const A = dgApDung(); datTieuDe(`${SCREENS.pt_danh_gia.title} theo ${DG_TEN[A.chieu]}`);
     const nhom = DG_NHOM.find(n => n.id === DG.nhom) || DG_NHOM[0];
     if (!nhom.ct.some(c => c[0] === DG.ct)) DG.ct = nhom.ct[0][0];
     const def = nhom.ct.find(c => c[0] === DG.ct), ct = def[0];
@@ -1071,10 +1075,11 @@ function dgCo(v) { DG_CO = +v; DG_TRANG = 1; dgVeBang(); }
 function render() {
     ({ tong_quan: renderOverview, cau_hinh: renderConfig, pt_ca_nuoc: renderCaNuoc, pt_hoan_tra: renderHoanTra, pt_danh_gia: renderDanhGia })[MODULE]();
 }
+function datTieuDe(t) { document.title = t; document.getElementById('pageTitle').innerHTML = `<i class="fa-solid ${SCREENS[MODULE].icon}"></i> ${esc(t)}`; baoMenu(); }
+// Báo Trang chủ đánh dấu đúng mục menu của màn hình và chiều đang xem
+function baoMenu() { if (window.parent !== window) window.parent.postMessage({ type: 'admin:activeMenu', activeUrl: `dashboard_btnn.html?module=${MODULE}` + (MODULE === 'pt_danh_gia' ? `&chieu=${(DG_AP || DG).chieu}` : '') }, '*'); }
 (function init() {
-    const s = SCREENS[MODULE];
-    document.title = s.title;
-    document.getElementById('pageTitle').innerHTML = `<i class="fa-solid ${s.icon}"></i> ${esc(s.title)}`;
+    const s = SCREENS[MODULE]; datTieuDe(s.title);
     const c = cfgOf(MODULE); if (s.analysis) chartType = (P.get('chart')) || (c && c.chart) || 'bar';
     renderFilters(true);
     if (!window.Chart) document.getElementById('content').insertAdjacentHTML('beforebegin', '<div class="card empty">Không tải được thư viện biểu đồ. Vui lòng kiểm tra kết nối mạng.</div>');
